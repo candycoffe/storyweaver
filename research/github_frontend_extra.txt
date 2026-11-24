@@ -1,0 +1,10 @@
+- vitejs/vite | stars 84051 | Next generation frontend tooling. It's fast! | updated 2026-11-23T20:39:52Z
+- tailwindlabs/tailwindcss | stars 98692 | A utility-first CSS framework for rapid UI development. | updated 2026-11-23T15:41:56Z
+- TanStack/query | stars 50619 | 🤖 Powerful asynchronous state management, server-state utilities and data fetching for the web. TS/JS, React Query, Solid Query, Svelte Query and Vue Query. | updated 2026-11-23T19:26:26Z
+- mswjs/msw | stars 18360 | The industry standard for API mocking in JavaScript. | updated 2026-11-23T16:01:16Z
+- openapi-ts/openapi-typescript | stars 8442 | Generate TypeScript types from OpenAPI 3 specs | updated 2026-11-24T08:11:06Z
+- bvaughn/react-resizable-panels | stars 5486 | None | updated 2026-11-23T04:49:23Z
+- react-dropzone/react-dropzone | stars 11025 | Simple HTML5 drag-drop zone with React.js. | updated 2026-11-23T11:29:19Z
+- storybookjs/storybook | stars 91695 | Storybook is the industry standard workshop for building, documenting, and testing UI components in isolation | updated 2026-11-23T14:39:57Z
+- dagrejs/dagre | stars 5862 | Directed graph layout for JavaScript | updated 2026-11-23T11:30:00Z
+- kieler/elkjs | stars 2909 | ELK's layout algorithms for JavaScript | updated 2026-11-24T06:53:40Z
