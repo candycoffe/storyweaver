@@ -18,7 +18,7 @@
 - [x] 后端 FastAPI + `/api/v1/health`（`uv run pytest` 2 passed）
 - [x] git 仓库 + `main` 分支 + 首次提交
 - [x] 运行手册 READY
-- [ ] 创建 `w1/loop` 分支（preflight 收尾时打勾）
+- [x] 创建 `w1/loop` 分支（当前分支）
 
 ## 轮次
 
