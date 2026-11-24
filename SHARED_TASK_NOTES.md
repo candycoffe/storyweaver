@@ -80,5 +80,5 @@
 - 完成项：React Router 7 路由表（`/`、`/projects/:id/{setup,tree,bible,shots,export}`，`/projects/:id` 重定向到 setup）；AppShell（返回项目列表、项目名、当前步骤、保存状态徽标、5 步导航）；QueryClientProvider + TanStack Query；`useProject` 与 `apiFetch`（统一 `ApiError`）；Tailwind v4 + shadcn 基础组件（button / input / textarea / label / card / badge）与 `@/` 别名；openapi-typescript 生成 `src/api/schema.d.ts`，`pnpm gen:api` 一键刷新；Vite `/api` 代理到 8000；删除 Vite demo 资源
 - 测试/验证：`uv run pytest -q` 49 passed；`pnpm build` 通过；`pnpm lint` 无警告；`git diff --check` 退出码 0；开发服务器冒烟：`/api/v1/health` 与 `/` 均 200，`/src/main.tsx`、`App.tsx`、`router.tsx`、`app-shell.tsx`、`index.css` 由 Vite 编译返回 200
 - 说明：`openapi-typescript@7.13.0` 的 peer 为 TypeScript ^5.x，TS 7.0.2 下其编译 API（`ts.factory`）不可用，故将前端 TypeScript 降到 5.9.3；符合“API 类型必须由 openapi-typescript 生成”的约束，未手写接口类型。浏览器 MCP 不在循环白名单，本轮未做浏览器级视觉验证；各步骤页暂为占位骨架，由第 5–7 轮接入
-- 提交：待补（本地 `w1/loop`，未 push）
+- 提交：`c3c9e99`（本地 `w1/loop`，未 push）
 - 阻塞：无
