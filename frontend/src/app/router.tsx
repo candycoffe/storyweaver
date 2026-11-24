@@ -1,0 +1,28 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom'
+
+import { BiblePage } from '@/pages/bible-page'
+import { ExportPage } from '@/pages/export-page'
+import { NotFoundPage } from '@/pages/not-found-page'
+import { ProjectListPage } from '@/pages/project-list-page'
+import { SetupPage } from '@/pages/setup-page'
+import { ShotsPage } from '@/pages/shots-page'
+import { TreePage } from '@/pages/tree-page'
+
+import { AppShell } from './app-shell'
+
+export const router = createBrowserRouter([
+  { path: '/', element: <ProjectListPage /> },
+  {
+    path: '/projects/:projectId',
+    element: <AppShell />,
+    children: [
+      { index: true, element: <Navigate to="setup" replace /> },
+      { path: 'setup', element: <SetupPage /> },
+      { path: 'tree', element: <TreePage /> },
+      { path: 'bible', element: <BiblePage /> },
+      { path: 'shots', element: <ShotsPage /> },
+      { path: 'export', element: <ExportPage /> },
+    ],
+  },
+  { path: '*', element: <NotFoundPage /> },
+])
