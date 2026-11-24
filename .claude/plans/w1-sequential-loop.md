@@ -121,7 +121,13 @@ cd "d:/故事编织机" && git diff --check
 
 ## 7. 启动命令（仅在预检全部通过后执行）
 
-在项目根目录、新终端中运行；使用 Git Bash：
+在项目根目录、新终端中运行；使用 Git Bash。已提供启动脚本：
+
+```bash
+bash .claude/plans/start-w1-loop.sh
+```
+
+下面是脚本的展开逻辑（便于审阅/修改）：
 
 ```bash
 cd "d:/故事编织机"
