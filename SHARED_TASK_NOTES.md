@@ -27,7 +27,7 @@
 - [x] 2 项目 API：CRUD + 列表统计 + pytest
 - [x] 3 树/节点 API：tree / nodes / select / ending / delete + path service + pytest
 - [x] 4 前端壳：router / AppShell / QueryClient / openapi 类型 / shadcn 基础
-- [ ] 5 项目列表页 + 设置页（RHF + Zod）
+- [x] 5 项目列表页 + 设置页（RHF + Zod）
 - [ ] 6 故事树页：React Flow + dagre + 详情面板 + mock 候选
 - [ ] 7 收尾：占位页 + de-sloppify + 全量验证 + 文档进度
 
@@ -41,7 +41,7 @@
 - [ ] 级联删除（API + DB 已测，待 UI 确认交互）
 - [ ] mock 候选可见
 - [ ] 标记结束
-- [ ] 保存状态
+- [x] 保存状态（设置页显示未保存/保存中/已保存；AppShell 保留服务端同步徽标）
 - [x] 类型生成（`pnpm gen:api` 从 FastAPI OpenAPI 生成 `src/api/schema.d.ts`）
 
 ## 每轮记录
@@ -81,4 +81,12 @@
 - 测试/验证：`uv run pytest -q` 49 passed；`pnpm build` 通过；`pnpm lint` 无警告；`git diff --check` 退出码 0；开发服务器冒烟：`/api/v1/health` 与 `/` 均 200，`/src/main.tsx`、`App.tsx`、`router.tsx`、`app-shell.tsx`、`index.css` 由 Vite 编译返回 200
 - 说明：`openapi-typescript@7.13.0` 的 peer 为 TypeScript ^5.x，TS 7.0.2 下其编译 API（`ts.factory`）不可用，故将前端 TypeScript 降到 5.9.3；符合“API 类型必须由 openapi-typescript 生成”的约束，未手写接口类型。浏览器 MCP 不在循环白名单，本轮未做浏览器级视觉验证；各步骤页暂为占位骨架，由第 5–7 轮接入
 - 提交：`c3c9e99`（本地 `w1/loop`，未 push）
+- 阻塞：无
+
+### 第 5 轮 · 2026-11-25 · 项目列表页 + 设置页
+
+- 完成项：项目列表页（加载骨架、空态、错误重试；卡片显示标题/灵感或主旨/节点数/镜头数/更新时间；新建项目弹窗；打开；删除二次确认并调用级联删除）；`src/api/projects.ts` 增加列表/新建/更新/删除 hooks 与缓存失效；项目设置页（RHF + Zod）：基本信息、文风卡（预设 chips/描述/样例字数）、画风卡（预设 chips/描述/参考图占位）、故事圣经六个可编辑字段；“保存并进入故事树”；未保存修改在站内路由与关闭页面时提示；原生 `<dialog>` 组件与文风/画风预设常量
+- 测试/验证：`uv run pytest -q` 49 passed；`pnpm build` 通过；`pnpm lint` 无警告；`git diff --check` 退出码 0；Vite 开发服务器对本轮 6 个模块均返回 200；用临时 SQLite 启动真实后端，按前端载荷完成创建 → PATCH 风格卡/故事圣经（中文 JSON）→ 列表统计 → 删除（204），临时库已清理
+- 说明：浏览器 MCP 工具未获授权，未做浏览器点击级验证；列表页与设置页的端到端点击验证留到第 6/7 轮。导入/导出 JSON、参考图上传、AI 生成风格卡/故事圣经属于后续周次，本轮未实现，也未新增设计范围
+- 提交：`5d51140`（本地 `w1/loop`，未 push）
 - 阻塞：无
