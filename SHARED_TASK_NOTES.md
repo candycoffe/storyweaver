@@ -19,7 +19,7 @@
 - [x] git 仓库 + `main` 分支 + 首次提交
 - [x] 运行手册 READY
 - [x] 创建 `w1/loop` 分支（当前分支）
-- [x] `claude -p` 冒烟测试通过（返回 OK；当前模型不支持 `--max-budget-usd`，预算改为人工软上限）
+- [x] `claude -p` 冒烟测试通过（返回 OK；当前模型不支持 `--max-budget-usd`，预算不设上限）
 
 ## 轮次
 

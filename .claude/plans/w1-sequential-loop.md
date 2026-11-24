@@ -1,6 +1,6 @@
 # W1 Sequential Loop Runbook
 
-> 状态：**READY — 预检通过，等待用户启动**
+> 状态：**COMPLETED — W1 验收通过（2026-11-25）**
 > 生成日期：2026-11-24（preflight 完成）
 > 模式：`sequential` + `safe`
 > 分支：`w1/loop`（由 `main` 创建）
@@ -20,7 +20,7 @@
 | W1 决策 | ✅ 已确认 | D1 后端 mock provider；D2 React Flow 12.12.1；D3 W1 仅手动根节点 |
 | 循环计划目录 | ✅ 已创建 | `.claude/plans/` |
 
-**结论**：3 项安全检查全部通过，循环可启动。启动前请确认第 6 节预算与第 10 节启动参数。
+**结论**：3 项安全检查全部通过；循环已执行 7 轮，W1 验收清单全部通过。
 
 ---
 
@@ -73,7 +73,7 @@ git switch -c w1/loop
 
 **第 1–7 轮（每轮独立 `claude -p`，fresh context）**
 
-1. 数据层：8 张表模型 + `create_all` + SQLite PRAGMA + seed；pytest
+1. 数据层：7 张表模型 + `create_all` + SQLite PRAGMA + seed；pytest
 2. 项目 API：CRUD + 列表统计；pytest
 3. 树/节点 API：tree/nodes/select/ending/delete + path service；pytest
 4. 前端壳：router / AppShell / QueryClient / openapi 类型 / shadcn 基础

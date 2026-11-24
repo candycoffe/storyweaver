@@ -67,13 +67,14 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 安装后跑 `npm ls` 看 peer 警告；React 19 下优先升级库，不要直接 `--force`。
 
-## 当前进度（2026-11-24）
+## 当前进度（2026-11-25）
 
 - 设计说明完成 v0.1。
-- 前端基础骨架已建：`frontend/`（Vite 8.3 + React 19.3 + TypeScript 7.0 + Oxlint），依赖已装，`pnpm build` / `pnpm lint` 通过；Tailwind / shadcn / React Flow 尚未加入。
-- 后端 preflight 完成：`backend/`（FastAPI + `/api/v1/health`），`uv run pytest` 2 passed；8 张表与业务 API 未开始。
-- W1 循环已就绪：`sequential` + `safe`，工作分支 `w1/loop`，运行手册 `.claude/plans/w1-sequential-loop.md`。
-- 下一步 **W1**：按运行手册执行 7 轮循环（数据层 → 项目 API → 树 API → 前端壳 → 列表/设置页 → 故事树 → 收尾）。
+- **W1 完成**：项目列表 / 设置 / 故事树可点；SQLite 7 张表；项目、树、节点、候选 mock API 打通；设定集 / 分镜 / 导出为标注 W3 的占位页。
+- 验证：后端 `uv run pytest -q` **58 passed**；前端 `pnpm build` / `pnpm lint` 通过；真实 API 端到端覆盖新建项目、10 节点、路径切换、刷新持久化、候选/换一批、标记结束、级联删除。
+- 实现偏差：数据层按设计说明实际为 **7 张表**（此前“8 张”是计数笔误）；TypeScript 因 `openapi-typescript` peer 约束降到 **5.9.3**；画布态使用组件内 `useState`，未引入 Zustand（W1 无跨页画布态，暂不安装）。
+- 已知限制：浏览器点击级视觉验证未做（浏览器 MCP 未授权）；前端包约 786 kB（React Flow），后续按路由拆包。
+- 下一步 **W2**：接入真实模型，做故事圣经、风格卡、候选生成与三种写作模式。
 
 ## 协作规则
 
