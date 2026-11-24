@@ -1,17 +1,20 @@
-"""项目相关请求/响应模型。
+"""项目与故事树请求/响应模型。
 
 JSON 列（文风卡、画风卡、故事圣经）在数据库里存 TEXT；API 层暴露为对象，
-避免前端自行解析字符串。
+避免前端自行解析字符串。节点的 `is_ending` 在库里是 0/1，API 层暴露为布尔值。
 """
 
 from __future__ import annotations
 
 import json
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.models import Project
+from app.models import Node, Project
+
+WritingMode = Literal["ai", "human", "polish"]
+NodeStatus = Literal["candidate", "selected", "branch"]
 
 
 class ProjectCreate(BaseModel):
@@ -109,4 +112,115 @@ def project_to_list_item(
     base = project_to_read(project)
     return ProjectListItem(
         **base.model_dump(), node_count=node_count, shot_count=shot_count
+    )
+
+
+# --- 故事树（设计说明 2.2 / 3.1 / 5.2） ---
+
+
+def _clean_required(value: str | None) -> str | None:
+    """必填文本：去掉首尾空白；空串视为非法。"""
+    if value is None:
+        return None
+    value = value.strip()
+    if not value:
+        raise ValueError("内容不能为空")
+    return value
+
+
+class NodeCreate(BaseModel):
+    """新建节点：`parent_id` 为空即根节点（每项目唯一）。"""
+
+    title: str = Field(min_length=1)
+    summary: str = Field(min_length=1)
+    core: str | None = None
+    content: str | None = None
+    parent_id: str | None = None
+    writing_mode: WritingMode = "ai"
+    order_index: int | None = Field(default=None, ge=0)
+    position_x: float | None = None
+    position_y: float | None = None
+
+    @field_validator("title", "summary")
+    @classmethod
+    def _required_not_blank(cls, value: str) -> str:
+        cleaned = _clean_required(value)
+        assert cleaned is not None
+        return cleaned
+
+
+class NodeUpdate(BaseModel):
+    title: str | None = None
+    summary: str | None = None
+    core: str | None = None
+    content: str | None = None
+    writing_mode: WritingMode | None = None
+    order_index: int | None = Field(default=None, ge=0)
+    position_x: float | None = None
+    position_y: float | None = None
+
+    @field_validator("title", "summary")
+    @classmethod
+    def _optional_not_blank(cls, value: str | None) -> str | None:
+        return _clean_required(value)
+
+
+class NodeEndingUpdate(BaseModel):
+    is_ending: bool
+
+
+class NodeRead(BaseModel):
+    id: str
+    project_id: str
+    parent_id: str | None
+    selected_child_id: str | None
+    title: str
+    summary: str
+    core: str | None
+    content: str | None
+    writing_mode: WritingMode
+    status: NodeStatus
+    is_ending: bool
+    order_index: int
+    position_x: float | None
+    position_y: float | None
+    created_at: str
+    updated_at: str
+
+
+class SelectNodeResult(BaseModel):
+    """选中节点后的路径切换结果（设计说明 5.6）。"""
+
+    active_node_id: str
+    active_path: list[str]
+    switched_from: list[str]
+
+
+class StoryTreeRead(BaseModel):
+    """整棵树 + 当前路径（设计说明 5.2 `GET /projects/{id}/tree`）。"""
+
+    nodes: list[NodeRead]
+    active_node_id: str | None
+    active_path: list[str]
+    node_count: int
+
+
+def node_to_read(node: Node) -> NodeRead:
+    return NodeRead(
+        id=node.id,
+        project_id=node.project_id,
+        parent_id=node.parent_id,
+        selected_child_id=node.selected_child_id,
+        title=node.title,
+        summary=node.summary,
+        core=node.core,
+        content=node.content,
+        writing_mode=node.writing_mode,
+        status=node.status,
+        is_ending=bool(node.is_ending),
+        order_index=node.order_index,
+        position_x=node.position_x,
+        position_y=node.position_y,
+        created_at=node.created_at,
+        updated_at=node.updated_at,
     )
