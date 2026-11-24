@@ -112,7 +112,7 @@ cd "d:/故事编织机" && git diff --check
 
 1. **成功**：W1 验收 10 项全部通过（新建项目、10 节点、路径切换、刷新不丢、级联删除、mock 候选可见、标记结束、保存状态、类型生成、构建通过）
 2. **轮次上限**：7 轮
-3. **预算上限**：总计 12 美元（每轮 `--max-budget-usd 2`）
+3. **预算软上限**：总计约 12 美元；当前自定义模型（`deepseek-v4.1-flash-1017`）不支持 `--max-budget-usd`，需每轮后人工核对供应商用量，超过即停
 4. **时间上限**：3 小时
 5. **无进展**：连续 2 轮没有新增通过项
 6. **阻塞**：出现未决设计冲突、权限拒绝或网络阻塞
@@ -129,15 +129,20 @@ export ECC_HOOK_PROFILE=strict
 mkdir -p .claude/plans
 LOG=".claude/plans/w1-loop.log"
 : > "$LOG"
+START=$(date +%s)
+MAX_SECONDS=10800
 
 for i in 1 2 3 4 5 6 7; do
+  NOW=$(date +%s)
+  if [ $((NOW - START)) -ge $MAX_SECONDS ]; then
+    echo "LOOP_STOP 时间上限 3 小时" | tee -a "$LOG"; break
+  fi
   echo "===== W1 LOOP ROUND $i =====" | tee -a "$LOG"
-  OUT=$(claude -p \
+  OUT=$(timeout 2700 claude -p \
     --permission-mode acceptEdits \
     --allowedTools Read Write Edit Bash Glob Grep \
-    --max-budget-usd 2 \
     --output-format text \
-    "读取 .claude/plans/w1-sequential-loop.md、SHARED_TASK_NOTES.md 和故事编织机_V1设计说明.md。只执行 SHARED_TASK_NOTES.md 中下一个未完成轮次。完成后运行第 5 节全部质量门禁；全绿才允许在 w1/loop 分支提交，并更新 SHARED_TASK_NOTES.md。若触发第 6 节任一停止条件，只输出一行 LOOP_STOP 和原因，不要继续。不要扩大到 W1 之外。") || { echo "claude -p 失败，停止" | tee -a "$LOG"; break; }
+    "读取 .claude/plans/w1-sequential-loop.md、SHARED_TASK_NOTES.md 和故事编织机_V1设计说明.md。只执行 SHARED_TASK_NOTES.md 中下一个未完成轮次。完成后运行第 5 节全部质量门禁；全绿才允许在 w1/loop 分支提交，并更新 SHARED_TASK_NOTES.md。若触发第 6 节任一停止条件，只输出一行 LOOP_STOP 和原因，不要继续。不要扩大到 W1 之外。") || { echo "claude -p 失败或单轮超时，停止" | tee -a "$LOG"; break; }
   printf '%s\n' "$OUT" | tee -a "$LOG"
   printf '%s\n' "$OUT" | grep -q "LOOP_STOP" && break
 done
@@ -145,9 +150,11 @@ done
 
 注意：
 
-- `--permission-mode acceptEdits` 只自动接受编辑；Bash 命令仍可能触发权限提示。若要完全无人值守，需要另行评估 `bypassPermissions` 的风险，**本手册不默认使用**。
+- 当前自定义模型 `deepseek-v4.1-flash-1017` 会输出 `[claude-code:unrecognized_model]` 警告，但实测**不影响** `claude -p` 执行；该警告在 stderr，不进入 `$OUT`。
+- `--max-budget-usd` 已移除：该参数对当前自定义模型会直接报 `Exceeded USD budget`，无法作为门禁。预算改为第 6 节的**人工软上限**。
+- 每轮 `timeout 2700`（45 分钟），外层总计 3 小时；`timeout` 在 Git Bash 中已确认可用。
+- `--permission-mode acceptEdits` 自动接受编辑；Bash 通过 `--allowedTools` 放行。若仍出现权限提示，说明当前 CLI 不接受该组合，需要人工在终端确认。
 - 循环不会 push、不会合并 `main`、不会安装新依赖、不会改设计说明的既定范围。
-- 若 CLI 不支持 `--max-budget-usd`，去掉该参数并把第 6 节的预算上限改为人工监控。
 
 ---
 
