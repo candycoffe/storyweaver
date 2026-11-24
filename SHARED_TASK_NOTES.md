@@ -25,7 +25,7 @@
 
 - [x] 1 数据层：7 张表 + `create_all` + SQLite PRAGMA + seed + pytest（设计说明第 4 节实际为 7 张表；runbook 的“8 张表”为计数笔误）
 - [x] 2 项目 API：CRUD + 列表统计 + pytest
-- [ ] 3 树/节点 API：tree / nodes / select / ending / delete + path service + pytest
+- [x] 3 树/节点 API：tree / nodes / select / ending / delete + path service + pytest
 - [ ] 4 前端壳：router / AppShell / QueryClient / openapi 类型 / shadcn 基础
 - [ ] 5 项目列表页 + 设置页（RHF + Zod）
 - [ ] 6 故事树页：React Flow + dagre + 详情面板 + mock 候选
@@ -36,7 +36,7 @@
 - [x] 构建通过（`pnpm build` / `pnpm lint`）
 - [ ] 新建项目（端到端）
 - [ ] 手动长 10 个节点
-- [ ] 路径切换
+- [x] 路径切换（后端 API + 19 项测试；UI 待第 6 轮接线后做端到端复核）
 - [ ] 刷新不丢数据
 - [ ] 级联删除（API + DB 已测，待 UI 确认交互）
 - [ ] mock 候选可见
@@ -62,4 +62,15 @@
 - 门禁：`uv run pytest -q` 30 passed；`pnpm build` 通过；`pnpm lint` 通过；`git diff --check` 无空白错误（仅 CRLF 提示）
 - 说明：`story-bible:generate`、`style-cards:generate` 等生成类接口按计划留到 W2；未新增设计范围
 - 提交：`632070f`（本地 `w1/loop`，未 push）
+- 阻塞：无
+
+### 第 3 轮 · 2026-11-24 · 树/节点 API
+
+- 完成项：`GET /projects/{id}/tree`；`POST /projects/{id}/nodes`（根节点唯一、根自动进入当前路径、子节点默认候选、同级 `order_index` 自增）；`PATCH /nodes/{id}`（标题/摘要/核心/正文/写作模式/排序/画布位置）；`DELETE /nodes/{id}`（级联子分支）；`POST /nodes/{id}/select`（路径切换）；`POST /nodes/{id}/ending`（标记/取消结尾）
+- 路径服务：新增 `app/path_service.py`，从根沿 `selected_child_id` 计算当前路径；选中任意节点时补齐「根 → 节点」整条祖先链，并让路径以该节点为末端；旧路径节点回到 `branch`，未选候选保持 `candidate`；删除后修复 `active_node_id` 与状态
+- 测试：49 passed（新增 19 项：空树/未知项目/创建根/唯一根/子节点排序/创建校验/路径切换/深层祖先链/选中根/结尾开关/节点编辑/编辑校验/删除叶子/删除分支/删除活动子树/删除根/删除未知节点/节点计数）
+- 门禁：`uv run pytest -q` 49 passed；`pnpm build` 通过；`pnpm lint` 通过；`git diff --check` 退出码 0（仅 CRLF 提示）
+- 说明：设计说明 3.1 只写“父节点 `selected_child_id` 指向它”，未明确后继；按 5.6 示例（`active_node_id` 即路径末端）实现为“选中节点即路径末端”，旧后继保留为 `branch`，可再次选中恢复。`core` 在 2.2 写“必填”但第 4 节表结构为 nullable，本轮按表结构实现为可选，前端可在第 6 轮做必填校验
+- 范围：候选生成、正文生成/润色、`GET /nodes/{id}/revisions` 属于 W2，本轮未实现
+- 提交：`5e472cc`（本地 `w1/loop`，未 push）
 - 阻塞：无
