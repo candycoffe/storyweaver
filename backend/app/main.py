@@ -4,8 +4,17 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.db import SessionLocal, init_db
+from app.errors import (
+    AppError,
+    handle_app_error,
+    handle_http_error,
+    handle_validation_error,
+)
+from app.routers import projects
 from app.seed import seed_defaults
 
 
@@ -27,7 +36,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_exception_handler(AppError, handle_app_error)
+app.add_exception_handler(RequestValidationError, handle_validation_error)
+app.add_exception_handler(StarletteHTTPException, handle_http_error)
+
 api = APIRouter(prefix="/api/v1")
+api.include_router(projects.router)
 
 
 @api.get("/health")
