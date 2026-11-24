@@ -28,7 +28,7 @@
 - [x] 3 树/节点 API：tree / nodes / select / ending / delete + path service + pytest
 - [x] 4 前端壳：router / AppShell / QueryClient / openapi 类型 / shadcn 基础
 - [x] 5 项目列表页 + 设置页（RHF + Zod）
-- [ ] 6 故事树页：React Flow + dagre + 详情面板 + mock 候选
+- [x] 6 故事树页：React Flow + dagre + 详情面板 + mock 候选
 - [ ] 7 收尾：占位页 + de-sloppify + 全量验证 + 文档进度
 
 ## W1 验收清单（滚动）
@@ -38,9 +38,9 @@
 - [ ] 手动长 10 个节点
 - [x] 路径切换（后端 API + 19 项测试；UI 待第 6 轮接线后做端到端复核）
 - [ ] 刷新不丢数据
-- [ ] 级联删除（API + DB 已测，待 UI 确认交互）
-- [ ] mock 候选可见
-- [ ] 标记结束
+- [x] 级联删除（树页二次确认 → DELETE；API/DB 测试 + 真实后端冒烟）
+- [x] mock 候选可见（树页候选卡片渲染；生成 API 冒烟 + Vite 编译通过；浏览器点击级验证未做）
+- [x] 标记结束（顶栏/详情面板按钮 + API 测试）
 - [x] 保存状态（设置页显示未保存/保存中/已保存；AppShell 保留服务端同步徽标）
 - [x] 类型生成（`pnpm gen:api` 从 FastAPI OpenAPI 生成 `src/api/schema.d.ts`）
 
@@ -89,4 +89,15 @@
 - 测试/验证：`uv run pytest -q` 49 passed；`pnpm build` 通过；`pnpm lint` 无警告；`git diff --check` 退出码 0；Vite 开发服务器对本轮 6 个模块均返回 200；用临时 SQLite 启动真实后端，按前端载荷完成创建 → PATCH 风格卡/故事圣经（中文 JSON）→ 列表统计 → 删除（204），临时库已清理
 - 说明：浏览器 MCP 工具未获授权，未做浏览器点击级验证；列表页与设置页的端到端点击验证留到第 6/7 轮。导入/导出 JSON、参考图上传、AI 生成风格卡/故事圣经属于后续周次，本轮未实现，也未新增设计范围
 - 提交：`5d51140`（本地 `w1/loop`，未 push）
+- 阻塞：无
+
+### 第 6 轮 · 2026-11-25 · 故事树页
+
+- 完成项（后端，D1 mock provider）：`POST /api/v1/nodes/{id}/candidates:generate`，一次 3–5 个候选并直接落库为 `candidate` 子节点（可编辑、可选中、未选保留）；新增 `app/mock_llm.py` 固定模板轮换，按同级已有标题偏移实现「换一批」不重复；`instruction` 接收但 mock 不参与内容
+- 完成项（前端）：安装 `@xyflow/react@12.12.1` + `@dagrejs/dagre@3.1.3`（第 6 轮计划明确要求，其余依赖未动）；树页 = React Flow + dagre 自上而下自动布局、当前路径高亮/未选分支灰显、minimap/缩放控件、节点数与 >500 节点提示；右侧节点详情（标题/事件/核心必填校验、正文、写作模式 ai/human/polish、保存、选中、从此分支、标记/取消结束、删除）；底部候选区（候选卡片、编辑、选中、换一批、自己写一个）；生成分支弹窗（3/4/5 + 指令）；空树引导手动根节点；删除二次确认；`src/api/tree.ts` 统一树查询与 6 个 mutation，成功后失效树/项目/列表缓存
+- 测试：58 passed（新增 9 项候选 API：落库字段/换一批不重复/order_index 续排/3–5 校验/404/选中入路径/候选可编辑/旧分支生成不改当前路径）
+- 门禁：`uv run pytest -q` 58 passed；`pnpm build` 通过（仅 React Flow 体积警告，783 kB）；`pnpm lint` 无警告；`git diff --check` 退出码 0（仅 CRLF 提示）
+- 真实后端冒烟（临时 SQLite，已删除）：建项目 → 根 + 9 个子节点逐个创建并选中（10 节点，path 长度 10）→ 生成 3 候选 → 中间节点再生成 3 个未选分支（共 17 节点）→ 标记结束 → 重新 GET 数据仍在 → 删除根节点级联清空（204，node_count 0）→ 删除项目；Vite 开发服务器对本轮 8 个新模块均返回 200
+- 说明：浏览器 MCP 仍不在循环白名单，未做点击级视觉验证，UI 证据为类型检查 + 构建 + Vite 编译 + 真实 API 冒烟；真实模型候选、`llm_calls` 日志、正文生成/润色仍属 W2；分支折叠/节点搜索未做（W1 只需 minimap + 节点数）；画布按 dagre 自动布局、暂不允许拖拽，`position_x/y` 保留给后续
+- 提交：`9b27272`（本地 `w1/loop`，未 push）
 - 阻塞：无
