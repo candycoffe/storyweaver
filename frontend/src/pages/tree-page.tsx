@@ -57,6 +57,7 @@ export function TreePage() {
     setActionError(null)
     try {
       await selectNode.mutateAsync(nodeId)
+      setSelectedNodeId(nodeId)
     } catch (error) {
       setActionError(readableError(error, '切换路径失败，请重试'))
     }

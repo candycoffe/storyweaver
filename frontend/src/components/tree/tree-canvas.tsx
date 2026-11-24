@@ -116,7 +116,7 @@ export function TreeCanvas({
         elementsSelectable
         fitView
         fitViewOptions={{ padding: 0.2 }}
-        minZoom={0.2}
+        minZoom={0.55}
         maxZoom={1.5}
       >
         <Background gap={16} />
