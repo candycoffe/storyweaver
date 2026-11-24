@@ -1,29 +1,350 @@
-import { BookOpen } from 'lucide-react'
+import { useState } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm } from 'react-hook-form'
+import { BookOpen, Loader2, Plus } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { z } from 'zod'
 
-import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { useCreateProject, useDeleteProject, useProjectList } from '@/api/projects'
+import { ApiError } from '@/api/http'
+import type { Project, ProjectListItem } from '@/api/types'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Dialog } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 
-/** 项目列表入口；列表与新建流程在第 5 轮接入。 */
+const createProjectSchema = z.object({
+  title: z.string().trim().min(1, '请输入项目标题').max(200, '标题最多 200 字'),
+  inspiration: z.string(),
+  theme: z.string(),
+})
+
+type CreateProjectValues = z.infer<typeof createProjectSchema>
+
+const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+function formatDate(value: string): string {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
+}
+
+function readableError(error: unknown, fallback: string): string {
+  return error instanceof ApiError ? error.message : fallback
+}
+
+interface NewProjectDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onCreated: (project: Project) => void
+}
+
+/** 新建项目弹窗：只填标题、灵感、主旨（设计说明 2.0）。 */
+function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogProps) {
+  const createProject = useCreateProject()
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<CreateProjectValues>({
+    resolver: zodResolver(createProjectSchema),
+    defaultValues: { title: '', inspiration: '', theme: '' },
+  })
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen) {
+      reset()
+      setSubmitError(null)
+    }
+    onOpenChange(nextOpen)
+  }
+
+  const onSubmit = handleSubmit(async (values) => {
+    setSubmitError(null)
+    try {
+      const project = await createProject.mutateAsync({
+        title: values.title.trim(),
+        inspiration: values.inspiration.trim() || null,
+        theme: values.theme.trim() || null,
+      })
+      reset()
+      onCreated(project)
+    } catch (error) {
+      setSubmitError(readableError(error, '创建项目失败，请稍后重试'))
+    }
+  })
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={handleOpenChange}
+      title="新建项目"
+      description="先给故事一个标题，灵感和主旨可以稍后再补。"
+    >
+      <form className="space-y-4" onSubmit={onSubmit} noValidate>
+        <div className="space-y-2">
+          <Label htmlFor="new-project-title">标题</Label>
+          <Input
+            id="new-project-title"
+            placeholder="例如：雨夜旧书店"
+            aria-invalid={errors.title ? true : undefined}
+            {...register('title')}
+          />
+          {errors.title ? (
+            <p className="text-xs text-destructive">{errors.title.message}</p>
+          ) : null}
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="new-project-inspiration">灵感</Label>
+          <Textarea
+            id="new-project-inspiration"
+            placeholder="一句话灵感，例如：一个只在雨夜开门的旧书店"
+            {...register('inspiration')}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="new-project-theme">主旨</Label>
+          <Textarea
+            id="new-project-theme"
+            placeholder="想表达什么，例如：告别与重逢"
+            {...register('theme')}
+          />
+        </div>
+
+        {submitError ? <p className="text-sm text-destructive">{submitError}</p> : null}
+
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+            取消
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
+            创建并进入设置
+          </Button>
+        </div>
+      </form>
+    </Dialog>
+  )
+}
+
+interface DeleteProjectDialogProps {
+  project: ProjectListItem | null
+  onOpenChange: (open: boolean) => void
+  onDeleted: (projectId: string) => void
+}
+
+/** 删除项目二次确认；级联清理由后端外键完成。 */
+function DeleteProjectDialog({ project, onOpenChange, onDeleted }: DeleteProjectDialogProps) {
+  const deleteProject = useDeleteProject()
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen) {
+      setDeleteError(null)
+    }
+    onOpenChange(nextOpen)
+  }
+
+  async function handleDelete() {
+    if (!project) {
+      return
+    }
+    setDeleteError(null)
+    try {
+      await deleteProject.mutateAsync(project.id)
+      onDeleted(project.id)
+    } catch (error) {
+      setDeleteError(readableError(error, '删除失败，请稍后重试'))
+    }
+  }
+
+  return (
+    <Dialog
+      open={project !== null}
+      onOpenChange={handleOpenChange}
+      title="删除项目"
+      description={`将删除「${project?.title ?? ''}」及其全部节点、设定集和分镜，无法恢复。`}
+    >
+      <div className="space-y-4">
+        {deleteError ? <p className="text-sm text-destructive">{deleteError}</p> : null}
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
+            取消
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={deleteProject.isPending}
+            onClick={() => void handleDelete()}
+          >
+            {deleteProject.isPending ? (
+              <Loader2 aria-hidden="true" className="animate-spin" />
+            ) : null}
+            确认删除
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  )
+}
+
+function ProjectCard({
+  project,
+  onDelete,
+}: {
+  project: ProjectListItem
+  onDelete: (project: ProjectListItem) => void
+}) {
+  const logline = project.inspiration?.trim() || project.theme?.trim() || '暂无灵感描述'
+
+  return (
+    <Card className="gap-4 py-5">
+      <CardHeader className="space-y-1">
+        <CardTitle className="truncate text-base" title={project.title}>
+          {project.title}
+        </CardTitle>
+        <CardDescription className="line-clamp-2 min-h-10">{logline}</CardDescription>
+      </CardHeader>
+
+      <CardContent className="space-y-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <Badge variant="secondary">{project.node_count} 节点</Badge>
+          <Badge variant="outline">{project.shot_count} 镜</Badge>
+          <span>更新于 {formatDate(project.updated_at)}</span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button asChild size="sm">
+            <Link to={`/projects/${project.id}/setup`}>打开</Link>
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => onDelete(project)}>
+            删除
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+function ProjectListSkeleton() {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+      {[0, 1, 2].map((key) => (
+        <Card key={key} className="gap-4 py-5">
+          <CardHeader className="space-y-2">
+            <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
+            <div className="h-4 w-full animate-pulse rounded bg-muted" />
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+            <div className="h-8 w-24 animate-pulse rounded bg-muted" />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+/** 项目列表入口（设计说明 2.0）：加载、空态、新建、打开、删除。 */
 export function ProjectListPage() {
+  const navigate = useNavigate()
+  const { data, isPending, isError, error, refetch } = useProjectList()
+  const [createOpen, setCreateOpen] = useState(false)
+  const [projectToDelete, setProjectToDelete] = useState<ProjectListItem | null>(null)
+
+  const projects = data?.items ?? []
+
   return (
     <div className="min-h-full bg-muted/30">
       <header className="border-b bg-card">
-        <div className="mx-auto flex w-full max-w-[1400px] items-center gap-3 px-4 py-6">
+        <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center gap-3 px-4 py-6">
           <BookOpen aria-hidden="true" className="size-6" />
-          <div>
+          <div className="mr-auto">
             <h1 className="text-xl font-semibold">故事编织机</h1>
             <p className="text-sm text-muted-foreground">本地工作台 · 数据存在本机 SQLite</p>
           </div>
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus aria-hidden="true" />
+            新建项目
+          </Button>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1400px] px-4 py-6">
-        <Card className="border-dashed">
-          <CardHeader>
-            <CardTitle>项目列表</CardTitle>
-            <CardDescription>项目卡片、新建项目与空状态将在第 5 轮接入。</CardDescription>
-          </CardHeader>
-        </Card>
+      <main className="mx-auto w-full max-w-[1400px] space-y-4 px-4 py-6">
+        {isPending ? <ProjectListSkeleton /> : null}
+
+        {isError ? (
+          <Card className="border-destructive/40">
+            <CardHeader>
+              <CardTitle>项目列表加载失败</CardTitle>
+              <CardDescription>{readableError(error, '请确认后端服务正在运行')}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button variant="outline" onClick={() => void refetch()}>
+                重试
+              </Button>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {!isPending && !isError && projects.length === 0 ? (
+          <Card className="border-dashed">
+            <CardHeader>
+              <CardTitle>还没有项目</CardTitle>
+              <CardDescription>从一个标题开始，让故事慢慢长出来。</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button onClick={() => setCreateOpen(true)}>
+                <Plus aria-hidden="true" />
+                新建项目
+              </Button>
+            </CardContent>
+          </Card>
+        ) : null}
+
+        {!isPending && !isError && projects.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {projects.map((project) => (
+              <ProjectCard key={project.id} project={project} onDelete={setProjectToDelete} />
+            ))}
+          </div>
+        ) : null}
       </main>
+
+      <NewProjectDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        onCreated={(project) => {
+          setCreateOpen(false)
+          navigate(`/projects/${project.id}/setup`)
+        }}
+      />
+
+      <DeleteProjectDialog
+        project={projectToDelete}
+        onOpenChange={(open) => {
+          if (!open) {
+            setProjectToDelete(null)
+          }
+        }}
+        onDeleted={() => setProjectToDelete(null)}
+      />
     </div>
   )
 }

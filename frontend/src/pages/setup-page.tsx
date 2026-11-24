@@ -1,10 +1,452 @@
-import { StepPlaceholder } from './step-placeholder'
+import { useEffect, useState } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useForm, useWatch } from 'react-hook-form'
+import { Loader2, Save } from 'lucide-react'
+import { useBlocker, useNavigate, useParams } from 'react-router-dom'
+import { z } from 'zod'
 
-export function SetupPage() {
+import { ApiError } from '@/api/http'
+import { useProject, useUpdateProject } from '@/api/projects'
+import type { Project, ProjectUpdate } from '@/api/types'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { VISUAL_STYLE_PRESETS, WRITING_STYLE_PRESETS } from '@/lib/style-presets'
+
+const setupSchema = z.object({
+  title: z.string().trim().min(1, '请输入项目标题').max(200, '标题最多 200 字'),
+  inspiration: z.string(),
+  theme: z.string(),
+  writingPresets: z.array(z.string()),
+  writingDescription: z.string(),
+  writingSample: z.string(),
+  visualPresets: z.array(z.string()),
+  visualDescription: z.string(),
+  bibleLogline: z.string(),
+  bibleCharacters: z.string(),
+  bibleWorld: z.string(),
+  bibleTone: z.string(),
+  bibleRules: z.string(),
+  bibleEndingDirection: z.string(),
+})
+
+type SetupFormValues = z.infer<typeof setupSchema>
+
+function textValue(value: unknown): string {
+  if (typeof value === 'string') {
+    return value
+  }
+  if (value === null || value === undefined) {
+    return ''
+  }
+  try {
+    return JSON.stringify(value, null, 2)
+  } catch {
+    return String(value)
+  }
+}
+
+function stringArrayValue(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string')
+    : []
+}
+
+function toFormValues(project: Project): SetupFormValues {
+  const writing = project.writing_style ?? {}
+  const visual = project.visual_style ?? {}
+  const bible = project.story_bible ?? {}
+
+  return {
+    title: project.title,
+    inspiration: project.inspiration ?? '',
+    theme: project.theme ?? '',
+    writingPresets: stringArrayValue(writing.presets),
+    writingDescription: textValue(writing.description),
+    writingSample: textValue(writing.sample),
+    visualPresets: stringArrayValue(visual.presets),
+    visualDescription: textValue(visual.description),
+    bibleLogline: textValue(bible.logline),
+    bibleCharacters: textValue(bible.characters),
+    bibleWorld: textValue(bible.world),
+    bibleTone: textValue(bible.tone),
+    bibleRules: textValue(bible.rules),
+    bibleEndingDirection: textValue(bible.ending_direction),
+  }
+}
+
+/** 只写用户真正改过的字段：未改动的结构化 JSON（如 W2 生成的 card）原样保留。 */
+function mergeEdited(original: unknown, edited: string): unknown {
+  return edited === textValue(original) ? original : edited
+}
+
+function buildUpdatePayload(project: Project, values: SetupFormValues): ProjectUpdate {
+  const originalWriting = project.writing_style ?? {}
+  const originalVisual = project.visual_style ?? {}
+  const originalBible = project.story_bible ?? {}
+
+  return {
+    title: values.title.trim(),
+    inspiration: values.inspiration.trim() || null,
+    theme: values.theme.trim() || null,
+    writing_style: {
+      ...originalWriting,
+      presets: values.writingPresets,
+      description: values.writingDescription,
+      sample: values.writingSample,
+    },
+    visual_style: {
+      // 参考图上传在 W3 接入，这里保留已有 reference_images。
+      ...originalVisual,
+      presets: values.visualPresets,
+      description: values.visualDescription,
+    },
+    story_bible: {
+      ...originalBible,
+      logline: mergeEdited(originalBible.logline, values.bibleLogline),
+      characters: mergeEdited(originalBible.characters, values.bibleCharacters),
+      world: mergeEdited(originalBible.world, values.bibleWorld),
+      tone: mergeEdited(originalBible.tone, values.bibleTone),
+      rules: mergeEdited(originalBible.rules, values.bibleRules),
+      ending_direction: mergeEdited(
+        originalBible.ending_direction,
+        values.bibleEndingDirection,
+      ),
+    },
+  }
+}
+
+function readableError(error: unknown, fallback: string): string {
+  return error instanceof ApiError ? error.message : fallback
+}
+
+interface PresetChipsProps {
+  label: string
+  options: readonly string[]
+  selected: string[]
+  onChange: (next: string[]) => void
+}
+
+/** 预设多选 chips；选中状态写入 RHF 字段。 */
+function PresetChips({ label, options, selected, onChange }: PresetChipsProps) {
   return (
-    <StepPlaceholder
-      title="项目设置"
-      description="标题、灵感、主旨、文风卡、画风卡与故事圣经。"
-    />
+    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+      {options.map((option) => {
+        const active = selected.includes(option)
+        return (
+          <Button
+            key={option}
+            type="button"
+            size="sm"
+            variant={active ? 'default' : 'outline'}
+            aria-pressed={active}
+            onClick={() =>
+              onChange(
+                active ? selected.filter((value) => value !== option) : [...selected, option],
+              )
+            }
+          >
+            {option}
+          </Button>
+        )
+      })}
+    </div>
   )
+}
+
+function SetupForm({ project }: { project: Project }) {
+  const navigate = useNavigate()
+  const updateProject = useUpdateProject()
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [shouldNavigate, setShouldNavigate] = useState(false)
+
+  const {
+    control,
+    register,
+    handleSubmit,
+    setValue,
+    reset,
+    formState: { errors, isDirty, isSubmitting },
+  } = useForm<SetupFormValues>({
+    resolver: zodResolver(setupSchema),
+    defaultValues: toFormValues(project),
+  })
+
+  const writingPresets = useWatch({ control, name: 'writingPresets' })
+  const visualPresets = useWatch({ control, name: 'visualPresets' })
+  const writingSample = useWatch({ control, name: 'writingSample' })
+
+  // 未保存离开时提示（设计说明 2.1）；保存成功后 isDirty 归零再导航，不会误触。
+  const blocker = useBlocker(isDirty)
+  useEffect(() => {
+    if (blocker.state !== 'blocked') {
+      return
+    }
+    if (window.confirm('有未保存的修改，确定离开项目设置吗？')) {
+      blocker.proceed()
+    } else {
+      blocker.reset()
+    }
+  }, [blocker])
+
+  useEffect(() => {
+    if (!isDirty) {
+      return
+    }
+    const handler = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [isDirty])
+
+  useEffect(() => {
+    if (shouldNavigate && !isDirty) {
+      navigate(`/projects/${project.id}/tree`)
+    }
+  }, [shouldNavigate, isDirty, navigate, project.id])
+
+  const onSubmit = handleSubmit(async (values) => {
+    setSaveError(null)
+    try {
+      const updated = await updateProject.mutateAsync({
+        projectId: project.id,
+        payload: buildUpdatePayload(project, values),
+      })
+      reset(toFormValues(updated))
+      setShouldNavigate(true)
+    } catch (error) {
+      setSaveError(readableError(error, '保存失败，请稍后重试'))
+    }
+  })
+
+  const saveStatus = isSubmitting ? '保存中…' : isDirty ? '有未保存修改' : '已保存'
+  const saveStatusVariant = isDirty || isSubmitting ? 'secondary' : 'outline'
+
+  return (
+    <form className="space-y-4" onSubmit={onSubmit} noValidate>
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="mr-auto">
+          <h2 className="text-xl font-semibold">项目设置</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            标题、灵感、主旨、文风卡、画风卡与故事圣经。
+          </p>
+        </div>
+        <Badge variant={saveStatusVariant}>{saveStatus}</Badge>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? (
+            <Loader2 aria-hidden="true" className="animate-spin" />
+          ) : (
+            <Save aria-hidden="true" />
+          )}
+          保存并进入故事树
+        </Button>
+      </div>
+
+      {saveError ? <p className="text-sm text-destructive">{saveError}</p> : null}
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle>基本信息</CardTitle>
+            <CardDescription>标题必填；灵感与主旨可以随时补充。</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="setup-title">标题</Label>
+              <Input
+                id="setup-title"
+                aria-invalid={errors.title ? true : undefined}
+                {...register('title')}
+              />
+              {errors.title ? (
+                <p className="text-xs text-destructive">{errors.title.message}</p>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="setup-inspiration">灵感</Label>
+              <Textarea id="setup-inspiration" {...register('inspiration')} />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="setup-theme">主旨</Label>
+              <Textarea id="setup-theme" {...register('theme')} />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>文风卡</CardTitle>
+            <CardDescription>预设可多选；描述与样例会注入后续生成。</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label>预设</Label>
+              <PresetChips
+                label="文风预设"
+                options={WRITING_STYLE_PRESETS}
+                selected={writingPresets}
+                onChange={(next) =>
+                  setValue('writingPresets', next, { shouldDirty: true, shouldValidate: true })
+                }
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="setup-writing-description">描述</Label>
+              <Textarea
+                id="setup-writing-description"
+                placeholder="例如：短句为主，克制，画面感强"
+                {...register('writingDescription')}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="setup-writing-sample">样例（可选，200–500 字）</Label>
+              <Textarea
+                id="setup-writing-sample"
+                className="min-h-24"
+                placeholder="贴一段想要的文字感觉"
+                {...register('writingSample')}
+              />
+              <p className="text-xs text-muted-foreground">{writingSample.length} 字</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>画风卡</CardTitle>
+            <CardDescription>预设可多选；参考图槽位在 W3 接入上传。</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              <Label>预设</Label>
+              <PresetChips
+                label="画风预设"
+                options={VISUAL_STYLE_PRESETS}
+                selected={visualPresets}
+                onChange={(next) =>
+                  setValue('visualPresets', next, { shouldDirty: true, shouldValidate: true })
+                }
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="setup-visual-description">描述</Label>
+              <Textarea
+                id="setup-visual-description"
+                placeholder="例如：低饱和，雨夜霓虹，35mm 胶片颗粒"
+                {...register('visualDescription')}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label>参考图</Label>
+              <div className="rounded-md border border-dashed p-4 text-xs text-muted-foreground">
+                参考图上传（1–3 张）将在 W3 接入；当前先保存文字设定。
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>故事圣经</CardTitle>
+          <CardDescription>
+            AI 生成将在 W2 接入；现在可以手动填写，保存后全程注入后续生成。
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-2 md:col-span-2">
+            <Label htmlFor="setup-bible-logline">Logline</Label>
+            <Input
+              id="setup-bible-logline"
+              placeholder="一句话概括故事"
+              {...register('bibleLogline')}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="setup-bible-characters">人物</Label>
+            <Textarea
+              id="setup-bible-characters"
+              className="min-h-24"
+              {...register('bibleCharacters')}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="setup-bible-world">世界</Label>
+            <Textarea id="setup-bible-world" className="min-h-24" {...register('bibleWorld')} />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="setup-bible-tone">基调</Label>
+            <Textarea id="setup-bible-tone" className="min-h-20" {...register('bibleTone')} />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="setup-bible-rules">规则</Label>
+            <Textarea id="setup-bible-rules" className="min-h-20" {...register('bibleRules')} />
+          </div>
+
+          <div className="space-y-2 md:col-span-2">
+            <Label htmlFor="setup-bible-ending">结局方向</Label>
+            <Textarea
+              id="setup-bible-ending"
+              className="min-h-20"
+              {...register('bibleEndingDirection')}
+            />
+          </div>
+        </CardContent>
+      </Card>
+    </form>
+  )
+}
+
+/** 项目设置页（设计说明 2.1）：基本信息 + 文风卡 + 画风卡 + 故事圣经。 */
+export function SetupPage() {
+  const { projectId = '' } = useParams()
+  const { data: project, isPending, isError, error, refetch } = useProject(projectId)
+
+  if (isPending) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+        加载项目设置…
+      </div>
+    )
+  }
+
+  if (isError || !project) {
+    return (
+      <Card className="border-destructive/40">
+        <CardHeader>
+          <CardTitle>项目设置加载失败</CardTitle>
+          <CardDescription>{readableError(error, '项目可能已被删除')}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button variant="outline" onClick={() => void refetch()}>
+            重试
+          </Button>
+        </CardContent>
+      </Card>
+    )
+  }
+
+  return <SetupForm key={project.id} project={project} />
 }
