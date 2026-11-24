@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { Flag, Loader2, Plus, RefreshCw, Sparkles } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 
-import { ApiError } from '@/api/http'
 import {
   useDeleteNode,
   useGenerateCandidates,
@@ -18,10 +17,7 @@ import { TreeCanvas } from '@/components/tree/tree-canvas'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-
-function readableError(error: unknown, fallback: string): string {
-  return error instanceof ApiError ? error.message : fallback
-}
+import { readableError } from '@/lib/errors'
 
 /** 故事树页：React Flow 画布 + 节点详情 + 候选分支（设计说明 2.2）。 */
 export function TreePage() {
@@ -48,7 +44,6 @@ export function TreePage() {
   const selectedNode =
     nodes.find((node) => node.id === selectedNodeId) ??
     nodes.find((node) => node.id === activeNodeId)
-  const targetNode = selectedNode
   const candidates = selectedNode
     ? nodes.filter((node) => node.parent_id === selectedNode.id && node.status === 'candidate')
     : []
@@ -68,14 +63,14 @@ export function TreePage() {
   }
 
   async function handleToggleEnding() {
-    if (!targetNode) {
+    if (!selectedNode) {
       return
     }
     setActionError(null)
     try {
       await setEnding.mutateAsync({
-        nodeId: targetNode.id,
-        isEnding: !targetNode.is_ending,
+        nodeId: selectedNode.id,
+        isEnding: !selectedNode.is_ending,
       })
     } catch (error) {
       setActionError(readableError(error, '标记结束失败，请重试'))
@@ -144,7 +139,7 @@ export function TreePage() {
         <Button
           type="button"
           size="sm"
-          disabled={!targetNode}
+          disabled={!selectedNode}
           onClick={() => setGenerateOpen(true)}
         >
           <Sparkles aria-hidden="true" />
@@ -154,11 +149,11 @@ export function TreePage() {
           type="button"
           size="sm"
           variant="outline"
-          disabled={!targetNode || setEnding.isPending}
+          disabled={!selectedNode || setEnding.isPending}
           onClick={() => void handleToggleEnding()}
         >
           <Flag aria-hidden="true" />
-          {targetNode?.is_ending ? '取消结束' : '标记结束'}
+          {selectedNode?.is_ending ? '取消结束' : '标记结束'}
         </Button>
       </div>
     </div>
@@ -178,7 +173,7 @@ export function TreePage() {
         <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
           <h2 className="text-base font-semibold">还没有根节点</h2>
           <p className="max-w-md text-sm text-muted-foreground">
-            W1 先手动写下故事的开场；AI 开篇候选在 W2 接入。根节点会自动进入当前路径。
+            先用一句话写下故事的开场；AI 开篇候选将在 W2 接入。根节点会自动进入当前路径。
           </p>
           <Button type="button" size="sm" onClick={() => openNewNode(null)}>
             <Plus aria-hidden="true" />
@@ -234,7 +229,7 @@ export function TreePage() {
         open={generateOpen}
         onOpenChange={setGenerateOpen}
         projectId={projectId}
-        node={targetNode ?? null}
+        node={selectedNode ?? null}
       />
 
       <Dialog

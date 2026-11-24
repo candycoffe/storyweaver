@@ -13,7 +13,7 @@ interface DialogProps {
 
 /**
  * 基于原生 `<dialog>` 的受控弹窗。
- * 只做项目列表需要的两种用途（新建项目、删除确认），不引入额外弹窗库。
+ * 供新建、删除确认、生成分支等场景复用，不引入额外弹窗库。
  */
 export function Dialog({
   open,

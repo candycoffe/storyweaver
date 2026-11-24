@@ -5,7 +5,6 @@ import { Loader2, Save } from 'lucide-react'
 import { useBlocker, useNavigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
 
-import { ApiError } from '@/api/http'
 import { useProject, useUpdateProject } from '@/api/projects'
 import type { Project, ProjectUpdate } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
@@ -20,6 +19,7 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { readableError } from '@/lib/errors'
 import { VISUAL_STYLE_PRESETS, WRITING_STYLE_PRESETS } from '@/lib/style-presets'
 
 const setupSchema = z.object({
@@ -125,9 +125,6 @@ function buildUpdatePayload(project: Project, values: SetupFormValues): ProjectU
   }
 }
 
-function readableError(error: unknown, fallback: string): string {
-  return error instanceof ApiError ? error.message : fallback
-}
 
 interface PresetChipsProps {
   label: string

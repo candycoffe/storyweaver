@@ -4,7 +4,6 @@ import { useForm, useWatch } from 'react-hook-form'
 import { Flag, GitBranch, Loader2, Save, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 
-import { ApiError } from '@/api/http'
 import { useSelectNode, useSetEnding, useUpdateNode } from '@/api/tree'
 import type { StoryNode } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
@@ -12,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { readableError } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 
 const nodeSchema = z.object({
@@ -30,9 +30,6 @@ const WRITING_MODES: { value: NodeFormValues['writingMode']; label: string }[] =
   { value: 'polish', label: 'AI 润色' },
 ]
 
-function readableError(error: unknown, fallback: string): string {
-  return error instanceof ApiError ? error.message : fallback
-}
 
 function toFormValues(node: StoryNode): NodeFormValues {
   return {

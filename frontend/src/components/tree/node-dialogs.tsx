@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form'
 import { Loader2, Sparkles } from 'lucide-react'
 import { z } from 'zod'
 
-import { ApiError } from '@/api/http'
 import { useCreateNode, useGenerateCandidates } from '@/api/tree'
 import type { StoryNode } from '@/api/types'
 import { Button } from '@/components/ui/button'
@@ -12,11 +11,9 @@ import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { readableError } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 
-function readableError(error: unknown, fallback: string): string {
-  return error instanceof ApiError ? error.message : fallback
-}
 
 const newNodeSchema = z.object({
   title: z.string().trim().min(1, '请输入标题'),
@@ -88,7 +85,7 @@ export function NewNodeDialog({
       description={
         parent
           ? `在「${parent.title}」下新建分支节点；选中后当前路径才会切过去。`
-          : 'W1 先手动写根节点；AI 开篇候选在 W2 接入。'
+          : '先用一句话写开场；AI 开篇候选将在 W2 接入。'
       }
     >
       <form onSubmit={onSubmit} className="space-y-4">
@@ -231,7 +228,7 @@ export function GenerateCandidatesDialog({
             onChange={(event) => setInstruction(event.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            W1 使用 mock provider 返回固定模板，指令暂不参与生成；W2 接入真实模型后生效。
+            W1 先用示例候选跑通流程，附加指令将在 W2 接入真实模型后生效。
           </p>
         </div>
 

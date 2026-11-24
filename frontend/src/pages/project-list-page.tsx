@@ -6,7 +6,6 @@ import { Link, useNavigate } from 'react-router-dom'
 import { z } from 'zod'
 
 import { useCreateProject, useDeleteProject, useProjectList } from '@/api/projects'
-import { ApiError } from '@/api/http'
 import type { Project, ProjectListItem } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -21,6 +20,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { readableError } from '@/lib/errors'
 
 const createProjectSchema = z.object({
   title: z.string().trim().min(1, '请输入项目标题').max(200, '标题最多 200 字'),
@@ -41,9 +41,6 @@ function formatDate(value: string): string {
   return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
 }
 
-function readableError(error: unknown, fallback: string): string {
-  return error instanceof ApiError ? error.message : fallback
-}
 
 interface NewProjectDialogProps {
   open: boolean

@@ -63,7 +63,7 @@ export function CandidatePanel({
       {candidates.length === 0 ? (
         <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
           {parent
-            ? '还没有候选分支。点「生成分支」让 mock provider 给出 3–5 个方向，或自己写一个。'
+            ? '还没有候选分支。点「生成分支」先得到 3–5 个示例方向（W1 为假数据），或自己写一个。'
             : '在画布上点一个节点，再生成它的下一批候选。'}
         </p>
       ) : (
