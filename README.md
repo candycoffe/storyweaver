@@ -7,9 +7,9 @@ V1 不生成音频、图片或视频；产出是可直接交给豆包/即梦/剪
 ## 状态
 
 - 设计完成（v0.1，2026-11-24）
-- 前端骨架已建（Vite 8 + React 19 + TypeScript 7，`pnpm build` / `pnpm lint` 通过）
-- 后端 preflight 完成（FastAPI + `/api/v1/health`，`pytest` 2 passed）
-- W1 循环准备就绪（`sequential` + `safe`，工作分支 `w1/loop`）
+- W1 完成（2026-11-25）：项目列表 / 设置 / 故事树可点；SQLite 7 张表、项目与树 API 打通；mock provider 候选可用；设定集 / 分镜 / 导出为标注 W3 的占位页
+- 验证：后端 `uv run pytest -q` 58 passed；前端 `pnpm build` / `pnpm lint` 通过；真实 API 端到端覆盖新建项目、10 节点、路径切换、刷新持久化、候选/换一批、标记结束、级联删除
+- 下一步（W2）：接入真实模型，做故事圣经、风格卡、候选生成与三种写作模式
 
 ## 文档
 
