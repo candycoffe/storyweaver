@@ -89,6 +89,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/{node_id}/candidates:generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Candidates For Node
+         * @description 以该节点为父生成 3–5 个候选（W1 为 mock provider，决策 D1）。
+         *
+         *     候选直接落库为 `candidate` 子节点：可编辑、可选中，未选的保留；
+         *     「换一批」再次调用即可。`instruction` 在 mock 下不参与内容生成，
+         *     W2 换成真实 provider 时按设计说明第 7 节拼进提示词。
+         */
+        post: operations["generate_candidates_for_node_api_v1_nodes__node_id__candidates_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{node_id}": {
         parameters: {
             query?: never;
@@ -177,6 +201,27 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * CandidateGenerateRequest
+         * @description 生成候选分支（设计说明 3.2 / 5.6）：一次 3–5 个。
+         */
+        CandidateGenerateRequest: {
+            /**
+             * Count
+             * @default 3
+             */
+            count: number;
+            /** Instruction */
+            instruction?: string | null;
+        };
+        /**
+         * CandidateListRead
+         * @description 候选生成结果；候选已落库为 `candidate` 节点，可直接编辑/选中。
+         */
+        CandidateListRead: {
+            /** Candidates */
+            candidates: components["schemas"]["NodeRead"][];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -623,6 +668,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodeRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_candidates_for_node_api_v1_nodes__node_id__candidates_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateListRead"];
                 };
             };
             /** @description Validation Error */

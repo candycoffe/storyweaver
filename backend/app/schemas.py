@@ -169,6 +169,19 @@ class NodeEndingUpdate(BaseModel):
     is_ending: bool
 
 
+class CandidateGenerateRequest(BaseModel):
+    """生成候选分支（设计说明 3.2 / 5.6）：一次 3–5 个。"""
+
+    count: int = Field(default=3, ge=3, le=5)
+    instruction: str | None = Field(default=None, max_length=500)
+
+
+class CandidateListRead(BaseModel):
+    """候选生成结果；候选已落库为 `candidate` 节点，可直接编辑/选中。"""
+
+    candidates: list[NodeRead]
+
+
 class NodeRead(BaseModel):
     id: str
     project_id: str

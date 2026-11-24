@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.errors import AppError
+from app.mock_llm import generate_candidates
 from app.models import Node, Project
 from app.path_service import (
     compute_active_path,
@@ -22,6 +23,8 @@ from app.path_service import (
     select_node,
 )
 from app.schemas import (
+    CandidateGenerateRequest,
+    CandidateListRead,
     NodeCreate,
     NodeEndingUpdate,
     NodeRead,
@@ -125,6 +128,43 @@ def create_node(
         project.active_node_id = node.id
     session.commit()
     return node_to_read(node)
+
+
+@router.post("/nodes/{node_id}/candidates:generate", response_model=CandidateListRead)
+def generate_candidates_for_node(
+    node_id: str,
+    payload: CandidateGenerateRequest,
+    session: Session = Depends(get_db),
+) -> CandidateListRead:
+    """以该节点为父生成 3–5 个候选（W1 为 mock provider，决策 D1）。
+
+    候选直接落库为 `candidate` 子节点：可编辑、可选中，未选的保留；
+    「换一批」再次调用即可。`instruction` 在 mock 下不参与内容生成，
+    W2 换成真实 provider 时按设计说明第 7 节拼进提示词。
+    """
+    parent = _get_node_or_404(session, node_id)
+    siblings = session.scalars(select(Node).where(Node.parent_id == parent.id)).all()
+    base_order = max((sibling.order_index for sibling in siblings), default=-1) + 1
+
+    drafts = generate_candidates(
+        existing_titles={sibling.title for sibling in siblings},
+        count=payload.count,
+    )
+    created = [
+        Node(
+            project_id=parent.project_id,
+            parent_id=parent.id,
+            title=draft["title"],
+            summary=draft["summary"],
+            core=draft["core"],
+            status="candidate",
+            order_index=base_order + offset,
+        )
+        for offset, draft in enumerate(drafts)
+    ]
+    session.add_all(created)
+    session.commit()
+    return CandidateListRead(candidates=[node_to_read(node) for node in created])
 
 
 @router.patch("/nodes/{node_id}", response_model=NodeRead)

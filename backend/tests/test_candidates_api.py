@@ -1,0 +1,171 @@
+"""第 6 轮：mock 候选生成 API（W1 假数据，决策 D1）。"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from fastapi.testclient import TestClient
+
+PROJECTS_URL = "/api/v1/projects"
+NODES_URL = "/api/v1/nodes"
+
+
+def _create_project(client: TestClient, title: str = "雨夜书店") -> str:
+    response = client.post(
+        PROJECTS_URL,
+        json={"title": title, "inspiration": "一家只在雨夜开门的旧书店"},
+    )
+    assert response.status_code == 201, response.text
+    return response.json()["id"]
+
+
+def _create_node(client: TestClient, project_id: str, **payload: Any) -> dict[str, Any]:
+    response = client.post(f"{PROJECTS_URL}/{project_id}/nodes", json=payload)
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+def _root(client: TestClient, project_id: str) -> dict[str, Any]:
+    return _create_node(
+        client, project_id, title="根节点", summary="开场：旧书店的灯还亮着"
+    )
+
+
+def _generate(client: TestClient, node_id: str, **payload: Any) -> Any:
+    return client.post(f"{NODES_URL}/{node_id}/candidates:generate", json=payload)
+
+
+def _tree(client: TestClient, project_id: str) -> dict[str, Any]:
+    response = client.get(f"{PROJECTS_URL}/{project_id}/tree")
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_generate_creates_candidates_under_parent(client: TestClient) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+
+    response = _generate(client, root["id"], count=3)
+    assert response.status_code == 200, response.text
+    candidates = response.json()["candidates"]
+
+    assert len(candidates) == 3
+    assert len({candidate["title"] for candidate in candidates}) == 3
+    for candidate in candidates:
+        assert candidate["parent_id"] == root["id"]
+        assert candidate["project_id"] == project_id
+        assert candidate["status"] == "candidate"
+        assert candidate["title"]
+        assert candidate["summary"]
+        assert candidate["core"]
+        assert candidate["writing_mode"] == "ai"
+
+    tree = _tree(client, project_id)
+    assert tree["node_count"] == 4
+    assert tree["active_path"] == [root["id"]]
+
+
+def test_regenerate_returns_new_titles_and_keeps_old_candidates(
+    client: TestClient,
+) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+
+    first = _generate(client, root["id"], count=3).json()["candidates"]
+    second = _generate(client, root["id"], count=3).json()["candidates"]
+
+    first_titles = {candidate["title"] for candidate in first}
+    second_titles = {candidate["title"] for candidate in second}
+    assert first_titles.isdisjoint(second_titles)
+    assert _tree(client, project_id)["node_count"] == 7
+
+
+def test_candidates_continue_sibling_order_indices(client: TestClient) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+    manual = _create_node(
+        client, project_id, parent_id=root["id"], title="我写的分支", summary="手动"
+    )
+    assert manual["order_index"] == 0
+
+    candidates = _generate(client, root["id"], count=3).json()["candidates"]
+    assert [candidate["order_index"] for candidate in candidates] == [1, 2, 3]
+
+
+def test_generate_rejects_count_outside_three_to_five(client: TestClient) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+
+    for count in (0, 2, 6):
+        response = _generate(client, root["id"], count=count)
+        assert response.status_code == 422, count
+        assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_generate_accepts_instruction_and_defaults_to_three(client: TestClient) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+
+    response = _generate(client, root["id"], instruction="更悬疑一点")
+    assert response.status_code == 200, response.text
+    assert len(response.json()["candidates"]) == 3
+
+
+def test_generate_unknown_node_returns_unified_404(client: TestClient) -> None:
+    response = _generate(client, "missing-node", count=3)
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "NODE_NOT_FOUND"
+
+
+def test_selected_candidate_enters_active_path(client: TestClient) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+    candidates = _generate(client, root["id"], count=3).json()["candidates"]
+
+    chosen = candidates[1]
+    response = client.post(f"{NODES_URL}/{chosen['id']}/select")
+    assert response.status_code == 200, response.text
+    result = response.json()
+
+    assert result["active_node_id"] == chosen["id"]
+    assert result["active_path"] == [root["id"], chosen["id"]]
+
+    tree = _tree(client, project_id)
+    statuses = {node["id"]: node["status"] for node in tree["nodes"]}
+    assert statuses[chosen["id"]] == "selected"
+    assert statuses[candidates[0]["id"]] == "candidate"
+    assert statuses[candidates[2]["id"]] == "candidate"
+
+
+def test_selected_candidate_can_be_edited_through_patch(client: TestClient) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+    candidate = _generate(client, root["id"], count=3).json()["candidates"][0]
+
+    response = client.patch(
+        f"{NODES_URL}/{candidate['id']}",
+        json={"title": "改过的标题", "core": "改过的核心"},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["title"] == "改过的标题"
+
+    tree = _tree(client, project_id)
+    titles = {node["title"] for node in tree["nodes"]}
+    assert "改过的标题" in titles
+
+
+def test_generate_from_branch_node_does_not_change_active_path(
+    client: TestClient,
+) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+    candidates = _generate(client, root["id"], count=3).json()["candidates"]
+    client.post(f"{NODES_URL}/{candidates[0]['id']}/select")
+
+    # 在未选的旧分支上继续生成，不打断当前路径。
+    response = _generate(client, candidates[1]["id"], count=3)
+    assert response.status_code == 200, response.text
+
+    tree = _tree(client, project_id)
+    assert tree["active_path"] == [root["id"], candidates[0]["id"]]
+    assert tree["node_count"] == 7

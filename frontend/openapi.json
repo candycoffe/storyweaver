@@ -288,6 +288,59 @@
         }
       }
     },
+    "/api/v1/nodes/{node_id}/candidates:generate": {
+      "post": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Generate Candidates For Node",
+        "description": "以该节点为父生成 3–5 个候选（W1 为 mock provider，决策 D1）。\n\n候选直接落库为 `candidate` 子节点：可编辑、可选中，未选的保留；\n「换一批」再次调用即可。`instruction` 在 mock 下不参与内容生成，\nW2 换成真实 provider 时按设计说明第 7 节拼进提示词。",
+        "operationId": "generate_candidates_for_node_api_v1_nodes__node_id__candidates_generate_post",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CandidateGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidateListRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/nodes/{node_id}": {
       "patch": {
         "tags": [
@@ -497,6 +550,49 @@
   },
   "components": {
     "schemas": {
+      "CandidateGenerateRequest": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "maximum": 5.0,
+            "minimum": 3.0,
+            "title": "Count",
+            "default": 3
+          },
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          }
+        },
+        "type": "object",
+        "title": "CandidateGenerateRequest",
+        "description": "生成候选分支（设计说明 3.2 / 5.6）：一次 3–5 个。"
+      },
+      "CandidateListRead": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/NodeRead"
+            },
+            "type": "array",
+            "title": "Candidates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "candidates"
+        ],
+        "title": "CandidateListRead",
+        "description": "候选生成结果；候选已落库为 `candidate` 节点，可直接编辑/选中。"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
