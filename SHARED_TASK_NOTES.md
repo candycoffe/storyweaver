@@ -24,12 +24,25 @@
 ## 轮次
 
 - [x] 1 数据层：7 张表 + `create_all` + SQLite PRAGMA + seed + pytest（设计说明第 4 节实际为 7 张表；runbook 的“8 张表”为计数笔误）
-- [ ] 2 项目 API：CRUD + 列表统计 + pytest
+- [x] 2 项目 API：CRUD + 列表统计 + pytest
 - [ ] 3 树/节点 API：tree / nodes / select / ending / delete + path service + pytest
 - [ ] 4 前端壳：router / AppShell / QueryClient / openapi 类型 / shadcn 基础
 - [ ] 5 项目列表页 + 设置页（RHF + Zod）
 - [ ] 6 故事树页：React Flow + dagre + 详情面板 + mock 候选
 - [ ] 7 收尾：占位页 + de-sloppify + 全量验证 + 文档进度
+
+## W1 验收清单（滚动）
+
+- [x] 构建通过（`pnpm build` / `pnpm lint`）
+- [ ] 新建项目（端到端）
+- [ ] 手动长 10 个节点
+- [ ] 路径切换
+- [ ] 刷新不丢数据
+- [ ] 级联删除（API + DB 已测，待 UI 确认交互）
+- [ ] mock 候选可见
+- [ ] 标记结束
+- [ ] 保存状态
+- [ ] 类型生成
 
 ## 每轮记录
 
@@ -40,4 +53,13 @@
 - 门禁：`uv run pytest -q` 19 passed；`pnpm build` 通过；`pnpm lint` 通过；`git diff --check` 无报错
 - 说明：设计说明第 4 节实际列出 7 张表，runbook/CLAUDE.md 的“8 张表”按计数笔误处理，未新增设计范围
 - 提交：`ce68ea2`（本地 `w1/loop`，未 push）
+- 阻塞：无
+
+### 第 2 轮 · 2026-11-24 · 项目 API
+
+- 完成项：`GET/POST /api/v1/projects`、`GET/PATCH/DELETE /api/v1/projects/{id}`；列表返回 `node_count` / `shot_count`；文风/画风/故事圣经 JSON 列以对象出入库（空值可清空）；统一错误结构（`AppError`、422 校验、404 路由）
+- 测试：30 passed（新增 11 项：创建/详情/列表统计/部分更新/清空字段/参数校验/404/级联删除）
+- 门禁：`uv run pytest -q` 30 passed；`pnpm build` 通过；`pnpm lint` 通过；`git diff --check` 无空白错误（仅 CRLF 提示）
+- 说明：`story-bible:generate`、`style-cards:generate` 等生成类接口按计划留到 W2；未新增设计范围
+- 提交：`632070f`（本地 `w1/loop`，未 push）
 - 阻塞：无
