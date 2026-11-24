@@ -23,7 +23,7 @@
 
 ## 轮次
 
-- [ ] 1 数据层：8 张表 + `create_all` + SQLite PRAGMA + seed + pytest
+- [x] 1 数据层：7 张表 + `create_all` + SQLite PRAGMA + seed + pytest（设计说明第 4 节实际为 7 张表；runbook 的“8 张表”为计数笔误）
 - [ ] 2 项目 API：CRUD + 列表统计 + pytest
 - [ ] 3 树/节点 API：tree / nodes / select / ending / delete + path service + pytest
 - [ ] 4 前端壳：router / AppShell / QueryClient / openapi 类型 / shadcn 基础
@@ -33,4 +33,11 @@
 
 ## 每轮记录
 
-（每轮结束后追加：日期 / 完成项 / 门禁结果 / 提交 SHA / 阻塞）
+### 第 1 轮 · 2026-11-24 · 数据层
+
+- 完成项：7 张表模型（projects / nodes / node_revisions / setting_items / shots / llm_calls / app_config）、SQLite `PRAGMA foreign_keys = ON`、启动时 `create_all`、seed 默认配置（`llm_provider=mock`）、FastAPI lifespan 接线
+- 测试：19 passed（表结构、单根唯一索引、CHECK 约束、列默认值、项目/节点级联删除、`SET NULL`、seed 幂等、UUID v4、ISO 8601 UTC 时间）
+- 门禁：`uv run pytest -q` 19 passed；`pnpm build` 通过；`pnpm lint` 通过；`git diff --check` 无报错
+- 说明：设计说明第 4 节实际列出 7 张表，runbook/CLAUDE.md 的“8 张表”按计数笔误处理，未新增设计范围
+- 提交：`ce68ea2`（本地 `w1/loop`，未 push）
+- 阻塞：无
