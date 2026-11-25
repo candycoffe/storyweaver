@@ -215,6 +215,7 @@ def test_select_switches_path_and_marks_old_path_branch(
         "active_node_id": node_a["id"],
         "active_path": [root["id"], node_a["id"]],
         "switched_from": [root["id"]],
+        "removed_candidates": 0,
     }
 
     second = _select(client, node_a1["id"])
@@ -282,6 +283,7 @@ def test_select_root_truncates_path_to_root(client: TestClient) -> None:
         "active_node_id": root["id"],
         "active_path": [root["id"]],
         "switched_from": [root["id"], node_a["id"]],
+        "removed_candidates": 0,
     }
 
     tree = _tree(client, project_id)

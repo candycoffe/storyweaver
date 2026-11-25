@@ -5,6 +5,8 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from 'react'
 import {
+  Eye,
+  EyeOff,
   Flag,
   GripVertical,
   Loader2,
@@ -37,31 +39,39 @@ import { cn } from '@/lib/utils'
 interface InspectorPrefs {
   width: number
   hidden: boolean
+  canvasHidden: boolean
 }
 
 const INSPECTOR_STORAGE_KEY = 'storyweaver.tree.inspector'
 const INSPECTOR_DEFAULT_WIDTH = 360
 const INSPECTOR_MIN_WIDTH = 280
-const INSPECTOR_MAX_WIDTH = 720
+const INSPECTOR_MAX_WIDTH = 1600
 
 function clampInspectorWidth(value: number): number {
   return Math.min(INSPECTOR_MAX_WIDTH, Math.max(INSPECTOR_MIN_WIDTH, Math.round(value)))
 }
 
 function loadInspectorPrefs(): InspectorPrefs {
-  const fallback: InspectorPrefs = { width: INSPECTOR_DEFAULT_WIDTH, hidden: false }
+  const fallback: InspectorPrefs = {
+    width: INSPECTOR_DEFAULT_WIDTH,
+    hidden: false,
+    canvasHidden: false,
+  }
   try {
     const raw = window.localStorage.getItem(INSPECTOR_STORAGE_KEY)
     if (!raw) {
       return fallback
     }
     const parsed = JSON.parse(raw) as Partial<InspectorPrefs>
+    const hidden = parsed.hidden === true
     return {
       width:
         typeof parsed.width === 'number' && Number.isFinite(parsed.width)
           ? clampInspectorWidth(parsed.width)
           : fallback.width,
-      hidden: parsed.hidden === true,
+      hidden,
+      // 至少保留画布或侧栏之一可见。
+      canvasHidden: parsed.canvasHidden === true && !hidden,
     }
   } catch {
     return fallback
@@ -121,6 +131,41 @@ export function TreePage() {
     setInspector((current) => (current.hidden ? { ...current, hidden: false } : current))
   }
 
+  function currentMaxInspectorWidth(): number {
+    const containerWidth = splitRef.current?.getBoundingClientRect().width ?? 1400
+    return Math.max(
+      INSPECTOR_MIN_WIDTH,
+      Math.min(INSPECTOR_MAX_WIDTH, Math.round(containerWidth * 0.75)),
+    )
+  }
+
+  function toggleSidebar() {
+    setInspector((current) => {
+      if (current.hidden) {
+        return { ...current, hidden: false }
+      }
+      // 侧栏和画布至少保留一个可见。
+      return {
+        ...current,
+        hidden: true,
+        canvasHidden: current.canvasHidden ? false : current.canvasHidden,
+      }
+    })
+  }
+
+  function toggleCanvas() {
+    setInspector((current) => {
+      if (current.canvasHidden) {
+        return { ...current, canvasHidden: false }
+      }
+      return {
+        ...current,
+        canvasHidden: true,
+        hidden: current.hidden ? false : current.hidden,
+      }
+    })
+  }
+
   function handleCanvasSelectNode(nodeId: string) {
     setSelectedNodeId(nodeId)
     showInspector()
@@ -146,7 +191,10 @@ export function TreePage() {
       event.preventDefault()
       setInspector((current) => ({
         ...current,
-        width: clampInspectorWidth(current.width + step),
+        width: Math.min(
+          clampInspectorWidth(current.width + step),
+          currentMaxInspectorWidth(),
+        ),
       }))
     } else if (event.key === 'ArrowRight') {
       event.preventDefault()
@@ -159,22 +207,21 @@ export function TreePage() {
       resetInspectorWidth()
     } else if (event.key === 'End') {
       event.preventDefault()
-      setInspector((current) => ({ ...current, width: INSPECTOR_MAX_WIDTH }))
+      setInspector((current) => ({
+        ...current,
+        width: currentMaxInspectorWidth(),
+      }))
     }
   }
 
   function handleResizeStart(event: ReactPointerEvent<HTMLDivElement>) {
-    if (inspector.hidden) {
+    if (inspector.hidden || inspector.canvasHidden) {
       return
     }
     event.preventDefault()
     const startX = event.clientX
     const startWidth = inspector.width
-    const containerWidth = splitRef.current?.getBoundingClientRect().width ?? 0
-    const maxWidth = Math.max(
-      INSPECTOR_MIN_WIDTH,
-      Math.min(INSPECTOR_MAX_WIDTH, containerWidth - 320),
-    )
+    const maxWidth = currentMaxInspectorWidth()
     const previousCursor = document.body.style.cursor
     const previousUserSelect = document.body.style.userSelect
 
@@ -312,9 +359,23 @@ export function TreePage() {
           type="button"
           size="sm"
           variant="outline"
+          aria-pressed={inspector.canvasHidden}
+          onClick={toggleCanvas}
+        >
+          {inspector.canvasHidden ? (
+            <Eye aria-hidden="true" />
+          ) : (
+            <EyeOff aria-hidden="true" />
+          )}
+          {inspector.canvasHidden ? '显示画布' : '隐藏画布'}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
           aria-expanded={!inspector.hidden}
           aria-controls="node-inspector"
-          onClick={() => setInspector((current) => ({ ...current, hidden: !current.hidden }))}
+          onClick={toggleSidebar}
         >
           {inspector.hidden ? (
             <PanelRightOpen aria-hidden="true" />
@@ -354,22 +415,24 @@ export function TreePage() {
             ref={splitRef}
             className="flex flex-col gap-4 xl:flex-row xl:items-stretch xl:gap-2"
           >
-            <div
-              className={cn(
-                'h-[520px] min-w-0 flex-1 overflow-hidden rounded-xl border bg-card',
-                !inspector.hidden && 'xl:h-auto xl:min-h-[520px]',
-              )}
-            >
-              <TreeCanvas
-                nodes={nodes}
-                activePath={activePath}
-                activeNodeId={activeNodeId}
-                selectedNodeId={selectedNode?.id ?? null}
-                onSelectNode={handleCanvasSelectNode}
-              />
-            </div>
+            {!inspector.canvasHidden ? (
+              <div
+                className={cn(
+                  'h-[520px] min-w-0 flex-1 overflow-hidden rounded-xl border bg-card',
+                  !inspector.hidden && 'xl:h-auto xl:min-h-[520px]',
+                )}
+              >
+                <TreeCanvas
+                  nodes={nodes}
+                  activePath={activePath}
+                  activeNodeId={activeNodeId}
+                  selectedNodeId={selectedNode?.id ?? null}
+                  onSelectNode={handleCanvasSelectNode}
+                />
+              </div>
+            ) : null}
 
-            {!inspector.hidden ? (
+            {!inspector.hidden && !inspector.canvasHidden ? (
               <div
                 role="separator"
                 aria-orientation="vertical"
@@ -396,7 +459,10 @@ export function TreePage() {
               id="node-inspector"
               style={{ '--inspector-width': `${inspector.width}px` } as CSSProperties}
               className={cn(
-                'flex w-full shrink-0 flex-col gap-4 xl:w-[var(--inspector-width)]',
+                'flex w-full shrink-0 flex-col gap-4',
+                inspector.canvasHidden
+                  ? 'max-w-none'
+                  : 'xl:w-[var(--inspector-width)] xl:max-w-[75%]',
                 inspector.hidden && 'hidden',
               )}
             >

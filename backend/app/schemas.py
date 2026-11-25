@@ -480,6 +480,7 @@ class SelectNodeResult(BaseModel):
     active_node_id: str
     active_path: list[str]
     switched_from: list[str]
+    removed_candidates: int = 0
 
 
 class StoryTreeRead(BaseModel):

@@ -94,10 +94,11 @@ def test_regenerate_keeps_selected_candidate(client: TestClient) -> None:
     root = _root(client, project_id)
     first = _generate(client, root["id"], count=3).json()["candidates"]
     chosen = first[0]
-    client.post(f"{NODES_URL}/{chosen['id']}/select")
+    selected = client.post(f"{NODES_URL}/{chosen['id']}/select").json()
+    assert selected["removed_candidates"] == 2
 
     body = _generate(client, root["id"], count=3).json()
-    assert body["replaced"] == 2
+    assert body["replaced"] == 0
     tree = _tree(client, project_id)
     ids = {node["id"] for node in tree["nodes"]}
     assert chosen["id"] in ids
@@ -225,12 +226,15 @@ def test_selected_candidate_enters_active_path(client: TestClient) -> None:
 
     assert result["active_node_id"] == chosen["id"]
     assert result["active_path"] == [root["id"], chosen["id"]]
+    assert result["removed_candidates"] == 2
 
     tree = _tree(client, project_id)
+    assert tree["node_count"] == 2
+    ids = {node["id"] for node in tree["nodes"]}
+    assert candidates[0]["id"] not in ids
+    assert candidates[2]["id"] not in ids
     statuses = {node["id"]: node["status"] for node in tree["nodes"]}
     assert statuses[chosen["id"]] == "selected"
-    assert statuses[candidates[0]["id"]] == "candidate"
-    assert statuses[candidates[2]["id"]] == "candidate"
 
 
 def test_selected_candidate_can_be_edited_through_patch(client: TestClient) -> None:
@@ -255,13 +259,20 @@ def test_generate_from_branch_node_does_not_change_active_path(
 ) -> None:
     project_id = _create_project(client)
     root = _root(client, project_id)
+    manual = _create_node(
+        client,
+        project_id,
+        parent_id=root["id"],
+        title="人工旧分支",
+        summary="手动保留的分支",
+    )
     candidates = _generate(client, root["id"], count=3).json()["candidates"]
     client.post(f"{NODES_URL}/{candidates[0]['id']}/select")
 
-    # 在未选的旧分支上继续生成，不打断当前路径。
-    response = _generate(client, candidates[1]["id"], count=3)
+    # 未选 AI 候选已被清理；在人工旧分支上继续生成，不打断当前路径。
+    response = _generate(client, manual["id"], count=3)
     assert response.status_code == 200, response.text
 
     tree = _tree(client, project_id)
     assert tree["active_path"] == [root["id"], candidates[0]["id"]]
-    assert tree["node_count"] == 7
+    assert tree["node_count"] == 6

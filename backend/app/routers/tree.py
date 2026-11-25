@@ -62,6 +62,29 @@ def _get_node_or_404(session: Session, node_id: str) -> Node:
     return node
 
 
+def _remove_unselected_ai_siblings(session: Session, node: Node) -> int:
+    """选中一个孩子后，清除同父级下未选、无子分支的其他 AI 候选。
+
+    人工候选、已选/旧分支、以及挂着人工子分支的 AI 候选都保留。
+    """
+    if node.parent_id is None:
+        return 0
+    child = aliased(Node)
+    child_exists = exists(select(child.id).where(child.parent_id == Node.id))
+    rows = session.scalars(
+        select(Node).where(
+            Node.parent_id == node.parent_id,
+            Node.id != node.id,
+            Node.status == "candidate",
+            Node.source == "ai",
+            ~child_exists,
+        )
+    ).all()
+    for row in rows:
+        session.delete(row)
+    return len(rows)
+
+
 def _generate_text(
     *,
     project_id: str,
@@ -460,11 +483,13 @@ def select_current_node(
     node = _get_node_or_404(session, node_id)
     project = _get_project_or_404(session, node.project_id)
     switched_from, active_path = select_node(session, project, node)
+    removed = _remove_unselected_ai_siblings(session, node)
     session.commit()
     return SelectNodeResult(
         active_node_id=node.id,
         active_path=active_path,
         switched_from=switched_from,
+        removed_candidates=removed,
     )
 
 
