@@ -124,3 +124,10 @@
   - 候选「选中」后右侧详情未跟随 → `handleSelectNode` 成功后写入 `selectedNodeId`。
 - 剩余体验项：10+ 节点初始取景需平移；minimap 截图偏空。
 - 截图：临时目录 `C:/Users/22284/AppData/Local/Temp/storyweaver-e2e/screenshots/`（不随仓库提交）。
+
+## 面板增强 · 2026-11-25
+
+- 树画布与节点详情之间新增拖拽分隔条：宽度 280–720px，`localStorage` 持久化。
+- 详情面板可隐藏/显示；隐藏后画布占满整行；节点、候选、新建节点聚焦时自动展开。
+- 键盘 ←/→ 调 16px（Shift 48px），Home 复位，End 最大，双击分隔条复位。
+- Playwright + Edge 验证：360 → 480 → 隐藏（画布 1366）→ 恢复 480 → 键盘 496 → 复位 360；console/网络错误 0。
