@@ -84,6 +84,7 @@ class GenerationMeta(BaseModel):
 
 class ContentGenerateRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
+    writing_mode: WritingMode | None = None
 
 
 class StoryBibleGenerateRequest(BaseModel):

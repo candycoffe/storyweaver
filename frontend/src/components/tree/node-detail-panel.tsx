@@ -1,10 +1,16 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
-import { Flag, GitBranch, Loader2, Save, Trash2 } from 'lucide-react'
+import { Flag, GitBranch, Loader2, Save, Sparkles, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 
-import { useSelectNode, useSetEnding, useUpdateNode } from '@/api/tree'
+import {
+  useGenerateNodeContent,
+  usePolishNodeContent,
+  useSelectNode,
+  useSetEnding,
+  useUpdateNode,
+} from '@/api/tree'
 import type { StoryNode } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -60,6 +66,8 @@ export function NodeDetailPanel({
   const updateNode = useUpdateNode(projectId)
   const selectNode = useSelectNode(projectId)
   const setEnding = useSetEnding(projectId)
+  const generateContent = useGenerateNodeContent(projectId)
+  const polishContent = usePolishNodeContent(projectId)
   const [actionError, setActionError] = useState<string | null>(null)
 
   const {
@@ -74,6 +82,7 @@ export function NodeDetailPanel({
     defaultValues: node ? toFormValues(node) : undefined,
   })
   const writingMode = useWatch({ control, name: 'writingMode' })
+  const contentValue = useWatch({ control, name: 'content' })
 
   if (!node) {
     return (
@@ -117,6 +126,21 @@ export function NodeDetailPanel({
       await setEnding.mutateAsync({ nodeId: node.id, isEnding: !node.is_ending })
     } catch (error) {
       setActionError(readableError(error, '标记结束失败，请重试'))
+    }
+  }
+
+  async function handleGenerateContent(kind: 'generate' | 'polish') {
+    setActionError(null)
+    try {
+      const result =
+        kind === 'polish'
+          ? await polishContent.mutateAsync({ nodeId: node.id, writingMode })
+          : await generateContent.mutateAsync({ nodeId: node.id, writingMode })
+      reset(toFormValues(result.node))
+    } catch (error) {
+      setActionError(
+        readableError(error, kind === 'polish' ? '润色失败，请重试' : '生成正文失败，请重试'),
+      )
     }
   }
 
@@ -193,10 +217,44 @@ export function NodeDetailPanel({
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="node-content">正文（可选）</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor="node-content">正文（可选）</Label>
+            {writingMode === 'human' ? (
+              <span className="text-xs text-muted-foreground">我来写模式，不调用模型</span>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={
+                  generateContent.isPending ||
+                  polishContent.isPending ||
+                  (writingMode === 'polish' && !contentValue.trim())
+                }
+                onClick={() =>
+                  void handleGenerateContent(
+                    writingMode === 'polish' ? 'polish' : 'generate',
+                  )
+                }
+              >
+                {generateContent.isPending || polishContent.isPending ? (
+                  <Loader2 className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Sparkles aria-hidden="true" />
+                )}
+                {generateContent.isPending || polishContent.isPending
+                  ? '生成中…'
+                  : writingMode === 'polish'
+                    ? 'AI 润色'
+                    : contentValue.trim()
+                      ? 'AI 重新起草'
+                      : 'AI 起草'}
+              </Button>
+            )}
+          </div>
           <Textarea id="node-content" rows={6} {...register('content')} />
           <p className="text-xs text-muted-foreground">
-            正文为空时，后续生成只用摘要。正文的 AI 起草/润色在 W2 接入。
+            正文为空时，后续生成只用摘要。AI 生成/润色会自动保存，并把旧正文记入历史版本。
           </p>
         </div>
 

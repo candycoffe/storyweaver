@@ -5,7 +5,9 @@ import { projectListQueryKey, projectQueryKey } from './projects'
 import type {
   CandidateGenerate,
   CandidateList,
+  NodeContent,
   NodeCreate,
+  NodeRevisionList,
   NodeUpdate,
   SelectNodeResult,
   StoryNode,
@@ -120,5 +122,58 @@ export function useGenerateCandidates(projectId: string) {
         body: JSON.stringify(payload),
       }),
     onSuccess: invalidate,
+  })
+}
+
+type ContentWritingMode = 'ai' | 'human' | 'polish'
+
+interface ContentVariables {
+  nodeId: string
+  instruction?: string
+  writingMode?: ContentWritingMode
+}
+
+function contentBody(instruction?: string, writingMode?: ContentWritingMode): string {
+  return JSON.stringify({
+    instruction: instruction?.trim() || null,
+    writing_mode: writingMode ?? null,
+  })
+}
+
+/** AI 起草正文；后端会写回节点并记录旧版本。 */
+export function useGenerateNodeContent(projectId: string) {
+  const invalidate = useInvalidateStoryTree(projectId)
+
+  return useMutation({
+    mutationFn: ({ nodeId, instruction, writingMode }: ContentVariables) =>
+      apiFetch<NodeContent>(`/nodes/${nodeId}/content:generate`, {
+        method: 'POST',
+        body: contentBody(instruction, writingMode),
+      }),
+    onSuccess: invalidate,
+  })
+}
+
+/** AI 润色已有正文；正文为空时后端会返回 CONTENT_REQUIRED。 */
+export function usePolishNodeContent(projectId: string) {
+  const invalidate = useInvalidateStoryTree(projectId)
+
+  return useMutation({
+    mutationFn: ({ nodeId, instruction, writingMode }: ContentVariables) =>
+      apiFetch<NodeContent>(`/nodes/${nodeId}/content:polish`, {
+        method: 'POST',
+        body: contentBody(instruction, writingMode),
+      }),
+    onSuccess: invalidate,
+  })
+}
+
+/** 最近 10 个正文版本；详情面板按需展开时再拉取。 */
+export function useNodeRevisions(nodeId: string, enabled = true) {
+  return useQuery({
+    queryKey: ['nodes', nodeId, 'revisions'] as const,
+    queryFn: () => apiFetch<NodeRevisionList>(`/nodes/${nodeId}/revisions`),
+    enabled: Boolean(nodeId) && enabled,
+    retry: false,
   })
 }

@@ -192,6 +192,114 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/story-bible:generate": {
+      "post": {
+        "tags": [
+          "projects",
+          "generation"
+        ],
+        "summary": "Generate Story Bible",
+        "description": "生成故事圣经预览（设计说明 5.1 / 7）。",
+        "operationId": "generate_story_bible_api_v1_projects__project_id__story_bible_generate_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoryBibleGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryBibleGenerateRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/style-cards:generate": {
+      "post": {
+        "tags": [
+          "projects",
+          "generation"
+        ],
+        "summary": "Generate Style Cards",
+        "description": "生成文风卡/画风卡预览（设计说明 5.1 / 7）。",
+        "operationId": "generate_style_cards_api_v1_projects__project_id__style_cards_generate_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StyleCardsGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleCardsGenerateRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/tree": {
       "get": {
         "tags": [
@@ -294,7 +402,7 @@
           "tree"
         ],
         "summary": "Generate Candidates For Node",
-        "description": "以该节点为父生成 3–5 个候选（W1 为 mock provider，决策 D1）。\n\n候选直接落库为 `candidate` 子节点：可编辑、可选中，未选的保留；\n「换一批」再次调用即可。`instruction` 在 mock 下不参与内容生成，\nW2 换成真实 provider 时按设计说明第 7 节拼进提示词。",
+        "description": "以该节点为父生成 3–5 个 AI 候选，并替换未选中的旧 AI 候选。\n\n- 先成功生成新批次，再删除旧候选，生成失败不会丢旧候选。\n- 只删除：同父、`candidate`、`source=ai`、没有子分支的节点。\n- 保留：已选中/旧分支、人工创建的候选、AI 候选下挂有人工子分支的节点。",
         "operationId": "generate_candidates_for_node_api_v1_nodes__node_id__candidates_generate_post",
         "parameters": [
           {
@@ -324,6 +432,155 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CandidateListRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/content:generate": {
+      "post": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Generate Node Content",
+        "description": "AI 起草正文并写回节点（设计说明 3.3 / 5.2）。",
+        "operationId": "generate_node_content_api_v1_nodes__node_id__content_generate_post",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeContentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/content:polish": {
+      "post": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Polish Node Content",
+        "description": "AI 润色已有正文并写回节点（设计说明 3.3 / 5.2）。",
+        "operationId": "polish_node_content_api_v1_nodes__node_id__content_polish_post",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeContentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/revisions": {
+      "get": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "List Node Revisions",
+        "description": "正文最近 10 个版本，新的在前。",
+        "operationId": "list_node_revisions_api_v1_nodes__node_id__revisions_get",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeRevisionList"
                 }
               }
             }
@@ -546,6 +803,27 @@
           }
         }
       }
+    },
+    "/api/v1/config": {
+      "get": {
+        "summary": "Config",
+        "description": "前端可读的模型配置（不返回 API Key）。",
+        "operationId": "config_api_v1_config_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "type": "object",
+                  "title": "Response Config Api V1 Config Get"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -584,6 +862,16 @@
             },
             "type": "array",
             "title": "Candidates"
+          },
+          "replaced": {
+            "type": "integer",
+            "title": "Replaced",
+            "default": 0
+          },
+          "kept_with_children": {
+            "type": "integer",
+            "title": "Kept With Children",
+            "default": 0
           }
         },
         "type": "object",
@@ -592,6 +880,76 @@
         ],
         "title": "CandidateListRead",
         "description": "候选生成结果；候选已落库为 `candidate` 节点，可直接编辑/选中。"
+      },
+      "ContentGenerateRequest": {
+        "properties": {
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          },
+          "writing_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ai",
+                  "human",
+                  "polish"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Writing Mode"
+          }
+        },
+        "type": "object",
+        "title": "ContentGenerateRequest"
+      },
+      "GenerationMeta": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "prompt_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Tokens"
+          },
+          "completion_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completion Tokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model"
+        ],
+        "title": "GenerationMeta",
+        "description": "一次生成调用的非敏感元信息，便于前端显示与排查。"
       },
       "HTTPValidationError": {
         "properties": {
@@ -605,6 +963,28 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "NodeContentRead": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NodeRead"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/GenerationMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content",
+          "node",
+          "meta"
+        ],
+        "title": "NodeContentRead",
+        "description": "正文生成/润色结果；正文已写回节点。"
       },
       "NodeCreate": {
         "properties": {
@@ -797,6 +1177,25 @@
             ],
             "title": "Status"
           },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "human"
+            ],
+            "title": "Source"
+          },
+          "generation_batch": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation Batch"
+          },
           "is_ending": {
             "type": "boolean",
             "title": "Is Ending"
@@ -848,6 +1247,8 @@
           "content",
           "writing_mode",
           "status",
+          "source",
+          "generation_batch",
           "is_ending",
           "order_index",
           "position_x",
@@ -856,6 +1257,93 @@
           "updated_at"
         ],
         "title": "NodeRead"
+      },
+      "NodeRevisionList": {
+        "properties": {
+          "revisions": {
+            "items": {
+              "$ref": "#/components/schemas/NodeRevisionRead"
+            },
+            "type": "array",
+            "title": "Revisions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "revisions"
+        ],
+        "title": "NodeRevisionList"
+      },
+      "NodeRevisionRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "core": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Core"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "node_id",
+          "title",
+          "summary",
+          "core",
+          "content",
+          "created_at"
+        ],
+        "title": "NodeRevisionRead"
       },
       "NodeUpdate": {
         "properties": {
@@ -1337,6 +1825,43 @@
         "title": "SelectNodeResult",
         "description": "选中节点后的路径切换结果（设计说明 5.6）。"
       },
+      "StoryBibleGenerateRead": {
+        "properties": {
+          "story_bible": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Story Bible"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/GenerationMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "story_bible",
+          "meta"
+        ],
+        "title": "StoryBibleGenerateRead",
+        "description": "生成结果只作为预览返回，不自动保存（设计说明 2.1）。"
+      },
+      "StoryBibleGenerateRequest": {
+        "properties": {
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          }
+        },
+        "type": "object",
+        "title": "StoryBibleGenerateRequest"
+      },
       "StoryTreeRead": {
         "properties": {
           "nodes": {
@@ -1378,6 +1903,53 @@
         ],
         "title": "StoryTreeRead",
         "description": "整棵树 + 当前路径（设计说明 5.2 `GET /projects/{id}/tree`）。"
+      },
+      "StyleCardsGenerateRead": {
+        "properties": {
+          "cards": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Cards"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/GenerationMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cards",
+          "meta"
+        ],
+        "title": "StyleCardsGenerateRead",
+        "description": "生成结果只作为预览返回，由前端确认后 PATCH 保存。"
+      },
+      "StyleCardsGenerateRequest": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "writing",
+              "visual",
+              "both"
+            ],
+            "title": "Kind",
+            "default": "both"
+          },
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          }
+        },
+        "type": "object",
+        "title": "StyleCardsGenerateRequest"
       },
       "ValidationError": {
         "properties": {

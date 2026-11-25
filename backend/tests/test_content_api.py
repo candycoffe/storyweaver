@@ -110,6 +110,19 @@ def test_revisions_are_trimmed_to_ten(client: TestClient) -> None:
     assert len(revisions) == 10
 
 
+def test_generation_persists_requested_writing_mode(client: TestClient) -> None:
+    project_id = _create_project(client)
+    node = _create_node(client, project_id, content="旧正文")
+
+    response = _generate(client, node["id"], writing_mode="polish")
+    assert response.status_code == 200, response.text
+    assert response.json()["node"]["writing_mode"] == "polish"
+
+    tree = client.get(f"{PROJECTS_URL}/{project_id}/tree").json()
+    saved = next(item for item in tree["nodes"] if item["id"] == node["id"])
+    assert saved["writing_mode"] == "polish"
+
+
 def test_unknown_node_returns_404(client: TestClient) -> None:
     for response in (
         _generate(client, "missing-node"),

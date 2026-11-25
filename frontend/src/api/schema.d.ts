@@ -47,6 +47,46 @@ export interface paths {
         patch: operations["update_project_api_v1_projects__project_id__patch"];
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/story-bible:generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Story Bible
+         * @description 生成故事圣经预览（设计说明 5.1 / 7）。
+         */
+        post: operations["generate_story_bible_api_v1_projects__project_id__story_bible_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/style-cards:generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Style Cards
+         * @description 生成文风卡/画风卡预览（设计说明 5.1 / 7）。
+         */
+        post: operations["generate_style_cards_api_v1_projects__project_id__style_cards_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/tree": {
         parameters: {
             query?: never;
@@ -100,13 +140,73 @@ export interface paths {
         put?: never;
         /**
          * Generate Candidates For Node
-         * @description 以该节点为父生成 3–5 个候选（W1 为 mock provider，决策 D1）。
+         * @description 以该节点为父生成 3–5 个 AI 候选，并替换未选中的旧 AI 候选。
          *
-         *     候选直接落库为 `candidate` 子节点：可编辑、可选中，未选的保留；
-         *     「换一批」再次调用即可。`instruction` 在 mock 下不参与内容生成，
-         *     W2 换成真实 provider 时按设计说明第 7 节拼进提示词。
+         *     - 先成功生成新批次，再删除旧候选，生成失败不会丢旧候选。
+         *     - 只删除：同父、`candidate`、`source=ai`、没有子分支的节点。
+         *     - 保留：已选中/旧分支、人工创建的候选、AI 候选下挂有人工子分支的节点。
          */
         post: operations["generate_candidates_for_node_api_v1_nodes__node_id__candidates_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/content:generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Node Content
+         * @description AI 起草正文并写回节点（设计说明 3.3 / 5.2）。
+         */
+        post: operations["generate_node_content_api_v1_nodes__node_id__content_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/content:polish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Polish Node Content
+         * @description AI 润色已有正文并写回节点（设计说明 3.3 / 5.2）。
+         */
+        post: operations["polish_node_content_api_v1_nodes__node_id__content_polish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/revisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Node Revisions
+         * @description 正文最近 10 个版本，新的在前。
+         */
+        get: operations["list_node_revisions_api_v1_nodes__node_id__revisions_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -197,6 +297,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Config
+         * @description 前端可读的模型配置（不返回 API Key）。
+         */
+        get: operations["config_api_v1_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -221,11 +341,50 @@ export interface components {
         CandidateListRead: {
             /** Candidates */
             candidates: components["schemas"]["NodeRead"][];
+            /**
+             * Replaced
+             * @default 0
+             */
+            replaced: number;
+            /**
+             * Kept With Children
+             * @default 0
+             */
+            kept_with_children: number;
+        };
+        /** ContentGenerateRequest */
+        ContentGenerateRequest: {
+            /** Instruction */
+            instruction?: string | null;
+            /** Writing Mode */
+            writing_mode?: ("ai" | "human" | "polish") | null;
+        };
+        /**
+         * GenerationMeta
+         * @description 一次生成调用的非敏感元信息，便于前端显示与排查。
+         */
+        GenerationMeta: {
+            /** Model */
+            model: string;
+            /** Prompt Tokens */
+            prompt_tokens?: number | null;
+            /** Completion Tokens */
+            completion_tokens?: number | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * NodeContentRead
+         * @description 正文生成/润色结果；正文已写回节点。
+         */
+        NodeContentRead: {
+            /** Content */
+            content: string;
+            node: components["schemas"]["NodeRead"];
+            meta: components["schemas"]["GenerationMeta"];
         };
         /**
          * NodeCreate
@@ -288,6 +447,13 @@ export interface components {
              * @enum {string}
              */
             status: "candidate" | "selected" | "branch";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "ai" | "human";
+            /** Generation Batch */
+            generation_batch: number | null;
             /** Is Ending */
             is_ending: boolean;
             /** Order Index */
@@ -300,6 +466,28 @@ export interface components {
             created_at: string;
             /** Updated At */
             updated_at: string;
+        };
+        /** NodeRevisionList */
+        NodeRevisionList: {
+            /** Revisions */
+            revisions: components["schemas"]["NodeRevisionRead"][];
+        };
+        /** NodeRevisionRead */
+        NodeRevisionRead: {
+            /** Id */
+            id: string;
+            /** Node Id */
+            node_id: string;
+            /** Title */
+            title: string | null;
+            /** Summary */
+            summary: string | null;
+            /** Core */
+            core: string | null;
+            /** Content */
+            content: string | null;
+            /** Created At */
+            created_at: string;
         };
         /** NodeUpdate */
         NodeUpdate: {
@@ -432,6 +620,22 @@ export interface components {
             switched_from: string[];
         };
         /**
+         * StoryBibleGenerateRead
+         * @description 生成结果只作为预览返回，不自动保存（设计说明 2.1）。
+         */
+        StoryBibleGenerateRead: {
+            /** Story Bible */
+            story_bible: {
+                [key: string]: unknown;
+            };
+            meta: components["schemas"]["GenerationMeta"];
+        };
+        /** StoryBibleGenerateRequest */
+        StoryBibleGenerateRequest: {
+            /** Instruction */
+            instruction?: string | null;
+        };
+        /**
          * StoryTreeRead
          * @description 整棵树 + 当前路径（设计说明 5.2 `GET /projects/{id}/tree`）。
          */
@@ -444,6 +648,28 @@ export interface components {
             active_path: string[];
             /** Node Count */
             node_count: number;
+        };
+        /**
+         * StyleCardsGenerateRead
+         * @description 生成结果只作为预览返回，由前端确认后 PATCH 保存。
+         */
+        StyleCardsGenerateRead: {
+            /** Cards */
+            cards: {
+                [key: string]: unknown;
+            };
+            meta: components["schemas"]["GenerationMeta"];
+        };
+        /** StyleCardsGenerateRequest */
+        StyleCardsGenerateRequest: {
+            /**
+             * Kind
+             * @default both
+             * @enum {string}
+             */
+            kind: "writing" | "visual" | "both";
+            /** Instruction */
+            instruction?: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -615,6 +841,76 @@ export interface operations {
             };
         };
     };
+    generate_story_bible_api_v1_projects__project_id__story_bible_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoryBibleGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoryBibleGenerateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_style_cards_api_v1_projects__project_id__style_cards_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StyleCardsGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StyleCardsGenerateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_tree_api_v1_projects__project_id__tree_get: {
         parameters: {
             query?: never;
@@ -703,6 +999,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CandidateListRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_node_content_api_v1_nodes__node_id__content_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeContentRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    polish_node_content_api_v1_nodes__node_id__content_polish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeContentRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_node_revisions_api_v1_nodes__node_id__revisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeRevisionList"];
                 };
             };
             /** @description Validation Error */
@@ -863,6 +1260,28 @@ export interface operations {
                 content: {
                     "application/json": {
                         [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    config_api_v1_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
                     };
                 };
             };

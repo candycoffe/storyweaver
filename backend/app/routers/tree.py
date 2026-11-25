@@ -353,6 +353,8 @@ def generate_node_content(
 
     record_revision(session, node)
     node.content = text
+    if payload.writing_mode is not None:
+        node.writing_mode = payload.writing_mode
     session.commit()
     return NodeContentRead(content=text, node=node_to_read(node), meta=meta)
 
@@ -394,6 +396,8 @@ def polish_node_content(
 
     record_revision(session, node)
     node.content = text
+    if payload.writing_mode is not None:
+        node.writing_mode = payload.writing_mode
     session.commit()
     return NodeContentRead(content=text, node=node_to_read(node), meta=meta)
 

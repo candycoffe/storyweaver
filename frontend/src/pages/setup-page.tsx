@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
-import { Loader2, Save } from 'lucide-react'
+import { Loader2, Save, Sparkles } from 'lucide-react'
 import { useBlocker, useNavigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
 
+import { useGenerateStoryBible, useGenerateStyleCards } from '@/api/generation'
 import { useProject, useUpdateProject } from '@/api/projects'
 import type { Project, ProjectUpdate } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
@@ -16,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -29,8 +31,10 @@ const setupSchema = z.object({
   writingPresets: z.array(z.string()),
   writingDescription: z.string(),
   writingSample: z.string(),
+  writingCard: z.unknown().optional(),
   visualPresets: z.array(z.string()),
   visualDescription: z.string(),
+  visualCard: z.unknown().optional(),
   bibleLogline: z.string(),
   bibleCharacters: z.string(),
   bibleWorld: z.string(),
@@ -73,8 +77,10 @@ function toFormValues(project: Project): SetupFormValues {
     writingPresets: stringArrayValue(writing.presets),
     writingDescription: textValue(writing.description),
     writingSample: textValue(writing.sample),
+    writingCard: writing.card,
     visualPresets: stringArrayValue(visual.presets),
     visualDescription: textValue(visual.description),
+    visualCard: visual.card,
     bibleLogline: textValue(bible.logline),
     bibleCharacters: textValue(bible.characters),
     bibleWorld: textValue(bible.world),
@@ -103,12 +109,14 @@ function buildUpdatePayload(project: Project, values: SetupFormValues): ProjectU
       presets: values.writingPresets,
       description: values.writingDescription,
       sample: values.writingSample,
+      card: values.writingCard ?? originalWriting.card,
     },
     visual_style: {
       // 参考图上传在 W3 接入，这里保留已有 reference_images。
       ...originalVisual,
       presets: values.visualPresets,
       description: values.visualDescription,
+      card: values.visualCard ?? originalVisual.card,
     },
     story_bible: {
       ...originalBible,
@@ -160,10 +168,21 @@ function PresetChips({ label, options, selected, onChange }: PresetChipsProps) {
   )
 }
 
+interface GenerationPreview {
+  title: string
+  description: string
+  data: Record<string, unknown>
+  onApply: () => void
+}
+
 function SetupForm({ project }: { project: Project }) {
   const navigate = useNavigate()
   const updateProject = useUpdateProject()
+  const generateBible = useGenerateStoryBible()
+  const generateStyles = useGenerateStyleCards()
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [generationError, setGenerationError] = useState<string | null>(null)
+  const [preview, setPreview] = useState<GenerationPreview | null>(null)
   const [shouldNavigate, setShouldNavigate] = useState(false)
 
   const {
@@ -227,6 +246,76 @@ function SetupForm({ project }: { project: Project }) {
     }
   })
 
+  async function handleGenerateBible() {
+    setGenerationError(null)
+    try {
+      const result = await generateBible.mutateAsync({ projectId: project.id })
+      const bible = result.story_bible as Record<string, unknown>
+      setPreview({
+        title: '生成故事圣经',
+        description: '预览生成结果。点击“应用到表单”会覆盖当前字段，保存前仍可修改。',
+        data: bible,
+        onApply: () => {
+          setValue('bibleLogline', textValue(bible.logline), {
+            shouldDirty: true,
+            shouldValidate: true,
+          })
+          setValue('bibleCharacters', textValue(bible.characters), { shouldDirty: true })
+          setValue('bibleWorld', textValue(bible.world), { shouldDirty: true })
+          setValue('bibleTone', textValue(bible.tone), { shouldDirty: true })
+          setValue('bibleRules', textValue(bible.rules), { shouldDirty: true })
+          setValue('bibleEndingDirection', textValue(bible.ending_direction), {
+            shouldDirty: true,
+          })
+          setPreview(null)
+        },
+      })
+    } catch (error) {
+      setGenerationError(readableError(error, '生成故事圣经失败，请稍后重试'))
+    }
+  }
+
+  async function handleGenerateStyle(kind: 'writing' | 'visual') {
+    setGenerationError(null)
+    try {
+      const result = await generateStyles.mutateAsync({ projectId: project.id, kind })
+      const cards = result.cards as Record<string, unknown>
+      const card = cards[kind] as Record<string, unknown> | undefined
+      if (!card) {
+        setGenerationError('模型没有返回这张风格卡')
+        return
+      }
+      const presets = Array.isArray(card.presets)
+        ? card.presets.filter((item): item is string => typeof item === 'string')
+        : []
+      setPreview({
+        title: kind === 'writing' ? '生成文风卡' : '生成画风卡',
+        description:
+          '预览生成结果。点击“应用到表单”会覆盖当前卡片的可见字段，保存前仍可修改。',
+        data: card,
+        onApply: () => {
+          if (kind === 'writing') {
+            setValue('writingPresets', presets, { shouldDirty: true })
+            setValue('writingDescription', textValue(card.description), {
+              shouldDirty: true,
+            })
+            setValue('writingSample', textValue(card.sample), { shouldDirty: true })
+            setValue('writingCard', card.card ?? card, { shouldDirty: true })
+          } else {
+            setValue('visualPresets', presets, { shouldDirty: true })
+            setValue('visualDescription', textValue(card.description), {
+              shouldDirty: true,
+            })
+            setValue('visualCard', card.card ?? card, { shouldDirty: true })
+          }
+          setPreview(null)
+        },
+      })
+    } catch (error) {
+      setGenerationError(readableError(error, '生成风格卡失败，请稍后重试'))
+    }
+  }
+
   const saveStatus = isSubmitting ? '保存中…' : isDirty ? '有未保存修改' : '已保存'
   const saveStatusVariant = isDirty || isSubmitting ? 'secondary' : 'outline'
 
@@ -251,6 +340,9 @@ function SetupForm({ project }: { project: Project }) {
       </div>
 
       {saveError ? <p className="text-sm text-destructive">{saveError}</p> : null}
+      {generationError ? (
+        <p className="text-sm text-destructive">{generationError}</p>
+      ) : null}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-1">
@@ -285,8 +377,26 @@ function SetupForm({ project }: { project: Project }) {
 
         <Card>
           <CardHeader>
-            <CardTitle>文风卡</CardTitle>
-            <CardDescription>预设可多选；描述与样例会注入后续生成。</CardDescription>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <CardTitle>文风卡</CardTitle>
+                <CardDescription>预设可多选；描述与样例会注入后续生成。</CardDescription>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={generateStyles.isPending}
+                onClick={() => void handleGenerateStyle('writing')}
+              >
+                {generateStyles.isPending ? (
+                  <Loader2 className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Sparkles aria-hidden="true" />
+                )}
+                {generateStyles.isPending ? '生成中…' : '生成文风卡'}
+              </Button>
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -325,8 +435,26 @@ function SetupForm({ project }: { project: Project }) {
 
         <Card>
           <CardHeader>
-            <CardTitle>画风卡</CardTitle>
-            <CardDescription>预设可多选；参考图槽位在 W3 接入上传。</CardDescription>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <CardTitle>画风卡</CardTitle>
+                <CardDescription>预设可多选；参考图槽位在 W3 接入上传。</CardDescription>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={generateStyles.isPending}
+                onClick={() => void handleGenerateStyle('visual')}
+              >
+                {generateStyles.isPending ? (
+                  <Loader2 className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Sparkles aria-hidden="true" />
+                )}
+                {generateStyles.isPending ? '生成中…' : '生成画风卡'}
+              </Button>
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -362,10 +490,28 @@ function SetupForm({ project }: { project: Project }) {
 
       <Card>
         <CardHeader>
-          <CardTitle>故事圣经</CardTitle>
-          <CardDescription>
-            AI 生成将在 W2 接入；现在可以手动填写，保存后全程注入后续生成。
-          </CardDescription>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <CardTitle>故事圣经</CardTitle>
+              <CardDescription>
+                AI 生成已接入；生成结果先预览，应用后保存才写入项目。
+              </CardDescription>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={generateBible.isPending}
+              onClick={() => void handleGenerateBible()}
+            >
+              {generateBible.isPending ? (
+                <Loader2 className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles aria-hidden="true" />
+              )}
+              {generateBible.isPending ? '生成中…' : '生成故事圣经'}
+            </Button>
+          </div>
         </CardHeader>
         <CardContent className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2 md:col-span-2">
@@ -411,6 +557,33 @@ function SetupForm({ project }: { project: Project }) {
           </div>
         </CardContent>
       </Card>
+
+      <Dialog
+        open={preview !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPreview(null)
+          }
+        }}
+        title={preview?.title ?? '生成预览'}
+        description={preview?.description}
+      >
+        {preview ? (
+          <div className="space-y-3">
+            <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 text-xs">
+              {JSON.stringify(preview.data, null, 2)}
+            </pre>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setPreview(null)}>
+                取消
+              </Button>
+              <Button type="button" onClick={preview.onApply}>
+                应用到表单
+              </Button>
+            </div>
+          </div>
+        ) : null}
+      </Dialog>
     </form>
   )
 }
