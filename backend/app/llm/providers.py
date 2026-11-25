@@ -1,0 +1,194 @@
+"""W2 provider：本地 fake 与 DeepSeek（OpenAI 兼容）。"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import httpx
+
+from app.errors import AppError
+from app.llm.base import LLMResult
+
+
+def _estimate_tokens(text: str) -> int:
+    """粗略估算 token，仅用于 fake provider 的日志。"""
+    return max(1, len(text) // 4)
+
+
+class FakeProvider:
+    """不联网的确定性 provider；测试与本地演示默认使用。"""
+
+    name = "fake"
+
+    def __init__(self, *, model: str = "fake") -> None:
+        self.model = model
+
+    def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+        text = f"【假模型】{user.strip()[:240]}"
+        return LLMResult(
+            text=text,
+            model=self.model,
+            prompt_tokens=_estimate_tokens(system + user),
+            completion_tokens=_estimate_tokens(text),
+        )
+
+    def generate_json(
+        self, *, system: str, user: str, max_tokens: int, task: str
+    ) -> LLMResult:
+        payload: Any
+        if task == "candidates":
+            payload = {
+                "candidates": [
+                    {
+                        "title": "假候选一",
+                        "summary": "一个用于测试的候选事件。",
+                        "core": "验证候选生成链路。",
+                        "purpose": "测试",
+                    },
+                    {
+                        "title": "假候选二",
+                        "summary": "另一个用于测试的候选事件。",
+                        "core": "验证多个候选的结构。",
+                        "purpose": "测试",
+                    },
+                    {
+                        "title": "假候选三",
+                        "summary": "第三个用于测试的候选事件。",
+                        "core": "验证候选数量与差异。",
+                        "purpose": "测试",
+                    },
+                ]
+            }
+        elif task == "story_bible":
+            payload = {
+                "logline": "一个用于测试的故事。",
+                "characters": "主角：测试角色。",
+                "world": "测试世界。",
+                "tone": "克制。",
+                "rules": "测试规则。",
+                "ending_direction": "测试结局。",
+            }
+        elif task == "style_cards":
+            payload = {
+                "writing": {
+                    "presets": ["散文"],
+                    "description": "短句、克制。",
+                    "sample": "测试文风样例。",
+                    "card": "测试文风卡。",
+                },
+                "visual": {
+                    "presets": ["胶片"],
+                    "description": "低饱和、颗粒感。",
+                    "reference_images": [],
+                    "card": "测试画风卡。",
+                },
+            }
+        else:
+            payload = {"task": task, "ok": True}
+
+        text = json.dumps(payload, ensure_ascii=False)
+        return LLMResult(
+            text=text,
+            model=self.model,
+            prompt_tokens=_estimate_tokens(system + user),
+            completion_tokens=_estimate_tokens(text),
+        )
+
+
+class DeepSeekProvider:
+    """DeepSeek / OpenAI 兼容的 `/chat/completions` 客户端。"""
+
+    name = "deepseek"
+
+    def __init__(
+        self,
+        *,
+        api_key: str | None,
+        base_url: str,
+        model: str,
+        timeout_seconds: float = 60.0,
+        client: httpx.Client | None = None,
+    ) -> None:
+        self.api_key = api_key
+        self.base_url = base_url.rstrip("/")
+        self.model = model
+        self._client = client or httpx.Client(timeout=timeout_seconds)
+
+    def close(self) -> None:
+        self._client.close()
+
+    def _chat(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+        if not self.api_key:
+            raise AppError(
+                503,
+                "LLM_NOT_CONFIGURED",
+                "未配置模型 API Key，请在 backend/.env 中设置",
+                False,
+            )
+
+        try:
+            response = self._client.post(
+                f"{self.base_url}/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": self.model,
+                    "messages": [
+                        {"role": "system", "content": system},
+                        {"role": "user", "content": user},
+                    ],
+                    "max_tokens": max_tokens,
+                    "stream": False,
+                },
+            )
+        except httpx.TimeoutException as exc:
+            raise AppError(504, "LLM_TIMEOUT", "模型调用超时", True) from exc
+        except httpx.HTTPError as exc:
+            raise AppError(502, "LLM_UPSTREAM_ERROR", "模型服务连接失败", True) from exc
+
+        if response.status_code in (401, 403):
+            raise AppError(
+                502, "LLM_AUTH_ERROR", "模型鉴权失败，请检查 API Key", False
+            )
+        if response.status_code == 429:
+            raise AppError(429, "LLM_RATE_LIMITED", "模型请求过于频繁", True)
+        if response.status_code >= 500:
+            raise AppError(502, "LLM_UPSTREAM_ERROR", "模型服务暂时不可用", True)
+        if response.status_code >= 400:
+            detail = response.text[:200].strip() or "模型请求失败"
+            raise AppError(502, "LLM_REQUEST_ERROR", detail, False)
+
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise AppError(502, "LLM_BAD_RESPONSE", "模型返回不是 JSON", True) from exc
+
+        try:
+            content = data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise AppError(
+                502, "LLM_BAD_RESPONSE", "模型返回缺少文本内容", True
+            ) from exc
+
+        if not isinstance(content, str) or not content.strip():
+            raise AppError(502, "LLM_EMPTY_RESPONSE", "模型返回空内容", True)
+
+        usage = data.get("usage") or {}
+        return LLMResult(
+            text=content,
+            model=str(data.get("model") or self.model),
+            prompt_tokens=usage.get("prompt_tokens"),
+            completion_tokens=usage.get("completion_tokens"),
+        )
+
+    def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+        return self._chat(system=system, user=user, max_tokens=max_tokens)
+
+    def generate_json(
+        self, *, system: str, user: str, max_tokens: int, task: str
+    ) -> LLMResult:
+        json_system = f"{system}\n\n只输出合法 JSON，不要 Markdown 代码块或额外解释。"
+        return self._chat(system=json_system, user=user, max_tokens=max_tokens)

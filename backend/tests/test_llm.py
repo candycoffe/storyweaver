@@ -1,0 +1,216 @@
+"""W2：provider、JSON 解析、llm_calls 日志与 /config。"""
+
+from __future__ import annotations
+
+import json
+
+import httpx
+import pytest
+from sqlalchemy import select
+from sqlalchemy.orm import sessionmaker
+
+from app.config import Settings
+from app.errors import AppError
+from app.llm import FakeProvider, LLMService, build_provider, parse_json_text
+from app.llm.base import LLMResult
+from app.llm.providers import DeepSeekProvider
+from app.models import LLMCall
+
+
+def test_fake_provider_candidates() -> None:
+    provider = FakeProvider(model="fake-test")
+    result = provider.generate_json(
+        system="system", user="user", max_tokens=100, task="candidates"
+    )
+    data = json.loads(result.text)
+    assert len(data["candidates"]) == 3
+    assert result.model == "fake-test"
+    assert result.prompt_tokens is not None
+
+
+def test_parse_json_text_handles_code_fence_and_prose() -> None:
+    assert parse_json_text('```json\n{"a": 1}\n```') == {"a": 1}
+    assert parse_json_text('prefix {"a": 2} suffix') == {"a": 2}
+
+
+class InvalidJsonThenValidProvider:
+    name = "fake"
+    model = "fake"
+
+    def __init__(self) -> None:
+        self.json_calls = 0
+
+    def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+        return LLMResult(text="文本", model=self.model)
+
+    def generate_json(
+        self, *, system: str, user: str, max_tokens: int, task: str
+    ) -> LLMResult:
+        self.json_calls += 1
+        text = "这不是 JSON" if self.json_calls == 1 else '{"ok": true}'
+        return LLMResult(text=text, model=self.model)
+
+
+class RetryableErrorProvider:
+    name = "fake"
+    model = "fake"
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+        self.calls += 1
+        if self.calls == 1:
+            raise AppError(504, "LLM_TIMEOUT", "模型调用超时", True)
+        return LLMResult(text="恢复", model=self.model)
+
+    def generate_json(
+        self, *, system: str, user: str, max_tokens: int, task: str
+    ) -> LLMResult:
+        return LLMResult(text="{}", model=self.model)
+
+
+def test_service_logs_success(session_factory: sessionmaker) -> None:
+    with session_factory() as session:
+        service = LLMService(provider=FakeProvider(model="fake"), session=session)
+        data, result = service.generate_json(
+            endpoint="candidates:generate",
+            system="system",
+            user="user",
+            task="candidates",
+        )
+        assert len(data["candidates"]) == 3
+
+        rows = session.scalars(select(LLMCall)).all()
+        assert len(rows) == 1
+        assert rows[0].status == "success"
+        assert rows[0].endpoint == "candidates:generate"
+        assert rows[0].model == "fake"
+        assert rows[0].prompt_tokens == result.prompt_tokens
+        assert rows[0].cost_estimate is None
+
+
+def test_service_retries_invalid_json(session_factory: sessionmaker) -> None:
+    with session_factory() as session:
+        provider = InvalidJsonThenValidProvider()
+        service = LLMService(provider=provider, session=session)
+        data, _ = service.generate_json(
+            endpoint="test:json",
+            system="system",
+            user="user",
+            task="test",
+        )
+        assert data == {"ok": True}
+        assert provider.json_calls == 2
+
+        statuses = [row.status for row in session.scalars(select(LLMCall)).all()]
+        assert statuses.count("error") == 1
+        assert statuses.count("success") == 1
+
+
+def test_service_retries_retryable_provider_error(
+    session_factory: sessionmaker,
+) -> None:
+    with session_factory() as session:
+        provider = RetryableErrorProvider()
+        service = LLMService(provider=provider, session=session)
+        result = service.generate_text(
+            endpoint="test:text", system="system", user="user"
+        )
+        assert result.text == "恢复"
+        assert provider.calls == 2
+
+        statuses = [row.status for row in session.scalars(select(LLMCall)).all()]
+        assert statuses.count("error") == 1
+        assert statuses.count("success") == 1
+
+
+def test_deepseek_provider_request_and_usage() -> None:
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["url"] = str(request.url)
+        captured["auth"] = request.headers.get("authorization")
+        captured["body"] = json.loads(request.content)
+        return httpx.Response(
+            200,
+            json={
+                "model": "deepseek-chat",
+                "choices": [{"message": {"content": "OK"}}],
+                "usage": {"prompt_tokens": 3, "completion_tokens": 1},
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    provider = DeepSeekProvider(
+        api_key="test-key",
+        base_url="https://example.test",
+        model="deepseek-chat",
+        client=client,
+    )
+    result = provider.generate_text(system="system", user="user", max_tokens=10)
+
+    assert result.text == "OK"
+    assert result.prompt_tokens == 3
+    assert result.completion_tokens == 1
+    assert captured["url"] == "https://example.test/chat/completions"
+    assert captured["auth"] == "Bearer test-key"
+    body = captured["body"]
+    assert isinstance(body, dict)
+    assert body["model"] == "deepseek-chat"
+    assert body["max_tokens"] == 10
+
+
+def test_deepseek_provider_requires_key() -> None:
+    provider = DeepSeekProvider(
+        api_key=None,
+        base_url="https://example.test",
+        model="deepseek-chat",
+    )
+    with pytest.raises(AppError) as caught:
+        provider.generate_text(system="system", user="user", max_tokens=10)
+    assert caught.value.code == "LLM_NOT_CONFIGURED"
+
+
+def test_build_provider_rejects_unknown() -> None:
+    settings = Settings(llm_provider="nope")
+    with pytest.raises(AppError) as caught:
+        build_provider(settings)
+    assert caught.value.code == "LLM_PROVIDER_INVALID"
+
+
+def test_config_endpoint(client) -> None:
+    response = client.get("/api/v1/config")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["llm_provider"] == "fake"
+    assert body["has_api_key"] is False
+    assert "api_key" not in body
+    assert body["max_output_tokens"] > 0
+
+
+def test_unexpected_provider_error_is_logged(session_factory: sessionmaker) -> None:
+    class BrokenProvider:
+        name = "broken"
+        model = "broken"
+
+        def generate_text(
+            self, *, system: str, user: str, max_tokens: int
+        ) -> LLMResult:
+            raise RuntimeError("boom")
+
+        def generate_json(
+            self, *, system: str, user: str, max_tokens: int, task: str
+        ) -> LLMResult:
+            raise RuntimeError("boom")
+
+    with session_factory() as session:
+        service = LLMService(provider=BrokenProvider(), session=session)
+        with pytest.raises(AppError) as caught:
+            service.generate_text(endpoint="broken", system="s", user="u")
+        assert caught.value.code == "LLM_UNEXPECTED"
+
+        rows = session.scalars(select(LLMCall)).all()
+        assert len(rows) == 1
+        assert rows[0].status == "error"
+        assert rows[0].model == "broken"

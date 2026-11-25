@@ -20,6 +20,14 @@ class Settings(BaseSettings):
 
     database_url: str = f"sqlite:///{_DEFAULT_DB_PATH.as_posix()}"
 
+    # W2：模型 provider。默认 fake，避免测试/本地误触发真实计费。
+    llm_provider: str = "fake"
+    llm_model: str = "deepseek-chat"
+    deepseek_api_key: str | None = None
+    deepseek_base_url: str = "https://api.deepseek.com"
+    llm_timeout_seconds: float = 60.0
+    max_output_tokens: int = 1500
+
 
 @lru_cache
 def get_settings() -> Settings:

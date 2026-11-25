@@ -7,6 +7,7 @@ from fastapi import APIRouter, FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.config import get_settings
 from app.db import SessionLocal, init_db
 from app.errors import (
     AppError,
@@ -49,6 +50,18 @@ api.include_router(tree.router)
 def health() -> dict[str, str]:
     """健康检查。"""
     return {"status": "ok"}
+
+
+@api.get("/config")
+def config() -> dict[str, object]:
+    """前端可读的模型配置（不返回 API Key）。"""
+    settings = get_settings()
+    return {
+        "llm_provider": settings.llm_provider,
+        "llm_model": settings.llm_model,
+        "has_api_key": bool(settings.deepseek_api_key),
+        "max_output_tokens": settings.max_output_tokens,
+    }
 
 
 app.include_router(api)

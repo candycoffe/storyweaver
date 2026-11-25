@@ -1,0 +1,35 @@
+"""LLM provider 抽象（W2）。
+
+provider 只负责发请求和返回原始文本；JSON 解析、重试与日志由
+`LLMService` 统一处理，方便 mock / fake / 真实模型互换。
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Protocol
+
+
+@dataclass(frozen=True)
+class LLMResult:
+    """一次模型调用的原始结果。"""
+
+    text: str
+    model: str
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+
+
+class LLMProvider(Protocol):
+    """最小 provider 接口：文本生成 + JSON 生成。"""
+
+    name: str
+    model: str
+
+    def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+        """生成纯文本。"""
+
+    def generate_json(
+        self, *, system: str, user: str, max_tokens: int, task: str
+    ) -> LLMResult:
+        """生成 JSON 文本；`task` 用于 fake provider 选择固定响应。"""
