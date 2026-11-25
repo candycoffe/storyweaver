@@ -11,7 +11,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.models import Node, Project
+from app.models import Node, NodeRevision, Project
 
 WritingMode = Literal["ai", "human", "polish"]
 NodeStatus = Literal["candidate", "selected", "branch"]
@@ -80,6 +80,10 @@ class GenerationMeta(BaseModel):
     model: str
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
+
+
+class ContentGenerateRequest(BaseModel):
+    instruction: str | None = Field(default=None, max_length=500)
 
 
 class StoryBibleGenerateRequest(BaseModel):
@@ -246,6 +250,28 @@ class NodeRead(BaseModel):
     updated_at: str
 
 
+class NodeContentRead(BaseModel):
+    """正文生成/润色结果；正文已写回节点。"""
+
+    content: str
+    node: NodeRead
+    meta: GenerationMeta
+
+
+class NodeRevisionRead(BaseModel):
+    id: str
+    node_id: str
+    title: str | None
+    summary: str | None
+    core: str | None
+    content: str | None
+    created_at: str
+
+
+class NodeRevisionList(BaseModel):
+    revisions: list[NodeRevisionRead]
+
+
 class SelectNodeResult(BaseModel):
     """选中节点后的路径切换结果（设计说明 5.6）。"""
 
@@ -261,6 +287,18 @@ class StoryTreeRead(BaseModel):
     active_node_id: str | None
     active_path: list[str]
     node_count: int
+
+
+def revision_to_read(revision: NodeRevision) -> NodeRevisionRead:
+    return NodeRevisionRead(
+        id=revision.id,
+        node_id=revision.node_id,
+        title=revision.title,
+        summary=revision.summary,
+        core=revision.core,
+        content=revision.content,
+        created_at=revision.created_at,
+    )
 
 
 def node_to_read(node: Node) -> NodeRead:

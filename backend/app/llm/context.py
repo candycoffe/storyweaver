@@ -112,6 +112,55 @@ def build_style_cards_prompt(
     return system, user
 
 
+def build_content_prompt(
+    *,
+    project: Project,
+    node: Node,
+    active_path: list[Node],
+    mode: str,
+    instruction: str | None = None,
+) -> tuple[str, str]:
+    """正文起草/润色提示词（设计说明 3.3 / 第 7 节）。输出纯正文。"""
+    action = "润色" if mode == "polish" else "起草"
+    system = (
+        f"你是中文小说写作助手，负责{action}单个故事节点的正文。"
+        "只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。"
+    )
+    path_lines = []
+    for index, path_node in enumerate(active_path, start=1):
+        detail = (path_node.content or path_node.summary or "").strip()
+        path_lines.append(f"{index}. {path_node.title}｜{detail[:400]}")
+    path_text = "\n".join(path_lines) or "（当前还没有路径）"
+
+    if mode == "polish":
+        task = f"""请润色下面这段正文，保持情节、人物、信息与视角不变，改善语言、节奏与画面感。
+不要扩写新情节，不要改变结尾；只输出润色后的正文。
+
+待润色正文：
+{node.content or ''}"""
+    else:
+        task = """请为当前节点起草一段正文。正文要落实“一句话事件”和“核心/作用”，
+承接当前路径的情绪与信息；不要自行收尾整个故事，除非当前节点已标记结尾。
+长度由内容需要决定，不设硬性字数；不要输出标题。"""
+
+    user = f"""项目标题：{project.title}
+故事圣经：{_json_block(load_json(project.story_bible_json))}
+文风卡：{_json_block(load_json(project.writing_style_json))}
+画风卡：{_json_block(load_json(project.visual_style_json))}
+
+当前路径：
+{path_text}
+
+当前节点：{node.title}
+一句话事件：{node.summary}
+核心/作用：{node.core or '（未填写）'}
+
+{task}
+
+附加指令：{instruction or '（无）'}"""
+    return system, user
+
+
 def build_candidates_prompt(
     *,
     project: Project,

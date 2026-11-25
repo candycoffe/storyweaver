@@ -18,25 +18,31 @@ from app.config import get_settings
 from app.db import get_db
 from app.errors import AppError
 from app.llm import LLMService, build_provider
-from app.llm.context import build_candidates_prompt
-from app.models import Node, Project
+from app.llm.context import build_candidates_prompt, build_content_prompt
+from app.models import Node, NodeRevision, Project
 from app.path_service import (
     compute_active_path,
     delete_node,
     get_root,
     select_node,
 )
+from app.revisions import record_revision
 from app.schemas import (
     CandidateDraft,
     CandidateGenerateRequest,
     CandidateListRead,
+    ContentGenerateRequest,
+    GenerationMeta,
+    NodeContentRead,
     NodeCreate,
     NodeEndingUpdate,
     NodeRead,
+    NodeRevisionList,
     NodeUpdate,
     SelectNodeResult,
     StoryTreeRead,
     node_to_read,
+    revision_to_read,
 )
 
 router = APIRouter(tags=["tree"])
@@ -54,6 +60,41 @@ def _get_node_or_404(session: Session, node_id: str) -> Node:
     if node is None:
         raise AppError(404, "NODE_NOT_FOUND", "节点不存在")
     return node
+
+
+def _generate_text(
+    *,
+    project_id: str,
+    session: Session,
+    endpoint: str,
+    system: str,
+    user: str,
+) -> tuple[str, GenerationMeta]:
+    """调用一次文本生成；失败时不改节点。"""
+    settings = get_settings()
+    provider = build_provider(settings)
+    try:
+        service = LLMService(
+            provider=provider,
+            session=session,
+            project_id=project_id,
+            max_output_tokens=settings.max_output_tokens,
+        )
+        result = service.generate_text(endpoint=endpoint, system=system, user=user)
+    finally:
+        close = getattr(provider, "close", None)
+        if callable(close):
+            close()
+
+    text = result.text.strip()
+    if not text:
+        raise AppError(502, "LLM_EMPTY_RESPONSE", "模型返回空正文", True)
+
+    return text, GenerationMeta(
+        model=result.model,
+        prompt_tokens=result.prompt_tokens,
+        completion_tokens=result.completion_tokens,
+    )
 
 
 @router.get("/projects/{project_id}/tree", response_model=StoryTreeRead)
@@ -278,6 +319,101 @@ def generate_candidates_for_node(
     )
 
 
+@router.post("/nodes/{node_id}/content:generate", response_model=NodeContentRead)
+def generate_node_content(
+    node_id: str,
+    payload: ContentGenerateRequest,
+    session: Session = Depends(get_db),
+) -> NodeContentRead:
+    """AI 起草正文并写回节点（设计说明 3.3 / 5.2）。"""
+    node = _get_node_or_404(session, node_id)
+    if node.writing_mode == "human":
+        raise AppError(
+            409,
+            "NODE_HUMAN_MODE",
+            "当前节点是「我来写」模式，不调用模型",
+            False,
+        )
+    project = _get_project_or_404(session, node.project_id)
+    active_path = compute_active_path(session, node.project_id)
+    system, user = build_content_prompt(
+        project=project,
+        node=node,
+        active_path=active_path,
+        mode="generate",
+        instruction=payload.instruction,
+    )
+    text, meta = _generate_text(
+        project_id=node.project_id,
+        session=session,
+        endpoint="nodes:content:generate",
+        system=system,
+        user=user,
+    )
+
+    record_revision(session, node)
+    node.content = text
+    session.commit()
+    return NodeContentRead(content=text, node=node_to_read(node), meta=meta)
+
+
+@router.post("/nodes/{node_id}/content:polish", response_model=NodeContentRead)
+def polish_node_content(
+    node_id: str,
+    payload: ContentGenerateRequest,
+    session: Session = Depends(get_db),
+) -> NodeContentRead:
+    """AI 润色已有正文并写回节点（设计说明 3.3 / 5.2）。"""
+    node = _get_node_or_404(session, node_id)
+    if node.writing_mode == "human":
+        raise AppError(
+            409,
+            "NODE_HUMAN_MODE",
+            "当前节点是「我来写」模式，不调用模型",
+            False,
+        )
+    if not (node.content or "").strip():
+        raise AppError(422, "CONTENT_REQUIRED", "正文为空，先写一段再来润色", False)
+
+    project = _get_project_or_404(session, node.project_id)
+    active_path = compute_active_path(session, node.project_id)
+    system, user = build_content_prompt(
+        project=project,
+        node=node,
+        active_path=active_path,
+        mode="polish",
+        instruction=payload.instruction,
+    )
+    text, meta = _generate_text(
+        project_id=node.project_id,
+        session=session,
+        endpoint="nodes:content:polish",
+        system=system,
+        user=user,
+    )
+
+    record_revision(session, node)
+    node.content = text
+    session.commit()
+    return NodeContentRead(content=text, node=node_to_read(node), meta=meta)
+
+
+@router.get("/nodes/{node_id}/revisions", response_model=NodeRevisionList)
+def list_node_revisions(
+    node_id: str,
+    session: Session = Depends(get_db),
+) -> NodeRevisionList:
+    """正文最近 10 个版本，新的在前。"""
+    node = _get_node_or_404(session, node_id)
+    rows = session.scalars(
+        select(NodeRevision)
+        .where(NodeRevision.node_id == node.id)
+        .order_by(NodeRevision.created_at.desc(), NodeRevision.id.desc())
+        .limit(10)
+    ).all()
+    return NodeRevisionList(revisions=[revision_to_read(row) for row in rows])
+
+
 @router.patch("/nodes/{node_id}", response_model=NodeRead)
 def update_node(
     node_id: str,
@@ -292,6 +428,9 @@ def update_node(
     for field in ("title", "summary", "writing_mode", "order_index"):
         if field in data and data[field] is None:
             raise AppError(422, "VALIDATION_ERROR", "该字段不能为空")
+
+    if "content" in data and data["content"] != node.content:
+        record_revision(session, node)
 
     for field, value in data.items():
         setattr(node, field, value)
