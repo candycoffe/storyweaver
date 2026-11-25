@@ -77,7 +77,8 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 - 面板增强（2026-11-25）：故事树画布与节点详情之间可拖拽调宽（280–720px）、详情可隐藏；宽度/显隐存 `localStorage`；支持键盘 ←/→、Home/End、双击复位。
 - 实现偏差：数据层按设计说明实际为 **7 张表**（此前“8 张”是计数笔误）；TypeScript 因 `openapi-typescript` peer 约束降到 **5.9.3**；画布态使用组件内 `useState`，未引入 Zustand（W1 无跨页画布态，暂不安装）。
 - 已知限制：10+ 节点初始取景需平移查看（minimap/缩放可用）；前端包约 786 kB（React Flow），后续按路由拆包。
-- 下一步 **W2**：接入真实模型，做故事圣经、风格卡、候选生成与三种写作模式。
+- **W2 进行中（2026-11-25）**：provider 层（fake/deepseek）、`llm_calls`、`/config`、故事圣经/风格卡生成接口、候选「换一批」替换（`source` / `generation_batch`）已完成，后端 **79 passed**；真实 DeepSeek 冒烟待 `backend/.env` Key；前端 AI 按钮、正文生成/润色、revisions 未做。
+- 下一步 **W2**：前端接入故事圣经/风格卡生成按钮 → 正文三模式 + revisions → 真实模型冒烟 + 浏览器 E2E。
 
 ## 协作规则
 

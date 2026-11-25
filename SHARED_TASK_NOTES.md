@@ -131,3 +131,11 @@
 - 详情面板可隐藏/显示；隐藏后画布占满整行；节点、候选、新建节点聚焦时自动展开。
 - 键盘 ←/→ 调 16px（Shift 48px），Home 复位，End 最大，双击分隔条复位。
 - Playwright + Edge 验证：360 → 480 → 隐藏（画布 1366）→ 恢复 480 → 键盘 496 → 复位 360；console/网络错误 0。
+
+## W2 进度 · 2026-11-25
+
+- provider 层：`fake` + DeepSeek OpenAI 兼容 `/chat/completions`，`LLMService` 统一重试、JSON 解析与 `llm_calls` 日志；`/api/v1/config` 暴露非敏感配置。
+- 生成接口：`story-bible:generate`、`style-cards:generate`（预览，不自动保存）。
+- 候选：切换到 provider；新增 `nodes.source` / `generation_batch`，SQLite `init_db` 自动补列；「换一批」先成功生成新批次，再删除未选中、无子分支的 AI 候选；人工/已选/有子分支候选保留。
+- 验证：后端 79 passed；真实 HTTP 冒烟（fake）：故事圣经 6 字段、风格卡 writing/visual、首批 3 候选 batch 1、换一批 replaced 3、选中后 replaced 2、节点数 5 / 路径 2。
+- 待办：真实 DeepSeek Key 写入 `backend/.env` 后冒烟；前端 AI 按钮；正文三模式 + revisions；浏览器 E2E。
