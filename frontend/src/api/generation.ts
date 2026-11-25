@@ -1,7 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
 
 import { apiFetch } from './http'
-import type { StoryBibleGenerate, StyleCardsGenerate } from './types'
+import type {
+  StoryBibleGenerate,
+  StyleCardContext,
+  StyleCardsGenerate,
+} from './types'
 
 interface StoryBibleVariables {
   projectId: string
@@ -23,17 +27,21 @@ interface StyleCardsVariables {
   projectId: string
   kind: 'writing' | 'visual' | 'both'
   instruction?: string
+  writing?: StyleCardContext
+  visual?: StyleCardContext
 }
 
 /** 文风卡/画风卡只是预览；由设置页确认后写入表单并保存。 */
 export function useGenerateStyleCards() {
   return useMutation({
-    mutationFn: ({ projectId, kind, instruction }: StyleCardsVariables) =>
+    mutationFn: ({ projectId, kind, instruction, writing, visual }: StyleCardsVariables) =>
       apiFetch<StyleCardsGenerate>(`/projects/${projectId}/style-cards:generate`, {
         method: 'POST',
         body: JSON.stringify({
           kind,
           instruction: instruction?.trim() || null,
+          writing: writing ?? null,
+          visual: visual ?? null,
         }),
       }),
   })

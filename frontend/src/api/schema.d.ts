@@ -1236,6 +1236,20 @@ export interface components {
             node_count: number;
         };
         /**
+         * StyleCardContext
+         * @description 用户正在编辑、尚未保存的风格卡；生成时作为主要依据。
+         */
+        StyleCardContext: {
+            /** Presets */
+            presets?: string[];
+            /** Custom Presets */
+            custom_presets?: string[];
+            /** Description */
+            description?: string | null;
+            /** Sample */
+            sample?: string | null;
+        };
+        /**
          * StyleCardsGenerateRead
          * @description 生成结果只作为预览返回，由前端确认后 PATCH 保存。
          */
@@ -1256,6 +1270,8 @@ export interface components {
             kind: "writing" | "visual" | "both";
             /** Instruction */
             instruction?: string | null;
+            writing?: components["schemas"]["StyleCardContext"] | null;
+            visual?: components["schemas"]["StyleCardContext"] | null;
         };
         /** ValidationError */
         ValidationError: {

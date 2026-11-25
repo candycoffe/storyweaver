@@ -59,6 +59,30 @@ def test_style_cards_generate_writing_only(client) -> None:
     assert set(response.json()["cards"]) == {"writing"}
 
 
+def test_style_cards_accept_current_form_context(client) -> None:
+    project = _create_project(client)
+    response = client.post(
+        f"/api/v1/projects/{project['id']}/style-cards:generate",
+        json={
+            "kind": "writing",
+            "instruction": "更冷一点",
+            "writing": {
+                "presets": ["悬疑", "冷硬派"],
+                "custom_presets": ["双线叙事"],
+                "description": "短句为主，少形容词。",
+                "sample": "灯亮着，他没抬头。",
+            },
+            "visual": {
+                "presets": ["胶片"],
+                "custom_presets": [],
+                "description": "低饱和，雨夜。",
+            },
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert set(response.json()["cards"]) == {"writing"}
+
+
 def test_generation_unknown_project(client) -> None:
     response = client.post(
         "/api/v1/projects/not-a-project/story-bible:generate",
@@ -133,3 +157,34 @@ def test_context_prompts_include_project_and_instruction() -> None:
     assert "writing" in style_user
     assert "visual" in style_user
     assert "更冷" in style_user
+
+
+def test_style_prompt_prefers_current_unsaved_form_context() -> None:
+    project = Project(
+        title="雨夜书店",
+        inspiration="一本不该存在的书",
+        theme="记忆与选择",
+        writing_style_json=json.dumps({"presets": ["旧预设"]}, ensure_ascii=False),
+        visual_style_json=json.dumps({"presets": ["旧画风"]}, ensure_ascii=False),
+        story_bible_json=json.dumps({}, ensure_ascii=False),
+    )
+
+    _, user = build_style_cards_prompt(
+        project,
+        "writing",
+        "更克制",
+        writing_context={
+            "presets": ["悬疑", "冷硬派"],
+            "custom_presets": ["双线叙事"],
+            "description": "短句为主，少形容词。",
+            "sample": "灯亮着，他没抬头。",
+        },
+    )
+
+    assert "悬疑" in user
+    assert "冷硬派" in user
+    assert "双线叙事" in user
+    assert "短句为主" in user
+    assert "灯亮着" in user
+    assert "必须保留用户已选预设" in user
+    assert "旧预设" not in user

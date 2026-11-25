@@ -213,3 +213,13 @@
   - 弹窗文本框粘 3000 字：高度 398px（40vh=400）、`scrollHeight` 1576、`overflow-y: auto`；
   - console 错误 0。
 - 截图：`27-setup-textareas-fixed.png`、`28-textarea-audit.png`（临时目录）。
+
+## 预设与风格卡 AI · 2026-11-25
+
+- 文风预设新增：第一人称 / 多视角 / 书信体 / 意识流 / 冷硬派 / 抒情；原有 6 个保留。主行显示前 6 个，其余进「更多」。
+- 新组件 `components/setup/preset-chips.tsx`：主行 6 个内置 + 已选隐藏/自定义回显 + 右对齐「更多」浮层；浮层内含隐藏内置、自定义列表（可删除）、内联输入新增（Enter 添加，最多 20 字）。Escape/点击遮罩关闭。
+- 自定义预设持久化到 `writing_style.custom_presets` / `visual_style.custom_presets`；取消勾选仍保留，可再次勾选或删除；保存后刷新仍在。
+- 后端 `StyleCardsGenerateRequest` 新增 `writing` / `visual`（`StyleCardContext`：presets、custom_presets、description、sample）；`build_style_cards_prompt` 优先使用当前未保存表单，提示词要求保留用户预设、最多追加 2 个、描述/样例参考用户输入。
+- 前端生成请求带当前表单；应用结果用 `mergePresetState` 取并集，AI 新词自动进自定义库，描述/样例替换。
+- 测试：后端 106 passed（新增上下文 prompt 与 API 载荷测试）；Playwright + Edge 覆盖隐藏预设、更多浮层、自定义新增/取消/删除、AI 载荷、预设合并、保存与刷新持久化；console/失败 API 0。
+- 截图：`29-presets-more.png`、`30-presets-applied.png`（临时目录）。

@@ -4073,6 +4073,49 @@
         "title": "StoryTreeRead",
         "description": "整棵树 + 当前路径（设计说明 5.2 `GET /projects/{id}/tree`）。"
       },
+      "StyleCardContext": {
+        "properties": {
+          "presets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Presets"
+          },
+          "custom_presets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Custom Presets"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "sample": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample"
+          }
+        },
+        "type": "object",
+        "title": "StyleCardContext",
+        "description": "用户正在编辑、尚未保存的风格卡；生成时作为主要依据。"
+      },
       "StyleCardsGenerateRead": {
         "properties": {
           "cards": {
@@ -4115,6 +4158,26 @@
               }
             ],
             "title": "Instruction"
+          },
+          "writing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleCardContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "visual": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StyleCardContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",

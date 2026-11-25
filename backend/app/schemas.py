@@ -103,9 +103,20 @@ class StoryBibleGenerateRead(BaseModel):
     meta: GenerationMeta
 
 
+class StyleCardContext(BaseModel):
+    """用户正在编辑、尚未保存的风格卡；生成时作为主要依据。"""
+
+    presets: list[str] = Field(default_factory=list)
+    custom_presets: list[str] = Field(default_factory=list)
+    description: str | None = None
+    sample: str | None = None
+
+
 class StyleCardsGenerateRequest(BaseModel):
     kind: Literal["writing", "visual", "both"] = "both"
     instruction: str | None = Field(default=None, max_length=500)
+    writing: StyleCardContext | None = None
+    visual: StyleCardContext | None = None
 
 
 class StyleCardsGenerateRead(BaseModel):

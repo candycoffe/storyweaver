@@ -15,6 +15,7 @@ export type CandidateGenerate = components['schemas']['CandidateGenerateRequest'
 export type CandidateList = components['schemas']['CandidateListRead']
 export type StoryBibleGenerate = components['schemas']['StoryBibleGenerateRead']
 export type StyleCardsGenerate = components['schemas']['StyleCardsGenerateRead']
+export type StyleCardContext = components['schemas']['StyleCardContext']
 export type ContentGenerate = components['schemas']['ContentGenerateRequest']
 export type NodeContent = components['schemas']['NodeContentRead']
 export type NodeRevision = components['schemas']['NodeRevisionRead']

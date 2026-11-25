@@ -177,7 +177,13 @@ def generate_style_cards(
 ) -> StyleCardsGenerateRead:
     """生成文风卡/画风卡预览（设计说明 5.1 / 7）。"""
     project = _get_project_or_404(session, project_id)
-    system, user = build_style_cards_prompt(project, payload.kind, payload.instruction)
+    system, user = build_style_cards_prompt(
+        project,
+        payload.kind,
+        payload.instruction,
+        writing_context=payload.writing.model_dump() if payload.writing else None,
+        visual_context=payload.visual.model_dump() if payload.visual else None,
+    )
     data, meta = _generate_json(
         project_id=project_id,
         session=session,

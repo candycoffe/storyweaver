@@ -52,10 +52,40 @@ def build_story_bible_prompt(
     return system, user
 
 
+def _style_context_block(
+    context: dict[str, Any] | None,
+    saved: Any,
+    *,
+    include_sample: bool,
+) -> str:
+    """把当前表单风格卡压成提示词；没有表单上下文时退回已保存 JSON。"""
+    if context is None:
+        return _json_block(saved)
+
+    def clean_list(value: Any) -> str:
+        if not isinstance(value, list):
+            return "（无）"
+        items = [str(item).strip() for item in value if str(item).strip()]
+        return "、".join(items) if items else "（无）"
+
+    description = str(context.get("description") or "").strip()
+    lines = [
+        f"预设：{clean_list(context.get('presets'))}",
+        f"自定义预设：{clean_list(context.get('custom_presets'))}",
+        f"描述：{description[:MAX_BLOCK_CHARS] or '（未填写）'}",
+    ]
+    if include_sample:
+        sample = str(context.get("sample") or "").strip()
+        lines.append(f"样例：{sample[:MAX_BLOCK_CHARS] or '（未填写）'}")
+    return "\n".join(lines)
+
+
 def build_style_cards_prompt(
     project: Project,
     kind: str,
     instruction: str | None = None,
+    writing_context: dict[str, Any] | None = None,
+    visual_context: dict[str, Any] | None = None,
 ) -> tuple[str, str]:
     """返回 (system, user) 提示词；`kind` 为 writing / visual / both。"""
     system = (
@@ -102,13 +132,18 @@ def build_style_cards_prompt(
     user = f"""项目标题：{project.title}
 灵感：{project.inspiration or '（未填写）'}
 主旨：{project.theme or '（未填写）'}
-现有文风卡：{_json_block(writing)}
-现有画风卡：{_json_block(visual)}
+用户当前正在编辑的风格卡（优先参考；presets 是已选内置预设，custom_presets 是自定义预设）：
+文风卡：
+{_style_context_block(writing_context, writing, include_sample=True)}
+画风卡：
+{_style_context_block(visual_context, visual, include_sample=False)}
 附加指令：{instruction or '（无）'}
 
 只生成 {kind} 范围的内容，输出 JSON 形状：
 {shape}
-要求：中文；风格描述具体、可执行；不要引入与项目无关的设定。"""
+要求：中文；风格描述具体、可执行；不要引入与项目无关的设定。
+必须保留用户已选预设和自定义预设，可按需追加最多 2 个相近预设，不得删除或替换用户项。
+描述与样例必须参考用户当前描述/样例的意图与语气；用户信息为空时再自行建立风格。"""
     return system, user
 
 

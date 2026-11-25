@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { useGenerateStoryBible, useGenerateStyleCards } from '@/api/generation'
 import { useProject, useUpdateProject } from '@/api/projects'
 import type { Project, ProjectUpdate } from '@/api/types'
+import { PresetChips } from '@/components/setup/preset-chips'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -22,17 +23,23 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
-import { VISUAL_STYLE_PRESETS, WRITING_STYLE_PRESETS } from '@/lib/style-presets'
+import {
+  VISUAL_STYLE_PRESETS,
+  WRITING_STYLE_PRESETS,
+  mergePresetState,
+} from '@/lib/style-presets'
 
 const setupSchema = z.object({
   title: z.string().trim().min(1, '请输入项目标题').max(200, '标题最多 200 字'),
   inspiration: z.string(),
   theme: z.string(),
   writingPresets: z.array(z.string()),
+  writingCustomPresets: z.array(z.string()),
   writingDescription: z.string(),
   writingSample: z.string(),
   writingCard: z.unknown().optional(),
   visualPresets: z.array(z.string()),
+  visualCustomPresets: z.array(z.string()),
   visualDescription: z.string(),
   visualCard: z.unknown().optional(),
   bibleLogline: z.string(),
@@ -65,20 +72,47 @@ function stringArrayValue(value: unknown): string[] {
     : []
 }
 
+/** 旧数据可能把自定义值直接放在 presets 里；加载时迁入 custom_presets 以便复用/删除。 */
+function mergeLegacyCustomPresets(
+  selected: string[],
+  customPresets: string[],
+  options: readonly string[],
+): string[] {
+  const known = new Set<string>(options)
+  return Array.from(
+    new Set([
+      ...customPresets,
+      ...selected.filter((value) => !known.has(value)),
+    ]),
+  )
+}
+
 function toFormValues(project: Project): SetupFormValues {
   const writing = project.writing_style ?? {}
   const visual = project.visual_style ?? {}
   const bible = project.story_bible ?? {}
+  const writingPresets = stringArrayValue(writing.presets)
+  const visualPresets = stringArrayValue(visual.presets)
 
   return {
     title: project.title,
     inspiration: project.inspiration ?? '',
     theme: project.theme ?? '',
-    writingPresets: stringArrayValue(writing.presets),
+    writingPresets,
+    writingCustomPresets: mergeLegacyCustomPresets(
+      writingPresets,
+      stringArrayValue(writing.custom_presets),
+      WRITING_STYLE_PRESETS,
+    ),
     writingDescription: textValue(writing.description),
     writingSample: textValue(writing.sample),
     writingCard: writing.card,
-    visualPresets: stringArrayValue(visual.presets),
+    visualPresets,
+    visualCustomPresets: mergeLegacyCustomPresets(
+      visualPresets,
+      stringArrayValue(visual.custom_presets),
+      VISUAL_STYLE_PRESETS,
+    ),
     visualDescription: textValue(visual.description),
     visualCard: visual.card,
     bibleLogline: textValue(bible.logline),
@@ -107,6 +141,7 @@ function buildUpdatePayload(project: Project, values: SetupFormValues): ProjectU
     writing_style: {
       ...originalWriting,
       presets: values.writingPresets,
+      custom_presets: values.writingCustomPresets,
       description: values.writingDescription,
       sample: values.writingSample,
       card: values.writingCard ?? originalWriting.card,
@@ -115,6 +150,7 @@ function buildUpdatePayload(project: Project, values: SetupFormValues): ProjectU
       // 参考图上传在 W3 接入，这里保留已有 reference_images。
       ...originalVisual,
       presets: values.visualPresets,
+      custom_presets: values.visualCustomPresets,
       description: values.visualDescription,
       card: values.visualCard ?? originalVisual.card,
     },
@@ -134,39 +170,6 @@ function buildUpdatePayload(project: Project, values: SetupFormValues): ProjectU
 }
 
 
-interface PresetChipsProps {
-  label: string
-  options: readonly string[]
-  selected: string[]
-  onChange: (next: string[]) => void
-}
-
-/** 预设多选 chips；选中状态写入 RHF 字段。 */
-function PresetChips({ label, options, selected, onChange }: PresetChipsProps) {
-  return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-      {options.map((option) => {
-        const active = selected.includes(option)
-        return (
-          <Button
-            key={option}
-            type="button"
-            size="sm"
-            variant={active ? 'default' : 'outline'}
-            aria-pressed={active}
-            onClick={() =>
-              onChange(
-                active ? selected.filter((value) => value !== option) : [...selected, option],
-              )
-            }
-          >
-            {option}
-          </Button>
-        )
-      })}
-    </div>
-  )
-}
 
 interface GenerationPreview {
   title: string
@@ -189,6 +192,7 @@ function SetupForm({ project }: { project: Project }) {
     control,
     register,
     handleSubmit,
+    getValues,
     setValue,
     reset,
     formState: { errors, isDirty, isSubmitting },
@@ -198,7 +202,9 @@ function SetupForm({ project }: { project: Project }) {
   })
 
   const writingPresets = useWatch({ control, name: 'writingPresets' })
+  const writingCustomPresets = useWatch({ control, name: 'writingCustomPresets' })
   const visualPresets = useWatch({ control, name: 'visualPresets' })
+  const visualCustomPresets = useWatch({ control, name: 'visualCustomPresets' })
   const writingSample = useWatch({ control, name: 'writingSample' })
 
   // 未保存离开时提示（设计说明 2.1）；保存成功后 isDirty 归零再导航，不会误触。
@@ -278,31 +284,66 @@ function SetupForm({ project }: { project: Project }) {
   async function handleGenerateStyle(kind: 'writing' | 'visual') {
     setGenerationError(null)
     try {
-      const result = await generateStyles.mutateAsync({ projectId: project.id, kind })
+      const values = getValues()
+      const result = await generateStyles.mutateAsync({
+        projectId: project.id,
+        kind,
+        // 生成使用当前未保存的表单内容，而不是数据库里的旧卡片。
+        writing: {
+          presets: values.writingPresets,
+          custom_presets: values.writingCustomPresets,
+          description: values.writingDescription,
+          sample: values.writingSample,
+        },
+        visual: {
+          presets: values.visualPresets,
+          custom_presets: values.visualCustomPresets,
+          description: values.visualDescription,
+        },
+      })
       const cards = result.cards as Record<string, unknown>
       const card = cards[kind] as Record<string, unknown> | undefined
       if (!card) {
         setGenerationError('模型没有返回这张风格卡')
         return
       }
-      const presets = Array.isArray(card.presets)
+      const generatedPresets = Array.isArray(card.presets)
         ? card.presets.filter((item): item is string => typeof item === 'string')
         : []
+      const options =
+        kind === 'writing' ? WRITING_STYLE_PRESETS : VISUAL_STYLE_PRESETS
+      const currentPresets =
+        kind === 'writing' ? values.writingPresets : values.visualPresets
+      const currentCustom =
+        kind === 'writing' ? values.writingCustomPresets : values.visualCustomPresets
+      const merged = mergePresetState(
+        options,
+        currentPresets,
+        currentCustom,
+        generatedPresets,
+      )
+      const replacedFields = kind === 'writing' ? '描述与样例' : '描述'
+
       setPreview({
         title: kind === 'writing' ? '生成文风卡' : '生成画风卡',
-        description:
-          '预览生成结果。点击“应用到表单”会覆盖当前卡片的可见字段，保存前仍可修改。',
+        description: `预览生成结果。应用后保留你已选/自定义的预设并合并 AI 追加项，${replacedFields}用新稿替换；保存前仍可修改。`,
         data: card,
         onApply: () => {
           if (kind === 'writing') {
-            setValue('writingPresets', presets, { shouldDirty: true })
+            setValue('writingPresets', merged.presets, { shouldDirty: true })
+            setValue('writingCustomPresets', merged.customPresets, {
+              shouldDirty: true,
+            })
             setValue('writingDescription', textValue(card.description), {
               shouldDirty: true,
             })
             setValue('writingSample', textValue(card.sample), { shouldDirty: true })
             setValue('writingCard', card.card ?? card, { shouldDirty: true })
           } else {
-            setValue('visualPresets', presets, { shouldDirty: true })
+            setValue('visualPresets', merged.presets, { shouldDirty: true })
+            setValue('visualCustomPresets', merged.customPresets, {
+              shouldDirty: true,
+            })
             setValue('visualDescription', textValue(card.description), {
               shouldDirty: true,
             })
@@ -402,11 +443,18 @@ function SetupForm({ project }: { project: Project }) {
             <div className="space-y-2">
               <Label>预设</Label>
               <PresetChips
-                label="文风预设"
+                label="文风"
                 options={WRITING_STYLE_PRESETS}
                 selected={writingPresets}
+                customPresets={writingCustomPresets}
                 onChange={(next) =>
                   setValue('writingPresets', next, { shouldDirty: true, shouldValidate: true })
+                }
+                onCustomPresetsChange={(next) =>
+                  setValue('writingCustomPresets', next, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
                 }
               />
             </div>
@@ -460,11 +508,18 @@ function SetupForm({ project }: { project: Project }) {
             <div className="space-y-2">
               <Label>预设</Label>
               <PresetChips
-                label="画风预设"
+                label="画风"
                 options={VISUAL_STYLE_PRESETS}
                 selected={visualPresets}
+                customPresets={visualCustomPresets}
                 onChange={(next) =>
                   setValue('visualPresets', next, { shouldDirty: true, shouldValidate: true })
+                }
+                onCustomPresetsChange={(next) =>
+                  setValue('visualCustomPresets', next, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
                 }
               />
             </div>
