@@ -230,4 +230,5 @@
 - 支持项目默认保存与「仅本次使用」；临时值存在内存，刷新后消失。
 - `projects` 新增 `generation_settings_json`；所有生成请求可选携带 `settings`，未携带时使用项目默认。
 - 后端 109 passed；Playwright 覆盖保存、刷新、临时覆盖、清除后回退与生成请求载荷；console/失败 API 0。
-- 截图：`31-generation-settings.png`、`32-generation-settings-dialog.png`（临时目录）。
+- 生成文风卡/画风卡新增生成前弹窗：预设 chips、规则、限制、参考均可空；预填项目默认值，本次修改随 `style-cards:generate` 的 `settings` 发出，不写回项目。
+- 截图：`31-generation-settings.png`、`32-generation-settings-dialog.png`、`33-style-card-dialog.png`（临时目录）。

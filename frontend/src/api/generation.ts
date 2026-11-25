@@ -4,6 +4,7 @@ import { useGenerationSettingsOverride } from '@/lib/generation-settings'
 
 import { apiFetch } from './http'
 import type {
+  GenerationSettings,
   StoryBibleGenerate,
   StyleCardContext,
   StyleCardsGenerate,
@@ -36,14 +37,22 @@ interface StyleCardsVariables {
   instruction?: string
   writing?: StyleCardContext
   visual?: StyleCardContext
+  settings?: GenerationSettings | null
 }
 
 /** 文风卡/画风卡只是预览；由设置页确认后写入表单并保存。 */
 export function useGenerateStyleCards() {
-  const settings = useGenerationSettingsOverride()
+  const override = useGenerationSettingsOverride()
 
   return useMutation({
-    mutationFn: ({ projectId, kind, instruction, writing, visual }: StyleCardsVariables) =>
+    mutationFn: ({
+      projectId,
+      kind,
+      instruction,
+      writing,
+      visual,
+      settings,
+    }: StyleCardsVariables) =>
       apiFetch<StyleCardsGenerate>(`/projects/${projectId}/style-cards:generate`, {
         method: 'POST',
         body: JSON.stringify({
@@ -51,7 +60,7 @@ export function useGenerateStyleCards() {
           instruction: instruction?.trim() || null,
           writing: writing ?? null,
           visual: visual ?? null,
-          settings,
+          settings: settings === undefined ? override : settings,
         }),
       }),
   })

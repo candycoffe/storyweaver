@@ -7,7 +7,8 @@ import { z } from 'zod'
 
 import { useGenerateStoryBible, useGenerateStyleCards } from '@/api/generation'
 import { useProject, useUpdateProject } from '@/api/projects'
-import type { Project, ProjectUpdate } from '@/api/types'
+import type { GenerationSettings, Project, ProjectUpdate } from '@/api/types'
+import { StyleCardGenerateDialog } from '@/components/generation/style-card-generate-dialog'
 import { PresetChips } from '@/components/setup/preset-chips'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -23,6 +24,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
+import { useGenerationSettingsOverride } from '@/lib/generation-settings'
 import {
   VISUAL_STYLE_PRESETS,
   WRITING_STYLE_PRESETS,
@@ -186,7 +188,11 @@ function SetupForm({ project }: { project: Project }) {
   const [saveError, setSaveError] = useState<string | null>(null)
   const [generationError, setGenerationError] = useState<string | null>(null)
   const [preview, setPreview] = useState<GenerationPreview | null>(null)
+  const [styleDialogKind, setStyleDialogKind] = useState<'writing' | 'visual' | null>(
+    null,
+  )
   const [shouldNavigate, setShouldNavigate] = useState(false)
+  const generationSettingsOverride = useGenerationSettingsOverride()
 
   const {
     control,
@@ -281,13 +287,17 @@ function SetupForm({ project }: { project: Project }) {
     }
   }
 
-  async function handleGenerateStyle(kind: 'writing' | 'visual') {
+  async function handleGenerateStyle(
+    kind: 'writing' | 'visual',
+    settings?: GenerationSettings,
+  ) {
     setGenerationError(null)
     try {
       const values = getValues()
       const result = await generateStyles.mutateAsync({
         projectId: project.id,
         kind,
+        ...(settings ? { settings } : {}),
         // 生成使用当前未保存的表单内容，而不是数据库里的旧卡片。
         writing: {
           presets: values.writingPresets,
@@ -359,6 +369,14 @@ function SetupForm({ project }: { project: Project }) {
 
   const saveStatus = isSubmitting ? '保存中…' : isDirty ? '有未保存修改' : '已保存'
   const saveStatusVariant = isDirty || isSubmitting ? 'secondary' : 'outline'
+  const generationDefaults =
+    generationSettingsOverride ?? project.generation_settings ?? null
+  const writingPresetOptions = Array.from(
+    new Set([...WRITING_STYLE_PRESETS, ...writingCustomPresets]),
+  )
+  const visualPresetOptions = Array.from(
+    new Set([...VISUAL_STYLE_PRESETS, ...visualCustomPresets]),
+  )
 
   return (
     <form className="space-y-4" onSubmit={onSubmit} noValidate>
@@ -428,7 +446,7 @@ function SetupForm({ project }: { project: Project }) {
                 size="sm"
                 variant="outline"
                 disabled={generateStyles.isPending}
-                onClick={() => void handleGenerateStyle('writing')}
+                onClick={() => setStyleDialogKind('writing')}
               >
                 {generateStyles.isPending ? (
                   <Loader2 className="animate-spin" aria-hidden="true" />
@@ -493,7 +511,7 @@ function SetupForm({ project }: { project: Project }) {
                 size="sm"
                 variant="outline"
                 disabled={generateStyles.isPending}
-                onClick={() => void handleGenerateStyle('visual')}
+                onClick={() => setStyleDialogKind('visual')}
               >
                 {generateStyles.isPending ? (
                   <Loader2 className="animate-spin" aria-hidden="true" />
@@ -639,6 +657,32 @@ function SetupForm({ project }: { project: Project }) {
           </div>
         ) : null}
       </Dialog>
+
+      {styleDialogKind ? (
+        <StyleCardGenerateDialog
+          key={styleDialogKind}
+          open={true}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen) {
+              setStyleDialogKind(null)
+            }
+          }}
+          kind={styleDialogKind}
+          presetOptions={
+            styleDialogKind === 'writing' ? writingPresetOptions : visualPresetOptions
+          }
+          initialPresets={
+            styleDialogKind === 'writing' ? writingPresets : visualPresets
+          }
+          defaults={generationDefaults}
+          isGenerating={generateStyles.isPending}
+          onGenerate={(settings) => {
+            const kind = styleDialogKind
+            setStyleDialogKind(null)
+            void handleGenerateStyle(kind, settings)
+          }}
+        />
+      ) : null}
     </form>
   )
 }
