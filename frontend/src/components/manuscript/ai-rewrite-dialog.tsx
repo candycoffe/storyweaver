@@ -165,6 +165,7 @@ export function AiRewriteDialog({
             <Textarea
               id="ai-rewrite-instruction"
               rows={3}
+              maxHeight="40vh"
               maxLength={500}
               value={instruction}
               onChange={(event) => setInstruction(event.target.value)}

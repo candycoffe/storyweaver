@@ -5,15 +5,33 @@ import { cn } from '@/lib/utils'
 type TextareaProps = React.ComponentProps<'textarea'> & {
   /** 随内容自动增高；`rows` 仍作为最小高度。 */
   autoResize?: boolean
+  /** 自动增高上限，例如 "40vh"；超过后出现内部滚动条。 */
+  maxHeight?: number | string
 }
 
 function Textarea({
   className,
   autoResize = true,
+  maxHeight,
   onInput,
+  ref: externalRef,
+  style,
   ...props
 }: TextareaProps) {
   const ref = React.useRef<HTMLTextAreaElement>(null)
+
+  // react-hook-form 的 register 会传 ref；必须和内部测高 ref 合并，否则内部 ref 为空。
+  const setRef = React.useCallback(
+    (element: HTMLTextAreaElement | null) => {
+      ref.current = element
+      if (typeof externalRef === 'function') {
+        externalRef(element)
+      } else if (externalRef) {
+        ;(externalRef as React.RefObject<HTMLTextAreaElement | null>).current = element
+      }
+    },
+    [externalRef],
+  )
 
   const resize = React.useCallback(() => {
     const element = ref.current
@@ -44,15 +62,20 @@ function Textarea({
     }
   }, [autoResize, resize])
 
+  const maxHeightValue =
+    typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight
+
   return (
     <textarea
-      ref={ref}
+      ref={setRef}
       data-slot="textarea"
+      style={{ ...style, ...(maxHeightValue ? { maxHeight: maxHeightValue } : {}) }}
       className={cn(
         'flex min-h-16 w-full rounded-md border border-input bg-transparent px-3 py-2 text-base shadow-xs outline-none transition-[color,box-shadow] placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50 md:text-sm dark:bg-input/30',
         'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
         'aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40',
-        autoResize && 'resize-none overflow-hidden',
+        autoResize &&
+          (maxHeightValue ? 'resize-none overflow-y-auto' : 'resize-none overflow-hidden'),
         className,
       )}
       onInput={(event) => {

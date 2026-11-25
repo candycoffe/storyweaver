@@ -204,6 +204,12 @@
 
 ## 文本框自动增高 · 2026-11-25
 
-- 共享 `frontend/src/components/ui/textarea.tsx` 默认 `autoResize`：按 `scrollHeight + 边框` 回写高度，`rows`/`min-h` 作为最小高度；去掉内部滚动条和拖拽手柄。
-- 每次父组件重渲染、`onInput`、窗口 resize 都重新测量；挂载后补一帧测量，覆盖 react-hook-form 默认值与 `reset` / AI 回填不触发 input 的情况。
-- 验证（Playwright + Edge）：正文编辑器初始 464px，填入长文后 1328px，`scrollHeight` 与 `clientHeight` 相等（无内部滚动条）；console/失败 API 0。
+- 共享 `frontend/src/components/ui/textarea.tsx` 默认 `autoResize`：按 `scrollHeight + 边框` 回写高度，`rows`/`min-h` 作为最小高度；页面内去掉内部滚动条和拖拽手柄。
+- 修复 RHF ref 覆盖：`register()` 传入的 `ref` 现在与内部测高 ref 合并；此前设置页所有 RHF 文本框只隐藏了滚动条、没有增高，正文/样例被裁字。
+- 每次父组件重渲染、`onInput`、窗口 resize 都重新测量；挂载后补一帧测量，覆盖 RHF 默认值与 `reset` / AI 回填不触发 input 的情况。
+- 弹窗策略：多行框 `maxHeight="40vh"`，超过后自身滚动；`Dialog` 整体 `max-h-[90vh] overflow-y-auto`，按钮不会被顶出屏幕。单行 `<Input>` 固定高度。
+- 全页审计（Playwright + Edge，长文测试项目已删）：
+  - setup 10 个、tree 3 个、bible 6 个、shots 5 个、manuscript 1 个多行框均 `scrollHeight == clientHeight`，无裁字、无内部滚动条；
+  - 弹窗文本框粘 3000 字：高度 398px（40vh=400）、`scrollHeight` 1576、`overflow-y: auto`；
+  - console 错误 0。
+- 截图：`27-setup-textareas-fixed.png`、`28-textarea-audit.png`（临时目录）。

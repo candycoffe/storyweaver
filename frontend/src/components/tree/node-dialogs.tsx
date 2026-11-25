@@ -100,6 +100,7 @@ export function NewNodeDialog({
           <Textarea
             id="new-node-summary"
             rows={2}
+            maxHeight="40vh"
             aria-invalid={Boolean(errors.summary)}
             {...register('summary')}
           />
@@ -113,6 +114,7 @@ export function NewNodeDialog({
           <Textarea
             id="new-node-core"
             rows={2}
+            maxHeight="40vh"
             aria-invalid={Boolean(errors.core)}
             {...register('core')}
           />
@@ -223,12 +225,14 @@ export function GenerateCandidatesDialog({
           <Textarea
             id="candidate-instruction"
             rows={2}
+            maxHeight="40vh"
+            maxLength={500}
             placeholder="例如：更悬疑一点，不要出现新角色"
             value={instruction}
             onChange={(event) => setInstruction(event.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            W1 先用示例候选跑通流程，附加指令将在 W2 接入真实模型后生效。
+            附加指令最多 500 字，会随请求一起发给模型。
           </p>
         </div>
 
