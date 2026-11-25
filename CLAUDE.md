@@ -80,7 +80,10 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 - **W2 完成（2026-11-25）**：provider 层（fake/deepseek）、`llm_calls`、`/config`、故事圣经/风格卡生成、候选「换一批」替换（`source` / `generation_batch`）、正文 AI 起草/润色、`node_revisions` 最近 10 条 API 全部完成；前端设置页生成预览/应用、节点详情 AI 按钮已接入。后端 **87 passed**。
 - 真实模型：官方 DeepSeek `deepseek-flash`（DeepSeek V4.1 Flash），JSON mode + 3000 tokens；真实冒烟与浏览器 E2E 通过（故事圣经/风格卡应用、候选 3 个、换一批 replaced 2、AI 起草 752 字、AI 润色 736 字、mode 持久化、console/网络错误 0）。Key 只在本机 `backend/.env`（gitignore），不提交。
 - 已知缺口：`node_revisions` 只有 API，还没有“历史版本”UI；10+ 节点初始取景需平移；前端包约 794 kB。
-- 下一步 **W3**：设定集（人物/场景/道具 + 三视图提示词/参考图）、分镜（从路径生成/编辑/排序）、Markdown/JSON/ZIP 导出。
+- **W3 完成（2026-11-25）**：设定集人物/场景/道具 CRUD + AI 生成 + 参考图上传；分镜从当前路径生成、编辑、拖拽排序、拆分/合并、旁白改写、提示词生成；导出检查、Markdown 预览、md/json/zip 下载。后端 **102 passed**。
+- 真实 W3 冒烟：10 节点路径 + 2 人物 + 2 场景 → 真实生成 **16 个镜头**（1054/4133 tokens）；设定生成真实调用通过；导出预览完整；console/网络错误 0。
+- 已知缺口：项目 JSON 导入未实现；参考图不能删除；`node_revisions` 无 UI；导出预览是纯文本 `<pre>`；排序用原生 HTML5 drag 而非 dnd-kit；模式 1 `api` 仅占位；前端包约 823 kB。
+- 下一步 **W4**：3 个真实故事跑通、5 项 rubric + 3 人盲评、README/架构图/取舍/成本/已知限制、演示视频。
 
 ## 协作规则
 

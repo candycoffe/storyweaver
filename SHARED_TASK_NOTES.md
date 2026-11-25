@@ -156,3 +156,11 @@
 - 正文版本：`PATCH` / AI 生成/润色前快照旧正文，`GET /nodes/{id}/revisions` 返回最近 10 条（暂无 UI）。
 - 浏览器 E2E（Edge + Playwright，真实模型）：故事圣经 logline 89 字、文风卡描述 401 字、AI 起草 752 字、AI 润色 736 字且内容变化，mode 为「AI 润色」；console/网络错误 0。
 - 后端 87 passed；W2 验收完成。下一步 W3：设定集、分镜、导出。
+
+## W3 完成 · 2026-11-25
+
+- 设定集：CRUD + AI 生成 + 参考图上传；设定页左列表/右编辑卡；真实生成林默卡通过（description 133 字、三视图 front/side/back、14 个一致性标签）。
+- 分镜：从当前路径生成、编辑、HTML5 拖拽排序、拆分/合并、旁白改写、单镜提示词；分镜页表格 + 详情。
+- 导出：检查、Markdown 预览、md/json/zip；只导出当前路径；ZIP 含 md/json/参考图。
+- 真实 W3 冒烟：10 节点路径 + 2 人物 + 2 场景 → 16 镜头（1054/4133 tokens）；导出预览含项目标题；console/网络错误 0。
+- 后端 102 passed；W3 验收完成。下一步 W4：3 个真实故事、rubric 盲评、README/演示。
