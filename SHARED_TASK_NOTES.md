@@ -201,3 +201,9 @@
 - 后端：`backend/app/schemas.py` 加 `preview`，`tree.py` 两个正文接口在 preview 时提前返回；新增 2 条 preview 测试，**104 passed**。
 - 浏览器验收（Playwright + Edge，1440×1000，临时项目已删）：6 步导航、目录 3 章、目录定位高亮、单章保存与字数更新、未保存拦截取消/放弃、human 章 AI 禁用、缺正文占位、AI 预览 `preview:true` + 替换保存、刷新持久化、站内路由拦截；console 错误 0、失败 API 0。
 - 截图：`24-manuscript-page.png`、`25-manuscript-ai-preview.png`、`26-manuscript-unsaved.png`（临时目录）。
+
+## 文本框自动增高 · 2026-11-25
+
+- 共享 `frontend/src/components/ui/textarea.tsx` 默认 `autoResize`：按 `scrollHeight + 边框` 回写高度，`rows`/`min-h` 作为最小高度；去掉内部滚动条和拖拽手柄。
+- 每次父组件重渲染、`onInput`、窗口 resize 都重新测量；挂载后补一帧测量，覆盖 react-hook-form 默认值与 `reset` / AI 回填不触发 input 的情况。
+- 验证（Playwright + Edge）：正文编辑器初始 464px，填入长文后 1328px，`scrollHeight` 与 `clientHeight` 相等（无内部滚动条）；console/失败 API 0。
