@@ -4265,6 +4265,20 @@
             "type": "array",
             "title": "Custom Presets"
           },
+          "style": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style"
+          },
           "description": {
             "anyOf": [
               {

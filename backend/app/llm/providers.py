@@ -67,15 +67,26 @@ class FakeProvider:
             payload = {
                 "writing": {
                     "presets": ["散文"],
-                    "description": "短句、克制。",
+                    "style": {
+                        "narrative_voice": "第一人称限知，语气克制。",
+                        "syntax": "短句为主，长短交错。",
+                        "diction": "具体物件与日常细节。",
+                        "dialogue": "对白简短，允许打断。",
+                        "paragraph": "段落收在动作或物件上。",
+                        "prohibitions": "不总结、不喊口号。",
+                    },
                     "sample": "测试文风样例。",
-                    "card": "测试文风卡。",
                 },
                 "visual": {
                     "presets": ["胶片"],
-                    "description": "低饱和、颗粒感。",
-                    "reference_images": [],
-                    "card": "测试画风卡。",
+                    "style": {
+                        "medium": "35mm 胶片。",
+                        "lighting": "低照度，窗缝硬光。",
+                        "palette": "低饱和，冷绿与脏黄。",
+                        "composition": "中近景，留白偏右。",
+                        "texture": "颗粒，轻微过曝。",
+                        "visual_prohibitions": "霓虹赛博、夸张广角。",
+                    },
                 },
             }
         elif task == "setting_item":

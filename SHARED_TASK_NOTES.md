@@ -232,3 +232,11 @@
 - 后端 109 passed；Playwright 覆盖保存、刷新、临时覆盖、清除后回退与生成请求载荷；console/失败 API 0。
 - 生成文风卡/画风卡新增生成前弹窗：预设 chips、规则、限制、参考均可空；预填项目默认值，本次修改随 `style-cards:generate` 的 `settings` 发出，不写回项目。
 - 截图：`31-generation-settings.png`、`32-generation-settings-dialog.png`、`33-style-card-dialog.png`（临时目录）。
+
+## 风格卡纯化 · 2026-11-25
+
+- 文风卡改为分区字段：`narrative_voice` / `syntax` / `diction` / `dialogue` / `paragraph` / `prohibitions` + `sample`；画风卡：`medium` / `lighting` / `palette` / `composition` / `texture` / `visual_prohibitions`。
+- `style-cards:generate` 提示词改为只提炼风格特征：可读故事圣经，但禁止复制人物、剧情、怪物规则、世界观、主题、生成约束。
+- 保存时删除旧 `description` / `card`；保存前界面折叠展示旧描述以便复制到故事圣经/AI 设置。预设、自定义预设、样例保留。
+- Fake provider 与测试更新；后端 109 passed。Playwright 覆盖旧版警告、AI 生成应用分区字段、保存删除旧字段与刷新持久化；console/失败 API 0。
+- 截图：`34-style-card-pure.png`（临时目录）。

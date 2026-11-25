@@ -52,6 +52,22 @@ def build_story_bible_prompt(
     return system, user
 
 
+STYLE_FIELD_LABELS = {
+    "narrative_voice": "叙述声音（视角/时态/语气）",
+    "syntax": "句法与节奏",
+    "diction": "用词与意象",
+    "dialogue": "对白",
+    "paragraph": "段落开头/收束",
+    "prohibitions": "禁止的文笔习惯",
+    "medium": "媒介/技法",
+    "lighting": "光线/曝光",
+    "palette": "色彩/色调",
+    "composition": "构图/镜头/景别",
+    "texture": "质感/后期",
+    "visual_prohibitions": "禁止的视觉习惯",
+}
+
+
 def _style_context_block(
     context: dict[str, Any] | None,
     saved: Any,
@@ -68,12 +84,19 @@ def _style_context_block(
         items = [str(item).strip() for item in value if str(item).strip()]
         return "、".join(items) if items else "（无）"
 
-    description = str(context.get("description") or "").strip()
     lines = [
         f"预设：{clean_list(context.get('presets'))}",
         f"自定义预设：{clean_list(context.get('custom_presets'))}",
-        f"描述：{description[:MAX_BLOCK_CHARS] or '（未填写）'}",
     ]
+    style = context.get("style")
+    if isinstance(style, dict):
+        for key, label in STYLE_FIELD_LABELS.items():
+            value = str(style.get(key) or "").strip()
+            if value:
+                lines.append(f"{label}：{value[:MAX_BLOCK_CHARS]}")
+    description = str(context.get("description") or "").strip()
+    if description:
+        lines.append(f"旧版综合描述：{description[:MAX_BLOCK_CHARS]}")
     if include_sample:
         sample = str(context.get("sample") or "").strip()
         lines.append(f"样例：{sample[:MAX_BLOCK_CHARS] or '（未填写）'}")
@@ -89,49 +112,48 @@ def build_style_cards_prompt(
 ) -> tuple[str, str]:
     """返回 (system, user) 提示词；`kind` 为 writing / visual / both。"""
     system = (
-        "你是中文小说的文风与画风策划助手。根据项目信息整理结构化风格卡。"
-        "只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
+        "你是中文小说的文风与画风策划助手。只整理“怎么写/怎么画”的风格，"
+        "不写故事内容。只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
     )
     writing = load_json(project.writing_style_json) or {}
     visual = load_json(project.visual_style_json) or {}
+    bible = load_json(project.story_bible_json) or {}
 
-    if kind == "writing":
-        shape = """{
-  "writing": {
-    "presets": ["预设1", "预设2"],
-    "description": "文风描述",
-    "sample": "200–500 字样例文本，可短一些",
-    "card": "给后续生成使用的一段结构化风格卡"
-  }
-}"""
-    elif kind == "visual":
-        shape = """{
-  "visual": {
-    "presets": ["预设1", "预设2"],
-    "description": "画风描述",
-    "reference_images": [],
-    "card": "给后续生图提示词使用的一段结构化画风卡"
-  }
-}"""
-    else:
-        shape = """{
-  "writing": {
-    "presets": ["预设1"],
-    "description": "文风描述",
-    "sample": "样例文本",
-    "card": "结构化文风卡"
+    writing_shape = """{
+  "presets": ["预设1", "预设2"],
+  "style": {
+    "narrative_voice": "视角/时态/叙述距离/语气",
+    "syntax": "句长、节奏、标点习惯",
+    "diction": "用词范围、意象与比喻来源",
+    "dialogue": "对白比例、打断、潜台词",
+    "paragraph": "段落开头与收束方式",
+    "prohibitions": "禁止的文笔习惯"
   },
-  "visual": {
-    "presets": ["预设1"],
-    "description": "画风描述",
-    "reference_images": [],
-    "card": "结构化画风卡"
+  "sample": "200–500 字样例文本"
+}"""
+    visual_shape = """{
+  "presets": ["预设1", "预设2"],
+  "style": {
+    "medium": "媒介/技法",
+    "lighting": "光线/曝光",
+    "palette": "色彩/色调",
+    "composition": "构图/镜头/景别",
+    "texture": "质感/后期",
+    "visual_prohibitions": "禁止的视觉习惯"
   }
 }"""
+    if kind == "writing":
+        shape = f'{{"writing": {writing_shape}}}'
+    elif kind == "visual":
+        shape = f'{{"visual": {visual_shape}}}'
+    else:
+        shape = f'{{"writing": {writing_shape}, "visual": {visual_shape}}}'
 
     user = f"""项目标题：{project.title}
 灵感：{project.inspiration or '（未填写）'}
 主旨：{project.theme or '（未填写）'}
+故事圣经（只用于提炼文笔/视觉特征，禁止复制人物、剧情、怪物规则、世界观、主题）：
+{_json_block(bible)}
 用户当前正在编辑的风格卡（优先参考；presets 是已选内置预设，custom_presets 是自定义预设）：
 文风卡：
 {_style_context_block(writing_context, writing, include_sample=True)}
@@ -141,9 +163,12 @@ def build_style_cards_prompt(
 
 只生成 {kind} 范围的内容，输出 JSON 形状：
 {shape}
-要求：中文；风格描述具体、可执行；不要引入与项目无关的设定。
-必须保留用户已选预设和自定义预设，可按需追加最多 2 个相近预设，不得删除或替换用户项。
-描述与样例必须参考用户当前描述/样例的意图与语气；用户信息为空时再自行建立风格。"""
+要求：
+- 文风卡只写叙述声音、句法与节奏、用词与意象、对白、段落收束、禁止的文笔习惯和样例。
+- 画风卡只写媒介、光线、色彩、构图、质感、禁止的视觉习惯。
+- 严禁写入人物姓名/关系、剧情事件、怪物或世界规则、主题、讽刺对象、生成限制（如禁止血浆、禁止 Jump Scare、对白比例）。
+- 必须保留用户已选预设和自定义预设，可按需追加最多 2 个相近预设，不得删除或替换用户项。
+- 样例参考用户当前样例的意图与语气；没有样例时再生成。"""
     return system, user
 
 

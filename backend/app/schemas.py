@@ -124,6 +124,7 @@ class StyleCardContext(BaseModel):
 
     presets: list[str] = Field(default_factory=list)
     custom_presets: list[str] = Field(default_factory=list)
+    style: dict[str, str] | None = None
     description: str | None = None
     sample: str | None = None
 

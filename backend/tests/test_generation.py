@@ -48,7 +48,7 @@ def test_style_cards_generate_both(client) -> None:
     assert response.status_code == 200
     body = response.json()
     assert set(body["cards"]) == {"writing", "visual"}
-    assert body["cards"]["writing"]["description"]
+    assert body["cards"]["writing"]["style"]["narrative_voice"]
 
 
 def test_style_cards_generate_writing_only(client) -> None:
@@ -168,7 +168,7 @@ def test_style_prompt_prefers_current_unsaved_form_context() -> None:
         theme="记忆与选择",
         writing_style_json=json.dumps({"presets": ["旧预设"]}, ensure_ascii=False),
         visual_style_json=json.dumps({"presets": ["旧画风"]}, ensure_ascii=False),
-        story_bible_json=json.dumps({}, ensure_ascii=False),
+        story_bible_json=json.dumps({"logline": "旧梗概"}, ensure_ascii=False),
     )
 
     _, user = build_style_cards_prompt(
@@ -178,7 +178,10 @@ def test_style_prompt_prefers_current_unsaved_form_context() -> None:
         writing_context={
             "presets": ["悬疑", "冷硬派"],
             "custom_presets": ["双线叙事"],
-            "description": "短句为主，少形容词。",
+            "style": {
+                "narrative_voice": "第一人称限知",
+                "syntax": "短句为主，少形容词。",
+            },
             "sample": "灯亮着，他没抬头。",
         },
     )
@@ -186,10 +189,16 @@ def test_style_prompt_prefers_current_unsaved_form_context() -> None:
     assert "悬疑" in user
     assert "冷硬派" in user
     assert "双线叙事" in user
+    assert "叙述声音" in user
+    assert "第一人称限知" in user
+    assert "句法与节奏" in user
     assert "短句为主" in user
     assert "灯亮着" in user
     assert "必须保留用户已选预设" in user
     assert "旧预设" not in user
+    assert "旧梗概" in user
+    assert "只用于提炼文笔/视觉特征" in user
+    assert "严禁写入人物姓名" in user
 
 
 def test_style_generation_uses_override_or_project_default(
@@ -211,7 +220,13 @@ def test_style_generation_uses_override_or_project_default(
             captured.append(user)
             return LLMResult(
                 text=json.dumps(
-                    {"writing": {"presets": [], "description": "x", "sample": "y", "card": {}}}
+                    {
+                        "writing": {
+                            "presets": [],
+                            "style": {"narrative_voice": "x"},
+                            "sample": "y",
+                        }
+                    }
                 ),
                 model=self.model,
             )

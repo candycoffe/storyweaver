@@ -37,13 +37,21 @@ const setupSchema = z.object({
   theme: z.string(),
   writingPresets: z.array(z.string()),
   writingCustomPresets: z.array(z.string()),
-  writingDescription: z.string(),
+  writingStyleVoice: z.string(),
+  writingStyleSyntax: z.string(),
+  writingStyleDiction: z.string(),
+  writingStyleDialogue: z.string(),
+  writingStyleParagraph: z.string(),
+  writingStyleProhibitions: z.string(),
   writingSample: z.string(),
-  writingCard: z.unknown().optional(),
   visualPresets: z.array(z.string()),
   visualCustomPresets: z.array(z.string()),
-  visualDescription: z.string(),
-  visualCard: z.unknown().optional(),
+  visualStyleMedium: z.string(),
+  visualStyleLighting: z.string(),
+  visualStylePalette: z.string(),
+  visualStyleComposition: z.string(),
+  visualStyleTexture: z.string(),
+  visualStyleProhibitions: z.string(),
   bibleLogline: z.string(),
   bibleCharacters: z.string(),
   bibleWorld: z.string(),
@@ -53,6 +61,75 @@ const setupSchema = z.object({
 })
 
 type SetupFormValues = z.infer<typeof setupSchema>
+
+const WRITING_STYLE_FIELDS: {
+  name: keyof SetupFormValues
+  label: string
+  placeholder: string
+}[] = [
+  {
+    name: 'writingStyleVoice',
+    label: '叙述声音',
+    placeholder: '视角、时态、叙述距离、语气；例如：第一人称限知，过去时，冷静自嘲。',
+  },
+  {
+    name: 'writingStyleSyntax',
+    label: '句法与节奏',
+    placeholder: '句长、停顿、标点习惯；例如：中长句为骨，短句收尾。',
+  },
+  {
+    name: 'writingStyleDiction',
+    label: '用词与意象',
+    placeholder: '词汇范围、比喻来源；例如：家电、账单、牙齿，不用宏大比喻。',
+  },
+  {
+    name: 'writingStyleDialogue',
+    label: '对白',
+    placeholder: '比例、打断、潜台词；例如：对白占比 ≥30%，允许答非所问。',
+  },
+  {
+    name: 'writingStyleParagraph',
+    label: '段落开头/收束',
+    placeholder: '段落怎么起、怎么落；例如：收在一个动作或物件上，不总结。',
+  },
+  {
+    name: 'writingStyleProhibitions',
+    label: '禁止的文笔习惯',
+    placeholder: '例如：不喊口号、不贴情绪标签、不用“不是 X 而是 Y”。',
+  },
+]
+
+const VISUAL_STYLE_FIELDS: {
+  name: keyof SetupFormValues
+  label: string
+  placeholder: string
+}[] = [
+  {
+    name: 'visualStyleMedium',
+    label: '媒介/技法',
+    placeholder: '例如：35mm 胶片、水彩、像素。',
+  },
+  { name: 'visualStyleLighting', label: '光线/曝光', placeholder: '例如：低照度，窗缝硬光。' },
+  { name: 'visualStylePalette', label: '色彩/色调', placeholder: '例如：低饱和，冷绿与脏黄。' },
+  {
+    name: 'visualStyleComposition',
+    label: '构图/镜头/景别',
+    placeholder: '例如：中近景，留白偏右，平视。',
+  },
+  { name: 'visualStyleTexture', label: '质感/后期', placeholder: '例如：颗粒、轻微过曝。' },
+  {
+    name: 'visualStyleProhibitions',
+    label: '禁止的视觉习惯',
+    placeholder: '例如：霓虹赛博、夸张广角。',
+  },
+]
+
+function styleFieldValue(style: unknown, key: string): string {
+  if (!style || typeof style !== 'object') {
+    return ''
+  }
+  return textValue((style as Record<string, unknown>)[key])
+}
 
 function textValue(value: unknown): string {
   if (typeof value === 'string') {
@@ -106,17 +183,25 @@ function toFormValues(project: Project): SetupFormValues {
       stringArrayValue(writing.custom_presets),
       WRITING_STYLE_PRESETS,
     ),
-    writingDescription: textValue(writing.description),
+    writingStyleVoice: styleFieldValue(writing.style, 'narrative_voice'),
+    writingStyleSyntax: styleFieldValue(writing.style, 'syntax'),
+    writingStyleDiction: styleFieldValue(writing.style, 'diction'),
+    writingStyleDialogue: styleFieldValue(writing.style, 'dialogue'),
+    writingStyleParagraph: styleFieldValue(writing.style, 'paragraph'),
+    writingStyleProhibitions: styleFieldValue(writing.style, 'prohibitions'),
     writingSample: textValue(writing.sample),
-    writingCard: writing.card,
     visualPresets,
     visualCustomPresets: mergeLegacyCustomPresets(
       visualPresets,
       stringArrayValue(visual.custom_presets),
       VISUAL_STYLE_PRESETS,
     ),
-    visualDescription: textValue(visual.description),
-    visualCard: visual.card,
+    visualStyleMedium: styleFieldValue(visual.style, 'medium'),
+    visualStyleLighting: styleFieldValue(visual.style, 'lighting'),
+    visualStylePalette: styleFieldValue(visual.style, 'palette'),
+    visualStyleComposition: styleFieldValue(visual.style, 'composition'),
+    visualStyleTexture: styleFieldValue(visual.style, 'texture'),
+    visualStyleProhibitions: styleFieldValue(visual.style, 'visual_prohibitions'),
     bibleLogline: textValue(bible.logline),
     bibleCharacters: textValue(bible.characters),
     bibleWorld: textValue(bible.world),
@@ -131,6 +216,48 @@ function mergeEdited(original: unknown, edited: string): unknown {
   return edited === textValue(original) ? original : edited
 }
 
+/** 保存新分区风格卡时，移除旧版混合描述与旧 card。 */
+function withoutLegacyStyleFields(
+  source: Record<string, unknown>,
+): Record<string, unknown> {
+  const next = { ...source }
+  delete next.description
+  delete next.card
+  return next
+}
+
+function LegacyStyleNotice({
+  kindLabel,
+  description,
+  hasCard,
+}: {
+  kindLabel: string
+  description: string
+  hasCard: boolean
+}) {
+  if (!description && !hasCard) {
+    return null
+  }
+  return (
+    <details className="rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-xs">
+      <summary className="cursor-pointer font-medium text-amber-700">
+        检测到旧版混合内容；保存项目后会删除旧描述和旧 card（点击查看/复制）
+      </summary>
+      <p className="mt-2 text-muted-foreground">
+        请先把{kindLabel}里的人物、剧情、世界观复制到故事圣经；把生成约束复制到 AI 写作设置。
+      </p>
+      {description ? (
+        <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-background/70 p-2 text-xs">
+          {description}
+        </pre>
+      ) : null}
+      {hasCard ? (
+        <p className="mt-2 text-muted-foreground">旧 card 也会在保存时清空。</p>
+      ) : null}
+    </details>
+  )
+}
+
 function buildUpdatePayload(project: Project, values: SetupFormValues): ProjectUpdate {
   const originalWriting = project.writing_style ?? {}
   const originalVisual = project.visual_style ?? {}
@@ -141,20 +268,33 @@ function buildUpdatePayload(project: Project, values: SetupFormValues): ProjectU
     inspiration: values.inspiration.trim() || null,
     theme: values.theme.trim() || null,
     writing_style: {
-      ...originalWriting,
+      // 旧版混合描述/卡片字段在保存时移除；新的纯文笔字段写入 style。
+      ...withoutLegacyStyleFields(originalWriting),
       presets: values.writingPresets,
       custom_presets: values.writingCustomPresets,
-      description: values.writingDescription,
+      style: {
+        narrative_voice: values.writingStyleVoice,
+        syntax: values.writingStyleSyntax,
+        diction: values.writingStyleDiction,
+        dialogue: values.writingStyleDialogue,
+        paragraph: values.writingStyleParagraph,
+        prohibitions: values.writingStyleProhibitions,
+      },
       sample: values.writingSample,
-      card: values.writingCard ?? originalWriting.card,
     },
     visual_style: {
       // 参考图上传在 W3 接入，这里保留已有 reference_images。
-      ...originalVisual,
+      ...withoutLegacyStyleFields(originalVisual),
       presets: values.visualPresets,
       custom_presets: values.visualCustomPresets,
-      description: values.visualDescription,
-      card: values.visualCard ?? originalVisual.card,
+      style: {
+        medium: values.visualStyleMedium,
+        lighting: values.visualStyleLighting,
+        palette: values.visualStylePalette,
+        composition: values.visualStyleComposition,
+        texture: values.visualStyleTexture,
+        visual_prohibitions: values.visualStyleProhibitions,
+      },
     },
     story_bible: {
       ...originalBible,
@@ -302,13 +442,27 @@ function SetupForm({ project }: { project: Project }) {
         writing: {
           presets: values.writingPresets,
           custom_presets: values.writingCustomPresets,
-          description: values.writingDescription,
+          style: {
+            narrative_voice: values.writingStyleVoice,
+            syntax: values.writingStyleSyntax,
+            diction: values.writingStyleDiction,
+            dialogue: values.writingStyleDialogue,
+            paragraph: values.writingStyleParagraph,
+            prohibitions: values.writingStyleProhibitions,
+          },
           sample: values.writingSample,
         },
         visual: {
           presets: values.visualPresets,
           custom_presets: values.visualCustomPresets,
-          description: values.visualDescription,
+          style: {
+            medium: values.visualStyleMedium,
+            lighting: values.visualStyleLighting,
+            palette: values.visualStylePalette,
+            composition: values.visualStyleComposition,
+            texture: values.visualStyleTexture,
+            visual_prohibitions: values.visualStyleProhibitions,
+          },
         },
       })
       const cards = result.cards as Record<string, unknown>
@@ -332,7 +486,11 @@ function SetupForm({ project }: { project: Project }) {
         currentCustom,
         generatedPresets,
       )
-      const replacedFields = kind === 'writing' ? '描述与样例' : '描述'
+      const replacedFields = kind === 'writing' ? '文笔字段与样例' : '视觉字段'
+      const generatedStyle =
+        card.style && typeof card.style === 'object'
+          ? (card.style as Record<string, unknown>)
+          : {}
 
       setPreview({
         title: kind === 'writing' ? '生成文风卡' : '生成画风卡',
@@ -344,20 +502,50 @@ function SetupForm({ project }: { project: Project }) {
             setValue('writingCustomPresets', merged.customPresets, {
               shouldDirty: true,
             })
-            setValue('writingDescription', textValue(card.description), {
+            setValue('writingStyleVoice', textValue(generatedStyle.narrative_voice), {
+              shouldDirty: true,
+            })
+            setValue('writingStyleSyntax', textValue(generatedStyle.syntax), {
+              shouldDirty: true,
+            })
+            setValue('writingStyleDiction', textValue(generatedStyle.diction), {
+              shouldDirty: true,
+            })
+            setValue('writingStyleDialogue', textValue(generatedStyle.dialogue), {
+              shouldDirty: true,
+            })
+            setValue('writingStyleParagraph', textValue(generatedStyle.paragraph), {
+              shouldDirty: true,
+            })
+            setValue('writingStyleProhibitions', textValue(generatedStyle.prohibitions), {
               shouldDirty: true,
             })
             setValue('writingSample', textValue(card.sample), { shouldDirty: true })
-            setValue('writingCard', card.card ?? card, { shouldDirty: true })
           } else {
             setValue('visualPresets', merged.presets, { shouldDirty: true })
             setValue('visualCustomPresets', merged.customPresets, {
               shouldDirty: true,
             })
-            setValue('visualDescription', textValue(card.description), {
+            setValue('visualStyleMedium', textValue(generatedStyle.medium), {
               shouldDirty: true,
             })
-            setValue('visualCard', card.card ?? card, { shouldDirty: true })
+            setValue('visualStyleLighting', textValue(generatedStyle.lighting), {
+              shouldDirty: true,
+            })
+            setValue('visualStylePalette', textValue(generatedStyle.palette), {
+              shouldDirty: true,
+            })
+            setValue('visualStyleComposition', textValue(generatedStyle.composition), {
+              shouldDirty: true,
+            })
+            setValue('visualStyleTexture', textValue(generatedStyle.texture), {
+              shouldDirty: true,
+            })
+            setValue(
+              'visualStyleProhibitions',
+              textValue(generatedStyle.visual_prohibitions),
+              { shouldDirty: true },
+            )
           }
           setPreview(null)
         },
@@ -377,6 +565,14 @@ function SetupForm({ project }: { project: Project }) {
   const visualPresetOptions = Array.from(
     new Set([...VISUAL_STYLE_PRESETS, ...visualCustomPresets]),
   )
+  const legacyWriting = (project.writing_style ?? {}) as Record<string, unknown>
+  const legacyVisual = (project.visual_style ?? {}) as Record<string, unknown>
+  const legacyWritingDescription = legacyWriting.description
+    ? textValue(legacyWriting.description)
+    : ''
+  const legacyVisualDescription = legacyVisual.description
+    ? textValue(legacyVisual.description)
+    : ''
 
   return (
     <form className="space-y-4" onSubmit={onSubmit} noValidate>
@@ -439,7 +635,7 @@ function SetupForm({ project }: { project: Project }) {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <CardTitle>文风卡</CardTitle>
-                <CardDescription>预设可多选；描述与样例会注入后续生成。</CardDescription>
+                <CardDescription>预设可多选；只写文笔，不写人物、剧情或世界观。</CardDescription>
               </div>
               <Button
                 type="button"
@@ -477,13 +673,28 @@ function SetupForm({ project }: { project: Project }) {
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="setup-writing-description">描述</Label>
-              <Textarea
-                id="setup-writing-description"
-                placeholder="例如：短句为主，克制，画面感强"
-                {...register('writingDescription')}
-              />
+            <LegacyStyleNotice
+              kindLabel="文风卡"
+              description={legacyWritingDescription}
+              hasCard={legacyWriting.card != null}
+            />
+
+            <p className="text-xs text-muted-foreground">
+              这里只写“怎么写”：文笔与叙述方式；人物、剧情、世界观请写在故事圣经。
+            </p>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {WRITING_STYLE_FIELDS.map((field) => (
+                <div key={field.name} className="space-y-2">
+                  <Label htmlFor={field.name}>{field.label}</Label>
+                  <Textarea
+                    id={field.name}
+                    rows={3}
+                    placeholder={field.placeholder}
+                    {...register(field.name)}
+                  />
+                </div>
+              ))}
             </div>
 
             <div className="space-y-2">
@@ -542,13 +753,28 @@ function SetupForm({ project }: { project: Project }) {
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="setup-visual-description">描述</Label>
-              <Textarea
-                id="setup-visual-description"
-                placeholder="例如：低饱和，雨夜霓虹，35mm 胶片颗粒"
-                {...register('visualDescription')}
-              />
+            <LegacyStyleNotice
+              kindLabel="画风卡"
+              description={legacyVisualDescription}
+              hasCard={legacyVisual.card != null}
+            />
+
+            <p className="text-xs text-muted-foreground">
+              这里只写“怎么画”：媒介、光线、色彩、构图与质感；剧情与人物关系不写在这里。
+            </p>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {VISUAL_STYLE_FIELDS.map((field) => (
+                <div key={field.name} className="space-y-2">
+                  <Label htmlFor={field.name}>{field.label}</Label>
+                  <Textarea
+                    id={field.name}
+                    rows={3}
+                    placeholder={field.placeholder}
+                    {...register(field.name)}
+                  />
+                </div>
+              ))}
             </div>
 
             <div className="space-y-2">

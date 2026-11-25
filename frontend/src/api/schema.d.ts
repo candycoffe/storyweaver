@@ -1273,6 +1273,10 @@ export interface components {
             presets?: string[];
             /** Custom Presets */
             custom_presets?: string[];
+            /** Style */
+            style?: {
+                [key: string]: string;
+            } | null;
             /** Description */
             description?: string | null;
             /** Sample */
