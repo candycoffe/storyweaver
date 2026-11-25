@@ -1,5 +1,19 @@
-import { useState } from 'react'
-import { Flag, Loader2, Plus, RefreshCw, Sparkles } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import type {
+  CSSProperties,
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+} from 'react'
+import {
+  Flag,
+  GripVertical,
+  Loader2,
+  PanelRightClose,
+  PanelRightOpen,
+  Plus,
+  RefreshCw,
+  Sparkles,
+} from 'lucide-react'
 import { useParams } from 'react-router-dom'
 
 import {
@@ -18,6 +32,41 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { readableError } from '@/lib/errors'
+import { cn } from '@/lib/utils'
+
+interface InspectorPrefs {
+  width: number
+  hidden: boolean
+}
+
+const INSPECTOR_STORAGE_KEY = 'storyweaver.tree.inspector'
+const INSPECTOR_DEFAULT_WIDTH = 360
+const INSPECTOR_MIN_WIDTH = 280
+const INSPECTOR_MAX_WIDTH = 720
+
+function clampInspectorWidth(value: number): number {
+  return Math.min(INSPECTOR_MAX_WIDTH, Math.max(INSPECTOR_MIN_WIDTH, Math.round(value)))
+}
+
+function loadInspectorPrefs(): InspectorPrefs {
+  const fallback: InspectorPrefs = { width: INSPECTOR_DEFAULT_WIDTH, hidden: false }
+  try {
+    const raw = window.localStorage.getItem(INSPECTOR_STORAGE_KEY)
+    if (!raw) {
+      return fallback
+    }
+    const parsed = JSON.parse(raw) as Partial<InspectorPrefs>
+    return {
+      width:
+        typeof parsed.width === 'number' && Number.isFinite(parsed.width)
+          ? clampInspectorWidth(parsed.width)
+          : fallback.width,
+      hidden: parsed.hidden === true,
+    }
+  } catch {
+    return fallback
+  }
+}
 
 /** 故事树页：React Flow 画布 + 节点详情 + 候选分支（设计说明 2.2）。 */
 export function TreePage() {
@@ -34,6 +83,20 @@ export function TreePage() {
   const [generateOpen, setGenerateOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<StoryNode | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [inspector, setInspector] = useState<InspectorPrefs>(loadInspectorPrefs)
+  const [isResizing, setIsResizing] = useState(false)
+  const splitRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (isResizing) {
+      return
+    }
+    try {
+      window.localStorage.setItem(INSPECTOR_STORAGE_KEY, JSON.stringify(inspector))
+    } catch {
+      // 本地存储不可用时仅影响持久化，不影响页面使用。
+    }
+  }, [inspector, isResizing])
 
   const nodes = treeQuery.data?.nodes ?? []
   const activePath = treeQuery.data?.active_path ?? []
@@ -53,11 +116,100 @@ export function TreePage() {
     setNewNodeOpen(true)
   }
 
+  /** 显式聚焦节点/候选时自动展开详情，避免在隐藏状态下“点了没反应”。 */
+  function showInspector() {
+    setInspector((current) => (current.hidden ? { ...current, hidden: false } : current))
+  }
+
+  function handleCanvasSelectNode(nodeId: string) {
+    setSelectedNodeId(nodeId)
+    showInspector()
+  }
+
+  function handleEditCandidate(node: StoryNode) {
+    setSelectedNodeId(node.id)
+    showInspector()
+  }
+
+  function handleNodeCreated(node: StoryNode) {
+    setSelectedNodeId(node.id)
+    showInspector()
+  }
+
+  function resetInspectorWidth() {
+    setInspector((current) => ({ ...current, width: INSPECTOR_DEFAULT_WIDTH }))
+  }
+
+  function handleResizeKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
+    const step = event.shiftKey ? 48 : 16
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      setInspector((current) => ({
+        ...current,
+        width: clampInspectorWidth(current.width + step),
+      }))
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault()
+      setInspector((current) => ({
+        ...current,
+        width: clampInspectorWidth(current.width - step),
+      }))
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      resetInspectorWidth()
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      setInspector((current) => ({ ...current, width: INSPECTOR_MAX_WIDTH }))
+    }
+  }
+
+  function handleResizeStart(event: ReactPointerEvent<HTMLDivElement>) {
+    if (inspector.hidden) {
+      return
+    }
+    event.preventDefault()
+    const startX = event.clientX
+    const startWidth = inspector.width
+    const containerWidth = splitRef.current?.getBoundingClientRect().width ?? 0
+    const maxWidth = Math.max(
+      INSPECTOR_MIN_WIDTH,
+      Math.min(INSPECTOR_MAX_WIDTH, containerWidth - 320),
+    )
+    const previousCursor = document.body.style.cursor
+    const previousUserSelect = document.body.style.userSelect
+
+    setIsResizing(true)
+    document.body.style.cursor = 'col-resize'
+    document.body.style.userSelect = 'none'
+
+    const handleMove = (moveEvent: PointerEvent) => {
+      const nextWidth = Math.min(
+        clampInspectorWidth(startWidth + (startX - moveEvent.clientX)),
+        maxWidth,
+      )
+      setInspector((current) => ({ ...current, width: nextWidth }))
+    }
+
+    const handleEnd = () => {
+      setIsResizing(false)
+      document.body.style.cursor = previousCursor
+      document.body.style.userSelect = previousUserSelect
+      window.removeEventListener('pointermove', handleMove)
+      window.removeEventListener('pointerup', handleEnd)
+      window.removeEventListener('pointercancel', handleEnd)
+    }
+
+    window.addEventListener('pointermove', handleMove)
+    window.addEventListener('pointerup', handleEnd, { once: true })
+    window.addEventListener('pointercancel', handleEnd, { once: true })
+  }
+
   async function handleSelectNode(nodeId: string) {
     setActionError(null)
     try {
       await selectNode.mutateAsync(nodeId)
       setSelectedNodeId(nodeId)
+      showInspector()
     } catch (error) {
       setActionError(readableError(error, '切换路径失败，请重试'))
     }
@@ -156,6 +308,21 @@ export function TreePage() {
           <Flag aria-hidden="true" />
           {selectedNode?.is_ending ? '取消结束' : '标记结束'}
         </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          aria-expanded={!inspector.hidden}
+          aria-controls="node-inspector"
+          onClick={() => setInspector((current) => ({ ...current, hidden: !current.hidden }))}
+        >
+          {inspector.hidden ? (
+            <PanelRightOpen aria-hidden="true" />
+          ) : (
+            <PanelRightClose aria-hidden="true" />
+          )}
+          {inspector.hidden ? '显示详情' : '隐藏详情'}
+        </Button>
       </div>
     </div>
   )
@@ -183,17 +350,51 @@ export function TreePage() {
         </div>
       ) : (
         <>
-          <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
-            <div className="h-[520px] overflow-hidden rounded-xl border bg-card">
+          <div
+            ref={splitRef}
+            className="flex flex-col gap-4 xl:flex-row xl:gap-2"
+          >
+            <div className="h-[520px] min-w-0 flex-1 overflow-hidden rounded-xl border bg-card">
               <TreeCanvas
                 nodes={nodes}
                 activePath={activePath}
                 activeNodeId={activeNodeId}
                 selectedNodeId={selectedNode?.id ?? null}
-                onSelectNode={setSelectedNodeId}
+                onSelectNode={handleCanvasSelectNode}
               />
             </div>
-            <div className="h-[520px] overflow-hidden rounded-xl border bg-card">
+
+            {!inspector.hidden ? (
+              <div
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="调整节点详情宽度"
+                aria-valuemin={INSPECTOR_MIN_WIDTH}
+                aria-valuemax={INSPECTOR_MAX_WIDTH}
+                aria-valuenow={inspector.width}
+                aria-valuetext={`${inspector.width} 像素`}
+                tabIndex={0}
+                title="拖拽调整宽度，双击恢复默认"
+                onPointerDown={handleResizeStart}
+                onDoubleClick={resetInspectorWidth}
+                onKeyDown={handleResizeKeyDown}
+                className={cn(
+                  'group hidden w-2 shrink-0 touch-none cursor-col-resize items-center justify-center rounded-full bg-border/60 transition-colors hover:bg-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:flex',
+                  isResizing && 'bg-primary/40',
+                )}
+              >
+                <GripVertical className="size-3 text-muted-foreground" aria-hidden="true" />
+              </div>
+            ) : null}
+
+            <div
+              id="node-inspector"
+              style={{ '--inspector-width': `${inspector.width}px` } as CSSProperties}
+              className={cn(
+                'h-[520px] w-full shrink-0 overflow-hidden rounded-xl border bg-card xl:w-[var(--inspector-width)]',
+                inspector.hidden && 'hidden',
+              )}
+            >
               <NodeDetailPanel
                 key={selectedNode?.id ?? 'empty'}
                 projectId={projectId}
@@ -212,7 +413,7 @@ export function TreePage() {
             selectingId={selectNode.isPending ? (selectNode.variables ?? null) : null}
             onRegenerate={() => void handleRegenerate()}
             onWriteOwn={() => openNewNode(selectedNode ?? null)}
-            onEditCandidate={(node) => setSelectedNodeId(node.id)}
+            onEditCandidate={handleEditCandidate}
             onSelectCandidate={(node) => void handleSelectNode(node.id)}
           />
         </>
@@ -223,7 +424,7 @@ export function TreePage() {
         onOpenChange={setNewNodeOpen}
         projectId={projectId}
         parent={newNodeParent}
-        onCreated={(node) => setSelectedNodeId(node.id)}
+        onCreated={handleNodeCreated}
       />
 
       <GenerateCandidatesDialog
