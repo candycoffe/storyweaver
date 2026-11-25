@@ -1,9 +1,18 @@
-"""API 测试共享夹具：临时 SQLite + 依赖覆盖。"""
+"""API 测试共享夹具：临时 SQLite + 依赖覆盖。
+
+测试必须在导入 app 之前把 provider 固定为 fake，避免开发者的 `.env`
+里配置了真实 Key 时，测试套件误打真实 API。
+"""
 
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
 from pathlib import Path
+
+os.environ["STORYWEAVER_LLM_PROVIDER"] = "fake"
+os.environ["STORYWEAVER_LLM_MODEL"] = "fake-test"
+os.environ["STORYWEAVER_DEEPSEEK_API_KEY"] = ""
 
 import pytest
 from fastapi.testclient import TestClient

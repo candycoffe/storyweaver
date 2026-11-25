@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     deepseek_api_key: str | None = None
     deepseek_base_url: str = "https://api.deepseek.com"
     llm_timeout_seconds: float = 60.0
-    max_output_tokens: int = 1500
+    max_output_tokens: int = 3000
 
 
 @lru_cache

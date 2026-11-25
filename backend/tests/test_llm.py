@@ -161,6 +161,67 @@ def test_deepseek_provider_request_and_usage() -> None:
     assert body["max_tokens"] == 10
 
 
+def test_deepseek_provider_json_mode_and_truncation() -> None:
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["body"] = json.loads(request.content)
+        return httpx.Response(
+            200,
+            json={
+                "model": "deepseek-flash",
+                "choices": [
+                    {
+                        "message": {"content": '{"ok": true}'},
+                        "finish_reason": "stop",
+                    }
+                ],
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    provider = DeepSeekProvider(
+        api_key="test-key",
+        base_url="https://example.test",
+        model="deepseek-flash",
+        client=client,
+    )
+    result = provider.generate_json(
+        system="system", user="user", max_tokens=100, task="test"
+    )
+    assert result.text == '{"ok": true}'
+    body = captured["body"]
+    assert isinstance(body, dict)
+    assert body["response_format"] == {"type": "json_object"}
+
+    def truncated_handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "model": "deepseek-flash",
+                "choices": [
+                    {
+                        "message": {"content": '{"ok": '},
+                        "finish_reason": "length",
+                    }
+                ],
+            },
+        )
+
+    truncated_client = httpx.Client(transport=httpx.MockTransport(truncated_handler))
+    truncated = DeepSeekProvider(
+        api_key="test-key",
+        base_url="https://example.test",
+        model="deepseek-flash",
+        client=truncated_client,
+    )
+    with pytest.raises(AppError) as caught:
+        truncated.generate_json(
+            system="system", user="user", max_tokens=100, task="test"
+        )
+    assert caught.value.code == "LLM_TRUNCATED"
+
+
 def test_deepseek_provider_requires_key() -> None:
     provider = DeepSeekProvider(
         api_key=None,

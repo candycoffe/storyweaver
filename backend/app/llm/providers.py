@@ -112,7 +112,9 @@ class DeepSeekProvider:
     def close(self) -> None:
         self._client.close()
 
-    def _chat(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+    def _chat(
+        self, *, system: str, user: str, max_tokens: int, json_mode: bool = False
+    ) -> LLMResult:
         if not self.api_key:
             raise AppError(
                 503,
@@ -121,6 +123,18 @@ class DeepSeekProvider:
                 False,
             )
 
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "max_tokens": max_tokens,
+            "stream": False,
+        }
+        if json_mode:
+            payload["response_format"] = {"type": "json_object"}
+
         try:
             response = self._client.post(
                 f"{self.base_url}/chat/completions",
@@ -128,15 +142,7 @@ class DeepSeekProvider:
                     "Authorization": f"Bearer {self.api_key}",
                     "Content-Type": "application/json",
                 },
-                json={
-                    "model": self.model,
-                    "messages": [
-                        {"role": "system", "content": system},
-                        {"role": "user", "content": user},
-                    ],
-                    "max_tokens": max_tokens,
-                    "stream": False,
-                },
+                json=payload,
             )
         except httpx.TimeoutException as exc:
             raise AppError(504, "LLM_TIMEOUT", "模型调用超时", True) from exc
@@ -161,8 +167,23 @@ class DeepSeekProvider:
             raise AppError(502, "LLM_BAD_RESPONSE", "模型返回不是 JSON", True) from exc
 
         try:
-            content = data["choices"][0]["message"]["content"]
+            choice = data["choices"][0]
         except (KeyError, IndexError, TypeError) as exc:
+            raise AppError(
+                502, "LLM_BAD_RESPONSE", "模型返回缺少 choices", True
+            ) from exc
+
+        if isinstance(choice, dict) and choice.get("finish_reason") == "length":
+            raise AppError(
+                502,
+                "LLM_TRUNCATED",
+                "模型输出被 max_tokens 截断，请重试或提高上限",
+                True,
+            )
+
+        try:
+            content = choice["message"]["content"]
+        except (KeyError, TypeError) as exc:
             raise AppError(
                 502, "LLM_BAD_RESPONSE", "模型返回缺少文本内容", True
             ) from exc
@@ -179,10 +200,17 @@ class DeepSeekProvider:
         )
 
     def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
-        return self._chat(system=system, user=user, max_tokens=max_tokens)
+        return self._chat(
+            system=system, user=user, max_tokens=max_tokens, json_mode=False
+        )
 
     def generate_json(
         self, *, system: str, user: str, max_tokens: int, task: str
     ) -> LLMResult:
         json_system = f"{system}\n\n只输出合法 JSON，不要 Markdown 代码块或额外解释。"
-        return self._chat(system=json_system, user=user, max_tokens=max_tokens)
+        return self._chat(
+            system=json_system,
+            user=user,
+            max_tokens=max_tokens,
+            json_mode=True,
+        )
