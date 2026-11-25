@@ -321,7 +321,7 @@ export function TreePage() {
           ) : (
             <PanelRightClose aria-hidden="true" />
           )}
-          {inspector.hidden ? '显示详情' : '隐藏详情'}
+          {inspector.hidden ? '显示侧栏' : '隐藏侧栏'}
         </Button>
       </div>
     </div>
@@ -352,9 +352,14 @@ export function TreePage() {
         <>
           <div
             ref={splitRef}
-            className="flex flex-col gap-4 xl:flex-row xl:gap-2"
+            className="flex flex-col gap-4 xl:flex-row xl:items-stretch xl:gap-2"
           >
-            <div className="h-[520px] min-w-0 flex-1 overflow-hidden rounded-xl border bg-card">
+            <div
+              className={cn(
+                'h-[520px] min-w-0 flex-1 overflow-hidden rounded-xl border bg-card',
+                !inspector.hidden && 'xl:h-auto xl:min-h-[520px]',
+              )}
+            >
               <TreeCanvas
                 nodes={nodes}
                 activePath={activePath}
@@ -368,13 +373,13 @@ export function TreePage() {
               <div
                 role="separator"
                 aria-orientation="vertical"
-                aria-label="调整节点详情宽度"
+                aria-label="调整右侧栏宽度"
                 aria-valuemin={INSPECTOR_MIN_WIDTH}
                 aria-valuemax={INSPECTOR_MAX_WIDTH}
                 aria-valuenow={inspector.width}
                 aria-valuetext={`${inspector.width} 像素`}
                 tabIndex={0}
-                title="拖拽调整宽度，双击恢复默认"
+                title="拖拽调整侧栏宽度，双击恢复默认"
                 onPointerDown={handleResizeStart}
                 onDoubleClick={resetInspectorWidth}
                 onKeyDown={handleResizeKeyDown}
@@ -391,31 +396,35 @@ export function TreePage() {
               id="node-inspector"
               style={{ '--inspector-width': `${inspector.width}px` } as CSSProperties}
               className={cn(
-                'h-[520px] w-full shrink-0 overflow-hidden rounded-xl border bg-card xl:w-[var(--inspector-width)]',
+                'flex w-full shrink-0 flex-col gap-4 xl:w-[var(--inspector-width)]',
                 inspector.hidden && 'hidden',
               )}
             >
-              <NodeDetailPanel
-                key={selectedNode?.id ?? 'empty'}
-                projectId={projectId}
-                node={selectedNode}
-                isActiveNode={Boolean(selectedNode && selectedNode.id === activeNodeId)}
-                onBranch={openNewNode}
-                onDelete={setDeleteTarget}
-              />
+              <div className="h-[520px] shrink-0 overflow-hidden rounded-xl border bg-card">
+                <NodeDetailPanel
+                  key={selectedNode?.id ?? 'empty'}
+                  projectId={projectId}
+                  node={selectedNode}
+                  isActiveNode={Boolean(selectedNode && selectedNode.id === activeNodeId)}
+                  onBranch={openNewNode}
+                  onDelete={setDeleteTarget}
+                />
+              </div>
+
+              <div className="overflow-hidden rounded-xl border bg-card p-4">
+                <CandidatePanel
+                  parent={selectedNode}
+                  candidates={candidates}
+                  isGenerating={generateCandidates.isPending}
+                  selectingId={selectNode.isPending ? (selectNode.variables ?? null) : null}
+                  onRegenerate={() => void handleRegenerate()}
+                  onWriteOwn={() => openNewNode(selectedNode ?? null)}
+                  onEditCandidate={handleEditCandidate}
+                  onSelectCandidate={(node) => void handleSelectNode(node.id)}
+                />
+              </div>
             </div>
           </div>
-
-          <CandidatePanel
-            parent={selectedNode}
-            candidates={candidates}
-            isGenerating={generateCandidates.isPending}
-            selectingId={selectNode.isPending ? (selectNode.variables ?? null) : null}
-            onRegenerate={() => void handleRegenerate()}
-            onWriteOwn={() => openNewNode(selectedNode ?? null)}
-            onEditCandidate={handleEditCandidate}
-            onSelectCandidate={(node) => void handleSelectNode(node.id)}
-          />
         </>
       )}
 

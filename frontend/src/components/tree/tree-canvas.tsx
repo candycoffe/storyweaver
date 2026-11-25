@@ -3,7 +3,6 @@ import {
   Background,
   Controls,
   MarkerType,
-  MiniMap,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
@@ -120,15 +119,6 @@ export function TreeCanvas({
         maxZoom={1.5}
       >
         <Background gap={16} />
-        <MiniMap
-          pannable
-          zoomable
-          className="!bg-card"
-          maskColor="var(--muted)"
-          nodeColor={(node: StoryFlowNode) =>
-            node.data.onActivePath ? 'var(--primary)' : 'var(--muted-foreground)'
-          }
-        />
         <Controls showInteractive={false} />
         <FitViewOnTreeChange signature={signature} />
       </ReactFlow>
