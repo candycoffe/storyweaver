@@ -374,6 +374,9 @@ def generate_node_content(
         user=user,
     )
 
+    if payload.preview:
+        return NodeContentRead(content=text, node=node_to_read(node), meta=meta)
+
     record_revision(session, node)
     node.content = text
     if payload.writing_mode is not None:
@@ -416,6 +419,9 @@ def polish_node_content(
         system=system,
         user=user,
     )
+
+    if payload.preview:
+        return NodeContentRead(content=text, node=node_to_read(node), meta=meta)
 
     record_revision(session, node)
     node.content = text

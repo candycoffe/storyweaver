@@ -628,6 +628,11 @@ export interface components {
             instruction?: string | null;
             /** Writing Mode */
             writing_mode?: ("ai" | "human" | "polish") | null;
+            /**
+             * Preview
+             * @default false
+             */
+            preview: boolean;
         };
         /** ExportCheckRead */
         ExportCheckRead: {
@@ -670,7 +675,7 @@ export interface components {
         };
         /**
          * NodeContentRead
-         * @description 正文生成/润色结果；正文已写回节点。
+         * @description 正文生成/润色结果；默认写回节点，`preview` 时节点保持不变。
          */
         NodeContentRead: {
             /** Content */
@@ -919,6 +924,11 @@ export interface components {
             active_path: string[];
             /** Switched From */
             switched_from: string[];
+            /**
+             * Removed Candidates
+             * @default 0
+             */
+            removed_candidates: number;
         };
         /** SettingGenerateRead */
         SettingGenerateRead: {

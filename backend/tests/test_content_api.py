@@ -63,6 +63,53 @@ def test_generate_content_saves_and_records_later_revision(
     assert revisions[0]["content"] == body["content"]
 
 
+def test_generate_preview_returns_text_without_saving(client: TestClient) -> None:
+    project_id = _create_project(client)
+    node = _create_node(client, project_id, content="旧正文：雨还在下。")
+
+    response = _generate(
+        client,
+        node["id"],
+        instruction="更克制",
+        writing_mode="polish",
+        preview=True,
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["content"].startswith("【假模型】")
+    assert body["content"] != "旧正文：雨还在下。"
+    assert body["node"]["content"] == "旧正文：雨还在下。"
+    assert body["node"]["writing_mode"] == "ai"
+
+    tree = client.get(f"{PROJECTS_URL}/{project_id}/tree").json()
+    saved = next(item for item in tree["nodes"] if item["id"] == node["id"])
+    assert saved["content"] == "旧正文：雨还在下。"
+    assert saved["writing_mode"] == "ai"
+
+    revisions = client.get(f"{NODES_URL}/{node['id']}/revisions").json()["revisions"]
+    assert revisions == []
+
+
+def test_polish_preview_does_not_save_or_record_revision(client: TestClient) -> None:
+    project_id = _create_project(client)
+    node = _create_node(client, project_id, content="旧正文：雨还在下。")
+
+    response = _polish(client, node["id"], instruction="更冷", preview=True)
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["content"].startswith("【假模型】")
+    assert body["node"]["content"] == "旧正文：雨还在下。"
+
+    tree = client.get(f"{PROJECTS_URL}/{project_id}/tree").json()
+    saved = next(item for item in tree["nodes"] if item["id"] == node["id"])
+    assert saved["content"] == "旧正文：雨还在下。"
+
+    revisions = client.get(f"{NODES_URL}/{node['id']}/revisions").json()["revisions"]
+    assert revisions == []
+
+
 def test_polish_requires_existing_content(client: TestClient) -> None:
     project_id = _create_project(client)
     node = _create_node(client, project_id)

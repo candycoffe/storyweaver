@@ -1843,6 +1843,11 @@
               }
             ],
             "title": "Writing Mode"
+          },
+          "preview": {
+            "type": "boolean",
+            "title": "Preview",
+            "default": false
           }
         },
         "type": "object",
@@ -1985,7 +1990,7 @@
           "meta"
         ],
         "title": "NodeContentRead",
-        "description": "正文生成/润色结果；正文已写回节点。"
+        "description": "正文生成/润色结果；默认写回节点，`preview` 时节点保持不变。"
       },
       "NodeCreate": {
         "properties": {
@@ -2838,6 +2843,11 @@
             },
             "type": "array",
             "title": "Switched From"
+          },
+          "removed_candidates": {
+            "type": "integer",
+            "title": "Removed Candidates",
+            "default": 0
           }
         },
         "type": "object",

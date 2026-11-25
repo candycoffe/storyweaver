@@ -88,6 +88,8 @@ class GenerationMeta(BaseModel):
 class ContentGenerateRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
     writing_mode: WritingMode | None = None
+    # 预览模式只返回文本，不写回节点、不新增正文版本（正文页确认替换后手动保存）。
+    preview: bool = False
 
 
 class StoryBibleGenerateRequest(BaseModel):
@@ -453,7 +455,7 @@ class NodeRead(BaseModel):
 
 
 class NodeContentRead(BaseModel):
-    """正文生成/润色结果；正文已写回节点。"""
+    """正文生成/润色结果；默认写回节点，`preview` 时节点保持不变。"""
 
     content: str
     node: NodeRead

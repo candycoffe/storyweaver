@@ -191,3 +191,13 @@
 - 节点详情与候选分支合并为同一张卡片，共用同一个 `overflow-y-auto` 滚动区；详情标题吸顶，候选区去掉独立滚动条。
 - 侧栏高度 `calc(100vh - 11rem)`（最小 420px，xl 最小 520px），画布随之等高拉伸。
 - 验证：候选区位于 `#node-inspector` 内；侧栏内可滚动元素 1 个（scrollHeight 1102 / clientHeight 722）；滚轮后 scrollTop 0 → 380，候选区仍可见；console 错误 0。
+
+## 正文页 · 2026-11-25
+
+- 新增第 3 步 `/projects/:id/manuscript`，原设定集/分镜/导出顺延为 4/5/6；`PROJECT_STEPS` 与 AppShell 步骤显示改为动态总数。
+- 页面：左目录（序号/标题/字数，标题自带序号不重复；吸顶定位、滚动高亮）+ 右全篇阅读；目录项与章标题均可触发 AI 预览。
+- 编辑：默认阅读态，单章「编辑」→「保存本章」；切章、打开 AI、站内跳转弹未保存三选一（保存并继续/放弃/取消）；浏览器关闭用 `beforeunload`。
+- AI：`content:generate` / `content:polish` 新增 `preview`；预览只返回文本并记 `llm_calls`，不写节点/revision；可选重写要求、新旧并排对比，替换后进入草稿、仍需手动保存；`human` 模式禁用，`polish` 走润色。
+- 后端：`backend/app/schemas.py` 加 `preview`，`tree.py` 两个正文接口在 preview 时提前返回；新增 2 条 preview 测试，**104 passed**。
+- 浏览器验收（Playwright + Edge，1440×1000，临时项目已删）：6 步导航、目录 3 章、目录定位高亮、单章保存与字数更新、未保存拦截取消/放弃、human 章 AI 禁用、缺正文占位、AI 预览 `preview:true` + 替换保存、刷新持久化、站内路由拦截；console 错误 0、失败 API 0。
+- 截图：`24-manuscript-page.png`、`25-manuscript-ai-preview.png`、`26-manuscript-unsaved.png`（临时目录）。

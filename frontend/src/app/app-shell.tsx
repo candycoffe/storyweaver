@@ -52,7 +52,9 @@ export function AppShell() {
               {project?.title ?? (isError ? '项目不可用' : '加载中…')}
             </p>
             <p className="text-xs text-muted-foreground">
-              {currentStep ? `步骤 ${currentStep.index}/5 · ${currentStep.label}` : '项目概览'}
+              {currentStep
+                ? `步骤 ${currentStep.index}/${PROJECT_STEPS.length} · ${currentStep.label}`
+                : '项目概览'}
             </p>
           </div>
 

@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { BiblePage } from '@/pages/bible-page'
 import { ExportPage } from '@/pages/export-page'
+import { ManuscriptPage } from '@/pages/manuscript-page'
 import { NotFoundPage } from '@/pages/not-found-page'
 import { ProjectListPage } from '@/pages/project-list-page'
 import { SetupPage } from '@/pages/setup-page'
@@ -19,6 +20,7 @@ export const router = createBrowserRouter([
       { index: true, element: <Navigate to="setup" replace /> },
       { path: 'setup', element: <SetupPage /> },
       { path: 'tree', element: <TreePage /> },
+      { path: 'manuscript', element: <ManuscriptPage /> },
       { path: 'bible', element: <BiblePage /> },
       { path: 'shots', element: <ShotsPage /> },
       { path: 'export', element: <ExportPage /> },

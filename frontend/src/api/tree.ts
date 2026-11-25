@@ -133,10 +133,15 @@ interface ContentVariables {
   writingMode?: ContentWritingMode
 }
 
-function contentBody(instruction?: string, writingMode?: ContentWritingMode): string {
+function contentBody(
+  instruction?: string,
+  writingMode?: ContentWritingMode,
+  preview = false,
+): string {
   return JSON.stringify({
     instruction: instruction?.trim() || null,
     writing_mode: writingMode ?? null,
+    ...(preview ? { preview: true } : {}),
   })
 }
 
@@ -165,6 +170,28 @@ export function usePolishNodeContent(projectId: string) {
         body: contentBody(instruction, writingMode),
       }),
     onSuccess: invalidate,
+  })
+}
+
+export type ContentPreviewMode = 'generate' | 'polish'
+
+interface ContentPreviewVariables {
+  nodeId: string
+  mode: ContentPreviewMode
+  instruction?: string
+}
+
+/**
+ * 正文生成/润色预览：只返回模型结果，不写回节点、不新增版本。
+ * 正文页确认替换后，再通过 PATCH 手动保存。
+ */
+export function usePreviewNodeContent() {
+  return useMutation({
+    mutationFn: ({ nodeId, mode, instruction }: ContentPreviewVariables) =>
+      apiFetch<NodeContent>(`/nodes/${nodeId}/content:${mode}`, {
+        method: 'POST',
+        body: contentBody(instruction, undefined, true),
+      }),
   })
 }
 
