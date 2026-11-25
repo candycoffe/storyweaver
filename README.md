@@ -37,12 +37,32 @@ V1 不生成音频、图片或视频；产出是可直接交给豆包/即梦/剪
 
 ## 快速开始
 
+### 本地单端口（推荐，日常使用）
+
+双击 `start-local.bat`，或在 Git Bash 运行：
+
 ```bash
-# 后端（FastAPI，默认 http://127.0.0.1:8000）
+bash start-local.sh
+```
+
+脚本会先 `pnpm build`，再由 FastAPI 托管 `frontend/dist`；打开：
+
+```text
+http://127.0.0.1:8000
+```
+
+不需要 Vite 进程、域名或账号。只在本机使用；数据仍在 `backend/data/`。
+
+### 开发模式（改代码热更新）
+
+```bash
+# 终端 1：后端（FastAPI，默认 http://127.0.0.1:8000）
 cd backend
 uv run uvicorn app.main:app --reload
 
-# 前端（Vite，默认 http://localhost:5173）
+# 终端 2：前端（Vite，默认 http://localhost:5173）
 cd frontend
 pnpm dev
 ```
+
+> 当前是本地单用户版，没有账号/游客。服务器部署与多用户登录暂缓，后续按「国内 ECS + 域名/ICP + 账号系统」计划执行。

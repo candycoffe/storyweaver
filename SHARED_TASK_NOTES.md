@@ -164,3 +164,10 @@
 - 导出：检查、Markdown 预览、md/json/zip；只导出当前路径；ZIP 含 md/json/参考图。
 - 真实 W3 冒烟：10 节点路径 + 2 人物 + 2 场景 → 16 镜头（1054/4133 tokens）；导出预览含项目标题；console/网络错误 0。
 - 后端 102 passed；W3 验收完成。下一步 W4：3 个真实故事、rubric 盲评、README/演示。
+
+## 本地单端口 · 2026-11-25
+
+- `start-local.bat` / `start-local.sh`：构建 `frontend/dist` 后启动 uvicorn，FastAPI 托管 SPA。
+- 访问 `http://127.0.0.1:8000`；`/api/v1/*`、`/uploads/*` 不被 SPA fallback 抢占。
+- 浏览器验证：首页/SPA 路由 200、API 200、未知 API 404、静态资源 200、console 错误 0。
+- 暂不做账号/游客/服务器部署；等国内 ECS + 域名/ICP 方案确定后再做多用户。

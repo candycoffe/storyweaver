@@ -4,8 +4,9 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
+from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -74,3 +75,23 @@ def config() -> dict[str, object]:
 
 
 app.include_router(api)
+
+# 本地单端口模式：构建过前端后，FastAPI 直接托管 dist。
+# 只有 dist/index.html 存在时才注册，未构建时仍可用 Vite 开发服务器。
+_frontend_dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+if (_frontend_dist / "index.html").is_file():
+    _frontend_root = _frontend_dist.resolve()
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_frontend(full_path: str) -> FileResponse:
+        """非 API 路径回退到 SPA 的 index.html。"""
+        if full_path.startswith(("api/", "uploads/")):
+            raise HTTPException(status_code=404)
+        target = (_frontend_dist / full_path).resolve()
+        try:
+            target.relative_to(_frontend_root)
+        except ValueError as exc:
+            raise HTTPException(status_code=404) from exc
+        if target.is_file():
+            return FileResponse(target)
+        return FileResponse(_frontend_root / "index.html")
