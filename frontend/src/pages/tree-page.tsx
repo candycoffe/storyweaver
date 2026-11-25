@@ -459,14 +459,15 @@ export function TreePage() {
               id="node-inspector"
               style={{ '--inspector-width': `${inspector.width}px` } as CSSProperties}
               className={cn(
-                'flex w-full shrink-0 flex-col gap-4',
+                'flex h-[calc(100vh-11rem)] min-h-[420px] w-full shrink-0 flex-col overflow-hidden rounded-xl border bg-card xl:min-h-[520px]',
                 inspector.canvasHidden
                   ? 'max-w-none'
                   : 'xl:w-[var(--inspector-width)] xl:max-w-[75%]',
                 inspector.hidden && 'hidden',
               )}
             >
-              <div className="h-[520px] shrink-0 overflow-hidden rounded-xl border bg-card">
+              {/* 节点详情与候选分支共用同一个滚动区，一个滚轮翻完整栏。 */}
+              <div className="min-h-0 flex-1 overflow-y-auto">
                 <NodeDetailPanel
                   key={selectedNode?.id ?? 'empty'}
                   projectId={projectId}
@@ -475,19 +476,19 @@ export function TreePage() {
                   onBranch={openNewNode}
                   onDelete={setDeleteTarget}
                 />
-              </div>
 
-              <div className="overflow-hidden rounded-xl border bg-card p-4">
-                <CandidatePanel
-                  parent={selectedNode}
-                  candidates={candidates}
-                  isGenerating={generateCandidates.isPending}
-                  selectingId={selectNode.isPending ? (selectNode.variables ?? null) : null}
-                  onRegenerate={() => void handleRegenerate()}
-                  onWriteOwn={() => openNewNode(selectedNode ?? null)}
-                  onEditCandidate={handleEditCandidate}
-                  onSelectCandidate={(node) => void handleSelectNode(node.id)}
-                />
+                <div className="border-t bg-muted/20 px-4 py-4">
+                  <CandidatePanel
+                    parent={selectedNode}
+                    candidates={candidates}
+                    isGenerating={generateCandidates.isPending}
+                    selectingId={selectNode.isPending ? (selectNode.variables ?? null) : null}
+                    onRegenerate={() => void handleRegenerate()}
+                    onWriteOwn={() => openNewNode(selectedNode ?? null)}
+                    onEditCandidate={handleEditCandidate}
+                    onSelectCandidate={(node) => void handleSelectNode(node.id)}
+                  />
+                </div>
               </div>
             </div>
           </div>

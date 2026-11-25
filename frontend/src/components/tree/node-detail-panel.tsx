@@ -86,7 +86,7 @@ export function NodeDetailPanel({
 
   if (!node) {
     return (
-      <div className="flex h-full min-h-40 items-center justify-center p-6 text-center text-sm text-muted-foreground">
+      <div className="flex min-h-40 items-center justify-center p-6 text-center text-sm text-muted-foreground">
         点击画布上的节点查看并编辑详情。
       </div>
     )
@@ -145,8 +145,8 @@ export function NodeDetailPanel({
   }
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
+    <div className="flex flex-col">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b bg-card px-4 py-3">
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold">节点详情</h2>
           <Badge variant="outline">
@@ -161,7 +161,7 @@ export function NodeDetailPanel({
         {isDirty ? <span className="text-xs text-muted-foreground">未保存修改</span> : null}
       </div>
 
-      <form onSubmit={onSave} className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+      <form onSubmit={onSave} className="space-y-4 px-4 py-4">
         <div className="space-y-1.5">
           <Label htmlFor="node-title">标题</Label>
           <Input id="node-title" aria-invalid={Boolean(errors.title)} {...register('title')} />

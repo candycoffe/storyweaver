@@ -67,7 +67,7 @@ export function CandidatePanel({
             : '在画布上点一个节点，再生成它的下一批候选。'}
         </p>
       ) : (
-        <div className="grid max-h-72 gap-3 overflow-y-auto sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-2">
           {candidates.map((candidate) => (
             <article key={candidate.id} className="flex flex-col gap-2 rounded-lg border p-3">
               <div className="flex items-start justify-between gap-2">
