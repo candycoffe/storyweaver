@@ -138,7 +138,7 @@
 - 生成接口：`story-bible:generate`、`style-cards:generate`（预览，不自动保存）。
 - 候选：切换到 provider；新增 `nodes.source` / `generation_batch`，SQLite `init_db` 自动补列；「换一批」先成功生成新批次，再删除未选中、无子分支的 AI 候选；人工/已选/有子分支候选保留。
 - 验证：后端 79 passed；真实 HTTP 冒烟（fake）：故事圣经 6 字段、风格卡 writing/visual、首批 3 候选 batch 1、换一批 replaced 3、选中后 replaced 2、节点数 5 / 路径 2。
-- 待办：前端 AI 按钮；正文三模式 + revisions；浏览器 E2E。
+- 后续已完成：前端 AI 按钮、正文三模式 + revisions API、浏览器 E2E（见下节）。
 
 ## W2 真实模型冒烟 · 2026-11-25
 
@@ -147,3 +147,12 @@
 - 真实冒烟：故事圣经 6 字段（250/647 tokens）；风格卡 writing/visual（276/1237 tokens）；3 个候选（真实标题、source=ai、batch=1）。
 - 真实换一批：首批 3 个 → 选中首个 → 再生成 3 个；`replaced=2`，已选候选仍 `selected`，节点数 5 / 路径 2。
 - 测试隔离：`tests/conftest.py` 在导入 app 前强制 fake provider，避免测试误打真实 API；80 passed。
+
+## W2 前端 AI 验收 · 2026-11-25
+
+- 设置页：故事圣经/文风卡「生成 → 预览 → 应用到表单 → 保存」已接通；生成结果不直接覆盖，需确认。
+- 节点详情：`ai` 模式显示「AI 起草/重新起草」，`polish` 模式显示「AI 润色」，`human` 模式不调用模型；AI 结果自动保存并写回正文。
+- 写作模式随正文保存：切换「AI 润色」后调用，节点 mode 持久化，不会被重置回 `ai`。
+- 正文版本：`PATCH` / AI 生成/润色前快照旧正文，`GET /nodes/{id}/revisions` 返回最近 10 条（暂无 UI）。
+- 浏览器 E2E（Edge + Playwright，真实模型）：故事圣经 logline 89 字、文风卡描述 401 字、AI 起草 752 字、AI 润色 736 字且内容变化，mode 为「AI 润色」；console/网络错误 0。
+- 后端 87 passed；W2 验收完成。下一步 W3：设定集、分镜、导出。
