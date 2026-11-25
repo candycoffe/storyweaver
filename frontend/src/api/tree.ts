@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { useGenerationSettingsOverride } from '@/lib/generation-settings'
+
 import { apiFetch } from './http'
 import { projectListQueryKey, projectQueryKey } from './projects'
 import type {
   CandidateGenerate,
   CandidateList,
+  GenerationSettings,
   NodeContent,
   NodeCreate,
   NodeRevisionList,
@@ -114,12 +117,13 @@ interface GenerateCandidatesVariables {
 /** W1 由后端 mock provider 返回假候选（决策 D1）；W2 换成真实模型。 */
 export function useGenerateCandidates(projectId: string) {
   const invalidate = useInvalidateStoryTree(projectId)
+  const settings = useGenerationSettingsOverride()
 
   return useMutation({
     mutationFn: ({ nodeId, payload }: GenerateCandidatesVariables) =>
       apiFetch<CandidateList>(`/nodes/${nodeId}/candidates:generate`, {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, settings }),
       }),
     onSuccess: invalidate,
   })
@@ -137,23 +141,26 @@ function contentBody(
   instruction?: string,
   writingMode?: ContentWritingMode,
   preview = false,
+  settings: GenerationSettings | null = null,
 ): string {
   return JSON.stringify({
     instruction: instruction?.trim() || null,
     writing_mode: writingMode ?? null,
     ...(preview ? { preview: true } : {}),
+    settings,
   })
 }
 
 /** AI 起草正文；后端会写回节点并记录旧版本。 */
 export function useGenerateNodeContent(projectId: string) {
   const invalidate = useInvalidateStoryTree(projectId)
+  const settings = useGenerationSettingsOverride()
 
   return useMutation({
     mutationFn: ({ nodeId, instruction, writingMode }: ContentVariables) =>
       apiFetch<NodeContent>(`/nodes/${nodeId}/content:generate`, {
         method: 'POST',
-        body: contentBody(instruction, writingMode),
+        body: contentBody(instruction, writingMode, false, settings),
       }),
     onSuccess: invalidate,
   })
@@ -162,12 +169,13 @@ export function useGenerateNodeContent(projectId: string) {
 /** AI 润色已有正文；正文为空时后端会返回 CONTENT_REQUIRED。 */
 export function usePolishNodeContent(projectId: string) {
   const invalidate = useInvalidateStoryTree(projectId)
+  const settings = useGenerationSettingsOverride()
 
   return useMutation({
     mutationFn: ({ nodeId, instruction, writingMode }: ContentVariables) =>
       apiFetch<NodeContent>(`/nodes/${nodeId}/content:polish`, {
         method: 'POST',
-        body: contentBody(instruction, writingMode),
+        body: contentBody(instruction, writingMode, false, settings),
       }),
     onSuccess: invalidate,
   })
@@ -186,11 +194,13 @@ interface ContentPreviewVariables {
  * 正文页确认替换后，再通过 PATCH 手动保存。
  */
 export function usePreviewNodeContent() {
+  const settings = useGenerationSettingsOverride()
+
   return useMutation({
     mutationFn: ({ nodeId, mode, instruction }: ContentPreviewVariables) =>
       apiFetch<NodeContent>(`/nodes/${nodeId}/content:${mode}`, {
         method: 'POST',
-        body: contentBody(instruction, undefined, true),
+        body: contentBody(instruction, undefined, true, settings),
       }),
   })
 }

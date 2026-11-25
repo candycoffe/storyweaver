@@ -223,3 +223,11 @@
 - 前端生成请求带当前表单；应用结果用 `mergePresetState` 取并集，AI 新词自动进自定义库，描述/样例替换。
 - 测试：后端 106 passed（新增上下文 prompt 与 API 载荷测试）；Playwright + Edge 覆盖隐藏预设、更多浮层、自定义新增/取消/删除、AI 载荷、预设合并、保存与刷新持久化；console/失败 API 0。
 - 截图：`29-presets-more.png`、`30-presets-applied.png`（临时目录）。
+
+## AI 写作设置 · 2026-11-25
+
+- 项目页顶部新增「AI 写作设置」入口；预设、说明、边界、参考文字、参考节点/设定卡均可选，留空项不参与。
+- 支持项目默认保存与「仅本次使用」；临时值存在内存，刷新后消失。
+- `projects` 新增 `generation_settings_json`；所有生成请求可选携带 `settings`，未携带时使用项目默认。
+- 后端 109 passed；Playwright 覆盖保存、刷新、临时覆盖、清除后回退与生成请求载荷；console/失败 API 0。
+- 截图：`31-generation-settings.png`、`32-generation-settings-dialog.png`（临时目录）。

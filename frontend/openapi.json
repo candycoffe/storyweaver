@@ -1781,6 +1781,16 @@
               }
             ],
             "title": "Instruction"
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1848,6 +1858,16 @@
             "type": "boolean",
             "title": "Preview",
             "default": false
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1939,6 +1959,70 @@
         "title": "GenerationMeta",
         "description": "一次生成调用的非敏感元信息，便于前端显示与排查。"
       },
+      "GenerationSettings": {
+        "properties": {
+          "presets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Presets"
+          },
+          "rules": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rules"
+          },
+          "limits": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limits"
+          },
+          "reference_text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Text"
+          },
+          "reference_node_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reference Node Ids"
+          },
+          "reference_setting_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reference Setting Ids"
+          }
+        },
+        "type": "object",
+        "title": "GenerationSettings",
+        "description": "可选的 AI 写作设置；空项不进入提示词。"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1965,6 +2049,16 @@
               }
             ],
             "title": "Instruction"
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -2480,6 +2574,16 @@
               }
             ],
             "title": "Theme"
+          },
+          "generation_settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -2577,6 +2681,16 @@
             ],
             "title": "Story Bible"
           },
+          "generation_settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "active_node_id": {
             "anyOf": [
               {
@@ -2614,6 +2728,7 @@
           "writing_style",
           "visual_style",
           "story_bible",
+          "generation_settings",
           "active_node_id",
           "created_at",
           "updated_at",
@@ -2690,6 +2805,16 @@
             ],
             "title": "Story Bible"
           },
+          "generation_settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "active_node_id": {
             "anyOf": [
               {
@@ -2719,6 +2844,7 @@
           "writing_style",
           "visual_style",
           "story_bible",
+          "generation_settings",
           "active_node_id",
           "created_at",
           "updated_at"
@@ -2796,6 +2922,16 @@
               }
             ],
             "title": "Story Bible"
+          },
+          "generation_settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -2888,6 +3024,16 @@
               }
             ],
             "title": "Instruction"
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -3508,6 +3654,16 @@
               }
             ],
             "title": "Instruction"
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -3581,6 +3737,16 @@
               }
             ],
             "title": "Instruction"
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -4026,6 +4192,16 @@
               }
             ],
             "title": "Instruction"
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -4173,6 +4349,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/StyleCardContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
               },
               {
                 "type": "null"

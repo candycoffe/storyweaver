@@ -5,6 +5,7 @@ export type ProjectListItem = components['schemas']['ProjectListItem']
 export type ProjectList = components['schemas']['ProjectList']
 export type ProjectCreate = components['schemas']['ProjectCreate']
 export type ProjectUpdate = components['schemas']['ProjectUpdate']
+export type GenerationSettings = components['schemas']['GenerationSettings']
 
 export type StoryNode = components['schemas']['NodeRead']
 export type StoryTree = components['schemas']['StoryTreeRead']

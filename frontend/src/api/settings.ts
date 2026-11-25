@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { useGenerationSettingsOverride } from '@/lib/generation-settings'
+
 import { apiFetch } from './http'
 import type {
   SettingGenerate,
@@ -72,11 +74,15 @@ interface GenerateVariables {
 
 export function useGenerateSettingItem(projectId: string) {
   const invalidate = useInvalidateSettings(projectId)
+  const settings = useGenerationSettingsOverride()
   return useMutation({
     mutationFn: ({ itemId, instruction }: GenerateVariables) =>
       apiFetch<SettingGenerate>(`/setting-items/${itemId}/generate`, {
         method: 'POST',
-        body: JSON.stringify({ instruction: instruction?.trim() || null }),
+        body: JSON.stringify({
+          instruction: instruction?.trim() || null,
+          settings,
+        }),
       }),
     onSuccess: invalidate,
   })

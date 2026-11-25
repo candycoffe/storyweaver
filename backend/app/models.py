@@ -47,6 +47,7 @@ class Project(Base):
     writing_style_json: Mapped[Optional[str]] = mapped_column(Text)
     visual_style_json: Mapped[Optional[str]] = mapped_column(Text)
     story_bible_json: Mapped[Optional[str]] = mapped_column(Text)
+    generation_settings_json: Mapped[Optional[str]] = mapped_column(Text)
     active_node_id: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
     updated_at: Mapped[str] = mapped_column(

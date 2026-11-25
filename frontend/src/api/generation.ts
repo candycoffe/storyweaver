@@ -1,5 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 
+import { useGenerationSettingsOverride } from '@/lib/generation-settings'
+
 import { apiFetch } from './http'
 import type {
   StoryBibleGenerate,
@@ -14,11 +16,16 @@ interface StoryBibleVariables {
 
 /** 故事圣经只是预览；由设置页确认后写入表单并保存（设计说明 2.1）。 */
 export function useGenerateStoryBible() {
+  const settings = useGenerationSettingsOverride()
+
   return useMutation({
     mutationFn: ({ projectId, instruction }: StoryBibleVariables) =>
       apiFetch<StoryBibleGenerate>(`/projects/${projectId}/story-bible:generate`, {
         method: 'POST',
-        body: JSON.stringify({ instruction: instruction?.trim() || null }),
+        body: JSON.stringify({
+          instruction: instruction?.trim() || null,
+          settings,
+        }),
       }),
   })
 }
@@ -33,6 +40,8 @@ interface StyleCardsVariables {
 
 /** 文风卡/画风卡只是预览；由设置页确认后写入表单并保存。 */
 export function useGenerateStyleCards() {
+  const settings = useGenerationSettingsOverride()
+
   return useMutation({
     mutationFn: ({ projectId, kind, instruction, writing, visual }: StyleCardsVariables) =>
       apiFetch<StyleCardsGenerate>(`/projects/${projectId}/style-cards:generate`, {
@@ -42,6 +51,7 @@ export function useGenerateStyleCards() {
           instruction: instruction?.trim() || null,
           writing: writing ?? null,
           visual: visual ?? null,
+          settings,
         }),
       }),
   })

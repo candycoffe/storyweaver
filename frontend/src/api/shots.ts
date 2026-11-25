@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { useGenerationSettingsOverride } from '@/lib/generation-settings'
+
 import { apiFetch } from './http'
 import type {
   Shot,
@@ -73,6 +75,7 @@ interface GenerateVariables {
 
 export function useGenerateShots(projectId: string) {
   const invalidate = useInvalidateShots(projectId)
+  const settings = useGenerationSettingsOverride()
   return useMutation({
     mutationFn: ({ mode, instruction }: GenerateVariables) =>
       apiFetch<ShotGenerate>(`/projects/${projectId}/shots:generate`, {
@@ -80,6 +83,7 @@ export function useGenerateShots(projectId: string) {
         body: JSON.stringify({
           mode,
           instruction: instruction?.trim() || null,
+          settings,
         }),
       }),
     onSuccess: invalidate,
@@ -100,6 +104,7 @@ export function useReorderShots(projectId: string) {
 
 export function useRewriteNarration(projectId: string) {
   const invalidate = useInvalidateShots(projectId)
+  const settings = useGenerationSettingsOverride()
   return useMutation({
     mutationFn: ({
       shotId,
@@ -110,7 +115,10 @@ export function useRewriteNarration(projectId: string) {
     }) =>
       apiFetch<Shot>(`/shots/${shotId}/narration:rewrite`, {
         method: 'POST',
-        body: JSON.stringify({ instruction: instruction?.trim() || null }),
+        body: JSON.stringify({
+          instruction: instruction?.trim() || null,
+          settings,
+        }),
       }),
     onSuccess: invalidate,
   })
@@ -118,6 +126,7 @@ export function useRewriteNarration(projectId: string) {
 
 export function useGenerateShotPrompt(projectId: string) {
   const invalidate = useInvalidateShots(projectId)
+  const settings = useGenerationSettingsOverride()
   return useMutation({
     mutationFn: ({
       shotId,
@@ -128,7 +137,10 @@ export function useGenerateShotPrompt(projectId: string) {
     }) =>
       apiFetch<Shot>(`/shots/${shotId}/prompt:generate`, {
         method: 'POST',
-        body: JSON.stringify({ instruction: instruction?.trim() || null }),
+        body: JSON.stringify({
+          instruction: instruction?.trim() || null,
+          settings,
+        }),
       }),
     onSuccess: invalidate,
   })

@@ -21,10 +21,22 @@ ShotMode = Literal["prompt", "handoff", "api"]
 ShotGenerateMode = Literal["prompt", "handoff"]
 
 
+class GenerationSettings(BaseModel):
+    """可选的 AI 写作设置；空项不进入提示词。"""
+
+    presets: list[str] = Field(default_factory=list)
+    rules: str | None = Field(default=None, max_length=2000)
+    limits: str | None = Field(default=None, max_length=2000)
+    reference_text: str | None = Field(default=None, max_length=4000)
+    reference_node_ids: list[str] = Field(default_factory=list)
+    reference_setting_ids: list[str] = Field(default_factory=list)
+
+
 class ProjectCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     inspiration: str | None = None
     theme: str | None = None
+    generation_settings: GenerationSettings | None = None
 
     @field_validator("title")
     @classmethod
@@ -42,6 +54,7 @@ class ProjectUpdate(BaseModel):
     writing_style: dict[str, Any] | None = None
     visual_style: dict[str, Any] | None = None
     story_bible: dict[str, Any] | None = None
+    generation_settings: GenerationSettings | None = None
 
     @field_validator("title")
     @classmethod
@@ -62,6 +75,7 @@ class ProjectRead(BaseModel):
     writing_style: dict[str, Any] | None
     visual_style: dict[str, Any] | None
     story_bible: dict[str, Any] | None
+    generation_settings: GenerationSettings | None
     active_node_id: str | None
     created_at: str
     updated_at: str
@@ -90,10 +104,12 @@ class ContentGenerateRequest(BaseModel):
     writing_mode: WritingMode | None = None
     # 预览模式只返回文本，不写回节点、不新增正文版本（正文页确认替换后手动保存）。
     preview: bool = False
+    settings: GenerationSettings | None = None
 
 
 class StoryBibleGenerateRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
+    settings: GenerationSettings | None = None
 
 
 class StoryBibleGenerateRead(BaseModel):
@@ -117,6 +133,7 @@ class StyleCardsGenerateRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
     writing: StyleCardContext | None = None
     visual: StyleCardContext | None = None
+    settings: GenerationSettings | None = None
 
 
 class StyleCardsGenerateRead(BaseModel):
@@ -195,6 +212,7 @@ class SettingItemList(BaseModel):
 
 class SettingGenerateRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
+    settings: GenerationSettings | None = None
 
 
 class SettingGenerateRead(BaseModel):
@@ -266,6 +284,7 @@ class ShotUpdate(BaseModel):
 class ShotGenerateRequest(BaseModel):
     mode: ShotGenerateMode = "handoff"
     instruction: str | None = Field(default=None, max_length=500)
+    settings: GenerationSettings | None = None
 
 
 class ShotGenerateRead(BaseModel):
@@ -275,10 +294,12 @@ class ShotGenerateRead(BaseModel):
 
 class NarrationRewriteRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
+    settings: GenerationSettings | None = None
 
 
 class ShotPromptRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
+    settings: GenerationSettings | None = None
 
 
 class ShotReorderRequest(BaseModel):
@@ -351,6 +372,7 @@ def project_to_read(project: Project) -> ProjectRead:
         writing_style=load_json(project.writing_style_json),
         visual_style=load_json(project.visual_style_json),
         story_bible=load_json(project.story_bible_json),
+        generation_settings=load_json(project.generation_settings_json),
         active_node_id=project.active_node_id,
         created_at=project.created_at,
         updated_at=project.updated_at,
@@ -425,6 +447,7 @@ class CandidateGenerateRequest(BaseModel):
 
     count: int = Field(default=3, ge=3, le=5)
     instruction: str | None = Field(default=None, max_length=500)
+    settings: GenerationSettings | None = None
 
 
 class CandidateDraft(BaseModel):

@@ -19,6 +19,7 @@ from app.db import get_db
 from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.context import build_candidates_prompt, build_content_prompt
+from app.llm.generation_settings import apply_generation_settings
 from app.models import Node, NodeRevision, Project
 from app.path_service import (
     compute_active_path,
@@ -237,6 +238,7 @@ def generate_candidates_for_node(
         batch=batch,
         instruction=payload.instruction,
     )
+    user = apply_generation_settings(user, session, project, payload.settings)
 
     settings = get_settings()
     provider = build_provider(settings)
@@ -366,6 +368,7 @@ def generate_node_content(
         mode="generate",
         instruction=payload.instruction,
     )
+    user = apply_generation_settings(user, session, project, payload.settings)
     text, meta = _generate_text(
         project_id=node.project_id,
         session=session,
@@ -412,6 +415,7 @@ def polish_node_content(
         mode="polish",
         instruction=payload.instruction,
     )
+    user = apply_generation_settings(user, session, project, payload.settings)
     text, meta = _generate_text(
         project_id=node.project_id,
         session=session,

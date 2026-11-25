@@ -12,6 +12,7 @@ from app.config import get_settings
 from app.db import get_db
 from app.errors import AppError
 from app.llm import LLMService, build_provider
+from app.llm.generation_settings import apply_generation_settings
 from app.llm.context import (
     build_narration_prompt,
     build_shot_prompt_prompt,
@@ -276,6 +277,7 @@ def generate_shots(
         mode=payload.mode,
         instruction=payload.instruction,
     )
+    user = apply_generation_settings(user, session, project, payload.settings)
     parsed, meta = _generate_json(
         project_id=project_id,
         session=session,
@@ -355,6 +357,7 @@ def rewrite_narration(
     system, user = build_narration_prompt(
         project=project, node=node, shot=shot, instruction=payload.instruction
     )
+    user = apply_generation_settings(user, session, project, payload.settings)
     parsed, _ = _generate_json(
         project_id=shot.project_id,
         session=session,
@@ -394,6 +397,7 @@ def generate_shot_prompt(
         scenes=scenes,
         instruction=payload.instruction,
     )
+    user = apply_generation_settings(user, session, project, payload.settings)
     parsed, _ = _generate_json(
         project_id=shot.project_id,
         session=session,

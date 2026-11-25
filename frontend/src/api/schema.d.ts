@@ -603,6 +603,7 @@ export interface components {
             count: number;
             /** Instruction */
             instruction?: string | null;
+            settings?: components["schemas"]["GenerationSettings"] | null;
         };
         /**
          * CandidateListRead
@@ -633,6 +634,7 @@ export interface components {
              * @default false
              */
             preview: boolean;
+            settings?: components["schemas"]["GenerationSettings"] | null;
         };
         /** ExportCheckRead */
         ExportCheckRead: {
@@ -663,6 +665,24 @@ export interface components {
             /** Completion Tokens */
             completion_tokens?: number | null;
         };
+        /**
+         * GenerationSettings
+         * @description 可选的 AI 写作设置；空项不进入提示词。
+         */
+        GenerationSettings: {
+            /** Presets */
+            presets?: string[];
+            /** Rules */
+            rules?: string | null;
+            /** Limits */
+            limits?: string | null;
+            /** Reference Text */
+            reference_text?: string | null;
+            /** Reference Node Ids */
+            reference_node_ids?: string[];
+            /** Reference Setting Ids */
+            reference_setting_ids?: string[];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -672,6 +692,7 @@ export interface components {
         NarrationRewriteRequest: {
             /** Instruction */
             instruction?: string | null;
+            settings?: components["schemas"]["GenerationSettings"] | null;
         };
         /**
          * NodeContentRead
@@ -813,6 +834,7 @@ export interface components {
             inspiration?: string | null;
             /** Theme */
             theme?: string | null;
+            generation_settings?: components["schemas"]["GenerationSettings"] | null;
         };
         /** ProjectList */
         ProjectList: {
@@ -843,6 +865,7 @@ export interface components {
             story_bible: {
                 [key: string]: unknown;
             } | null;
+            generation_settings: components["schemas"]["GenerationSettings"] | null;
             /** Active Node Id */
             active_node_id: string | null;
             /** Created At */
@@ -876,6 +899,7 @@ export interface components {
             story_bible: {
                 [key: string]: unknown;
             } | null;
+            generation_settings: components["schemas"]["GenerationSettings"] | null;
             /** Active Node Id */
             active_node_id: string | null;
             /** Created At */
@@ -903,6 +927,7 @@ export interface components {
             story_bible?: {
                 [key: string]: unknown;
             } | null;
+            generation_settings?: components["schemas"]["GenerationSettings"] | null;
         };
         /** ReferenceImage */
         ReferenceImage: {
@@ -939,6 +964,7 @@ export interface components {
         SettingGenerateRequest: {
             /** Instruction */
             instruction?: string | null;
+            settings?: components["schemas"]["GenerationSettings"] | null;
         };
         /** SettingItemCreate */
         SettingItemCreate: {
@@ -1095,6 +1121,7 @@ export interface components {
             mode: "prompt" | "handoff";
             /** Instruction */
             instruction?: string | null;
+            settings?: components["schemas"]["GenerationSettings"] | null;
         };
         /** ShotList */
         ShotList: {
@@ -1117,6 +1144,7 @@ export interface components {
         ShotPromptRequest: {
             /** Instruction */
             instruction?: string | null;
+            settings?: components["schemas"]["GenerationSettings"] | null;
         };
         /** ShotRead */
         ShotRead: {
@@ -1220,6 +1248,7 @@ export interface components {
         StoryBibleGenerateRequest: {
             /** Instruction */
             instruction?: string | null;
+            settings?: components["schemas"]["GenerationSettings"] | null;
         };
         /**
          * StoryTreeRead
@@ -1272,6 +1301,7 @@ export interface components {
             instruction?: string | null;
             writing?: components["schemas"]["StyleCardContext"] | null;
             visual?: components["schemas"]["StyleCardContext"] | null;
+            settings?: components["schemas"]["GenerationSettings"] | null;
         };
         /** ValidationError */
         ValidationError: {

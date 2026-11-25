@@ -15,6 +15,7 @@ from app.db import get_db
 from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.context import build_setting_prompt
+from app.llm.generation_settings import apply_generation_settings
 from app.models import Project, SettingItem, utc_now_iso
 from app.schemas import (
     GenerationMeta,
@@ -161,6 +162,7 @@ def generate_setting_item(
     system, user = build_setting_prompt(
         project=project, item=item, instruction=payload.instruction
     )
+    user = apply_generation_settings(user, session, project, payload.settings)
 
     settings = get_settings()
     provider = build_provider(settings)

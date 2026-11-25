@@ -1,8 +1,15 @@
-import { ArrowLeft } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowLeft, Settings2 } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router-dom'
 
 import { useProject } from '@/api/projects'
+import { GenerationSettingsDialog } from '@/components/generation/generation-settings-dialog'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  GenerationSettingsProvider,
+  useGenerationSettingsActions,
+} from '@/lib/generation-settings'
 import { cn } from '@/lib/utils'
 
 import { findStepByPath, PROJECT_STEPS } from './steps'
@@ -31,8 +38,19 @@ function SaveStatus({
 /** 项目内页面共用壳：返回列表、项目名、当前步骤、保存状态。 */
 export function AppShell() {
   const { projectId = '' } = useParams()
+  return (
+    <GenerationSettingsProvider key={projectId}>
+      <ProjectShell />
+    </GenerationSettingsProvider>
+  )
+}
+
+function ProjectShell() {
+  const { projectId = '' } = useParams()
   const location = useLocation()
   const { data: project, isPending, isError, isFetching } = useProject(projectId)
+  const { override } = useGenerationSettingsActions()
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const currentStep = findStepByPath(location.pathname, projectId)
 
   return (
@@ -77,6 +95,18 @@ export function AppShell() {
             ))}
           </nav>
 
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setSettingsOpen(true)}
+            aria-label="AI 写作设置"
+          >
+            <Settings2 aria-hidden="true" />
+            <span className="hidden sm:inline">AI 写作设置</span>
+          </Button>
+          {override ? <Badge variant="secondary">临时设置</Badge> : null}
+
           <SaveStatus isPending={isPending} isError={isError} isFetching={isFetching} />
         </div>
       </header>
@@ -84,6 +114,14 @@ export function AppShell() {
       <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6">
         <Outlet />
       </main>
+
+      {settingsOpen ? (
+        <GenerationSettingsDialog
+          open={settingsOpen}
+          onOpenChange={setSettingsOpen}
+          projectId={projectId}
+        />
+      ) : null}
     </div>
   )
 }

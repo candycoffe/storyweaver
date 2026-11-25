@@ -54,18 +54,28 @@ def init_db(bind: Engine | None = None) -> None:
     if target.dialect.name != "sqlite":
         return
     inspector = inspect(target)
-    if "nodes" not in inspector.get_table_names():
+    tables = set(inspector.get_table_names())
+    if not tables:
         return
-    columns = {column["name"] for column in inspector.get_columns("nodes")}
     with target.begin() as connection:
-        if "source" not in columns:
-            connection.execute(
-                text("ALTER TABLE nodes ADD COLUMN source TEXT NOT NULL DEFAULT 'human'")
-            )
-        if "generation_batch" not in columns:
-            connection.execute(
-                text("ALTER TABLE nodes ADD COLUMN generation_batch INTEGER")
-            )
+        if "nodes" in tables:
+            columns = {column["name"] for column in inspector.get_columns("nodes")}
+            if "source" not in columns:
+                connection.execute(
+                    text("ALTER TABLE nodes ADD COLUMN source TEXT NOT NULL DEFAULT 'human'")
+                )
+            if "generation_batch" not in columns:
+                connection.execute(
+                    text("ALTER TABLE nodes ADD COLUMN generation_batch INTEGER")
+                )
+        if "projects" in tables:
+            project_columns = {
+                column["name"] for column in inspector.get_columns("projects")
+            }
+            if "generation_settings_json" not in project_columns:
+                connection.execute(
+                    text("ALTER TABLE projects ADD COLUMN generation_settings_json TEXT")
+                )
 
 
 def get_db() -> Iterator[Session]:

@@ -9,7 +9,9 @@ from sqlalchemy.orm import sessionmaker
 
 from app.llm.base import LLMResult
 from app.llm.context import build_story_bible_prompt, build_style_cards_prompt
+from app.llm.generation_settings import render_generation_settings
 from app.models import LLMCall, Project
+from app.schemas import GenerationSettings
 
 
 def _create_project(client, title: str = "生成测试项目") -> dict:
@@ -188,3 +190,138 @@ def test_style_prompt_prefers_current_unsaved_form_context() -> None:
     assert "灯亮着" in user
     assert "必须保留用户已选预设" in user
     assert "旧预设" not in user
+
+
+def test_style_generation_uses_override_or_project_default(
+    client, monkeypatch
+) -> None:
+    captured: list[str] = []
+
+    class CapturingProvider:
+        name = "capture"
+        model = "capture"
+
+        def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+            captured.append(user)
+            return LLMResult(text="x", model=self.model)
+
+        def generate_json(
+            self, *, system: str, user: str, max_tokens: int, task: str
+        ) -> LLMResult:
+            captured.append(user)
+            return LLMResult(
+                text=json.dumps(
+                    {"writing": {"presets": [], "description": "x", "sample": "y", "card": {}}}
+                ),
+                model=self.model,
+            )
+
+    monkeypatch.setattr(
+        "app.routers.projects.build_provider", lambda settings: CapturingProvider()
+    )
+    project = _create_project(client)
+
+    response = client.post(
+        f"/api/v1/projects/{project['id']}/style-cards:generate",
+        json={"kind": "writing", "settings": {"rules": "仅本次规则"}},
+    )
+    assert response.status_code == 200, response.text
+    assert "仅本次规则" in captured[-1]
+
+    client.patch(
+        f"/api/v1/projects/{project['id']}",
+        json={"generation_settings": {"rules": "项目默认规则"}},
+    )
+    response = client.post(
+        f"/api/v1/projects/{project['id']}/style-cards:generate",
+        json={"kind": "writing"},
+    )
+    assert response.status_code == 200, response.text
+    assert "项目默认规则" in captured[-1]
+    assert "仅本次规则" not in captured[-1]
+
+
+def test_generation_settings_roundtrip(client) -> None:
+    response = client.post(
+        "/api/v1/projects",
+        json={
+            "title": "设置测试",
+            "generation_settings": {
+                "presets": ["悬疑", "冷硬派"],
+                "rules": "不解释主题",
+                "limits": "第一人称过去时",
+                "reference_text": "参考这段语感",
+            },
+        },
+    )
+    assert response.status_code == 201, response.text
+    project = response.json()
+    assert project["generation_settings"] == {
+        "presets": ["悬疑", "冷硬派"],
+        "rules": "不解释主题",
+        "limits": "第一人称过去时",
+        "reference_text": "参考这段语感",
+        "reference_node_ids": [],
+        "reference_setting_ids": [],
+    }
+
+    patched = client.patch(
+        f"/api/v1/projects/{project['id']}",
+        json={"generation_settings": {"rules": "只保留动作"}},
+    )
+    assert patched.status_code == 200, patched.text
+    assert patched.json()["generation_settings"]["rules"] == "只保留动作"
+    assert patched.json()["generation_settings"]["presets"] == []
+
+    cleared = client.patch(
+        f"/api/v1/projects/{project['id']}", json={"generation_settings": None}
+    )
+    assert cleared.status_code == 200
+    assert cleared.json()["generation_settings"] is None
+
+
+def test_generation_settings_resolve_references_and_override(
+    client, db_session
+) -> None:
+    project = _create_project(client)
+    node = client.post(
+        f"/api/v1/projects/{project['id']}/nodes",
+        json={"title": "02 留在店里", "summary": "客人不肯走"},
+    ).json()
+    client.patch(
+        f"/api/v1/nodes/{node['id']}",
+        json={"content": "客人说他在等一个人。"},
+    )
+    item = client.post(
+        f"/api/v1/projects/{project['id']}/setting-items",
+        json={"type": "character", "name": "林默", "description": "沉默的年轻人"},
+    ).json()
+
+    client.patch(
+        f"/api/v1/projects/{project['id']}",
+        json={"generation_settings": {"rules": "默认规则", "presets": ["悬疑"]}},
+    )
+
+    project_row = db_session.get(Project, project["id"])
+    assert project_row is not None
+
+    default_block = render_generation_settings(db_session, project_row)
+    assert "默认规则" in default_block
+    assert "悬疑" in default_block
+
+    override = GenerationSettings(
+        rules="临时规则",
+        limits="第一人称",
+        reference_text="参考雨夜的语感",
+        reference_node_ids=[node["id"]],
+        reference_setting_ids=[item["id"]],
+    )
+    block = render_generation_settings(db_session, project_row, override)
+    assert "临时规则" in block
+    assert "默认规则" not in block
+    assert "第一人称" in block
+    assert "参考雨夜的语感" in block
+    assert "02 留在店里" in block
+    assert "客人说他在等一个人。" in block
+    assert "人物「林默」" in block
+    assert "沉默的年轻人" in block

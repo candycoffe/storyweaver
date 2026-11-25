@@ -13,6 +13,7 @@ from app.db import get_db
 from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.context import build_story_bible_prompt, build_style_cards_prompt
+from app.llm.generation_settings import apply_generation_settings
 from app.models import Node, Project, Shot
 from app.schemas import (
     GenerationMeta,
@@ -118,6 +119,11 @@ def create_project(
         title=payload.title,
         inspiration=payload.inspiration,
         theme=payload.theme,
+        generation_settings_json=dump_json(
+            payload.generation_settings.model_dump()
+            if payload.generation_settings
+            else None
+        ),
     )
     session.add(project)
     session.commit()
@@ -142,6 +148,7 @@ def generate_story_bible(
     """生成故事圣经预览（设计说明 5.1 / 7）。"""
     project = _get_project_or_404(session, project_id)
     system, user = build_story_bible_prompt(project, payload.instruction)
+    user = apply_generation_settings(user, session, project, payload.settings)
     data, meta = _generate_json(
         project_id=project_id,
         session=session,
@@ -184,6 +191,7 @@ def generate_style_cards(
         writing_context=payload.writing.model_dump() if payload.writing else None,
         visual_context=payload.visual.model_dump() if payload.visual else None,
     )
+    user = apply_generation_settings(user, session, project, payload.settings)
     data, meta = _generate_json(
         project_id=project_id,
         session=session,
@@ -238,6 +246,8 @@ def update_project(
         project.visual_style_json = dump_json(data.pop("visual_style"))
     if "story_bible" in data:
         project.story_bible_json = dump_json(data.pop("story_bible"))
+    if "generation_settings" in data:
+        project.generation_settings_json = dump_json(data.pop("generation_settings"))
 
     session.commit()
     return project_to_read(project)
