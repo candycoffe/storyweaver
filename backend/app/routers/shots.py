@@ -40,6 +40,8 @@ from app.schemas import (
 
 router = APIRouter(tags=["shots"])
 
+SHOT_MAX_OUTPUT_TOKENS = 6000
+
 
 def _get_project_or_404(session: Session, project_id: str) -> Project:
     project = session.get(Project, project_id)
@@ -114,7 +116,7 @@ def _generate_json(
             provider=provider,
             session=session,
             project_id=project_id,
-            max_output_tokens=settings.max_output_tokens,
+            max_output_tokens=max(settings.max_output_tokens, SHOT_MAX_OUTPUT_TOKENS),
         )
         parsed, result = service.generate_json(
             endpoint=endpoint,
