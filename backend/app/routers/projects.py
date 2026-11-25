@@ -8,14 +8,22 @@ from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import get_db
 from app.errors import AppError
+from app.llm import LLMService, build_provider
+from app.llm.context import build_story_bible_prompt, build_style_cards_prompt
 from app.models import Node, Project, Shot
 from app.schemas import (
+    GenerationMeta,
     ProjectCreate,
     ProjectList,
     ProjectRead,
     ProjectUpdate,
+    StoryBibleGenerateRead,
+    StoryBibleGenerateRequest,
+    StyleCardsGenerateRead,
+    StyleCardsGenerateRequest,
     dump_json,
     project_to_list_item,
     project_to_read,
@@ -29,6 +37,46 @@ def _get_project_or_404(session: Session, project_id: str) -> Project:
     if project is None:
         raise AppError(404, "PROJECT_NOT_FOUND", "项目不存在")
     return project
+
+
+def _generate_json(
+    *,
+    project_id: str,
+    session: Session,
+    endpoint: str,
+    system: str,
+    user: str,
+    task: str,
+) -> tuple[dict[str, Any], GenerationMeta]:
+    """调用一次 JSON 生成；结果只预览，不写项目表。"""
+    settings = get_settings()
+    provider = build_provider(settings)
+    try:
+        service = LLMService(
+            provider=provider,
+            session=session,
+            project_id=project_id,
+            max_output_tokens=settings.max_output_tokens,
+        )
+        parsed, result = service.generate_json(
+            endpoint=endpoint,
+            system=system,
+            user=user,
+            task=task,
+        )
+    finally:
+        close = getattr(provider, "close", None)
+        if callable(close):
+            close()
+
+    if not isinstance(parsed, dict):
+        raise AppError(502, "LLM_INVALID_SCHEMA", "模型返回的结构不是对象", True)
+
+    return parsed, GenerationMeta(
+        model=result.model,
+        prompt_tokens=result.prompt_tokens,
+        completion_tokens=result.completion_tokens,
+    )
 
 
 @router.get("", response_model=ProjectList)
@@ -79,6 +127,84 @@ def create_project(
 @router.get("/{project_id}", response_model=ProjectRead)
 def get_project(project_id: str, session: Session = Depends(get_db)) -> ProjectRead:
     return project_to_read(_get_project_or_404(session, project_id))
+
+
+@router.post(
+    "/{project_id}/story-bible:generate",
+    response_model=StoryBibleGenerateRead,
+    tags=["generation"],
+)
+def generate_story_bible(
+    project_id: str,
+    payload: StoryBibleGenerateRequest,
+    session: Session = Depends(get_db),
+) -> StoryBibleGenerateRead:
+    """生成故事圣经预览（设计说明 5.1 / 7）。"""
+    project = _get_project_or_404(session, project_id)
+    system, user = build_story_bible_prompt(project, payload.instruction)
+    data, meta = _generate_json(
+        project_id=project_id,
+        session=session,
+        endpoint="story-bible:generate",
+        system=system,
+        user=user,
+        task="story_bible",
+    )
+
+    known_fields = {
+        "logline",
+        "characters",
+        "world",
+        "tone",
+        "rules",
+        "ending_direction",
+    }
+    if not (known_fields & set(data)):
+        raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回故事圣经字段", True)
+
+    return StoryBibleGenerateRead(story_bible=data, meta=meta)
+
+
+@router.post(
+    "/{project_id}/style-cards:generate",
+    response_model=StyleCardsGenerateRead,
+    tags=["generation"],
+)
+def generate_style_cards(
+    project_id: str,
+    payload: StyleCardsGenerateRequest,
+    session: Session = Depends(get_db),
+) -> StyleCardsGenerateRead:
+    """生成文风卡/画风卡预览（设计说明 5.1 / 7）。"""
+    project = _get_project_or_404(session, project_id)
+    system, user = build_style_cards_prompt(project, payload.kind, payload.instruction)
+    data, meta = _generate_json(
+        project_id=project_id,
+        session=session,
+        endpoint="style-cards:generate",
+        system=system,
+        user=user,
+        task="style_cards",
+    )
+
+    required = (
+        {"writing"}
+        if payload.kind == "writing"
+        else {"visual"}
+        if payload.kind == "visual"
+        else {"writing", "visual"}
+    )
+    missing = sorted(key for key in required if not isinstance(data.get(key), dict))
+    if missing:
+        raise AppError(
+            502,
+            "LLM_INVALID_SCHEMA",
+            f"模型未返回风格卡字段：{', '.join(missing)}",
+            True,
+        )
+
+    cards = {key: data[key] for key in required}
+    return StyleCardsGenerateRead(cards=cards, meta=meta)
 
 
 @router.patch("/{project_id}", response_model=ProjectRead)

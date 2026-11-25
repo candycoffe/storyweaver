@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 import httpx
@@ -38,26 +39,19 @@ class FakeProvider:
     ) -> LLMResult:
         payload: Any
         if task == "candidates":
+            count_match = re.search(r"候选数量[：:]\s*(\d+)", user)
+            batch_match = re.search(r"批次[：:]\s*(\d+)", user)
+            count = int(count_match.group(1)) if count_match else 3
+            batch = int(batch_match.group(1)) if batch_match else 1
             payload = {
                 "candidates": [
                     {
-                        "title": "假候选一",
-                        "summary": "一个用于测试的候选事件。",
-                        "core": "验证候选生成链路。",
+                        "title": f"假候选{batch}-{index + 1}",
+                        "summary": f"第 {batch} 批的第 {index + 1} 个测试候选。",
+                        "core": "验证候选生成与批次替换。",
                         "purpose": "测试",
-                    },
-                    {
-                        "title": "假候选二",
-                        "summary": "另一个用于测试的候选事件。",
-                        "core": "验证多个候选的结构。",
-                        "purpose": "测试",
-                    },
-                    {
-                        "title": "假候选三",
-                        "summary": "第三个用于测试的候选事件。",
-                        "core": "验证候选数量与差异。",
-                        "purpose": "测试",
-                    },
+                    }
+                    for index in range(count)
                 ]
             }
         elif task == "story_bible":

@@ -6,7 +6,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, inspect, text
 from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -46,8 +46,26 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 def init_db(bind: Engine | None = None) -> None:
-    """建表（幂等）。"""
-    Base.metadata.create_all(bind=bind or engine)
+    """建表（幂等），并给旧 SQLite 库补 W2 新列。"""
+    target = bind or engine
+    Base.metadata.create_all(target)
+
+    # create_all 不会给已存在的表加列；这里做一次最小的向前迁移。
+    if target.dialect.name != "sqlite":
+        return
+    inspector = inspect(target)
+    if "nodes" not in inspector.get_table_names():
+        return
+    columns = {column["name"] for column in inspector.get_columns("nodes")}
+    with target.begin() as connection:
+        if "source" not in columns:
+            connection.execute(
+                text("ALTER TABLE nodes ADD COLUMN source TEXT NOT NULL DEFAULT 'human'")
+            )
+        if "generation_batch" not in columns:
+            connection.execute(
+                text("ALTER TABLE nodes ADD COLUMN generation_batch INTEGER")
+            )
 
 
 def get_db() -> Iterator[Session]:

@@ -101,6 +101,10 @@ class Node(Base):
     status: Mapped[str] = mapped_column(
         Text, nullable=False, default="candidate", server_default=text("'candidate'")
     )
+    source: Mapped[str] = mapped_column(
+        Text, nullable=False, default="human", server_default=text("'human'")
+    )
+    generation_batch: Mapped[Optional[int]] = mapped_column(Integer)
     is_ending: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default=text("0")
     )

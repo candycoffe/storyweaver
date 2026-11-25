@@ -15,6 +15,7 @@ from app.models import Node, Project
 
 WritingMode = Literal["ai", "human", "polish"]
 NodeStatus = Literal["candidate", "selected", "branch"]
+NodeSource = Literal["ai", "human"]
 
 
 class ProjectCreate(BaseModel):
@@ -71,6 +72,37 @@ class ProjectListItem(ProjectRead):
 class ProjectList(BaseModel):
     items: list[ProjectListItem]
     total: int
+
+
+class GenerationMeta(BaseModel):
+    """一次生成调用的非敏感元信息，便于前端显示与排查。"""
+
+    model: str
+    prompt_tokens: int | None = None
+    completion_tokens: int | None = None
+
+
+class StoryBibleGenerateRequest(BaseModel):
+    instruction: str | None = Field(default=None, max_length=500)
+
+
+class StoryBibleGenerateRead(BaseModel):
+    """生成结果只作为预览返回，不自动保存（设计说明 2.1）。"""
+
+    story_bible: dict[str, Any]
+    meta: GenerationMeta
+
+
+class StyleCardsGenerateRequest(BaseModel):
+    kind: Literal["writing", "visual", "both"] = "both"
+    instruction: str | None = Field(default=None, max_length=500)
+
+
+class StyleCardsGenerateRead(BaseModel):
+    """生成结果只作为预览返回，由前端确认后 PATCH 保存。"""
+
+    cards: dict[str, Any]
+    meta: GenerationMeta
 
 
 def load_json(raw: str | None) -> dict[str, Any] | None:
@@ -176,10 +208,21 @@ class CandidateGenerateRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
 
 
+class CandidateDraft(BaseModel):
+    """模型返回的单个候选；`purpose` 可选。"""
+
+    title: str = Field(min_length=1)
+    summary: str = Field(min_length=1)
+    core: str | None = None
+    purpose: str | None = None
+
+
 class CandidateListRead(BaseModel):
     """候选生成结果；候选已落库为 `candidate` 节点，可直接编辑/选中。"""
 
     candidates: list[NodeRead]
+    replaced: int = 0
+    kept_with_children: int = 0
 
 
 class NodeRead(BaseModel):
@@ -193,6 +236,8 @@ class NodeRead(BaseModel):
     content: str | None
     writing_mode: WritingMode
     status: NodeStatus
+    source: NodeSource
+    generation_batch: int | None
     is_ending: bool
     order_index: int
     position_x: float | None
@@ -230,6 +275,8 @@ def node_to_read(node: Node) -> NodeRead:
         content=node.content,
         writing_mode=node.writing_mode,
         status=node.status,
+        source=node.source,
+        generation_batch=node.generation_batch,
         is_ending=bool(node.is_ending),
         order_index=node.order_index,
         position_x=node.position_x,

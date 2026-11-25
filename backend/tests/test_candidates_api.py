@@ -6,6 +6,8 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
+from app.llm.base import LLMResult
+
 PROJECTS_URL = "/api/v1/projects"
 NODES_URL = "/api/v1/nodes"
 
@@ -55,6 +57,8 @@ def test_generate_creates_candidates_under_parent(client: TestClient) -> None:
         assert candidate["parent_id"] == root["id"]
         assert candidate["project_id"] == project_id
         assert candidate["status"] == "candidate"
+        assert candidate["source"] == "ai"
+        assert candidate["generation_batch"] == 1
         assert candidate["title"]
         assert candidate["summary"]
         assert candidate["core"]
@@ -65,19 +69,111 @@ def test_generate_creates_candidates_under_parent(client: TestClient) -> None:
     assert tree["active_path"] == [root["id"]]
 
 
-def test_regenerate_returns_new_titles_and_keeps_old_candidates(
+def test_regenerate_replaces_unselected_ai_candidates(
     client: TestClient,
 ) -> None:
     project_id = _create_project(client)
     root = _root(client, project_id)
 
     first = _generate(client, root["id"], count=3).json()["candidates"]
-    second = _generate(client, root["id"], count=3).json()["candidates"]
+    response = _generate(client, root["id"], count=3)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    second = body["candidates"]
 
     first_titles = {candidate["title"] for candidate in first}
     second_titles = {candidate["title"] for candidate in second}
     assert first_titles.isdisjoint(second_titles)
-    assert _tree(client, project_id)["node_count"] == 7
+    assert body["replaced"] == 3
+    assert body["kept_with_children"] == 0
+    assert _tree(client, project_id)["node_count"] == 4
+
+
+def test_regenerate_keeps_selected_candidate(client: TestClient) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+    first = _generate(client, root["id"], count=3).json()["candidates"]
+    chosen = first[0]
+    client.post(f"{NODES_URL}/{chosen['id']}/select")
+
+    body = _generate(client, root["id"], count=3).json()
+    assert body["replaced"] == 2
+    tree = _tree(client, project_id)
+    ids = {node["id"] for node in tree["nodes"]}
+    assert chosen["id"] in ids
+    assert tree["node_count"] == 5
+    assert {
+        node["id"]: node["status"] for node in tree["nodes"]
+    }[chosen["id"]] == "selected"
+
+
+def test_regenerate_keeps_manual_candidates(client: TestClient) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+    manual = _create_node(
+        client, project_id, parent_id=root["id"], title="人工候选", summary="人工"
+    )
+    assert manual["source"] == "human"
+
+    _generate(client, root["id"], count=3)
+    body = _generate(client, root["id"], count=3).json()
+    assert body["replaced"] == 3
+    tree = _tree(client, project_id)
+    titles = {node["title"] for node in tree["nodes"]}
+    assert "人工候选" in titles
+    assert tree["node_count"] == 5
+
+
+def test_regenerate_keeps_ai_candidate_with_child(client: TestClient) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+    first = _generate(client, root["id"], count=3).json()["candidates"]
+    kept = first[0]
+    _create_node(
+        client,
+        project_id,
+        parent_id=kept["id"],
+        title="人工子分支",
+        summary="挂在 AI 候选下",
+    )
+
+    body = _generate(client, root["id"], count=3).json()
+    assert body["replaced"] == 2
+    assert body["kept_with_children"] == 1
+    tree = _tree(client, project_id)
+    ids = {node["id"] for node in tree["nodes"]}
+    assert kept["id"] in ids
+    assert tree["node_count"] == 6
+
+
+def test_generate_failure_keeps_old_candidates(
+    client: TestClient, monkeypatch
+) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+    _generate(client, root["id"], count=3)
+
+    class BrokenProvider:
+        name = "broken"
+        model = "broken"
+
+        def generate_text(
+            self, *, system: str, user: str, max_tokens: int
+        ) -> LLMResult:
+            return LLMResult(text="x", model=self.model)
+
+        def generate_json(
+            self, *, system: str, user: str, max_tokens: int, task: str
+        ) -> LLMResult:
+            return LLMResult(text='{"candidates": ', model=self.model)
+
+    monkeypatch.setattr(
+        "app.routers.tree.build_provider", lambda settings: BrokenProvider()
+    )
+    response = _generate(client, root["id"], count=3)
+    assert response.status_code == 502
+    assert response.json()["error"]["code"] == "LLM_INVALID_JSON"
+    assert _tree(client, project_id)["node_count"] == 4
 
 
 def test_candidates_continue_sibling_order_indices(client: TestClient) -> None:

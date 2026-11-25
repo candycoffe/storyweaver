@@ -10,12 +10,15 @@ from __future__ import annotations
 from typing import Any
 
 from fastapi import APIRouter, Depends, Response, status
-from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from pydantic import ValidationError
+from sqlalchemy import exists, func, select
+from sqlalchemy.orm import Session, aliased
 
+from app.config import get_settings
 from app.db import get_db
 from app.errors import AppError
-from app.mock_llm import generate_candidates
+from app.llm import LLMService, build_provider
+from app.llm.context import build_candidates_prompt
 from app.models import Node, Project
 from app.path_service import (
     compute_active_path,
@@ -24,6 +27,7 @@ from app.path_service import (
     select_node,
 )
 from app.schemas import (
+    CandidateDraft,
     CandidateGenerateRequest,
     CandidateListRead,
     NodeCreate,
@@ -115,6 +119,7 @@ def create_node(
         content=payload.content,
         writing_mode=payload.writing_mode,
         status="candidate",
+        source="human",
         order_index=order_index,
         position_x=payload.position_x,
         position_y=payload.position_y,
@@ -137,35 +142,140 @@ def generate_candidates_for_node(
     payload: CandidateGenerateRequest,
     session: Session = Depends(get_db),
 ) -> CandidateListRead:
-    """以该节点为父生成 3–5 个候选（W1 为 mock provider，决策 D1）。
+    """以该节点为父生成 3–5 个 AI 候选，并替换未选中的旧 AI 候选。
 
-    候选直接落库为 `candidate` 子节点：可编辑、可选中，未选的保留；
-    「换一批」再次调用即可。`instruction` 在 mock 下不参与内容生成，
-    W2 换成真实 provider 时按设计说明第 7 节拼进提示词。
+    - 先成功生成新批次，再删除旧候选，生成失败不会丢旧候选。
+    - 只删除：同父、`candidate`、`source=ai`、没有子分支的节点。
+    - 保留：已选中/旧分支、人工创建的候选、AI 候选下挂有人工子分支的节点。
     """
     parent = _get_node_or_404(session, node_id)
+    project = _get_project_or_404(session, parent.project_id)
     siblings = session.scalars(select(Node).where(Node.parent_id == parent.id)).all()
-    base_order = max((sibling.order_index for sibling in siblings), default=-1) + 1
-
-    drafts = generate_candidates(
-        existing_titles={sibling.title for sibling in siblings},
-        count=payload.count,
+    active_path = compute_active_path(session, parent.project_id)
+    batch = (
+        int(
+            session.scalar(
+                select(func.max(Node.generation_batch)).where(
+                    Node.project_id == parent.project_id
+                )
+            )
+            or 0
+        )
+        + 1
     )
+
+    system, user = build_candidates_prompt(
+        project=project,
+        parent=parent,
+        active_path=active_path,
+        sibling_titles=[sibling.title for sibling in siblings],
+        count=payload.count,
+        batch=batch,
+        instruction=payload.instruction,
+    )
+
+    settings = get_settings()
+    provider = build_provider(settings)
+    try:
+        service = LLMService(
+            provider=provider,
+            session=session,
+            project_id=parent.project_id,
+            max_output_tokens=settings.max_output_tokens,
+        )
+        parsed, _ = service.generate_json(
+            endpoint="nodes:candidates:generate",
+            system=system,
+            user=user,
+            task="candidates",
+        )
+    finally:
+        close = getattr(provider, "close", None)
+        if callable(close):
+            close()
+
+    raw_candidates = parsed.get("candidates") if isinstance(parsed, dict) else None
+    if not isinstance(raw_candidates, list):
+        raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回候选列表", True)
+
+    drafts: list[CandidateDraft] = []
+    for item in raw_candidates:
+        try:
+            drafts.append(CandidateDraft.model_validate(item))
+        except ValidationError as exc:
+            raise AppError(
+                502, "LLM_INVALID_SCHEMA", "模型返回的候选字段不完整", True
+            ) from exc
+
+    if len(drafts) != payload.count:
+        raise AppError(
+            502,
+            "LLM_INVALID_SCHEMA",
+            f"模型返回 {len(drafts)} 个候选，期望 {payload.count} 个",
+            True,
+        )
+
+    titles = [draft.title.strip() for draft in drafts]
+    if len(set(titles)) != len(titles):
+        raise AppError(502, "LLM_INVALID_SCHEMA", "模型返回了重复的候选标题", True)
+
+    child = aliased(Node)
+    child_exists = exists(select(child.id).where(child.parent_id == Node.id))
+    replaceable = session.scalars(
+        select(Node).where(
+            Node.parent_id == parent.id,
+            Node.status == "candidate",
+            Node.source == "ai",
+            ~child_exists,
+        )
+    ).all()
+    kept_with_children = session.scalars(
+        select(Node).where(
+            Node.parent_id == parent.id,
+            Node.status == "candidate",
+            Node.source == "ai",
+            child_exists,
+        )
+    ).all()
+
+    replaceable_ids = {node.id for node in replaceable}
+    used_titles = {
+        sibling.title for sibling in siblings if sibling.id not in replaceable_ids
+    }
+    duplicated = [title for title in titles if title in used_titles]
+    if duplicated:
+        raise AppError(
+            502,
+            "LLM_INVALID_SCHEMA",
+            f"模型返回了与同级节点重复的标题：{', '.join(duplicated)}",
+            True,
+        )
+
+    base_order = max((sibling.order_index for sibling in siblings), default=-1) + 1
+    for node in replaceable:
+        session.delete(node)
+
     created = [
         Node(
             project_id=parent.project_id,
             parent_id=parent.id,
-            title=draft["title"],
-            summary=draft["summary"],
-            core=draft["core"],
+            title=draft.title.strip(),
+            summary=draft.summary.strip(),
+            core=draft.core,
             status="candidate",
+            source="ai",
+            generation_batch=batch,
             order_index=base_order + offset,
         )
         for offset, draft in enumerate(drafts)
     ]
     session.add_all(created)
     session.commit()
-    return CandidateListRead(candidates=[node_to_read(node) for node in created])
+    return CandidateListRead(
+        candidates=[node_to_read(node) for node in created],
+        replaced=len(replaceable),
+        kept_with_children=len(kept_with_children),
+    )
 
 
 @router.patch("/nodes/{node_id}", response_model=NodeRead)
