@@ -237,8 +237,8 @@
 
 - 文风卡改为分区字段：`narrative_voice` / `syntax` / `diction` / `dialogue` / `paragraph` / `prohibitions` + `sample`；画风卡：`medium` / `lighting` / `palette` / `composition` / `texture` / `visual_prohibitions`。
 - `style-cards:generate` 提示词改为只提炼风格特征：可读故事圣经，但禁止复制人物、剧情、怪物规则、世界观、主题、生成约束。
-- 保存时删除旧 `description` / `card`；保存前界面折叠展示旧描述以便复制到故事圣经/AI 设置。预设、自定义预设、样例保留。
-- Fake provider 与测试更新；后端 109 passed。Playwright 覆盖旧版警告、AI 生成应用分区字段、保存删除旧字段与刷新持久化；console/失败 API 0。
+- 旧 `description` / `card` 已从现有 2 个项目的 JSON 中清理，界面不再显示旧版提示；预设、自定义预设、样例保留。
+- Fake provider 与测试更新；后端 109 passed。Playwright 覆盖 AI 生成应用分区字段、刷新持久化与旧字段清理；console/失败 API 0。
 - 截图：`34-style-card-pure.png`（临时目录）。
 - 故事圣经生成也接入同款生成前窗口：`GenerationBriefDialog` 共用；预设预填当前文风预设/项目设置，规则、限制、参考本次生效，`story-bible:generate` 请求携带 `settings`。
 - 验证：`bible-dialog-check.cjs` 覆盖预填、本次三个字段、预设、请求载荷与预览；console/失败 API 0。截图 `35-bible-generate-dialog.png`。

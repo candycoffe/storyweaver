@@ -226,38 +226,6 @@ function withoutLegacyStyleFields(
   return next
 }
 
-function LegacyStyleNotice({
-  kindLabel,
-  description,
-  hasCard,
-}: {
-  kindLabel: string
-  description: string
-  hasCard: boolean
-}) {
-  if (!description && !hasCard) {
-    return null
-  }
-  return (
-    <details className="rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-xs">
-      <summary className="cursor-pointer font-medium text-amber-700">
-        检测到旧版混合内容；保存项目后会删除旧描述和旧 card（点击查看/复制）
-      </summary>
-      <p className="mt-2 text-muted-foreground">
-        请先把{kindLabel}里的人物、剧情、世界观复制到故事圣经；把生成约束复制到 AI 写作设置。
-      </p>
-      {description ? (
-        <pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap rounded bg-background/70 p-2 text-xs">
-          {description}
-        </pre>
-      ) : null}
-      {hasCard ? (
-        <p className="mt-2 text-muted-foreground">旧 card 也会在保存时清空。</p>
-      ) : null}
-    </details>
-  )
-}
-
 function buildUpdatePayload(project: Project, values: SetupFormValues): ProjectUpdate {
   const originalWriting = project.writing_style ?? {}
   const originalVisual = project.visual_style ?? {}
@@ -569,15 +537,7 @@ function SetupForm({ project }: { project: Project }) {
   const visualPresetOptions = Array.from(
     new Set([...VISUAL_STYLE_PRESETS, ...visualCustomPresets]),
   )
-  const legacyWriting = (project.writing_style ?? {}) as Record<string, unknown>
-  const legacyVisual = (project.visual_style ?? {}) as Record<string, unknown>
-  const legacyWritingDescription = legacyWriting.description
-    ? textValue(legacyWriting.description)
-    : ''
-  const legacyVisualDescription = legacyVisual.description
-    ? textValue(legacyVisual.description)
-    : ''
-
+  
   return (
     <form className="space-y-4" onSubmit={onSubmit} noValidate>
       <div className="flex flex-wrap items-start gap-3">
@@ -677,12 +637,6 @@ function SetupForm({ project }: { project: Project }) {
               />
             </div>
 
-            <LegacyStyleNotice
-              kindLabel="文风卡"
-              description={legacyWritingDescription}
-              hasCard={legacyWriting.card != null}
-            />
-
             <p className="text-xs text-muted-foreground">
               这里只写“怎么写”：文笔与叙述方式；人物、剧情、世界观请写在故事圣经。
             </p>
@@ -756,12 +710,6 @@ function SetupForm({ project }: { project: Project }) {
                 }
               />
             </div>
-
-            <LegacyStyleNotice
-              kindLabel="画风卡"
-              description={legacyVisualDescription}
-              hasCard={legacyVisual.card != null}
-            />
 
             <p className="text-xs text-muted-foreground">
               这里只写“怎么画”：媒介、光线、色彩、构图与质感；剧情与人物关系不写在这里。
