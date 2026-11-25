@@ -13,19 +13,20 @@ import type {
 interface StoryBibleVariables {
   projectId: string
   instruction?: string
+  settings?: GenerationSettings | null
 }
 
 /** 故事圣经只是预览；由设置页确认后写入表单并保存（设计说明 2.1）。 */
 export function useGenerateStoryBible() {
-  const settings = useGenerationSettingsOverride()
+  const override = useGenerationSettingsOverride()
 
   return useMutation({
-    mutationFn: ({ projectId, instruction }: StoryBibleVariables) =>
+    mutationFn: ({ projectId, instruction, settings }: StoryBibleVariables) =>
       apiFetch<StoryBibleGenerate>(`/projects/${projectId}/story-bible:generate`, {
         method: 'POST',
         body: JSON.stringify({
           instruction: instruction?.trim() || null,
-          settings,
+          settings: settings === undefined ? override : settings,
         }),
       }),
   })

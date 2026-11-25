@@ -240,3 +240,5 @@
 - 保存时删除旧 `description` / `card`；保存前界面折叠展示旧描述以便复制到故事圣经/AI 设置。预设、自定义预设、样例保留。
 - Fake provider 与测试更新；后端 109 passed。Playwright 覆盖旧版警告、AI 生成应用分区字段、保存删除旧字段与刷新持久化；console/失败 API 0。
 - 截图：`34-style-card-pure.png`（临时目录）。
+- 故事圣经生成也接入同款生成前窗口：`GenerationBriefDialog` 共用；预设预填当前文风预设/项目设置，规则、限制、参考本次生效，`story-bible:generate` 请求携带 `settings`。
+- 验证：`bible-dialog-check.cjs` 覆盖预填、本次三个字段、预设、请求载荷与预览；console/失败 API 0。截图 `35-bible-generate-dialog.png`。

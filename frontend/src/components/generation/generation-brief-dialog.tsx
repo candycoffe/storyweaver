@@ -7,10 +7,10 @@ import { Dialog } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 
-interface StyleCardGenerateDialogProps {
+interface GenerationBriefDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  kind: 'writing' | 'visual'
+  title: string
   presetOptions: readonly string[]
   initialPresets: string[]
   defaults: GenerationSettings | null
@@ -18,17 +18,17 @@ interface StyleCardGenerateDialogProps {
   onGenerate: (settings: GenerationSettings) => void
 }
 
-/** 生成文风卡/画风卡前的可选设置；空项不参与生成。 */
-export function StyleCardGenerateDialog({
+/** 故事圣经与风格卡共用的生成前设置窗；所有字段可空。 */
+export function GenerationBriefDialog({
   open,
   onOpenChange,
-  kind,
+  title,
   presetOptions,
   initialPresets,
   defaults,
   isGenerating,
   onGenerate,
-}: StyleCardGenerateDialogProps) {
+}: GenerationBriefDialogProps) {
   const [presets, setPresets] = useState<string[]>(() => {
     if (initialPresets.length > 0) return initialPresets
     return defaults?.presets ?? []
@@ -45,11 +45,6 @@ export function StyleCardGenerateDialog({
     )
   }
 
-  // 项目默认里可能有卡片自定义预设，确保它们也能显示、取消和重新选中。
-  const options = Array.from(
-    new Set([...presetOptions, ...initialPresets, ...(defaults?.presets ?? [])]),
-  )
-
   function handleGenerate() {
     onGenerate({
       presets,
@@ -61,7 +56,9 @@ export function StyleCardGenerateDialog({
     })
   }
 
-  const title = kind === 'writing' ? '生成文风卡' : '生成画风卡'
+  const options = Array.from(
+    new Set([...presetOptions, ...initialPresets, ...(defaults?.presets ?? [])]),
+  )
 
   return (
     <Dialog
@@ -95,9 +92,9 @@ export function StyleCardGenerateDialog({
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="style-generate-rules">规则（可选）</Label>
+            <Label htmlFor="brief-rules">规则（可选）</Label>
             <Textarea
-              id="style-generate-rules"
+              id="brief-rules"
               rows={3}
               placeholder="例：短句为主；不解释主题；保留口语停顿。"
               value={rules}
@@ -105,9 +102,9 @@ export function StyleCardGenerateDialog({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="style-generate-limits">限制（可选）</Label>
+            <Label htmlFor="brief-limits">限制（可选）</Label>
             <Textarea
-              id="style-generate-limits"
+              id="brief-limits"
               rows={3}
               placeholder="例：第一人称；样例 200–500 字；不要出现新角色。"
               value={limits}
@@ -117,9 +114,9 @@ export function StyleCardGenerateDialog({
         </div>
 
         <section className="space-y-2">
-          <Label htmlFor="style-generate-reference">参考（可选）</Label>
+          <Label htmlFor="brief-reference">参考（可选）</Label>
           <Textarea
-            id="style-generate-reference"
+            id="brief-reference"
             rows={3}
             placeholder="贴一段想要的语感或场景；不会替换你已写的内容。"
             value={referenceText}

@@ -8,7 +8,7 @@ import { z } from 'zod'
 import { useGenerateStoryBible, useGenerateStyleCards } from '@/api/generation'
 import { useProject, useUpdateProject } from '@/api/projects'
 import type { GenerationSettings, Project, ProjectUpdate } from '@/api/types'
-import { StyleCardGenerateDialog } from '@/components/generation/style-card-generate-dialog'
+import { GenerationBriefDialog } from '@/components/generation/generation-brief-dialog'
 import { PresetChips } from '@/components/setup/preset-chips'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -331,6 +331,7 @@ function SetupForm({ project }: { project: Project }) {
   const [styleDialogKind, setStyleDialogKind] = useState<'writing' | 'visual' | null>(
     null,
   )
+  const [bibleDialogOpen, setBibleDialogOpen] = useState(false)
   const [shouldNavigate, setShouldNavigate] = useState(false)
   const generationSettingsOverride = useGenerationSettingsOverride()
 
@@ -398,10 +399,13 @@ function SetupForm({ project }: { project: Project }) {
     }
   })
 
-  async function handleGenerateBible() {
+  async function handleGenerateBible(settings?: GenerationSettings) {
     setGenerationError(null)
     try {
-      const result = await generateBible.mutateAsync({ projectId: project.id })
+      const result = await generateBible.mutateAsync({
+        projectId: project.id,
+        ...(settings ? { settings } : {}),
+      })
       const bible = result.story_bible as Record<string, unknown>
       setPreview({
         title: '生成故事圣经',
@@ -801,7 +805,7 @@ function SetupForm({ project }: { project: Project }) {
               size="sm"
               variant="outline"
               disabled={generateBible.isPending}
-              onClick={() => void handleGenerateBible()}
+              onClick={() => setBibleDialogOpen(true)}
             >
               {generateBible.isPending ? (
                 <Loader2 className="animate-spin" aria-hidden="true" />
@@ -885,7 +889,7 @@ function SetupForm({ project }: { project: Project }) {
       </Dialog>
 
       {styleDialogKind ? (
-        <StyleCardGenerateDialog
+        <GenerationBriefDialog
           key={styleDialogKind}
           open={true}
           onOpenChange={(nextOpen) => {
@@ -893,7 +897,7 @@ function SetupForm({ project }: { project: Project }) {
               setStyleDialogKind(null)
             }
           }}
-          kind={styleDialogKind}
+          title={styleDialogKind === 'writing' ? '生成文风卡' : '生成画风卡'}
           presetOptions={
             styleDialogKind === 'writing' ? writingPresetOptions : visualPresetOptions
           }
@@ -906,6 +910,27 @@ function SetupForm({ project }: { project: Project }) {
             const kind = styleDialogKind
             setStyleDialogKind(null)
             void handleGenerateStyle(kind, settings)
+          }}
+        />
+      ) : null}
+
+      {bibleDialogOpen ? (
+        <GenerationBriefDialog
+          key="story-bible"
+          open={true}
+          onOpenChange={(nextOpen) => {
+            if (!nextOpen) {
+              setBibleDialogOpen(false)
+            }
+          }}
+          title="生成故事圣经"
+          presetOptions={writingPresetOptions}
+          initialPresets={writingPresets}
+          defaults={generationDefaults}
+          isGenerating={generateBible.isPending}
+          onGenerate={(settings) => {
+            setBibleDialogOpen(false)
+            void handleGenerateBible(settings)
           }}
         />
       ) : null}
