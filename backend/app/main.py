@@ -2,9 +2,11 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import APIRouter, FastAPI
 from fastapi.exceptions import RequestValidationError
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.config import get_settings
@@ -15,7 +17,7 @@ from app.errors import (
     handle_http_error,
     handle_validation_error,
 )
-from app.routers import projects, tree
+from app.routers import projects, settings, tree
 from app.seed import seed_defaults
 
 
@@ -44,6 +46,11 @@ app.add_exception_handler(StarletteHTTPException, handle_http_error)
 api = APIRouter(prefix="/api/v1")
 api.include_router(projects.router)
 api.include_router(tree.router)
+api.include_router(settings.router)
+
+_upload_dir = Path(get_settings().upload_dir)
+_upload_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=_upload_dir), name="uploads")
 
 
 @api.get("/health")

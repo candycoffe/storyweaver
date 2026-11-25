@@ -78,6 +78,16 @@ class FakeProvider:
                     "card": "测试画风卡。",
                 },
             }
+        elif task == "setting_item":
+            payload = {
+                "description": "假设定描述：用于测试设定生成链路。",
+                "appearance": "假外观描述。",
+                "outfit": "假服装描述。",
+                "traits": {"age": "30", "gender": "未设定", "signature": "左眉疤"},
+                "three_view_prompt": "正面/侧面/背面三视图，保持人物一致。",
+                "view_prompts": {"front": "正面", "side": "侧面", "back": "背面"},
+                "tags": ["假标签", "测试"],
+            }
         else:
             payload = {"task": task, "ok": True}
 

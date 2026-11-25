@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     deepseek_base_url: str = "https://api.deepseek.com"
     llm_timeout_seconds: float = 60.0
     max_output_tokens: int = 3000
+    upload_dir: str = str(_BACKEND_DIR / "data" / "uploads")
 
 
 @lru_cache

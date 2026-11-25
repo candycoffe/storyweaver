@@ -11,11 +11,12 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.models import Node, NodeRevision, Project
+from app.models import Node, NodeRevision, Project, SettingItem
 
 WritingMode = Literal["ai", "human", "polish"]
 NodeStatus = Literal["candidate", "selected", "branch"]
 NodeSource = Literal["ai", "human"]
+SettingType = Literal["character", "scene", "prop"]
 
 
 class ProjectCreate(BaseModel):
@@ -110,6 +111,82 @@ class StyleCardsGenerateRead(BaseModel):
     meta: GenerationMeta
 
 
+class ReferenceImage(BaseModel):
+    path: str
+    name: str
+    uploaded_at: str
+
+
+class SettingItemCreate(BaseModel):
+    type: SettingType
+    name: str = Field(min_length=1, max_length=100)
+    role: str | None = None
+    description: str | None = None
+    appearance: str | None = None
+    outfit: str | None = None
+    traits: dict[str, Any] | None = None
+    three_view_prompt: str | None = None
+    view_prompts: dict[str, Any] | None = None
+    tags: list[str] | None = None
+
+    @field_validator("name")
+    @classmethod
+    def _name_not_blank(cls, value: str) -> str:
+        cleaned = _clean_required(value)
+        assert cleaned is not None
+        return cleaned
+
+
+class SettingItemUpdate(BaseModel):
+    type: SettingType | None = None
+    name: str | None = Field(default=None, max_length=100)
+    role: str | None = None
+    description: str | None = None
+    appearance: str | None = None
+    outfit: str | None = None
+    traits: dict[str, Any] | None = None
+    three_view_prompt: str | None = None
+    view_prompts: dict[str, Any] | None = None
+    tags: list[str] | None = None
+
+    @field_validator("name")
+    @classmethod
+    def _optional_name_not_blank(cls, value: str | None) -> str | None:
+        return _clean_required(value)
+
+
+class SettingItemRead(BaseModel):
+    id: str
+    project_id: str
+    type: SettingType
+    name: str
+    role: str | None
+    description: str | None
+    appearance: str | None
+    outfit: str | None
+    traits: dict[str, Any] | None
+    three_view_prompt: str | None
+    view_prompts: dict[str, Any] | None
+    reference_images: list[ReferenceImage]
+    tags: list[str]
+    created_at: str
+    updated_at: str
+
+
+class SettingItemList(BaseModel):
+    items: list[SettingItemRead]
+    total: int
+
+
+class SettingGenerateRequest(BaseModel):
+    instruction: str | None = Field(default=None, max_length=500)
+
+
+class SettingGenerateRead(BaseModel):
+    item: SettingItemRead
+    meta: GenerationMeta
+
+
 def load_json(raw: str | None) -> dict[str, Any] | None:
     """TEXT 列里的 JSON 解析为对象；空值或脏数据按 None 处理。"""
     if not raw:
@@ -123,6 +200,23 @@ def load_json(raw: str | None) -> dict[str, Any] | None:
 
 def dump_json(value: dict[str, Any] | None) -> str | None:
     """对象序列化为 TEXT 列；None 原样返回。"""
+    if value is None:
+        return None
+    return json.dumps(value, ensure_ascii=False)
+
+
+def load_json_value(raw: str | None) -> Any:
+    """任意 JSON 列解析（设定集 tags / reference_images 可能是数组）。"""
+    if not raw:
+        return None
+    try:
+        return json.loads(raw)
+    except (TypeError, ValueError):
+        return None
+
+
+def dump_json_value(value: Any) -> str | None:
+    """任意值序列化为 TEXT 列。"""
     if value is None:
         return None
     return json.dumps(value, ensure_ascii=False)
@@ -299,6 +393,38 @@ def revision_to_read(revision: NodeRevision) -> NodeRevisionRead:
         core=revision.core,
         content=revision.content,
         created_at=revision.created_at,
+    )
+
+
+def setting_item_to_read(item: SettingItem) -> SettingItemRead:
+    traits = load_json_value(item.traits_json)
+    view_prompts = load_json_value(item.view_prompts_json)
+    reference_images = load_json_value(item.reference_images_json)
+    tags = load_json_value(item.tags_json)
+    return SettingItemRead(
+        id=item.id,
+        project_id=item.project_id,
+        type=item.type,
+        name=item.name,
+        role=item.role,
+        description=item.description,
+        appearance=item.appearance,
+        outfit=item.outfit,
+        traits=traits if isinstance(traits, dict) else None,
+        three_view_prompt=item.three_view_prompt,
+        view_prompts=view_prompts if isinstance(view_prompts, dict) else None,
+        reference_images=[
+            ReferenceImage.model_validate(value)
+            for value in reference_images
+            if isinstance(value, dict)
+        ]
+        if isinstance(reference_images, list)
+        else [],
+        tags=[value for value in tags if isinstance(value, str)]
+        if isinstance(tags, list)
+        else [],
+        created_at=item.created_at,
+        updated_at=item.updated_at,
     )
 
 

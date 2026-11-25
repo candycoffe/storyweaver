@@ -26,7 +26,11 @@ export class ApiError extends Error {
 /** 调用 `/api/v1` 下的接口；错误转成 `ApiError`。 */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers)
-  if (init?.body !== undefined && !headers.has('Content-Type')) {
+  if (
+    init?.body !== undefined &&
+    !headers.has('Content-Type') &&
+    !(init.body instanceof FormData)
+  ) {
     headers.set('Content-Type', 'application/json')
   }
 

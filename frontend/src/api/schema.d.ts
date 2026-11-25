@@ -277,6 +277,82 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/setting-items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Setting Items */
+        get: operations["list_setting_items_api_v1_projects__project_id__setting_items_get"];
+        put?: never;
+        /** Create Setting Item */
+        post: operations["create_setting_item_api_v1_projects__project_id__setting_items_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setting-items/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Setting Item */
+        delete: operations["delete_setting_item_api_v1_setting_items__item_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Setting Item */
+        patch: operations["update_setting_item_api_v1_setting_items__item_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/setting-items/{item_id}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Setting Item
+         * @description 生成描述与视图提示词并写回设定卡（设计说明 2.3 / 7）。
+         */
+        post: operations["generate_setting_item_api_v1_setting_items__item_id__generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setting-items/{item_id}/references": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Reference Image
+         * @description 上传参考图（jpg/png/webp，≤5MB，最多 3 张）。
+         */
+        post: operations["upload_reference_image_api_v1_setting_items__item_id__references_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -321,6 +397,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Body_upload_reference_image_api_v1_setting_items__item_id__references_post */
+        Body_upload_reference_image_api_v1_setting_items__item_id__references_post: {
+            /** File */
+            file: string;
+        };
         /**
          * CandidateGenerateRequest
          * @description 生成候选分支（设计说明 3.2 / 5.6）：一次 3–5 个。
@@ -607,6 +688,15 @@ export interface components {
                 [key: string]: unknown;
             } | null;
         };
+        /** ReferenceImage */
+        ReferenceImage: {
+            /** Path */
+            path: string;
+            /** Name */
+            name: string;
+            /** Uploaded At */
+            uploaded_at: string;
+        };
         /**
          * SelectNodeResult
          * @description 选中节点后的路径切换结果（设计说明 5.6）。
@@ -618,6 +708,120 @@ export interface components {
             active_path: string[];
             /** Switched From */
             switched_from: string[];
+        };
+        /** SettingGenerateRead */
+        SettingGenerateRead: {
+            item: components["schemas"]["SettingItemRead"];
+            meta: components["schemas"]["GenerationMeta"];
+        };
+        /** SettingGenerateRequest */
+        SettingGenerateRequest: {
+            /** Instruction */
+            instruction?: string | null;
+        };
+        /** SettingItemCreate */
+        SettingItemCreate: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "character" | "scene" | "prop";
+            /** Name */
+            name: string;
+            /** Role */
+            role?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Appearance */
+            appearance?: string | null;
+            /** Outfit */
+            outfit?: string | null;
+            /** Traits */
+            traits?: {
+                [key: string]: unknown;
+            } | null;
+            /** Three View Prompt */
+            three_view_prompt?: string | null;
+            /** View Prompts */
+            view_prompts?: {
+                [key: string]: unknown;
+            } | null;
+            /** Tags */
+            tags?: string[] | null;
+        };
+        /** SettingItemList */
+        SettingItemList: {
+            /** Items */
+            items: components["schemas"]["SettingItemRead"][];
+            /** Total */
+            total: number;
+        };
+        /** SettingItemRead */
+        SettingItemRead: {
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "character" | "scene" | "prop";
+            /** Name */
+            name: string;
+            /** Role */
+            role: string | null;
+            /** Description */
+            description: string | null;
+            /** Appearance */
+            appearance: string | null;
+            /** Outfit */
+            outfit: string | null;
+            /** Traits */
+            traits: {
+                [key: string]: unknown;
+            } | null;
+            /** Three View Prompt */
+            three_view_prompt: string | null;
+            /** View Prompts */
+            view_prompts: {
+                [key: string]: unknown;
+            } | null;
+            /** Reference Images */
+            reference_images: components["schemas"]["ReferenceImage"][];
+            /** Tags */
+            tags: string[];
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /** SettingItemUpdate */
+        SettingItemUpdate: {
+            /** Type */
+            type?: ("character" | "scene" | "prop") | null;
+            /** Name */
+            name?: string | null;
+            /** Role */
+            role?: string | null;
+            /** Description */
+            description?: string | null;
+            /** Appearance */
+            appearance?: string | null;
+            /** Outfit */
+            outfit?: string | null;
+            /** Traits */
+            traits?: {
+                [key: string]: unknown;
+            } | null;
+            /** Three View Prompt */
+            three_view_prompt?: string | null;
+            /** View Prompts */
+            view_prompts?: {
+                [key: string]: unknown;
+            } | null;
+            /** Tags */
+            tags?: string[] | null;
         };
         /**
          * StoryBibleGenerateRead
@@ -1230,6 +1434,208 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodeRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_setting_items_api_v1_projects__project_id__setting_items_get: {
+        parameters: {
+            query?: {
+                type?: ("character" | "scene" | "prop") | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingItemList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_setting_item_api_v1_projects__project_id__setting_items_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingItemCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingItemRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_setting_item_api_v1_setting_items__item_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_setting_item_api_v1_setting_items__item_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingItemUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingItemRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_setting_item_api_v1_setting_items__item_id__generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingGenerateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_reference_image_api_v1_setting_items__item_id__references_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_reference_image_api_v1_setting_items__item_id__references_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingItemRead"];
                 };
             };
             /** @description Validation Error */

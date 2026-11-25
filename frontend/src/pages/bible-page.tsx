@@ -1,21 +1,570 @@
-import { StepPlaceholder } from './step-placeholder'
+import { useEffect, useMemo, useState } from 'react'
+import type { ChangeEvent } from 'react'
+import { Loader2, Plus, RefreshCw, Sparkles, Trash2, Upload } from 'lucide-react'
+import { useParams } from 'react-router-dom'
 
-/** 设定集页（设计说明 2.3）：W3 开放，W1 只保留入口与导航。 */
+import {
+  useCreateSettingItem,
+  useDeleteSettingItem,
+  useGenerateSettingItem,
+  useSettingItems,
+  useUpdateSettingItem,
+  useUploadSettingReference,
+} from '@/api/settings'
+import type { SettingItem } from '@/api/types'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Dialog } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
+
+const TYPE_META = {
+  character: { label: '人物', hint: '角色定位 / 外貌 / 服装 / 标志特征' },
+  scene: { label: '场景', hint: '内外景 / 时间天气 / 布局 / 光线 / 色板' },
+  prop: { label: '道具', hint: '用途 / 外观 / 出现镜头' },
+} as const
+
+type ItemType = keyof typeof TYPE_META
+
+const EMPTY_ITEMS: SettingItem[] = []
+
+const TRAITS_PLACEHOLDER: Record<ItemType, string> = {
+  character: '{\n  "age": "",\n  "gender": "",\n  "signature": ""\n}',
+  scene:
+    '{\n  "interior_exterior": "",\n  "time_weather": "",\n  "layout": "",\n  "key_props": "",\n  "lighting": "",\n  "palette": ""\n}',
+  prop: '{\n  "purpose": "",\n  "shots": ""\n}',
+}
+
+interface Draft {
+  name: string
+  role: string
+  description: string
+  appearance: string
+  outfit: string
+  traitsText: string
+  threeViewPrompt: string
+  viewPromptsText: string
+  tagsText: string
+}
+
+function toDraft(item: SettingItem): Draft {
+  return {
+    name: item.name,
+    role: item.role ?? '',
+    description: item.description ?? '',
+    appearance: item.appearance ?? '',
+    outfit: item.outfit ?? '',
+    traitsText: item.traits ? JSON.stringify(item.traits, null, 2) : '',
+    threeViewPrompt: item.three_view_prompt ?? '',
+    viewPromptsText: item.view_prompts
+      ? JSON.stringify(item.view_prompts, null, 2)
+      : '',
+    tagsText: item.tags.join('，'),
+  }
+}
+
+function parseJsonObject(text: string, label: string): Record<string, unknown> | null {
+  const trimmed = text.trim()
+  if (!trimmed) return null
+  const parsed: unknown = JSON.parse(trimmed)
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error(`${label}必须是 JSON 对象`)
+  }
+  return parsed as Record<string, unknown>
+}
+
+/** 设定集页：人物/场景/道具列表 + 编辑卡（设计说明 2.3）。 */
 export function BiblePage() {
+  const { projectId = '' } = useParams()
+  const query = useSettingItems(projectId)
+  const createItem = useCreateSettingItem(projectId)
+  const updateItem = useUpdateSettingItem(projectId)
+  const deleteItem = useDeleteSettingItem(projectId)
+  const generateItem = useGenerateSettingItem(projectId)
+  const uploadReference = useUploadSettingReference(projectId)
+
+  const items = query.data?.items ?? EMPTY_ITEMS
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const activeId = selectedId ?? items[0]?.id ?? null
+  const selected = items.find((item) => item.id === activeId) ?? items[0] ?? null
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
+  const [createOpen, setCreateOpen] = useState(false)
+  const [createType, setCreateType] = useState<ItemType>('character')
+  const [createName, setCreateName] = useState('')
+
+  useEffect(() => {
+    if (selected) {
+      setDraft(toDraft(selected))
+    }
+  }, [selected])
+
+  const grouped = useMemo(
+    () => ({
+      character: items.filter((item) => item.type === 'character'),
+      scene: items.filter((item) => item.type === 'scene'),
+      prop: items.filter((item) => item.type === 'prop'),
+    }),
+    [items],
+  )
+
+  function updateDraft<K extends keyof Draft>(key: K, value: Draft[K]) {
+    setDraft((current) => (current ? { ...current, [key]: value } : current))
+  }
+
+  async function handleCreate() {
+    setError(null)
+    setMessage(null)
+    try {
+      const item = await createItem.mutateAsync({
+        type: createType,
+        name: createName.trim(),
+      })
+      setSelectedId(item.id)
+      setCreateOpen(false)
+      setCreateName('')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '新增设定卡失败')
+    }
+  }
+
+  async function handleSave() {
+    if (!selected || !draft) return
+    setError(null)
+    setMessage(null)
+    try {
+      const traits = parseJsonObject(draft.traitsText, '特征')
+      const viewPrompts = parseJsonObject(draft.viewPromptsText, '视角提示词')
+      const tags = draft.tagsText
+        .split(/[，,]/)
+        .map((tag) => tag.trim())
+        .filter(Boolean)
+      const item = await updateItem.mutateAsync({
+        itemId: selected.id,
+        payload: {
+          name: draft.name.trim(),
+          role: draft.role.trim() || null,
+          description: draft.description.trim() || null,
+          appearance: draft.appearance.trim() || null,
+          outfit: draft.outfit.trim() || null,
+          traits,
+          three_view_prompt: draft.threeViewPrompt.trim() || null,
+          view_prompts: viewPrompts,
+          tags,
+        },
+      })
+      setDraft(toDraft(item))
+      setMessage('已保存')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '保存失败')
+    }
+  }
+
+  async function handleGenerate() {
+    if (!selected) return
+    setError(null)
+    setMessage(null)
+    try {
+      const result = await generateItem.mutateAsync({ itemId: selected.id })
+      setDraft(toDraft(result.item))
+      setMessage(
+        `AI 已生成（${result.meta.model}，${result.meta.completion_tokens ?? 0} tokens）`,
+      )
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '生成失败')
+    }
+  }
+
+  async function handleUpload(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    if (!selected || !file) return
+    setError(null)
+    setMessage(null)
+    try {
+      const item = await uploadReference.mutateAsync({
+        itemId: selected.id,
+        file,
+      })
+      setDraft(toDraft(item))
+      setMessage('参考图已上传')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '上传失败')
+    } finally {
+      event.target.value = ''
+    }
+  }
+
+  async function handleDelete() {
+    if (!selected) return
+    if (!window.confirm(`删除「${selected.name}」？该操作不能撤销。`)) return
+    setError(null)
+    try {
+      await deleteItem.mutateAsync(selected.id)
+      setSelectedId(null)
+      setDraft(null)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '删除失败')
+    }
+  }
+
+  const openCreate = (type: ItemType) => {
+    setCreateType(type)
+    setCreateName('')
+    setCreateOpen(true)
+  }
+
+  if (query.isPending) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+        正在加载设定集…
+      </div>
+    )
+  }
+
+  if (query.isError) {
+    return (
+      <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border bg-card text-sm">
+        <p className="text-muted-foreground">设定集加载失败</p>
+        <Button variant="outline" size="sm" onClick={() => void query.refetch()}>
+          <RefreshCw aria-hidden="true" />
+          重试
+        </Button>
+      </div>
+    )
+  }
+
   return (
-    <StepPlaceholder
-      step={3}
-      title="设定集"
-      description="人物、场景、道具卡与三视图／多视角提示词。"
-      milestone="W3"
-      planned={[
-        '人物 / 场景 / 道具三类卡片，可新增、编辑、删除',
-        '三视图（正面／侧面／背面）与场景多视角提示词',
-        '参考图上传与预览，作为生图一致性锚点',
-        'AI 生成设定描述，分镜页引用这些卡片',
-      ]}
-      previous={{ segment: 'tree', label: '故事树' }}
-      next={{ segment: 'shots', label: '下一步：分镜' }}
-    />
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="mr-auto">
+          <h2 className="text-xl font-semibold">设定集</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            人物 / 场景 / 道具卡，AI 描述 + 视图提示词，供分镜引用。
+          </p>
+        </div>
+        <Badge variant="secondary">共 {items.length} 张</Badge>
+        <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={() => openCreate('character')}>
+            <Plus aria-hidden="true" />
+            人物
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => openCreate('scene')}>
+            <Plus aria-hidden="true" />
+            场景
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => openCreate('prop')}>
+            <Plus aria-hidden="true" />
+            道具
+          </Button>
+        </div>
+      </div>
+
+      {error ? (
+        <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+      {message ? (
+        <p className="rounded-md border bg-muted px-3 py-2 text-sm text-muted-foreground">
+          {message}
+        </p>
+      ) : null}
+
+      {items.length === 0 ? (
+        <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
+          <h3 className="text-base font-semibold">还没有设定卡</h3>
+          <p className="max-w-md text-sm text-muted-foreground">
+            先建一个人物或场景；AI 生成设定时会参考故事圣经、文风卡与画风卡。
+          </p>
+          <Button size="sm" onClick={() => openCreate('character')}>
+            <Plus aria-hidden="true" />
+            新建人物
+          </Button>
+        </div>
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
+          <Card className="h-fit">
+            <CardHeader>
+              <CardTitle className="text-base">设定卡列表</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {(Object.keys(TYPE_META) as ItemType[]).map((type) =>
+                grouped[type].length > 0 ? (
+                  <div key={type} className="space-y-2">
+                    <p className="text-xs font-medium text-muted-foreground">
+                      {TYPE_META[type].label}
+                    </p>
+                    {grouped[type].map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setSelectedId(item.id)}
+                        className={cn(
+                          'w-full rounded-md border px-3 py-2 text-left transition-colors',
+                          selected?.id === item.id
+                            ? 'border-primary bg-accent'
+                            : 'hover:bg-accent',
+                        )}
+                      >
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="truncate text-sm font-medium">{item.name}</span>
+                          <Badge variant="outline">{TYPE_META[item.type].label}</Badge>
+                        </span>
+                        <span className="mt-1 block truncate text-xs text-muted-foreground">
+                          {item.role || item.description || '暂无描述'}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : null,
+              )}
+            </CardContent>
+          </Card>
+
+          {selected && draft ? (
+            <Card>
+              <CardHeader>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <CardTitle className="flex items-center gap-2 text-base">
+                      {selected.name}
+                      <Badge variant="outline">{TYPE_META[selected.type].label}</Badge>
+                    </CardTitle>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {TYPE_META[selected.type].hint}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={generateItem.isPending}
+                      onClick={() => void handleGenerate()}
+                    >
+                      {generateItem.isPending ? (
+                        <Loader2 className="animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Sparkles aria-hidden="true" />
+                      )}
+                      {generateItem.isPending ? '生成中…' : 'AI 生成设定'}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={updateItem.isPending}
+                      onClick={() => void handleSave()}
+                    >
+                      {updateItem.isPending ? (
+                        <Loader2 className="animate-spin" aria-hidden="true" />
+                      ) : null}
+                      保存修改
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="setting-name">名称</Label>
+                    <Input
+                      id="setting-name"
+                      value={draft.name}
+                      onChange={(event) => updateDraft('name', event.target.value)}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="setting-role">定位 / 用途</Label>
+                    <Input
+                      id="setting-role"
+                      value={draft.role}
+                      onChange={(event) => updateDraft('role', event.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="setting-description">描述</Label>
+                  <Textarea
+                    id="setting-description"
+                    rows={3}
+                    value={draft.description}
+                    onChange={(event) =>
+                      updateDraft('description', event.target.value)
+                    }
+                  />
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="setting-appearance">外貌 / 外观</Label>
+                    <Textarea
+                      id="setting-appearance"
+                      rows={3}
+                      value={draft.appearance}
+                      onChange={(event) =>
+                        updateDraft('appearance', event.target.value)
+                      }
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="setting-outfit">服装</Label>
+                    <Textarea
+                      id="setting-outfit"
+                      rows={3}
+                      value={draft.outfit}
+                      onChange={(event) => updateDraft('outfit', event.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="setting-traits">特征（JSON 对象）</Label>
+                  <Textarea
+                    id="setting-traits"
+                    rows={5}
+                    placeholder={TRAITS_PLACEHOLDER[selected.type]}
+                    value={draft.traitsText}
+                    onChange={(event) => updateDraft('traitsText', event.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="setting-three-view">
+                    三视图 / 多视角提示词
+                  </Label>
+                  <Textarea
+                    id="setting-three-view"
+                    rows={4}
+                    value={draft.threeViewPrompt}
+                    onChange={(event) =>
+                      updateDraft('threeViewPrompt', event.target.value)
+                    }
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="setting-views">各视角提示词（JSON 对象）</Label>
+                  <Textarea
+                    id="setting-views"
+                    rows={4}
+                    value={draft.viewPromptsText}
+                    onChange={(event) =>
+                      updateDraft('viewPromptsText', event.target.value)
+                    }
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="setting-tags">一致性标签（逗号分隔）</Label>
+                  <Input
+                    id="setting-tags"
+                    value={draft.tagsText}
+                    onChange={(event) => updateDraft('tagsText', event.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label>参考图（最多 3 张，jpg/png/webp，≤5MB）</Label>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {selected.reference_images.map((image) => (
+                      <img
+                        key={image.path}
+                        src={image.path}
+                        alt={image.name}
+                        className="size-20 rounded-md border object-cover"
+                      />
+                    ))}
+                    <label className="flex cursor-pointer items-center gap-1 rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground hover:bg-accent">
+                      {uploadReference.isPending ? (
+                        <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Upload className="size-3" aria-hidden="true" />
+                      )}
+                      上传参考图
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="sr-only"
+                        disabled={uploadReference.isPending}
+                        onChange={(event) => void handleUpload(event)}
+                      />
+                    </label>
+                  </div>
+                </div>
+
+                <div className="flex justify-end border-t pt-3">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="text-destructive"
+                    disabled={deleteItem.isPending}
+                    onClick={() => void handleDelete()}
+                  >
+                    <Trash2 aria-hidden="true" />
+                    删除设定卡
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          ) : null}
+        </div>
+      )}
+
+      <Dialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        title="新增设定卡"
+        description="先填名称；生成描述和视图提示词可以稍后再做。"
+      >
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="new-setting-type">类型</Label>
+            <select
+              id="new-setting-type"
+              className="h-9 w-full rounded-md border bg-transparent px-3 text-sm"
+              value={createType}
+              onChange={(event) => setCreateType(event.target.value as ItemType)}
+            >
+              {(Object.keys(TYPE_META) as ItemType[]).map((type) => (
+                <option key={type} value={type}>
+                  {TYPE_META[type].label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="new-setting-name">名称</Label>
+            <Input
+              id="new-setting-name"
+              value={createName}
+              onChange={(event) => setCreateName(event.target.value)}
+              placeholder="例如：林默 / 旧书店 / 铜铃"
+            />
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>
+              取消
+            </Button>
+            <Button
+              type="button"
+              disabled={createItem.isPending || !createName.trim()}
+              onClick={() => void handleCreate()}
+            >
+              {createItem.isPending ? (
+                <Loader2 className="animate-spin" aria-hidden="true" />
+              ) : null}
+              创建
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+    </div>
   )
 }

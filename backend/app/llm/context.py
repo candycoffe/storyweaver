@@ -5,8 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from app.models import Node, Project
-from app.schemas import load_json
+from app.models import Node, Project, SettingItem
+from app.schemas import load_json, load_json_value
 
 MAX_BLOCK_CHARS = 2400
 
@@ -158,6 +158,68 @@ def build_content_prompt(
 {task}
 
 附加指令：{instruction or '（无）'}"""
+    return system, user
+
+
+def build_setting_prompt(
+    *,
+    project: Project,
+    item: SettingItem,
+    instruction: str | None = None,
+) -> tuple[str, str]:
+    """人物/场景/道具设定提示词（设计说明 2.3 / 第 7 节）。输出 JSON。"""
+    type_label = {"character": "人物", "scene": "场景", "prop": "道具"}[item.type]
+    if item.type == "character":
+        shape = """{
+  "description": "人物小传",
+  "appearance": "外貌",
+  "outfit": "服装",
+  "traits": {"age": "", "gender": "", "signature": "标志特征"},
+  "three_view_prompt": "正面/侧面/背面三视图的中文提示词，强调一致性",
+  "view_prompts": {"front": "", "side": "", "back": ""},
+  "tags": ["一致性标签1", "标签2"]
+}"""
+    elif item.type == "scene":
+        shape = """{
+  "description": "场景描述",
+  "traits": {"interior_exterior": "", "time_weather": "", "layout": "", "key_props": "", "lighting": "", "palette": ""},
+  "view_prompts": {"wide": "", "medium": "", "detail": ""},
+  "tags": ["一致性标签1", "标签2"]
+}"""
+    else:
+        shape = """{
+  "description": "道具描述",
+  "appearance": "外观",
+  "traits": {"purpose": "", "shots": "出现镜头"},
+  "view_prompts": {"front": "", "detail": ""},
+  "tags": ["一致性标签1"]
+}"""
+
+    existing_traits = load_json_value(item.traits_json)
+    existing_views = load_json_value(item.view_prompts_json)
+    system = (
+        f"你是中文{type_label}设定助手，负责补齐可用于 AI 生图的设定卡。"
+        "只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
+    )
+    user = f"""项目标题：{project.title}
+故事圣经：{_json_block(load_json(project.story_bible_json))}
+文风卡：{_json_block(load_json(project.writing_style_json))}
+画风卡：{_json_block(load_json(project.visual_style_json))}
+
+当前{type_label}：{item.name}
+定位/角色：{item.role or '（未填写）'}
+已有描述：{item.description or '（未填写）'}
+已有外观：{item.appearance or '（未填写）'}
+已有服装：{item.outfit or '（未填写）'}
+已有特征：{_json_block(existing_traits)}
+已有视角提示词：{_json_block(existing_views)}
+已有标签：{item.tags_json or '（无）'}
+附加指令：{instruction or '（无）'}
+
+输出 JSON 形状：
+{shape}
+要求：中文；写具体、可直接用于生图；强调角色/场景一致性；
+不要引入与故事圣经冲突的关键设定。"""
     return system, user
 
 

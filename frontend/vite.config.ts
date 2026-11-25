@@ -16,6 +16,7 @@ export default defineConfig({
     // 本地开发时把 /api 转发到 FastAPI，避免跨域配置。
     proxy: {
       '/api': 'http://127.0.0.1:8000',
+      '/uploads': 'http://127.0.0.1:8000',
     },
   },
 })
