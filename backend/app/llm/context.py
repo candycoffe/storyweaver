@@ -223,6 +223,143 @@ def build_setting_prompt(
     return system, user
 
 
+def _settings_block(items: list[SettingItem]) -> str:
+    if not items:
+        return "（暂无设定卡）"
+    rows = [
+        {
+            "id": item.id,
+            "name": item.name,
+            "role": item.role,
+            "description": item.description,
+            "tags": load_json_value(item.tags_json),
+        }
+        for item in items
+    ]
+    return _json_block(rows)
+
+
+def build_shots_prompt(
+    *,
+    project: Project,
+    active_path: list[Node],
+    setting_items: list[SettingItem],
+    mode: str,
+    instruction: str | None = None,
+) -> tuple[str, str]:
+    """从当前路径生成分镜（设计说明 2.4 / 第 7 节）。输出 JSON。"""
+    system = (
+        "你是中文短片分镜师。把当前故事路径拆成一镜一图一段旁白的分镜。"
+        "只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
+    )
+    path_lines = []
+    for index, node in enumerate(active_path, start=1):
+        detail = (node.content or node.summary or "").strip()
+        path_lines.append(f"{index}. {node.title}｜{detail[:600]}")
+    path_text = "\n".join(path_lines) or "（当前还没有故事路径）"
+    characters = [item for item in setting_items if item.type == "character"]
+    scenes = [item for item in setting_items if item.type == "scene"]
+    props = [item for item in setting_items if item.type == "prop"]
+
+    user = f"""项目标题：{project.title}
+故事圣经：{_json_block(load_json(project.story_bible_json))}
+文风卡：{_json_block(load_json(project.writing_style_json))}
+画风卡：{_json_block(load_json(project.visual_style_json))}
+
+当前路径：
+{path_text}
+
+可用设定（必须只引用这些 ID）：
+人物：{_settings_block(characters)}
+场景：{_settings_block(scenes)}
+道具：{_settings_block(props)}
+
+模式：{mode}
+附加指令：{instruction or '（无）'}
+
+输出 JSON：
+{{"shots": [{{
+  "node_index": 1,
+  "narration": "口语旁白，一镜一段",
+  "visual_description": "画面描述",
+  "shot_type": "景别",
+  "angle": "角度",
+  "composition": "构图",
+  "lighting": "光线",
+  "mood": "氛围",
+  "character_ids": ["设定卡 ID"],
+  "scene_id": "场景设定卡 ID 或 null",
+  "positive_prompt": "中文正向提示词",
+  "negative_prompt": "中文负向提示词",
+  "continuity_note": "连续性备注"
+}}]}}
+要求：
+- 覆盖当前路径的关键事件，一镜一图一段旁白；
+- node_index 是该镜头对应“当前路径”中的序号（从 1 开始）；
+- 不计算时长，不写转场/字幕/音频；
+- character_ids/scene_id 只能使用上面出现过的 ID；没有就留空或 null；
+- 中文提示词具体、可执行；负向词写常见问题（文字水印、畸形手指、低清晰度等）。"""
+    return system, user
+
+
+def build_narration_prompt(
+    *,
+    project: Project,
+    node: Node | None,
+    shot: Any,
+    instruction: str | None = None,
+) -> tuple[str, str]:
+    """把节点正文改写为口语旁白（设计说明 2.4 / 第 7 节）。"""
+    system = (
+        "你是中文短片旁白编剧。把文学正文改写成自然、可朗读的口语旁白。"
+        "只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
+    )
+    node_title = node.title if node else "（未关联节点）"
+    node_summary = node.summary if node else (shot.narration or "（无摘要）")
+    node_content = node.content if node else shot.narration
+    user = f"""项目标题：{project.title}
+故事圣经：{_json_block(load_json(project.story_bible_json))}
+文风卡：{_json_block(load_json(project.writing_style_json))}
+节点标题：{node_title}
+节点摘要：{node_summary}
+节点正文：{(node_content or '（无正文，使用摘要）')[:1200]}
+镜头画面：{shot.visual_description or '（未填写）'}
+镜头氛围：{shot.mood or '（未填写）'}
+附加指令：{instruction or '（无）'}
+
+输出 JSON：{{"narration": "口语旁白"}}
+要求：第一人称或贴身视角；短句、可朗读；不念文学描写；不改情节。"""
+    return system, user
+
+
+def build_shot_prompt_prompt(
+    *,
+    project: Project,
+    shot: Any,
+    characters: list[SettingItem],
+    scenes: list[SettingItem],
+    instruction: str | None = None,
+) -> tuple[str, str]:
+    """为单个镜头生成正/负向中文提示词（设计说明 2.4 / 2.3）。"""
+    system = (
+        "你是中文 AI 生图提示词工程师。为分镜镜头写正向与负向提示词。"
+        "只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
+    )
+    user = f"""项目标题：{project.title}
+画风卡：{_json_block(load_json(project.visual_style_json))}
+镜头画面：{shot.visual_description or '（未填写）'}
+景别/角度/构图：{shot.shot_type or ''} / {shot.angle or ''} / {shot.composition or ''}
+光线/氛围：{shot.lighting or ''} / {shot.mood or ''}
+连续性备注：{shot.continuity_note or '（无）'}
+人物设定：{_settings_block(characters)}
+场景设定：{_settings_block(scenes)}
+附加指令：{instruction or '（无）'}
+
+输出 JSON：{{"positive_prompt": "正向提示词", "negative_prompt": "负向提示词"}}
+要求：中文；包含角色/场景一致性约束；负向词覆盖文字水印、畸形手指、低清晰度、画风不一致。"""
+    return system, user
+
+
 def build_candidates_prompt(
     *,
     project: Project,

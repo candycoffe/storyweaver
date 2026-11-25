@@ -17,7 +17,7 @@ from app.errors import (
     handle_http_error,
     handle_validation_error,
 )
-from app.routers import projects, settings, tree
+from app.routers import export, projects, settings, shots, tree
 from app.seed import seed_defaults
 
 
@@ -47,6 +47,8 @@ api = APIRouter(prefix="/api/v1")
 api.include_router(projects.router)
 api.include_router(tree.router)
 api.include_router(settings.router)
+api.include_router(shots.router)
+api.include_router(export.router)
 
 _upload_dir = Path(get_settings().upload_dir)
 _upload_dir.mkdir(parents=True, exist_ok=True)

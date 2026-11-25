@@ -88,6 +88,48 @@ class FakeProvider:
                 "view_prompts": {"front": "正面", "side": "侧面", "back": "背面"},
                 "tags": ["假标签", "测试"],
             }
+        elif task == "shots":
+            payload = {
+                "shots": [
+                    {
+                        "node_index": 1,
+                        "narration": "假旁白一：雨夜，旧书店的灯还亮着。",
+                        "visual_description": "雨夜街角旧书店，暖黄灯光。",
+                        "shot_type": "全景",
+                        "angle": "平视",
+                        "composition": "书店居中",
+                        "lighting": "暖黄店灯",
+                        "mood": "潮湿、安静",
+                        "character_ids": [],
+                        "scene_id": None,
+                        "positive_prompt": "雨夜旧书店，暖黄灯光，电影感",
+                        "negative_prompt": "文字水印，畸形手指，低清晰度",
+                        "continuity_note": "建立镜头",
+                    },
+                    {
+                        "node_index": 1,
+                        "narration": "假旁白二：门铃响了。",
+                        "visual_description": "书店门口，铜铃轻晃。",
+                        "shot_type": "近景",
+                        "angle": "平视",
+                        "composition": "铜铃居中",
+                        "lighting": "店内暖光",
+                        "mood": "紧张",
+                        "character_ids": [],
+                        "scene_id": None,
+                        "positive_prompt": "旧书店铜铃近景，暖光",
+                        "negative_prompt": "文字水印，低清晰度",
+                        "continuity_note": "与上一镜同一空间",
+                    },
+                ]
+            }
+        elif task == "shot_narration":
+            payload = {"narration": "假口语旁白：雨一直下，旧书店还亮着灯。"}
+        elif task == "shot_prompt":
+            payload = {
+                "positive_prompt": "假正向提示词：雨夜旧书店，电影感，角色一致。",
+                "negative_prompt": "假负向提示词：文字水印，畸形手指，低清晰度。",
+            }
         else:
             payload = {"task": task, "ok": True}
 

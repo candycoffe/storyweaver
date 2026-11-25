@@ -11,12 +11,14 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.models import Node, NodeRevision, Project, SettingItem
+from app.models import Node, NodeRevision, Project, SettingItem, Shot
 
 WritingMode = Literal["ai", "human", "polish"]
 NodeStatus = Literal["candidate", "selected", "branch"]
 NodeSource = Literal["ai", "human"]
 SettingType = Literal["character", "scene", "prop"]
+ShotMode = Literal["prompt", "handoff", "api"]
+ShotGenerateMode = Literal["prompt", "handoff"]
 
 
 class ProjectCreate(BaseModel):
@@ -185,6 +187,111 @@ class SettingGenerateRequest(BaseModel):
 class SettingGenerateRead(BaseModel):
     item: SettingItemRead
     meta: GenerationMeta
+
+
+class ShotRead(BaseModel):
+    id: str
+    project_id: str
+    node_id: str | None
+    order_index: int
+    narration: str | None
+    visual_description: str | None
+    shot_type: str | None
+    angle: str | None
+    composition: str | None
+    lighting: str | None
+    mood: str | None
+    character_ids: list[str]
+    scene_id: str | None
+    positive_prompt: str | None
+    negative_prompt: str | None
+    mode: ShotMode
+    continuity_note: str | None
+    created_at: str
+    updated_at: str
+
+
+class ShotList(BaseModel):
+    items: list[ShotRead]
+    total: int
+
+
+class ShotCreate(BaseModel):
+    node_id: str | None = None
+    narration: str | None = None
+    visual_description: str | None = None
+    shot_type: str | None = None
+    angle: str | None = None
+    composition: str | None = None
+    lighting: str | None = None
+    mood: str | None = None
+    character_ids: list[str] | None = None
+    scene_id: str | None = None
+    positive_prompt: str | None = None
+    negative_prompt: str | None = None
+    mode: ShotMode = "prompt"
+    continuity_note: str | None = None
+
+
+class ShotUpdate(BaseModel):
+    node_id: str | None = None
+    narration: str | None = None
+    visual_description: str | None = None
+    shot_type: str | None = None
+    angle: str | None = None
+    composition: str | None = None
+    lighting: str | None = None
+    mood: str | None = None
+    character_ids: list[str] | None = None
+    scene_id: str | None = None
+    positive_prompt: str | None = None
+    negative_prompt: str | None = None
+    mode: ShotMode | None = None
+    continuity_note: str | None = None
+
+
+class ShotGenerateRequest(BaseModel):
+    mode: ShotGenerateMode = "handoff"
+    instruction: str | None = Field(default=None, max_length=500)
+
+
+class ShotGenerateRead(BaseModel):
+    shots: list[ShotRead]
+    meta: GenerationMeta
+
+
+class NarrationRewriteRequest(BaseModel):
+    instruction: str | None = Field(default=None, max_length=500)
+
+
+class ShotPromptRequest(BaseModel):
+    instruction: str | None = Field(default=None, max_length=500)
+
+
+class ShotReorderRequest(BaseModel):
+    order: list[str] = Field(min_length=1)
+
+
+class ShotSplitRequest(BaseModel):
+    narration: str | None = None
+    visual_description: str | None = None
+
+
+class ShotMergeRequest(BaseModel):
+    shot_ids: list[str] = Field(min_length=2, max_length=2)
+
+
+class ShotPairRead(BaseModel):
+    shots: list[ShotRead]
+
+
+class ExportCheckRead(BaseModel):
+    story_bible: bool
+    setting_counts: dict[str, int]
+    shot_count: int
+    missing_content_nodes: list[str]
+    missing_prompt_shots: list[int]
+    warnings: list[str]
 
 
 def load_json(raw: str | None) -> dict[str, Any] | None:
@@ -393,6 +500,33 @@ def revision_to_read(revision: NodeRevision) -> NodeRevisionRead:
         core=revision.core,
         content=revision.content,
         created_at=revision.created_at,
+    )
+
+
+def shot_to_read(shot: Shot) -> ShotRead:
+    character_ids = load_json_value(shot.character_ids_json)
+    return ShotRead(
+        id=shot.id,
+        project_id=shot.project_id,
+        node_id=shot.node_id,
+        order_index=shot.order_index,
+        narration=shot.narration,
+        visual_description=shot.visual_description,
+        shot_type=shot.shot_type,
+        angle=shot.angle,
+        composition=shot.composition,
+        lighting=shot.lighting,
+        mood=shot.mood,
+        character_ids=[value for value in character_ids if isinstance(value, str)]
+        if isinstance(character_ids, list)
+        else [],
+        scene_id=shot.scene_id,
+        positive_prompt=shot.positive_prompt,
+        negative_prompt=shot.negative_prompt,
+        mode=shot.mode,
+        continuity_note=shot.continuity_note,
+        created_at=shot.created_at,
+        updated_at=shot.updated_at,
     )
 
 

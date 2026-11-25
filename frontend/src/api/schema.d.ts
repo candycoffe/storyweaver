@@ -353,6 +353,195 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/shots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Shots */
+        get: operations["list_shots_api_v1_projects__project_id__shots_get"];
+        put?: never;
+        /** Create Shot */
+        post: operations["create_shot_api_v1_projects__project_id__shots_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shots/{shot_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Shot */
+        delete: operations["delete_shot_api_v1_shots__shot_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Shot */
+        patch: operations["update_shot_api_v1_shots__shot_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/shots/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reorder Shots */
+        post: operations["reorder_shots_api_v1_projects__project_id__shots_reorder_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/shots:generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Shots */
+        post: operations["generate_shots_api_v1_projects__project_id__shots_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shots/{shot_id}/narration:rewrite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rewrite Narration */
+        post: operations["rewrite_narration_api_v1_shots__shot_id__narration_rewrite_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shots/{shot_id}/prompt:generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate Shot Prompt */
+        post: operations["generate_shot_prompt_api_v1_shots__shot_id__prompt_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shots/{shot_id}/split": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Split Shot */
+        post: operations["split_shot_api_v1_shots__shot_id__split_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shots:merge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Merge Shots */
+        post: operations["merge_shots_api_v1_shots_merge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/export/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Check Export */
+        get: operations["check_export_api_v1_projects__project_id__export_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/export/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview Export */
+        get: operations["preview_export_api_v1_projects__project_id__export_preview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Export */
+        get: operations["download_export_api_v1_projects__project_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -440,6 +629,23 @@ export interface components {
             /** Writing Mode */
             writing_mode?: ("ai" | "human" | "polish") | null;
         };
+        /** ExportCheckRead */
+        ExportCheckRead: {
+            /** Story Bible */
+            story_bible: boolean;
+            /** Setting Counts */
+            setting_counts: {
+                [key: string]: number;
+            };
+            /** Shot Count */
+            shot_count: number;
+            /** Missing Content Nodes */
+            missing_content_nodes: string[];
+            /** Missing Prompt Shots */
+            missing_prompt_shots: number[];
+            /** Warnings */
+            warnings: string[];
+        };
         /**
          * GenerationMeta
          * @description 一次生成调用的非敏感元信息，便于前端显示与排查。
@@ -456,6 +662,11 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** NarrationRewriteRequest */
+        NarrationRewriteRequest: {
+            /** Instruction */
+            instruction?: string | null;
         };
         /**
          * NodeContentRead
@@ -822,6 +1033,167 @@ export interface components {
             } | null;
             /** Tags */
             tags?: string[] | null;
+        };
+        /** ShotCreate */
+        ShotCreate: {
+            /** Node Id */
+            node_id?: string | null;
+            /** Narration */
+            narration?: string | null;
+            /** Visual Description */
+            visual_description?: string | null;
+            /** Shot Type */
+            shot_type?: string | null;
+            /** Angle */
+            angle?: string | null;
+            /** Composition */
+            composition?: string | null;
+            /** Lighting */
+            lighting?: string | null;
+            /** Mood */
+            mood?: string | null;
+            /** Character Ids */
+            character_ids?: string[] | null;
+            /** Scene Id */
+            scene_id?: string | null;
+            /** Positive Prompt */
+            positive_prompt?: string | null;
+            /** Negative Prompt */
+            negative_prompt?: string | null;
+            /**
+             * Mode
+             * @default prompt
+             * @enum {string}
+             */
+            mode: "prompt" | "handoff" | "api";
+            /** Continuity Note */
+            continuity_note?: string | null;
+        };
+        /** ShotGenerateRead */
+        ShotGenerateRead: {
+            /** Shots */
+            shots: components["schemas"]["ShotRead"][];
+            meta: components["schemas"]["GenerationMeta"];
+        };
+        /** ShotGenerateRequest */
+        ShotGenerateRequest: {
+            /**
+             * Mode
+             * @default handoff
+             * @enum {string}
+             */
+            mode: "prompt" | "handoff";
+            /** Instruction */
+            instruction?: string | null;
+        };
+        /** ShotList */
+        ShotList: {
+            /** Items */
+            items: components["schemas"]["ShotRead"][];
+            /** Total */
+            total: number;
+        };
+        /** ShotMergeRequest */
+        ShotMergeRequest: {
+            /** Shot Ids */
+            shot_ids: string[];
+        };
+        /** ShotPairRead */
+        ShotPairRead: {
+            /** Shots */
+            shots: components["schemas"]["ShotRead"][];
+        };
+        /** ShotPromptRequest */
+        ShotPromptRequest: {
+            /** Instruction */
+            instruction?: string | null;
+        };
+        /** ShotRead */
+        ShotRead: {
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /** Node Id */
+            node_id: string | null;
+            /** Order Index */
+            order_index: number;
+            /** Narration */
+            narration: string | null;
+            /** Visual Description */
+            visual_description: string | null;
+            /** Shot Type */
+            shot_type: string | null;
+            /** Angle */
+            angle: string | null;
+            /** Composition */
+            composition: string | null;
+            /** Lighting */
+            lighting: string | null;
+            /** Mood */
+            mood: string | null;
+            /** Character Ids */
+            character_ids: string[];
+            /** Scene Id */
+            scene_id: string | null;
+            /** Positive Prompt */
+            positive_prompt: string | null;
+            /** Negative Prompt */
+            negative_prompt: string | null;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "prompt" | "handoff" | "api";
+            /** Continuity Note */
+            continuity_note: string | null;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /** ShotReorderRequest */
+        ShotReorderRequest: {
+            /** Order */
+            order: string[];
+        };
+        /** ShotSplitRequest */
+        ShotSplitRequest: {
+            /** Narration */
+            narration?: string | null;
+            /** Visual Description */
+            visual_description?: string | null;
+        };
+        /** ShotUpdate */
+        ShotUpdate: {
+            /** Node Id */
+            node_id?: string | null;
+            /** Narration */
+            narration?: string | null;
+            /** Visual Description */
+            visual_description?: string | null;
+            /** Shot Type */
+            shot_type?: string | null;
+            /** Angle */
+            angle?: string | null;
+            /** Composition */
+            composition?: string | null;
+            /** Lighting */
+            lighting?: string | null;
+            /** Mood */
+            mood?: string | null;
+            /** Character Ids */
+            character_ids?: string[] | null;
+            /** Scene Id */
+            scene_id?: string | null;
+            /** Positive Prompt */
+            positive_prompt?: string | null;
+            /** Negative Prompt */
+            negative_prompt?: string | null;
+            /** Mode */
+            mode?: ("prompt" | "handoff" | "api") | null;
+            /** Continuity Note */
+            continuity_note?: string | null;
         };
         /**
          * StoryBibleGenerateRead
@@ -1636,6 +2008,439 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SettingItemRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_shots_api_v1_projects__project_id__shots_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_shot_api_v1_projects__project_id__shots_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShotCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_shot_api_v1_shots__shot_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_shot_api_v1_shots__shot_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShotUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorder_shots_api_v1_projects__project_id__shots_reorder_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShotReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_shots_api_v1_projects__project_id__shots_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShotGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotGenerateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rewrite_narration_api_v1_shots__shot_id__narration_rewrite_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NarrationRewriteRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_shot_prompt_api_v1_shots__shot_id__prompt_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShotPromptRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    split_shot_api_v1_shots__shot_id__split_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShotSplitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotPairRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    merge_shots_api_v1_shots_merge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShotMergeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_export_api_v1_projects__project_id__export_check_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportCheckRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_export_api_v1_projects__project_id__export_preview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_export_api_v1_projects__project_id__export_get: {
+        parameters: {
+            query?: {
+                format?: "md" | "json" | "zip";
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */
