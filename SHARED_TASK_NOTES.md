@@ -138,4 +138,12 @@
 - 生成接口：`story-bible:generate`、`style-cards:generate`（预览，不自动保存）。
 - 候选：切换到 provider；新增 `nodes.source` / `generation_batch`，SQLite `init_db` 自动补列；「换一批」先成功生成新批次，再删除未选中、无子分支的 AI 候选；人工/已选/有子分支候选保留。
 - 验证：后端 79 passed；真实 HTTP 冒烟（fake）：故事圣经 6 字段、风格卡 writing/visual、首批 3 候选 batch 1、换一批 replaced 3、选中后 replaced 2、节点数 5 / 路径 2。
-- 待办：真实 DeepSeek Key 写入 `backend/.env` 后冒烟；前端 AI 按钮；正文三模式 + revisions；浏览器 E2E。
+- 待办：前端 AI 按钮；正文三模式 + revisions；浏览器 E2E。
+
+## W2 真实模型冒烟 · 2026-11-25
+
+- 官方 DeepSeek Key 写入本机 `backend/.env`（gitignore），`/models` 返回 `deepseek-flash`、`deepseek-v4-pro`；`deepseek-v4.1-flash-1017` 不是有效 ID，已改为 `deepseek-flash`。
+- JSON mode（`response_format=json_object`）+ `finish_reason=length` 截断保护 + 输出上限 3000。
+- 真实冒烟：故事圣经 6 字段（250/647 tokens）；风格卡 writing/visual（276/1237 tokens）；3 个候选（真实标题、source=ai、batch=1）。
+- 真实换一批：首批 3 个 → 选中首个 → 再生成 3 个；`replaced=2`，已选候选仍 `selected`，节点数 5 / 路径 2。
+- 测试隔离：`tests/conftest.py` 在导入 app 前强制 fake provider，避免测试误打真实 API；80 passed。
