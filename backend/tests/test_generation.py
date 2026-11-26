@@ -85,6 +85,40 @@ def test_style_cards_accept_current_form_context(client) -> None:
     assert set(response.json()["cards"]) == {"writing"}
 
 
+def test_style_card_audit_returns_rules_and_conflicts(client) -> None:
+    project = _create_project(client)
+    sample = (
+        "他在步入社会的那一年，身体开始长出不属于自己的东西："
+        "牙齿、硬块，还有一件像旧毛衣一样黏在锁骨下的活物。"
+        "它随“我”的呼吸起伏，像一根没剪干净的线头。"
+        "怪物化像慢性病一样在城市里扩散。"
+    )
+    response = client.post(
+        f"/api/v1/projects/{project['id']}/style-card:audit",
+        json={
+            "writing_style": {
+                "presets": ["冷幽默讽刺", "白描"],
+                "style": {
+                    "narrative_voice": "第三人称限知",
+                    "prohibitions": "形容词堆叠；连续比喻；成段内心戏",
+                    "granularity": "summary",
+                },
+                "sample": sample,
+            },
+            "story_bible": {
+                "logline": sample,
+                "characters": "他：刚步入社会。叙述紧贴他的动作。",
+            },
+        },
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["granularity"] == "summary"
+    assert len(body["rules"]) >= 4
+    assert any("相似度" in warning for warning in body["warnings"])
+    assert any("第三人称" in warning for warning in body["warnings"])
+
+
 def test_generation_unknown_project(client) -> None:
     response = client.post(
         "/api/v1/projects/not-a-project/story-bible:generate",
@@ -117,12 +151,12 @@ def test_generation_rejects_invalid_schema(client, monkeypatch) -> None:
         model = "bad"
 
         def generate_text(
-            self, *, system: str, user: str, max_tokens: int
+            self, *, system: str, user: str, max_tokens: int, **kwargs: Any
         ) -> LLMResult:
             return LLMResult(text="x", model=self.model)
 
         def generate_json(
-            self, *, system: str, user: str, max_tokens: int, task: str
+            self, *, system: str, user: str, max_tokens: int, task: str, **kwargs: Any
         ) -> LLMResult:
             return LLMResult(text='{"nope": true}', model=self.model)
 
@@ -210,12 +244,14 @@ def test_style_generation_uses_override_or_project_default(
         name = "capture"
         model = "capture"
 
-        def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+        def generate_text(
+            self, *, system: str, user: str, max_tokens: int, **kwargs: Any
+        ) -> LLMResult:
             captured.append(user)
             return LLMResult(text="x", model=self.model)
 
         def generate_json(
-            self, *, system: str, user: str, max_tokens: int, task: str
+            self, *, system: str, user: str, max_tokens: int, task: str, **kwargs: Any
         ) -> LLMResult:
             captured.append(user)
             return LLMResult(

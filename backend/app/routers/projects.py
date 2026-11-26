@@ -14,6 +14,7 @@ from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.context import build_story_bible_prompt, build_style_cards_prompt
 from app.llm.generation_settings import apply_generation_settings
+from app.llm.style_contract import audit_style_card
 from app.models import Node, Project, Shot
 from app.schemas import (
     GenerationMeta,
@@ -23,9 +24,12 @@ from app.schemas import (
     ProjectUpdate,
     StoryBibleGenerateRead,
     StoryBibleGenerateRequest,
+    StyleAuditRead,
+    StyleAuditRequest,
     StyleCardsGenerateRead,
     StyleCardsGenerateRequest,
     dump_json,
+    load_json,
     project_to_list_item,
     project_to_read,
 )
@@ -219,6 +223,31 @@ def generate_style_cards(
 
     cards = {key: data[key] for key in required}
     return StyleCardsGenerateRead(cards=cards, meta=meta)
+
+
+@router.post(
+    "/{project_id}/style-card:audit",
+    response_model=StyleAuditRead,
+    tags=["generation"],
+)
+def audit_project_style_card(
+    project_id: str,
+    payload: StyleAuditRequest,
+    session: Session = Depends(get_db),
+) -> StyleAuditRead:
+    """只读体检：用当前表单值（或已保存值）检查文风卡冲突，不写库。"""
+    project = _get_project_or_404(session, project_id)
+    writing = (
+        payload.writing_style
+        if payload.writing_style is not None
+        else (load_json(project.writing_style_json) or {})
+    )
+    bible = (
+        payload.story_bible
+        if payload.story_bible is not None
+        else (load_json(project.story_bible_json) or {})
+    )
+    return StyleAuditRead(**audit_style_card(writing, bible))
 
 
 @router.patch("/{project_id}", response_model=ProjectRead)

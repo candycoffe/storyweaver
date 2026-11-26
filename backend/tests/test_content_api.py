@@ -6,6 +6,8 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
+from app.llm.base import LLMResult
+
 PROJECTS_URL = "/api/v1/projects"
 NODES_URL = "/api/v1/nodes"
 
@@ -50,6 +52,9 @@ def test_generate_content_saves_and_records_later_revision(
     assert body["content"].startswith("【假模型】")
     assert body["node"]["content"] == body["content"]
     assert body["meta"]["model"]
+    assert len(body["meta"]["style_hash"]) == 12
+    assert body["meta"]["temperature"] == 1.2
+    assert body["meta"]["thinking"] is False
 
     revisions = client.get(f"{NODES_URL}/{node['id']}/revisions").json()["revisions"]
     assert revisions == []
@@ -168,6 +173,115 @@ def test_generation_persists_requested_writing_mode(client: TestClient) -> None:
     tree = client.get(f"{PROJECTS_URL}/{project_id}/tree").json()
     saved = next(item for item in tree["nodes"] if item["id"] == node["id"])
     assert saved["writing_mode"] == "polish"
+
+
+def _set_style(client: TestClient, project_id: str) -> None:
+    response = client.patch(
+        f"{PROJECTS_URL}/{project_id}",
+        json={
+            "writing_style": {
+                "presets": ["冷幽默讽刺"],
+                "custom_presets": [],
+                "style": {
+                    "primary": "冷幽默讽刺",
+                    "narrative_voice": "第三人称限知",
+                    "prohibitions": "形容词堆叠；连续比喻；成段内心戏",
+                    "granularity": "summary",
+                },
+                "sample": "他今早起来，发现长了两颗尖牙。",
+            }
+        },
+    )
+    assert response.status_code == 200, response.text
+
+
+def test_content_brief_static_and_conflicts(client: TestClient) -> None:
+    project_id = _create_project(client)
+    _set_style(client, project_id)
+    node = _create_node(client, project_id, content="旧正文。")
+    response = client.post(
+        f"{NODES_URL}/{node['id']}/content:brief",
+        json={"direction": "更细腻的心理描写"},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["has_content"] is True
+    assert len(body["directions"]) >= 3
+    assert all(item["source"] == "static" for item in body["directions"])
+    assert body["conflicts"]
+    assert any(item["label"] == "不成段内心戏" for item in body["conflicts"])
+    assert len(body["contract_rules"]) >= 4
+
+
+def test_content_brief_ai_and_no_content(client: TestClient) -> None:
+    project_id = _create_project(client)
+    _set_style(client, project_id)
+    node = _create_node(client, project_id, content="旧正文。")
+    response = client.post(
+        f"{NODES_URL}/{node['id']}/content:brief",
+        json={"use_ai": True},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["directions"][0]["source"] == "ai"
+    assert body["meta"]["model"]
+
+    child = _create_node(
+        client,
+        project_id,
+        title="02 无正文",
+        parent_id=node["id"],
+    )
+    response = client.post(
+        f"{NODES_URL}/{child['id']}/content:brief",
+        json={"use_ai": True},
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["has_content"] is False
+    assert all(item["source"] == "static" for item in body["directions"])
+    assert body["meta"] is None
+
+
+def test_generate_includes_direction_and_relaxed_rule(
+    client: TestClient, monkeypatch
+) -> None:
+    captured: dict[str, str] = {}
+
+    class CapturingProvider:
+        name = "capture"
+        model = "capture"
+
+        def generate_text(
+            self, *, system: str, user: str, max_tokens: int, **kwargs: Any
+        ) -> LLMResult:
+            captured["system"] = system
+            captured["user"] = user
+            return LLMResult(text="生成正文", model=self.model)
+
+        def generate_json(
+            self, *, system: str, user: str, max_tokens: int, task: str, **kwargs: Any
+        ) -> LLMResult:
+            return LLMResult(text="{}", model=self.model)
+
+    monkeypatch.setattr(
+        "app.routers.tree.build_provider", lambda settings: CapturingProvider()
+    )
+    project_id = _create_project(client)
+    _set_style(client, project_id)
+    node = _create_node(client, project_id)
+    response = client.post(
+        f"{NODES_URL}/{node['id']}/content:generate",
+        json={
+            "direction": "更细腻的心理描写",
+            "relaxed_rule_ids": ["R3"],
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert "更细腻的心理描写" in captured["user"]
+    assert "【本次例外】" in captured["user"]
+    assert "R3 不成段内心戏" in captured["user"]
+    assert "每个节点最多 1 句简短心理判断" not in captured["system"]
 
 
 def test_unknown_node_returns_404(client: TestClient) -> None:

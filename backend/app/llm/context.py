@@ -3,12 +3,46 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
+from app.llm.style_contract import (
+    compile_style_contract,
+    relax_contract,
+    relaxed_rule_labels,
+    render_contract,
+    render_final_reminder,
+    render_path_facts,
+    render_story_facts,
+)
 from app.models import Node, Project, SettingItem
 from app.schemas import load_json, load_json_value
 
 MAX_BLOCK_CHARS = 2400
+VISUAL_FIELD_LABELS = {
+    "medium": "媒介/技法",
+    "lighting": "光线/曝光",
+    "palette": "色彩/色调",
+    "composition": "构图/镜头/景别",
+    "texture": "质感/后期",
+    "visual_prohibitions": "禁止的视觉习惯",
+}
+
+
+def _visual_block(project: Project) -> str:
+    """画风卡只给有内容的字段，避免空字段和整段 JSON 噪声。"""
+    visual = load_json(project.visual_style_json) or {}
+    style = visual.get("style") if isinstance(visual.get("style"), dict) else {}
+    style = style or {}
+    lines: list[str] = []
+    presets = [str(item).strip() for item in visual.get("presets", []) if str(item).strip()]
+    if presets:
+        lines.append("预设：" + "、".join(dict.fromkeys(presets)))
+    for key, label in VISUAL_FIELD_LABELS.items():
+        value = str(style.get(key) or "").strip()
+        if value:
+            lines.append(f"{label}：{value[:MAX_BLOCK_CHARS]}")
+    return "\n".join(lines) if lines else "（暂无画风卡）"
 
 
 def _json_block(value: Any) -> str:
@@ -25,19 +59,16 @@ def _json_block(value: Any) -> str:
 def build_story_bible_prompt(
     project: Project, instruction: str | None = None
 ) -> tuple[str, str]:
-    """返回 (system, user) 提示词；输出结构对应设计说明 2.1。"""
+    """返回 (system, user) 提示词；故事圣经只写事实，不写文笔。"""
     system = (
         "你是中文故事策划助手。根据用户给出的项目信息，生成一份可编辑的故事圣经。"
+        "故事圣经只写世界事实、人物与剧情方向，不写文笔、视角、句法、标点或描写方式。"
         "只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
     )
-    writing = load_json(project.writing_style_json)
-    visual = load_json(project.visual_style_json)
     existing = load_json(project.story_bible_json)
     user = f"""项目标题：{project.title}
 灵感：{project.inspiration or '（未填写）'}
 主旨：{project.theme or '（未填写）'}
-文风卡：{_json_block(writing)}
-画风卡：{_json_block(visual)}
 已有故事圣经：{_json_block(existing)}
 附加指令：{instruction or '（无）'}
 
@@ -45,10 +76,12 @@ def build_story_bible_prompt(
 - logline：一句话故事梗概
 - characters：主要人物及关系
 - world：世界/环境设定
-- tone：整体基调
-- rules：故事内规则或限制
+- tone：不超过 30 字的情绪基调，只写氛围，不写视角/句法/用词/标点/描写方式
+- rules：故事世界内的规则或限制，不写写作规则
 - ending_direction：结局方向（不要写死具体结局）
-要求：中文；人物不要凭空增加与已有设定冲突的关键角色；可引用文风/画风卡。"""
+要求：中文；人物不要凭空增加与已有设定冲突的关键角色；
+不要写“白描/中长句/落在具体物件上/每句话留下物证/镜头/构图”等写法说明；
+tone 与 rules 不要重复文风卡的职责。"""
     return system, user
 
 
@@ -78,15 +111,16 @@ def _style_context_block(
     if context is None:
         return _json_block(saved)
 
-    def clean_list(value: Any) -> str:
+    def clean_list(value: Any) -> list[str]:
         if not isinstance(value, list):
-            return "（无）"
-        items = [str(item).strip() for item in value if str(item).strip()]
-        return "、".join(items) if items else "（无）"
+            return []
+        return [str(item).strip() for item in value if str(item).strip()]
 
+    presets = clean_list(context.get("presets"))
+    custom = [item for item in clean_list(context.get("custom_presets")) if item not in presets]
     lines = [
-        f"预设：{clean_list(context.get('presets'))}",
-        f"自定义预设：{clean_list(context.get('custom_presets'))}",
+        f"预设：{'、'.join(presets) if presets else '（无）'}",
+        f"自定义预设（未选）：{'、'.join(custom) if custom else '（无）'}",
     ]
     style = context.get("style")
     if isinstance(style, dict):
@@ -127,9 +161,9 @@ def build_style_cards_prompt(
     "diction": "用词范围、意象与比喻来源",
     "dialogue": "对白比例、打断、潜台词",
     "paragraph": "段落开头与收束方式",
-    "prohibitions": "禁止的文笔习惯"
+    "prohibitions": "禁止的文笔习惯（每条写成“禁止X；改为Y”的可执行规则）"
   },
-  "sample": "200–500 字样例文本"
+  "sample": "200–500 字正文片段（不是故事梗概）"
 }"""
     visual_shape = """{
   "presets": ["预设1", "预设2"],
@@ -168,6 +202,9 @@ def build_style_cards_prompt(
 - 画风卡只写媒介、光线、色彩、构图、质感、禁止的视觉习惯。
 - 严禁写入人物姓名/关系、剧情事件、怪物或世界规则、主题、讽刺对象、生成限制（如禁止血浆、禁止 Jump Scare、对白比例）。
 - 必须保留用户已选预设和自定义预设，可按需追加最多 2 个相近预设，不得删除或替换用户项。
+- 必须逐字保留用户当前 prohibitions 的每一条；可以改写成可执行规则，但不得删除、清空或概括掉。
+- 每条禁令必须可观察、可执行：写成“禁止 X；改为 Y”，不要写“禁止细节描写”这种无法执行的绝对句。
+- 文风卡样例必须是 200–500 字的正文片段，展示目标叙述粒度与句长；不是故事梗概、人物介绍或设定说明。
 - 样例参考用户当前样例的意图与语气；没有样例时再生成。"""
     return system, user
 
@@ -179,45 +216,137 @@ def build_content_prompt(
     active_path: list[Node],
     mode: str,
     instruction: str | None = None,
+    direction: str | None = None,
+    relaxed_rule_ids: list[str] | None = None,
 ) -> tuple[str, str]:
-    """正文起草/润色提示词（设计说明 3.3 / 第 7 节）。输出纯正文。"""
+    """正文起草/润色提示词：合同在 system，事实/路径/方向/任务在 user，末尾复述。"""
     action = "润色" if mode == "polish" else "起草"
+    contract = compile_style_contract(project)
+    active_contract = relax_contract(contract, relaxed_rule_ids)
+    relaxed_labels = relaxed_rule_labels(contract, relaxed_rule_ids)
+    has_contract = (
+        bool(active_contract.rules)
+        or bool(active_contract.sample)
+        or active_contract.primary != "未指定"
+    )
+    contract_block = (
+        render_contract(active_contract, mode="content") if has_contract else ""
+    )
+    contract_part = (
+        "本次写作必须服从下面的【文风合同】；它高于情节惯性、故事圣经的写法描述和旧稿。\n\n"
+        + contract_block
+        + "\n\n"
+        if has_contract
+        else ""
+    )
     system = (
         f"你是中文小说写作助手，负责{action}单个故事节点的正文。"
-        "只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。"
+        + contract_part
+        + "【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。"
     )
-    path_lines = []
-    for index, path_node in enumerate(active_path, start=1):
-        detail = (path_node.content or path_node.summary or "").strip()
-        path_lines.append(f"{index}. {path_node.title}｜{detail[:400]}")
-    path_text = "\n".join(path_lines) or "（当前还没有路径）"
 
     if mode == "polish":
-        task = f"""请润色下面这段正文，保持情节、人物、信息与视角不变，改善语言、节奏与画面感。
-不要扩写新情节，不要改变结尾；只输出润色后的正文。
+        task = f"""【本次任务】
+润色下面这段正文。保持情节、人物、信息、视角、结尾和段落顺序不变；
+只改善语言与节奏；不增加细节、不扩写、不把概述改成场景；遵守文风合同。
 
-待润色正文：
+【待润色正文｜只改语言，不是风格样例】
 {node.content or ''}"""
     else:
-        task = """请为当前节点起草一段正文。正文要落实“一句话事件”和“核心/作用”，
-承接当前路径的情绪与信息；不要自行收尾整个故事，除非当前节点已标记结尾。
+        uses_overview = any(
+            rule.check == "detail_density" for rule in active_contract.rules
+        )
+        if uses_overview:
+            task = """【本次任务】
+请把当前节点写成正文。按事件链推进：只写这个节点发生的一件事/一个时间段，
+2–5 句即可（事件复杂时可到 1–3 段）；写完事件就收，不要为了长度补充
+洗漱、吃饭、通勤等无关过程；不要展开单个动作；不要新增“一句话事件/核心”
+之外的事件、人物或关键物件；只允许一句必要的过渡动作；不要自行收尾整个故事，
+除非当前节点已标记结尾。"""
+        else:
+            task = """【本次任务】
+请把当前节点写成正文。落实“一句话事件”和“核心/作用”；
+不要自行收尾整个故事，除非当前节点已标记结尾。
 长度由内容需要决定，不设硬性字数；不要输出标题。"""
 
+    summary_note = ""
+    if "第三" in active_contract.narrative_voice and re.search(
+        r"我(?:们)?", node.summary
+    ):
+        summary_note = "（摘要人称混用；正文统一按第三人称写）"
+    reminder = (
+        f"\n\n{render_final_reminder(active_contract)}"
+        if active_contract.rules
+        else ""
+    )
+    direction_block = ""
+    if direction and direction.strip():
+        direction_block = f"""【本次写作方向】
+{direction.strip()}
+这是用户本次选择的方向；在未放宽的合同条款内执行；若与合同冲突，以合同为准。
+
+"""
+    exception_block = ""
+    if relaxed_labels:
+        exception_block = (
+            "【本次例外】用户明确放宽以下规则："
+            + "、".join(relaxed_labels)
+            + "；这些规则本次不作为硬约束，其他合同仍然生效。\n\n"
+        )
+
+    user = f"""{render_story_facts(project)}
+
+{render_path_facts(active_path, node.id)}
+
+【当前节点】
+标题：{node.title}
+一句话事件：{node.summary}{summary_note}
+核心/作用：{node.core or '（未填写）'}
+
+{direction_block}{exception_block}{task}
+
+附加指令：{instruction or '（无）'}{reminder}"""
+    return system, user
+
+
+def build_content_directions_prompt(
+    *,
+    project: Project,
+    node: Node,
+    mode: str,
+) -> tuple[str, str]:
+    """基于当前正文给出 3–5 个改进方向；只输出 JSON。"""
+    contract = compile_style_contract(project)
+    action = "润色" if mode == "polish" else "起草"
+    system = (
+        "你是中文小说写作教练。基于当前正文给出下一稿可执行的改进方向，"
+        "只输出合法 JSON 对象，不要写正文、不要解释。"
+    )
+    content = (node.content or "").strip()[:1200]
+    contract_text = (
+        render_contract(contract, mode="content")
+        if (contract.rules or contract.sample or contract.primary != "未指定")
+        else "（暂无文风合同）"
+    )
     user = f"""项目标题：{project.title}
-故事圣经：{_json_block(load_json(project.story_bible_json))}
-文风卡：{_json_block(load_json(project.writing_style_json))}
-画风卡：{_json_block(load_json(project.visual_style_json))}
-
-当前路径：
-{path_text}
-
 当前节点：{node.title}
 一句话事件：{node.summary}
 核心/作用：{node.core or '（未填写）'}
+当前模式：{action}
 
-{task}
+文风合同（方向尽量不违反这些规则）：
+{contract_text}
 
-附加指令：{instruction or '（无）'}"""
+当前正文（最多 1200 字）：
+{content or '（无正文）'}
+
+请输出 JSON：
+{{"directions": [{{"text": "一句话方向", "reason": "为什么适合当前正文"}}]}}
+要求：
+- 3–5 个，彼此差异明显；
+- 具体、可执行；不要写“更好/更生动”这类空话；
+- 优先给不违反合同的方向；如果确实建议放宽某条，在 reason 里说明。
+"""
     return system, user
 
 
@@ -263,8 +392,8 @@ def build_setting_prompt(
     )
     user = f"""项目标题：{project.title}
 故事圣经：{_json_block(load_json(project.story_bible_json))}
-文风卡：{_json_block(load_json(project.writing_style_json))}
-画风卡：{_json_block(load_json(project.visual_style_json))}
+画风卡：
+{_visual_block(project)}
 
 当前{type_label}：{item.name}
 定位/角色：{item.role or '（未填写）'}
@@ -320,11 +449,14 @@ def build_shots_prompt(
     characters = [item for item in setting_items if item.type == "character"]
     scenes = [item for item in setting_items if item.type == "scene"]
     props = [item for item in setting_items if item.type == "prop"]
+    contract = compile_style_contract(project)
 
     user = f"""项目标题：{project.title}
 故事圣经：{_json_block(load_json(project.story_bible_json))}
-文风卡：{_json_block(load_json(project.writing_style_json))}
-画风卡：{_json_block(load_json(project.visual_style_json))}
+画风卡：
+{_visual_block(project)}
+
+{render_contract(contract, mode='narration')}
 
 当前路径：
 {path_text}
@@ -378,9 +510,12 @@ def build_narration_prompt(
     node_title = node.title if node else "（未关联节点）"
     node_summary = node.summary if node else (shot.narration or "（无摘要）")
     node_content = node.content if node else shot.narration
+    contract = compile_style_contract(project)
     user = f"""项目标题：{project.title}
 故事圣经：{_json_block(load_json(project.story_bible_json))}
-文风卡：{_json_block(load_json(project.writing_style_json))}
+
+{render_contract(contract, mode='narration')}
+
 节点标题：{node_title}
 节点摘要：{node_summary}
 节点正文：{(node_content or '（无正文，使用摘要）')[:1200]}
@@ -407,7 +542,8 @@ def build_shot_prompt_prompt(
         "只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
     )
     user = f"""项目标题：{project.title}
-画风卡：{_json_block(load_json(project.visual_style_json))}
+画风卡：
+{_visual_block(project)}
 镜头画面：{shot.visual_description or '（未填写）'}
 景别/角度/构图：{shot.shot_type or ''} / {shot.angle or ''} / {shot.composition or ''}
 光线/氛围：{shot.lighting or ''} / {shot.mood or ''}
@@ -431,23 +567,23 @@ def build_candidates_prompt(
     batch: int,
     instruction: str | None = None,
 ) -> tuple[str, str]:
-    """构造候选分支生成提示词（设计说明 3.2 / 第 7 节）。"""
+    """构造候选分支生成提示词；只给紧凑文风坐标，不整包注入文风卡。"""
     system = (
-        "你是中文故事分支策划助手。基于故事圣经、风格卡和当前路径，"
+        "你是中文故事分支策划助手。基于故事事实与当前路径，"
         "给出彼此差异明显的后续分支候选。只输出合法 JSON 对象，"
         "不要 Markdown 代码块或解释。"
     )
+    contract = compile_style_contract(project)
     path_lines = []
     for index, node in enumerate(active_path, start=1):
-        detail = (node.content or node.summary or "").strip()
-        path_lines.append(f"{index}. {node.title}｜{detail[:400]}")
+        detail = (node.summary or node.core or "").strip()
+        path_lines.append(f"{index}. {node.title}｜{detail[:200]}")
     path_text = "\n".join(path_lines) or "（当前还没有路径）"
     siblings_text = "、".join(sibling_titles) if sibling_titles else "（暂无）"
     parent_detail = parent.content or parent.summary or ""
-    user = f"""项目标题：{project.title}
-故事圣经：{_json_block(load_json(project.story_bible_json))}
-文风卡：{_json_block(load_json(project.writing_style_json))}
-画风卡：{_json_block(load_json(project.visual_style_json))}
+    user = f"""{render_story_facts(project)}
+
+{render_contract(contract, mode='candidates')}
 
 当前路径：
 {path_text}
@@ -455,7 +591,7 @@ def build_candidates_prompt(
 当前节点（父节点）：{parent.title}
 一句话事件：{parent.summary}
 核心/作用：{parent.core or '（未填写）'}
-正文节选：{parent_detail[:600] or '（无正文）'}
+正文节选（只作情节参考，不模仿文风）：{parent_detail[:300] or '（无正文）'}
 
 同级已探索节点标题：{siblings_text}
 候选数量：{count}
@@ -466,7 +602,7 @@ def build_candidates_prompt(
 {{"candidates": [{{"title": "标题", "summary": "一句话事件", "core": "核心/作用", "purpose": "叙事作用（可选）"}}]}}
 要求：
 - 恰好输出 {count} 个候选，彼此差异明显；
-- 不引入故事圣经里没有的关键人物，遵守文风/画风卡；
+- 不引入故事圣经里没有的关键人物，候选语气符合文风坐标；
 - 不要与同级已探索标题重复；
 - 每个候选是“接下来可能发生的一件事”，不是结局总结。"""
     return system, user

@@ -27,6 +27,10 @@ class Settings(BaseSettings):
     deepseek_base_url: str = "https://api.deepseek.com"
     llm_timeout_seconds: float = 60.0
     max_output_tokens: int = 3000
+    # 正文生成：deepseek-flash 默认 thinking=on 时 temperature 无效；
+    # 显式关闭后温度才生效，输出 token 与延迟也会明显下降。
+    content_temperature: float = 1.2
+    content_thinking: bool = False
     upload_dir: str = str(_BACKEND_DIR / "data" / "uploads")
 
 

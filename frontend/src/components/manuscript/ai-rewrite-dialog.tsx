@@ -3,11 +3,10 @@ import { Loader2, RefreshCw, Sparkles } from 'lucide-react'
 
 import { usePreviewNodeContent, type ContentPreviewMode } from '@/api/tree'
 import type { StoryNode } from '@/api/types'
+import { ContentDirectionFields } from '@/components/generation/content-direction-fields'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
 import { countCharacters } from '@/lib/word-count'
 
@@ -15,6 +14,7 @@ interface PreviewResult {
   content: string
   model: string
   completionTokens: number | null
+  styleHash: string | null
 }
 
 interface AiRewriteDialogProps {
@@ -32,8 +32,11 @@ export function AiRewriteDialog({
   onApply,
 }: AiRewriteDialogProps) {
   const preview = usePreviewNodeContent()
-  const [instruction, setInstruction] = useState('')
   const [result, setResult] = useState<PreviewResult | null>(null)
+  const [lastBrief, setLastBrief] = useState<{
+    direction: string
+    relaxedRuleIds: string[]
+  } | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   if (!node) {
@@ -50,7 +53,10 @@ export function AiRewriteDialog({
         ? 'AI 重写本章'
         : 'AI 起草本章'
 
-  async function handleGenerate() {
+  async function handleGenerate(payload: {
+    direction: string
+    relaxedRuleIds: string[]
+  }) {
     if (!node || !canPreview) {
       return
     }
@@ -59,13 +65,16 @@ export function AiRewriteDialog({
       const response = await preview.mutateAsync({
         nodeId: node.id,
         mode,
-        instruction: instruction.trim() || undefined,
+        direction: payload.direction,
+        relaxedRuleIds: payload.relaxedRuleIds,
       })
       setResult({
         content: response.content,
         model: response.meta.model,
         completionTokens: response.meta.completion_tokens,
+        styleHash: response.meta.style_hash ?? null,
       })
+      setLastBrief(payload)
     } catch (caught) {
       setError(readableError(caught, '生成失败，请重试'))
     }
@@ -108,7 +117,10 @@ export function AiRewriteDialog({
                 </h3>
                 <div className="flex items-center gap-2">
                   <Badge>{countCharacters(result.content)} 字</Badge>
-                  <span className="text-xs text-muted-foreground">{result.model}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {result.model}
+                    {result.styleHash ? ` · 文风卡 #${result.styleHash}` : ''}
+                  </span>
                 </div>
               </div>
               <div className="max-h-[42vh] overflow-y-auto whitespace-pre-wrap rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm leading-7">
@@ -144,7 +156,11 @@ export function AiRewriteDialog({
               type="button"
               variant="outline"
               disabled={preview.isPending}
-              onClick={() => void handleGenerate()}
+              onClick={() =>
+                void handleGenerate(
+                  lastBrief ?? { direction: '', relaxedRuleIds: [] },
+                )
+              }
             >
               {preview.isPending ? (
                 <Loader2 className="animate-spin" aria-hidden="true" />
@@ -158,51 +174,28 @@ export function AiRewriteDialog({
             </Button>
           </div>
         </div>
-      ) : (
+      ) : !canPreview ? (
         <div className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="ai-rewrite-instruction">重写要求（可选）</Label>
-            <Textarea
-              id="ai-rewrite-instruction"
-              rows={3}
-              maxHeight="40vh"
-              maxLength={500}
-              value={instruction}
-              onChange={(event) => setInstruction(event.target.value)}
-              placeholder={
-                mode === 'polish'
-                  ? '例如：更冷一点，保留原结尾，少用形容词。'
-                  : '例如：更克制，承接上一章的情绪，不要收尾整个故事。'
-              }
-            />
-            <p className="text-right text-xs text-muted-foreground">{instruction.length}/500</p>
-          </div>
-
-          {!canPreview ? (
-            <p className="text-sm text-muted-foreground">
-              正文为空，先写一段再来润色；或先在故事树改为「AI 起草」。
-            </p>
-          ) : null}
-
+          <p className="text-sm text-muted-foreground">
+            正文为空，先写一段再来润色；或先在故事树改为「AI 起草」。
+          </p>
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
-
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               取消
             </Button>
-            <Button
-              type="button"
-              disabled={!canPreview || preview.isPending}
-              onClick={() => void handleGenerate()}
-            >
-              {preview.isPending ? (
-                <Loader2 className="animate-spin" aria-hidden="true" />
-              ) : (
-                <Sparkles aria-hidden="true" />
-              )}
-              {preview.isPending ? '生成中…' : '生成预览'}
-            </Button>
           </div>
+        </div>
+      ) : (
+        <div className="space-y-4">
+          <ContentDirectionFields
+            node={node}
+            mode={mode}
+            onConfirm={(payload) => void handleGenerate(payload)}
+            isGenerating={preview.isPending}
+            error={error}
+            confirmLabel="生成预览"
+          />
         </div>
       )}
     </Dialog>

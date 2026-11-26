@@ -18,8 +18,18 @@ from app.config import get_settings
 from app.db import get_db
 from app.errors import AppError
 from app.llm import LLMService, build_provider
-from app.llm.context import build_candidates_prompt, build_content_prompt
+from app.llm.context import (
+    build_candidates_prompt,
+    build_content_directions_prompt,
+    build_content_prompt,
+)
 from app.llm.generation_settings import apply_generation_settings
+from app.llm.style_contract import (
+    compile_style_contract,
+    detect_direction_conflicts,
+    static_directions,
+    style_hash,
+)
 from app.models import Node, NodeRevision, Project
 from app.path_service import (
     compute_active_path,
@@ -32,7 +42,11 @@ from app.schemas import (
     CandidateDraft,
     CandidateGenerateRequest,
     CandidateListRead,
+    ContentBriefRead,
+    ContentBriefRequest,
     ContentGenerateRequest,
+    DirectionConflictRead,
+    DirectionSuggestionRead,
     GenerationMeta,
     NodeContentRead,
     NodeCreate,
@@ -42,6 +56,7 @@ from app.schemas import (
     NodeUpdate,
     SelectNodeResult,
     StoryTreeRead,
+    StyleRuleRead,
     node_to_read,
     revision_to_read,
 )
@@ -88,7 +103,7 @@ def _remove_unselected_ai_siblings(session: Session, node: Node) -> int:
 
 def _generate_text(
     *,
-    project_id: str,
+    project: Project,
     session: Session,
     endpoint: str,
     system: str,
@@ -101,10 +116,16 @@ def _generate_text(
         service = LLMService(
             provider=provider,
             session=session,
-            project_id=project_id,
+            project_id=project.id,
             max_output_tokens=settings.max_output_tokens,
         )
-        result = service.generate_text(endpoint=endpoint, system=system, user=user)
+        result = service.generate_text(
+            endpoint=endpoint,
+            system=system,
+            user=user,
+            temperature=settings.content_temperature,
+            thinking=settings.content_thinking,
+        )
     finally:
         close = getattr(provider, "close", None)
         if callable(close):
@@ -118,6 +139,9 @@ def _generate_text(
         model=result.model,
         prompt_tokens=result.prompt_tokens,
         completion_tokens=result.completion_tokens,
+        style_hash=style_hash(project),
+        temperature=settings.content_temperature,
+        thinking=settings.content_thinking,
     )
 
 
@@ -344,6 +368,106 @@ def generate_candidates_for_node(
     )
 
 
+@router.post("/nodes/{node_id}/content:brief", response_model=ContentBriefRead)
+def content_brief(
+    node_id: str,
+    payload: ContentBriefRequest,
+    session: Session = Depends(get_db),
+) -> ContentBriefRead:
+    """生成前方向建议 + 冲突检查；不写节点、不写版本。"""
+    node = _get_node_or_404(session, node_id)
+    if node.writing_mode == "human":
+        raise AppError(
+            409,
+            "NODE_HUMAN_MODE",
+            "当前节点是「我来写」模式，不调用模型",
+            False,
+        )
+    project = _get_project_or_404(session, node.project_id)
+    contract = compile_style_contract(project)
+    has_content = bool((node.content or "").strip())
+    meta: GenerationMeta | None = None
+
+    if payload.use_ai and has_content:
+        system, user = build_content_directions_prompt(
+            project=project, node=node, mode=payload.mode
+        )
+        settings = get_settings()
+        provider = build_provider(settings)
+        try:
+            service = LLMService(
+                provider=provider,
+                session=session,
+                project_id=node.project_id,
+                max_output_tokens=min(settings.max_output_tokens, 1200),
+            )
+            parsed, result = service.generate_json(
+                endpoint="nodes:content:brief",
+                system=system,
+                user=user,
+                task="content_directions",
+            )
+        finally:
+            close = getattr(provider, "close", None)
+            if callable(close):
+                close()
+
+        raw = parsed.get("directions") if isinstance(parsed, dict) else None
+        if not isinstance(raw, list) or not raw:
+            raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回写作方向", True)
+        directions = [
+            DirectionSuggestionRead(
+                text=item["text"].strip(),
+                reason=item.get("reason")
+                if isinstance(item.get("reason"), str)
+                else None,
+                source="ai",
+            )
+            for item in raw[:5]
+            if isinstance(item, dict)
+            and isinstance(item.get("text"), str)
+            and item["text"].strip()
+        ]
+        if not directions:
+            raise AppError(
+                502, "LLM_INVALID_SCHEMA", "模型未返回可用的写作方向", True
+            )
+        meta = GenerationMeta(
+            model=result.model,
+            prompt_tokens=result.prompt_tokens,
+            completion_tokens=result.completion_tokens,
+            style_hash=style_hash(project),
+        )
+    else:
+        directions = [
+            DirectionSuggestionRead(
+                text=item["text"], reason=item.get("reason"), source="static"
+            )
+            for item in static_directions(contract)
+        ]
+
+    conflicts = [
+        DirectionConflictRead(**item)
+        for item in detect_direction_conflicts(contract, payload.direction)
+    ]
+    return ContentBriefRead(
+        directions=directions,
+        conflicts=conflicts,
+        contract_rules=[
+            StyleRuleRead(
+                id=rule.id,
+                label=rule.label,
+                original=rule.original,
+                positive=rule.positive,
+                check=rule.check,
+            )
+            for rule in contract.rules
+        ],
+        has_content=has_content,
+        meta=meta,
+    )
+
+
 @router.post("/nodes/{node_id}/content:generate", response_model=NodeContentRead)
 def generate_node_content(
     node_id: str,
@@ -367,10 +491,12 @@ def generate_node_content(
         active_path=active_path,
         mode="generate",
         instruction=payload.instruction,
+        direction=payload.direction,
+        relaxed_rule_ids=payload.relaxed_rule_ids,
     )
     user = apply_generation_settings(user, session, project, payload.settings)
     text, meta = _generate_text(
-        project_id=node.project_id,
+        project=project,
         session=session,
         endpoint="nodes:content:generate",
         system=system,
@@ -414,10 +540,12 @@ def polish_node_content(
         active_path=active_path,
         mode="polish",
         instruction=payload.instruction,
+        direction=payload.direction,
+        relaxed_rule_ids=payload.relaxed_rule_ids,
     )
     user = apply_generation_settings(user, session, project, payload.settings)
     text, meta = _generate_text(
-        project_id=node.project_id,
+        project=project,
         session=session,
         endpoint="nodes:content:polish",
         system=system,

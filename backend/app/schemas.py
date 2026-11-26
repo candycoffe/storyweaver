@@ -97,11 +97,19 @@ class GenerationMeta(BaseModel):
     model: str
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
+    # 本次实际使用的文风卡指纹与采样参数；用于对照“生成用的是哪版卡”。
+    style_hash: str | None = None
+    temperature: float | None = None
+    thinking: bool | None = None
 
 
 class ContentGenerateRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
     writing_mode: WritingMode | None = None
+    # 生成前「写作方向」页选中的方向；只影响本次生成。
+    direction: str | None = Field(default=None, max_length=500)
+    # 用户在方向页明确选择「本次放宽」的规则 ID；只影响本次生成。
+    relaxed_rule_ids: list[str] = Field(default_factory=list)
     # 预览模式只返回文本，不写回节点、不新增正文版本（正文页确认替换后手动保存）。
     preview: bool = False
     settings: GenerationSettings | None = None
@@ -142,6 +150,59 @@ class StyleCardsGenerateRead(BaseModel):
 
     cards: dict[str, Any]
     meta: GenerationMeta
+
+
+class StyleAuditRequest(BaseModel):
+    """设置页只读体检：用当前表单值，不写库。"""
+
+    writing_style: dict[str, Any] | None = None
+    story_bible: dict[str, Any] | None = None
+
+
+class StyleRuleRead(BaseModel):
+    id: str
+    label: str
+    original: str
+    positive: str
+    check: str
+
+
+class ContentBriefRequest(BaseModel):
+    """生成前「写作方向」页：static/AI 建议 + 方向冲突检查。"""
+
+    use_ai: bool = False
+    mode: Literal["generate", "polish"] = "generate"
+    direction: str | None = Field(default=None, max_length=500)
+
+
+class DirectionSuggestionRead(BaseModel):
+    text: str
+    reason: str | None = None
+    source: Literal["static", "ai"] = "static"
+
+
+class DirectionConflictRead(BaseModel):
+    rule_id: str
+    label: str
+    positive: str
+    reason: str
+
+
+class ContentBriefRead(BaseModel):
+    directions: list[DirectionSuggestionRead]
+    conflicts: list[DirectionConflictRead]
+    contract_rules: list[StyleRuleRead]
+    has_content: bool
+    meta: GenerationMeta | None = None
+
+
+class StyleAuditRead(BaseModel):
+    primary: str
+    accent: str | None
+    granularity: str
+    rules: list[StyleRuleRead]
+    warnings: list[str]
+    sample_stats: dict[str, Any]
 
 
 class ReferenceImage(BaseModel):

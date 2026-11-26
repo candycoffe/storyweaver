@@ -6,6 +6,7 @@ import { apiFetch } from './http'
 import type {
   GenerationSettings,
   StoryBibleGenerate,
+  StyleAudit,
   StyleCardContext,
   StyleCardsGenerate,
 } from './types'
@@ -62,6 +63,26 @@ export function useGenerateStyleCards() {
           writing: writing ?? null,
           visual: visual ?? null,
           settings: settings === undefined ? override : settings,
+        }),
+      }),
+  })
+}
+
+interface StyleAuditVariables {
+  projectId: string
+  writingStyle?: Record<string, unknown>
+  storyBible?: Record<string, unknown>
+}
+
+/** 设置页只读体检：用当前表单值检查冲突，不写库。 */
+export function useAuditStyleCard() {
+  return useMutation({
+    mutationFn: ({ projectId, writingStyle, storyBible }: StyleAuditVariables) =>
+      apiFetch<StyleAudit>(`/projects/${projectId}/style-card:audit`, {
+        method: 'POST',
+        body: JSON.stringify({
+          writing_style: writingStyle ?? null,
+          story_bible: storyBible ?? null,
         }),
       }),
   })

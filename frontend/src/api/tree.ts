@@ -7,6 +7,7 @@ import { projectListQueryKey, projectQueryKey } from './projects'
 import type {
   CandidateGenerate,
   CandidateList,
+  ContentBrief,
   GenerationSettings,
   NodeContent,
   NodeCreate,
@@ -135,6 +136,8 @@ interface ContentVariables {
   nodeId: string
   instruction?: string
   writingMode?: ContentWritingMode
+  direction?: string
+  relaxedRuleIds?: string[]
 }
 
 function contentBody(
@@ -142,10 +145,14 @@ function contentBody(
   writingMode?: ContentWritingMode,
   preview = false,
   settings: GenerationSettings | null = null,
+  direction?: string,
+  relaxedRuleIds?: string[],
 ): string {
   return JSON.stringify({
     instruction: instruction?.trim() || null,
     writing_mode: writingMode ?? null,
+    direction: direction?.trim() || null,
+    relaxed_rule_ids: relaxedRuleIds ?? [],
     ...(preview ? { preview: true } : {}),
     settings,
   })
@@ -157,10 +164,23 @@ export function useGenerateNodeContent(projectId: string) {
   const settings = useGenerationSettingsOverride()
 
   return useMutation({
-    mutationFn: ({ nodeId, instruction, writingMode }: ContentVariables) =>
+    mutationFn: ({
+      nodeId,
+      instruction,
+      writingMode,
+      direction,
+      relaxedRuleIds,
+    }: ContentVariables) =>
       apiFetch<NodeContent>(`/nodes/${nodeId}/content:generate`, {
         method: 'POST',
-        body: contentBody(instruction, writingMode, false, settings),
+        body: contentBody(
+          instruction,
+          writingMode,
+          false,
+          settings,
+          direction,
+          relaxedRuleIds,
+        ),
       }),
     onSuccess: invalidate,
   })
@@ -172,10 +192,23 @@ export function usePolishNodeContent(projectId: string) {
   const settings = useGenerationSettingsOverride()
 
   return useMutation({
-    mutationFn: ({ nodeId, instruction, writingMode }: ContentVariables) =>
+    mutationFn: ({
+      nodeId,
+      instruction,
+      writingMode,
+      direction,
+      relaxedRuleIds,
+    }: ContentVariables) =>
       apiFetch<NodeContent>(`/nodes/${nodeId}/content:polish`, {
         method: 'POST',
-        body: contentBody(instruction, writingMode, false, settings),
+        body: contentBody(
+          instruction,
+          writingMode,
+          false,
+          settings,
+          direction,
+          relaxedRuleIds,
+        ),
       }),
     onSuccess: invalidate,
   })
@@ -187,6 +220,8 @@ interface ContentPreviewVariables {
   nodeId: string
   mode: ContentPreviewMode
   instruction?: string
+  direction?: string
+  relaxedRuleIds?: string[]
 }
 
 /**
@@ -197,10 +232,45 @@ export function usePreviewNodeContent() {
   const settings = useGenerationSettingsOverride()
 
   return useMutation({
-    mutationFn: ({ nodeId, mode, instruction }: ContentPreviewVariables) =>
+    mutationFn: ({
+      nodeId,
+      mode,
+      instruction,
+      direction,
+      relaxedRuleIds,
+    }: ContentPreviewVariables) =>
       apiFetch<NodeContent>(`/nodes/${nodeId}/content:${mode}`, {
         method: 'POST',
-        body: contentBody(instruction, undefined, true, settings),
+        body: contentBody(
+          instruction,
+          undefined,
+          true,
+          settings,
+          direction,
+          relaxedRuleIds,
+        ),
+      }),
+  })
+}
+
+interface ContentBriefVariables {
+  nodeId: string
+  useAi?: boolean
+  mode?: 'generate' | 'polish'
+  direction?: string
+}
+
+/** 生成前「写作方向」页：静态/AI 建议 + 冲突检查。 */
+export function useContentBrief() {
+  return useMutation({
+    mutationFn: ({ nodeId, useAi, mode, direction }: ContentBriefVariables) =>
+      apiFetch<ContentBrief>(`/nodes/${nodeId}/content:brief`, {
+        method: 'POST',
+        body: JSON.stringify({
+          use_ai: useAi ?? false,
+          mode: mode ?? 'generate',
+          direction: direction?.trim() || null,
+        }),
       }),
   })
 }

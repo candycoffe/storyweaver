@@ -87,6 +87,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/style-card:audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Audit Project Style Card
+         * @description 只读体检：用当前表单值（或已保存值）检查文风卡冲突，不写库。
+         */
+        post: operations["audit_project_style_card_api_v1_projects__project_id__style_card_audit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/tree": {
         parameters: {
             query?: never;
@@ -147,6 +167,26 @@ export interface paths {
          *     - 保留：已选中/旧分支、人工创建的候选、AI 候选下挂有人工子分支的节点。
          */
         post: operations["generate_candidates_for_node_api_v1_nodes__node_id__candidates_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/content:brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Content Brief
+         * @description 生成前方向建议 + 冲突检查；不写节点、不写版本。
+         */
+        post: operations["content_brief_api_v1_nodes__node_id__content_brief_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -623,18 +663,77 @@ export interface components {
              */
             kept_with_children: number;
         };
+        /** ContentBriefRead */
+        ContentBriefRead: {
+            /** Directions */
+            directions: components["schemas"]["DirectionSuggestionRead"][];
+            /** Conflicts */
+            conflicts: components["schemas"]["DirectionConflictRead"][];
+            /** Contract Rules */
+            contract_rules: components["schemas"]["StyleRuleRead"][];
+            /** Has Content */
+            has_content: boolean;
+            meta?: components["schemas"]["GenerationMeta"] | null;
+        };
+        /**
+         * ContentBriefRequest
+         * @description 生成前「写作方向」页：static/AI 建议 + 方向冲突检查。
+         */
+        ContentBriefRequest: {
+            /**
+             * Use Ai
+             * @default false
+             */
+            use_ai: boolean;
+            /**
+             * Mode
+             * @default generate
+             * @enum {string}
+             */
+            mode: "generate" | "polish";
+            /** Direction */
+            direction?: string | null;
+        };
         /** ContentGenerateRequest */
         ContentGenerateRequest: {
             /** Instruction */
             instruction?: string | null;
             /** Writing Mode */
             writing_mode?: ("ai" | "human" | "polish") | null;
+            /** Direction */
+            direction?: string | null;
+            /** Relaxed Rule Ids */
+            relaxed_rule_ids?: string[];
             /**
              * Preview
              * @default false
              */
             preview: boolean;
             settings?: components["schemas"]["GenerationSettings"] | null;
+        };
+        /** DirectionConflictRead */
+        DirectionConflictRead: {
+            /** Rule Id */
+            rule_id: string;
+            /** Label */
+            label: string;
+            /** Positive */
+            positive: string;
+            /** Reason */
+            reason: string;
+        };
+        /** DirectionSuggestionRead */
+        DirectionSuggestionRead: {
+            /** Text */
+            text: string;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Source
+             * @default static
+             * @enum {string}
+             */
+            source: "static" | "ai";
         };
         /** ExportCheckRead */
         ExportCheckRead: {
@@ -664,6 +763,12 @@ export interface components {
             prompt_tokens?: number | null;
             /** Completion Tokens */
             completion_tokens?: number | null;
+            /** Style Hash */
+            style_hash?: string | null;
+            /** Temperature */
+            temperature?: number | null;
+            /** Thinking */
+            thinking?: boolean | null;
         };
         /**
          * GenerationSettings
@@ -1264,6 +1369,37 @@ export interface components {
             /** Node Count */
             node_count: number;
         };
+        /** StyleAuditRead */
+        StyleAuditRead: {
+            /** Primary */
+            primary: string;
+            /** Accent */
+            accent: string | null;
+            /** Granularity */
+            granularity: string;
+            /** Rules */
+            rules: components["schemas"]["StyleRuleRead"][];
+            /** Warnings */
+            warnings: string[];
+            /** Sample Stats */
+            sample_stats: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * StyleAuditRequest
+         * @description 设置页只读体检：用当前表单值，不写库。
+         */
+        StyleAuditRequest: {
+            /** Writing Style */
+            writing_style?: {
+                [key: string]: unknown;
+            } | null;
+            /** Story Bible */
+            story_bible?: {
+                [key: string]: unknown;
+            } | null;
+        };
         /**
          * StyleCardContext
          * @description 用户正在编辑、尚未保存的风格卡；生成时作为主要依据。
@@ -1306,6 +1442,19 @@ export interface components {
             writing?: components["schemas"]["StyleCardContext"] | null;
             visual?: components["schemas"]["StyleCardContext"] | null;
             settings?: components["schemas"]["GenerationSettings"] | null;
+        };
+        /** StyleRuleRead */
+        StyleRuleRead: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Original */
+            original: string;
+            /** Positive */
+            positive: string;
+            /** Check */
+            check: string;
         };
         /** ValidationError */
         ValidationError: {
@@ -1547,6 +1696,41 @@ export interface operations {
             };
         };
     };
+    audit_project_style_card_api_v1_projects__project_id__style_card_audit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StyleAuditRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StyleAuditRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_tree_api_v1_projects__project_id__tree_get: {
         parameters: {
             query?: never;
@@ -1635,6 +1819,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CandidateListRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    content_brief_api_v1_nodes__node_id__content_brief_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentBriefRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentBriefRead"];
                 };
             };
             /** @description Validation Error */

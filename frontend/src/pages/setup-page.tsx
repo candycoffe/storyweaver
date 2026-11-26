@@ -1,13 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { Loader2, Save, Sparkles } from 'lucide-react'
 import { useBlocker, useNavigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
 
-import { useGenerateStoryBible, useGenerateStyleCards } from '@/api/generation'
+import {
+  useAuditStyleCard,
+  useGenerateStoryBible,
+  useGenerateStyleCards,
+} from '@/api/generation'
 import { useProject, useUpdateProject } from '@/api/projects'
-import type { GenerationSettings, Project, ProjectUpdate } from '@/api/types'
+import type {
+  GenerationSettings,
+  Project,
+  ProjectUpdate,
+  StyleAudit,
+  StyleCardContext,
+} from '@/api/types'
 import { GenerationBriefDialog } from '@/components/generation/generation-brief-dialog'
 import { PresetChips } from '@/components/setup/preset-chips'
 import { Badge } from '@/components/ui/badge'
@@ -31,19 +41,26 @@ import {
   mergePresetState,
 } from '@/lib/style-presets'
 
+const DEFAULT_BANS = ['形容词堆叠', '连续比喻', '成段内心戏']
+const MAX_SAMPLE_CHARS = 500
+
 const setupSchema = z.object({
   title: z.string().trim().min(1, '请输入项目标题').max(200, '标题最多 200 字'),
   inspiration: z.string(),
   theme: z.string(),
-  writingPresets: z.array(z.string()),
+  // 第一屏 6 个输入：标题、灵感、主题、主风格、语感样例、3 条绝对不要
+  primaryStyle: z.string(),
+  writingSample: z.string().max(MAX_SAMPLE_CHARS, `语感样例最多 ${MAX_SAMPLE_CHARS} 字`),
+  writingBans: z.string(),
+  // 高级：叙述粒度、辅风格、细分文笔字段、画风卡、故事圣经 tone/rules
+  writingGranularity: z.enum(['summary', 'scene', 'mixed']),
+  writingAccents: z.array(z.string()),
   writingCustomPresets: z.array(z.string()),
   writingStyleVoice: z.string(),
   writingStyleSyntax: z.string(),
   writingStyleDiction: z.string(),
   writingStyleDialogue: z.string(),
   writingStyleParagraph: z.string(),
-  writingStyleProhibitions: z.string(),
-  writingSample: z.string(),
   visualPresets: z.array(z.string()),
   visualCustomPresets: z.array(z.string()),
   visualStyleMedium: z.string(),
@@ -70,32 +87,27 @@ const WRITING_STYLE_FIELDS: {
   {
     name: 'writingStyleVoice',
     label: '叙述声音',
-    placeholder: '视角、时态、叙述距离、语气；例如：第一人称限知，过去时，冷静自嘲。',
+    placeholder: '视角、时态、叙述距离、语气；例如：第三人称限知，语气克制。',
   },
   {
     name: 'writingStyleSyntax',
     label: '句法与节奏',
-    placeholder: '句长、停顿、标点习惯；例如：中长句为骨，短句收尾。',
+    placeholder: '句长、停顿、标点习惯；例如：短句为主，一句一件事。',
   },
   {
     name: 'writingStyleDiction',
     label: '用词与意象',
-    placeholder: '词汇范围、比喻来源；例如：家电、账单、牙齿，不用宏大比喻。',
+    placeholder: '词汇范围、比喻来源；例如：日常物件，不用宏大比喻。',
   },
   {
     name: 'writingStyleDialogue',
     label: '对白',
-    placeholder: '比例、打断、潜台词；例如：对白占比 ≥30%，允许答非所问。',
+    placeholder: '比例、打断、潜台词；例如：对白少，允许答非所问。',
   },
   {
     name: 'writingStyleParagraph',
     label: '段落开头/收束',
-    placeholder: '段落怎么起、怎么落；例如：收在一个动作或物件上，不总结。',
-  },
-  {
-    name: 'writingStyleProhibitions',
-    label: '禁止的文笔习惯',
-    placeholder: '例如：不喊口号、不贴情绪标签、不用“不是 X 而是 Y”。',
+    placeholder: '段落怎么起、怎么落；例如：收在一个动作或物件上。',
   },
 ]
 
@@ -104,11 +116,7 @@ const VISUAL_STYLE_FIELDS: {
   label: string
   placeholder: string
 }[] = [
-  {
-    name: 'visualStyleMedium',
-    label: '媒介/技法',
-    placeholder: '例如：35mm 胶片、水彩、像素。',
-  },
+  { name: 'visualStyleMedium', label: '媒介/技法', placeholder: '例如：35mm 胶片、水彩、像素。' },
   { name: 'visualStyleLighting', label: '光线/曝光', placeholder: '例如：低照度，窗缝硬光。' },
   { name: 'visualStylePalette', label: '色彩/色调', placeholder: '例如：低饱和，冷绿与脏黄。' },
   {
@@ -151,6 +159,13 @@ function stringArrayValue(value: unknown): string[] {
     : []
 }
 
+function splitBans(raw: string): string[] {
+  return raw
+    .split(/[；;\n]+/)
+    .map((item) => item.trim())
+    .filter(Boolean)
+}
+
 /** 旧数据可能把自定义值直接放在 presets 里；加载时迁入 custom_presets 以便复用/删除。 */
 function mergeLegacyCustomPresets(
   selected: string[],
@@ -170,14 +185,28 @@ function toFormValues(project: Project): SetupFormValues {
   const writing = project.writing_style ?? {}
   const visual = project.visual_style ?? {}
   const bible = project.story_bible ?? {}
+  const writingStyle = (
+    writing.style && typeof writing.style === 'object' ? writing.style : {}
+  ) as Record<string, unknown>
   const writingPresets = stringArrayValue(writing.presets)
   const visualPresets = stringArrayValue(visual.presets)
+  const primary =
+    typeof writingStyle.primary === 'string' && writingStyle.primary.trim()
+      ? writingStyle.primary
+      : (writingPresets[0] ?? '')
+  const rawBans = splitBans(styleFieldValue(writing.style, 'prohibitions'))
+  const granularity = styleFieldValue(writing.style, 'granularity')
 
   return {
     title: project.title,
     inspiration: project.inspiration ?? '',
     theme: project.theme ?? '',
-    writingPresets,
+    primaryStyle: primary,
+    writingSample: textValue(writing.sample).slice(0, MAX_SAMPLE_CHARS),
+    writingBans: (rawBans.length ? rawBans : DEFAULT_BANS).join('\n'),
+    writingGranularity:
+      granularity === 'scene' || granularity === 'mixed' ? granularity : 'summary',
+    writingAccents: writingPresets.filter((item) => item !== primary),
     writingCustomPresets: mergeLegacyCustomPresets(
       writingPresets,
       stringArrayValue(writing.custom_presets),
@@ -188,8 +217,6 @@ function toFormValues(project: Project): SetupFormValues {
     writingStyleDiction: styleFieldValue(writing.style, 'diction'),
     writingStyleDialogue: styleFieldValue(writing.style, 'dialogue'),
     writingStyleParagraph: styleFieldValue(writing.style, 'paragraph'),
-    writingStyleProhibitions: styleFieldValue(writing.style, 'prohibitions'),
-    writingSample: textValue(writing.sample),
     visualPresets,
     visualCustomPresets: mergeLegacyCustomPresets(
       visualPresets,
@@ -216,70 +243,119 @@ function mergeEdited(original: unknown, edited: string): unknown {
   return edited === textValue(original) ? original : edited
 }
 
-/** 保存新分区风格卡时，移除旧版混合描述与旧 card。 */
-function withoutLegacyStyleFields(
-  source: Record<string, unknown>,
-): Record<string, unknown> {
-  const next = { ...source }
-  delete next.description
-  delete next.card
-  return next
+function buildWritingStyle(values: SetupFormValues): Record<string, unknown> {
+  const primary = values.primaryStyle.trim()
+  const accents = Array.from(
+    new Set(values.writingAccents.map((item) => item.trim()).filter(Boolean)),
+  ).filter((item) => item !== primary)
+  const bans = splitBans(values.writingBans).join('；')
+  return {
+    presets: Array.from(new Set([primary, ...accents].filter(Boolean))),
+    custom_presets: values.writingCustomPresets,
+    style: {
+      primary,
+      accent: accents[0] ?? '',
+      narrative_voice: values.writingStyleVoice,
+      syntax: values.writingStyleSyntax,
+      diction: values.writingStyleDiction,
+      dialogue: values.writingStyleDialogue,
+      paragraph: values.writingStyleParagraph,
+      prohibitions: bans,
+      granularity: values.writingGranularity,
+    },
+    sample: values.writingSample,
+  }
 }
 
-function buildUpdatePayload(project: Project, values: SetupFormValues): ProjectUpdate {
-  const originalWriting = project.writing_style ?? {}
-  const originalVisual = project.visual_style ?? {}
-  const originalBible = project.story_bible ?? {}
-
+function buildVisualStyle(
+  project: Project,
+  values: SetupFormValues,
+): Record<string, unknown> {
   return {
-    title: values.title.trim(),
-    inspiration: values.inspiration.trim() || null,
-    theme: values.theme.trim() || null,
-    writing_style: {
-      // 旧版混合描述/卡片字段在保存时移除；新的纯文笔字段写入 style。
-      ...withoutLegacyStyleFields(originalWriting),
-      presets: values.writingPresets,
-      custom_presets: values.writingCustomPresets,
-      style: {
-        narrative_voice: values.writingStyleVoice,
-        syntax: values.writingStyleSyntax,
-        diction: values.writingStyleDiction,
-        dialogue: values.writingStyleDialogue,
-        paragraph: values.writingStyleParagraph,
-        prohibitions: values.writingStyleProhibitions,
-      },
-      sample: values.writingSample,
-    },
-    visual_style: {
-      // 参考图上传在 W3 接入，这里保留已有 reference_images。
-      ...withoutLegacyStyleFields(originalVisual),
-      presets: values.visualPresets,
-      custom_presets: values.visualCustomPresets,
-      style: {
-        medium: values.visualStyleMedium,
-        lighting: values.visualStyleLighting,
-        palette: values.visualStylePalette,
-        composition: values.visualStyleComposition,
-        texture: values.visualStyleTexture,
-        visual_prohibitions: values.visualStyleProhibitions,
-      },
-    },
-    story_bible: {
-      ...originalBible,
-      logline: mergeEdited(originalBible.logline, values.bibleLogline),
-      characters: mergeEdited(originalBible.characters, values.bibleCharacters),
-      world: mergeEdited(originalBible.world, values.bibleWorld),
-      tone: mergeEdited(originalBible.tone, values.bibleTone),
-      rules: mergeEdited(originalBible.rules, values.bibleRules),
-      ending_direction: mergeEdited(
-        originalBible.ending_direction,
-        values.bibleEndingDirection,
-      ),
+    ...(project.visual_style ?? {}),
+    presets: values.visualPresets,
+    custom_presets: values.visualCustomPresets,
+    style: {
+      medium: values.visualStyleMedium,
+      lighting: values.visualStyleLighting,
+      palette: values.visualStylePalette,
+      composition: values.visualStyleComposition,
+      texture: values.visualStyleTexture,
+      visual_prohibitions: values.visualStyleProhibitions,
     },
   }
 }
 
+function buildStoryBible(
+  project: Project,
+  values: SetupFormValues,
+): Record<string, unknown> {
+  const original = project.story_bible ?? {}
+  return {
+    ...original,
+    logline: mergeEdited(original.logline, values.bibleLogline),
+    characters: mergeEdited(original.characters, values.bibleCharacters),
+    world: mergeEdited(original.world, values.bibleWorld),
+    tone: mergeEdited(original.tone, values.bibleTone),
+    rules: mergeEdited(original.rules, values.bibleRules),
+    ending_direction: mergeEdited(
+      original.ending_direction,
+      values.bibleEndingDirection,
+    ),
+  }
+}
 
+function buildUpdatePayload(
+  project: Project,
+  values: SetupFormValues,
+): ProjectUpdate {
+  return {
+    title: values.title.trim(),
+    inspiration: values.inspiration.trim() || null,
+    theme: values.theme.trim() || null,
+    // 保留旧版 description/card，不静默删除；它们不再参与生成。
+    writing_style: {
+      ...(project.writing_style ?? {}),
+      ...buildWritingStyle(values),
+    },
+    visual_style: buildVisualStyle(project, values),
+    story_bible: buildStoryBible(project, values),
+  }
+}
+
+function writingContext(values: SetupFormValues): StyleCardContext {
+  return {
+    presets: Array.from(
+      new Set([values.primaryStyle.trim(), ...values.writingAccents].filter(Boolean)),
+    ),
+    custom_presets: values.writingCustomPresets,
+    style: {
+      narrative_voice: values.writingStyleVoice,
+      syntax: values.writingStyleSyntax,
+      diction: values.writingStyleDiction,
+      dialogue: values.writingStyleDialogue,
+      paragraph: values.writingStyleParagraph,
+      prohibitions: splitBans(values.writingBans).join('；'),
+      granularity: values.writingGranularity,
+    },
+    sample: values.writingSample,
+  }
+}
+
+function visualContext(values: SetupFormValues): StyleCardContext {
+  return {
+    presets: values.visualPresets,
+    custom_presets: values.visualCustomPresets,
+    style: {
+      medium: values.visualStyleMedium,
+      lighting: values.visualStyleLighting,
+      palette: values.visualStylePalette,
+      composition: values.visualStyleComposition,
+      texture: values.visualStyleTexture,
+      visual_prohibitions: values.visualStyleProhibitions,
+    },
+  }
+}
 
 interface GenerationPreview {
   title: string
@@ -293,7 +369,9 @@ function SetupForm({ project }: { project: Project }) {
   const updateProject = useUpdateProject()
   const generateBible = useGenerateStoryBible()
   const generateStyles = useGenerateStyleCards()
+  const auditStyle = useAuditStyleCard()
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [generationError, setGenerationError] = useState<string | null>(null)
   const [preview, setPreview] = useState<GenerationPreview | null>(null)
   const [styleDialogKind, setStyleDialogKind] = useState<'writing' | 'visual' | null>(
@@ -301,6 +379,10 @@ function SetupForm({ project }: { project: Project }) {
   )
   const [bibleDialogOpen, setBibleDialogOpen] = useState(false)
   const [shouldNavigate, setShouldNavigate] = useState(false)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
+  const [storyFactsOpen, setStoryFactsOpen] = useState(false)
+  const [auditResult, setAuditResult] = useState<StyleAudit | null>(null)
+  const [auditError, setAuditError] = useState<string | null>(null)
   const generationSettingsOverride = useGenerationSettingsOverride()
 
   const {
@@ -316,11 +398,42 @@ function SetupForm({ project }: { project: Project }) {
     defaultValues: toFormValues(project),
   })
 
-  const writingPresets = useWatch({ control, name: 'writingPresets' })
+  const primaryStyle = useWatch({ control, name: 'primaryStyle' })
+  const writingSample = useWatch({ control, name: 'writingSample' })
+  const writingBans = useWatch({ control, name: 'writingBans' })
+  const writingGranularity = useWatch({ control, name: 'writingGranularity' })
+  const writingAccents = useWatch({ control, name: 'writingAccents' })
   const writingCustomPresets = useWatch({ control, name: 'writingCustomPresets' })
   const visualPresets = useWatch({ control, name: 'visualPresets' })
   const visualCustomPresets = useWatch({ control, name: 'visualCustomPresets' })
-  const writingSample = useWatch({ control, name: 'writingSample' })
+
+  const primaryOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          [...WRITING_STYLE_PRESETS, ...writingCustomPresets, primaryStyle].filter(
+            Boolean,
+          ),
+        ),
+      ),
+    [primaryStyle, writingCustomPresets],
+  )
+  const writingPresetOptions = Array.from(
+    new Set([...WRITING_STYLE_PRESETS, ...writingCustomPresets]),
+  )
+  const visualPresetOptions = Array.from(
+    new Set([...VISUAL_STYLE_PRESETS, ...visualCustomPresets]),
+  )
+  const banList = splitBans(writingBans)
+  const granularityLabel =
+    writingGranularity === 'summary'
+      ? '概述式'
+      : writingGranularity === 'scene'
+        ? '场景式'
+        : '混合'
+  const legacyFields = ['description', 'card'].filter(
+    (key) => typeof (project.writing_style ?? {})[key] === 'string',
+  )
 
   // 未保存离开时提示（设计说明 2.1）；保存成功后 isDirty 归零再导航，不会误触。
   const blocker = useBlocker(isDirty)
@@ -353,8 +466,24 @@ function SetupForm({ project }: { project: Project }) {
     }
   }, [shouldNavigate, isDirty, navigate, project.id])
 
-  const onSubmit = handleSubmit(async (values) => {
+  const saveOnly = handleSubmit(async (values) => {
     setSaveError(null)
+    setSaveMessage(null)
+    try {
+      const updated = await updateProject.mutateAsync({
+        projectId: project.id,
+        payload: buildUpdatePayload(project, values),
+      })
+      reset(toFormValues(updated))
+      setSaveMessage('已保存')
+    } catch (error) {
+      setSaveError(readableError(error, '保存失败，请稍后重试'))
+    }
+  })
+
+  const saveAndGo = handleSubmit(async (values) => {
+    setSaveError(null)
+    setSaveMessage(null)
     try {
       const updated = await updateProject.mutateAsync({
         projectId: project.id,
@@ -370,14 +499,22 @@ function SetupForm({ project }: { project: Project }) {
   async function handleGenerateBible(settings?: GenerationSettings) {
     setGenerationError(null)
     try {
+      // 故事事实用当前表单值：先保存，再生成，避免“屏幕上是新值、库里是旧值”。
+      const values = getValues()
+      const updated = await updateProject.mutateAsync({
+        projectId: project.id,
+        payload: buildUpdatePayload(project, values),
+      })
+      reset(toFormValues(updated))
       const result = await generateBible.mutateAsync({
         projectId: project.id,
         ...(settings ? { settings } : {}),
       })
       const bible = result.story_bible as Record<string, unknown>
       setPreview({
-        title: '生成故事圣经',
-        description: '预览生成结果。点击“应用到表单”会覆盖当前字段，保存前仍可修改。',
+        title: '生成故事事实',
+        description:
+          '预览生成结果。点击“应用到表单”会覆盖故事事实字段；保存前仍可修改。',
         data: bible,
         onApply: () => {
           setValue('bibleLogline', textValue(bible.logline), {
@@ -391,11 +528,12 @@ function SetupForm({ project }: { project: Project }) {
           setValue('bibleEndingDirection', textValue(bible.ending_direction), {
             shouldDirty: true,
           })
+          setStoryFactsOpen(true)
           setPreview(null)
         },
       })
     } catch (error) {
-      setGenerationError(readableError(error, '生成故事圣经失败，请稍后重试'))
+      setGenerationError(readableError(error, '生成故事事实失败，请稍后重试'))
     }
   }
 
@@ -410,32 +548,8 @@ function SetupForm({ project }: { project: Project }) {
         projectId: project.id,
         kind,
         ...(settings ? { settings } : {}),
-        // 生成使用当前未保存的表单内容，而不是数据库里的旧卡片。
-        writing: {
-          presets: values.writingPresets,
-          custom_presets: values.writingCustomPresets,
-          style: {
-            narrative_voice: values.writingStyleVoice,
-            syntax: values.writingStyleSyntax,
-            diction: values.writingStyleDiction,
-            dialogue: values.writingStyleDialogue,
-            paragraph: values.writingStyleParagraph,
-            prohibitions: values.writingStyleProhibitions,
-          },
-          sample: values.writingSample,
-        },
-        visual: {
-          presets: values.visualPresets,
-          custom_presets: values.visualCustomPresets,
-          style: {
-            medium: values.visualStyleMedium,
-            lighting: values.visualStyleLighting,
-            palette: values.visualStylePalette,
-            composition: values.visualStyleComposition,
-            texture: values.visualStyleTexture,
-            visual_prohibitions: values.visualStyleProhibitions,
-          },
-        },
+        writing: writingContext(values),
+        visual: visualContext(values),
       })
       const cards = result.cards as Record<string, unknown>
       const card = cards[kind] as Record<string, unknown> | undefined
@@ -449,7 +563,9 @@ function SetupForm({ project }: { project: Project }) {
       const options =
         kind === 'writing' ? WRITING_STYLE_PRESETS : VISUAL_STYLE_PRESETS
       const currentPresets =
-        kind === 'writing' ? values.writingPresets : values.visualPresets
+        kind === 'writing'
+          ? [values.primaryStyle, ...values.writingAccents]
+          : values.visualPresets
       const currentCustom =
         kind === 'writing' ? values.writingCustomPresets : values.visualCustomPresets
       const merged = mergePresetState(
@@ -458,66 +574,54 @@ function SetupForm({ project }: { project: Project }) {
         currentCustom,
         generatedPresets,
       )
-      const replacedFields = kind === 'writing' ? '文笔字段与样例' : '视觉字段'
       const generatedStyle =
         card.style && typeof card.style === 'object'
           ? (card.style as Record<string, unknown>)
           : {}
+      const setIfText = (field: keyof SetupFormValues, value: unknown) => {
+        if (typeof value === 'string' && value.trim()) {
+          setValue(field, value, { shouldDirty: true })
+        }
+      }
 
       setPreview({
         title: kind === 'writing' ? '生成文风卡' : '生成画风卡',
-        description: `预览生成结果。应用后保留你已选/自定义的预设并合并 AI 追加项，${replacedFields}用新稿替换；保存前仍可修改。`,
+        description:
+          kind === 'writing'
+            ? '预览生成结果。应用后只覆盖 AI 实际返回的细分字段；你的主风格、3 条绝对不要和已有样例不会被清空。'
+            : '预览生成结果。应用后只覆盖 AI 实际返回的视觉字段；已有参考图与预设保留。',
         data: card,
         onApply: () => {
           if (kind === 'writing') {
-            setValue('writingPresets', merged.presets, { shouldDirty: true })
+            const primary = values.primaryStyle.trim()
+            setValue(
+              'writingAccents',
+              merged.presets.filter((item) => item !== primary),
+              { shouldDirty: true },
+            )
             setValue('writingCustomPresets', merged.customPresets, {
               shouldDirty: true,
             })
-            setValue('writingStyleVoice', textValue(generatedStyle.narrative_voice), {
-              shouldDirty: true,
-            })
-            setValue('writingStyleSyntax', textValue(generatedStyle.syntax), {
-              shouldDirty: true,
-            })
-            setValue('writingStyleDiction', textValue(generatedStyle.diction), {
-              shouldDirty: true,
-            })
-            setValue('writingStyleDialogue', textValue(generatedStyle.dialogue), {
-              shouldDirty: true,
-            })
-            setValue('writingStyleParagraph', textValue(generatedStyle.paragraph), {
-              shouldDirty: true,
-            })
-            setValue('writingStyleProhibitions', textValue(generatedStyle.prohibitions), {
-              shouldDirty: true,
-            })
-            setValue('writingSample', textValue(card.sample), { shouldDirty: true })
+            setIfText('writingStyleVoice', generatedStyle.narrative_voice)
+            setIfText('writingStyleSyntax', generatedStyle.syntax)
+            setIfText('writingStyleDiction', generatedStyle.diction)
+            setIfText('writingStyleDialogue', generatedStyle.dialogue)
+            setIfText('writingStyleParagraph', generatedStyle.paragraph)
+            // 只在用户还没有样例时填入；绝不覆盖手写禁令。
+            if (!values.writingSample.trim()) {
+              setIfText('writingSample', card.sample)
+            }
           } else {
             setValue('visualPresets', merged.presets, { shouldDirty: true })
             setValue('visualCustomPresets', merged.customPresets, {
               shouldDirty: true,
             })
-            setValue('visualStyleMedium', textValue(generatedStyle.medium), {
-              shouldDirty: true,
-            })
-            setValue('visualStyleLighting', textValue(generatedStyle.lighting), {
-              shouldDirty: true,
-            })
-            setValue('visualStylePalette', textValue(generatedStyle.palette), {
-              shouldDirty: true,
-            })
-            setValue('visualStyleComposition', textValue(generatedStyle.composition), {
-              shouldDirty: true,
-            })
-            setValue('visualStyleTexture', textValue(generatedStyle.texture), {
-              shouldDirty: true,
-            })
-            setValue(
-              'visualStyleProhibitions',
-              textValue(generatedStyle.visual_prohibitions),
-              { shouldDirty: true },
-            )
+            setIfText('visualStyleMedium', generatedStyle.medium)
+            setIfText('visualStyleLighting', generatedStyle.lighting)
+            setIfText('visualStylePalette', generatedStyle.palette)
+            setIfText('visualStyleComposition', generatedStyle.composition)
+            setIfText('visualStyleTexture', generatedStyle.texture)
+            setIfText('visualStyleProhibitions', generatedStyle.visual_prohibitions)
           }
           setPreview(null)
         },
@@ -527,27 +631,55 @@ function SetupForm({ project }: { project: Project }) {
     }
   }
 
-  const saveStatus = isSubmitting ? '保存中…' : isDirty ? '有未保存修改' : '已保存'
+  async function handleAudit() {
+    setAuditError(null)
+    try {
+      const values = getValues()
+      const result = await auditStyle.mutateAsync({
+        projectId: project.id,
+        writingStyle: buildWritingStyle(values),
+        storyBible: buildStoryBible(project, values),
+      })
+      setAuditResult(result)
+    } catch (error) {
+      setAuditError(readableError(error, '检查文风卡失败，请稍后重试'))
+    }
+  }
+
+  const saveStatus = isSubmitting
+    ? '保存中…'
+    : saveMessage
+      ? saveMessage
+      : isDirty
+        ? '有未保存修改'
+        : '已保存'
   const saveStatusVariant = isDirty || isSubmitting ? 'secondary' : 'outline'
   const generationDefaults =
     generationSettingsOverride ?? project.generation_settings ?? null
-  const writingPresetOptions = Array.from(
-    new Set([...WRITING_STYLE_PRESETS, ...writingCustomPresets]),
-  )
-  const visualPresetOptions = Array.from(
-    new Set([...VISUAL_STYLE_PRESETS, ...visualCustomPresets]),
-  )
-  
+
   return (
-    <form className="space-y-4" onSubmit={onSubmit} noValidate>
+    <form className="space-y-4" onSubmit={saveAndGo} noValidate>
       <div className="flex flex-wrap items-start gap-3">
         <div className="mr-auto">
           <h2 className="text-xl font-semibold">项目设置</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            标题、灵感、主旨、文风卡、画风卡与故事圣经。
+            一页写完故事与文风；模型实际只使用下方「文风合同」与「故事事实」。
           </p>
         </div>
         <Badge variant={saveStatusVariant}>{saveStatus}</Badge>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isSubmitting}
+          onClick={() => void saveOnly()}
+        >
+          {isSubmitting ? (
+            <Loader2 aria-hidden="true" className="animate-spin" />
+          ) : (
+            <Save aria-hidden="true" />
+          )}
+          保存
+        </Button>
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? (
             <Loader2 aria-hidden="true" className="animate-spin" />
@@ -563,137 +695,339 @@ function SetupForm({ project }: { project: Project }) {
         <p className="text-sm text-destructive">{generationError}</p>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-1">
-          <CardHeader>
-            <CardTitle>基本信息</CardTitle>
-            <CardDescription>标题必填；灵感与主旨可以随时补充。</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle>故事</CardTitle>
+          <CardDescription>
+            先写故事；故事事实由 AI 生成后可折叠编辑，不用一次填完。
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="setup-title">标题</Label>
+            <Input
+              id="setup-title"
+              aria-invalid={errors.title ? true : undefined}
+              {...register('title')}
+            />
+            {errors.title ? (
+              <p className="text-xs text-destructive">{errors.title.message}</p>
+            ) : null}
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="setup-title">标题</Label>
-              <Input
-                id="setup-title"
-                aria-invalid={errors.title ? true : undefined}
-                {...register('title')}
+              <Label htmlFor="setup-inspiration">灵感 / 一句话故事</Label>
+              <Textarea id="setup-inspiration" rows={3} {...register('inspiration')} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="setup-theme">主题（可选）</Label>
+              <Textarea
+                id="setup-theme"
+                rows={3}
+                placeholder="例如：被当成流程处理的异常，如何变成日常。"
+                {...register('theme')}
               />
-              {errors.title ? (
-                <p className="text-xs text-destructive">{errors.title.message}</p>
-              ) : null}
             </div>
+          </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="setup-inspiration">灵感</Label>
-              <Textarea id="setup-inspiration" {...register('inspiration')} />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="setup-theme">主旨</Label>
-              <Textarea id="setup-theme" {...register('theme')} />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="rounded-md border bg-muted/20 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <CardTitle>文风卡</CardTitle>
-                <CardDescription>预设可多选；只写文笔，不写人物、剧情或世界观。</CardDescription>
+                <p className="text-sm font-medium">故事事实</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  故事梗概 / 人物 / 世界 / 结局方向；情绪基调与世界规则在高级里。
+                </p>
               </div>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={generateStyles.isPending}
-                onClick={() => setStyleDialogKind('writing')}
-              >
-                {generateStyles.isPending ? (
-                  <Loader2 className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Sparkles aria-hidden="true" />
-                )}
-                {generateStyles.isPending ? '生成中…' : '生成文风卡'}
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label>预设</Label>
-              <PresetChips
-                label="文风"
-                options={WRITING_STYLE_PRESETS}
-                selected={writingPresets}
-                customPresets={writingCustomPresets}
-                onChange={(next) =>
-                  setValue('writingPresets', next, { shouldDirty: true, shouldValidate: true })
-                }
-                onCustomPresetsChange={(next) =>
-                  setValue('writingCustomPresets', next, {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  })
-                }
-              />
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setStoryFactsOpen((open) => !open)}
+                >
+                  {storyFactsOpen ? '收起' : '展开编辑'}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={generateBible.isPending}
+                  onClick={() => setBibleDialogOpen(true)}
+                >
+                  {generateBible.isPending ? (
+                    <Loader2 className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Sparkles aria-hidden="true" />
+                  )}
+                  {generateBible.isPending ? '生成中…' : '生成故事事实'}
+                </Button>
+              </div>
             </div>
 
-            <p className="text-xs text-muted-foreground">
-              这里只写“怎么写”：文笔与叙述方式；人物、剧情、世界观请写在故事圣经。
-            </p>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {WRITING_STYLE_FIELDS.map((field) => (
-                <div key={field.name} className="space-y-2">
-                  <Label htmlFor={field.name}>{field.label}</Label>
-                  <Textarea
-                    id={field.name}
-                    rows={3}
-                    placeholder={field.placeholder}
-                    {...register(field.name)}
+            {storyFactsOpen ? (
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="setup-bible-logline">故事梗概</Label>
+                  <Input
+                    id="setup-bible-logline"
+                    placeholder="一句话概括故事"
+                    {...register('bibleLogline')}
                   />
                 </div>
-              ))}
-            </div>
+                <div className="space-y-2">
+                  <Label htmlFor="setup-bible-characters">人物</Label>
+                  <Textarea
+                    id="setup-bible-characters"
+                    className="min-h-24"
+                    {...register('bibleCharacters')}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="setup-bible-world">世界</Label>
+                  <Textarea
+                    id="setup-bible-world"
+                    className="min-h-24"
+                    {...register('bibleWorld')}
+                  />
+                </div>
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="setup-bible-ending">结局方向</Label>
+                  <Textarea
+                    id="setup-bible-ending"
+                    className="min-h-20"
+                    {...register('bibleEndingDirection')}
+                  />
+                </div>
+              </div>
+            ) : (
+              <p className="mt-3 line-clamp-2 text-xs text-muted-foreground">
+                {textValue((project.story_bible ?? {}).logline) || '还没有故事事实；点右侧生成。'}
+              </p>
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
+      <Card>
+        <CardHeader>
+          <CardTitle>文风合同</CardTitle>
+          <CardDescription>
+            模型实际只会用这一份：1 个主风格 + 1 段语感样例 + 3 条绝对不要。细分字段在高级里。
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid gap-4 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="setup-writing-sample">样例（可选，200–500 字）</Label>
-              <Textarea
-                id="setup-writing-sample"
-                className="min-h-24"
-                placeholder="贴一段想要的文字感觉"
-                {...register('writingSample')}
-              />
-              <p className="text-xs text-muted-foreground">{writingSample.length} 字</p>
+              <Label htmlFor="setup-primary-style">主风格</Label>
+              <select
+                id="setup-primary-style"
+                className="h-9 w-full rounded-md border bg-transparent px-3 text-sm"
+                {...register('primaryStyle')}
+              >
+                <option value="">（未选择）</option>
+                {primaryOptions.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-muted-foreground">
+                只选 1 个；辅风格与自定义库在高级里。
+              </p>
             </div>
-          </CardContent>
-        </Card>
+            <div className="space-y-2">
+              <Label>叙述粒度</Label>
+              <div className="rounded-md border bg-muted/20 px-3 py-2 text-sm">
+                {writingGranularity === 'summary'
+                  ? '概述式：一个节点 2–5 句，按事件链推进'
+                  : writingGranularity === 'scene'
+                    ? '场景式：一个节点写一个完整场景'
+                    : '混合：按节点标记概述/场景'}
+              </div>
+              <p className="text-xs text-muted-foreground">在高级里可切换。</p>
+            </div>
+          </div>
 
-        <Card>
-          <CardHeader>
-            <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-2">
+            <Label htmlFor="setup-writing-sample">语感样例</Label>
+            <Textarea
+              id="setup-writing-sample"
+              className="min-h-28"
+              maxLength={MAX_SAMPLE_CHARS}
+              placeholder="贴一段与目标正文同量级的文字，不是故事梗概。例如：他今早起来，发现长了两颗尖牙……"
+              {...register('writingSample')}
+            />
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>只模仿粒度、句长与语气；不要贴整篇故事梗概。</span>
+              <span>
+                {writingSample.length}/{MAX_SAMPLE_CHARS} 字
+              </span>
+            </div>
+            {errors.writingSample ? (
+              <p className="text-xs text-destructive">{errors.writingSample.message}</p>
+            ) : null}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="setup-writing-bans">绝对不要（建议 3 条）</Label>
+            <Textarea
+              id="setup-writing-bans"
+              rows={3}
+              placeholder={'形容词堆叠\n连续比喻\n成段内心戏'}
+              {...register('writingBans')}
+            />
+            <p className="text-xs text-muted-foreground">
+              一行一条；单个比喻、单句心理判断是允许的。建议 3–5 条；当前 {banList.length} 条，过多会互相稀释。
+            </p>
+          </div>
+
+          <div className="rounded-md border bg-muted/20 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <CardTitle>画风卡</CardTitle>
-                <CardDescription>预设可多选；参考图槽位在 W3 接入上传。</CardDescription>
+                <p className="text-sm font-medium">合同摘要</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  主风格：{primaryStyle || '未选择'} · 粒度：{granularityLabel} ·
+                  硬规则：{banList.length} 条
+                </p>
               </div>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                disabled={generateStyles.isPending}
-                onClick={() => setStyleDialogKind('visual')}
+                disabled={auditStyle.isPending}
+                onClick={() => void handleAudit()}
               >
-                {generateStyles.isPending ? (
+                {auditStyle.isPending ? (
                   <Loader2 className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Sparkles aria-hidden="true" />
-                )}
-                {generateStyles.isPending ? '生成中…' : '生成画风卡'}
+                ) : null}
+                检查文风卡
               </Button>
             </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label>预设</Label>
+            {auditError ? (
+              <p className="mt-2 text-xs text-destructive">{auditError}</p>
+            ) : null}
+            {auditResult ? (
+              <div className="mt-3 space-y-2 text-xs">
+                <p className="text-muted-foreground">
+                  规则 {auditResult.rules.length} 条 · 样例{' '}
+                  {textValue(auditResult.sample_stats.chars)} 字
+                </p>
+                {auditResult.warnings.length ? (
+                  <ul className="list-disc space-y-1 pl-4 text-amber-700">
+                    {auditResult.warnings.map((warning) => (
+                      <li key={warning}>{warning}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-emerald-700">未发现明显冲突。</p>
+                )}
+              </div>
+            ) : null}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle>高级</CardTitle>
+              <CardDescription>
+                细分文笔字段、辅风格、画风卡、故事圣经的情绪基调/世界规则、旧版字段。
+              </CardDescription>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setAdvancedOpen((open) => !open)}
+            >
+              {advancedOpen ? '收起高级' : '展开高级'}
+            </Button>
+          </div>
+        </CardHeader>
+        {advancedOpen ? (
+          <CardContent className="space-y-6">
+            {legacyFields.length ? (
+              <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                检测到旧版 {legacyFields.join('/')} 字段；已保留但不再参与生成。需要清理时手动删除即可。
+              </p>
+            ) : null}
+
+            <section className="space-y-3">
+              <div>
+                <p className="text-sm font-medium">叙述粒度</p>
+                <select
+                  className="mt-1 h-9 w-full rounded-md border bg-transparent px-3 text-sm"
+                  {...register('writingGranularity')}
+                >
+                  <option value="summary">概述式（2–5 句/节点）</option>
+                  <option value="scene">场景式（一个完整场景）</option>
+                  <option value="mixed">混合（按节点标记）</option>
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <Label>辅风格 / 自定义预设</Label>
+                <PresetChips
+                  label="文风"
+                  options={WRITING_STYLE_PRESETS}
+                  selected={writingAccents}
+                  customPresets={writingCustomPresets}
+                  onChange={(next) =>
+                    setValue('writingAccents', next, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
+                  onCustomPresetsChange={(next) =>
+                    setValue('writingCustomPresets', next, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {WRITING_STYLE_FIELDS.map((field) => (
+                  <div key={field.name} className="space-y-2">
+                    <Label htmlFor={field.name}>{field.label}</Label>
+                    <Textarea
+                      id={field.name}
+                      rows={3}
+                      placeholder={field.placeholder}
+                      {...register(field.name)}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="space-y-3 border-t pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-medium">画风卡</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    只用于分镜/设定提示词，不进正文。
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={generateStyles.isPending}
+                  onClick={() => setStyleDialogKind('visual')}
+                >
+                  {generateStyles.isPending ? (
+                    <Loader2 className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Sparkles aria-hidden="true" />
+                  )}
+                  生成画风卡
+                </Button>
+              </div>
               <PresetChips
                 label="画风"
                 options={VISUAL_STYLE_PRESETS}
@@ -709,104 +1043,69 @@ function SetupForm({ project }: { project: Project }) {
                   })
                 }
               />
-            </div>
-
-            <p className="text-xs text-muted-foreground">
-              这里只写“怎么画”：媒介、光线、色彩、构图与质感；剧情与人物关系不写在这里。
-            </p>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {VISUAL_STYLE_FIELDS.map((field) => (
-                <div key={field.name} className="space-y-2">
-                  <Label htmlFor={field.name}>{field.label}</Label>
-                  <Textarea
-                    id={field.name}
-                    rows={3}
-                    placeholder={field.placeholder}
-                    {...register(field.name)}
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div className="space-y-2">
-              <Label>参考图</Label>
-              <div className="rounded-md border border-dashed p-4 text-xs text-muted-foreground">
-                参考图上传（1–3 张）将在 W3 接入；当前先保存文字设定。
+              <div className="grid gap-3 sm:grid-cols-2">
+                {VISUAL_STYLE_FIELDS.map((field) => (
+                  <div key={field.name} className="space-y-2">
+                    <Label htmlFor={field.name}>{field.label}</Label>
+                    <Textarea
+                      id={field.name}
+                      rows={3}
+                      placeholder={field.placeholder}
+                      {...register(field.name)}
+                    />
+                  </div>
+                ))}
               </div>
-            </div>
+              <p className="text-xs text-muted-foreground">
+                参考图上传仍按节点/设定卡在 W3 的入口处理。
+              </p>
+            </section>
+
+            <section className="space-y-3 border-t pt-4">
+              <div>
+                <p className="text-sm font-medium">故事圣经的 tone / rules</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  tone 只写情绪基调；rules 只写世界规则。视角/句法/用词/标点请写在文风合同。
+                </p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="setup-bible-tone">情绪基调（≤30 字）</Label>
+                  <Textarea id="setup-bible-tone" rows={3} {...register('bibleTone')} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="setup-bible-rules">世界规则</Label>
+                  <Textarea id="setup-bible-rules" rows={3} {...register('bibleRules')} />
+                </div>
+              </div>
+            </section>
+
+            <section className="space-y-3 border-t pt-4">
+              <div className="flex items-center justify-between gap-2">
+                <div>
+                  <p className="text-sm font-medium">生成文风卡（高级）</p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    AI 只会补细分字段；不会覆盖主风格、3 条绝对不要或已有样例。
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={generateStyles.isPending}
+                  onClick={() => setStyleDialogKind('writing')}
+                >
+                  {generateStyles.isPending ? (
+                    <Loader2 className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Sparkles aria-hidden="true" />
+                  )}
+                  生成文风卡
+                </Button>
+              </div>
+            </section>
           </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <CardTitle>故事圣经</CardTitle>
-              <CardDescription>
-                AI 生成已接入；生成结果先预览，应用后保存才写入项目。
-              </CardDescription>
-            </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              disabled={generateBible.isPending}
-              onClick={() => setBibleDialogOpen(true)}
-            >
-              {generateBible.isPending ? (
-                <Loader2 className="animate-spin" aria-hidden="true" />
-              ) : (
-                <Sparkles aria-hidden="true" />
-              )}
-              {generateBible.isPending ? '生成中…' : '生成故事圣经'}
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="setup-bible-logline">Logline</Label>
-            <Input
-              id="setup-bible-logline"
-              placeholder="一句话概括故事"
-              {...register('bibleLogline')}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="setup-bible-characters">人物</Label>
-            <Textarea
-              id="setup-bible-characters"
-              className="min-h-24"
-              {...register('bibleCharacters')}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="setup-bible-world">世界</Label>
-            <Textarea id="setup-bible-world" className="min-h-24" {...register('bibleWorld')} />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="setup-bible-tone">基调</Label>
-            <Textarea id="setup-bible-tone" className="min-h-20" {...register('bibleTone')} />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="setup-bible-rules">规则</Label>
-            <Textarea id="setup-bible-rules" className="min-h-20" {...register('bibleRules')} />
-          </div>
-
-          <div className="space-y-2 md:col-span-2">
-            <Label htmlFor="setup-bible-ending">结局方向</Label>
-            <Textarea
-              id="setup-bible-ending"
-              className="min-h-20"
-              {...register('bibleEndingDirection')}
-            />
-          </div>
-        </CardContent>
+        ) : null}
       </Card>
 
       <Dialog
@@ -850,7 +1149,9 @@ function SetupForm({ project }: { project: Project }) {
             styleDialogKind === 'writing' ? writingPresetOptions : visualPresetOptions
           }
           initialPresets={
-            styleDialogKind === 'writing' ? writingPresets : visualPresets
+            styleDialogKind === 'writing'
+              ? [primaryStyle, ...writingAccents].filter(Boolean)
+              : visualPresets
           }
           defaults={generationDefaults}
           isGenerating={generateStyles.isPending}
@@ -871,9 +1172,9 @@ function SetupForm({ project }: { project: Project }) {
               setBibleDialogOpen(false)
             }
           }}
-          title="生成故事圣经"
+          title="生成故事事实"
           presetOptions={writingPresetOptions}
-          initialPresets={writingPresets}
+          initialPresets={[primaryStyle, ...writingAccents].filter(Boolean)}
           defaults={generationDefaults}
           isGenerating={generateBible.isPending}
           onGenerate={(settings) => {
@@ -886,7 +1187,7 @@ function SetupForm({ project }: { project: Project }) {
   )
 }
 
-/** 项目设置页（设计说明 2.1）：基本信息 + 文风卡 + 画风卡 + 故事圣经。 */
+/** 项目设置页（设计说明 2.1）：故事 + 文风合同一页；高级折叠。 */
 export function SetupPage() {
   const { projectId = '' } = useParams()
   const { data: project, isPending, isError, error, refetch } = useProject(projectId)

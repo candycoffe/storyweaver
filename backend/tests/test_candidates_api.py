@@ -159,12 +159,12 @@ def test_generate_failure_keeps_old_candidates(
         model = "broken"
 
         def generate_text(
-            self, *, system: str, user: str, max_tokens: int
+            self, *, system: str, user: str, max_tokens: int, **kwargs: Any
         ) -> LLMResult:
             return LLMResult(text="x", model=self.model)
 
         def generate_json(
-            self, *, system: str, user: str, max_tokens: int, task: str
+            self, *, system: str, user: str, max_tokens: int, task: str, **kwargs: Any
         ) -> LLMResult:
             return LLMResult(text='{"candidates": ', model=self.model)
 

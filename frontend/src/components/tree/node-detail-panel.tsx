@@ -12,8 +12,10 @@ import {
   useUpdateNode,
 } from '@/api/tree'
 import type { StoryNode } from '@/api/types'
+import { ContentDirectionFields } from '@/components/generation/content-direction-fields'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -69,11 +71,16 @@ export function NodeDetailPanel({
   const generateContent = useGenerateNodeContent(projectId)
   const polishContent = usePolishNodeContent(projectId)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [pendingAiKind, setPendingAiKind] = useState<'generate' | 'polish' | null>(
+    null,
+  )
+  const [briefKind, setBriefKind] = useState<'generate' | 'polish' | null>(null)
 
   const {
     control,
     register,
     handleSubmit,
+    getValues,
     reset,
     setValue,
     formState: { errors, isDirty, isSubmitting },
@@ -92,18 +99,22 @@ export function NodeDetailPanel({
     )
   }
 
+  function nodePayload(values: NodeFormValues) {
+    return {
+      title: values.title.trim(),
+      summary: values.summary.trim(),
+      core: values.core.trim(),
+      content: values.content.trim() || null,
+      writing_mode: values.writingMode,
+    }
+  }
+
   const onSave = handleSubmit(async (values) => {
     setActionError(null)
     try {
       await updateNode.mutateAsync({
         nodeId: node.id,
-        payload: {
-          title: values.title.trim(),
-          summary: values.summary.trim(),
-          core: values.core.trim(),
-          content: values.content.trim() || null,
-          writing_mode: values.writingMode,
-        },
+        payload: nodePayload(values),
       })
       reset(values)
     } catch (error) {
@@ -129,19 +140,76 @@ export function NodeDetailPanel({
     }
   }
 
-  async function handleGenerateContent(kind: 'generate' | 'polish') {
+  async function generateWithBrief(payload: {
+    direction: string
+    relaxedRuleIds: string[]
+  }) {
+    const kind = briefKind
+    if (!kind) {
+      return
+    }
     setActionError(null)
     try {
       const result =
         kind === 'polish'
-          ? await polishContent.mutateAsync({ nodeId: node.id, writingMode })
-          : await generateContent.mutateAsync({ nodeId: node.id, writingMode })
+          ? await polishContent.mutateAsync({
+              nodeId: node.id,
+              writingMode,
+              direction: payload.direction,
+              relaxedRuleIds: payload.relaxedRuleIds,
+            })
+          : await generateContent.mutateAsync({
+              nodeId: node.id,
+              writingMode,
+              direction: payload.direction,
+              relaxedRuleIds: payload.relaxedRuleIds,
+            })
       reset(toFormValues(result.node))
+      setBriefKind(null)
     } catch (error) {
       setActionError(
         readableError(error, kind === 'polish' ? '润色失败，请重试' : '生成正文失败，请重试'),
       )
     }
+  }
+
+  function requestGenerateContent(kind: 'generate' | 'polish') {
+    setActionError(null)
+    if (isDirty) {
+      setPendingAiKind(kind)
+      return
+    }
+    setBriefKind(kind)
+  }
+
+  async function saveThenGenerate() {
+    const kind = pendingAiKind
+    if (!kind) {
+      return
+    }
+    setActionError(null)
+    try {
+      const values = getValues()
+      await updateNode.mutateAsync({
+        nodeId: node.id,
+        payload: nodePayload(values),
+      })
+      reset(values)
+      setPendingAiKind(null)
+      setBriefKind(kind)
+    } catch (error) {
+      setActionError(readableError(error, '保存失败，请重试'))
+    }
+  }
+
+  function discardThenGenerate() {
+    const kind = pendingAiKind
+    if (!kind) {
+      return
+    }
+    reset(toFormValues(node))
+    setPendingAiKind(null)
+    setBriefKind(kind)
   }
 
   return (
@@ -179,6 +247,9 @@ export function NodeDetailPanel({
           {errors.summary ? (
             <p className="text-xs text-destructive">{errors.summary.message}</p>
           ) : null}
+          <p className="text-xs text-muted-foreground">
+            可以写 2–3 个节拍，例如：发现牙 → 想起迟到 → 出门赶地铁；正文按这个事件链写。
+          </p>
         </div>
 
         <div className="space-y-1.5">
@@ -232,7 +303,7 @@ export function NodeDetailPanel({
                   (writingMode === 'polish' && !contentValue.trim())
                 }
                 onClick={() =>
-                  void handleGenerateContent(
+                  requestGenerateContent(
                     writingMode === 'polish' ? 'polish' : 'generate',
                   )
                 }
@@ -317,6 +388,72 @@ export function NodeDetailPanel({
           删除节点及子分支
         </Button>
       </div>
+
+      <Dialog
+        open={briefKind !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setBriefKind(null)
+          }
+        }}
+        title="写作方向"
+        description="先定这一次往哪改；方向和文风合同冲突时，由你决定按合同还是本次放宽。"
+        className="max-w-3xl"
+      >
+        {briefKind ? (
+          <ContentDirectionFields
+            key={`${node.id}-${briefKind}`}
+            node={node}
+            mode={briefKind}
+            onConfirm={generateWithBrief}
+            isGenerating={generateContent.isPending || polishContent.isPending}
+            error={actionError}
+            confirmLabel="按这个方向生成"
+          />
+        ) : null}
+      </Dialog>
+
+      <Dialog
+        open={pendingAiKind !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPendingAiKind(null)
+          }
+        }}
+        title="节点有未保存修改"
+        description="先保存或放弃这些修改，然后进入写作方向页；AI 会基于已保存版本生成。"
+      >
+        <div className="space-y-3">
+          {actionError ? <p className="text-sm text-destructive">{actionError}</p> : null}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setPendingAiKind(null)}
+            >
+              取消
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="text-destructive"
+              onClick={discardThenGenerate}
+            >
+              放弃修改并选方向
+            </Button>
+            <Button
+              type="button"
+              disabled={updateNode.isPending}
+              onClick={() => void saveThenGenerate()}
+            >
+              {updateNode.isPending ? (
+                <Loader2 className="animate-spin" aria-hidden="true" />
+              ) : null}
+              保存后选方向
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   )
 }

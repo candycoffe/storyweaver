@@ -96,9 +96,9 @@ def render_generation_settings(
         return ""
 
     return (
-        "【用户 AI 写作设置（可选）】\n"
+        "【本次内容边界（只限制写什么，不限制怎么写）】\n"
         + "\n".join(parts)
-        + "\n请在保持项目事实、已有情节和用户声口的前提下遵守以上设置；未填写的项忽略。"
+        + "\n以上只作为内容边界；文笔以文风合同为准。未填写的项忽略。"
     )
 
 
@@ -108,6 +108,11 @@ def apply_generation_settings(
     project: Project,
     override: GenerationSettings | None = None,
 ) -> str:
-    """把设置块追加到 user prompt；空设置保持原样。"""
+    """把设置块插入 user prompt；有末尾自检时放在自检之前。"""
     block = render_generation_settings(session, project, override)
-    return f"{user}\n\n{block}" if block else user
+    if not block:
+        return user
+    marker = "【最后提醒｜输出前自检】"
+    if marker in user:
+        return user.replace(marker, f"{block}\n\n{marker}", 1)
+    return f"{user}\n\n{block}"

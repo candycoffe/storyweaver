@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
 import httpx
 import pytest
@@ -40,11 +41,13 @@ class InvalidJsonThenValidProvider:
     def __init__(self) -> None:
         self.json_calls = 0
 
-    def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+    def generate_text(
+            self, *, system: str, user: str, max_tokens: int, **kwargs: Any
+        ) -> LLMResult:
         return LLMResult(text="文本", model=self.model)
 
     def generate_json(
-        self, *, system: str, user: str, max_tokens: int, task: str
+        self, *, system: str, user: str, max_tokens: int, task: str, **kwargs: Any
     ) -> LLMResult:
         self.json_calls += 1
         text = "这不是 JSON" if self.json_calls == 1 else '{"ok": true}'
@@ -58,14 +61,16 @@ class RetryableErrorProvider:
     def __init__(self) -> None:
         self.calls = 0
 
-    def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+    def generate_text(
+            self, *, system: str, user: str, max_tokens: int, **kwargs: Any
+        ) -> LLMResult:
         self.calls += 1
         if self.calls == 1:
             raise AppError(504, "LLM_TIMEOUT", "模型调用超时", True)
         return LLMResult(text="恢复", model=self.model)
 
     def generate_json(
-        self, *, system: str, user: str, max_tokens: int, task: str
+        self, *, system: str, user: str, max_tokens: int, task: str, **kwargs: Any
     ) -> LLMResult:
         return LLMResult(text="{}", model=self.model)
 
@@ -222,6 +227,75 @@ def test_deepseek_provider_json_mode_and_truncation() -> None:
     assert caught.value.code == "LLM_TRUNCATED"
 
 
+def test_deepseek_provider_sends_content_sampling_options() -> None:
+    captured: dict[str, object] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["body"] = json.loads(request.content)
+        return httpx.Response(
+            200,
+            json={
+                "model": "deepseek-flash",
+                "choices": [{"message": {"content": "OK"}}],
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    provider = DeepSeekProvider(
+        api_key="test-key",
+        base_url="https://example.test",
+        model="deepseek-flash",
+        client=client,
+    )
+    provider.generate_text(
+        system="system",
+        user="user",
+        max_tokens=10,
+        temperature=1.2,
+        thinking=False,
+    )
+    body = captured["body"]
+    assert isinstance(body, dict)
+    assert body["temperature"] == 1.2
+    assert body["thinking"] == {"type": "disabled"}
+
+
+def test_deepseek_provider_retries_without_unsupported_options() -> None:
+    bodies: list[dict[str, object]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        bodies.append(body)
+        if "thinking" in body:
+            return httpx.Response(400, json={"error": "unsupported"})
+        return httpx.Response(
+            200,
+            json={
+                "model": "deepseek-flash",
+                "choices": [{"message": {"content": "OK"}}],
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    provider = DeepSeekProvider(
+        api_key="test-key",
+        base_url="https://example.test",
+        model="deepseek-flash",
+        client=client,
+    )
+    result = provider.generate_text(
+        system="system",
+        user="user",
+        max_tokens=10,
+        temperature=1.2,
+        thinking=False,
+    )
+    assert result.text == "OK"
+    assert len(bodies) == 2
+    assert "thinking" not in bodies[1]
+    assert "temperature" not in bodies[1]
+
+
 def test_deepseek_provider_requires_key() -> None:
     provider = DeepSeekProvider(
         api_key=None,
@@ -261,7 +335,7 @@ def test_unexpected_provider_error_is_logged(session_factory: sessionmaker) -> N
             raise RuntimeError("boom")
 
         def generate_json(
-            self, *, system: str, user: str, max_tokens: int, task: str
+            self, *, system: str, user: str, max_tokens: int, task: str, **kwargs: Any
         ) -> LLMResult:
             raise RuntimeError("boom")
 

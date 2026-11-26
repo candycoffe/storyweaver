@@ -26,10 +26,25 @@ class LLMProvider(Protocol):
     name: str
     model: str
 
-    def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
-        """生成纯文本。"""
+    def generate_text(
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        temperature: float | None = None,
+        thinking: bool | None = None,
+    ) -> LLMResult:
+        """生成纯文本；temperature/thinking 由 provider 决定是否支持。"""
 
     def generate_json(
-        self, *, system: str, user: str, max_tokens: int, task: str
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        task: str,
+        temperature: float | None = None,
+        thinking: bool | None = None,
     ) -> LLMResult:
         """生成 JSON 文本；`task` 用于 fake provider 选择固定响应。"""

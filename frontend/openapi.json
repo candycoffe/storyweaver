@@ -300,6 +300,60 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/style-card:audit": {
+      "post": {
+        "tags": [
+          "projects",
+          "generation"
+        ],
+        "summary": "Audit Project Style Card",
+        "description": "只读体检：用当前表单值（或已保存值）检查文风卡冲突，不写库。",
+        "operationId": "audit_project_style_card_api_v1_projects__project_id__style_card_audit_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StyleAuditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleAuditRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/tree": {
       "get": {
         "tags": [
@@ -432,6 +486,59 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CandidateListRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/content:brief": {
+      "post": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Content Brief",
+        "description": "生成前方向建议 + 冲突检查；不写节点、不写版本。",
+        "operationId": "content_brief_api_v1_nodes__node_id__content_brief_post",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentBriefRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentBriefRead"
                 }
               }
             }
@@ -1824,6 +1931,86 @@
         "title": "CandidateListRead",
         "description": "候选生成结果；候选已落库为 `candidate` 节点，可直接编辑/选中。"
       },
+      "ContentBriefRead": {
+        "properties": {
+          "directions": {
+            "items": {
+              "$ref": "#/components/schemas/DirectionSuggestionRead"
+            },
+            "type": "array",
+            "title": "Directions"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/DirectionConflictRead"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          },
+          "contract_rules": {
+            "items": {
+              "$ref": "#/components/schemas/StyleRuleRead"
+            },
+            "type": "array",
+            "title": "Contract Rules"
+          },
+          "has_content": {
+            "type": "boolean",
+            "title": "Has Content"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationMeta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "directions",
+          "conflicts",
+          "contract_rules",
+          "has_content"
+        ],
+        "title": "ContentBriefRead"
+      },
+      "ContentBriefRequest": {
+        "properties": {
+          "use_ai": {
+            "type": "boolean",
+            "title": "Use Ai",
+            "default": false
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "generate",
+              "polish"
+            ],
+            "title": "Mode",
+            "default": "generate"
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          }
+        },
+        "type": "object",
+        "title": "ContentBriefRequest",
+        "description": "生成前「写作方向」页：static/AI 建议 + 方向冲突检查。"
+      },
       "ContentGenerateRequest": {
         "properties": {
           "instruction": {
@@ -1854,6 +2041,25 @@
             ],
             "title": "Writing Mode"
           },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction"
+          },
+          "relaxed_rule_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Relaxed Rule Ids"
+          },
           "preview": {
             "type": "boolean",
             "title": "Preview",
@@ -1872,6 +2078,67 @@
         },
         "type": "object",
         "title": "ContentGenerateRequest"
+      },
+      "DirectionConflictRead": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "positive": {
+            "type": "string",
+            "title": "Positive"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "label",
+          "positive",
+          "reason"
+        ],
+        "title": "DirectionConflictRead"
+      },
+      "DirectionSuggestionRead": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "static",
+              "ai"
+            ],
+            "title": "Source",
+            "default": "static"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "DirectionSuggestionRead"
       },
       "ExportCheckRead": {
         "properties": {
@@ -1950,6 +2217,39 @@
               }
             ],
             "title": "Completion Tokens"
+          },
+          "style_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Style Hash"
+          },
+          "temperature": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature"
+          },
+          "thinking": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thinking"
           }
         },
         "type": "object",
@@ -4249,6 +4549,89 @@
         "title": "StoryTreeRead",
         "description": "整棵树 + 当前路径（设计说明 5.2 `GET /projects/{id}/tree`）。"
       },
+      "StyleAuditRead": {
+        "properties": {
+          "primary": {
+            "type": "string",
+            "title": "Primary"
+          },
+          "accent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent"
+          },
+          "granularity": {
+            "type": "string",
+            "title": "Granularity"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/StyleRuleRead"
+            },
+            "type": "array",
+            "title": "Rules"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "sample_stats": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Sample Stats"
+          }
+        },
+        "type": "object",
+        "required": [
+          "primary",
+          "accent",
+          "granularity",
+          "rules",
+          "warnings",
+          "sample_stats"
+        ],
+        "title": "StyleAuditRead"
+      },
+      "StyleAuditRequest": {
+        "properties": {
+          "writing_style": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Writing Style"
+          },
+          "story_bible": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Story Bible"
+          }
+        },
+        "type": "object",
+        "title": "StyleAuditRequest",
+        "description": "设置页只读体检：用当前表单值，不写库。"
+      },
       "StyleCardContext": {
         "properties": {
           "presets": {
@@ -4382,6 +4765,39 @@
         },
         "type": "object",
         "title": "StyleCardsGenerateRequest"
+      },
+      "StyleRuleRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "original": {
+            "type": "string",
+            "title": "Original"
+          },
+          "positive": {
+            "type": "string",
+            "title": "Positive"
+          },
+          "check": {
+            "type": "string",
+            "title": "Check"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "original",
+          "positive",
+          "check"
+        ],
+        "title": "StyleRuleRead"
       },
       "ValidationError": {
         "properties": {

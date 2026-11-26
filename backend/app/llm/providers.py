@@ -25,7 +25,15 @@ class FakeProvider:
     def __init__(self, *, model: str = "fake") -> None:
         self.model = model
 
-    def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+    def generate_text(
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        temperature: float | None = None,
+        thinking: bool | None = None,
+    ) -> LLMResult:
         text = f"【假模型】{user.strip()[:240]}"
         return LLMResult(
             text=text,
@@ -35,7 +43,14 @@ class FakeProvider:
         )
 
     def generate_json(
-        self, *, system: str, user: str, max_tokens: int, task: str
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        task: str,
+        temperature: float | None = None,
+        thinking: bool | None = None,
     ) -> LLMResult:
         payload: Any
         if task == "candidates":
@@ -52,6 +67,23 @@ class FakeProvider:
                         "purpose": "测试",
                     }
                     for index in range(count)
+                ]
+            }
+        elif task == "content_directions":
+            payload = {
+                "directions": [
+                    {
+                        "text": "把心理压成一句，其余用动作",
+                        "reason": "当前正文心理描写偏多",
+                    },
+                    {
+                        "text": "节奏更紧：把过渡压成一句",
+                        "reason": "事件推进可以更快",
+                    },
+                    {
+                        "text": "结尾停在动作上",
+                        "reason": "避免总结与升华",
+                    },
                 ]
             }
         elif task == "story_bible":
@@ -176,7 +208,14 @@ class DeepSeekProvider:
         self._client.close()
 
     def _chat(
-        self, *, system: str, user: str, max_tokens: int, json_mode: bool = False
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        json_mode: bool = False,
+        temperature: float | None = None,
+        thinking: bool | None = None,
     ) -> LLMResult:
         if not self.api_key:
             raise AppError(
@@ -197,16 +236,35 @@ class DeepSeekProvider:
         }
         if json_mode:
             payload["response_format"] = {"type": "json_object"}
+        if temperature is not None:
+            payload["temperature"] = temperature
+        if thinking is not None:
+            payload["thinking"] = {"type": "enabled" if thinking else "disabled"}
+
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+        }
+
+        def post(body: dict[str, Any]) -> httpx.Response:
+            return self._client.post(
+                f"{self.base_url}/chat/completions",
+                headers=headers,
+                json=body,
+            )
 
         try:
-            response = self._client.post(
-                f"{self.base_url}/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {self.api_key}",
-                    "Content-Type": "application/json",
-                },
-                json=payload,
-            )
+            response = post(payload)
+            # 某些模型/代理会拒绝 thinking/temperature；去掉后重试一次。
+            if response.status_code == 400 and (
+                "thinking" in payload or "temperature" in payload
+            ):
+                fallback = {
+                    key: value
+                    for key, value in payload.items()
+                    if key not in ("thinking", "temperature")
+                }
+                response = post(fallback)
         except httpx.TimeoutException as exc:
             raise AppError(504, "LLM_TIMEOUT", "模型调用超时", True) from exc
         except httpx.HTTPError as exc:
@@ -262,13 +320,33 @@ class DeepSeekProvider:
             completion_tokens=usage.get("completion_tokens"),
         )
 
-    def generate_text(self, *, system: str, user: str, max_tokens: int) -> LLMResult:
+    def generate_text(
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        temperature: float | None = None,
+        thinking: bool | None = None,
+    ) -> LLMResult:
         return self._chat(
-            system=system, user=user, max_tokens=max_tokens, json_mode=False
+            system=system,
+            user=user,
+            max_tokens=max_tokens,
+            json_mode=False,
+            temperature=temperature,
+            thinking=thinking,
         )
 
     def generate_json(
-        self, *, system: str, user: str, max_tokens: int, task: str
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        task: str,
+        temperature: float | None = None,
+        thinking: bool | None = None,
     ) -> LLMResult:
         json_system = f"{system}\n\n只输出合法 JSON，不要 Markdown 代码块或额外解释。"
         return self._chat(
@@ -276,4 +354,6 @@ class DeepSeekProvider:
             user=user,
             max_tokens=max_tokens,
             json_mode=True,
+            temperature=temperature,
+            thinking=thinking,
         )

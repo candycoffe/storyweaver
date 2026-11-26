@@ -12,7 +12,6 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
 import { useGenerationSettingsActions } from '@/lib/generation-settings'
-import { WRITING_STYLE_PRESETS } from '@/lib/style-presets'
 
 interface GenerationSettingsDialogProps {
   open: boolean
@@ -32,11 +31,6 @@ const SETTING_TYPE_LABELS: Record<string, string> = {
   prop: '道具',
 }
 
-function asStringList(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === 'string')
-    : []
-}
 
 /** 顶部「AI 写作设置」：项目默认 + 本次临时覆盖；所有字段可选。 */
 export function GenerationSettingsDialog({
@@ -50,7 +44,7 @@ export function GenerationSettingsDialog({
       open={open}
       onOpenChange={onOpenChange}
       title="AI 写作设置（可选）"
-      description="预设、规则、边界和参考都可以留空；留空项不会进入提示词。"
+      description="规则、边界和参考都可以留空；视角/句法/用词/标点请写在文风卡，这里只写内容边界。"
       className="max-w-2xl"
     >
       {projectQuery.isPending ? (
@@ -87,14 +81,6 @@ function GenerationSettingsForm({
   const initial: GenerationSettings =
     override ?? project.generation_settings ?? {}
 
-  const customWritingPresets = asStringList(
-    (project.writing_style as Record<string, unknown> | null)?.custom_presets,
-  )
-  const presetOptions = Array.from(
-    new Set([...WRITING_STYLE_PRESETS, ...customWritingPresets]),
-  )
-
-  const [presets, setPresets] = useState<string[]>(initial.presets ?? [])
   const [rules, setRules] = useState(initial.rules ?? '')
   const [limits, setLimits] = useState(initial.limits ?? '')
   const [referenceText, setReferenceText] = useState(initial.reference_text ?? '')
@@ -110,14 +96,6 @@ function GenerationSettingsForm({
   const nodeMap = new Map(nodes.map((node) => [node.id, node]))
   const settingMap = new Map(settingItems.map((item) => [item.id, item]))
 
-  function togglePreset(value: string) {
-    setPresets((current) =>
-      current.includes(value)
-        ? current.filter((item) => item !== value)
-        : [...current, value],
-    )
-  }
-
   function toggleNode(id: string) {
     setNodeIds((current) =>
       current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
@@ -131,7 +109,6 @@ function GenerationSettingsForm({
   }
 
   function clearAll() {
-    setPresets([])
     setRules('')
     setLimits('')
     setReferenceText('')
@@ -143,7 +120,8 @@ function GenerationSettingsForm({
   async function handleApply() {
     setError(null)
     const payload: GenerationSettings = {
-      presets,
+      // 预设已合并到文风卡；这里清空，避免同一风格在两处重复加权。
+      presets: [],
       rules: rules.trim() || null,
       limits: limits.trim() || null,
       reference_text: referenceText.trim() || null,
@@ -151,7 +129,6 @@ function GenerationSettingsForm({
       reference_setting_ids: settingIds,
     }
     const isEmpty =
-      presets.length === 0 &&
       !payload.rules &&
       !payload.limits &&
       !payload.reference_text &&
@@ -159,7 +136,8 @@ function GenerationSettingsForm({
       settingIds.length === 0
 
     if (onlyThisTime) {
-      setOverride(isEmpty ? null : payload)
+      // 空设置也要显式覆盖项目默认，不能回落到旧规则。
+      setOverride(payload)
       onClose()
       return
     }
@@ -178,37 +156,13 @@ function GenerationSettingsForm({
 
   return (
     <div className="space-y-5">
-      <section className="space-y-2">
-        <div className="flex items-center gap-2">
-          <Label>预设</Label>
-          <span className="text-xs text-muted-foreground">可多选</span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {presetOptions.map((option) => (
-            <Button
-              key={option}
-              type="button"
-              size="sm"
-              variant={presets.includes(option) ? 'default' : 'outline'}
-              aria-pressed={presets.includes(option)}
-              onClick={() => togglePreset(option)}
-            >
-              {option}
-            </Button>
-          ))}
-        </div>
-        {presetOptions.length === 0 ? (
-          <p className="text-xs text-muted-foreground">还没有可选预设。</p>
-        ) : null}
-      </section>
-
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="generation-rules">规则（可选）</Label>
           <Textarea
             id="generation-rules"
             rows={3}
-            placeholder="例：不解释主题；段落结尾不升华；对白允许打断。"
+            placeholder="例：不新增主要人物；不出现集中暴力；对白不超过 3 轮。"
             value={rules}
             onChange={(event) => setRules(event.target.value)}
           />
@@ -218,12 +172,16 @@ function GenerationSettingsForm({
           <Textarea
             id="generation-limits"
             rows={3}
-            placeholder="例：第一人称过去时；单章不超过 800 字；不新增主要人物。"
+            placeholder="例：单章不超过 800 字；只写当前节点的一件事。"
             value={limits}
             onChange={(event) => setLimits(event.target.value)}
           />
         </div>
       </div>
+
+      <p className="text-xs text-muted-foreground">
+        视角、句法、用词、标点请写在文风卡；这里只写本次内容边界。
+      </p>
 
       <section className="space-y-2">
         <Label htmlFor="generation-reference-text">参考文字（可选）</Label>

@@ -71,13 +71,23 @@ class LLMService:
         self.session.commit()
 
     def generate_text(
-        self, *, endpoint: str, system: str, user: str
+        self,
+        *,
+        endpoint: str,
+        system: str,
+        user: str,
+        temperature: float | None = None,
+        thinking: bool | None = None,
     ) -> LLMResult:
         for attempt in range(MAX_ATTEMPTS):
             started = time.perf_counter()
             try:
                 result = self.provider.generate_text(
-                    system=system, user=user, max_tokens=self.max_output_tokens
+                    system=system,
+                    user=user,
+                    max_tokens=self.max_output_tokens,
+                    temperature=temperature,
+                    thinking=thinking,
                 )
             except AppError as exc:
                 latency_ms = int((time.perf_counter() - started) * 1000)
@@ -114,7 +124,14 @@ class LLMService:
         raise AssertionError("unreachable")
 
     def generate_json(
-        self, *, endpoint: str, system: str, user: str, task: str
+        self,
+        *,
+        endpoint: str,
+        system: str,
+        user: str,
+        task: str,
+        temperature: float | None = None,
+        thinking: bool | None = None,
     ) -> tuple[Any, LLMResult]:
         for attempt in range(MAX_ATTEMPTS):
             started = time.perf_counter()
@@ -124,6 +141,8 @@ class LLMService:
                     user=user,
                     max_tokens=self.max_output_tokens,
                     task=task,
+                    temperature=temperature,
+                    thinking=thinking,
                 )
             except AppError as exc:
                 latency_ms = int((time.perf_counter() - started) * 1000)
