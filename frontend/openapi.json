@@ -354,6 +354,60 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/generation-settings:preview": {
+      "post": {
+        "tags": [
+          "projects",
+          "generation"
+        ],
+        "summary": "Preview Generation Settings",
+        "description": "只读预览：返回会拼进 prompt 的设置块，不写库。",
+        "operationId": "preview_generation_settings_api_v1_projects__project_id__generation_settings_preview_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerationSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerationSettingsPreviewRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/tree": {
       "get": {
         "tags": [
@@ -1854,6 +1908,55 @@
   },
   "components": {
     "schemas": {
+      "AuditIssueRead": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "title": "Severity"
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          },
+          "excerpt": {
+            "type": "string",
+            "title": "Excerpt"
+          },
+          "suggestion": {
+            "type": "string",
+            "title": "Suggestion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "label",
+          "severity",
+          "start",
+          "end",
+          "excerpt",
+          "suggestion"
+        ],
+        "title": "AuditIssueRead",
+        "description": "一条生成后体检问题；start/end 是原文坐标，聚合问题用 0/0。"
+      },
       "Body_upload_reference_image_api_v1_setting_items__item_id__references_post": {
         "properties": {
           "file": {
@@ -2268,6 +2371,18 @@
             "type": "array",
             "title": "Presets"
           },
+          "constraints": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 4000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Constraints"
+          },
           "rules": {
             "anyOf": [
               {
@@ -2323,6 +2438,28 @@
         "title": "GenerationSettings",
         "description": "可选的 AI 写作设置；空项不进入提示词。"
       },
+      "GenerationSettingsPreviewRead": {
+        "properties": {
+          "block": {
+            "type": "string",
+            "title": "Block"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "block",
+          "counts"
+        ],
+        "title": "GenerationSettingsPreviewRead",
+        "description": "设置预览：返回真正会拼进 prompt 的文本块与计数。"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -2375,6 +2512,16 @@
           },
           "meta": {
             "$ref": "#/components/schemas/GenerationMeta"
+          },
+          "audit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextAuditRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -4798,6 +4945,37 @@
           "check"
         ],
         "title": "StyleRuleRead"
+      },
+      "TextAuditRead": {
+        "properties": {
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/AuditIssueRead"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "stats": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Stats"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Counts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "issues",
+          "stats",
+          "counts"
+        ],
+        "title": "TextAuditRead",
+        "description": "确定性体检结果：问题清单 + 可观察统计；不产生“AI 味总分”。"
       },
       "ValidationError": {
         "properties": {

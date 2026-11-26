@@ -2,8 +2,12 @@ import { useState } from 'react'
 import { Loader2, RefreshCw, Sparkles } from 'lucide-react'
 
 import { usePreviewNodeContent, type ContentPreviewMode } from '@/api/tree'
-import type { StoryNode } from '@/api/types'
+import type { StoryNode, TextAudit } from '@/api/types'
 import { ContentDirectionFields } from '@/components/generation/content-direction-fields'
+import {
+  ContentAuditPanel,
+  auditRewriteInstruction,
+} from '@/components/tree/content-audit-panel'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -15,6 +19,7 @@ interface PreviewResult {
   model: string
   completionTokens: number | null
   styleHash: string | null
+  audit: TextAudit | null
 }
 
 interface AiRewriteDialogProps {
@@ -53,10 +58,13 @@ export function AiRewriteDialog({
         ? 'AI 重写本章'
         : 'AI 起草本章'
 
-  async function handleGenerate(payload: {
-    direction: string
-    relaxedRuleIds: string[]
-  }) {
+  async function handleGenerate(
+    payload: {
+      direction: string
+      relaxedRuleIds: string[]
+    },
+    instruction?: string,
+  ) {
     if (!node || !canPreview) {
       return
     }
@@ -65,6 +73,7 @@ export function AiRewriteDialog({
       const response = await preview.mutateAsync({
         nodeId: node.id,
         mode,
+        instruction,
         direction: payload.direction,
         relaxedRuleIds: payload.relaxedRuleIds,
       })
@@ -73,6 +82,7 @@ export function AiRewriteDialog({
         model: response.meta.model,
         completionTokens: response.meta.completion_tokens,
         styleHash: response.meta.style_hash ?? null,
+        audit: response.audit ?? null,
       })
       setLastBrief(payload)
     } catch (caught) {
@@ -128,6 +138,22 @@ export function AiRewriteDialog({
               </div>
             </section>
           </div>
+
+          {result.audit ? (
+            <ContentAuditPanel
+              audit={result.audit}
+              isRewriting={preview.isPending}
+              onRewrite={
+                result.audit.issues.length > 0
+                  ? () =>
+                      void handleGenerate(
+                        lastBrief ?? { direction: '', relaxedRuleIds: [] },
+                        auditRewriteInstruction(result.audit!),
+                      )
+                  : undefined
+              }
+            />
+          ) : null}
 
           {result.completionTokens ? (
             <p className="text-xs text-muted-foreground">

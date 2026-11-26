@@ -12,6 +12,7 @@ import {
   useUploadSettingReference,
 } from '@/api/settings'
 import type { SettingItem } from '@/api/types'
+import { HelpButton } from '@/components/help/help-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -243,9 +244,6 @@ export function BiblePage() {
       <div className="flex flex-wrap items-start gap-3">
         <div className="mr-auto">
           <h2 className="text-xl font-semibold">设定集</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            人物 / 场景 / 道具卡，AI 描述 + 视图提示词，供分镜引用。
-          </p>
         </div>
         <Badge variant="secondary">共 {items.length} 张</Badge>
         <div className="flex gap-2">
@@ -335,25 +333,29 @@ export function BiblePage() {
                       {selected.name}
                       <Badge variant="outline">{TYPE_META[selected.type].label}</Badge>
                     </CardTitle>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {TYPE_META[selected.type].hint}
-                    </p>
-                  </div>
+                                      </div>
                   <div className="flex gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      disabled={generateItem.isPending}
-                      onClick={() => void handleGenerate()}
-                    >
-                      {generateItem.isPending ? (
-                        <Loader2 className="animate-spin" aria-hidden="true" />
-                      ) : (
-                        <Sparkles aria-hidden="true" />
-                      )}
-                      {generateItem.isPending ? '生成中…' : 'AI 生成设定'}
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={generateItem.isPending}
+                        onClick={() => void handleGenerate()}
+                      >
+                        {generateItem.isPending ? (
+                          <Loader2 className="animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Sparkles aria-hidden="true" />
+                        )}
+                        {generateItem.isPending ? '生成中…' : 'AI 生成设定'}
+                      </Button>
+                      <HelpButton
+                        section="bible"
+                        block="ai-generate"
+                        label="AI 生成设定"
+                      />
+                    </div>
                     <Button
                       type="button"
                       size="sm"
@@ -470,7 +472,7 @@ export function BiblePage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>参考图（最多 3 张，jpg/png/webp，≤5MB）</Label>
+                  <Label>参考图</Label>
                   <div className="flex flex-wrap items-center gap-3">
                     {selected.reference_images.map((image) => (
                       <img

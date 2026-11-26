@@ -55,6 +55,9 @@ def test_generate_content_saves_and_records_later_revision(
     assert len(body["meta"]["style_hash"]) == 12
     assert body["meta"]["temperature"] == 1.2
     assert body["meta"]["thinking"] is False
+    assert body["audit"] is not None
+    assert body["audit"]["stats"]["chars"] > 0
+    assert isinstance(body["audit"]["issues"], list)
 
     revisions = client.get(f"{NODES_URL}/{node['id']}/revisions").json()["revisions"]
     assert revisions == []

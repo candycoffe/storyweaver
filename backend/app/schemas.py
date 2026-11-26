@@ -25,11 +25,20 @@ class GenerationSettings(BaseModel):
     """可选的 AI 写作设置；空项不进入提示词。"""
 
     presets: list[str] = Field(default_factory=list)
+    # 新版只写 constraints；rules/limits 保留给旧项目与旧客户端。
+    constraints: str | None = Field(default=None, max_length=4000)
     rules: str | None = Field(default=None, max_length=2000)
     limits: str | None = Field(default=None, max_length=2000)
     reference_text: str | None = Field(default=None, max_length=4000)
     reference_node_ids: list[str] = Field(default_factory=list)
     reference_setting_ids: list[str] = Field(default_factory=list)
+
+
+class GenerationSettingsPreviewRead(BaseModel):
+    """设置预览：返回真正会拼进 prompt 的文本块与计数。"""
+
+    block: str
+    counts: dict[str, int]
 
 
 class ProjectCreate(BaseModel):
@@ -550,12 +559,33 @@ class NodeRead(BaseModel):
     updated_at: str
 
 
+class AuditIssueRead(BaseModel):
+    """一条生成后体检问题；start/end 是原文坐标，聚合问题用 0/0。"""
+
+    rule_id: str
+    label: str
+    severity: Literal["error", "warning", "info"]
+    start: int
+    end: int
+    excerpt: str
+    suggestion: str
+
+
+class TextAuditRead(BaseModel):
+    """确定性体检结果：问题清单 + 可观察统计；不产生“AI 味总分”。"""
+
+    issues: list[AuditIssueRead]
+    stats: dict[str, Any]
+    counts: dict[str, int]
+
+
 class NodeContentRead(BaseModel):
     """正文生成/润色结果；默认写回节点，`preview` 时节点保持不变。"""
 
     content: str
     node: NodeRead
     meta: GenerationMeta
+    audit: TextAuditRead | None = None
 
 
 class NodeRevisionRead(BaseModel):

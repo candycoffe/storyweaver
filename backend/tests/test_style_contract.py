@@ -8,6 +8,7 @@ from app.llm.context import build_content_prompt
 from app.llm.generation_settings import apply_generation_settings
 from app.llm.style_contract import (
     audit_style_card,
+    audit_text,
     compile_style_contract,
     detect_direction_conflicts,
     relax_contract,
@@ -248,3 +249,26 @@ def test_generation_settings_are_inserted_before_final_reminder() -> None:
         GenerationSettings(rules="不新增主要人物"),
     )
     assert result.index("本次内容边界") < result.index("【最后提醒")
+
+
+def test_audit_text_flags_meta_binary_and_first_person() -> None:
+    contract = compile_style_contract(_project())
+    text = (
+        "他站在门口，没有立刻进去。"
+        "不是他不想走，而是他不能走。"
+        "我跟着他进了走廊。"
+        "总之，事情就是这样。"
+    )
+    audit = audit_text(text, contract)
+    ids = {issue["rule_id"] for issue in audit["issues"]}
+    assert "ai.binary_contrast" in ids
+    assert "ai.first_person_leak" in ids
+    assert "ai.meta_discourse" in ids
+    assert audit["stats"]["sentences"] >= 4
+    assert audit["stats"]["sentence_cv"] >= 0
+
+
+def test_audit_text_clean_text_has_no_errors() -> None:
+    contract = compile_style_contract(_project())
+    audit = audit_text("他把钥匙放在桌上，出门。风从门缝里进来。", contract)
+    assert not any(issue["severity"] == "error" for issue in audit["issues"])

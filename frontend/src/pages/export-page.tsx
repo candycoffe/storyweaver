@@ -8,6 +8,7 @@ import {
   useExportPreview,
   type ExportFormat,
 } from '@/api/export'
+import { HelpButton } from '@/components/help/help-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -53,14 +54,14 @@ export function ExportPage() {
     <div className="space-y-4">
       <div>
         <h2 className="text-xl font-semibold">导出</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          只导出当前选中路径；未选分支不会进入文档。缺正文/设定/提示词只提示，不阻止。
-        </p>
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">导出检查</CardTitle>
+          <div className="flex items-center gap-2">
+            <CardTitle className="text-base">导出检查</CardTitle>
+            <HelpButton section="export" block="check" label="导出检查" />
+          </div>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-3">

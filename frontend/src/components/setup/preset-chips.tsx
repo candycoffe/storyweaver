@@ -13,6 +13,8 @@ interface PresetChipsProps {
   customPresets: string[]
   onChange: (next: string[]) => void
   onCustomPresetsChange: (next: string[]) => void
+  /** 主风格用 single；辅风格/禁令用默认的 multi。 */
+  mode?: 'single' | 'multi'
 }
 
 /** 主行常用预设 + 「更多」浮层（隐藏预设、自定义预设与内联新增）。 */
@@ -23,6 +25,7 @@ export function PresetChips({
   customPresets,
   onChange,
   onCustomPresetsChange,
+  mode = 'multi',
 }: PresetChipsProps) {
   const [open, setOpen] = useState(false)
   const [customDraft, setCustomDraft] = useState('')
@@ -57,6 +60,10 @@ export function PresetChips({
   )
 
   function toggle(value: string) {
+    if (mode === 'single') {
+      onChange(selected.includes(value) ? [] : [value])
+      return
+    }
     onChange(
       selected.includes(value)
         ? selected.filter((item) => item !== value)
@@ -72,7 +79,9 @@ export function PresetChips({
     if (!options.includes(value) && !customPresets.includes(value)) {
       onCustomPresetsChange([...customPresets, value])
     }
-    if (!selected.includes(value)) {
+    if (mode === 'single') {
+      onChange([value])
+    } else if (!selected.includes(value)) {
       onChange([...selected, value])
     }
     setCustomDraft('')

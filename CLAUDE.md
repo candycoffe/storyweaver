@@ -67,7 +67,7 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 安装后跑 `npm ls` 看 peer 警告；React 19 下优先升级库，不要直接 `--force`。
 
-## 当前进度（2026-11-25）
+## 当前进度（更新至 2026-11-27）
 
 - 设计说明完成 v0.1。
 - **W1 完成**：项目列表 / 设置 / 故事树可点；SQLite 7 张表；项目、树、节点、候选 mock API 打通；设定集 / 分镜 / 导出为标注 W3 的占位页。
@@ -94,6 +94,8 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 - 风格卡纯化（2026-11-25）：文风卡只写文笔（叙述声音/句法与节奏/用词与意象/对白/段落收束/禁止文笔习惯+样例）；画风卡只写视觉语言（媒介/光线/色彩/构图/质感/禁止视觉习惯）。人物、剧情、世界规则、生成约束分别归故事圣经与 AI 写作设置。`style-cards:generate` 只提炼风格特征；旧 `description`/`card` 已从现有项目数据清理，界面不再显示旧版提示。
 - **正文页（2026-11-25）**：新增第 3 步 `/projects/:id/manuscript`，左目录（序号/标题/字数、吸顶定位）+ 右全篇阅读；单章编辑、手动保存，切章/打开 AI/站内跳转拦截未保存修改（保存并继续/放弃/取消）；AI 重写按节点模式（`polish` 润色、`human` 禁用），可选要求 + 新旧并排预览，替换后仍需手动保存；缺正文占位可写或 AI 起草。后端 `content:generate` / `content:polish` 新增 `preview`，预览不写库/不写 revision，仅记 `llm_calls`。后端 **104 passed**；Playwright 验收 console/失败请求 0。
 - **文风合同与三合一设置（2026-11-26）**：新增 `llm/style_contract.py`（拆禁令/正向化/冲突检测/system 合同/末尾复述/故事事实隔离写作句）；正文 prompt 改为合同在 system、user 末尾复述，generate 路径只用摘要、旧稿不回灌，polish 旧稿只出现一次，正文移除画风卡；故事圣经生成不再读文风卡，tone≤30 字、rules 只写世界规则。provider 正文显式 `thinking=disabled` + `temperature=1.2`（400 时去掉参数重试），不发送已失效的 top_p/penalty；`GenerationMeta` 增加 style_hash/temperature/thinking。设置页三合一：第一屏 6 个输入、故事事实折叠、旧字段进高级；样例上限 500；AI 应用不覆盖主风格/3 条禁令/已有样例；`POST /projects/{id}/style-card:audit` 只读体检。P0 修复长样例截断、未保存卡、旧稿回灌、AI 覆盖、设置后置、脏表单、旧字段静默删除。后端 **127 passed**；前端 build/lint 通过；临时项目 E2E 真实生成 98 字/3 句、0 第一人称/0 感叹号；同一「怪物」数据旧稿 539 字 → 新合同 68–113 字。写作方向页已完成：`content:brief` 返回常用 5 条 + 按需 AI 建议 + 冲突；用户选「按合同执行 / 本次放宽 / 改方向」，放宽只传 `relaxed_rule_ids` 并在渲染层临时移除；Playwright E2E 请求带 `direction` + `relaxed_rule_ids=["R0","R3"]`，console/网络 0。生成后自动体检仍后置。
+- **使用说明与页面清理（2026-11-26）**：六个页面（设置/树/正文/设定集/分镜/导出）删除解释性小字（卡片标题副文案、页头说明、字段说明段落），只保留错误/计数/冲突/危险/空状态/状态徽标；弹窗内部本轮不动。顶部新增「使用说明」全局弹窗（6 步 + FAQ + 搜索，按当前页定位）；8 个大功能加「?」锚点：故事事实、文风合同、候选分支、导出检查、AI 重写、AI 生成设定、从当前路径生成分镜、生成提示词。新增 `help-content.ts` / `HelpDialog` / `HelpProvider` / `HelpButton` / `help-context.ts`，无后端、无新依赖。前端 build/lint；Playwright 覆盖全局入口、搜索、8 锚点、六页清理，console/网络 0；后端仍 127 passed。
+- **设置页简化 / AI 写作设置 / 体检闭环（2026-11-27）**：设置页默认屏收敛为「故事 + 正文怎么写」（标题、灵感、主风格单选 chips、样例折叠、5 条禁令 chips）；主题/tone/rules 进「更多故事信息」，粒度/辅风格/5 个文笔字段进「高级文风设置」Dialog；画风整体迁到分镜页（页头按钮 + 未设置提示 + 画风弹窗），设置页保存不再携带 `visual_style`。AI 写作设置弹窗：规则+边界合并为 `constraints`（旧 rules/limits 自动合并兼容），参考资料改折叠行 + 节点/设定卡选择器，生效范围改「项目默认/仅本次」，新增 `generation-settings:preview` 与「本次将注入」预览；生成前 Brief 只显示沿用摘要 + 本次增量。新增 `style_contract.audit_text`（元话语/二元对照/疲劳词/第一人称外泄/比喻/标点/感叹号/句长/重复/段末升华），`NodeContentRead.audit` 随生成返回，节点详情与正文 AI 预览显示体检面板并支持「按体检重写」；`writing_style.sample_source` + 节点「设为样例」闭环。后端 **130 passed**；前端 build/lint；Playwright 8010 覆盖设置页/弹窗/画风保存/刷新回读，console/失败请求 0。V1.1 未做：候选过滤/重排、beat 卡、上下文预算、事实台账、A/B 盲评。
 
 ## 协作规则
 

@@ -309,6 +309,7 @@ def test_generation_settings_roundtrip(client) -> None:
     project = response.json()
     assert project["generation_settings"] == {
         "presets": ["悬疑", "冷硬派"],
+        "constraints": None,
         "rules": "不解释主题",
         "limits": "第一人称过去时",
         "reference_text": "参考这段语感",
@@ -329,6 +330,24 @@ def test_generation_settings_roundtrip(client) -> None:
     )
     assert cleared.status_code == 200
     assert cleared.json()["generation_settings"] is None
+
+
+def test_generation_settings_preview_returns_counts(client) -> None:
+    project = _create_project(client)
+    response = client.post(
+        f"/api/v1/projects/{project['id']}/generation-settings:preview",
+        json={
+            "constraints": "不新增主要人物\n单章不超过 800 字",
+            "reference_text": "参考雨夜",
+        },
+    )
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert "内容约束" in data["block"]
+    assert data["counts"]["constraints"] == 2
+    assert data["counts"]["reference_text"] == 4
+    assert data["counts"]["nodes"] == 0
+    assert data["counts"]["settings"] == 0
 
 
 def test_generation_settings_resolve_references_and_override(

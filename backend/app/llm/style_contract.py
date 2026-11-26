@@ -12,7 +12,8 @@ import difflib
 import hashlib
 import json
 import re
-from dataclasses import dataclass, replace
+from collections import Counter
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
 from app.models import Project
@@ -245,6 +246,20 @@ def _rule_from_text(text: str, granularity: str, index: int) -> StyleRule:
             original=original,
             positive="段落收在动作、物件或信息上；不写格言式总结与抒情升华。",
             check="semantic",
+        )
+    if any(
+        word in original
+        for word in ("二元对照", "不是…而是", "不是...而是", "不仅…还", "不仅...还")
+    ):
+        return StyleRule(
+            id=rid,
+            label="不用二元对照句式",
+            original=original,
+            positive=(
+                "不用“不是X而是Y”“不仅…还…”的对照句；"
+                "改成一个具体动作或短判断。"
+            ),
+            check="binary_contrast",
         )
     if any(word in original for word in ("主题", "道理", "批判", "议论")):
         return StyleRule(
@@ -779,4 +794,324 @@ def audit_style_card(
         ],
         "warnings": list(contract.warnings),
         "sample_stats": sample_stats(sample),
+    }
+
+
+# ---------- 生成后确定性体检 ----------
+
+_META_DISCOURSE_RE = re.compile(
+    r"以下是|总之|综上所述|值得注意的是|希望对你有帮助|作为(?:一个)?AI|"
+    r"首先[^。！？\n]{0,24}其次"
+)
+_BINARY_CONTRAST_RE = re.compile(
+    r"不是[^。！？\n]{0,24}而是|不仅[^。！？\n]{0,24}还|不只是[^。！？\n]{0,24}更是"
+)
+_ELEVATION_RE = re.compile(
+    r"意义|命运|希望|温暖|答案|归宿|终究|仿佛|像是|也许|值得|无声地|悄然"
+)
+_DIALOGUE_RE = re.compile(r"“[^”]*”|「[^」]*」|\"[^\"]*\"")
+_FATIGUE_WORDS = (
+    "仿佛",
+    "不禁",
+    "五味杂陈",
+    "百感交集",
+    "眼中闪过一丝",
+    "嘴角勾起",
+    "深吸一口气",
+    "映入眼帘",
+    "淡淡地说",
+    "空气仿佛凝固",
+)
+_SIMILE_RE = re.compile(r"像|仿佛|如同|宛如|好似")
+_EXCLAMATION_RE = re.compile(r"[！!]")
+_PUNCTUATION_RE = re.compile(r"——|—|：|；|:|;")
+
+
+@dataclass(frozen=True)
+class AuditIssue:
+    """体检问题；start/end 是原文坐标，聚合问题用 0/0。"""
+
+    rule_id: str
+    label: str
+    severity: str
+    start: int
+    end: int
+    excerpt: str
+    suggestion: str
+
+
+def _audit_issue(
+    text: str,
+    *,
+    rule_id: str,
+    label: str,
+    severity: str,
+    start: int,
+    end: int,
+    suggestion: str,
+    excerpt: str | None = None,
+) -> AuditIssue:
+    raw = excerpt if excerpt is not None else text[start:end]
+    cleaned = re.sub(r"\s+", " ", raw).strip()[:80] or "（整体）"
+    return AuditIssue(
+        rule_id=rule_id,
+        label=label,
+        severity=severity,
+        start=max(0, start),
+        end=max(0, end),
+        excerpt=cleaned,
+        suggestion=suggestion,
+    )
+
+
+def _is_inside(spans: list[tuple[int, int]], index: int) -> bool:
+    return any(start <= index < end for start, end in spans)
+
+
+def audit_text(
+    text: str,
+    contract: StyleContract,
+    *,
+    limit: int = 24,
+) -> dict[str, Any]:
+    """生成后确定性体检：只找可观察问题，不产生“AI 味总分”。
+
+    检查项刻意保守：宁可少报，也不把正常修辞一律判死。
+    语义类问题（情绪直呼、人物声音趋同）留给“深度体检”的模型调用。
+    """
+    raw = _as_text(text)
+    empty_stats = {
+        "chars": 0,
+        "paragraphs": 0,
+        "sentences": 0,
+        "avg_sentence_chars": 0,
+        "sentence_cv": 0,
+        "dialogue_ratio": 0,
+        "first_person_count": 0,
+        "simile_count": 0,
+        "exclamation_count": 0,
+        "punctuation_count": 0,
+    }
+    if not raw:
+        return {"issues": [], "stats": empty_stats, "counts": {}}
+
+    paragraphs = [item.strip() for item in re.split(r"\n+", raw) if item.strip()]
+    sentences = [
+        item.strip() for item in re.split(r"(?<=[。！？!?])", raw) if item.strip()
+    ]
+    lengths = [len(re.sub(r"\s", "", item)) for item in sentences]
+    chars = len(re.sub(r"\s", "", raw))
+    mean = sum(lengths) / len(lengths) if lengths else 0
+    variance = (
+        sum((length - mean) ** 2 for length in lengths) / len(lengths)
+        if lengths
+        else 0
+    )
+    cv = (variance**0.5 / mean) if mean else 0
+
+    dialogue_spans = [(m.start(), m.end()) for m in _DIALOGUE_RE.finditer(raw)]
+    dialogue_chars = sum(end - start for start, end in dialogue_spans)
+    first_person_matches = [
+        m
+        for m in re.finditer(r"我(?:们)?", raw)
+        if not _is_inside(dialogue_spans, m.start())
+    ]
+    simile_matches = list(_SIMILE_RE.finditer(raw))
+    exclamation_matches = list(_EXCLAMATION_RE.finditer(raw))
+    punctuation_matches = list(_PUNCTUATION_RE.finditer(raw))
+
+    issues: list[AuditIssue] = []
+
+    # 1) 助手腔/元话语：在小说正文里几乎总是错的，直接判 error。
+    for match in _META_DISCOURSE_RE.finditer(raw):
+        issues.append(
+            _audit_issue(
+                raw,
+                rule_id="ai.meta_discourse",
+                label="助手腔/元话语",
+                severity="error",
+                start=match.start(),
+                end=match.end(),
+                suggestion="删掉这句元话语，直接进入正文。",
+            )
+        )
+
+    # 2) 二元对照句式。
+    for match in list(_BINARY_CONTRAST_RE.finditer(raw))[:6]:
+        issues.append(
+            _audit_issue(
+                raw,
+                rule_id="ai.binary_contrast",
+                label="二元对照句式",
+                severity="warning",
+                start=match.start(),
+                end=match.end(),
+                suggestion="改成一个具体动作或短判断，不要用“不是…而是…”的对照。",
+            )
+        )
+
+    # 3) 疲劳词：只提示，不硬判。
+    for word in _FATIGUE_WORDS:
+        for match in list(re.finditer(re.escape(word), raw))[:2]:
+            issues.append(
+                _audit_issue(
+                    raw,
+                    rule_id="ai.fatigue_word",
+                    label=f"疲劳词「{word}」",
+                    severity="warning",
+                    start=match.start(),
+                    end=match.end(),
+                    suggestion=(
+                        "换成一个具体动作、物件或感官细节；"
+                        "同一章同一个词最多 1 次。"
+                    ),
+                )
+            )
+
+    # 4) 视角外泄：合同写明第三人称时，引号外的“我/我们”算 error。
+    if "第三" in contract.narrative_voice:
+        for match in first_person_matches[:3]:
+            issues.append(
+                _audit_issue(
+                    raw,
+                    rule_id="ai.first_person_leak",
+                    label="第一人称外泄",
+                    severity="error",
+                    start=match.start(),
+                    end=match.end(),
+                    suggestion="合同是第三人称；引号外不要出现“我/我们”。",
+                )
+            )
+
+    # 5) 比喻/标点/感叹号密度：超过阈值才聚合提示一次。
+    if len(simile_matches) > max(2, chars // 300):
+        first = simile_matches[0]
+        issues.append(
+            _audit_issue(
+                raw,
+                rule_id="ai.simile_density",
+                label=f"比喻密度偏高（{len(simile_matches)} 处）",
+                severity="warning",
+                start=first.start(),
+                end=first.end(),
+                suggestion="每个节点最多 1 个明喻；喻体用日常物件，不连续比喻。",
+            )
+        )
+    if len(punctuation_matches) * 1000 / max(chars, 1) > 12:
+        first = punctuation_matches[0]
+        issues.append(
+            _audit_issue(
+                raw,
+                rule_id="ai.punctuation_density",
+                label=f"破折号/冒号/分号偏密（{len(punctuation_matches)} 处）",
+                severity="warning",
+                start=first.start(),
+                end=first.end(),
+                suggestion="用句号断开，不要靠破折号和冒号制造节奏。",
+            )
+        )
+    if len(exclamation_matches) > max(1, chars // 400):
+        first = exclamation_matches[0]
+        issues.append(
+            _audit_issue(
+                raw,
+                rule_id="ai.exclamation_density",
+                label=f"感叹号偏多（{len(exclamation_matches)} 个）",
+                severity="warning",
+                start=first.start(),
+                end=first.end(),
+                suggestion="把感叹号换成动作或短句；情绪不靠标点抬。",
+            )
+        )
+
+    # 6) 句长节奏：连续多句长度接近，读起来像节拍器。
+    if len(lengths) >= 6 and cv < 0.30:
+        issues.append(
+            _audit_issue(
+                raw,
+                rule_id="ai.flat_rhythm",
+                label="句长分布偏均匀",
+                severity="info",
+                start=0,
+                end=0,
+                excerpt=(
+                    f"（整体）{len(lengths)} 句，平均 {mean:.1f} 字，"
+                    f"变异系数 {cv:.2f}"
+                ),
+                suggestion="长句后接一个短句；允许一句只有 3–6 个字。",
+            )
+        )
+
+    # 7) 连续 5 字重复（复读）。
+    compact = re.sub(r"[\s，。！？；：、,.!?;:…—\"“”「」]", "", raw)
+    grams = Counter(compact[index : index + 5] for index in range(max(0, len(compact) - 4)))
+    for phrase, count in grams.most_common(6):
+        if count < 3:
+            break
+        start = raw.find(phrase)
+        if start < 0:
+            continue
+        issues.append(
+            _audit_issue(
+                raw,
+                rule_id="ai.repeated_phrase",
+                label=f"连续 5 字重复（{count} 次）",
+                severity="warning",
+                start=start,
+                end=start + len(phrase),
+                excerpt=phrase,
+                suggestion="换掉重复的措辞，不要在同一段反复用同一个短语。",
+            )
+        )
+        break
+
+    # 8) 段末升华：段末句落回抽象大词/金句，是中文 AI 味的高频信号。
+    elevation_count = 0
+    for paragraph in paragraphs:
+        if elevation_count >= 3:
+            break
+        last = re.split(r"(?<=[。！？!?])", paragraph)
+        last_sentence = next(
+            (item.strip() for item in reversed(last) if item.strip()), ""
+        )
+        if not last_sentence or len(last_sentence) > 50:
+            continue
+        match = _ELEVATION_RE.search(last_sentence)
+        if match is None:
+            continue
+        start = raw.find(last_sentence)
+        if start < 0:
+            continue
+        issues.append(
+            _audit_issue(
+                raw,
+                rule_id="ai.paragraph_elevation",
+                label="段末疑似升华",
+                severity="warning",
+                start=start,
+                end=start + len(last_sentence),
+                excerpt=last_sentence,
+                suggestion="段落收在一个动作、物件或事实判断上；不要每段都升华。",
+            )
+        )
+        elevation_count += 1
+
+    issues.sort(key=lambda item: (item.start, item.rule_id))
+    limited = issues[:limit]
+    counts: Counter[str] = Counter(item.rule_id for item in limited)
+    return {
+        "issues": [asdict(item) for item in limited],
+        "stats": {
+            "chars": chars,
+            "paragraphs": len(paragraphs),
+            "sentences": len(sentences),
+            "avg_sentence_chars": round(mean, 1),
+            "sentence_cv": round(cv, 2),
+            "dialogue_ratio": round(dialogue_chars / chars, 2) if chars else 0,
+            "first_person_count": len(first_person_matches),
+            "simile_count": len(simile_matches),
+            "exclamation_count": len(exclamation_matches),
+            "punctuation_count": len(punctuation_matches),
+        },
+        "counts": dict(counts),
     }

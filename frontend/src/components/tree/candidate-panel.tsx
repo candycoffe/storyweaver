@@ -1,6 +1,7 @@
 import { Loader2, Pencil, Plus, RefreshCw } from 'lucide-react'
 
 import type { StoryNode } from '@/api/types'
+import { HelpButton } from '@/components/help/help-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
@@ -29,12 +30,13 @@ export function CandidatePanel({
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="text-sm font-semibold">
-          候选分支
-          <span className="ml-2 text-xs font-normal text-muted-foreground">
+        <div className="flex items-center gap-2">
+          <h2 className="text-sm font-semibold">候选分支</h2>
+          <HelpButton section="tree" block="candidates" label="候选分支" />
+          <span className="text-xs font-normal text-muted-foreground">
             {parent ? `以「${parent.title}」为父节点` : '先选中一个节点'}
           </span>
-        </h2>
+        </div>
         {candidates.length > 0 ? (
           <Badge variant="outline">{candidates.length} 个未选</Badge>
         ) : null}

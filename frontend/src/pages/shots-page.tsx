@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 
+import { useProject } from '@/api/projects'
 import { useSettingItems } from '@/api/settings'
 import {
   useCreateShot,
@@ -25,6 +26,11 @@ import {
   useUpdateShot,
 } from '@/api/shots'
 import type { Shot } from '@/api/types'
+import { HelpButton } from '@/components/help/help-button'
+import {
+  VisualStyleDialog,
+  hasVisualStyle,
+} from '@/components/shots/visual-style-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -75,6 +81,8 @@ function toDraft(shot: Shot): ShotDraft {
 /** 分镜页：镜头表 + 排序 + 详情（设计说明 2.4）。 */
 export function ShotsPage() {
   const { projectId = '' } = useParams()
+  const projectQuery = useProject(projectId)
+  const project = projectQuery.data
   const shotsQuery = useShots(projectId)
   const settingsQuery = useSettingItems(projectId)
   const createShot = useCreateShot(projectId)
@@ -106,6 +114,8 @@ export function ShotsPage() {
   const [mergeSelection, setMergeSelection] = useState<string[]>([])
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [generateMode, setGenerateMode] = useState<'prompt' | 'handoff'>('handoff')
+  const [visualOpen, setVisualOpen] = useState(false)
+  const hasVisual = hasVisualStyle(project)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
@@ -284,10 +294,18 @@ export function ShotsPage() {
       <div className="flex flex-wrap items-start gap-3">
         <div className="mr-auto">
           <h2 className="text-xl font-semibold">分镜</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            按镜头拆分，一镜一图一段旁白；不计算时长。拖拽行可排序。
-          </p>
         </div>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => setVisualOpen(true)}
+        >
+          画风
+          <Badge variant={hasVisual ? 'secondary' : 'outline'}>
+            {hasVisual ? '已设置' : '未设置'}
+          </Badge>
+        </Button>
+        <HelpButton section="shots" block="visual-style" label="画风" />
         <select
           className="h-9 rounded-md border bg-transparent px-3 text-sm"
           value={generateMode}
@@ -298,23 +316,43 @@ export function ShotsPage() {
           <option value="handoff">模式 3 · 交接文档</option>
           <option value="prompt">模式 2 · 提示词</option>
         </select>
-        <Button
-          size="sm"
-          disabled={generateShots.isPending}
-          onClick={() => void handleGenerate()}
-        >
-          {generateShots.isPending ? (
-            <Loader2 className="animate-spin" aria-hidden="true" />
-          ) : (
-            <Sparkles aria-hidden="true" />
-          )}
-          {generateShots.isPending ? '生成中…' : '从当前路径生成分镜'}
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            size="sm"
+            disabled={generateShots.isPending}
+            onClick={() => void handleGenerate()}
+          >
+            {generateShots.isPending ? (
+              <Loader2 className="animate-spin" aria-hidden="true" />
+            ) : (
+              <Sparkles aria-hidden="true" />
+            )}
+            {generateShots.isPending ? '生成中…' : '从当前路径生成分镜'}
+          </Button>
+          <HelpButton
+            section="shots"
+            block="generate"
+            label="从当前路径生成分镜"
+          />
+        </div>
         <Button size="sm" variant="outline" onClick={() => void handleCreate()}>
           <Plus aria-hidden="true" />
           新增镜头
         </Button>
       </div>
+
+      {!hasVisual ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
+          <span>还没设置画风，分镜提示词会缺少统一视觉语言。</span>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setVisualOpen(true)}
+          >
+            去设置画风
+          </Button>
+        </div>
+      ) : null}
 
       {error ? (
         <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
@@ -572,19 +610,26 @@ export function ShotsPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <Label htmlFor="shot-positive">正向提示词</Label>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={generatePrompt.isPending}
-                      onClick={() => void handleGeneratePrompt()}
-                    >
-                      {generatePrompt.isPending ? (
-                        <Loader2 className="animate-spin" aria-hidden="true" />
-                      ) : (
-                        <Sparkles aria-hidden="true" />
-                      )}
-                      生成提示词
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={generatePrompt.isPending}
+                        onClick={() => void handleGeneratePrompt()}
+                      >
+                        {generatePrompt.isPending ? (
+                          <Loader2 className="animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Sparkles aria-hidden="true" />
+                        )}
+                        生成提示词
+                      </Button>
+                      <HelpButton
+                        section="shots"
+                        block="prompt"
+                        label="生成提示词"
+                      />
+                    </div>
                   </div>
                   <Textarea
                     id="shot-positive"
@@ -637,6 +682,15 @@ export function ShotsPage() {
           ) : null}
         </div>
       )}
+
+      {visualOpen && project ? (
+        <VisualStyleDialog
+          open={visualOpen}
+          onOpenChange={setVisualOpen}
+          projectId={projectId}
+          project={project}
+        />
+      ) : null}
     </div>
   )
 }

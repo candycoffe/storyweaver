@@ -5,6 +5,7 @@ import { useGenerationSettingsOverride } from '@/lib/generation-settings'
 import { apiFetch } from './http'
 import type {
   GenerationSettings,
+  GenerationSettingsPreview,
   StoryBibleGenerate,
   StyleAudit,
   StyleCardContext,
@@ -72,6 +73,26 @@ interface StyleAuditVariables {
   projectId: string
   writingStyle?: Record<string, unknown>
   storyBible?: Record<string, unknown>
+}
+
+/** 只读预览：返回真正会拼进 prompt 的设置块，不写库。 */
+export function usePreviewGenerationSettings() {
+  return useMutation({
+    mutationFn: ({
+      projectId,
+      settings,
+    }: {
+      projectId: string
+      settings: GenerationSettings
+    }) =>
+      apiFetch<GenerationSettingsPreview>(
+        `/projects/${projectId}/generation-settings:preview`,
+        {
+          method: 'POST',
+          body: JSON.stringify(settings),
+        },
+      ),
+  })
 }
 
 /** 设置页只读体检：用当前表单值检查冲突，不写库。 */

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, Settings2 } from 'lucide-react'
+import { ArrowLeft, BookOpen, Settings2 } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router-dom'
 
 import { useProject } from '@/api/projects'
@@ -10,6 +10,9 @@ import {
   GenerationSettingsProvider,
   useGenerationSettingsActions,
 } from '@/lib/generation-settings'
+import { HelpProvider } from '@/lib/help'
+import { useHelp } from '@/lib/help-context'
+import { sectionForPath } from '@/lib/help-content'
 import { cn } from '@/lib/utils'
 
 import { findStepByPath, PROJECT_STEPS } from './steps'
@@ -39,9 +42,11 @@ function SaveStatus({
 export function AppShell() {
   const { projectId = '' } = useParams()
   return (
-    <GenerationSettingsProvider key={projectId}>
-      <ProjectShell />
-    </GenerationSettingsProvider>
+    <HelpProvider>
+      <GenerationSettingsProvider key={projectId}>
+        <ProjectShell />
+      </GenerationSettingsProvider>
+    </HelpProvider>
   )
 }
 
@@ -51,6 +56,7 @@ function ProjectShell() {
   const { data: project, isPending, isError, isFetching } = useProject(projectId)
   const { override } = useGenerationSettingsActions()
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const { openHelp } = useHelp()
   const currentStep = findStepByPath(location.pathname, projectId)
 
   return (
@@ -104,6 +110,16 @@ function ProjectShell() {
           >
             <Settings2 aria-hidden="true" />
             <span className="hidden sm:inline">AI 写作设置</span>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => openHelp({ section: sectionForPath(location.pathname) })}
+            aria-label="使用说明"
+          >
+            <BookOpen aria-hidden="true" />
+            <span className="hidden sm:inline">使用说明</span>
           </Button>
           {override ? <Badge variant="secondary">临时设置</Badge> : null}
 

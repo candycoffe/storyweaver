@@ -25,6 +25,7 @@ from app.llm.context import (
 )
 from app.llm.generation_settings import apply_generation_settings
 from app.llm.style_contract import (
+    audit_text,
     compile_style_contract,
     detect_direction_conflicts,
     static_directions,
@@ -57,6 +58,7 @@ from app.schemas import (
     SelectNodeResult,
     StoryTreeRead,
     StyleRuleRead,
+    TextAuditRead,
     node_to_read,
     revision_to_read,
 )
@@ -502,16 +504,29 @@ def generate_node_content(
         system=system,
         user=user,
     )
+    audit = TextAuditRead.model_validate(
+        audit_text(text, compile_style_contract(project))
+    )
 
     if payload.preview:
-        return NodeContentRead(content=text, node=node_to_read(node), meta=meta)
+        return NodeContentRead(
+            content=text,
+            node=node_to_read(node),
+            meta=meta,
+            audit=audit,
+        )
 
     record_revision(session, node)
     node.content = text
     if payload.writing_mode is not None:
         node.writing_mode = payload.writing_mode
     session.commit()
-    return NodeContentRead(content=text, node=node_to_read(node), meta=meta)
+    return NodeContentRead(
+        content=text,
+        node=node_to_read(node),
+        meta=meta,
+        audit=audit,
+    )
 
 
 @router.post("/nodes/{node_id}/content:polish", response_model=NodeContentRead)
@@ -551,16 +566,29 @@ def polish_node_content(
         system=system,
         user=user,
     )
+    audit = TextAuditRead.model_validate(
+        audit_text(text, compile_style_contract(project))
+    )
 
     if payload.preview:
-        return NodeContentRead(content=text, node=node_to_read(node), meta=meta)
+        return NodeContentRead(
+            content=text,
+            node=node_to_read(node),
+            meta=meta,
+            audit=audit,
+        )
 
     record_revision(session, node)
     node.content = text
     if payload.writing_mode is not None:
         node.writing_mode = payload.writing_mode
     session.commit()
-    return NodeContentRead(content=text, node=node_to_read(node), meta=meta)
+    return NodeContentRead(
+        content=text,
+        node=node_to_read(node),
+        meta=meta,
+        audit=audit,
+    )
 
 
 @router.get("/nodes/{node_id}/revisions", response_model=NodeRevisionList)

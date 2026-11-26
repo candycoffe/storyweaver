@@ -1,0 +1,264 @@
+/** 使用说明：页面上的解释小字删掉后，统一放在这里。任务导向，不逐字段解释。 */
+
+export interface HelpBlock {
+  id: string
+  title: string
+  points: string[]
+}
+
+export interface HelpSection {
+  id: string
+  title: string
+  intro?: string
+  blocks: HelpBlock[]
+}
+
+export const HELP_SECTIONS: HelpSection[] = [
+  {
+    id: 'start',
+    title: '第一次使用',
+    intro: '按 1 → 6 的顺序走一遍；每页只填最少的东西，其余可以后面补。',
+    blocks: [
+      {
+        id: 'flow',
+        title: '推荐顺序',
+        points: [
+          '项目设置：标题、灵感、一段语感样例、3 条绝对不要。',
+          '故事树：写开场节点，生成分支，选一条当前路径。',
+          '正文：按当前路径读全文，单章编辑或 AI 重写。',
+          '设定集：给主要人物/场景建卡，分镜会引用它们。',
+          '分镜：从当前路径拆镜头，改画面、旁白、提示词。',
+          '导出：检查缺失项，下载 Markdown / JSON / zip。',
+        ],
+      },
+      {
+        id: 'minimal',
+        title: '最少要填什么',
+        points: [
+          '标题必填；灵感可以只写一句话。',
+          '语感样例贴一段目标正文，不要贴故事梗概。',
+          '3 条绝对不要写你最不能忍的文笔习惯。',
+          '故事事实、人物、场景都可以先空着，AI 生成后再改。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'setup',
+    title: '项目设置',
+    intro: '这一页只决定「故事从哪来」和「文字什么感觉」。',
+    blocks: [
+      {
+        id: 'story-facts',
+        title: '故事事实',
+        points: [
+          '故事梗概、人物、世界、结局方向可以由 AI 生成，也可以手改。',
+          '故事事实只写「故事里有什么」，不写句法、视角、标点、描写方式。',
+          '生成时会先保存当前表单，避免用旧值。',
+          '故事事实折叠在「故事」卡片里，不用一次填完。',
+        ],
+      },
+      {
+        id: 'style-contract',
+        title: '文风合同',
+        points: [
+          '主风格只选 1 个；辅风格和细分文笔字段在「高级文风设置」里。',
+          '语感样例贴一段与目标正文同量级的文字，不是梗概或人物介绍。',
+          '绝对不要默认 5 条：形容词堆叠、连续比喻、成段内心戏、二元对照、段末升华；可自定义增删。',
+          '单个比喻、单句心理判断是允许的；禁的是堆叠、连续、成段。',
+          '「检查文风卡」会提示样例与禁令冲突、预设过多、规则过多等问题。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'tree',
+    title: '故事树',
+    intro: '树是可能性；当前路径才是会变成作品的那条线。',
+    blocks: [
+      {
+        id: 'candidates',
+        title: '候选分支',
+        points: [
+          '生成分支：以当前节点为父节点，给出 3–5 个候选。',
+          '选中一个 AI 候选后，同父级下未选、且没有子分支的其他 AI 候选会自动清理。',
+          '人工候选、有子分支的 AI 候选、旧分支都会保留。',
+          '旧分支可以随时再选中切回去；只有当前路径会进入导出。',
+          '「标记结束」只是告诉 AI 这里可以收尾，不会锁死节点。',
+          '一句话事件可以写 2–3 个节拍；正文会按这个事件链写。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'manuscript',
+    title: '正文',
+    intro: '只显示当前路径；编辑要手动保存，AI 结果先预览再替换。',
+    blocks: [
+      {
+        id: 'ai-rewrite',
+        title: 'AI 重写与写作方向',
+        points: [
+          '点 AI 重写会先打开「写作方向」：常用方向、按正文 AI 建议、自定义方向。',
+          '方向与文风合同冲突时，你选：按合同执行 / 本次放宽 / 改方向。',
+          '「本次放宽」只影响这一次生成，不修改项目设置。',
+          '生成结果先预览；点「替换到正文」后仍需手动保存本章。',
+          '树页的 AI 生成/润色会自动保存，并把旧正文记入历史版本；正文页是预览后再手动保存。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'bible',
+    title: '设定集',
+    intro: '人物/场景/道具的视觉制作卡；分镜靠它保证跨镜头一致。',
+    blocks: [
+      {
+        id: 'ai-generate',
+        title: 'AI 生成设定',
+        points: [
+          '先建一张卡（类型 + 名字），再让 AI 补描述、外貌、服装、三视图/多视角提示词。',
+          'AI 会参考故事事实与画风卡；新编的视觉细节可以手改。',
+          '参考图每张卡最多 3 张，jpg / png / webp，单张 ≤5MB。',
+          '分镜里的角色/场景只能引用这里确认过的卡。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'shots',
+    title: '分镜',
+    intro: '把当前路径拆成一镜一图一段旁白；V1 不生成图片、视频或音频。',
+    blocks: [
+      {
+        id: 'generate',
+        title: '从当前路径生成分镜',
+        points: [
+          '一个镜头 = 1 张图 + 1 段旁白；没有时长字段。',
+          '重新生成会替换现有全部镜头，操作前会二次确认。',
+          '镜头可以手动新增、编辑、拖拽排序、拆分/合并。',
+          '角色/场景引用来自设定集；空引用会降低跨镜头一致性。',
+        ],
+      },
+      {
+        id: 'visual-style',
+        title: '画风',
+        points: [
+          '画风在分镜页设置，是项目级视觉语言；项目设置页不再编辑画风。',
+          '预设 + 6 个字段：媒介/技法、光线/曝光、色彩/色调、构图/镜头、质感/后期、禁止的视觉习惯。',
+          '画风会被分镜、设定卡生成与提示词读取；未设置时生成分镜会提示，但不阻塞。',
+          'AI 生成画风卡只覆盖 AI 实际返回的字段；已有预设与参考图保留。',
+        ],
+      },
+      {
+        id: 'prompt',
+        title: '镜头提示词',
+        points: [
+          '单个镜头可以生成正向/负向生图提示词。',
+          '正向提示词包含画面、景别、光线、角色/场景一致性约束。',
+          '负向提示词覆盖文字水印、畸形手指、低清晰度、画风不一致。',
+          '模式 2/3 完整；模式 1 API 仅占位。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'export',
+    title: '导出',
+    intro: '只导出当前路径；Markdown + JSON；缺正文会标注。',
+    blocks: [
+      {
+        id: 'check',
+        title: '导出检查',
+        points: [
+          '检查故事事实、设定集数量、镜头数、缺正文节点、缺提示词镜头。',
+          '缺正文不会阻塞导出，但会在 Markdown/JSON 里标注。',
+          '可以先预览 Markdown，再下载 md / json / zip。',
+          'zip 会包含设定集参考图。',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'faq',
+    title: '常见问题',
+    blocks: [
+      {
+        id: 'faq-style',
+        title: 'AI 不按文风卡写怎么办？',
+        points: [
+          '先看「检查文风卡」有没有冲突：样例像梗概、样例自己违反禁令、故事事实里有写法句。',
+          '再看这次的「写作方向」有没有和合同冲突；冲突时选按合同执行或本次放宽。',
+        ],
+      },
+      {
+        id: 'faq-direction',
+        title: '方向冲突时选哪个？',
+        points: [
+          '按合同执行：方向中冲突的部分会被忽略，文字保持合同风格。',
+          '本次放宽：只这一次临时放宽命中的规则，其他规则仍生效。',
+          '改方向：回到方向输入，换一个不冲突的说法。',
+        ],
+      },
+      {
+        id: 'faq-candidates',
+        title: '候选、旧分支、结束标记是什么？',
+        points: [
+          '候选：还没选的方向，不进当前路径。',
+          '旧分支：走过但没选，保留作探索记录。',
+          '结束：软提示，告诉 AI 这里可以收尾，不阻止继续加节点。',
+        ],
+      },
+      {
+        id: 'faq-bible',
+        title: '设定集和故事圣经的区别？',
+        points: [
+          '故事圣经：故事事实（人物关系、世界、规则、结局方向）。',
+          '设定集：单个角色/场景/道具的视觉卡（外观、服装、三视图、参考图），供分镜引用。',
+        ],
+      },
+      {
+        id: 'faq-export',
+        title: '为什么导出提示缺正文？',
+        points: [
+          '当前路径上有节点正文为空；导出不会阻塞，但会标注。',
+          '先在正文页补写，或回故事树用 AI 起草。',
+        ],
+      },
+      {
+        id: 'faq-duration',
+        title: '为什么分镜没有时长？',
+        points: [
+          'V1 只做镜头拆分、画面、旁白和提示词；时长、转场、字幕、音频不在范围内。',
+        ],
+      },
+    ],
+  },
+]
+
+export function sectionForPath(pathname: string): string {
+  if (pathname.endsWith('/setup')) return 'setup'
+  if (pathname.endsWith('/tree')) return 'tree'
+  if (pathname.endsWith('/manuscript')) return 'manuscript'
+  if (pathname.endsWith('/bible')) return 'bible'
+  if (pathname.endsWith('/shots')) return 'shots'
+  if (pathname.endsWith('/export')) return 'export'
+  return 'start'
+}
+
+export function searchHelp(query: string): HelpSection[] {
+  const keyword = query.trim().toLowerCase()
+  if (!keyword) {
+    return HELP_SECTIONS
+  }
+  return HELP_SECTIONS.map((section) => {
+    const sectionMatches = section.title.toLowerCase().includes(keyword)
+    const blocks = section.blocks.filter(
+      (block) =>
+        sectionMatches ||
+        block.title.toLowerCase().includes(keyword) ||
+        block.points.some((point) => point.toLowerCase().includes(keyword)),
+    )
+    return { ...section, blocks }
+  }).filter((section) => section.blocks.length > 0)
+}

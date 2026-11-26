@@ -13,11 +13,16 @@ from app.db import get_db
 from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.context import build_story_bible_prompt, build_style_cards_prompt
-from app.llm.generation_settings import apply_generation_settings
+from app.llm.generation_settings import (
+    apply_generation_settings,
+    render_generation_settings,
+)
 from app.llm.style_contract import audit_style_card
 from app.models import Node, Project, Shot
 from app.schemas import (
     GenerationMeta,
+    GenerationSettings,
+    GenerationSettingsPreviewRead,
     ProjectCreate,
     ProjectList,
     ProjectRead,
@@ -248,6 +253,33 @@ def audit_project_style_card(
         else (load_json(project.story_bible_json) or {})
     )
     return StyleAuditRead(**audit_style_card(writing, bible))
+
+
+@router.post(
+    "/{project_id}/generation-settings:preview",
+    response_model=GenerationSettingsPreviewRead,
+    tags=["generation"],
+)
+def preview_generation_settings(
+    project_id: str,
+    payload: GenerationSettings,
+    session: Session = Depends(get_db),
+) -> GenerationSettingsPreviewRead:
+    """只读预览：返回会拼进 prompt 的设置块，不写库。"""
+    project = _get_project_or_404(session, project_id)
+    block = render_generation_settings(session, project, payload)
+    constraint_text = payload.constraints or "\n".join(
+        item for item in (payload.rules, payload.limits) if item
+    )
+    counts = {
+        "constraints": len(
+            [line for line in constraint_text.splitlines() if line.strip()]
+        ),
+        "reference_text": len(payload.reference_text or ""),
+        "nodes": len(payload.reference_node_ids),
+        "settings": len(payload.reference_setting_ids),
+    }
+    return GenerationSettingsPreviewRead(block=block, counts=counts)
 
 
 @router.patch("/{project_id}", response_model=ProjectRead)

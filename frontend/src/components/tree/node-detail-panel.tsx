@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { Flag, GitBranch, Loader2, Save, Sparkles, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 
+import { useProject, useUpdateProject } from '@/api/projects'
 import {
   useGenerateNodeContent,
   usePolishNodeContent,
@@ -11,8 +12,12 @@ import {
   useSetEnding,
   useUpdateNode,
 } from '@/api/tree'
-import type { StoryNode } from '@/api/types'
+import type { StoryNode, TextAudit } from '@/api/types'
 import { ContentDirectionFields } from '@/components/generation/content-direction-fields'
+import {
+  ContentAuditPanel,
+  auditRewriteInstruction,
+} from '@/components/tree/content-audit-panel'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -66,6 +71,8 @@ export function NodeDetailPanel({
   onDelete,
 }: NodeDetailPanelProps) {
   const updateNode = useUpdateNode(projectId)
+  const projectQuery = useProject(projectId)
+  const updateProject = useUpdateProject()
   const selectNode = useSelectNode(projectId)
   const setEnding = useSetEnding(projectId)
   const generateContent = useGenerateNodeContent(projectId)
@@ -75,6 +82,16 @@ export function NodeDetailPanel({
     null,
   )
   const [briefKind, setBriefKind] = useState<'generate' | 'polish' | null>(null)
+  const [audit, setAudit] = useState<TextAudit | null>(null)
+  const [sampleMessage, setSampleMessage] = useState<string | null>(null)
+  const [rewriteInstruction, setRewriteInstruction] = useState<string | undefined>(
+    undefined,
+  )
+
+  useEffect(() => {
+    setAudit(null)
+    setRewriteInstruction(undefined)
+  }, [node?.id])
 
   const {
     control,
@@ -154,23 +171,35 @@ export function NodeDetailPanel({
         kind === 'polish'
           ? await polishContent.mutateAsync({
               nodeId: node.id,
+              instruction: rewriteInstruction,
               writingMode,
               direction: payload.direction,
               relaxedRuleIds: payload.relaxedRuleIds,
             })
           : await generateContent.mutateAsync({
               nodeId: node.id,
+              instruction: rewriteInstruction,
               writingMode,
               direction: payload.direction,
               relaxedRuleIds: payload.relaxedRuleIds,
             })
       reset(toFormValues(result.node))
+      setAudit(result.audit ?? null)
+      setRewriteInstruction(undefined)
       setBriefKind(null)
     } catch (error) {
       setActionError(
         readableError(error, kind === 'polish' ? '润色失败，请重试' : '生成正文失败，请重试'),
       )
     }
+  }
+
+  function handleAuditRewrite() {
+    if (!audit) {
+      return
+    }
+    setRewriteInstruction(auditRewriteInstruction(audit))
+    requestGenerateContent(writingMode === 'polish' ? 'polish' : 'generate')
   }
 
   function requestGenerateContent(kind: 'generate' | 'polish') {
@@ -180,6 +209,37 @@ export function NodeDetailPanel({
       return
     }
     setBriefKind(kind)
+  }
+
+  async function handleSetSample() {
+    const content = contentValue.trim()
+    const project = projectQuery.data
+    if (!content || !project) {
+      return
+    }
+    if (
+      !window.confirm(
+        '只把你亲手改过的段落设为样例；AI 原稿会污染文风。确定继续吗？',
+      )
+    ) {
+      return
+    }
+    setSampleMessage(null)
+    try {
+      await updateProject.mutateAsync({
+        projectId,
+        payload: {
+          writing_style: {
+            ...(project.writing_style ?? {}),
+            sample: content.slice(0, 500),
+            sample_source: 'human',
+          },
+        },
+      })
+      setSampleMessage('已设为语感样例')
+    } catch (error) {
+      setActionError(readableError(error, '设为样例失败，请重试'))
+    }
   }
 
   async function saveThenGenerate() {
@@ -247,10 +307,7 @@ export function NodeDetailPanel({
           {errors.summary ? (
             <p className="text-xs text-destructive">{errors.summary.message}</p>
           ) : null}
-          <p className="text-xs text-muted-foreground">
-            可以写 2–3 个节拍，例如：发现牙 → 想起迟到 → 出门赶地铁；正文按这个事件链写。
-          </p>
-        </div>
+                  </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="node-core">核心 / 作用</Label>
@@ -293,7 +350,17 @@ export function NodeDetailPanel({
             {writingMode === 'human' ? (
               <span className="text-xs text-muted-foreground">我来写模式，不调用模型</span>
             ) : (
-              <Button
+              <div className="flex items-center gap-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={!contentValue.trim() || updateProject.isPending}
+                  onClick={() => void handleSetSample()}
+                >
+                  设为样例
+                </Button>
+                <Button
                 type="button"
                 size="sm"
                 variant="outline"
@@ -321,12 +388,20 @@ export function NodeDetailPanel({
                       ? 'AI 重新起草'
                       : 'AI 起草'}
               </Button>
+              </div>
             )}
           </div>
           <Textarea id="node-content" rows={6} {...register('content')} />
-          <p className="text-xs text-muted-foreground">
-            正文为空时，后续生成只用摘要。AI 生成/润色会自动保存，并把旧正文记入历史版本。
-          </p>
+          {sampleMessage ? (
+            <p className="text-xs text-emerald-700">{sampleMessage}</p>
+          ) : null}
+          {writingMode !== 'human' ? (
+            <ContentAuditPanel
+              audit={audit}
+              onRewrite={handleAuditRewrite}
+              isRewriting={generateContent.isPending || polishContent.isPending}
+            />
+          ) : null}
         </div>
 
         {actionError ? <p className="text-sm text-destructive">{actionError}</p> : null}

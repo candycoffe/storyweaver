@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { Loader2, Settings2 } from 'lucide-react'
+import { Loader2, Settings2, X } from 'lucide-react'
 
+import { usePreviewGenerationSettings } from '@/api/generation'
 import { useProject, useUpdateProject } from '@/api/projects'
 import { useSettingItems } from '@/api/settings'
 import { useStoryTree } from '@/api/tree'
 import type { GenerationSettings, Project } from '@/api/types'
+import { ConstraintChips } from '@/components/generation/constraint-chips'
+import { ReferencePicker } from '@/components/generation/reference-picker'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -19,20 +22,21 @@ interface GenerationSettingsDialogProps {
   projectId: string
 }
 
-const NODE_STATUS_LABELS: Record<string, string> = {
-  selected: '当前路径',
-  candidate: '候选',
-  branch: '旧分支',
+function constraintText(settings: GenerationSettings | null | undefined): string {
+  if (!settings) {
+    return ''
+  }
+  const raw = settings.constraints
+    ? settings.constraints
+    : [settings.rules, settings.limits].filter(Boolean).join('\n')
+  return raw
+    .split(/[\n；;]+/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n')
 }
 
-const SETTING_TYPE_LABELS: Record<string, string> = {
-  character: '人物',
-  scene: '场景',
-  prop: '道具',
-}
-
-
-/** 顶部「AI 写作设置」：项目默认 + 本次临时覆盖；所有字段可选。 */
+/** 顶部「AI 写作设置」：项目默认 / 仅本次；只写内容边界与参考。 */
 export function GenerationSettingsDialog({
   open,
   onOpenChange,
@@ -43,27 +47,51 @@ export function GenerationSettingsDialog({
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
-      title="AI 写作设置（可选）"
-      description="规则、边界和参考都可以留空；视角/句法/用词/标点请写在文风卡，这里只写内容边界。"
+      title="AI 写作设置"
+      description="只写内容边界；文风在「文风合同」里设置。"
       className="max-w-2xl"
     >
-      {projectQuery.isPending ? (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-          正在加载项目设置…
-        </div>
-      ) : projectQuery.isError || !projectQuery.data ? (
-        <p className="text-sm text-destructive">
-          {readableError(projectQuery.error, '项目设置加载失败')}
-        </p>
-      ) : (
-        <GenerationSettingsForm
-          key={projectQuery.data.id}
-          project={projectQuery.data}
-          onClose={() => onOpenChange(false)}
-        />
-      )}
+      {open ? (
+        projectQuery.isPending ? (
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+            正在加载项目设置…
+          </div>
+        ) : projectQuery.isError || !projectQuery.data ? (
+          <p className="text-sm text-destructive">
+            {readableError(projectQuery.error, '项目设置加载失败')}
+          </p>
+        ) : (
+          <GenerationSettingsForm
+            key={projectQuery.data.id}
+            project={projectQuery.data}
+            onClose={() => onOpenChange(false)}
+          />
+        )
+      ) : null}
     </Dialog>
+  )
+}
+
+function SelectedChip({
+  label,
+  onRemove,
+}: {
+  label: string
+  onRemove: () => void
+}) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full border bg-muted px-2 py-0.5 text-xs">
+      <span className="max-w-48 truncate">{label}</span>
+      <button
+        type="button"
+        className="rounded-full p-0.5 text-muted-foreground hover:text-foreground"
+        onClick={onRemove}
+        aria-label={`移除 ${label}`}
+      >
+        <X className="size-3" aria-hidden="true" />
+      </button>
+    </span>
   )
 }
 
@@ -77,63 +105,87 @@ function GenerationSettingsForm({
   const updateProject = useUpdateProject()
   const treeQuery = useStoryTree(project.id)
   const settingsQuery = useSettingItems(project.id)
+  const previewSettings = usePreviewGenerationSettings()
   const { override, setOverride, clearOverride } = useGenerationSettingsActions()
   const initial: GenerationSettings =
     override ?? project.generation_settings ?? {}
 
-  const [rules, setRules] = useState(initial.rules ?? '')
-  const [limits, setLimits] = useState(initial.limits ?? '')
+  const [constraints, setConstraints] = useState(constraintText(initial))
   const [referenceText, setReferenceText] = useState(initial.reference_text ?? '')
   const [nodeIds, setNodeIds] = useState<string[]>(initial.reference_node_ids ?? [])
   const [settingIds, setSettingIds] = useState<string[]>(
     initial.reference_setting_ids ?? [],
   )
   const [onlyThisTime, setOnlyThisTime] = useState(Boolean(override))
+  const [referenceOpen, setReferenceOpen] = useState(
+    Boolean(initial.reference_text),
+  )
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [preview, setPreview] = useState<{ block: string } | null>(null)
+  const [previewError, setPreviewError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const nodes = treeQuery.data?.nodes ?? []
   const settingItems = settingsQuery.data?.items ?? []
   const nodeMap = new Map(nodes.map((node) => [node.id, node]))
   const settingMap = new Map(settingItems.map((item) => [item.id, item]))
+  const constraintCount = constraints
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean).length
 
-  function toggleNode(id: string) {
-    setNodeIds((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    )
-  }
-
-  function toggleSetting(id: string) {
-    setSettingIds((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    )
-  }
-
-  function clearAll() {
-    setRules('')
-    setLimits('')
-    setReferenceText('')
-    setNodeIds([])
-    setSettingIds([])
-    setError(null)
-  }
-
-  async function handleApply() {
-    setError(null)
-    const payload: GenerationSettings = {
-      // 预设已合并到文风卡；这里清空，避免同一风格在两处重复加权。
+  function buildPayload(): GenerationSettings {
+    return {
+      // 预设已合并到文风卡；这里保持空，避免同一风格在两处重复加权。
       presets: [],
-      rules: rules.trim() || null,
-      limits: limits.trim() || null,
+      constraints: constraints.trim() || null,
+      rules: null,
+      limits: null,
       reference_text: referenceText.trim() || null,
       reference_node_ids: nodeIds,
       reference_setting_ids: settingIds,
     }
+  }
+
+  function clearAll() {
+    if (
+      (constraints.trim() ||
+        referenceText.trim() ||
+        nodeIds.length ||
+        settingIds.length) &&
+      !window.confirm('清空全部内容边界与参考？此操作只改当前表单。')
+    ) {
+      return
+    }
+    setConstraints('')
+    setReferenceText('')
+    setNodeIds([])
+    setSettingIds([])
+    setPreview(null)
+    setError(null)
+  }
+
+  async function handlePreview() {
+    setPreviewError(null)
+    try {
+      const result = await previewSettings.mutateAsync({
+        projectId: project.id,
+        settings: buildPayload(),
+      })
+      setPreview({ block: result.block })
+    } catch (caught) {
+      setPreviewError(readableError(caught, '预览失败，请稍后重试'))
+    }
+  }
+
+  async function handleApply() {
+    setError(null)
+    const payload = buildPayload()
     const isEmpty =
-      !payload.rules &&
-      !payload.limits &&
+      !payload.constraints &&
       !payload.reference_text &&
-      nodeIds.length === 0 &&
-      settingIds.length === 0
+      payload.reference_node_ids.length === 0 &&
+      payload.reference_setting_ids.length === 0
 
     if (onlyThisTime) {
       // 空设置也要显式覆盖项目默认，不能回落到旧规则。
@@ -156,143 +208,13 @@ function GenerationSettingsForm({
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="space-y-2">
-          <Label htmlFor="generation-rules">规则（可选）</Label>
-          <Textarea
-            id="generation-rules"
-            rows={3}
-            placeholder="例：不新增主要人物；不出现集中暴力；对白不超过 3 轮。"
-            value={rules}
-            onChange={(event) => setRules(event.target.value)}
-          />
-        </div>
-        <div className="space-y-2">
-          <Label htmlFor="generation-limits">边界（可选）</Label>
-          <Textarea
-            id="generation-limits"
-            rows={3}
-            placeholder="例：单章不超过 800 字；只写当前节点的一件事。"
-            value={limits}
-            onChange={(event) => setLimits(event.target.value)}
-          />
-        </div>
-      </div>
-
-      <p className="text-xs text-muted-foreground">
-        视角、句法、用词、标点请写在文风卡；这里只写本次内容边界。
-      </p>
-
-      <section className="space-y-2">
-        <Label htmlFor="generation-reference-text">参考文字（可选）</Label>
-        <Textarea
-          id="generation-reference-text"
-          rows={3}
-          placeholder="贴一段想要的语感、场景或参考文字；不会改动原文。"
-          value={referenceText}
-          onChange={(event) => setReferenceText(event.target.value)}
-        />
-      </section>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <section className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <Label>参考故事节点（可选）</Label>
-            {nodeIds.length > 0 ? <Badge variant="outline">{nodeIds.length} 个</Badge> : null}
-          </div>
-          <div className="max-h-36 space-y-1 overflow-y-auto rounded-md border p-2">
-            {treeQuery.isPending ? (
-              <p className="p-1 text-xs text-muted-foreground">加载节点中…</p>
-            ) : nodes.length === 0 ? (
-              <p className="p-1 text-xs text-muted-foreground">还没有节点。</p>
-            ) : (
-              nodes.map((node) => (
-                <label
-                  key={node.id}
-                  className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-xs hover:bg-accent"
-                >
-                  <input
-                    type="checkbox"
-                    checked={nodeIds.includes(node.id)}
-                    onChange={() => toggleNode(node.id)}
-                  />
-                  <span className="min-w-0 flex-1 truncate">{node.title}</span>
-                  <span className="shrink-0 text-muted-foreground">
-                    {NODE_STATUS_LABELS[node.status] ?? node.status}
-                  </span>
-                </label>
-              ))
-            )}
-          </div>
-          {nodeIds.length > 0 ? (
-            <p className="text-xs text-muted-foreground">
-              已选：{nodeIds.map((id) => nodeMap.get(id)?.title ?? id).join('、')}
-            </p>
-          ) : null}
-        </section>
-
-        <section className="space-y-2">
-          <div className="flex items-center justify-between gap-2">
-            <Label>参考设定卡（可选）</Label>
-            {settingIds.length > 0 ? (
-              <Badge variant="outline">{settingIds.length} 个</Badge>
-            ) : null}
-          </div>
-          <div className="max-h-36 space-y-1 overflow-y-auto rounded-md border p-2">
-            {settingsQuery.isPending ? (
-              <p className="p-1 text-xs text-muted-foreground">加载设定卡中…</p>
-            ) : settingItems.length === 0 ? (
-              <p className="p-1 text-xs text-muted-foreground">还没有设定卡。</p>
-            ) : (
-              settingItems.map((item) => (
-                <label
-                  key={item.id}
-                  className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 text-xs hover:bg-accent"
-                >
-                  <input
-                    type="checkbox"
-                    checked={settingIds.includes(item.id)}
-                    onChange={() => toggleSetting(item.id)}
-                  />
-                  <span className="min-w-0 flex-1 truncate">{item.name}</span>
-                  <span className="shrink-0 text-muted-foreground">
-                    {SETTING_TYPE_LABELS[item.type] ?? item.type}
-                  </span>
-                </label>
-              ))
-            )}
-          </div>
-          {settingIds.length > 0 ? (
-            <p className="text-xs text-muted-foreground">
-              已选：{settingIds.map((id) => settingMap.get(id)?.name ?? id).join('、')}
-            </p>
-          ) : null}
-        </section>
-      </div>
-
-      <div className="rounded-md border bg-muted/20 px-3 py-2">
-        <label className="flex cursor-pointer items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={onlyThisTime}
-            onChange={(event) => setOnlyThisTime(event.target.checked)}
-          />
-          仅本次使用（不写回项目）
-        </label>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {onlyThisTime
-            ? '当前项目默认值不变；本次会话的生成都使用这份临时设置。'
-            : '保存为项目默认值，下次打开项目仍生效。'}
-        </p>
-      </div>
-
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
-
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        {override ? (
+      {override ? (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/30 px-3 py-2 text-xs">
+          <span>正在使用临时设置，刷新后失效。</span>
           <Button
             type="button"
-            variant="outline"
+            size="sm"
+            variant="ghost"
             onClick={() => {
               clearOverride()
               onClose()
@@ -300,8 +222,150 @@ function GenerationSettingsForm({
           >
             清除临时设置
           </Button>
+        </div>
+      ) : null}
+
+      <section className="space-y-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant={!onlyThisTime ? 'default' : 'outline'}
+            aria-pressed={!onlyThisTime}
+            onClick={() => setOnlyThisTime(false)}
+          >
+            项目默认
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={onlyThisTime ? 'default' : 'outline'}
+            aria-pressed={onlyThisTime}
+            onClick={() => setOnlyThisTime(true)}
+          >
+            仅本次
+          </Button>
+          <p className="text-xs text-muted-foreground">
+            {onlyThisTime
+              ? '不改项目默认；刷新后恢复。'
+              : '保存后，本项目所有生成都会遵守。'}
+          </p>
+        </div>
+      </section>
+
+      <section className="border-t pt-4">
+        <ConstraintChips value={constraints} onChange={setConstraints} />
+      </section>
+
+      <section className="space-y-2 border-t pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Label>参考文字</Label>
+          <div className="flex items-center gap-2">
+            {referenceText ? (
+              <Badge variant="secondary">{referenceText.length} 字</Badge>
+            ) : (
+              <span className="text-xs text-muted-foreground">未添加</span>
+            )}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => setReferenceOpen((current) => !current)}
+            >
+              {referenceOpen ? '收起' : referenceText ? '编辑' : '添加'}
+            </Button>
+          </div>
+        </div>
+        {referenceOpen ? (
+          <Textarea
+            aria-label="参考文字"
+            rows={3}
+            placeholder="贴一段想要的语感、场景或参考文字；不会改动原文。"
+            value={referenceText}
+            onChange={(event) => setReferenceText(event.target.value)}
+          />
         ) : null}
-        <Button type="button" variant="outline" onClick={clearAll}>
+      </section>
+
+      <section className="space-y-2 border-t pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Label>参考节点与设定卡</Label>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setPickerOpen(true)}
+          >
+            选择
+          </Button>
+        </div>
+        {nodeIds.length > 0 || settingIds.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {nodeIds.map((id) => (
+              <SelectedChip
+                key={`node-${id}`}
+                label={nodeMap.get(id)?.title ?? id}
+                onRemove={() => setNodeIds(nodeIds.filter((item) => item !== id))}
+              />
+            ))}
+            {settingIds.map((id) => (
+              <SelectedChip
+                key={`setting-${id}`}
+                label={settingMap.get(id)?.name ?? id}
+                onRemove={() =>
+                  setSettingIds(settingIds.filter((item) => item !== id))
+                }
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">
+            未选择；生成时只使用故事事实与当前路径。
+          </p>
+        )}
+      </section>
+
+      <section className="space-y-2 border-t pt-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium">本次将注入</span>
+          <Badge variant="secondary">{constraintCount} 条约束</Badge>
+          {referenceText.trim() ? <Badge variant="secondary">1 段参考</Badge> : null}
+          {nodeIds.length > 0 ? (
+            <Badge variant="secondary">{nodeIds.length} 个节点</Badge>
+          ) : null}
+          {settingIds.length > 0 ? (
+            <Badge variant="secondary">{settingIds.length} 张设定卡</Badge>
+          ) : null}
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="ml-auto"
+            disabled={previewSettings.isPending}
+            onClick={() => void handlePreview()}
+          >
+            {previewSettings.isPending ? '生成中…' : '预览提示词片段'}
+          </Button>
+        </div>
+        {previewError ? (
+          <p className="text-xs text-destructive">{previewError}</p>
+        ) : null}
+        {preview ? (
+          <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 text-xs">
+            {preview.block || '（没有可注入的设置）'}
+          </pre>
+        ) : null}
+      </section>
+
+      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          className="mr-auto"
+          onClick={clearAll}
+        >
           清空
         </Button>
         <Button type="button" variant="outline" onClick={onClose}>
@@ -317,9 +381,20 @@ function GenerationSettingsForm({
           ) : (
             <Settings2 aria-hidden="true" />
           )}
-          {onlyThisTime ? '应用临时设置' : '保存并应用'}
+          {onlyThisTime ? '应用本次' : '保存为项目默认'}
         </Button>
       </div>
+
+      <ReferencePicker
+        open={pickerOpen}
+        onOpenChange={setPickerOpen}
+        nodes={nodes}
+        settings={settingItems}
+        nodeIds={nodeIds}
+        settingIds={settingIds}
+        onNodeIdsChange={setNodeIds}
+        onSettingIdsChange={setSettingIds}
+      />
     </div>
   )
 }

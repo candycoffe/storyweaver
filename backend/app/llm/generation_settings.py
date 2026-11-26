@@ -45,10 +45,15 @@ def render_generation_settings(
     presets = [item.strip() for item in settings.presets if item.strip()]
     if presets:
         parts.append(f"预设：{'、'.join(presets[:20])}")
-    if _clip(settings.rules):
-        parts.append(f"规则：{_clip(settings.rules)}")
-    if _clip(settings.limits):
-        parts.append(f"边界：{_clip(settings.limits)}")
+    constraints = _clip(settings.constraints)
+    if constraints:
+        parts.append(f"内容约束：{constraints}")
+    else:
+        # 旧项目/旧客户端兼容：没有 constraints 时继续渲染 rules/limits。
+        if _clip(settings.rules):
+            parts.append(f"规则：{_clip(settings.rules)}")
+        if _clip(settings.limits):
+            parts.append(f"边界：{_clip(settings.limits)}")
     if _clip(settings.reference_text, MAX_TEXT_CHARS):
         parts.append(f"参考文字：{_clip(settings.reference_text, MAX_TEXT_CHARS)}")
 

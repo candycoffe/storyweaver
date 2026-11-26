@@ -5,6 +5,7 @@ import { Link, useBlocker, useParams } from 'react-router-dom'
 
 import { treeQueryKey, useStoryTree, useUpdateNode } from '@/api/tree'
 import type { StoryNode } from '@/api/types'
+import { HelpButton } from '@/components/help/help-button'
 import { AiRewriteDialog } from '@/components/manuscript/ai-rewrite-dialog'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -282,11 +283,9 @@ export function ManuscriptPage() {
 
   return (
     <div className="space-y-4">
-      <div>
+      <div className="flex items-center gap-2">
         <h2 className="text-xl font-semibold">正文</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          只显示当前路径；正文修改需手动保存，AI 结果先预览再替换。
-        </p>
+        <HelpButton section="manuscript" block="ai-rewrite" label="AI 重写" />
       </div>
 
       {isEmpty ? (
