@@ -13,6 +13,8 @@ from app.llm.style_contract import (
     detect_direction_conflicts,
     relax_contract,
     relaxed_rule_labels,
+    render_contract,
+    render_final_reminder,
     static_directions,
     style_hash,
 )
@@ -272,3 +274,56 @@ def test_audit_text_clean_text_has_no_errors() -> None:
     contract = compile_style_contract(_project())
     audit = audit_text("他把钥匙放在桌上，出门。风从门缝里进来。", contract)
     assert not any(issue["severity"] == "error" for issue in audit["issues"])
+
+
+def _v2_project(profile: dict[str, str] | None = None) -> Project:
+    values = {
+        "genre_tone": "悬疑",
+        "pov": "第三人称限知",
+        "voice": "克制",
+        "syntax": "短句推进",
+        "diction": "日常白描",
+        "dialogue": "少而潜台词",
+        "paragraph": "一段一件事",
+    }
+    values.update(profile or {})
+    return Project(
+        title="文风 v2",
+        inspiration="一个测试故事",
+        writing_style_json=json.dumps(
+            {
+                "version": 2,
+                "profile": values,
+                "prohibitions": ["二元对照句式", "段末升华"],
+                "sample": "他站在门口，没有进去。",
+                "reference": "他站在门口，雨从屋檐落下来。" * 20,
+            },
+            ensure_ascii=False,
+        ),
+    )
+
+
+def test_v2_contract_splits_hard_and_soft() -> None:
+    contract = compile_style_contract(_v2_project())
+    assert contract.version == 2
+    assert contract.narrative_voice == "第三人称限知"
+    assert contract.granularity == "summary"
+    checks = {rule.check for rule in contract.rules}
+    assert {"pov", "paragraph_mode", "detail_density"} <= checks
+    assert any("类型/基调" in line for line in contract.soft_lines)
+    rendered = render_contract(contract)
+    assert "【文风合同｜硬约束】" in rendered
+    assert "【文风坐标｜软倾向】" in rendered
+    assert "硬约束优先" in rendered
+    assert "视角：第三人称限知" in rendered
+    assert "叙述粒度｜按事件链推进" in rendered
+    reminder = render_final_reminder(contract)
+    assert "第三人称限知" in reminder
+
+
+def test_v2_conflict_detected() -> None:
+    contract = compile_style_contract(
+        _v2_project({"dialogue": "无对白", "paragraph": "对白驱动"})
+    )
+    assert contract.warnings
+    assert "无对白" in contract.warnings[0]

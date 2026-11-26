@@ -95,6 +95,55 @@ class FakeProvider:
                 "rules": "测试规则。",
                 "ending_direction": "测试结局。",
             }
+        elif task == "style_profile_match":
+            payload = {
+                "boards": [
+                    {
+                        "board_id": "genre_tone",
+                        "recommended": "悬疑",
+                        "reason": "测试推荐：信息差推进",
+                        "custom_nomination": None,
+                    },
+                    {
+                        "board_id": "pov",
+                        "recommended": "第三人称限知",
+                        "reason": "测试推荐：贴视角",
+                        "custom_nomination": None,
+                    },
+                    {
+                        "board_id": "voice",
+                        "recommended": "克制",
+                        "reason": "测试推荐：少解释",
+                        "custom_nomination": None,
+                    },
+                    {
+                        "board_id": "syntax",
+                        "recommended": "短句推进",
+                        "reason": "测试推荐：短句为主",
+                        "custom_nomination": None,
+                    },
+                    {
+                        "board_id": "diction",
+                        "recommended": "日常白描",
+                        "reason": "测试推荐：日常物件",
+                        "custom_nomination": None,
+                    },
+                    {
+                        "board_id": "dialogue",
+                        "recommended": "少而潜台词",
+                        "reason": "测试推荐：对白少",
+                        "custom_nomination": None,
+                    },
+                    {
+                        "board_id": "paragraph",
+                        "recommended": "一段一件事",
+                        "reason": "测试推荐：事件链",
+                        "custom_nomination": None,
+                    },
+                ],
+                "prohibitions_add": ["万能过渡词"],
+                "sample": "假样例（不是参考片段的原文，验证回退）",
+            }
         elif task == "style_cards":
             payload = {
                 "writing": {

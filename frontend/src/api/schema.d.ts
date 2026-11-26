@@ -107,6 +107,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/style-profile:match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Match Style Profile
+         * @description AI 文风匹配：只返回推荐，不写项目；结果由前端逐板块确认。
+         */
+        post: operations["match_style_profile_api_v1_projects__project_id__style_profile_match_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/generation-settings:preview": {
         parameters: {
             query?: never;
@@ -121,6 +141,23 @@ export interface paths {
          * @description 只读预览：返回会拼进 prompt 的设置块，不写库。
          */
         post: operations["preview_generation_settings_api_v1_projects__project_id__generation_settings_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/style-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Style Options */
+        get: operations["get_style_options_api_v1_style_options_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1501,6 +1538,92 @@ export interface components {
             visual?: components["schemas"]["StyleCardContext"] | null;
             settings?: components["schemas"]["GenerationSettings"] | null;
         };
+        /** StyleConflictRead */
+        StyleConflictRead: {
+            /** A */
+            a: string;
+            /** B */
+            b: string;
+            /** Reason */
+            reason: string;
+        };
+        /** StyleMatchBoardRead */
+        StyleMatchBoardRead: {
+            /** Board Id */
+            board_id: string;
+            /** Board Label */
+            board_label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "hard" | "soft";
+            /** Current */
+            current?: string | null;
+            /** Recommended */
+            recommended?: string | null;
+            /** Reason */
+            reason?: string | null;
+            /** Custom Nomination */
+            custom_nomination?: string | null;
+        };
+        /** StyleOptionBoardRead */
+        StyleOptionBoardRead: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "hard" | "soft";
+            /** Common Count */
+            common_count: number;
+            /** Options */
+            options: string[];
+        };
+        /** StyleOptionsRead */
+        StyleOptionsRead: {
+            /** Boards */
+            boards: components["schemas"]["StyleOptionBoardRead"][];
+            /** Prohibitions */
+            prohibitions: string[];
+            /** Default Prohibitions */
+            default_prohibitions: string[];
+            /** Conflicts */
+            conflicts: components["schemas"]["StyleConflictRead"][];
+        };
+        /** StyleProfileMatchRead */
+        StyleProfileMatchRead: {
+            /** Boards */
+            boards: components["schemas"]["StyleMatchBoardRead"][];
+            /** Prohibitions Add */
+            prohibitions_add: string[];
+            /** Sample */
+            sample?: string | null;
+            meta: components["schemas"]["GenerationMeta"];
+        };
+        /**
+         * StyleProfileMatchRequest
+         * @description AI 匹配的入参：允许带上未保存的参考片段与当前选择。
+         */
+        StyleProfileMatchRequest: {
+            /** Reference */
+            reference: string;
+            /** Profile */
+            profile?: {
+                [key: string]: string;
+            };
+            /** Custom */
+            custom?: {
+                [key: string]: string[];
+            };
+            /** Prohibitions */
+            prohibitions?: string[];
+            /** Instruction */
+            instruction?: string | null;
+        };
         /** StyleRuleRead */
         StyleRuleRead: {
             /** Id */
@@ -1805,6 +1928,41 @@ export interface operations {
             };
         };
     };
+    match_style_profile_api_v1_projects__project_id__style_profile_match_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StyleProfileMatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StyleProfileMatchRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     preview_generation_settings_api_v1_projects__project_id__generation_settings_preview_post: {
         parameters: {
             query?: never;
@@ -1836,6 +1994,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_style_options_api_v1_style_options_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StyleOptionsRead"];
                 };
             };
         };

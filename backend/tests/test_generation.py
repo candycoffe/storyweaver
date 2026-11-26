@@ -332,6 +332,40 @@ def test_generation_settings_roundtrip(client) -> None:
     assert cleared.json()["generation_settings"] is None
 
 
+def test_style_options_and_profile_match(client) -> None:
+    options = client.get("/api/v1/style-options")
+    assert options.status_code == 200, options.text
+    data = options.json()
+    assert len(data["boards"]) == 7
+    assert {board["id"] for board in data["boards"]} == {
+        "genre_tone",
+        "pov",
+        "voice",
+        "syntax",
+        "diction",
+        "dialogue",
+        "paragraph",
+    }
+    assert data["default_prohibitions"]
+
+    project = _create_project(client, "文风 v2 匹配")
+    response = client.post(
+        f"/api/v1/projects/{project['id']}/style-profile:match",
+        json={
+            "reference": "他在门口站了一会儿，雨从屋檐落下来。他没有敲门。",
+            "profile": {},
+            "prohibitions": [],
+        },
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert len(body["boards"]) == 7
+    assert all(board["recommended"] for board in body["boards"])
+    assert body["sample"]
+    assert "万能过渡词" in body["prohibitions_add"]
+    assert body["meta"]["model"]
+
+
 def test_generation_settings_preview_returns_counts(client) -> None:
     project = _create_project(client)
     response = client.post(

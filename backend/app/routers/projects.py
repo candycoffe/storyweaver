@@ -18,6 +18,7 @@ from app.llm.generation_settings import (
     render_generation_settings,
 )
 from app.llm.style_contract import audit_style_card
+from app.llm.style_match import build_style_match_prompt, validate_style_match
 from app.models import Node, Project, Shot
 from app.schemas import (
     GenerationMeta,
@@ -33,6 +34,9 @@ from app.schemas import (
     StyleAuditRequest,
     StyleCardsGenerateRead,
     StyleCardsGenerateRequest,
+    StyleMatchBoardRead,
+    StyleProfileMatchRead,
+    StyleProfileMatchRequest,
     dump_json,
     load_json,
     project_to_list_item,
@@ -253,6 +257,53 @@ def audit_project_style_card(
         else (load_json(project.story_bible_json) or {})
     )
     return StyleAuditRead(**audit_style_card(writing, bible))
+
+
+@router.post(
+    "/{project_id}/style-profile:match",
+    response_model=StyleProfileMatchRead,
+    tags=["generation"],
+)
+def match_style_profile(
+    project_id: str,
+    payload: StyleProfileMatchRequest,
+    session: Session = Depends(get_db),
+) -> StyleProfileMatchRead:
+    """AI 文风匹配：只返回推荐，不写项目；结果由前端逐板块确认。"""
+    project = _get_project_or_404(session, project_id)
+    conflicts: list[str] = []
+    for _attempt in range(2):
+        system, user = build_style_match_prompt(
+            project,
+            payload,
+            extra_instruction="\n".join(conflicts) if conflicts else None,
+        )
+        data, meta = _generate_json(
+            project_id=project_id,
+            session=session,
+            endpoint="style-profile:match",
+            system=system,
+            user=user,
+            task="style_profile_match",
+        )
+        normalized = validate_style_match(data, payload)
+        conflicts = normalized["conflicts"]
+        if not conflicts:
+            return StyleProfileMatchRead(
+                boards=[
+                    StyleMatchBoardRead(**board)
+                    for board in normalized["boards"]
+                ],
+                prohibitions_add=normalized["prohibitions_add"],
+                sample=normalized["sample"],
+                meta=meta,
+            )
+    raise AppError(
+        502,
+        "STYLE_MATCH_CONFLICT",
+        "AI 匹配结果自相矛盾，请重试",
+        True,
+    )
 
 
 @router.post(

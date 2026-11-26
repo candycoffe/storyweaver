@@ -16,10 +16,18 @@ from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from typing import Any
 
+from app.llm.style_options import (
+    BOARDS,
+    DEFAULT_PROHIBITIONS,
+    conflict_messages,
+    option_for,
+    prohibition_for,
+)
 from app.models import Project
 from app.schemas import load_json
 
 MAX_SAMPLE_CHARS = 500
+MAX_REFERENCE_CHARS = 3000
 MAX_RULES = 8
 MAX_PATH_NODES = 12
 
@@ -80,6 +88,17 @@ class StyleRule:
 
 
 @dataclass(frozen=True)
+class StyleChoice:
+    """v2 的一个板块选择；一个选项就是一个完整风格包。"""
+
+    board_id: str
+    board_label: str
+    option_label: str
+    prompt: str
+    kind: str  # "hard" | "soft"
+
+
+@dataclass(frozen=True)
 class StyleContract:
     """一次生成实际使用的文风合同。"""
 
@@ -94,6 +113,12 @@ class StyleContract:
     dialogue: str
     paragraph: str
     warnings: tuple[str, ...]
+    # v2：板块选择、软倾向、禁止项、参考片段；legacy 保持空默认。
+    version: int = 1
+    choices: tuple[StyleChoice, ...] = ()
+    soft_lines: tuple[str, ...] = ()
+    prohibitions: tuple[str, ...] = ()
+    reference: str = ""
 
     @property
     def rule_count(self) -> int:
@@ -327,6 +352,9 @@ def _default_rule_texts(style: dict[str, Any]) -> list[str]:
 def compile_style_contract(project: Project) -> StyleContract:
     """从项目 JSON 编译文风合同；不修改任何数据。"""
     writing = load_json(project.writing_style_json) or {}
+    # v2：板块选择是唯一来源；旧项目没有 profile，继续走 legacy。
+    if isinstance(writing.get("profile"), dict):
+        return _compile_v2(project, writing)
     style = writing.get("style") if isinstance(writing.get("style"), dict) else {}
     style = style or {}
 
@@ -379,6 +407,137 @@ def compile_style_contract(project: Project) -> StyleContract:
         dialogue=_as_text(style.get("dialogue")),
         paragraph=_as_text(style.get("paragraph")),
         warnings=warnings,
+    )
+
+
+def _compile_v2(project: Project, writing: dict[str, Any]) -> StyleContract:
+    """v2：7 个板块选择 → 硬约束 + 软倾向 + 禁止项。
+
+    结构（视角/段落/禁止）是硬规则；文风（类型/语气/句法/用词/对白）是软倾向。
+    这是调研里 DOC 反例的直接应用：约束过强会机械重复。
+    """
+    profile_raw = writing.get("profile")
+    profile = {
+        key: value.strip()
+        for key, value in (profile_raw or {}).items()
+        if isinstance(key, str) and isinstance(value, str) and value.strip()
+    } if isinstance(profile_raw, dict) else {}
+
+    prohibitions_raw = writing.get("prohibitions")
+    if isinstance(prohibitions_raw, list):
+        prohibitions = [
+            item for item in prohibitions_raw if isinstance(item, str) and item.strip()
+        ]
+    else:
+        prohibitions = list(DEFAULT_PROHIBITIONS)
+    sample = _as_text(writing.get("sample"))[:MAX_SAMPLE_CHARS]
+    reference = _as_text(writing.get("reference"))[:MAX_REFERENCE_CHARS]
+
+    choices: list[StyleChoice] = []
+    for board in BOARDS:
+        label = profile.get(board.id)
+        if not label:
+            continue
+        option = option_for(board.id, label)
+        prompt = (
+            option.prompt
+            if option is not None
+            else f"自定义方向：{label}；按这个方向写，但不要解释它。"
+        )
+        choices.append(
+            StyleChoice(
+                board_id=board.id,
+                board_label=board.label,
+                option_label=label,
+                prompt=prompt,
+                kind=board.kind,
+            )
+        )
+
+    by_board = {choice.board_id: choice for choice in choices}
+    paragraph = by_board.get("paragraph")
+    paragraph_label = paragraph.option_label if paragraph is not None else ""
+    if paragraph_label in ("一段一件事", "概述推进"):
+        granularity = "summary"
+    elif paragraph_label == "完整场景":
+        granularity = "scene"
+    else:
+        granularity = "mixed"
+
+    rules: list[StyleRule] = []
+    pov = by_board.get("pov")
+    if pov is not None:
+        rules.append(
+            StyleRule(
+                id="POV",
+                label=f"视角：{pov.option_label}",
+                original="视角人称",
+                positive=f"全文使用{pov.option_label}；不漂移。",
+                check="pov",
+            )
+        )
+    if paragraph is not None:
+        rules.append(
+            StyleRule(
+                id="PARA",
+                label=f"段落：{paragraph.option_label}",
+                original="段落组织",
+                positive=paragraph.prompt,
+                check="paragraph_mode",
+            )
+        )
+        if paragraph_label in ("一段一件事", "概述推进", "完整场景"):
+            rules.append(
+                StyleRule(
+                    id="PARA_DETAIL",
+                    label="叙述粒度",
+                    original="叙述粒度",
+                    positive=_detail_positive(
+                        "scene" if paragraph_label == "完整场景" else "summary"
+                    ),
+                    check="detail_density",
+                )
+            )
+    for index, label in enumerate(prohibitions, start=1):
+        built_in = prohibition_for(label)
+        base = _rule_from_text(label, granularity, index)
+        rules.append(
+            StyleRule(
+                id=f"B{index}",
+                label=label,
+                original=label,
+                positive=built_in.prompt if built_in is not None else base.positive,
+                check=base.check,
+            )
+        )
+
+    soft_lines = [
+        f"{choice.board_label}：{choice.option_label}｜{choice.prompt}"
+        for choice in choices
+        if choice.kind == "soft"
+    ]
+    genre = by_board.get("genre_tone")
+    voice = by_board.get("voice")
+    syntax = by_board.get("syntax")
+    diction = by_board.get("diction")
+    dialogue = by_board.get("dialogue")
+    return StyleContract(
+        primary=genre.option_label if genre is not None else "未指定",
+        accent=voice.option_label if voice is not None else None,
+        granularity=granularity,
+        rules=tuple(rules),
+        sample=sample,
+        narrative_voice=pov.option_label if pov is not None else "",
+        syntax=syntax.prompt if syntax is not None else "",
+        diction=diction.prompt if diction is not None else "",
+        dialogue=dialogue.prompt if dialogue is not None else "",
+        paragraph=paragraph.prompt if paragraph is not None else "",
+        warnings=tuple(conflict_messages(profile)),
+        version=2,
+        choices=tuple(choices),
+        soft_lines=tuple(soft_lines),
+        prohibitions=tuple(prohibitions),
+        reference=reference,
     )
 
 
@@ -491,6 +650,7 @@ DIRECTION_KEYWORDS: dict[str, tuple[str, ...]] = {
     "adjective_density": ("形容词", "修饰", "华丽"),
     "punctuation": ("感叹", "省略", "情绪标点"),
     "pov": ("全知", "他人内心", "视角切换", "所有人"),
+    "paragraph_mode": ("展开", "细节", "场景", "长段", "铺陈", "多写", "慢一点"),
     "banned_words": ("恐怖", "惊悚", "诡异"),
     "semantic": ("金句", "升华", "总结", "主题", "道理", "议论"),
 }
@@ -640,8 +800,51 @@ def filter_style_sentences(text: str) -> tuple[str, int]:
     return "；".join(kept), removed
 
 
+def _render_v2(contract: StyleContract, *, mode: str = "content") -> str:
+    """v2 渲染：硬约束在前，软倾向在后；候选/旁白只取坐标。"""
+    if mode == "candidates":
+        lines = ["【文风坐标】", f"类型/基调：{contract.primary}"]
+        if contract.accent:
+            lines.append(f"语气：{contract.accent}")
+        if contract.narrative_voice:
+            lines.append(f"视角：{contract.narrative_voice}")
+        if contract.diction:
+            lines.append(f"用词：{contract.diction}")
+        lines.append("候选标题与摘要符合这个语气即可，不需要执行标点/段落规则。")
+        return "\n".join(lines)
+
+    if mode == "narration":
+        lines = [
+            "【口语旁白规则】",
+            "短句、可朗读；第一人称或贴身视角；不念文学描写；不改情节。",
+            f"文风坐标：{contract.primary}",
+        ]
+        if contract.accent:
+            lines.append(f"语气：{contract.accent}")
+        return "\n".join(lines)
+
+    lines = ["【文风合同｜硬约束】"]
+    for rule in contract.rules:
+        lines.append(f"{rule.label}｜{rule.positive}")
+    if not contract.rules:
+        lines.append("（未设置硬约束）")
+    lines.append("硬约束优先：软倾向与硬约束冲突时，以硬约束为准。")
+    lines.append("【文风坐标｜软倾向】")
+    lines.extend(contract.soft_lines or ["（未设置软倾向）"])
+    if contract.sample:
+        lines.append("【语感样例｜只模仿粒度/句长/语气，不抄内容】")
+        lines.append(contract.sample)
+    if contract.warnings:
+        lines.append("【冲突提示】")
+        lines.extend(f"- {warning}" for warning in contract.warnings)
+    lines.append("【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。")
+    return "\n".join(lines)
+
+
 def render_contract(contract: StyleContract, *, mode: str = "content") -> str:
     """按任务类型渲染合同；正文用完整版，候选/旁白用精简版。"""
+    if contract.version == 2:
+        return _render_v2(contract, mode=mode)
     if mode == "candidates":
         lines = ["【文风坐标】"]
         lines.append(f"主风格：{contract.primary}")
@@ -692,6 +895,8 @@ def render_contract(contract: StyleContract, *, mode: str = "content") -> str:
 def render_final_reminder(contract: StyleContract) -> str:
     """放在 user prompt 最后，利用近因效应复述最关键的 3 条。"""
     priority = (
+        "pov",
+        "paragraph_mode",
         "detail_density",
         "mental_density",
         "simile_density",

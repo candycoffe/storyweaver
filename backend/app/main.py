@@ -18,7 +18,7 @@ from app.errors import (
     handle_http_error,
     handle_validation_error,
 )
-from app.routers import export, projects, settings, shots, tree
+from app.routers import export, projects, settings, shots, style_options, tree
 from app.seed import seed_defaults
 
 
@@ -46,6 +46,7 @@ app.add_exception_handler(StarletteHTTPException, handle_http_error)
 
 api = APIRouter(prefix="/api/v1")
 api.include_router(projects.router)
+api.include_router(style_options.router)
 api.include_router(tree.router)
 api.include_router(settings.router)
 api.include_router(shots.router)

@@ -354,6 +354,60 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/style-profile:match": {
+      "post": {
+        "tags": [
+          "projects",
+          "generation"
+        ],
+        "summary": "Match Style Profile",
+        "description": "AI 文风匹配：只返回推荐，不写项目；结果由前端逐板块确认。",
+        "operationId": "match_style_profile_api_v1_projects__project_id__style_profile_match_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StyleProfileMatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleProfileMatchRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/generation-settings:preview": {
       "post": {
         "tags": [
@@ -401,6 +455,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/style-options": {
+      "get": {
+        "tags": [
+          "style"
+        ],
+        "summary": "Get Style Options",
+        "operationId": "get_style_options_api_v1_style_options_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StyleOptionsRead"
                 }
               }
             }
@@ -4912,6 +4987,271 @@
         },
         "type": "object",
         "title": "StyleCardsGenerateRequest"
+      },
+      "StyleConflictRead": {
+        "properties": {
+          "a": {
+            "type": "string",
+            "title": "A"
+          },
+          "b": {
+            "type": "string",
+            "title": "B"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "reason"
+        ],
+        "title": "StyleConflictRead"
+      },
+      "StyleMatchBoardRead": {
+        "properties": {
+          "board_id": {
+            "type": "string",
+            "title": "Board Id"
+          },
+          "board_label": {
+            "type": "string",
+            "title": "Board Label"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hard",
+              "soft"
+            ],
+            "title": "Kind"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "recommended": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "custom_nomination": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Custom Nomination"
+          }
+        },
+        "type": "object",
+        "required": [
+          "board_id",
+          "board_label",
+          "kind"
+        ],
+        "title": "StyleMatchBoardRead"
+      },
+      "StyleOptionBoardRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "hard",
+              "soft"
+            ],
+            "title": "Kind"
+          },
+          "common_count": {
+            "type": "integer",
+            "title": "Common Count"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "kind",
+          "common_count",
+          "options"
+        ],
+        "title": "StyleOptionBoardRead"
+      },
+      "StyleOptionsRead": {
+        "properties": {
+          "boards": {
+            "items": {
+              "$ref": "#/components/schemas/StyleOptionBoardRead"
+            },
+            "type": "array",
+            "title": "Boards"
+          },
+          "prohibitions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Prohibitions"
+          },
+          "default_prohibitions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Default Prohibitions"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/StyleConflictRead"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "boards",
+          "prohibitions",
+          "default_prohibitions",
+          "conflicts"
+        ],
+        "title": "StyleOptionsRead"
+      },
+      "StyleProfileMatchRead": {
+        "properties": {
+          "boards": {
+            "items": {
+              "$ref": "#/components/schemas/StyleMatchBoardRead"
+            },
+            "type": "array",
+            "title": "Boards"
+          },
+          "prohibitions_add": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Prohibitions Add"
+          },
+          "sample": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sample"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/GenerationMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "boards",
+          "prohibitions_add",
+          "meta"
+        ],
+        "title": "StyleProfileMatchRead"
+      },
+      "StyleProfileMatchRequest": {
+        "properties": {
+          "reference": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 1,
+            "title": "Reference"
+          },
+          "profile": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Profile"
+          },
+          "custom": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object",
+            "title": "Custom"
+          },
+          "prohibitions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Prohibitions"
+          },
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reference"
+        ],
+        "title": "StyleProfileMatchRequest",
+        "description": "AI 匹配的入参：允许带上未保存的参考片段与当前选择。"
       },
       "StyleRuleRead": {
         "properties": {

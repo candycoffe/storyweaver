@@ -41,6 +41,54 @@ class GenerationSettingsPreviewRead(BaseModel):
     counts: dict[str, int]
 
 
+class StyleOptionBoardRead(BaseModel):
+    id: str
+    label: str
+    kind: Literal["hard", "soft"]
+    common_count: int
+    options: list[str]
+
+
+class StyleConflictRead(BaseModel):
+    a: str
+    b: str
+    reason: str
+
+
+class StyleOptionsRead(BaseModel):
+    boards: list[StyleOptionBoardRead]
+    prohibitions: list[str]
+    default_prohibitions: list[str]
+    conflicts: list[StyleConflictRead]
+
+
+class StyleProfileMatchRequest(BaseModel):
+    """AI 匹配的入参：允许带上未保存的参考片段与当前选择。"""
+
+    reference: str = Field(min_length=1, max_length=3000)
+    profile: dict[str, str] = Field(default_factory=dict)
+    custom: dict[str, list[str]] = Field(default_factory=dict)
+    prohibitions: list[str] = Field(default_factory=list)
+    instruction: str | None = Field(default=None, max_length=500)
+
+
+class StyleMatchBoardRead(BaseModel):
+    board_id: str
+    board_label: str
+    kind: Literal["hard", "soft"]
+    current: str | None = None
+    recommended: str | None = None
+    reason: str | None = None
+    custom_nomination: str | None = None
+
+
+class StyleProfileMatchRead(BaseModel):
+    boards: list[StyleMatchBoardRead]
+    prohibitions_add: list[str]
+    sample: str | None = None
+    meta: GenerationMeta
+
+
 class ProjectCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     inspiration: str | None = None
