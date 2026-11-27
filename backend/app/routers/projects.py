@@ -96,8 +96,11 @@ def _generate_json(
 @router.get("", response_model=ProjectList)
 def list_projects(session: Session = Depends(get_db)) -> ProjectList:
     """项目列表，附带节点数与镜头数。"""
+    placeholder_ids = select(Node.id).where(Node.is_placeholder == 1)
+    opening_child_ids = select(Node.id).where(Node.parent_id.in_(placeholder_ids))
     node_counts = (
         select(Node.project_id, func.count(Node.id).label("node_count"))
+        .where(Node.is_placeholder == 0, ~Node.id.in_(opening_child_ids))
         .group_by(Node.project_id)
         .subquery()
     )

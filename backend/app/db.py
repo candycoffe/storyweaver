@@ -68,6 +68,12 @@ def init_db(bind: Engine | None = None) -> None:
                 connection.execute(
                     text("ALTER TABLE nodes ADD COLUMN generation_batch INTEGER")
                 )
+            if "is_placeholder" not in columns:
+                connection.execute(
+                    text(
+                        "ALTER TABLE nodes ADD COLUMN is_placeholder INTEGER NOT NULL DEFAULT 0"
+                    )
+                )
         if "projects" in tables:
             project_columns = {
                 column["name"] for column in inspector.get_columns("projects")

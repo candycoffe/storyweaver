@@ -82,6 +82,8 @@ def test_tree_empty_project_returns_empty_path(client: TestClient) -> None:
         "active_node_id": None,
         "active_path": [],
         "node_count": 0,
+        "opening_placeholder_id": None,
+        "opening_candidates": [],
     }
 
 
@@ -467,6 +469,8 @@ def test_delete_root_clears_tree_and_allows_new_root(
         "active_node_id": None,
         "active_path": [],
         "node_count": 0,
+        "opening_placeholder_id": None,
+        "opening_candidates": [],
     }
 
     new_root = _root(client, project_id, title="新的根")

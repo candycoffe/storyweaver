@@ -22,6 +22,7 @@ from app.llm.context import (
     build_candidates_prompt,
     build_content_directions_prompt,
     build_content_prompt,
+    build_opening_candidates_prompt,
 )
 from app.llm.generation_settings import apply_generation_settings
 from app.llm.style_contract import (
@@ -35,6 +36,7 @@ from app.models import Node, NodeRevision, Project
 from app.path_service import (
     compute_active_path,
     delete_node,
+    get_opening_placeholder,
     get_root,
     select_node,
 )
@@ -147,21 +149,68 @@ def _generate_text(
     )
 
 
+def _parse_candidate_drafts(parsed: Any, count: int) -> list[CandidateDraft]:
+    """校验模型返回的候选结构、数量与标题去重；开篇/分支共用。"""
+    raw_candidates = parsed.get("candidates") if isinstance(parsed, dict) else None
+    if not isinstance(raw_candidates, list):
+        raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回候选列表", True)
+
+    drafts: list[CandidateDraft] = []
+    for item in raw_candidates:
+        try:
+            drafts.append(CandidateDraft.model_validate(item))
+        except ValidationError as exc:
+            raise AppError(
+                502, "LLM_INVALID_SCHEMA", "模型返回的候选字段不完整", True
+            ) from exc
+
+    if len(drafts) != count:
+        raise AppError(
+            502,
+            "LLM_INVALID_SCHEMA",
+            f"模型返回 {len(drafts)} 个候选，期望 {count} 个",
+            True,
+        )
+
+    titles = [draft.title.strip() for draft in drafts]
+    if len(set(titles)) != len(titles):
+        raise AppError(502, "LLM_INVALID_SCHEMA", "模型返回了重复的候选标题", True)
+    return drafts
+
+
 @router.get("/projects/{project_id}/tree", response_model=StoryTreeRead)
 def get_tree(project_id: str, session: Session = Depends(get_db)) -> StoryTreeRead:
-    """返回项目全部节点 + 当前路径。"""
+    """返回项目的正式节点 + 当前路径；空树开篇候选单独返回。"""
     project = _get_project_or_404(session, project_id)
     path = compute_active_path(session, project_id)
+    placeholder = get_opening_placeholder(session, project_id)
+
+    statement = select(Node).where(Node.project_id == project_id)
+    if placeholder is not None:
+        opening_child_ids = select(Node.id).where(Node.parent_id == placeholder.id)
+        statement = statement.where(
+            Node.is_placeholder == 0,
+            ~Node.id.in_(opening_child_ids),
+        )
     nodes = session.scalars(
-        select(Node)
-        .where(Node.project_id == project_id)
-        .order_by(Node.order_index, Node.created_at, Node.id)
+        statement.order_by(Node.order_index, Node.created_at, Node.id)
     ).all()
+
+    opening_candidates: list[Node] = []
+    if placeholder is not None:
+        opening_candidates = session.scalars(
+            select(Node)
+            .where(Node.parent_id == placeholder.id)
+            .order_by(Node.order_index, Node.created_at, Node.id)
+        ).all()
+
     return StoryTreeRead(
         nodes=[node_to_read(node) for node in nodes],
-        active_node_id=project.active_node_id,
+        active_node_id=None if placeholder is not None else project.active_node_id,
         active_path=[node.id for node in path],
         node_count=len(nodes),
+        opening_placeholder_id=placeholder.id if placeholder is not None else None,
+        opening_candidates=[node_to_read(node) for node in opening_candidates],
     )
 
 
@@ -197,7 +246,14 @@ def create_node(
         else:
             order_index = payload.order_index
     else:
-        if get_root(session, project_id) is not None:
+        existing_root = get_root(session, project_id)
+        if existing_root is not None:
+            if existing_root.is_placeholder:
+                raise AppError(
+                    409,
+                    "OPENING_EXISTS",
+                    "已有 AI 开篇候选，请先放弃候选或选中一个",
+                )
             raise AppError(409, "ROOT_EXISTS", "项目已有根节点")
         order_index = payload.order_index if payload.order_index is not None else 0
 
@@ -241,6 +297,12 @@ def generate_candidates_for_node(
     """
     parent = _get_node_or_404(session, node_id)
     project = _get_project_or_404(session, parent.project_id)
+    if parent.is_placeholder:
+        raise AppError(409, "OPENING_PARENT_INVALID", "临时开端不能生成普通分支")
+    if parent.parent_id is not None:
+        grandparent = session.get(Node, parent.parent_id)
+        if grandparent is not None and grandparent.is_placeholder:
+            raise AppError(409, "OPENING_CANDIDATE_INVALID", "请先选中一个开篇候选")
     siblings = session.scalars(select(Node).where(Node.parent_id == parent.id)).all()
     active_path = compute_active_path(session, parent.project_id)
     batch = (
@@ -286,30 +348,8 @@ def generate_candidates_for_node(
         if callable(close):
             close()
 
-    raw_candidates = parsed.get("candidates") if isinstance(parsed, dict) else None
-    if not isinstance(raw_candidates, list):
-        raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回候选列表", True)
-
-    drafts: list[CandidateDraft] = []
-    for item in raw_candidates:
-        try:
-            drafts.append(CandidateDraft.model_validate(item))
-        except ValidationError as exc:
-            raise AppError(
-                502, "LLM_INVALID_SCHEMA", "模型返回的候选字段不完整", True
-            ) from exc
-
-    if len(drafts) != payload.count:
-        raise AppError(
-            502,
-            "LLM_INVALID_SCHEMA",
-            f"模型返回 {len(drafts)} 个候选，期望 {payload.count} 个",
-            True,
-        )
-
+    drafts = _parse_candidate_drafts(parsed, payload.count)
     titles = [draft.title.strip() for draft in drafts]
-    if len(set(titles)) != len(titles):
-        raise AppError(502, "LLM_INVALID_SCHEMA", "模型返回了重复的候选标题", True)
 
     child = aliased(Node)
     child_exists = exists(select(child.id).where(child.parent_id == Node.id))
@@ -370,6 +410,209 @@ def generate_candidates_for_node(
     )
 
 
+OPENING_TITLE = "开端"
+OPENING_SUMMARY = "故事从这里开始"
+
+
+@router.post(
+    "/projects/{project_id}/opening:candidates:generate",
+    response_model=CandidateListRead,
+)
+def generate_opening_candidates(
+    project_id: str,
+    payload: CandidateGenerateRequest,
+    session: Session = Depends(get_db),
+) -> CandidateListRead:
+    """空树 AI 开篇：生成 3–5 个候选，挂在隐藏的临时根下。
+
+    - 已有正式根：409，提示改用「生成分支」。
+    - 生成失败不会留下临时根（临时根在生成成功后才创建）。
+    - 换一批只替换未选、无子分支的旧 AI 开篇候选。
+    """
+    project = _get_project_or_404(session, project_id)
+    root = get_root(session, project_id)
+    if root is not None and not root.is_placeholder:
+        raise AppError(409, "TREE_EXISTS", "项目已有故事树，请用「生成分支」")
+    placeholder = root
+
+    batch = (
+        int(
+            session.scalar(
+                select(func.max(Node.generation_batch)).where(
+                    Node.project_id == project_id
+                )
+            )
+            or 0
+        )
+        + 1
+    )
+    system, user = build_opening_candidates_prompt(
+        project=project,
+        count=payload.count,
+        batch=batch,
+        instruction=payload.instruction,
+    )
+    user = apply_generation_settings(user, session, project, payload.settings)
+
+    settings = get_settings()
+    provider = build_provider(settings)
+    try:
+        service = LLMService(
+            provider=provider,
+            session=session,
+            project_id=project_id,
+            max_output_tokens=settings.max_output_tokens,
+        )
+        parsed, _ = service.generate_json(
+            endpoint="projects:opening:candidates:generate",
+            system=system,
+            user=user,
+            task="candidates",
+        )
+    finally:
+        close = getattr(provider, "close", None)
+        if callable(close):
+            close()
+
+    drafts = _parse_candidate_drafts(parsed, payload.count)
+
+    if placeholder is None:
+        placeholder = Node(
+            project_id=project_id,
+            parent_id=None,
+            title=OPENING_TITLE,
+            summary=OPENING_SUMMARY,
+            status="selected",
+            source="system",
+            is_placeholder=1,
+            order_index=0,
+        )
+        project.active_node_id = None
+        session.add(placeholder)
+        session.flush()
+
+    child = aliased(Node)
+    child_exists = exists(select(child.id).where(child.parent_id == Node.id))
+    replaceable = session.scalars(
+        select(Node).where(
+            Node.parent_id == placeholder.id,
+            Node.status == "candidate",
+            Node.source == "ai",
+            ~child_exists,
+        )
+    ).all()
+    kept_with_children = session.scalars(
+        select(Node).where(
+            Node.parent_id == placeholder.id,
+            Node.status == "candidate",
+            Node.source == "ai",
+            child_exists,
+        )
+    ).all()
+
+    base_order = (
+        max(
+            (
+                node.order_index
+                for node in session.scalars(
+                    select(Node).where(Node.parent_id == placeholder.id)
+                ).all()
+            ),
+            default=-1,
+        )
+        + 1
+    )
+    for node in replaceable:
+        session.delete(node)
+
+    created = [
+        Node(
+            project_id=project_id,
+            parent_id=placeholder.id,
+            title=draft.title.strip(),
+            summary=draft.summary.strip(),
+            core=draft.core,
+            status="candidate",
+            source="ai",
+            generation_batch=batch,
+            order_index=base_order + offset,
+        )
+        for offset, draft in enumerate(drafts)
+    ]
+    session.add_all(created)
+    session.commit()
+
+    return CandidateListRead(
+        candidates=[node_to_read(node) for node in created],
+        replaced=len(replaceable),
+        kept_with_children=len(kept_with_children),
+    )
+
+
+@router.post("/nodes/{node_id}/opening:select", response_model=SelectNodeResult)
+def select_opening_candidate(
+    node_id: str, session: Session = Depends(get_db)
+) -> SelectNodeResult:
+    """把选中开篇的内容并入临时根，使其成为正式根，并删除其余候选。
+
+    不直接把候选改成根：唯一根索引要求同一项目最多一个根，而临时根在
+    同一事务里仍然存在。把内容并入临时根既满足约束，也不丢用户编辑。
+    """
+    node = _get_node_or_404(session, node_id)
+    if node.parent_id is None:
+        raise AppError(422, "NOT_OPENING_CANDIDATE", "该节点不是开篇候选")
+    placeholder = session.get(Node, node.parent_id)
+    if placeholder is None or not placeholder.is_placeholder:
+        raise AppError(422, "NOT_OPENING_CANDIDATE", "该节点不是开篇候选")
+
+    project = _get_project_or_404(session, node.project_id)
+    siblings = session.scalars(
+        select(Node).where(Node.parent_id == placeholder.id)
+    ).all()
+    remaining = [item for item in siblings if item.id != node.id]
+
+    placeholder.title = node.title
+    placeholder.summary = node.summary
+    placeholder.core = node.core
+    placeholder.content = node.content
+    placeholder.writing_mode = node.writing_mode
+    placeholder.is_placeholder = 0
+    placeholder.status = "selected"
+    placeholder.source = "ai"
+    placeholder.selected_child_id = None
+    placeholder.order_index = 0
+
+    for item in siblings:
+        session.delete(item)
+
+    project.active_node_id = placeholder.id
+    session.commit()
+
+    return SelectNodeResult(
+        active_node_id=placeholder.id,
+        active_path=[placeholder.id],
+        switched_from=[],
+        removed_candidates=len(remaining),
+    )
+
+
+@router.delete(
+    "/projects/{project_id}/opening",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def discard_opening(
+    project_id: str, session: Session = Depends(get_db)
+) -> Response:
+    """放弃开篇候选：删除临时开端及其所有候选。"""
+    _get_project_or_404(session, project_id)
+    placeholder = get_opening_placeholder(session, project_id)
+    if placeholder is None:
+        raise AppError(404, "NO_OPENING", "没有可放弃的开篇候选")
+    delete_node(session, placeholder)
+    session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.post("/nodes/{node_id}/content:brief", response_model=ContentBriefRead)
 def content_brief(
     node_id: str,
@@ -378,13 +621,6 @@ def content_brief(
 ) -> ContentBriefRead:
     """生成前方向建议 + 冲突检查；不写节点、不写版本。"""
     node = _get_node_or_404(session, node_id)
-    if node.writing_mode == "human":
-        raise AppError(
-            409,
-            "NODE_HUMAN_MODE",
-            "当前节点是「我来写」模式，不调用模型",
-            False,
-        )
     project = _get_project_or_404(session, node.project_id)
     contract = compile_style_contract(project)
     has_content = bool((node.content or "").strip())
@@ -401,7 +637,7 @@ def content_brief(
                 provider=provider,
                 session=session,
                 project_id=node.project_id,
-                max_output_tokens=min(settings.max_output_tokens, 1200),
+                max_output_tokens=min(settings.max_output_tokens, 1600),
             )
             parsed, result = service.generate_json(
                 endpoint="nodes:content:brief",
@@ -478,13 +714,6 @@ def generate_node_content(
 ) -> NodeContentRead:
     """AI 起草正文并写回节点（设计说明 3.3 / 5.2）。"""
     node = _get_node_or_404(session, node_id)
-    if node.writing_mode == "human":
-        raise AppError(
-            409,
-            "NODE_HUMAN_MODE",
-            "当前节点是「我来写」模式，不调用模型",
-            False,
-        )
     project = _get_project_or_404(session, node.project_id)
     active_path = compute_active_path(session, node.project_id)
     system, user = build_content_prompt(
@@ -537,13 +766,6 @@ def polish_node_content(
 ) -> NodeContentRead:
     """AI 润色已有正文并写回节点（设计说明 3.3 / 5.2）。"""
     node = _get_node_or_404(session, node_id)
-    if node.writing_mode == "human":
-        raise AppError(
-            409,
-            "NODE_HUMAN_MODE",
-            "当前节点是「我来写」模式，不调用模型",
-            False,
-        )
     if not (node.content or "").strip():
         raise AppError(422, "CONTENT_REQUIRED", "正文为空，先写一段再来润色", False)
 

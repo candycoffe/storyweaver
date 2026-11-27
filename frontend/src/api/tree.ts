@@ -130,6 +130,48 @@ export function useGenerateCandidates(projectId: string) {
   })
 }
 
+/** 空树 AI 开篇：生成/换一批 3–5 个开篇候选，挂在隐藏的临时根下。 */
+export function useGenerateOpeningCandidates(projectId: string) {
+  const invalidate = useInvalidateStoryTree(projectId)
+  const settings = useGenerationSettingsOverride()
+
+  return useMutation({
+    mutationFn: (payload: CandidateGenerate) =>
+      apiFetch<CandidateList>(
+        `/projects/${projectId}/opening:candidates:generate`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ ...payload, settings }),
+        },
+      ),
+    onSuccess: invalidate,
+  })
+}
+
+/** 选中开篇候选：内容并入正式根，临时根与其余候选删除。 */
+export function useSelectOpeningCandidate(projectId: string) {
+  const invalidate = useInvalidateStoryTree(projectId)
+
+  return useMutation({
+    mutationFn: (nodeId: string) =>
+      apiFetch<SelectNodeResult>(`/nodes/${nodeId}/opening:select`, {
+        method: 'POST',
+      }),
+    onSuccess: invalidate,
+  })
+}
+
+/** 放弃开篇候选：删除临时根及其所有候选。 */
+export function useDiscardOpening(projectId: string) {
+  const invalidate = useInvalidateStoryTree(projectId)
+
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<void>(`/projects/${projectId}/opening`, { method: 'DELETE' }),
+    onSuccess: invalidate,
+  })
+}
+
 type ContentWritingMode = 'ai' | 'human' | 'polish'
 
 interface ContentVariables {

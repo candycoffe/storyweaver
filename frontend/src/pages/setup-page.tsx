@@ -16,7 +16,6 @@ import type {
 import { GenerationBriefDialog } from '@/components/generation/generation-brief-dialog'
 import { HelpButton } from '@/components/help/help-button'
 import { StyleProfileCard } from '@/components/setup/style-profile-card'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -197,7 +196,6 @@ function SetupForm({ project }: { project: Project }) {
   const generationSettingsOverride = useGenerationSettingsOverride()
 
   const [saveError, setSaveError] = useState<string | null>(null)
-  const [saveMessage, setSaveMessage] = useState<string | null>(null)
   const [generationError, setGenerationError] = useState<string | null>(null)
   const [preview, setPreview] = useState<GenerationPreview | null>(null)
   const [bibleDialogOpen, setBibleDialogOpen] = useState(false)
@@ -273,7 +271,6 @@ function SetupForm({ project }: { project: Project }) {
   }
 
   const saveOnly = handleSubmit(async (values) => {
-    setSaveMessage(null)
     if (!validateStyle(values)) {
       return
     }
@@ -283,14 +280,12 @@ function SetupForm({ project }: { project: Project }) {
         payload: buildUpdatePayload(project, values),
       })
       reset(toFormValues(updated))
-      setSaveMessage('已保存')
     } catch (error) {
       setSaveError(readableError(error, '保存失败，请稍后重试'))
     }
   })
 
   const saveAndGo = handleSubmit(async (values) => {
-    setSaveMessage(null)
     if (!validateStyle(values)) {
       return
     }
@@ -356,14 +351,6 @@ function SetupForm({ project }: { project: Project }) {
     }
   }
 
-  const saveStatus = isSubmitting
-    ? '保存中…'
-    : saveMessage
-      ? saveMessage
-      : isDirty
-        ? '有未保存修改'
-        : '已保存'
-  const saveStatusVariant = isDirty || isSubmitting ? 'secondary' : 'outline'
   const generationDefaults =
     generationSettingsOverride ?? project.generation_settings ?? null
 
@@ -373,7 +360,6 @@ function SetupForm({ project }: { project: Project }) {
         <div className="mr-auto">
           <h2 className="text-xl font-semibold">项目设置</h2>
         </div>
-        <Badge variant={saveStatusVariant}>{saveStatus}</Badge>
         <Button
           type="button"
           variant="outline"
@@ -540,9 +526,10 @@ function SetupForm({ project }: { project: Project }) {
         options={styleOptionsQuery.data}
         optionsError={
           styleOptionsQuery.isError
-            ? readableError(styleOptionsQuery.error, '加载文风选项失败')
+            ? '文风选项接口未就绪。请重启本地服务（8000）后再点“重试”。'
             : null
         }
+        onOptionsRetry={() => void styleOptionsQuery.refetch()}
         profile={styleProfile}
         custom={styleCustom}
         reference={styleReference}

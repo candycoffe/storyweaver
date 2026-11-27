@@ -18,8 +18,10 @@ import {
 } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 
+import { useProject } from '@/api/projects'
 import {
   useDeleteNode,
+  useDiscardOpening,
   useGenerateCandidates,
   useSelectNode,
   useSetEnding,
@@ -29,6 +31,7 @@ import type { StoryNode } from '@/api/types'
 import { CandidatePanel } from '@/components/tree/candidate-panel'
 import { GenerateCandidatesDialog, NewNodeDialog } from '@/components/tree/node-dialogs'
 import { NodeDetailPanel } from '@/components/tree/node-detail-panel'
+import { OpeningCandidates } from '@/components/tree/opening-candidates'
 import { TreeCanvas } from '@/components/tree/tree-canvas'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -82,15 +85,18 @@ function loadInspectorPrefs(): InspectorPrefs {
 export function TreePage() {
   const { projectId = '' } = useParams()
   const treeQuery = useStoryTree(projectId)
+  const projectQuery = useProject(projectId)
   const selectNode = useSelectNode(projectId)
   const setEnding = useSetEnding(projectId)
   const deleteNode = useDeleteNode(projectId)
   const generateCandidates = useGenerateCandidates(projectId)
+  const discardOpening = useDiscardOpening(projectId)
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
   const [newNodeOpen, setNewNodeOpen] = useState(false)
   const [newNodeParent, setNewNodeParent] = useState<StoryNode | null>(null)
   const [generateOpen, setGenerateOpen] = useState(false)
+  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<StoryNode | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [inspector, setInspector] = useState<InspectorPrefs>(loadInspectorPrefs)
@@ -109,6 +115,7 @@ export function TreePage() {
   }, [inspector, isResizing])
 
   const nodes = treeQuery.data?.nodes ?? []
+  const openingCandidates = treeQuery.data?.opening_candidates ?? []
   const activePath = treeQuery.data?.active_path ?? []
   const activeNodeId = treeQuery.data?.active_node_id ?? null
   const nodeCount = treeQuery.data?.node_count ?? 0
@@ -306,6 +313,31 @@ export function TreePage() {
     }
   }
 
+  function handleOpeningSelected(rootId: string) {
+    setSelectedNodeId(rootId)
+    showInspector()
+  }
+
+  /** 有开篇候选时先确认放弃，避免误丢刚生成的方向。 */
+  function handleWriteOwn() {
+    if (openingCandidates.length > 0) {
+      setDiscardConfirmOpen(true)
+      return
+    }
+    openNewNode(null)
+  }
+
+  async function handleConfirmDiscard() {
+    setActionError(null)
+    try {
+      await discardOpening.mutateAsync()
+      setDiscardConfirmOpen(false)
+      openNewNode(null)
+    } catch (error) {
+      setActionError(readableError(error, '放弃开篇候选失败，请重试'))
+    }
+  }
+
   if (treeQuery.isPending) {
     return (
       <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
@@ -399,16 +431,33 @@ export function TreePage() {
       ) : null}
 
       {nodes.length === 0 ? (
-        <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
-          <h2 className="text-base font-semibold">还没有根节点</h2>
-          <p className="max-w-md text-sm text-muted-foreground">
-            先用一句话写下故事的开场；AI 开篇候选将在 W2 接入。根节点会自动进入当前路径。
-          </p>
-          <Button type="button" size="sm" onClick={() => openNewNode(null)}>
-            <Plus aria-hidden="true" />
-            写第一个节点
-          </Button>
-        </div>
+        openingCandidates.length > 0 ? (
+          <OpeningCandidates
+            projectId={projectId}
+            candidates={openingCandidates}
+            onSelected={handleOpeningSelected}
+            onWriteOwn={handleWriteOwn}
+          />
+        ) : (
+          <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
+            <h2 className="text-base font-semibold">还没有根节点</h2>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button type="button" size="sm" onClick={() => setGenerateOpen(true)}>
+                <Sparkles aria-hidden="true" />
+                AI 生成开篇
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => openNewNode(null)}
+              >
+                <Plus aria-hidden="true" />
+                写第一个节点
+              </Button>
+            </div>
+          </div>
+        )
       ) : (
         <>
           <div
@@ -473,7 +522,6 @@ export function TreePage() {
                   projectId={projectId}
                   node={selectedNode}
                   isActiveNode={Boolean(selectedNode && selectedNode.id === activeNodeId)}
-                  onBranch={openNewNode}
                   onDelete={setDeleteTarget}
                 />
 
@@ -508,7 +556,44 @@ export function TreePage() {
         onOpenChange={setGenerateOpen}
         projectId={projectId}
         node={selectedNode ?? null}
+        mode={nodes.length === 0 ? 'opening' : 'branch'}
+        hasStoryBible={Boolean(
+          projectQuery.data?.story_bible &&
+            Object.values(projectQuery.data.story_bible).some((value) => Boolean(value)),
+        )}
       />
+
+      <Dialog
+        open={discardConfirmOpen}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDiscardConfirmOpen(false)
+          }
+        }}
+        title="放弃 AI 开篇候选"
+        description={`将删除当前 ${openingCandidates.length} 个开篇候选，再打开新建根节点。`}
+      >
+        <div className="flex justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setDiscardConfirmOpen(false)}
+          >
+            取消
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            disabled={discardOpening.isPending}
+            onClick={() => void handleConfirmDiscard()}
+          >
+            {discardOpening.isPending ? (
+              <Loader2 aria-hidden="true" className="animate-spin" />
+            ) : null}
+            放弃并新建
+          </Button>
+        </div>
+      </Dialog>
 
       <Dialog
         open={deleteTarget !== null}

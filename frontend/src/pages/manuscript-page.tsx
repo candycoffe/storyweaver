@@ -227,23 +227,7 @@ export function ManuscriptPage() {
     window.requestAnimationFrame(() => scrollToChapter(aiNode.id))
   }
 
-  function aiDisabledReason(node: StoryNode): string | null {
-    if (node.writing_mode === 'human') {
-      return '该节点是「我来写」模式，请先在故事树改为 AI 起草'
-    }
-    if (node.writing_mode === 'polish' && !(node.content ?? '').trim()) {
-      return '正文为空，先写一段再来润色'
-    }
-    return null
-  }
-
   function aiActionLabel(node: StoryNode): string {
-    if (node.writing_mode === 'human') {
-      return 'AI 重写本章'
-    }
-    if (node.writing_mode === 'polish') {
-      return 'AI 润色本章'
-    }
     return (node.content ?? '').trim() ? 'AI 重写本章' : 'AI 起草本章'
   }
 
@@ -306,7 +290,6 @@ export function ManuscriptPage() {
             </div>
             <ol className="mt-2 space-y-1">
               {pathNodes.map((node, index) => {
-                const reason = aiDisabledReason(node)
                 const isActive = activeChapterId === node.id
                 return (
                   <li key={node.id}>
@@ -337,10 +320,9 @@ export function ManuscriptPage() {
                       <button
                         type="button"
                         aria-label={`${aiActionLabel(node)}「${node.title}」`}
-                        title={reason ?? `${aiActionLabel(node)}「${node.title}」`}
-                        disabled={Boolean(reason)}
+                        title={`${aiActionLabel(node)}「${node.title}」`}
                         onClick={() => requestIntent({ kind: 'ai', nodeId: node.id })}
-                        className="rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-background hover:text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 group-focus-within:opacity-100 disabled:cursor-not-allowed disabled:opacity-30 max-lg:opacity-100"
+                        className="rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-background hover:text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 group-focus-within:opacity-100 max-lg:opacity-100"
                       >
                         <Sparkles className="size-3.5" aria-hidden="true" />
                       </button>
@@ -356,7 +338,6 @@ export function ManuscriptPage() {
               <div className="space-y-14">
                 {pathNodes.map((node, index) => {
                   const isEditing = editingId === node.id
-                  const reason = aiDisabledReason(node)
                   const words = displayWords(node)
                   return (
                     <section
@@ -390,8 +371,6 @@ export function ManuscriptPage() {
                               type="button"
                               size="sm"
                               variant="outline"
-                              disabled={Boolean(reason)}
-                              title={reason ?? undefined}
                               onClick={() => requestIntent({ kind: 'ai', nodeId: node.id })}
                             >
                               <Sparkles aria-hidden="true" />
@@ -463,20 +442,15 @@ export function ManuscriptPage() {
                               <Pencil aria-hidden="true" />
                               写正文
                             </Button>
-                            {reason ? null : (
-                              <Button
-                                type="button"
-                                size="sm"
-                                onClick={() => requestIntent({ kind: 'ai', nodeId: node.id })}
-                              >
-                                <Sparkles aria-hidden="true" />
-                                {aiActionLabel(node)}
-                              </Button>
-                            )}
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => requestIntent({ kind: 'ai', nodeId: node.id })}
+                            >
+                              <Sparkles aria-hidden="true" />
+                              {aiActionLabel(node)}
+                            </Button>
                           </div>
-                          {reason ? (
-                            <p className="mt-2 text-xs text-muted-foreground">{reason}</p>
-                          ) : null}
                         </div>
                       )}
                     </section>

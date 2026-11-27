@@ -127,16 +127,17 @@ def test_polish_requires_existing_content(client: TestClient) -> None:
     assert response.json()["error"]["code"] == "CONTENT_REQUIRED"
 
 
-def test_human_mode_rejects_ai_generation(client: TestClient) -> None:
+def test_human_mode_allows_ai_generation(client: TestClient) -> None:
     project_id = _create_project(client)
-    node = _create_node(client, project_id, writing_mode="human")
+    node = _create_node(client, project_id, writing_mode="human", content="旧正文")
 
-    for response in (
-        _generate(client, node["id"]),
-        _polish(client, node["id"]),
-    ):
-        assert response.status_code == 409
-        assert response.json()["error"]["code"] == "NODE_HUMAN_MODE"
+    generate = _generate(client, node["id"])
+    assert generate.status_code == 200, generate.text
+    assert generate.json()["node"]["writing_mode"] == "human"
+
+    polish = _polish(client, node["id"])
+    assert polish.status_code == 200, polish.text
+    assert polish.json()["node"]["writing_mode"] == "human"
 
 
 def test_polish_saves_previous_content_as_revision(client: TestClient) -> None:

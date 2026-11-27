@@ -131,7 +131,9 @@ class LLMService:
         user: str,
         task: str,
         temperature: float | None = None,
-        thinking: bool | None = None,
+        # 结构化 JSON 任务默认关闭 thinking：DeepSeek 默认思考会先吃满
+        # max_tokens，导致 finish_reason=length 的截断误报。
+        thinking: bool = False,
     ) -> tuple[Any, LLMResult]:
         for attempt in range(MAX_ATTEMPTS):
             started = time.perf_counter()

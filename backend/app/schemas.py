@@ -605,6 +605,7 @@ class NodeRead(BaseModel):
     position_y: float | None
     created_at: str
     updated_at: str
+    is_placeholder: bool = False
 
 
 class AuditIssueRead(BaseModel):
@@ -666,6 +667,9 @@ class StoryTreeRead(BaseModel):
     active_node_id: str | None
     active_path: list[str]
     node_count: int
+    # 空树 AI 开篇：临时根不进入 nodes/计数/路径，候选单独返回给空态区。
+    opening_placeholder_id: str | None = None
+    opening_candidates: list[NodeRead] = Field(default_factory=list)
 
 
 def revision_to_read(revision: NodeRevision) -> NodeRevisionRead:
@@ -759,4 +763,5 @@ def node_to_read(node: Node) -> NodeRead:
         position_y=node.position_y,
         created_at=node.created_at,
         updated_at=node.updated_at,
+        is_placeholder=bool(node.is_placeholder),
     )

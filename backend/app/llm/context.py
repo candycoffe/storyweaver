@@ -557,6 +557,48 @@ def build_shot_prompt_prompt(
     return system, user
 
 
+def build_opening_candidates_prompt(
+    *,
+    project: Project,
+    count: int,
+    batch: int,
+    instruction: str | None = None,
+) -> tuple[str, str]:
+    """空树开篇候选：没有父节点与路径，只给项目级事实与文风坐标。
+
+    故事圣经为空时仍允许生成：用标题、灵感、主题兜底。
+    """
+    system = (
+        "你是中文故事开篇策划助手。基于故事事实与项目设定，"
+        "给出彼此差异明显的开篇候选。只输出合法 JSON 对象，"
+        "不要 Markdown 代码块或解释。"
+    )
+    contract = compile_style_contract(project)
+    inspiration = (project.inspiration or "").strip() or "（未填写）"
+    theme = (project.theme or "").strip() or "（未填写）"
+    user = f"""{render_story_facts(project)}
+
+【项目设定】
+标题：{project.title}
+灵感/一句话故事：{inspiration}
+主题：{theme}
+
+{render_contract(contract, mode='candidates')}
+
+候选数量：{count}
+批次：{batch}
+附加指令：{instruction or '（无）'}
+
+请输出 JSON：
+{{"candidates": [{{"title": "标题", "summary": "一句话事件", "core": "核心/作用", "purpose": "叙事作用（可选）"}}]}}
+要求：
+- 恰好输出 {count} 个开篇候选，彼此差异明显；
+- 每个候选是“故事的第一件事/第一个场景”，不是整篇故事梗概；
+- 不引入故事圣经里没有的关键人物；候选语气符合文风坐标；
+- 优先从灵感、主题和故事事实里取材，不要空泛抒情。"""
+    return system, user
+
+
 def build_candidates_prompt(
     *,
     project: Project,

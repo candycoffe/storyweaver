@@ -6,6 +6,7 @@ import { z } from 'zod'
 
 import { useProject, useUpdateProject } from '@/api/projects'
 import {
+  useGenerateCandidates,
   useGenerateNodeContent,
   usePolishNodeContent,
   useSelectNode,
@@ -25,23 +26,15 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
-import { cn } from '@/lib/utils'
 
 const nodeSchema = z.object({
   title: z.string().trim().min(1, '请输入标题'),
   summary: z.string().trim().min(1, '请输入一句话事件'),
   core: z.string().trim().min(1, '请输入核心内容'),
   content: z.string(),
-  writingMode: z.enum(['ai', 'human', 'polish']),
 })
 
 type NodeFormValues = z.infer<typeof nodeSchema>
-
-const WRITING_MODES: { value: NodeFormValues['writingMode']; label: string }[] = [
-  { value: 'ai', label: 'AI 起草' },
-  { value: 'human', label: '我来写' },
-  { value: 'polish', label: 'AI 润色' },
-]
 
 
 function toFormValues(node: StoryNode): NodeFormValues {
@@ -50,7 +43,6 @@ function toFormValues(node: StoryNode): NodeFormValues {
     summary: node.summary,
     core: node.core ?? '',
     content: node.content ?? '',
-    writingMode: node.writing_mode,
   }
 }
 
@@ -58,16 +50,14 @@ interface NodeDetailPanelProps {
   projectId: string
   node: StoryNode | undefined
   isActiveNode: boolean
-  onBranch: (node: StoryNode) => void
   onDelete: (node: StoryNode) => void
 }
 
-/** 右侧节点详情：编辑字段、切换写作模式、选中/分支/删除（设计说明 2.2）。 */
+/** 右侧节点详情：编辑字段、AI 起草/润色、选中/生成分支/删除（设计说明 2.2）。 */
 export function NodeDetailPanel({
   projectId,
   node,
   isActiveNode,
-  onBranch,
   onDelete,
 }: NodeDetailPanelProps) {
   const updateNode = useUpdateNode(projectId)
@@ -77,6 +67,7 @@ export function NodeDetailPanel({
   const setEnding = useSetEnding(projectId)
   const generateContent = useGenerateNodeContent(projectId)
   const polishContent = usePolishNodeContent(projectId)
+  const generateCandidates = useGenerateCandidates(projectId)
   const [actionError, setActionError] = useState<string | null>(null)
   const [pendingAiKind, setPendingAiKind] = useState<'generate' | 'polish' | null>(
     null,
@@ -99,13 +90,11 @@ export function NodeDetailPanel({
     handleSubmit,
     getValues,
     reset,
-    setValue,
     formState: { errors, isDirty, isSubmitting },
   } = useForm<NodeFormValues>({
     resolver: zodResolver(nodeSchema),
     defaultValues: node ? toFormValues(node) : undefined,
   })
-  const writingMode = useWatch({ control, name: 'writingMode' })
   const contentValue = useWatch({ control, name: 'content' })
 
   if (!node) {
@@ -122,7 +111,6 @@ export function NodeDetailPanel({
       summary: values.summary.trim(),
       core: values.core.trim(),
       content: values.content.trim() || null,
-      writing_mode: values.writingMode,
     }
   }
 
@@ -157,6 +145,19 @@ export function NodeDetailPanel({
     }
   }
 
+  /** 「从此分支」不再打开手动新建，而是直接为该节点生成 3 个候选。 */
+  async function handleBranch() {
+    setActionError(null)
+    try {
+      await generateCandidates.mutateAsync({
+        nodeId: node.id,
+        payload: { count: 3 },
+      })
+    } catch (error) {
+      setActionError(readableError(error, '生成候选失败，请重试'))
+    }
+  }
+
   async function generateWithBrief(payload: {
     direction: string
     relaxedRuleIds: string[]
@@ -172,14 +173,12 @@ export function NodeDetailPanel({
           ? await polishContent.mutateAsync({
               nodeId: node.id,
               instruction: rewriteInstruction,
-              writingMode,
               direction: payload.direction,
               relaxedRuleIds: payload.relaxedRuleIds,
             })
           : await generateContent.mutateAsync({
               nodeId: node.id,
               instruction: rewriteInstruction,
-              writingMode,
               direction: payload.direction,
               relaxedRuleIds: payload.relaxedRuleIds,
             })
@@ -199,7 +198,7 @@ export function NodeDetailPanel({
       return
     }
     setRewriteInstruction(auditRewriteInstruction(audit))
-    requestGenerateContent(writingMode === 'polish' ? 'polish' : 'generate')
+    requestGenerateContent('generate')
   }
 
   function requestGenerateContent(kind: 'generate' | 'polish') {
@@ -321,87 +320,63 @@ export function NodeDetailPanel({
         </div>
 
         <div className="space-y-1.5">
-          <Label>写作模式</Label>
-          <div className="flex rounded-md border p-0.5" role="group" aria-label="写作模式">
-            {WRITING_MODES.map((mode) => (
-              <button
-                key={mode.value}
-                type="button"
-                aria-pressed={writingMode === mode.value}
-                onClick={() => {
-                  setValue('writingMode', mode.value, { shouldDirty: true })
-                }}
-                className={cn(
-                  'flex-1 rounded px-2 py-1 text-xs transition-colors',
-                  writingMode === mode.value
-                    ? 'bg-primary text-primary-foreground'
-                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
-                )}
-              >
-                {mode.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <Label htmlFor="node-content">正文（可选）</Label>
-            {writingMode === 'human' ? (
-              <span className="text-xs text-muted-foreground">我来写模式，不调用模型</span>
-            ) : (
-              <div className="flex items-center gap-1">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  disabled={!contentValue.trim() || updateProject.isPending}
-                  onClick={() => void handleSetSample()}
-                >
-                  设为样例
-                </Button>
-                <Button
+            <div className="flex items-center gap-1">
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={!contentValue.trim() || updateProject.isPending}
+                onClick={() => void handleSetSample()}
+              >
+                设为样例
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={generateContent.isPending || polishContent.isPending}
+                onClick={() => requestGenerateContent('generate')}
+              >
+                {generateContent.isPending ? (
+                  <Loader2 className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <Sparkles aria-hidden="true" />
+                )}
+                {generateContent.isPending
+                  ? '生成中…'
+                  : contentValue.trim()
+                    ? 'AI 重新起草'
+                    : 'AI 起草'}
+              </Button>
+              <Button
                 type="button"
                 size="sm"
                 variant="outline"
                 disabled={
                   generateContent.isPending ||
                   polishContent.isPending ||
-                  (writingMode === 'polish' && !contentValue.trim())
+                  !contentValue.trim()
                 }
-                onClick={() =>
-                  requestGenerateContent(
-                    writingMode === 'polish' ? 'polish' : 'generate',
-                  )
-                }
+                onClick={() => requestGenerateContent('polish')}
               >
-                {generateContent.isPending || polishContent.isPending ? (
+                {polishContent.isPending ? (
                   <Loader2 className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Sparkles aria-hidden="true" />
-                )}
-                {generateContent.isPending || polishContent.isPending
-                  ? '生成中…'
-                  : writingMode === 'polish'
-                    ? 'AI 润色'
-                    : contentValue.trim()
-                      ? 'AI 重新起草'
-                      : 'AI 起草'}
+                ) : null}
+                {polishContent.isPending ? '润色中…' : '润色'}
               </Button>
-              </div>
-            )}
+            </div>
           </div>
           <Textarea id="node-content" rows={6} {...register('content')} />
           {sampleMessage ? (
             <p className="text-xs text-emerald-700">{sampleMessage}</p>
           ) : null}
-          {writingMode !== 'human' ? (
-            <ContentAuditPanel
-              audit={audit}
-              onRewrite={handleAuditRewrite}
-              isRewriting={generateContent.isPending || polishContent.isPending}
-            />
-          ) : null}
+          <ContentAuditPanel
+            audit={audit}
+            onRewrite={handleAuditRewrite}
+            isRewriting={generateContent.isPending || polishContent.isPending}
+          />
         </div>
 
         {actionError ? <p className="text-sm text-destructive">{actionError}</p> : null}
@@ -435,10 +410,15 @@ export function NodeDetailPanel({
             size="sm"
             variant="outline"
             className="flex-1"
-            onClick={() => onBranch(node)}
+            disabled={generateCandidates.isPending}
+            onClick={() => void handleBranch()}
           >
-            <GitBranch aria-hidden="true" />
-            从此分支
+            {generateCandidates.isPending ? (
+              <Loader2 aria-hidden="true" className="animate-spin" />
+            ) : (
+              <GitBranch aria-hidden="true" />
+            )}
+            {generateCandidates.isPending ? '生成中…' : '从此分支'}
           </Button>
           <Button
             type="button"
@@ -472,7 +452,6 @@ export function NodeDetailPanel({
           }
         }}
         title="写作方向"
-        description="先定这一次往哪改；方向和文风合同冲突时，由你决定按合同还是本次放宽。"
         className="max-w-3xl"
       >
         {briefKind ? (

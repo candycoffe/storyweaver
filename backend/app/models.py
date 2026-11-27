@@ -106,6 +106,10 @@ class Node(Base):
         Text, nullable=False, default="human", server_default=text("'human'")
     )
     generation_batch: Mapped[Optional[int]] = mapped_column(Integer)
+    # 空树 AI 开篇用的临时根：只承载候选，不进入当前路径、计数与导出。
+    is_placeholder: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
     is_ending: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default=text("0")
     )

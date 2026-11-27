@@ -4,7 +4,11 @@ import { useForm } from 'react-hook-form'
 import { Loader2, Sparkles } from 'lucide-react'
 import { z } from 'zod'
 
-import { useCreateNode, useGenerateCandidates } from '@/api/tree'
+import {
+  useCreateNode,
+  useGenerateCandidates,
+  useGenerateOpeningCandidates,
+} from '@/api/tree'
 import type { StoryNode } from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -85,7 +89,7 @@ export function NewNodeDialog({
       description={
         parent
           ? `在「${parent.title}」下新建分支节点；选中后当前路径才会切过去。`
-          : '先用一句话写开场；AI 开篇候选将在 W2 接入。'
+          : undefined
       }
     >
       <form onSubmit={onSubmit} className="space-y-4">
@@ -144,16 +148,24 @@ interface GenerateCandidatesDialogProps {
   onOpenChange: (open: boolean) => void
   projectId: string
   node: StoryNode | null
+  /** `opening`：空树生成开篇候选；`branch`：普通节点生成后续分支。 */
+  mode?: 'branch' | 'opening'
+  hasStoryBible?: boolean
 }
 
-/** 生成分支弹窗：候选数 3–5 + 附加指令（设计说明 3.2 / 5.6）。 */
+/** 生成分支/开篇弹窗：候选数 3–5 + 附加指令（设计说明 3.2 / 5.6）。 */
 export function GenerateCandidatesDialog({
   open,
   onOpenChange,
   projectId,
   node,
+  mode = 'branch',
+  hasStoryBible = true,
 }: GenerateCandidatesDialogProps) {
   const generate = useGenerateCandidates(projectId)
+  const generateOpening = useGenerateOpeningCandidates(projectId)
+  const isOpening = mode === 'opening'
+  const pending = isOpening ? generateOpening.isPending : generate.isPending
   const [count, setCount] = useState<3 | 4 | 5>(3)
   const [instruction, setInstruction] = useState('')
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -168,34 +180,42 @@ export function GenerateCandidatesDialog({
   }
 
   async function handleGenerate() {
-    if (!node) {
+    if (!isOpening && !node) {
       return
     }
     setSubmitError(null)
     try {
-      await generate.mutateAsync({
-        nodeId: node.id,
-        payload: {
-          count,
-          instruction: instruction.trim() || null,
-        },
-      })
+      const payload = {
+        count,
+        instruction: instruction.trim() || null,
+      }
+      if (isOpening) {
+        await generateOpening.mutateAsync(payload)
+      } else if (node) {
+        await generate.mutateAsync({ nodeId: node.id, payload })
+      }
       handleOpenChange(false)
     } catch (error) {
-      setSubmitError(readableError(error, '生成候选失败，请重试'))
+      setSubmitError(
+        readableError(error, isOpening ? '生成开篇失败，请重试' : '生成候选失败，请重试'),
+      )
     }
   }
+
+  const description = isOpening
+    ? hasStoryBible
+      ? '基于故事圣经与项目设定生成开篇候选；未选的候选会保留，可随时回来选。'
+      : '故事圣经还没生成，建议先去项目设置补上；也可以仅凭标题和灵感生成。'
+    : node
+      ? `以「${node.title}」为父节点生成候选；未选的候选会保留，可随时回来选。`
+      : '先选中一个节点。'
 
   return (
     <Dialog
       open={open}
       onOpenChange={handleOpenChange}
-      title="生成分支"
-      description={
-        node
-          ? `以「${node.title}」为父节点生成候选；未选的候选会保留，可随时回来选。`
-          : '先选中一个节点。'
-      }
+      title={isOpening ? 'AI 生成开篇' : '生成分支'}
+      description={description}
     >
       <div className="space-y-4">
         <div className="space-y-1.5">
@@ -227,7 +247,11 @@ export function GenerateCandidatesDialog({
             rows={2}
             maxHeight="40vh"
             maxLength={500}
-            placeholder="例如：更悬疑一点，不要出现新角色"
+            placeholder={
+              isOpening
+                ? '例如：用一场雨夜的争执开场，不要倒叙'
+                : '例如：更悬疑一点，不要出现新角色'
+            }
             value={instruction}
             onChange={(event) => setInstruction(event.target.value)}
           />
@@ -242,8 +266,12 @@ export function GenerateCandidatesDialog({
           <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
             取消
           </Button>
-          <Button type="button" disabled={!node || generate.isPending} onClick={() => void handleGenerate()}>
-            {generate.isPending ? (
+          <Button
+            type="button"
+            disabled={isOpening ? pending : !node || pending}
+            onClick={() => void handleGenerate()}
+          >
+            {pending ? (
               <Loader2 aria-hidden="true" className="animate-spin" />
             ) : (
               <Sparkles aria-hidden="true" />

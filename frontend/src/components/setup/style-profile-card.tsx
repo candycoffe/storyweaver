@@ -23,6 +23,7 @@ interface StyleProfileCardProps {
   project: Project
   options: StyleOptions | undefined
   optionsError: string | null
+  onOptionsRetry?: () => void
   profile: Record<string, string>
   custom: Record<string, string[]>
   reference: string
@@ -41,6 +42,7 @@ export function StyleProfileCard({
   project,
   options,
   optionsError,
+  onOptionsRetry,
   profile,
   custom,
   reference,
@@ -119,7 +121,19 @@ export function StyleProfileCard({
       {open ? (
         <CardContent className="space-y-5">
           {optionsError ? (
-            <p className="text-sm text-destructive">{optionsError}</p>
+            <div className="space-y-2">
+              <p className="text-sm text-destructive">{optionsError}</p>
+              {onOptionsRetry ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={onOptionsRetry}
+                >
+                  重试
+                </Button>
+              ) : null}
+            </div>
           ) : !options ? (
             <p className="flex items-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
@@ -215,16 +229,7 @@ export function StyleProfileCard({
               </section>
 
               <section className="space-y-2 border-t pt-4">
-                <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="style-sample">语感样例</Label>
-                  <Badge variant="outline">
-                    {sampleSource === 'ai'
-                      ? 'AI 截取'
-                      : sampleSource === 'human'
-                        ? '人工'
-                        : '未设置'}
-                  </Badge>
-                </div>
+                <Label htmlFor="style-sample">语感样例</Label>
                 <Textarea
                   id="style-sample"
                   rows={3}

@@ -33,9 +33,6 @@ export function CandidatePanel({
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold">候选分支</h2>
           <HelpButton section="tree" block="candidates" label="候选分支" />
-          <span className="text-xs font-normal text-muted-foreground">
-            {parent ? `以「${parent.title}」为父节点` : '先选中一个节点'}
-          </span>
         </div>
         {candidates.length > 0 ? (
           <Badge variant="outline">{candidates.length} 个未选</Badge>
@@ -62,13 +59,7 @@ export function CandidatePanel({
         </div>
       </div>
 
-      {candidates.length === 0 ? (
-        <p className="rounded-lg border border-dashed px-4 py-6 text-center text-sm text-muted-foreground">
-          {parent
-            ? '还没有候选分支。点「生成分支」先得到 3–5 个示例方向（W1 为假数据），或自己写一个。'
-            : '在画布上点一个节点，再生成它的下一批候选。'}
-        </p>
-      ) : (
+      {candidates.length === 0 ? null : (
         <div className="grid gap-3 sm:grid-cols-2">
           {candidates.map((candidate) => (
             <article key={candidate.id} className="flex flex-col gap-2 rounded-lg border p-3">

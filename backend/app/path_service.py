@@ -27,10 +27,18 @@ def get_root(session: Session, project_id: str) -> Node | None:
     )
 
 
+def get_opening_placeholder(session: Session, project_id: str) -> Node | None:
+    """空树 AI 开篇的临时根；它不进入路径、计数与导出。"""
+    root = get_root(session, project_id)
+    if root is not None and bool(root.is_placeholder):
+        return root
+    return None
+
+
 def compute_active_path(session: Session, project_id: str) -> list[Node]:
     """从根沿 `selected_child_id` 走到空；遇到断链或环时提前截断。"""
     root = get_root(session, project_id)
-    if root is None:
+    if root is None or bool(root.is_placeholder):
         return []
 
     path: list[Node] = []
@@ -85,6 +93,12 @@ def select_node(
     """
     old_path = compute_active_path(session, project.id)
     old_ids = [item.id for item in old_path]
+
+    root = get_root(session, project.id)
+    if root is not None and bool(root.is_placeholder):
+        raise AppError(
+            409, "OPENING_SELECT_REQUIRED", "请用开篇候选的「选中」操作"
+        )
 
     chain = _ancestor_chain(session, node, project)
     # 祖先链从上到下逐个指向下一级，保证根能走到 node。

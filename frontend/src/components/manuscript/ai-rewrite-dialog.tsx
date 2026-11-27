@@ -48,15 +48,10 @@ export function AiRewriteDialog({
     return null
   }
 
-  const mode: ContentPreviewMode = node.writing_mode === 'polish' ? 'polish' : 'generate'
+  const mode: ContentPreviewMode = 'generate'
   const currentContent = node.content ?? ''
-  const canPreview = mode === 'generate' || Boolean(currentContent.trim())
-  const actionLabel =
-    mode === 'polish'
-      ? 'AI 润色本章'
-      : currentContent.trim()
-        ? 'AI 重写本章'
-        : 'AI 起草本章'
+  const canPreview = true
+  const actionLabel = currentContent.trim() ? 'AI 重写本章' : 'AI 起草本章'
 
   async function handleGenerate(
     payload: {

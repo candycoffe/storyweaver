@@ -173,7 +173,7 @@ export interface paths {
         };
         /**
          * Get Tree
-         * @description 返回项目全部节点 + 当前路径。
+         * @description 返回项目的正式节点 + 当前路径；空树开篇候选单独返回。
          */
         get: operations["get_tree_api_v1_projects__project_id__tree_get"];
         put?: never;
@@ -225,6 +225,73 @@ export interface paths {
          */
         post: operations["generate_candidates_for_node_api_v1_nodes__node_id__candidates_generate_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/opening:candidates:generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Opening Candidates
+         * @description 空树 AI 开篇：生成 3–5 个候选，挂在隐藏的临时根下。
+         *
+         *     - 已有正式根：409，提示改用「生成分支」。
+         *     - 生成失败不会留下临时根（临时根在生成成功后才创建）。
+         *     - 换一批只替换未选、无子分支的旧 AI 开篇候选。
+         */
+        post: operations["generate_opening_candidates_api_v1_projects__project_id__opening_candidates_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/opening:select": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Select Opening Candidate
+         * @description 把选中开篇的内容并入临时根，使其成为正式根，并删除其余候选。
+         *
+         *     不直接把候选改成根：唯一根索引要求同一项目最多一个根，而临时根在
+         *     同一事务里仍然存在。把内容并入临时根既满足约束，也不丢用户编辑。
+         */
+        post: operations["select_opening_candidate_api_v1_nodes__node_id__opening_select_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/opening": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Discard Opening
+         * @description 放弃开篇候选：删除临时开端及其所有候选。
+         */
+        delete: operations["discard_opening_api_v1_projects__project_id__opening_delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -984,6 +1051,11 @@ export interface components {
             created_at: string;
             /** Updated At */
             updated_at: string;
+            /**
+             * Is Placeholder
+             * @default false
+             */
+            is_placeholder: boolean;
         };
         /** NodeRevisionList */
         NodeRevisionList: {
@@ -1463,6 +1535,10 @@ export interface components {
             active_path: string[];
             /** Node Count */
             node_count: number;
+            /** Opening Placeholder Id */
+            opening_placeholder_id?: string | null;
+            /** Opening Candidates */
+            opening_candidates?: components["schemas"]["NodeRead"][];
         };
         /** StyleAuditRead */
         StyleAuditRead: {
@@ -2107,6 +2183,101 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CandidateListRead"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_opening_candidates_api_v1_projects__project_id__opening_candidates_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidateListRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    select_opening_candidate_api_v1_nodes__node_id__opening_select_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SelectNodeResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    discard_opening_api_v1_projects__project_id__opening_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

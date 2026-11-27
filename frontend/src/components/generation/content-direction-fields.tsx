@@ -1,43 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Loader2, Sparkles } from 'lucide-react'
+import { Check, Loader2, Sparkles } from 'lucide-react'
 
-import { ApiError } from '@/api/http'
 import { useContentBrief } from '@/api/tree'
 import type { ContentBrief, StoryNode } from '@/api/types'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
-
-/** 旧服务没有 content:brief 时的前端兜底；重启后会用后端按合同定制的方向。 */
-const FALLBACK_DIRECTIONS: ContentBrief['directions'] = [
-  {
-    text: '节奏更紧：把过渡压成一句',
-    reason: '让事件推进更快',
-    source: 'static',
-  },
-  {
-    text: '结尾停在动作或物件上',
-    reason: '避免总结和升华',
-    source: 'static',
-  },
-  {
-    text: '心理只留一句，其余用动作',
-    reason: '减少内心解释',
-    source: 'static',
-  },
-  {
-    text: '对白更少，用动作替代解释',
-    reason: '让信息从行为里漏出来',
-    source: 'static',
-  },
-  {
-    text: '多留白：不解释人物动机',
-    reason: '把判断留给读者',
-    source: 'static',
-  },
-]
+import { cn } from '@/lib/utils'
 
 interface ContentDirectionFieldsProps {
   node: StoryNode
@@ -49,8 +19,8 @@ interface ContentDirectionFieldsProps {
 }
 
 /**
- * 生成前的「写作方向」：静态 5 条 + 按当前正文 AI 建议 + 合同冲突裁决。
- * 只负责选择方向与放宽规则，不直接调用正文生成。
+ * 生成前的「写作方向」：只保留自定义方向 + 合同冲突裁决。
+ * 常用方向与 AI 建议已下线，挂载时不再预加载 content:brief。
  */
 export function ContentDirectionFields({
   node,
@@ -61,74 +31,24 @@ export function ContentDirectionFields({
   error: externalError,
 }: ContentDirectionFieldsProps) {
   const brief = useContentBrief()
-  const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const [serviceNotice, setServiceNotice] = useState<string | null>(null)
-  const [staticDirections, setStaticDirections] = useState<
-    ContentBrief['directions']
-  >([])
-  const [aiDirections, setAiDirections] = useState<ContentBrief['directions']>([])
-  const [contractRules, setContractRules] = useState<
-    ContentBrief['contract_rules']
-  >([])
-  const [hasContent, setHasContent] = useState(false)
-  const [selectedText, setSelectedText] = useState('')
   const [customText, setCustomText] = useState('')
+  const [aiDirections, setAiDirections] = useState<ContentBrief['directions']>([])
+  const [selectedAiDirections, setSelectedAiDirections] = useState<string[]>([])
+  const [aiLoading, setAiLoading] = useState(false)
   const [conflicts, setConflicts] = useState<ContentBrief['conflicts']>([])
   const [conflictChoice, setConflictChoice] = useState<'contract' | 'relax' | null>(
     null,
   )
   const [checking, setChecking] = useState(false)
-  const [aiLoading, setAiLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const direction = customText.trim() || selectedText
+  const hasContent = Boolean(node.content?.trim())
+
+  const direction = [...selectedAiDirections, customText.trim()]
+    .filter(Boolean)
+    .join('\n')
   const relaxedRuleIds =
     conflictChoice === 'relax' ? conflicts.map((item) => item.rule_id) : []
-
-  useEffect(() => {
-    let cancelled = false
-    setLoading(true)
-    setLoadError(null)
-    setServiceNotice(null)
-    brief
-      .mutateAsync({ nodeId: node.id, mode, useAi: false })
-      .then((result) => {
-        if (cancelled) {
-          return
-        }
-        setStaticDirections(result.directions)
-        setContractRules(result.contract_rules)
-        setHasContent(result.has_content)
-      })
-      .catch((caught) => {
-        if (cancelled) {
-          return
-        }
-        // 旧服务没有 content:brief，或用的是 SPA 的 GET 兜底；不让页面直接红掉。
-        setStaticDirections(FALLBACK_DIRECTIONS)
-        setContractRules([])
-        setHasContent(Boolean(node.content?.trim()))
-        if (
-          caught instanceof ApiError &&
-          (caught.status === 404 || caught.status === 405)
-        ) {
-          setServiceNotice(
-            '方向服务未就绪：当前本地服务可能还是旧版本，请重启 start-local。你仍然可以直接选方向生成；冲突裁决要等重启后才生效。',
-          )
-        } else {
-          setLoadError(readableError(caught, '加载写作方向失败'))
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false)
-        }
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [node.id, mode])
 
   useEffect(() => {
     if (!direction) {
@@ -151,17 +71,10 @@ export function ContentDirectionFields({
           setConflicts(result.conflicts)
           setConflictChoice(null)
         })
-        .catch((caught) => {
+        .catch(() => {
+          // 旧服务没有 content:brief 时仍允许按自定义方向生成。
           if (!cancelled) {
             setConflicts([])
-            if (
-              caught instanceof ApiError &&
-              (caught.status === 404 || caught.status === 405)
-            ) {
-              setServiceNotice(
-                '方向服务未就绪：当前本地服务可能还是旧版本，请重启 start-local。',
-              )
-            }
           }
         })
         .finally(() => {
@@ -189,22 +102,26 @@ export function ContentDirectionFields({
         useAi: true,
       })
       setAiDirections(result.directions)
+      setSelectedAiDirections([])
     } catch (caught) {
-      setError(readableError(caught, 'AI 方向生成失败，先选上面的常用方向'))
+      setError(readableError(caught, 'AI 方向生成失败，请重试'))
     } finally {
       setAiLoading(false)
     }
   }
 
-  function selectDirection(text: string) {
-    setSelectedText(text)
-    setCustomText('')
+  function toggleAiDirection(text: string) {
+    setSelectedAiDirections((current) =>
+      current.includes(text)
+        ? current.filter((item) => item !== text)
+        : [...current, text],
+    )
     setConflictChoice(null)
   }
 
   function clearDirection() {
-    setSelectedText('')
     setCustomText('')
+    setSelectedAiDirections([])
     setConflicts([])
     setConflictChoice(null)
   }
@@ -213,69 +130,20 @@ export function ContentDirectionFields({
     if (checking) {
       return
     }
-    onConfirm({ direction: direction.trim(), relaxedRuleIds })
-  }
-
-  if (loading) {
-    return (
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        <Loader2 className="size-4 animate-spin" aria-hidden="true" />
-        正在准备写作方向…
-      </div>
-    )
+    onConfirm({ direction, relaxedRuleIds })
   }
 
   return (
     <div className="space-y-5">
-      {serviceNotice ? (
-        <p className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          {serviceNotice}
-        </p>
-      ) : null}
-      {loadError ? <p className="text-sm text-destructive">{loadError}</p> : null}
-
       <section className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <Label>常用方向</Label>
-          <span className="text-xs text-muted-foreground">选一个，或自己写</span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {staticDirections.map((item) => (
-            <Button
-              key={item.text}
-              type="button"
-              size="sm"
-              variant={selectedText === item.text ? 'default' : 'outline'}
-              title={item.reason ?? undefined}
-              onClick={() => selectDirection(item.text)}
-            >
-              {item.text}
-            </Button>
-          ))}
-        </div>
-        {staticDirections.length === 0 ? (
-          <p className="text-xs text-muted-foreground">暂无常用方向，直接自己写一个。</p>
-        ) : null}
-      </section>
-
-      <section className="space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Label>AI 建议</Label>
-            {aiDirections.length ? <Badge variant="outline">按当前正文</Badge> : null}
-          </div>
+          <Label>AI 建议</Label>
           <Button
             type="button"
             size="sm"
             variant="outline"
-            disabled={!hasContent || aiLoading || Boolean(serviceNotice)}
-            title={
-              serviceNotice
-                ? '方向服务未就绪，重启本地服务后再试'
-                : hasContent
-                  ? undefined
-                  : '本章还没有正文，先写一段再让 AI 读'
-            }
+            disabled={!hasContent || aiLoading}
+            title={hasContent ? undefined : '本章还没有正文，先写一段再让 AI 读'}
             onClick={() => void handleAiDirections()}
           >
             {aiLoading ? (
@@ -286,25 +154,39 @@ export function ContentDirectionFields({
             {aiLoading ? '正在读正文…' : '按当前正文帮我想'}
           </Button>
         </div>
-        {!hasContent ? (
-          <p className="text-xs text-muted-foreground">
-            本章还没有正文；可以直接选常用方向，或在下面自己写。
-          </p>
-        ) : null}
         {aiDirections.length ? (
-          <div className="flex flex-wrap gap-2">
-            {aiDirections.map((item) => (
-              <Button
-                key={item.text}
-                type="button"
-                size="sm"
-                variant={selectedText === item.text ? 'default' : 'outline'}
-                title={item.reason ?? undefined}
-                onClick={() => selectDirection(item.text)}
-              >
-                {item.text}
-              </Button>
-            ))}
+          <div className="space-y-2">
+            {aiDirections.map((item) => {
+              const selected = selectedAiDirections.includes(item.text)
+              return (
+                <button
+                  key={item.text}
+                  type="button"
+                  aria-pressed={selected}
+                  title={item.reason ?? undefined}
+                  onClick={() => toggleAiDirection(item.text)}
+                  className={cn(
+                    'flex w-full items-start gap-2 rounded-md border px-3 py-2 text-left text-sm transition-colors',
+                    selected
+                      ? 'border-primary bg-primary/10'
+                      : 'hover:bg-accent hover:text-accent-foreground',
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border',
+                      selected
+                        ? 'border-primary bg-primary text-primary-foreground'
+                        : 'border-muted-foreground/40',
+                    )}
+                  >
+                    {selected ? <Check className="size-3" /> : null}
+                  </span>
+                  <span className="whitespace-normal break-words">{item.text}</span>
+                </button>
+              )
+            })}
           </div>
         ) : null}
       </section>
@@ -314,19 +196,12 @@ export function ContentDirectionFields({
         <Textarea
           id="content-direction"
           rows={3}
+          maxHeight="40vh"
           maxLength={500}
           value={customText}
-          onChange={(event) => {
-            setCustomText(event.target.value)
-            if (event.target.value.trim()) {
-              setSelectedText('')
-            }
-          }}
+          onChange={(event) => setCustomText(event.target.value)}
           placeholder="例如：把洗漱过程压成一句，结尾停在出门动作。"
         />
-        <p className="text-right text-xs text-muted-foreground">
-          {customText.length}/500
-        </p>
       </div>
 
       {checking ? (
@@ -384,11 +259,6 @@ export function ContentDirectionFields({
       ) : null}
 
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <span className="mr-auto text-xs text-muted-foreground">
-          {serviceNotice
-            ? '合同未加载（服务未就绪）'
-            : `本次合同 ${contractRules.length} 条硬规则；方向只影响这一次。`}
-        </span>
         {direction ? (
           <Button
             type="button"
