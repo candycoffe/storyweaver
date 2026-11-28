@@ -315,13 +315,44 @@ def build_content_directions_prompt(
     node: Node,
     mode: str,
 ) -> tuple[str, str]:
-    """基于当前正文给出 3–5 个改进方向；只输出 JSON。"""
+    """基于当前正文给出 3–5 个改进方向；起草与润色给出不同性质的方向。
+
+    两种模式都读当前正文：润色把它当待改稿，起草把它当可弃的旧稿；
+    差异集中在 system 与任务段，节点信息/合同/正文块保持共用。
+    """
     contract = compile_style_contract(project)
-    action = "润色" if mode == "polish" else "起草"
-    system = (
-        "你是中文小说写作教练。基于当前正文给出下一稿可执行的改进方向，"
-        "只输出合法 JSON 对象，不要写正文、不要解释。"
-    )
+    is_polish = mode == "polish"
+    action = "润色" if is_polish else "起草"
+    if is_polish:
+        system = (
+            "你是中文小说写作教练，负责润色前的语言体检。"
+            "基于当前正文给出下一稿可执行的语言修改方向，"
+            "只输出合法 JSON 对象，不要写正文、不要解释。"
+        )
+        content_label = "【待润色正文｜只改语言，不改情节】"
+        empty_note = "（无正文）"
+        reason_hint = "为什么适合当前正文"
+        task = """【本次任务】
+给出 3–5 个润色方向，只改语言，不改情节：
+- 聚焦删冗余、节奏与句长、意象/比喻复读、对白、段落收束、视角/时态一致；
+- 禁止建议新增事件、人物或信息，禁止改结尾事实；
+- reason 必须指出正文里的具体问题，可以引用短语作证据；
+- 不要写成品句子，也不要把方向写成逐句改写稿。"""
+    else:
+        system = (
+            "你是中文小说写作教练，负责重写前的结构判断。"
+            "基于旧稿给出下一稿可执行的重写策略，"
+            "只输出合法 JSON 对象，不要写正文、不要解释。"
+        )
+        content_label = "【旧稿｜仅供参考，不要求保留；本次会从摘要/核心重新起草】"
+        empty_note = "（无旧稿）"
+        reason_hint = "为什么适合本次重写"
+        task = """【本次任务】
+给出 3–5 个“重写策略”方向，不是逐句润色：
+- 聚焦从哪个动作/画面/信息切入、写到哪停、哪些信息必须出现、哪些略过、视角贴谁；
+- 指出旧稿哪里写偏或写满；旧稿只作参考，不要求保留；
+- 禁止“把某句改得更…”这类润色式建议，不要写成品句子。"""
+
     content = (node.content or "").strip()[:1200]
     contract_text = (
         render_contract(contract, mode="content")
@@ -337,11 +368,13 @@ def build_content_directions_prompt(
 文风合同（方向尽量不违反这些规则）：
 {contract_text}
 
-当前正文（最多 1200 字）：
-{content or '（无正文）'}
+{content_label}（最多 1200 字）
+{content or empty_note}
+
+{task}
 
 请输出 JSON：
-{{"directions": [{{"text": "一句话方向", "reason": "为什么适合当前正文"}}]}}
+{{"directions": [{{"text": "一句话方向", "reason": "{reason_hint}"}}]}}
 要求：
 - 3–5 个，彼此差异明显；
 - 具体、可执行；不要写“更好/更生动”这类空话；

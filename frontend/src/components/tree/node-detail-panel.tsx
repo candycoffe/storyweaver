@@ -1,24 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
-import { Flag, GitBranch, Loader2, Save, Sparkles, Trash2 } from 'lucide-react'
+import { ArrowLeft, Flag, GitBranch, Loader2, Save, Sparkles, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 
 import { useProject, useUpdateProject } from '@/api/projects'
 import {
   useGenerateCandidates,
-  useGenerateNodeContent,
-  usePolishNodeContent,
   useSelectNode,
   useSetEnding,
   useUpdateNode,
 } from '@/api/tree'
-import type { StoryNode, TextAudit } from '@/api/types'
-import { ContentDirectionFields } from '@/components/generation/content-direction-fields'
-import {
-  ContentAuditPanel,
-  auditRewriteInstruction,
-} from '@/components/tree/content-audit-panel'
+import type { StoryNode } from '@/api/types'
+import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -51,6 +45,11 @@ interface NodeDetailPanelProps {
   node: StoryNode | undefined
   isActiveNode: boolean
   onDelete: (node: StoryNode) => void
+  /** 候选节点返回父节点；父节点不存在时不传，也不显示返回按钮。 */
+  onBackToParent?: () => void
+  parentTitle?: string
+  /** 「从此分支」生成成功后通知页面把侧栏滚到候选区。 */
+  onCandidatesGenerated?: () => void
 }
 
 /** 右侧节点详情：编辑字段、AI 起草/润色、选中/生成分支/删除（设计说明 2.2）。 */
@@ -59,30 +58,24 @@ export function NodeDetailPanel({
   node,
   isActiveNode,
   onDelete,
+  onBackToParent,
+  parentTitle,
+  onCandidatesGenerated,
 }: NodeDetailPanelProps) {
   const updateNode = useUpdateNode(projectId)
   const projectQuery = useProject(projectId)
   const updateProject = useUpdateProject()
   const selectNode = useSelectNode(projectId)
   const setEnding = useSetEnding(projectId)
-  const generateContent = useGenerateNodeContent(projectId)
-  const polishContent = usePolishNodeContent(projectId)
   const generateCandidates = useGenerateCandidates(projectId)
   const [actionError, setActionError] = useState<string | null>(null)
   const [pendingAiKind, setPendingAiKind] = useState<'generate' | 'polish' | null>(
     null,
   )
-  const [briefKind, setBriefKind] = useState<'generate' | 'polish' | null>(null)
-  const [audit, setAudit] = useState<TextAudit | null>(null)
-  const [sampleMessage, setSampleMessage] = useState<string | null>(null)
-  const [rewriteInstruction, setRewriteInstruction] = useState<string | undefined>(
-    undefined,
+  const [aiDialogKind, setAiDialogKind] = useState<'generate' | 'polish' | null>(
+    null,
   )
-
-  useEffect(() => {
-    setAudit(null)
-    setRewriteInstruction(undefined)
-  }, [node?.id])
+  const [sampleMessage, setSampleMessage] = useState<string | null>(null)
 
   const {
     control,
@@ -90,6 +83,7 @@ export function NodeDetailPanel({
     handleSubmit,
     getValues,
     reset,
+    setValue,
     formState: { errors, isDirty, isSubmitting },
   } = useForm<NodeFormValues>({
     resolver: zodResolver(nodeSchema),
@@ -153,52 +147,10 @@ export function NodeDetailPanel({
         nodeId: node.id,
         payload: { count: 3 },
       })
+      onCandidatesGenerated?.()
     } catch (error) {
       setActionError(readableError(error, '生成候选失败，请重试'))
     }
-  }
-
-  async function generateWithBrief(payload: {
-    direction: string
-    relaxedRuleIds: string[]
-  }) {
-    const kind = briefKind
-    if (!kind) {
-      return
-    }
-    setActionError(null)
-    try {
-      const result =
-        kind === 'polish'
-          ? await polishContent.mutateAsync({
-              nodeId: node.id,
-              instruction: rewriteInstruction,
-              direction: payload.direction,
-              relaxedRuleIds: payload.relaxedRuleIds,
-            })
-          : await generateContent.mutateAsync({
-              nodeId: node.id,
-              instruction: rewriteInstruction,
-              direction: payload.direction,
-              relaxedRuleIds: payload.relaxedRuleIds,
-            })
-      reset(toFormValues(result.node))
-      setAudit(result.audit ?? null)
-      setRewriteInstruction(undefined)
-      setBriefKind(null)
-    } catch (error) {
-      setActionError(
-        readableError(error, kind === 'polish' ? '润色失败，请重试' : '生成正文失败，请重试'),
-      )
-    }
-  }
-
-  function handleAuditRewrite() {
-    if (!audit) {
-      return
-    }
-    setRewriteInstruction(auditRewriteInstruction(audit))
-    requestGenerateContent('generate')
   }
 
   function requestGenerateContent(kind: 'generate' | 'polish') {
@@ -207,7 +159,7 @@ export function NodeDetailPanel({
       setPendingAiKind(kind)
       return
     }
-    setBriefKind(kind)
+    setAiDialogKind(kind)
   }
 
   async function handleSetSample() {
@@ -255,7 +207,7 @@ export function NodeDetailPanel({
       })
       reset(values)
       setPendingAiKind(null)
-      setBriefKind(kind)
+      setAiDialogKind(kind)
     } catch (error) {
       setActionError(readableError(error, '保存失败，请重试'))
     }
@@ -268,13 +220,46 @@ export function NodeDetailPanel({
     }
     reset(toFormValues(node))
     setPendingAiKind(null)
-    setBriefKind(kind)
+    setAiDialogKind(kind)
+  }
+
+  /** AI 预览确认后只回填表单草稿；真正的 PATCH 由「保存修改」触发。 */
+  function handleApplyAiContent(content: string) {
+    setValue('content', content, { shouldDirty: true, shouldValidate: true })
+    setAiDialogKind(null)
+  }
+
+  /** 回到父节点会重新挂载表单、丢弃未保存内容，所以有改动时先确认。 */
+  function handleBackToParent() {
+    if (!onBackToParent) {
+      return
+    }
+    if (
+      isDirty &&
+      !window.confirm('有未保存的修改，返回父节点会丢弃这些修改。确定返回吗？')
+    ) {
+      return
+    }
+    onBackToParent()
   }
 
   return (
     <div className="flex flex-col">
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-2 border-b bg-card px-4 py-3">
-        <div className="flex items-center gap-2">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {node.status === 'candidate' && onBackToParent ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="-ml-2 h-7 shrink-0 px-2 text-xs text-muted-foreground"
+              title={parentTitle ? `返回父节点：${parentTitle}` : '返回父节点'}
+              onClick={handleBackToParent}
+            >
+              <ArrowLeft aria-hidden="true" />
+              返回
+            </Button>
+          ) : null}
           <h2 className="text-sm font-semibold">节点详情</h2>
           <Badge variant="outline">
             {node.status === 'selected'
@@ -336,35 +321,19 @@ export function NodeDetailPanel({
                 type="button"
                 size="sm"
                 variant="outline"
-                disabled={generateContent.isPending || polishContent.isPending}
                 onClick={() => requestGenerateContent('generate')}
               >
-                {generateContent.isPending ? (
-                  <Loader2 className="animate-spin" aria-hidden="true" />
-                ) : (
-                  <Sparkles aria-hidden="true" />
-                )}
-                {generateContent.isPending
-                  ? '生成中…'
-                  : contentValue.trim()
-                    ? 'AI 重新起草'
-                    : 'AI 起草'}
+                <Sparkles aria-hidden="true" />
+                {contentValue.trim() ? 'AI 重新起草' : 'AI 起草'}
               </Button>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                disabled={
-                  generateContent.isPending ||
-                  polishContent.isPending ||
-                  !contentValue.trim()
-                }
+                disabled={!contentValue.trim()}
                 onClick={() => requestGenerateContent('polish')}
               >
-                {polishContent.isPending ? (
-                  <Loader2 className="animate-spin" aria-hidden="true" />
-                ) : null}
-                {polishContent.isPending ? '润色中…' : '润色'}
+                润色
               </Button>
             </div>
           </div>
@@ -372,11 +341,6 @@ export function NodeDetailPanel({
           {sampleMessage ? (
             <p className="text-xs text-emerald-700">{sampleMessage}</p>
           ) : null}
-          <ContentAuditPanel
-            audit={audit}
-            onRewrite={handleAuditRewrite}
-            isRewriting={generateContent.isPending || polishContent.isPending}
-          />
         </div>
 
         {actionError ? <p className="text-sm text-destructive">{actionError}</p> : null}
@@ -444,28 +408,17 @@ export function NodeDetailPanel({
         </Button>
       </div>
 
-      <Dialog
-        open={briefKind !== null}
+      <AiContentPreviewDialog
+        open={aiDialogKind !== null}
         onOpenChange={(open) => {
           if (!open) {
-            setBriefKind(null)
+            setAiDialogKind(null)
           }
         }}
-        title="写作方向"
-        className="max-w-3xl"
-      >
-        {briefKind ? (
-          <ContentDirectionFields
-            key={`${node.id}-${briefKind}`}
-            node={node}
-            mode={briefKind}
-            onConfirm={generateWithBrief}
-            isGenerating={generateContent.isPending || polishContent.isPending}
-            error={actionError}
-            confirmLabel="按这个方向生成"
-          />
-        ) : null}
-      </Dialog>
+        node={node}
+        mode={aiDialogKind ?? 'generate'}
+        onApply={handleApplyAiContent}
+      />
 
       <Dialog
         open={pendingAiKind !== null}

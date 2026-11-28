@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { cn } from '@/lib/utils'
 
 interface GenerationBriefDialogProps {
   open: boolean
@@ -20,6 +21,8 @@ interface GenerationBriefDialogProps {
   onGenerate: (settings: GenerationSettings) => void
   /** 故事事实不展示风格预设；文风/画风卡展示。 */
   showPresets?: boolean
+  /** 紧凑版：无 chips、无折叠、无分隔线；仅故事事实使用。 */
+  compact?: boolean
 }
 
 function inheritedConstraintText(
@@ -56,6 +59,7 @@ export function GenerationBriefDialog({
   isGenerating,
   onGenerate,
   showPresets = true,
+  compact = false,
 }: GenerationBriefDialogProps) {
   const [presets, setPresets] = useState<string[]>(() => {
     if (initialPresets.length > 0) return initialPresets
@@ -109,11 +113,31 @@ export function GenerationBriefDialog({
       open={open}
       onOpenChange={onOpenChange}
       title={title}
-      description="项目默认已自动带上；这里只加本次不同的部分，全部可留空。"
+      description={
+        compact
+          ? undefined
+          : '项目默认已自动带上；这里只加本次不同的部分，全部可留空。'
+      }
       className="max-w-2xl"
     >
-      <div className="space-y-5">
-        {hasInherited ? (
+      <div className={cn('space-y-5', compact && 'space-y-4')}>
+        {compact ? (
+          hasInherited ? (
+            <p className="text-xs text-muted-foreground">
+              已沿用项目默认：
+              {[
+                inheritedConstraintCount > 0
+                  ? `${inheritedConstraintCount} 条约束`
+                  : null,
+                inheritedReference > 0 ? '1 段参考文字' : null,
+                inheritedNodes > 0 ? `${inheritedNodes} 个节点` : null,
+                inheritedSettings > 0 ? `${inheritedSettings} 张设定卡` : null,
+              ]
+                .filter(Boolean)
+                .join('、')}
+            </p>
+          ) : null
+        ) : hasInherited ? (
           <div className="rounded-md border bg-muted/20 px-3 py-2 text-xs">
             <p className="font-medium">已沿用项目默认</p>
             <div className="mt-1 flex flex-wrap gap-2">
@@ -157,38 +181,66 @@ export function GenerationBriefDialog({
           </section>
         ) : null}
 
-        <section className="border-t pt-4">
-          <ConstraintChips
-            value={delta}
-            onChange={setDelta}
-            label="本次补充"
-            placeholder="在项目默认之外，本次额外加…"
-            showCount={false}
-          />
-        </section>
-
-        <section className="space-y-2 border-t pt-4">
-          <div className="flex items-center justify-between gap-2">
-            <Label>本次参考文字</Label>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setReferenceOpen((current) => !current)}
-            >
-              {referenceOpen ? '收起' : referenceText ? '编辑' : '添加'}
-            </Button>
-          </div>
-          {referenceOpen ? (
+        {compact ? (
+          <div className="space-y-2">
+            <Label htmlFor="brief-delta">内容边界（可选）</Label>
             <Textarea
-              aria-label="本次参考文字"
+              id="brief-delta"
+              aria-label="内容边界"
               rows={3}
-              placeholder="贴一段这次的语感或场景；留空则沿用项目默认。"
+              placeholder="不新增主要人物；结局保持开放"
+              value={delta}
+              onChange={(event) => setDelta(event.target.value)}
+            />
+          </div>
+        ) : (
+          <section className="border-t pt-4">
+            <ConstraintChips
+              value={delta}
+              onChange={setDelta}
+              label="本次补充"
+              placeholder="在项目默认之外，本次额外加…"
+              showCount={false}
+            />
+          </section>
+        )}
+
+        {compact ? (
+          <div className="space-y-2">
+            <Label htmlFor="brief-reference">内容素材（可选）</Label>
+            <Textarea
+              id="brief-reference"
+              aria-label="内容素材"
+              rows={3}
+              placeholder="贴一段梗概或世界观说明"
               value={referenceText}
               onChange={(event) => setReferenceText(event.target.value)}
             />
-          ) : null}
-        </section>
+          </div>
+        ) : (
+          <section className="space-y-2 border-t pt-4">
+            <div className="flex items-center justify-between gap-2">
+              <Label>本次参考文字</Label>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setReferenceOpen((current) => !current)}
+              >
+                {referenceOpen ? '收起' : referenceText ? '编辑' : '添加'}
+              </Button>
+            </div>
+            {referenceOpen ? (
+              <Textarea
+                aria-label="本次参考文字"
+                rows={3}
+                placeholder="贴一段这次的语感或场景；留空则沿用项目默认。"
+                value={referenceText}
+                onChange={(event) => setReferenceText(event.target.value)}
+              />
+            ) : null}
+          </section>
+        )}
 
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

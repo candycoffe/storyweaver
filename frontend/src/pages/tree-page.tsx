@@ -102,6 +102,8 @@ export function TreePage() {
   const [inspector, setInspector] = useState<InspectorPrefs>(loadInspectorPrefs)
   const [isResizing, setIsResizing] = useState(false)
   const splitRef = useRef<HTMLDivElement>(null)
+  const candidateSectionRef = useRef<HTMLDivElement>(null)
+  const [candidateFocusToken, setCandidateFocusToken] = useState(0)
 
   useEffect(() => {
     if (isResizing) {
@@ -124,6 +126,10 @@ export function TreePage() {
   const selectedNode =
     nodes.find((node) => node.id === selectedNodeId) ??
     nodes.find((node) => node.id === activeNodeId)
+  // 候选节点可回到父节点继续编辑；父节点已被删或为占位根时不存在，不显示返回。
+  const selectedParent = selectedNode?.parent_id
+    ? (nodes.find((node) => node.id === selectedNode.parent_id) ?? null)
+    : null
   const candidates = selectedNode
     ? nodes.filter((node) => node.parent_id === selectedNode.id && node.status === 'candidate')
     : []
@@ -137,6 +143,25 @@ export function TreePage() {
   function showInspector() {
     setInspector((current) => (current.hidden ? { ...current, hidden: false } : current))
   }
+
+  /** 生成候选后把侧栏滚到「候选分支」区；侧栏隐藏时先展开。 */
+  function focusCandidates() {
+    setInspector((current) => (current.hidden ? { ...current, hidden: false } : current))
+    setCandidateFocusToken((token) => token + 1)
+  }
+
+  useEffect(() => {
+    if (candidateFocusToken === 0 || inspector.hidden) {
+      return
+    }
+    const frame = window.requestAnimationFrame(() => {
+      candidateSectionRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [candidateFocusToken, inspector.hidden])
 
   function currentMaxInspectorWidth(): number {
     const containerWidth = splitRef.current?.getBoundingClientRect().width ?? 1400
@@ -294,6 +319,7 @@ export function TreePage() {
         nodeId: selectedNode.id,
         payload: { count: 3 },
       })
+      focusCandidates()
     } catch (error) {
       setActionError(readableError(error, '生成候选失败，请重试'))
     }
@@ -523,9 +549,22 @@ export function TreePage() {
                   node={selectedNode}
                   isActiveNode={Boolean(selectedNode && selectedNode.id === activeNodeId)}
                   onDelete={setDeleteTarget}
+                  onBackToParent={
+                    selectedParent
+                      ? () => {
+                          setSelectedNodeId(selectedParent.id)
+                          showInspector()
+                        }
+                      : undefined
+                  }
+                  parentTitle={selectedParent?.title}
+                  onCandidatesGenerated={focusCandidates}
                 />
 
-                <div className="border-t bg-muted/20 px-4 py-4">
+                <div
+                  ref={candidateSectionRef}
+                  className="scroll-mt-14 border-t bg-muted/20 px-4 py-4"
+                >
                   <CandidatePanel
                     parent={selectedNode}
                     candidates={candidates}
@@ -557,6 +596,7 @@ export function TreePage() {
         projectId={projectId}
         node={selectedNode ?? null}
         mode={nodes.length === 0 ? 'opening' : 'branch'}
+        onGenerated={nodes.length === 0 ? undefined : focusCandidates}
         hasStoryBible={Boolean(
           projectQuery.data?.story_bible &&
             Object.values(projectQuery.data.story_bible).some((value) => Boolean(value)),

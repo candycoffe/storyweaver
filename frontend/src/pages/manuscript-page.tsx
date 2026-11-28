@@ -6,7 +6,7 @@ import { Link, useBlocker, useParams } from 'react-router-dom'
 import { treeQueryKey, useStoryTree, useUpdateNode } from '@/api/tree'
 import type { StoryNode } from '@/api/types'
 import { HelpButton } from '@/components/help/help-button'
-import { AiRewriteDialog } from '@/components/manuscript/ai-rewrite-dialog'
+import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
@@ -482,7 +482,7 @@ export function ManuscriptPage() {
         onSave={() => void handleBlockedRouteSave()}
       />
 
-      <AiRewriteDialog
+      <AiContentPreviewDialog
         key={`${aiNode?.id ?? 'none'}-${aiSession}`}
         open={aiNode !== null}
         onOpenChange={(open) => {
@@ -491,6 +491,8 @@ export function ManuscriptPage() {
           }
         }}
         node={aiNode}
+        mode="generate"
+        title={aiNode ? aiActionLabel(aiNode) : undefined}
         onApply={handleAiApply}
       />
     </div>

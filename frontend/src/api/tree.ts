@@ -172,19 +172,8 @@ export function useDiscardOpening(projectId: string) {
   })
 }
 
-type ContentWritingMode = 'ai' | 'human' | 'polish'
-
-interface ContentVariables {
-  nodeId: string
-  instruction?: string
-  writingMode?: ContentWritingMode
-  direction?: string
-  relaxedRuleIds?: string[]
-}
-
 function contentBody(
   instruction?: string,
-  writingMode?: ContentWritingMode,
   preview = false,
   settings: GenerationSettings | null = null,
   direction?: string,
@@ -192,67 +181,10 @@ function contentBody(
 ): string {
   return JSON.stringify({
     instruction: instruction?.trim() || null,
-    writing_mode: writingMode ?? null,
     direction: direction?.trim() || null,
     relaxed_rule_ids: relaxedRuleIds ?? [],
     ...(preview ? { preview: true } : {}),
     settings,
-  })
-}
-
-/** AI 起草正文；后端会写回节点并记录旧版本。 */
-export function useGenerateNodeContent(projectId: string) {
-  const invalidate = useInvalidateStoryTree(projectId)
-  const settings = useGenerationSettingsOverride()
-
-  return useMutation({
-    mutationFn: ({
-      nodeId,
-      instruction,
-      writingMode,
-      direction,
-      relaxedRuleIds,
-    }: ContentVariables) =>
-      apiFetch<NodeContent>(`/nodes/${nodeId}/content:generate`, {
-        method: 'POST',
-        body: contentBody(
-          instruction,
-          writingMode,
-          false,
-          settings,
-          direction,
-          relaxedRuleIds,
-        ),
-      }),
-    onSuccess: invalidate,
-  })
-}
-
-/** AI 润色已有正文；正文为空时后端会返回 CONTENT_REQUIRED。 */
-export function usePolishNodeContent(projectId: string) {
-  const invalidate = useInvalidateStoryTree(projectId)
-  const settings = useGenerationSettingsOverride()
-
-  return useMutation({
-    mutationFn: ({
-      nodeId,
-      instruction,
-      writingMode,
-      direction,
-      relaxedRuleIds,
-    }: ContentVariables) =>
-      apiFetch<NodeContent>(`/nodes/${nodeId}/content:polish`, {
-        method: 'POST',
-        body: contentBody(
-          instruction,
-          writingMode,
-          false,
-          settings,
-          direction,
-          relaxedRuleIds,
-        ),
-      }),
-    onSuccess: invalidate,
   })
 }
 
@@ -283,14 +215,7 @@ export function usePreviewNodeContent() {
     }: ContentPreviewVariables) =>
       apiFetch<NodeContent>(`/nodes/${nodeId}/content:${mode}`, {
         method: 'POST',
-        body: contentBody(
-          instruction,
-          undefined,
-          true,
-          settings,
-          direction,
-          relaxedRuleIds,
-        ),
+        body: contentBody(instruction, true, settings, direction, relaxedRuleIds),
       }),
   })
 }

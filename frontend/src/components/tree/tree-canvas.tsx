@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import {
   Background,
   Controls,
@@ -29,16 +29,60 @@ function edgeId(parentId: string, childId: string): string {
   return `${parentId}->${childId}`
 }
 
-/** 节点增删或路径变化后把整棵树重新装进取景框。 */
-function FitViewOnTreeChange({ signature }: { signature: string }) {
+interface TreeViewportControllerProps {
+  nodes: StoryNode[]
+  signature: string
+}
+
+/**
+ * 取景控制：新增节点时只把新分支装进取景框，不走整树缩放；
+ * 路径切换/选中/删除等结构变化才整树取景；无关 refetch 不动镜头。
+ * 首屏由 ReactFlow 的 fitView prop 处理，这里首次挂载不额外取景。
+ */
+function TreeViewportController({ nodes, signature }: TreeViewportControllerProps) {
   const { fitView } = useReactFlow()
+  const previousRef = useRef<{ ids: Set<string>; signature: string } | null>(null)
 
   useEffect(() => {
+    const currentIds = new Set(nodes.map((node) => node.id))
+    const previous = previousRef.current
+    previousRef.current = { ids: currentIds, signature }
+
+    // 首次挂载交给 ReactFlow 的 fitView prop，避免与首屏取景重复。
+    if (previous === null) {
+      return
+    }
+
+    const added = nodes.filter((node) => !previous.ids.has(node.id))
+    const removed = Array.from(previous.ids).some((id) => !currentIds.has(id))
+    const hasOldNodes = nodes.some((node) => previous.ids.has(node.id))
+
+    // 保存、标记结束等无关 refetch：节点集合与 signature 都没变，不取景。
+    if (added.length === 0 && !removed && signature === previous.signature) {
+      return
+    }
+
+    if (added.length > 0 && hasOldNodes) {
+      // 新增分支：只框住新节点和它们的父节点，避免整树缩放把新分支拉远。
+      const focusIds = new Set(added.map((node) => node.id))
+      for (const node of added) {
+        if (node.parent_id !== null && currentIds.has(node.parent_id)) {
+          focusIds.add(node.parent_id)
+        }
+      }
+      const targetNodes = Array.from(focusIds).map((id) => ({ id }))
+      const timer = window.setTimeout(() => {
+        void fitView({ nodes: targetNodes, padding: 0.35, duration: 300, maxZoom: 1 })
+      }, 0)
+      return () => window.clearTimeout(timer)
+    }
+
+    // 路径切换、选中、删除或整树替换：沿用整树取景。
     const timer = window.setTimeout(() => {
       void fitView({ padding: 0.2, duration: 200 })
     }, 0)
     return () => window.clearTimeout(timer)
-  }, [signature, fitView])
+  }, [nodes, signature, fitView])
 
   return null
 }
@@ -120,7 +164,7 @@ export function TreeCanvas({
       >
         <Background gap={16} />
         <Controls showInteractive={false} />
-        <FitViewOnTreeChange signature={signature} />
+        <TreeViewportController nodes={nodes} signature={signature} />
       </ReactFlow>
     </ReactFlowProvider>
   )

@@ -15,6 +15,7 @@ import type {
 } from '@/api/types'
 import { GenerationBriefDialog } from '@/components/generation/generation-brief-dialog'
 import { HelpButton } from '@/components/help/help-button'
+import { GenerationPreviewDialog } from '@/components/setup/generation-preview-dialog'
 import { StyleProfileCard } from '@/components/setup/style-profile-card'
 import { Button } from '@/components/ui/button'
 import {
@@ -24,7 +25,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -183,9 +183,9 @@ function buildUpdatePayload(
 
 interface GenerationPreview {
   title: string
-  description: string
   data: Record<string, unknown>
-  onApply: () => void
+  oldData?: Record<string, string>
+  onApply: (edited: Record<string, unknown>) => void
 }
 
 function SetupForm({ project }: { project: Project }) {
@@ -311,6 +311,15 @@ function SetupForm({ project }: { project: Project }) {
     if (!validateStyle(values)) {
       return
     }
+    // 生成前的故事事实快照：弹窗里只读展示，用来和新内容对比。
+    const oldBible = {
+      logline: values.bibleLogline,
+      characters: values.bibleCharacters,
+      world: values.bibleWorld,
+      tone: values.bibleTone,
+      rules: values.bibleRules,
+      ending_direction: values.bibleEndingDirection,
+    }
     try {
       // 故事事实用当前表单值：先保存，再生成，避免“屏幕上是新值、库里是旧值”。
       const updated = await updateProject.mutateAsync({
@@ -325,21 +334,24 @@ function SetupForm({ project }: { project: Project }) {
       const bible = result.story_bible as Record<string, unknown>
       setPreview({
         title: '生成故事事实',
-        description:
-          '预览生成结果。点击“应用到表单”会覆盖故事事实字段；保存前仍可修改。',
         data: bible,
-        onApply: () => {
-          setValue('bibleLogline', textValue(bible.logline), {
+        oldData: oldBible,
+        onApply: (edited) => {
+          setValue('bibleLogline', textValue(edited.logline), {
             shouldDirty: true,
             shouldValidate: true,
           })
-          setValue('bibleCharacters', textValue(bible.characters), {
+          setValue('bibleCharacters', textValue(edited.characters), {
             shouldDirty: true,
           })
-          setValue('bibleWorld', textValue(bible.world), { shouldDirty: true })
-          setValue('bibleTone', textValue(bible.tone), { shouldDirty: true })
-          setValue('bibleRules', textValue(bible.rules), { shouldDirty: true })
-          setValue('bibleEndingDirection', textValue(bible.ending_direction), {
+          setValue('bibleWorld', textValue(edited.world), {
+            shouldDirty: true,
+          })
+          setValue('bibleTone', textValue(edited.tone), { shouldDirty: true })
+          setValue('bibleRules', textValue(edited.rules), {
+            shouldDirty: true,
+          })
+          setValue('bibleEndingDirection', textValue(edited.ending_direction), {
             shouldDirty: true,
           })
           setStoryFactsOpen(true)
@@ -569,32 +581,20 @@ function SetupForm({ project }: { project: Project }) {
         }
       />
 
-      <Dialog
-        open={preview !== null}
-        onOpenChange={(open) => {
-          if (!open) {
-            setPreview(null)
-          }
-        }}
-        title={preview?.title ?? '生成预览'}
-        description={preview?.description}
-      >
-        {preview ? (
-          <div className="space-y-3">
-            <pre className="max-h-80 overflow-auto whitespace-pre-wrap rounded-md bg-muted p-3 text-xs">
-              {JSON.stringify(preview.data, null, 2)}
-            </pre>
-            <div className="flex justify-end gap-2">
-              <Button type="button" variant="outline" onClick={() => setPreview(null)}>
-                取消
-              </Button>
-              <Button type="button" onClick={preview.onApply}>
-                应用到表单
-              </Button>
-            </div>
-          </div>
-        ) : null}
-      </Dialog>
+      {preview ? (
+        <GenerationPreviewDialog
+          open={true}
+          onOpenChange={(open) => {
+            if (!open) {
+              setPreview(null)
+            }
+          }}
+          title={preview.title}
+          data={preview.data}
+          oldData={preview.oldData}
+          onApply={preview.onApply}
+        />
+      ) : null}
 
       {bibleDialogOpen ? (
         <GenerationBriefDialog
@@ -611,6 +611,7 @@ function SetupForm({ project }: { project: Project }) {
           defaults={generationDefaults}
           isGenerating={generateBible.isPending}
           showPresets={false}
+          compact
           onGenerate={(settings) => {
             setBibleDialogOpen(false)
             void handleGenerateBible(settings)

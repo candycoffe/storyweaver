@@ -19,8 +19,8 @@ interface ContentDirectionFieldsProps {
 }
 
 /**
- * 生成前的「写作方向」：只保留自定义方向 + 合同冲突裁决。
- * 常用方向与 AI 建议已下线，挂载时不再预加载 content:brief。
+ * 生成前的「写作方向」：自定义方向 + 按需触发的 AI 建议 + 合同冲突裁决。
+ * 静态常用方向已下线；AI 建议由用户点击触发；挂载时不预加载 content:brief。
  */
 export function ContentDirectionFields({
   node,
@@ -133,6 +133,10 @@ export function ContentDirectionFields({
     onConfirm({ direction, relaxedRuleIds })
   }
 
+  const directActionLabel = mode === 'polish' ? '直接润色' : '直接起草'
+  const skipActionLabel =
+    mode === 'polish' ? '跳过方向直接润色' : '跳过方向直接起草'
+
   return (
     <div className="space-y-5">
       <section className="space-y-2">
@@ -151,7 +155,11 @@ export function ContentDirectionFields({
             ) : (
               <Sparkles aria-hidden="true" />
             )}
-            {aiLoading ? '正在读正文…' : '按当前正文帮我想'}
+            {aiLoading
+              ? '正在读正文…'
+              : mode === 'polish'
+                ? '按当前正文帮我想'
+                : '帮我想这次怎么写'}
           </Button>
         </div>
         {aiDirections.length ? (
@@ -200,7 +208,11 @@ export function ContentDirectionFields({
           maxLength={500}
           value={customText}
           onChange={(event) => setCustomText(event.target.value)}
-          placeholder="例如：把洗漱过程压成一句，结尾停在出门动作。"
+          placeholder={
+            mode === 'polish'
+              ? '例如：把洗漱过程压成一句，结尾停在出门动作。'
+              : '例如：从敲门声切入，写到门开之前收住。'
+          }
         />
       </div>
 
@@ -266,7 +278,7 @@ export function ContentDirectionFields({
             disabled={isGenerating}
             onClick={() => onConfirm({ direction: '', relaxedRuleIds: [] })}
           >
-            跳过方向直接生成
+            {skipActionLabel}
           </Button>
         ) : null}
         <Button
@@ -279,7 +291,7 @@ export function ContentDirectionFields({
           {isGenerating ? (
             <Loader2 className="animate-spin" aria-hidden="true" />
           ) : null}
-          {direction ? confirmLabel : '直接生成'}
+          {direction ? confirmLabel : directActionLabel}
         </Button>
       </div>
     </div>
