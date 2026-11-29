@@ -19,7 +19,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - 12.13 设置页 29/29；
   - 非预期 console 错误 0、非预期失败请求 0。
 - **真实 DeepSeek**：12.12 gate 保存冒烟通过（1 次调用，7 事实 + 1 关系 + 2 伏笔）；12.13 的 sync / audit **还没跑真实模型冒烟**。
-- **工作区**：分支 `w1/loop`，大量修改与新增**未提交**。新会话开始前先 `git status`，建议先提交或至少记录 diff；不要带着半成品切换。
+- **工作区**：分支 `w1/loop`，已提交 `2a5af7a`（2026-11-29）。`git status` 仍有三项 `research/` 未跟踪（两份 workflow HTML + `research/gh/`），不属于本次功能提交；需要时单独处理。
 - **PPT**：`D:\Agent\diagrams\storyweaver-context-matrix-ppt.html` 已 5 页（封面 / 矩阵 / 详细流程 / 大白话流程 / 口径页）；第 3 页「12.12 保存门禁」已标为已落地。另有一份 12 按钮 deck：`D:\Agent\diagrams\storyweaver-ai-buttons-ppt.html`。
 
 ## 2. 已完成（按时间）
@@ -103,7 +103,7 @@ cd D:\故事编织机\frontend && pnpm build && pnpm lint
 
 ## 7. 下一步（建议顺序）
 
-1. **先提交当前工作区**（征得用户同意）；至少确认 `git status` 没有半成品。
+1. **确认工作区**：当前已在 `2a5af7a` 提交；新会话先跑 `git status`，只剩 `research/` 未跟踪。若继续研究文件，再决定提交或加 ignore。
 2. 真实 DeepSeek 跑一次 story-bible sync + audit，重点看 JSON 字段、证据节点 id、retcon/planned 语义。
 3. 补 retcon 的 UI E2E；如需要，加「取消计划」入口。
 4. 决定位置跳跃等 warning 是否不 `blocked`（软/硬分级），再改 `quality_gate` + 12.7。
