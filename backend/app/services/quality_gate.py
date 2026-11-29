@@ -15,6 +15,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+from app.errors import AppError
 from app.services.consistency_audit import Conflict
 
 MAX_REWRITE_ROUNDS = 2
@@ -261,13 +262,17 @@ def run_gate(
         try:
             candidate = generate(instruction)
         except Exception as exc:  # noqa: BLE001 - 统一降级，避免整次 502
+            if isinstance(exc, AppError) and exc.code == "AI_CANCELLED":
+                raise
             reason = _failure_reason(exc)
             try:
                 candidate = generate(
                     f"{instruction}\n\n【上次失败原因】{reason}\n"
                     "请重新输出完整正文，避开同样的问题。"
                 )
-            except Exception:  # noqa: BLE001 - 第二次失败才回退
+            except Exception as second:  # noqa: BLE001 - 第二次失败才回退
+                if isinstance(second, AppError) and second.code == "AI_CANCELLED":
+                    raise
                 degraded_reason = (
                     f"{stage}模型调用失败：{reason}；"
                     "已返回上一版可用草稿，可重试。"

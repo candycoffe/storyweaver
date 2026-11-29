@@ -33,6 +33,15 @@ export class ApiError extends Error {
   }
 }
 
+/** 通知后端停止某个 AI 请求；失败静默（用户已取消，不阻塞 UI）。 */
+export function cancelAiRequest(requestId: string | null | undefined): void {
+  if (!requestId) return
+  void fetch(`${API_BASE}/ai-cancel/${requestId}`, {
+    method: 'POST',
+    keepalive: true,
+  }).catch(() => undefined)
+}
+
 /** 调用 `/api/v1` 下的接口；错误转成 `ApiError`。 */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers)

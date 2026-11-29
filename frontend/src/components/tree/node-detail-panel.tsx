@@ -98,6 +98,13 @@ export function NodeDetailPanel({
     events: UnappliedPatchEvent[]
   } | null>(null)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
+  const [staleConflictNodeId, setStaleConflictNodeId] = useState<string | null>(
+    null,
+  )
+  const [latestHash, setLatestHash] = useState<{
+    nodeId: string
+    hash: string
+  } | null>(null)
   const [syncFailure, setSyncFailure] = useState<{
     attempts: number
     code: string
@@ -141,6 +148,7 @@ export function NodeDetailPanel({
       syncMode: 'gate' | 'background'
       idempotencyKey: string
       patchAction?: 'register' | 'discard'
+      baseContentHash?: string
     },
   ) {
     return {
@@ -150,6 +158,9 @@ export function NodeDetailPanel({
       content: values.content.trim() || null,
       ledger_sync: options.syncMode,
       idempotency_key: options.idempotencyKey,
+      ...(options.baseContentHash
+        ? { base_content_hash: options.baseContentHash }
+        : {}),
       ...(options.patchAction
         ? { patch_not_applied_action: options.patchAction }
         : {}),
@@ -170,20 +181,31 @@ export function NodeDetailPanel({
       patchAction?: 'register' | 'discard'
     },
   ): Promise<boolean> {
+    if (updateNode.isPending) {
+      return false
+    }
     setActionError(null)
+    setStaleConflictNodeId(null)
     setSyncFailure(null)
     setSaveMessage(null)
     const idempotencyKey = saveKey ?? crypto.randomUUID()
     setSaveKey(idempotencyKey)
     try {
-      await updateNode.mutateAsync({
+      const saved = await updateNode.mutateAsync({
         nodeId: node.id,
         payload: nodePayload(values, {
           syncMode: options.syncMode,
           idempotencyKey,
           patchAction: options.patchAction,
+          baseContentHash:
+            values.content.trim() !== (node.content ?? '').trim()
+              ? latestHash?.nodeId === node.id
+                ? latestHash.hash
+                : node.content_hash
+              : undefined,
         }),
       })
+      setLatestHash({ nodeId: node.id, hash: saved.content_hash })
       setAppliedPatch(null)
       setAiDraft(false)
       setSaveKey(null)
@@ -205,6 +227,11 @@ export function NodeDetailPanel({
             : [],
         })
         setActionError('补丁中的伏笔没有落到正文里，请选择是否仍然登记。')
+        return false
+      }
+      if (error instanceof ApiError && error.code === 'NODE_CONTENT_STALE') {
+        setStaleConflictNodeId(node.id)
+        setActionError('正文已被其他操作修改，请刷新后再保存。')
         return false
       }
       if (error instanceof ApiError && error.code === 'LEDGER_SYNC_FAILED') {
@@ -439,7 +466,12 @@ export function NodeDetailPanel({
       <form onSubmit={onSave} className="space-y-4 px-4 py-4">
         <div className="space-y-1.5">
           <Label htmlFor="node-title">标题</Label>
-          <Input id="node-title" aria-invalid={Boolean(errors.title)} {...register('title')} />
+          <Input
+            id="node-title"
+            aria-invalid={Boolean(errors.title)}
+            disabled={updateNode.isPending}
+            {...register('title')}
+          />
           {errors.title ? <p className="text-xs text-destructive">{errors.title.message}</p> : null}
         </div>
 
@@ -449,6 +481,7 @@ export function NodeDetailPanel({
             id="node-summary"
             rows={2}
             aria-invalid={Boolean(errors.summary)}
+            disabled={updateNode.isPending}
             {...register('summary')}
           />
           {errors.summary ? (
@@ -462,6 +495,7 @@ export function NodeDetailPanel({
             id="node-core"
             rows={2}
             aria-invalid={Boolean(errors.core)}
+            disabled={updateNode.isPending}
             {...register('core')}
           />
           {errors.core ? <p className="text-xs text-destructive">{errors.core.message}</p> : null}
@@ -475,7 +509,11 @@ export function NodeDetailPanel({
                 type="button"
                 size="sm"
                 variant="ghost"
-                disabled={!contentValue.trim() || updateProject.isPending}
+                disabled={
+                  !contentValue.trim() ||
+                  updateProject.isPending ||
+                  updateNode.isPending
+                }
                 onClick={() => void handleSetSample()}
               >
                 设为样例
@@ -484,7 +522,7 @@ export function NodeDetailPanel({
                 type="button"
                 size="sm"
                 variant="outline"
-                disabled={!isActiveNode}
+                disabled={!isActiveNode || updateNode.isPending}
                 title={isActiveNode ? undefined : '先选中此节点'}
                 onClick={() => requestGenerateContent('generate')}
               >
@@ -495,7 +533,9 @@ export function NodeDetailPanel({
                 type="button"
                 size="sm"
                 variant="outline"
-                disabled={!isActiveNode || !contentValue.trim()}
+                disabled={
+                  !isActiveNode || !contentValue.trim() || updateNode.isPending
+                }
                 title={isActiveNode ? undefined : '先选中此节点'}
                 onClick={() => requestGenerateContent('polish')}
               >
@@ -503,13 +543,28 @@ export function NodeDetailPanel({
               </Button>
             </div>
           </div>
-          <Textarea id="node-content" rows={6} {...register('content')} />
+          <Textarea
+            id="node-content"
+            rows={6}
+            disabled={updateNode.isPending}
+            {...register('content')}
+          />
           {sampleMessage ? (
             <p className="text-xs text-emerald-700">{sampleMessage}</p>
           ) : null}
         </div>
 
         {actionError ? <p className="text-sm text-destructive">{actionError}</p> : null}
+        {staleConflictNodeId === node.id ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => window.location.reload()}
+          >
+            刷新页面
+          </Button>
+        ) : null}
 
         {syncFailure ? (
           <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
@@ -553,17 +608,23 @@ export function NodeDetailPanel({
           </div>
         ) : null}
 
-        <Button type="submit" size="sm" disabled={isSubmitting || !isDirty}>
-          {isSubmitting ? (
+        <Button
+          type="submit"
+          size="sm"
+          disabled={isSubmitting || !isDirty || updateNode.isPending}
+        >
+          {isSubmitting || updateNode.isPending ? (
             <Loader2 aria-hidden="true" className="animate-spin" />
           ) : (
             <Save aria-hidden="true" />
           )}
-          {isSubmitting && aiDraft
-            ? '正在同步台账（最多 3 次）…'
-            : aiDraft
-              ? '保存并同步台账'
-              : '保存修改'}
+          {updateNode.isPending
+            ? '保存中…'
+            : isSubmitting && aiDraft
+              ? '正在同步台账（最多 3 次）…'
+              : aiDraft
+                ? '保存并同步台账'
+                : '保存修改'}
         </Button>
       </form>
 

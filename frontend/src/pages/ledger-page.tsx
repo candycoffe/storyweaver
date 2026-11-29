@@ -229,7 +229,12 @@ export function LedgerPage() {
   const [showSuperseded, setShowSuperseded] = useState(false)
   const treeQuery = useStoryTree(projectId)
   const activeNodeId = treeQuery.data?.active_node_id ?? null
-  const ledgerQuery = useLedger(projectId, activeNodeId, showSuperseded)
+  const ledgerQuery = useLedger(
+    projectId,
+    activeNodeId,
+    showSuperseded,
+    treeQuery.isSuccess,
+  )
   const syncJobsQuery = useLedgerSyncJobs(projectId)
   const retrySyncJob = useRetryLedgerSyncJob(projectId)
   const updateLedger = useUpdateLedger(projectId)

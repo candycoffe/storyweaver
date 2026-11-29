@@ -53,7 +53,7 @@ from app.llm.style_contract import (
     static_directions,
     style_hash,
 )
-from app.services import ledger, ledger_sync
+from app.services import ai_cancel, ledger, ledger_sync
 from app.services.consistency_audit import Conflict, audit_draft
 from app.services.direction_audit import audit_direction
 from app.services.ledger_patch import (
@@ -356,6 +356,8 @@ def _run_content_pipeline(
 
     def generate(instruction: str = "") -> str:
         # 每轮（含首稿）都按同一可删预算重算，P0/P1 不计入。
+        if ai_cancel.is_cancelled(payload.request_id):
+            raise AppError(499, "AI_CANCELLED", "生成已取消", False)
         user = fit_context_user(context, instruction)
         call_endpoint = endpoint
         if instruction:
@@ -501,6 +503,8 @@ def _run_long_polish_pipeline(
     completion_tokens = 0
     model = settings.llm_model
     for chunk in chunks:
+        if ai_cancel.is_cancelled(payload.request_id):
+            raise AppError(499, "AI_CANCELLED", "润色已取消", False)
         system, user = build_long_polish_prompt(
             contract=contract,
             relaxed_labels=labels,
@@ -517,6 +521,8 @@ def _run_long_polish_pipeline(
                 deadline=deadline,
             )
         except AppError as exc:
+            if exc.code == "AI_CANCELLED":
+                raise
             if not exc.retryable:
                 return _long_polish_failed(
                     project=project,
@@ -533,6 +539,8 @@ def _run_long_polish_pipeline(
                     prompt_tokens=prompt_tokens,
                     completion_tokens=completion_tokens,
                 )
+            if ai_cancel.is_cancelled(payload.request_id):
+                raise AppError(499, "AI_CANCELLED", "润色已取消", False)
             note = (
                 f"\n\n【上次失败原因】{exc.code}: {exc.message[:120]}；"
                 "请重新润色本段，只输出正文。"
@@ -1150,25 +1158,28 @@ def content_brief(
                 ledger_block=ledger_block,
                 settings_block=render_generation_settings(session, project),
             )
-        settings = get_settings()
-        provider = build_provider(settings)
-        try:
-            service = LLMService(
-                provider=provider,
-                session=session,
-                project_id=node.project_id,
-                max_output_tokens=min(settings.max_output_tokens, 1600),
-            )
-            parsed, result = service.generate_json(
-                endpoint="nodes:content:brief",
-                system=system,
-                user=user,
-                task="content_directions",
-            )
-        finally:
-            close = getattr(provider, "close", None)
-            if callable(close):
-                close()
+        if ai_cancel.is_cancelled(payload.request_id):
+            raise AppError(499, "AI_CANCELLED", "方向建议已取消", False)
+        with ai_cancel.track(payload.request_id):
+            settings = get_settings()
+            provider = build_provider(settings)
+            try:
+                service = LLMService(
+                    provider=provider,
+                    session=session,
+                    project_id=node.project_id,
+                    max_output_tokens=min(settings.max_output_tokens, 1600),
+                )
+                parsed, result = service.generate_json(
+                    endpoint="nodes:content:brief",
+                    system=system,
+                    user=user,
+                    task="content_directions",
+                )
+            finally:
+                close = getattr(provider, "close", None)
+                if callable(close):
+                    close()
 
         raw = parsed.get("directions") if isinstance(parsed, dict) else None
         if not isinstance(raw, list) or not raw:
@@ -1371,16 +1382,19 @@ def generate_node_content(
     project = _get_project_or_404(session, node.project_id)
     active_path = compute_active_path(session, node.project_id)
     _ensure_node_on_active_path(node, active_path)
-    text, meta, audit, conflicts, report, context, overlay = _run_content_pipeline(
-        project=project,
-        node=node,
-        session=session,
-        active_path=active_path,
-        mode="generate",
-        payload=payload,
-        endpoint="nodes:content:generate",
-        ledger_patch=payload.ledger_patch,
-    )
+    with ai_cancel.track(payload.request_id):
+        text, meta, audit, conflicts, report, context, overlay = (
+            _run_content_pipeline(
+                project=project,
+                node=node,
+                session=session,
+                active_path=active_path,
+                mode="generate",
+                payload=payload,
+                endpoint="nodes:content:generate",
+                ledger_patch=payload.ledger_patch,
+            )
+        )
 
     if payload.preview:
         return _content_result(
@@ -1463,29 +1477,30 @@ def polish_node_content(
     active_path = compute_active_path(session, node.project_id)
     _ensure_node_on_active_path(node, active_path)
     settings = get_settings()
-    if len(node.content or "") > settings.polish_chunk_threshold_chars:
-        text, meta, audit, conflicts, report, context, overlay = (
-            _run_long_polish_pipeline(
-                project=project,
-                node=node,
-                session=session,
-                active_path=active_path,
-                payload=payload,
+    with ai_cancel.track(payload.request_id):
+        if len(node.content or "") > settings.polish_chunk_threshold_chars:
+            text, meta, audit, conflicts, report, context, overlay = (
+                _run_long_polish_pipeline(
+                    project=project,
+                    node=node,
+                    session=session,
+                    active_path=active_path,
+                    payload=payload,
+                )
             )
-        )
-    else:
-        text, meta, audit, conflicts, report, context, overlay = (
-            _run_content_pipeline(
-                project=project,
-                node=node,
-                session=session,
-                active_path=active_path,
-                mode="polish",
-                payload=payload,
-                endpoint="nodes:content:polish",
-                ledger_patch=payload.ledger_patch,
+        else:
+            text, meta, audit, conflicts, report, context, overlay = (
+                _run_content_pipeline(
+                    project=project,
+                    node=node,
+                    session=session,
+                    active_path=active_path,
+                    mode="polish",
+                    payload=payload,
+                    endpoint="nodes:content:polish",
+                    ledger_patch=payload.ledger_patch,
+                )
             )
-        )
 
     if payload.preview:
         return _content_result(
@@ -1597,6 +1612,13 @@ def audit_node_content(
     )
 
 
+@router.post("/ai-cancel/{request_id}", status_code=status.HTTP_204_NO_CONTENT)
+def cancel_ai_request(request_id: str) -> Response:
+    """取消一次进行中的 AI 请求；后端在下次模型调用前停止。"""
+    ai_cancel.cancel(request_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
 @router.get("/nodes/{node_id}/revisions", response_model=NodeRevisionList)
 def list_node_revisions(
     node_id: str,
@@ -1644,8 +1666,21 @@ def update_node(
         "idempotency_key",
         "allow_empty",
         "patch_not_applied_action",
+        "base_content_hash",
     ):
         data.pop(field, None)
+
+    # 3a：乐观并发保护。前端基于加载时正文计算 hash；不一致说明正文已被
+    # 其他操作（另一个页面/后台 AI 保存）改过，拒绝静默覆盖。未带该字段的
+    # 旧客户端保持兼容。
+    if "content" in data and payload.base_content_hash:
+        if ledger_sync.content_hash(node.content) != payload.base_content_hash:
+            raise AppError(
+                409,
+                "NODE_CONTENT_STALE",
+                "正文已被其他操作修改，请刷新后再保存",
+                False,
+            )
 
     # 幂等：重复请求直接返回已有任务与节点，不重复写版本。
     if idempotency_key:

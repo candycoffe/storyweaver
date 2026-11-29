@@ -34,6 +34,7 @@ export function useLedger(
   projectId: string,
   nodeId?: string | null,
   includeSuperseded = false,
+  enabled = true,
 ) {
   const params = new URLSearchParams()
   if (nodeId) params.set('node_id', nodeId)
@@ -46,6 +47,7 @@ export function useLedger(
       includeSuperseded,
     ] as const,
     queryFn: () => apiFetch<Ledger>(`/projects/${projectId}/ledger${suffix}`),
+    enabled,
     retry: false,
   })
 }
@@ -176,17 +178,23 @@ export function useAuditNodeContent() {
       nodeId,
       content,
       ledgerPatch,
+      requestId,
+      signal,
     }: {
       nodeId: string
       content: string
       ledgerPatch?: LedgerPatch | null
+      requestId?: string
+      signal?: AbortSignal
     }) =>
       apiFetch<ContentAudit>(`/nodes/${nodeId}/content:audit`, {
         method: 'POST',
         body: JSON.stringify({
           content,
           ...(ledgerPatch ? { ledger_patch: ledgerPatch } : {}),
+          ...(requestId ? { request_id: requestId } : {}),
         }),
+        signal,
       }),
   })
 }

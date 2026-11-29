@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from './http'
 import type { Project, ProjectCreate, ProjectList, ProjectUpdate } from './types'
 
-export const projectListQueryKey = ['projects'] as const
+// 用独立子键，避免失效项目列表时把 ['projects', id, ...] 的树/详情一起打中。
+export const projectListQueryKey = ['projects', 'list'] as const
 export const projectQueryKey = (projectId: string) => ['projects', projectId] as const
 
 /** 项目列表，带节点数与镜头数统计。 */

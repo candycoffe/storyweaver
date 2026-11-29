@@ -1127,6 +1127,42 @@
         }
       }
     },
+    "/api/v1/ai-cancel/{request_id}": {
+      "post": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Cancel Ai Request",
+        "description": "取消一次进行中的 AI 请求；后端在下次模型调用前停止。",
+        "operationId": "cancel_ai_request_api_v1_ai_cancel__request_id__post",
+        "parameters": [
+          {
+            "name": "request_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Request Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/nodes/{node_id}/revisions": {
       "get": {
         "tags": [
@@ -3036,6 +3072,18 @@
                 "type": "null"
               }
             ]
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
           }
         },
         "type": "object",
@@ -3133,6 +3181,18 @@
               }
             ],
             "title": "Direction"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
           }
         },
         "type": "object",
@@ -3212,6 +3272,18 @@
                 "type": "null"
               }
             ]
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
           }
         },
         "type": "object",
@@ -4965,6 +5037,10 @@
             ],
             "title": "Content"
           },
+          "content_hash": {
+            "type": "string",
+            "title": "Content Hash"
+          },
           "writing_mode": {
             "type": "string",
             "enum": [
@@ -5056,6 +5132,7 @@
           "summary",
           "core",
           "content",
+          "content_hash",
           "writing_mode",
           "status",
           "source",
@@ -5218,6 +5295,10 @@
             ],
             "title": "Content"
           },
+          "content_hash": {
+            "type": "string",
+            "title": "Content Hash"
+          },
           "writing_mode": {
             "type": "string",
             "enum": [
@@ -5319,6 +5400,7 @@
           "summary",
           "core",
           "content",
+          "content_hash",
           "writing_mode",
           "status",
           "source",
@@ -5378,6 +5460,18 @@
               }
             ],
             "title": "Content"
+          },
+          "base_content_hash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Content Hash"
           },
           "writing_mode": {
             "anyOf": [
@@ -6021,6 +6115,22 @@
             },
             "type": "array",
             "title": "Notes"
+          },
+          "degraded": {
+            "type": "boolean",
+            "title": "Degraded",
+            "default": false
+          },
+          "degraded_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Degraded Reason"
           }
         },
         "type": "object",

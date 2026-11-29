@@ -442,6 +442,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ai-cancel/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Ai Request
+         * @description 取消一次进行中的 AI 请求；后端在下次模型调用前停止。
+         */
+        post: operations["cancel_ai_request_api_v1_ai_cancel__request_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{node_id}/revisions": {
         parameters: {
             query?: never;
@@ -1140,6 +1160,8 @@ export interface components {
             /** Content */
             content: string;
             ledger_patch?: components["schemas"]["LedgerPatch"] | null;
+            /** Request Id */
+            request_id?: string | null;
         };
         /** ContentBriefRead */
         ContentBriefRead: {
@@ -1175,6 +1197,8 @@ export interface components {
             mode: "generate" | "polish";
             /** Direction */
             direction?: string | null;
+            /** Request Id */
+            request_id?: string | null;
         };
         /** ContentGenerateRequest */
         ContentGenerateRequest: {
@@ -1193,6 +1217,8 @@ export interface components {
             preview: boolean;
             settings?: components["schemas"]["GenerationSettings"] | null;
             ledger_patch?: components["schemas"]["LedgerPatch"] | null;
+            /** Request Id */
+            request_id?: string | null;
         };
         /**
          * ContextBlockRead
@@ -1755,6 +1781,8 @@ export interface components {
             core: string | null;
             /** Content */
             content: string | null;
+            /** Content Hash */
+            content_hash: string;
             /**
              * Writing Mode
              * @enum {string}
@@ -1833,6 +1861,8 @@ export interface components {
             core: string | null;
             /** Content */
             content: string | null;
+            /** Content Hash */
+            content_hash: string;
             /**
              * Writing Mode
              * @enum {string}
@@ -1879,6 +1909,8 @@ export interface components {
             core?: string | null;
             /** Content */
             content?: string | null;
+            /** Base Content Hash */
+            base_content_hash?: string | null;
             /** Writing Mode */
             writing_mode?: ("ai" | "human" | "polish") | null;
             /** Order Index */
@@ -2058,6 +2090,13 @@ export interface components {
             semantic_findings?: components["schemas"]["SemanticFindingRead"][];
             /** Notes */
             notes?: string[];
+            /**
+             * Degraded
+             * @default false
+             */
+            degraded: boolean;
+            /** Degraded Reason */
+            degraded_reason?: string | null;
         };
         /** ReferenceImage */
         ReferenceImage: {
@@ -3533,6 +3572,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ContentAuditRead"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_ai_request_api_v1_ai_cancel__request_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

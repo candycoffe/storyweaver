@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Check, Loader2, Sparkles } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { apiFetch } from '@/api/http'
+import { apiFetch, cancelAiRequest } from '@/api/http'
 import { useContentBrief, useDirectionPatch } from '@/api/tree'
 import type {
   Conflict,
@@ -71,6 +71,21 @@ export function ContentDirectionFields({
   const [unsyncedChapters, setUnsyncedChapters] = useState<
     NonNullable<ContentBrief['unsynced_chapters']>
   >([])
+  const aiRequestRef = useRef<{ id: string; controller: AbortController } | null>(
+    null,
+  )
+  const checkControllerRef = useRef<AbortController | null>(null)
+
+  useEffect(() => {
+    return () => {
+      const ai = aiRequestRef.current
+      ai?.controller.abort()
+      cancelAiRequest(ai?.id)
+      aiRequestRef.current = null
+      checkControllerRef.current?.abort()
+      checkControllerRef.current = null
+    }
+  }, [])
 
   const hasContent = Boolean(node.content?.trim())
 
@@ -122,10 +137,26 @@ export function ContentDirectionFields({
     setPatchError(null)
     setLedgerChoice(null)
     const timer = window.setTimeout(() => {
+      checkControllerRef.current?.abort()
+      const controller = new AbortController()
+      checkControllerRef.current = controller
+      const timeout = window.setTimeout(() => {
+        controller.abort()
+        if (!cancelled) {
+          setChecking(false)
+          setError('方向检查超时，请重试')
+        }
+      }, 15000)
       brief
-        .mutateAsync({ nodeId: node.id, mode, useAi: false, direction })
+        .mutateAsync({
+          nodeId: node.id,
+          mode,
+          useAi: false,
+          direction,
+          signal: controller.signal,
+        })
         .then((result) => {
-          if (cancelled) {
+          if (cancelled || controller.signal.aborted) {
             return
           }
           setContractConflicts(result.conflicts)
@@ -133,14 +164,24 @@ export function ContentDirectionFields({
           setUnsyncedChapters(result.unsynced_chapters ?? [])
           setConflictChoice(null)
         })
-        .catch(() => {
-          // 旧服务没有 content:brief 时仍允许按自定义方向生成。
-          if (!cancelled) {
-            setContractConflicts([])
-            setLedgerConflicts([])
+        .catch((caught) => {
+          if (
+            cancelled ||
+            controller.signal.aborted ||
+            (caught as Error)?.name === 'AbortError'
+          ) {
+            return
           }
+          // 旧服务没有 content:brief 时仍允许按自定义方向生成。
+          setContractConflicts([])
+          setLedgerConflicts([])
+          setError(readableError(caught, '方向检查失败，请重试'))
         })
         .finally(() => {
+          window.clearTimeout(timeout)
+          if (checkControllerRef.current === controller) {
+            checkControllerRef.current = null
+          }
           if (!cancelled) {
             setChecking(false)
           }
@@ -149,6 +190,8 @@ export function ContentDirectionFields({
     return () => {
       cancelled = true
       window.clearTimeout(timer)
+      checkControllerRef.current?.abort()
+      checkControllerRef.current = null
     }
   }, [direction, node.id, mode])
 
@@ -156,6 +199,12 @@ export function ContentDirectionFields({
     if (!hasContent || aiLoading) {
       return
     }
+    const previous = aiRequestRef.current
+    previous?.controller.abort()
+    cancelAiRequest(previous?.id)
+    const controller = new AbortController()
+    const requestId = crypto.randomUUID()
+    aiRequestRef.current = { id: requestId, controller }
     setError(null)
     setAiLoading(true)
     try {
@@ -163,13 +212,27 @@ export function ContentDirectionFields({
         nodeId: node.id,
         mode,
         useAi: true,
+        requestId,
+        signal: controller.signal,
       })
+      if (controller.signal.aborted) {
+        return
+      }
       setAiDirections(result.directions)
       setSelectedAiDirections([])
     } catch (caught) {
+      if (
+        controller.signal.aborted ||
+        (caught as Error)?.name === 'AbortError'
+      ) {
+        return
+      }
       setError(readableError(caught, 'AI 方向生成失败，请重试'))
     } finally {
-      setAiLoading(false)
+      if (aiRequestRef.current?.controller === controller) {
+        aiRequestRef.current = null
+        setAiLoading(false)
+      }
     }
   }
 

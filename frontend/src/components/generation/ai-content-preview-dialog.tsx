@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Loader2, RefreshCw, Sparkles } from 'lucide-react'
 
+import { cancelAiRequest } from '@/api/http'
 import { useAuditNodeContent } from '@/api/ledger'
 import { usePreviewNodeContent, type ContentPreviewMode } from '@/api/tree'
 import type {
@@ -114,6 +115,41 @@ function PreviewSession({
   const [lastBrief, setLastBrief] =
     useState<ContentDirectionConfirmPayload | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const requestRef = useRef<{
+    id: string
+    controller: AbortController
+    seq: number
+  } | null>(null)
+  const seqRef = useRef(0)
+
+  function beginRequest(): { id: string; controller: AbortController; seq: number } {
+    const previous = requestRef.current
+    previous?.controller.abort()
+    cancelAiRequest(previous?.id)
+    const controller = new AbortController()
+    const id = crypto.randomUUID()
+    seqRef.current += 1
+    const request = { id, controller, seq: seqRef.current }
+    requestRef.current = request
+    return request
+  }
+
+  function abortActive(): void {
+    const request = requestRef.current
+    request?.controller.abort()
+    cancelAiRequest(request?.id)
+    requestRef.current = null
+  }
+
+  function closeDialog(): void {
+    abortActive()
+    onOpenChange(false)
+  }
+
+  useEffect(() => {
+    return () => abortActive()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const currentContent = node.content ?? ''
   const defaultTitle =
@@ -135,13 +171,18 @@ function PreviewSession({
   const edited = Boolean(result) && draft !== result.content
   const needsCheck = edited && checked === null
   const canApply =
-    Boolean(result) && draft.trim().length > 0 && !blocked && !needsCheck
+    Boolean(result) &&
+    draft.trim().length > 0 &&
+    !blocked &&
+    !needsCheck &&
+    !preview.isPending
 
   async function handleGenerate(
     payload: ContentDirectionConfirmPayload,
     instruction?: string,
   ) {
     setError(null)
+    const request = beginRequest()
     try {
       const response = await preview.mutateAsync({
         nodeId: node.id,
@@ -150,7 +191,12 @@ function PreviewSession({
         direction: payload.direction,
         relaxedRuleIds: payload.relaxedRuleIds,
         ledgerPatch: payload.ledgerPatch,
+        requestId: request.id,
+        signal: request.controller.signal,
       })
+      if (request.controller.signal.aborted || seqRef.current !== request.seq) {
+        return
+      }
       setResult({
         content: response.content,
         model: response.meta.model,
@@ -168,34 +214,64 @@ function PreviewSession({
       setDraft(response.content)
       setLastBrief(payload)
     } catch (caught) {
+      if (
+        request.controller.signal.aborted ||
+        (caught as Error)?.name === 'AbortError'
+      ) {
+        return
+      }
       setError(
         readableError(
           caught,
           mode === 'polish' ? '润色失败，请重试' : '生成正文失败，请重试',
         ),
       )
+    } finally {
+      if (requestRef.current?.seq === request.seq) {
+        requestRef.current = null
+      }
     }
   }
 
   async function handleRecheck() {
     if (!result) return
     setError(null)
+    const request = beginRequest()
     try {
       const response = await auditNodeContent.mutateAsync({
         nodeId: node.id,
         content: draft,
         ledgerPatch: result.ledgerPatch,
+        requestId: request.id,
+        signal: request.controller.signal,
       })
+      if (request.controller.signal.aborted || seqRef.current !== request.seq) {
+        return
+      }
       setChecked(response)
     } catch (caught) {
+      if (
+        request.controller.signal.aborted ||
+        (caught as Error)?.name === 'AbortError'
+      ) {
+        return
+      }
       setError(readableError(caught, '重新检查冲突失败，请重试'))
+    } finally {
+      if (requestRef.current?.seq === request.seq) {
+        requestRef.current = null
+      }
     }
   }
 
   return (
     <Dialog
       open
-      onOpenChange={onOpenChange}
+      onOpenChange={(next) => {
+        if (!next) {
+          closeDialog()
+        }
+      }}
       title={result ? previewTitle : directionTitle}
       description={
         result
@@ -365,7 +441,7 @@ function PreviewSession({
                 手改后需先重新检查冲突。
               </span>
             ) : null}
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            <Button type="button" variant="outline" onClick={closeDialog}>
               取消
             </Button>
             <Button
@@ -373,6 +449,7 @@ function PreviewSession({
               variant="outline"
               disabled={preview.isPending}
               onClick={() => {
+                abortActive()
                 setError(null)
                 setResult(null)
                 setChecked(null)
@@ -429,7 +506,7 @@ function PreviewSession({
               type="button"
               variant="outline"
               disabled={preview.isPending}
-              onClick={() => onOpenChange(false)}
+              onClick={closeDialog}
             >
               取消
             </Button>

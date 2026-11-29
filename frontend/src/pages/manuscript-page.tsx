@@ -48,6 +48,9 @@ export function ManuscriptPage() {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const [editingError, setEditingError] = useState<string | null>(null)
+  const [staleEditingNodeId, setStaleEditingNodeId] = useState<string | null>(
+    null,
+  )
   const [pendingIntent, setPendingIntent] = useState<PendingIntent | null>(null)
   const [aiNodeId, setAiNodeId] = useState<string | null>(null)
   const [aiSession, setAiSession] = useState(0)
@@ -235,7 +238,11 @@ export function ManuscriptPage() {
     if (!editingNode) {
       return true
     }
+    if (updateNode.isPending) {
+      return false
+    }
     setEditingError(null)
+    setStaleEditingNodeId(null)
     setSyncFailure(null)
     setToastMessage(null)
     const syncMode =
@@ -254,6 +261,9 @@ export function ManuscriptPage() {
           content: savedContent,
           ledger_sync: syncMode,
           idempotency_key: idempotencyKey,
+          ...(draft.trim() !== (editingNode.content ?? '').trim()
+            ? { base_content_hash: editingNode.content_hash }
+            : {}),
           ...(options.patchAction
             ? { patch_not_applied_action: options.patchAction }
             : {}),
@@ -289,6 +299,11 @@ export function ManuscriptPage() {
             : [],
         })
         setEditingError('补丁中的伏笔没有落到正文里，请选择是否仍然登记。')
+        return false
+      }
+      if (error instanceof ApiError && error.code === 'NODE_CONTENT_STALE') {
+        setStaleEditingNodeId(editingNode.id)
+        setEditingError('正文已被其他操作修改，请刷新后再保存。')
         return false
       }
       if (error instanceof ApiError && error.code === 'LEDGER_SYNC_FAILED') {
@@ -576,6 +591,7 @@ export function ManuscriptPage() {
                             aria-label={`${node.title}正文`}
                             rows={14}
                             value={draft}
+                            disabled={updateNode.isPending}
                             onChange={(event) => {
                               setDraft(event.target.value)
                               setEditingError(null)
@@ -586,6 +602,16 @@ export function ManuscriptPage() {
                           />
                           {editingError ? (
                             <p className="text-sm text-destructive">{editingError}</p>
+                          ) : null}
+                          {staleEditingNodeId === node.id ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              onClick={() => window.location.reload()}
+                            >
+                              刷新页面
+                            </Button>
                           ) : null}
 
                           {syncFailure?.nodeId === node.id ? (
@@ -658,11 +684,11 @@ export function ManuscriptPage() {
                                 ) : (
                                   <Save aria-hidden="true" />
                                 )}
-                                {aiDraftNodeId === node.id
-                                  ? updateNode.isPending
-                                    ? '正在同步台账（最多 3 次）…'
-                                    : '保存并同步台账'
-                                  : '保存本章'}
+                                {updateNode.isPending
+                                  ? '保存中…'
+                                  : aiDraftNodeId === node.id
+                                    ? '保存并同步台账'
+                                    : '保存本章'}
                               </Button>
                             </div>
                           </div>

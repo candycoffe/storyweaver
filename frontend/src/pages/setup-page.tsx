@@ -559,7 +559,19 @@ function SetupForm({ project }: { project: Project }) {
     generationSettingsOverride ?? project.generation_settings ?? null
 
   return (
-    <form className="space-y-4" onSubmit={saveAndGo} noValidate>
+    <form
+      className="space-y-4"
+      onSubmit={saveAndGo}
+      onKeyDown={(event) => {
+        if (
+          event.key === 'Enter' &&
+          (event.target as HTMLElement).tagName === 'INPUT'
+        ) {
+          event.preventDefault()
+        }
+      }}
+      noValidate
+    >
       <div className="flex flex-wrap items-start gap-3">
         <div className="mr-auto">
           <h2 className="text-xl font-semibold">项目设置</h2>

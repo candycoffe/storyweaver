@@ -29,9 +29,18 @@ function useInvalidateStoryTree(projectId: string) {
   const queryClient = useQueryClient()
 
   return () => {
-    void queryClient.invalidateQueries({ queryKey: treeQueryKey(projectId) })
-    void queryClient.invalidateQueries({ queryKey: projectQueryKey(projectId) })
-    void queryClient.invalidateQueries({ queryKey: projectListQueryKey })
+    void queryClient.invalidateQueries(
+      { queryKey: treeQueryKey(projectId) },
+      { cancelRefetch: false },
+    )
+    void queryClient.invalidateQueries(
+      { queryKey: projectQueryKey(projectId) },
+      { cancelRefetch: false },
+    )
+    void queryClient.invalidateQueries(
+      { queryKey: projectListQueryKey },
+      { cancelRefetch: false },
+    )
   }
 }
 
@@ -60,24 +69,33 @@ export function useCreateNode(projectId: string) {
 interface UpdateNodeVariables {
   nodeId: string
   payload: NodeUpdate
+  signal?: AbortSignal
 }
 
 export function useUpdateNode(projectId: string) {
-  const invalidate = useInvalidateStoryTree(projectId)
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ nodeId, payload }: UpdateNodeVariables) =>
+    mutationFn: ({ nodeId, payload, signal }: UpdateNodeVariables) =>
       apiFetch<NodeSave>(`/nodes/${nodeId}`, {
         method: 'PATCH',
         body: JSON.stringify(payload),
+        signal,
       }),
     onSuccess: () => {
-      invalidate()
-      // 保存后任务状态可能变化；章节旁徽标与台账页列表需要刷新。
-      void queryClient.invalidateQueries({
-        queryKey: ['projects', projectId, 'ledger-sync-jobs'],
-      })
+      // 正文保存只影响树/项目详情/同步状态；不整批失效项目列表。
+      void queryClient.invalidateQueries(
+        { queryKey: treeQueryKey(projectId) },
+        { cancelRefetch: false },
+      )
+      void queryClient.invalidateQueries(
+        { queryKey: projectQueryKey(projectId) },
+        { cancelRefetch: false },
+      )
+      void queryClient.invalidateQueries(
+        { queryKey: ['projects', projectId, 'ledger-sync-jobs'] },
+        { cancelRefetch: false },
+      )
     },
   })
 }
@@ -189,6 +207,7 @@ function contentBody(
   direction?: string,
   relaxedRuleIds?: string[],
   ledgerPatch?: LedgerPatch | null,
+  requestId?: string,
 ): string {
   return JSON.stringify({
     instruction: instruction?.trim() || null,
@@ -197,6 +216,7 @@ function contentBody(
     ...(preview ? { preview: true } : {}),
     settings,
     ...(ledgerPatch ? { ledger_patch: ledgerPatch } : {}),
+    ...(requestId ? { request_id: requestId } : {}),
   })
 }
 
@@ -209,6 +229,8 @@ interface ContentPreviewVariables {
   direction?: string
   relaxedRuleIds?: string[]
   ledgerPatch?: LedgerPatch | null
+  requestId?: string
+  signal?: AbortSignal
 }
 
 /**
@@ -226,6 +248,8 @@ export function usePreviewNodeContent() {
       direction,
       relaxedRuleIds,
       ledgerPatch,
+      requestId,
+      signal,
     }: ContentPreviewVariables) =>
       apiFetch<NodeContent>(`/nodes/${nodeId}/content:${mode}`, {
         method: 'POST',
@@ -236,7 +260,9 @@ export function usePreviewNodeContent() {
           direction,
           relaxedRuleIds,
           ledgerPatch,
+          requestId,
         ),
+        signal,
       }),
   })
 }
@@ -266,19 +292,30 @@ interface ContentBriefVariables {
   useAi?: boolean
   mode?: 'generate' | 'polish'
   direction?: string
+  requestId?: string
+  signal?: AbortSignal
 }
 
 /** 生成前「写作方向」页：静态/AI 建议 + 冲突检查。 */
 export function useContentBrief() {
   return useMutation({
-    mutationFn: ({ nodeId, useAi, mode, direction }: ContentBriefVariables) =>
+    mutationFn: ({
+      nodeId,
+      useAi,
+      mode,
+      direction,
+      requestId,
+      signal,
+    }: ContentBriefVariables) =>
       apiFetch<ContentBrief>(`/nodes/${nodeId}/content:brief`, {
         method: 'POST',
         body: JSON.stringify({
           use_ai: useAi ?? false,
           mode: mode ?? 'generate',
           direction: direction?.trim() || null,
+          ...(requestId ? { request_id: requestId } : {}),
         }),
+        signal,
       }),
   })
 }

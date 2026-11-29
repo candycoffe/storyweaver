@@ -6,6 +6,7 @@ JSON 列（文风卡、画风卡、故事圣经）在数据库里存 TEXT；API 
 
 from __future__ import annotations
 
+import hashlib
 import json
 from typing import Any, Literal
 
@@ -209,6 +210,8 @@ class ContentGenerateRequest(BaseModel):
     settings: GenerationSettings | None = None
     # 12.11 方向补丁：只对本次生成生效；预览/保存由前端原样回传。
     ledger_patch: LedgerPatch | None = None
+    # 3a：前端生成请求 id；取消时调用 /ai-cancel/{request_id}。
+    request_id: str | None = Field(default=None, max_length=64)
 
 
 class ContentAuditRequest(BaseModel):
@@ -217,6 +220,7 @@ class ContentAuditRequest(BaseModel):
     content: str = Field(min_length=1, max_length=20000)
     # 手改后复检仍要按本次补丁放行已解释的冲突，否则会误判 blocked。
     ledger_patch: LedgerPatch | None = None
+    request_id: str | None = Field(default=None, max_length=64)
 
 
 class ContentAuditRead(BaseModel):
@@ -327,6 +331,7 @@ class ContentBriefRequest(BaseModel):
     use_ai: bool = False
     mode: Literal["generate", "polish"] = "generate"
     direction: str | None = Field(default=None, max_length=500)
+    request_id: str | None = Field(default=None, max_length=64)
 
 
 class DirectionSuggestionRead(BaseModel):
@@ -678,6 +683,8 @@ class NodeUpdate(BaseModel):
     summary: str | None = None
     core: str | None = None
     content: str | None = None
+    # 3a：前端基于加载时正文计算的 hash；不一致说明正文已被其他操作修改。
+    base_content_hash: str | None = Field(default=None, max_length=64)
     writing_mode: WritingMode | None = None
     order_index: int | None = Field(default=None, ge=0)
     position_x: float | None = None
@@ -781,6 +788,8 @@ class NodeRead(BaseModel):
     summary: str
     core: str | None
     content: str | None
+    # 3b：前端保存正文时回传 base_content_hash，后端用于拒绝过期写入。
+    content_hash: str
     writing_mode: WritingMode
     status: NodeStatus
     source: NodeSource
@@ -1012,6 +1021,9 @@ def node_to_read(node: Node) -> NodeRead:
         summary=node.summary,
         core=node.core,
         content=node.content,
+        content_hash=hashlib.sha256(
+            (node.content or "").encode("utf-8")
+        ).hexdigest(),
         writing_mode=node.writing_mode,
         status=node.status,
         source=node.source,
