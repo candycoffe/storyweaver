@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from fastapi.testclient import TestClient
@@ -276,3 +277,77 @@ def test_generate_from_branch_node_does_not_change_active_path(
     tree = _tree(client, project_id)
     assert tree["active_path"] == [root["id"], candidates[0]["id"]]
     assert tree["node_count"] == 6
+
+
+class _PartialCandidateProvider:
+    name = "partial-candidates"
+    model = "partial-candidates"
+
+    def generate_text(
+        self, *, system: str, user: str, max_tokens: int, **kwargs: Any
+    ) -> LLMResult:
+        return LLMResult(text="x", model=self.model)
+
+    def generate_json(
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        task: str,
+        **kwargs: Any,
+    ) -> LLMResult:
+        payload = {
+            "candidates": [
+                {"title": "可用候选", "summary": "保留这一条"},
+                {"title": "缺摘要"},
+                {"title": "可用候选", "summary": "同一批重复"},
+            ]
+        }
+        return LLMResult(
+            text=json.dumps(payload, ensure_ascii=False), model=self.model
+        )
+
+
+def test_candidates_partial_success_skips_invalid_and_duplicate(
+    client: TestClient, monkeypatch
+) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+    monkeypatch.setattr(
+        "app.routers.tree.build_provider",
+        lambda settings: _PartialCandidateProvider(),
+    )
+
+    response = _generate(client, root["id"], count=3)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert [item["title"] for item in body["candidates"]] == ["可用候选"]
+    assert body["skipped"] == 2
+
+
+def test_candidates_all_invalid_returns_502(
+    client: TestClient, monkeypatch
+) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+
+    class InvalidProvider(_PartialCandidateProvider):
+        def generate_json(self, **kwargs: Any) -> LLMResult:
+            payload = {
+                "candidates": [
+                    {"title": "", "summary": "空标题"},
+                    {"summary": "缺标题"},
+                ]
+            }
+            return LLMResult(
+                text=json.dumps(payload, ensure_ascii=False), model=self.model
+            )
+
+    monkeypatch.setattr(
+        "app.routers.tree.build_provider", lambda settings: InvalidProvider()
+    )
+    response = _generate(client, root["id"], count=3)
+    assert response.status_code == 502, response.text
+    assert response.json()["error"]["code"] == "LLM_INVALID_SCHEMA"
+    assert "可用的候选" in response.json()["error"]["message"]

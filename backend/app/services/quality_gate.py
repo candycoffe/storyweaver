@@ -112,6 +112,12 @@ def build_report(
 ) -> QualityReport:
     errors, warnings, infos = audit_counts(audit)
     semantic = semantic or {"status": "skipped", "findings": []}
+    notes = list(notes or [])
+    if semantic.get("truncated"):
+        notes.append(
+            f"语义体检仅覆盖前 {semantic.get('coverage_chars')} 字"
+            f"（正文 {semantic.get('text_chars')} 字）。"
+        )
     findings = semantic.get("findings") or []
     semantic_failures = sum(
         1 for item in findings if item.get("severity") == "FAIL"
@@ -135,7 +141,7 @@ def build_report(
         semantic=str(semantic.get("status") or "skipped"),
         semantic_failures=semantic_failures,
         semantic_findings=list(findings),
-        notes=list(notes or []),
+        notes=notes,
         degraded=degraded,
         degraded_reason=degraded_reason,
     )

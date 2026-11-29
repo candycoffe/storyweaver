@@ -71,19 +71,21 @@ export function useDeleteShot(projectId: string) {
 interface GenerateVariables {
   mode: 'prompt' | 'handoff'
   instruction?: string
+  replaceExisting?: boolean
 }
 
 export function useGenerateShots(projectId: string) {
   const invalidate = useInvalidateShots(projectId)
   const settings = useGenerationSettingsOverride()
   return useMutation({
-    mutationFn: ({ mode, instruction }: GenerateVariables) =>
+    mutationFn: ({ mode, instruction, replaceExisting }: GenerateVariables) =>
       apiFetch<ShotGenerate>(`/projects/${projectId}/shots:generate`, {
         method: 'POST',
         body: JSON.stringify({
           mode,
           instruction: instruction?.trim() || null,
           settings,
+          replace_existing: replaceExisting ?? true,
         }),
       }),
     onSuccess: invalidate,

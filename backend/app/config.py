@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     # 正文生成：deepseek-flash 默认 thinking=on 时 temperature 无效；
     # 显式关闭后温度才生效，输出 token 与延迟也会明显下降。
     content_temperature: float = 1.2
+    # 润色只改语言、不改情节，温度比起草更收敛，减少无谓改写。
+    polish_temperature: float = 0.8
     content_thinking: bool = False
     # 可删内容（前 3 章全文 + 参考材料）的预算；P0/P1 不计入、不报 overflow。
     context_budget_chars: int = 20000

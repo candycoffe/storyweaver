@@ -152,7 +152,7 @@ interface GenerateCandidatesDialogProps {
   mode?: 'branch' | 'opening'
   hasStoryBible?: boolean
   /** 生成成功后通知页面（用于把侧栏滚到候选区）；开篇模式不传。 */
-  onGenerated?: () => void
+  onGenerated?: (skipped?: number) => void
 }
 
 /** 生成分支/开篇弹窗：候选数 3–5 + 附加指令（设计说明 3.2 / 5.6）。 */
@@ -165,6 +165,7 @@ export function GenerateCandidatesDialog({
   hasStoryBible = true,
   onGenerated,
 }: GenerateCandidatesDialogProps) {
+  // onGenerated 可选携带被跳过的非法/重复候选数，供页面提示。
   const generate = useGenerateCandidates(projectId)
   const generateOpening = useGenerateOpeningCandidates(projectId)
   const isOpening = mode === 'opening'
@@ -192,13 +193,16 @@ export function GenerateCandidatesDialog({
         count,
         instruction: instruction.trim() || null,
       }
+      let skipped = 0
       if (isOpening) {
-        await generateOpening.mutateAsync(payload)
+        const result = await generateOpening.mutateAsync(payload)
+        skipped = result.skipped ?? 0
       } else if (node) {
-        await generate.mutateAsync({ nodeId: node.id, payload })
+        const result = await generate.mutateAsync({ nodeId: node.id, payload })
+        skipped = result.skipped ?? 0
       }
       handleOpenChange(false)
-      onGenerated?.()
+      onGenerated?.(skipped)
     } catch (error) {
       setSubmitError(
         readableError(error, isOpening ? '生成开篇失败，请重试' : '生成候选失败，请重试'),

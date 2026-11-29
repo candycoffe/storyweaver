@@ -1109,6 +1109,11 @@ export interface components {
              * @default 0
              */
             kept_with_children: number;
+            /**
+             * Skipped
+             * @default 0
+             */
+            skipped: number;
         };
         /**
          * ConflictRead
@@ -2312,6 +2317,11 @@ export interface components {
             /** Instruction */
             instruction?: string | null;
             settings?: components["schemas"]["GenerationSettings"] | null;
+            /**
+             * Replace Existing
+             * @default true
+             */
+            replace_existing: boolean;
         };
         /** ShotList */
         ShotList: {

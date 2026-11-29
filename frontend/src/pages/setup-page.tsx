@@ -10,6 +10,7 @@ import {
   useGenerateStoryBible,
   useSyncStoryBible,
 } from '@/api/generation'
+import { ApiError } from '@/api/http'
 import { useProject, useUpdateProject } from '@/api/projects'
 import { useStyleOptions } from '@/api/style'
 import { useStoryTree } from '@/api/tree'
@@ -448,6 +449,26 @@ function SetupForm({ project }: { project: Project }) {
         last_audited_at: audit.audited_at ?? null,
       })
     } catch (error) {
+      // 审计依赖模型；模型不可用时允许直接保存，避免故事事实完全存不进去。
+      const modelUnavailable =
+        error instanceof ApiError &&
+        (error.code.startsWith('LLM_') || error.status >= 500)
+      if (modelUnavailable) {
+        try {
+          await performSave(values, navigateAfter, {
+            planned_fields: [],
+            retcon_fields: [],
+            last_audited_at: null,
+          })
+          setSaveError(null)
+          setGenerationMessage(
+            '审计服务暂不可用，已直接保存；本次未完成冲突审计。',
+          )
+        } catch (saveFailure) {
+          setSaveError(readableError(saveFailure, '保存失败，请稍后重试'))
+        }
+        return
+      }
       setSaveError(readableError(error, '保存前审计失败，请稍后重试'))
     }
   }

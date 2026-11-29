@@ -85,6 +85,22 @@ def test_generate_shots_replaces_existing(client: TestClient) -> None:
     assert [shot["order_index"] for shot in listed["items"]] == [1, 2]
 
 
+def test_generate_shots_appends_existing(client: TestClient) -> None:
+    project_id, _ = _project_with_root(client)
+    _manual_shot(client, project_id)
+
+    response = client.post(
+        f"{PROJECTS_URL}/{project_id}/shots:generate",
+        json={"mode": "handoff", "replace_existing": False},
+    )
+    assert response.status_code == 200, response.text
+    assert len(response.json()["shots"]) == 2
+
+    listed = client.get(f"{PROJECTS_URL}/{project_id}/shots").json()
+    assert listed["total"] == 3
+    assert [shot["order_index"] for shot in listed["items"]] == [1, 2, 3]
+
+
 def test_narration_rewrite_and_prompt_generate(client: TestClient) -> None:
     project_id, node_id = _project_with_root(client)
     shot = _manual_shot(client, project_id, node_id=node_id)

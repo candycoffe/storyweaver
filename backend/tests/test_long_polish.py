@@ -105,7 +105,7 @@ def test_long_polish_uses_multiple_chunks(
 
     def fake_generate_text(
         *, project: Any, session: Any, endpoint: str, system: str, user: str,
-        deadline: float | None = None,
+        deadline: float | None = None, mode: str = "generate",
     ):
         calls.append({"system": system, "user": user, "endpoint": endpoint})
         return "润色：" + _chunk_from_user(user), _meta()
@@ -136,7 +136,7 @@ def test_short_polish_still_single_call(
 
     def fake_generate_text(
         *, project: Any, session: Any, endpoint: str, system: str, user: str,
-        deadline: float | None = None,
+        deadline: float | None = None, mode: str = "generate",
     ):
         calls.append(endpoint)
         return "润色：短正文。", _meta()
@@ -160,7 +160,7 @@ def test_long_polish_chunk_failure_returns_original(
 
     def failing_generate_text(
         *, project: Any, session: Any, endpoint: str, system: str, user: str,
-        deadline: float | None = None,
+        deadline: float | None = None, mode: str = "generate",
     ):
         if "第 2/" in user:
             raise AppError(504, "LLM_TIMEOUT", "模型超时", True)
@@ -188,7 +188,7 @@ def test_long_polish_save_records_one_revision(
 
     def fake_generate_text(
         *, project: Any, session: Any, endpoint: str, system: str, user: str,
-        deadline: float | None = None,
+        deadline: float | None = None, mode: str = "generate",
     ):
         return "润色：" + _chunk_from_user(user), _meta()
 

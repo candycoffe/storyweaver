@@ -540,6 +540,8 @@ class ShotGenerateRequest(BaseModel):
     mode: ShotGenerateMode = "handoff"
     instruction: str | None = Field(default=None, max_length=500)
     settings: GenerationSettings | None = None
+    # False = 追加到现有镜头之后；True/缺省 = 替换全部（兼容旧客户端）。
+    replace_existing: bool = True
 
 
 class ShotGenerateRead(BaseModel):
@@ -777,6 +779,8 @@ class CandidateListRead(BaseModel):
     candidates: list[NodeRead]
     replaced: int = 0
     kept_with_children: int = 0
+    # 部分成功：模型返回但被跳过的非法/重复候选数。
+    skipped: int = 0
 
 
 class NodeRead(BaseModel):

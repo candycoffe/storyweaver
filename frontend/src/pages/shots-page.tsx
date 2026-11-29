@@ -34,6 +34,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
@@ -114,6 +115,7 @@ export function ShotsPage() {
   const [mergeSelection, setMergeSelection] = useState<string[]>([])
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [generateMode, setGenerateMode] = useState<'prompt' | 'handoff'>('handoff')
+  const [generateChoiceOpen, setGenerateChoiceOpen] = useState(false)
   const [visualOpen, setVisualOpen] = useState(false)
   const hasVisual = hasVisualStyle(project)
   const [error, setError] = useState<string | null>(null)
@@ -139,19 +141,32 @@ export function ShotsPage() {
     }
   }
 
-  async function handleGenerate() {
-    if (!window.confirm('从当前路径重新生成分镜会替换现有全部镜头，继续吗？')) {
-      return
-    }
+  async function runGenerate(replaceExisting: boolean) {
+    setGenerateChoiceOpen(false)
     setError(null)
     setMessage(null)
     try {
-      const result = await generateShots.mutateAsync({ mode: generateMode })
+      const result = await generateShots.mutateAsync({
+        mode: generateMode,
+        replaceExisting,
+      })
       setSelectedId(result.shots[0]?.id ?? null)
-      setMessage(`已生成 ${result.shots.length} 个镜头`)
+      setMessage(
+        replaceExisting
+          ? `已替换为 ${result.shots.length} 个镜头`
+          : `已追加 ${result.shots.length} 个镜头`,
+      )
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '生成分镜失败')
     }
+  }
+
+  function handleGenerate() {
+    if (shots.length === 0) {
+      void runGenerate(true)
+      return
+    }
+    setGenerateChoiceOpen(true)
   }
 
   async function handleSave() {
@@ -682,6 +697,38 @@ export function ShotsPage() {
           ) : null}
         </div>
       )}
+
+      <Dialog
+        open={generateChoiceOpen}
+        onOpenChange={setGenerateChoiceOpen}
+        title="重新生成分镜"
+        description={`当前已有 ${shots.length} 个镜头。替换会删除旧镜头；追加会保留旧镜头并排在后面。`}
+      >
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setGenerateChoiceOpen(false)}
+          >
+            取消
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={generateShots.isPending}
+            onClick={() => void runGenerate(false)}
+          >
+            追加到现有镜头
+          </Button>
+          <Button
+            type="button"
+            disabled={generateShots.isPending}
+            onClick={() => void runGenerate(true)}
+          >
+            替换现有镜头
+          </Button>
+        </div>
+      </Dialog>
 
       {visualOpen && project ? (
         <VisualStyleDialog

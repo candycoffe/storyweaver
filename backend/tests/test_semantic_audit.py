@@ -7,6 +7,7 @@ import json
 from app.errors import AppError
 from app.models import CharacterRelation, NarrativeEvent, NarrativeFact, Node, Project
 from app.services.semantic_audit import (
+    MAX_TEXT_CHARS,
     build_semantic_prompt,
     normalize_semantic,
     run_semantic_audit,
@@ -194,3 +195,37 @@ def test_run_semantic_audit_degrades_on_model_error() -> None:
     )
     assert result["status"] == "error"
     assert result["findings"] == []
+
+
+def test_run_semantic_audit_reports_full_coverage_for_short_text() -> None:
+    service = _Service(result={"findings": []})
+    text = "正" * 1000
+    result = run_semantic_audit(
+        service=service,
+        project=_project(),
+        node=_node(),
+        text=text,
+        facts=[],
+        relations=[],
+        events=[],
+    )
+    assert result["truncated"] is False
+    assert result["text_chars"] == 1000
+    assert result["coverage_chars"] == 1000
+
+
+def test_run_semantic_audit_marks_truncated_coverage() -> None:
+    service = _Service(result={"findings": []})
+    text = "正" * (MAX_TEXT_CHARS + 123)
+    result = run_semantic_audit(
+        service=service,
+        project=_project(),
+        node=_node(),
+        text=text,
+        facts=[],
+        relations=[],
+        events=[],
+    )
+    assert result["truncated"] is True
+    assert result["text_chars"] == MAX_TEXT_CHARS + 123
+    assert result["coverage_chars"] == MAX_TEXT_CHARS

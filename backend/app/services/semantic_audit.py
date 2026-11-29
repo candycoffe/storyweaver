@@ -28,7 +28,8 @@ SEMANTIC_RULES = {
     "semantic.fact_loss": "事实丢失",
 }
 MAX_FINDINGS = 12
-MAX_TEXT_CHARS = 6000
+# 常见长章也能覆盖；超过时明确标注 truncated，不再给出“通过”的虚假保证。
+MAX_TEXT_CHARS = 20000
 
 
 def _fact_line(fact: NarrativeFact) -> str:
@@ -189,6 +190,14 @@ def run_semantic_audit(
         events=events,
         mode=mode,
     )
+
+    def with_coverage(result: dict[str, Any]) -> dict[str, Any]:
+        raw_len = len((text or "").strip())
+        result["text_chars"] = raw_len
+        result["coverage_chars"] = min(raw_len, MAX_TEXT_CHARS)
+        result["truncated"] = raw_len > MAX_TEXT_CHARS
+        return result
+
     try:
         parsed, _ = service.generate_json(
             endpoint="content:semantic",
@@ -198,7 +207,11 @@ def run_semantic_audit(
             thinking=False,
         )
     except AppError as exc:
-        return {"status": "error", "findings": [], "message": exc.message}
+        return with_coverage(
+            {"status": "error", "findings": [], "message": exc.message}
+        )
     except Exception as exc:  # noqa: BLE001 - 语义体检不应打断生成
-        return {"status": "error", "findings": [], "message": str(exc)}
-    return normalize_semantic(parsed)
+        return with_coverage(
+            {"status": "error", "findings": [], "message": str(exc)}
+        )
+    return with_coverage(normalize_semantic(parsed))

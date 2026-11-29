@@ -13,6 +13,7 @@ import json
 from app.llm.context import (
     DIRECTION_OLD_DRAFT_CHARS,
     build_content_directions_prompt,
+    build_content_prompt,
 )
 from app.llm.context_pack import (
     render_event_block,
@@ -387,3 +388,103 @@ def test_generate_text_retries_truncation_once(db_session, monkeypatch) -> None:
     assert len(provider.max_tokens) == 2
     assert provider.max_tokens[1] > provider.max_tokens[0]
     assert "上次输出被截断" in provider.users[1]
+
+
+def test_polish_rewrite_omits_duplicate_source() -> None:
+    project, node = _project(), _node()
+    _, with_source = build_content_prompt(
+        project=project,
+        node=node,
+        active_path=_path(),
+        mode="polish",
+    )
+    assert CONTENT in with_source
+
+    _, without_source = build_content_prompt(
+        project=project,
+        node=node,
+        active_path=_path(),
+        mode="polish",
+        omit_source=True,
+    )
+    assert CONTENT not in without_source
+    assert "【待润色正文" not in without_source
+    assert "【上一稿】" in without_source
+
+
+def test_generate_text_uses_mode_specific_temperature(db_session, monkeypatch) -> None:
+    from app.config import get_settings
+    from app.llm.base import LLMResult
+    from app.routers import tree as tree_router
+
+    class TempProvider:
+        name = "fake"
+        model = "fake-test"
+
+        def generate_text(self, *, system, user, max_tokens, temperature=None, thinking=None):
+            return LLMResult(text="正文。", model=self.model)
+
+        def close(self) -> None:
+            return None
+
+    monkeypatch.setattr(
+        tree_router, "build_provider", lambda _settings: TempProvider()
+    )
+    project = Project(title="温度测试")
+    db_session.add(project)
+    db_session.commit()
+
+    _, generate_meta = tree_router._generate_text(
+        project=project,
+        session=db_session,
+        endpoint="test",
+        system="system",
+        user="user",
+        mode="generate",
+    )
+    _, polish_meta = tree_router._generate_text(
+        project=project,
+        session=db_session,
+        endpoint="test",
+        system="system",
+        user="user",
+        mode="polish",
+    )
+    settings = get_settings()
+    assert generate_meta.temperature == settings.content_temperature
+    assert polish_meta.temperature == settings.polish_temperature
+    assert settings.polish_temperature < settings.content_temperature
+
+
+def test_generate_text_sanitizes_wrapping_fence(db_session, monkeypatch) -> None:
+    from app.llm.base import LLMResult
+    from app.routers import tree as tree_router
+
+    class FenceProvider:
+        name = "fake"
+        model = "fake-test"
+
+        def generate_text(self, *, system, user, max_tokens, temperature=None, thinking=None):
+            return LLMResult(
+                text="```markdown\n# 标题\n他关掉灯。\n```",
+                model=self.model,
+            )
+
+        def close(self) -> None:
+            return None
+
+    monkeypatch.setattr(
+        tree_router, "build_provider", lambda _settings: FenceProvider()
+    )
+    project = Project(title="净化测试")
+    db_session.add(project)
+    db_session.commit()
+
+    text, _meta = tree_router._generate_text(
+        project=project,
+        session=db_session,
+        endpoint="test",
+        system="system",
+        user="user",
+    )
+    assert text == "他关掉灯。"

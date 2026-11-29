@@ -74,7 +74,7 @@ class ContentContext:
     adjacent_chapters: list[str] = field(default_factory=list)
     settings_text: str = ""
     removable_budget: int = 20000
-    rebuild_user: Callable[[int, bool], str] | None = field(
+    rebuild_user: Callable[[int, bool, bool], str] | None = field(
         default=None, repr=False
     )
 
@@ -321,7 +321,9 @@ def build_content_context(
     chapters, adjacent_revision = render_adjacent_chapters(active_path, node)
     settings_text = render_generation_settings(session, project, settings)
 
-    def build_user_for(keep: int, include_settings: bool) -> str:
+    def build_user_for(
+        keep: int, include_settings: bool, omit_source: bool = False
+    ) -> str:
         """按“保留最新 keep 章 + 是否带 P3”重建 user prompt。"""
         adjacent = _adjacent_text(chapters, keep)
         block = "\n\n".join(
@@ -337,6 +339,7 @@ def build_content_context(
             relaxed_rule_ids=relaxed_rule_ids,
             ledger_block=ledger_block,
             adjacent_block=block,
+            omit_source=omit_source,
         )
         if include_settings:
             assembled = apply_generation_settings(
@@ -538,10 +541,16 @@ def _apply_context_fit(
     )
 
 
-def fit_context_user(context: ContentContext, instruction: str = "") -> str:
+def fit_context_user(
+    context: ContentContext,
+    instruction: str = "",
+    *,
+    omit_source: bool = False,
+) -> str:
     """按同一预算重新裁剪并返回实际发送的 user；重写轮次必须调用。
 
     预算只统计可删内容（前 3 章 + P3 + 重写指令）；P0/P1 不计入。
+    `omit_source=True` 时润色 prompt 不再重复注入正文（重写指令已含上一稿）。
     """
     extra = f"\n\n{instruction}" if instruction else ""
     sent_instruction = instruction
@@ -567,7 +576,7 @@ def fit_context_user(context: ContentContext, instruction: str = "") -> str:
         else:
             keep, include_settings = 0, False
     if context.rebuild_user is not None:
-        base = context.rebuild_user(keep, include_settings)
+        base = context.rebuild_user(keep, include_settings, omit_source)
     else:
         base = context.user
     context.user = base + extra

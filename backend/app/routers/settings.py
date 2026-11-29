@@ -195,7 +195,31 @@ def generate_setting_item(
             applied += 1
     traits = parsed.get("traits")
     if isinstance(traits, dict):
-        item.traits_json = dump_json_value(traits)
+        existing_traits = load_json_value(item.traits_json)
+        existing_traits = (
+            existing_traits if isinstance(existing_traits, dict) else {}
+        )
+        merged_traits = {**existing_traits, **traits}
+        # aliases 是台账冲突检测的实体来源之一，模型没返回时必须保留旧值；
+        # 返回了就取并集，避免生成一次抹掉手工维护的别名。
+        old_aliases = existing_traits.get("aliases")
+        new_aliases = traits.get("aliases")
+        if isinstance(old_aliases, list):
+            merged_aliases = [
+                alias
+                for alias in old_aliases
+                if isinstance(alias, str) and alias.strip()
+            ]
+            if isinstance(new_aliases, list):
+                for alias in new_aliases:
+                    if (
+                        isinstance(alias, str)
+                        and alias.strip()
+                        and alias not in merged_aliases
+                    ):
+                        merged_aliases.append(alias)
+            merged_traits["aliases"] = merged_aliases
+        item.traits_json = dump_json_value(merged_traits)
         applied += 1
     view_prompts = parsed.get("view_prompts")
     if isinstance(view_prompts, dict):
@@ -203,7 +227,13 @@ def generate_setting_item(
         applied += 1
     tags = parsed.get("tags")
     if isinstance(tags, list):
-        item.tags_json = dump_json_value([tag for tag in tags if isinstance(tag, str)])
+        existing_tags = load_json_value(item.tags_json)
+        existing_tags = existing_tags if isinstance(existing_tags, list) else []
+        merged_tags: list[str] = []
+        for tag in [*existing_tags, *tags]:
+            if isinstance(tag, str) and tag.strip() and tag not in merged_tags:
+                merged_tags.append(tag)
+        item.tags_json = dump_json_value(merged_tags)
         applied += 1
 
     if applied == 0:

@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from fastapi.testclient import TestClient
+
+from app.llm.base import LLMResult
 
 PROJECTS_URL = "/api/v1/projects"
 NODES_URL = "/api/v1/nodes"
@@ -221,3 +224,51 @@ def test_opening_not_in_export_until_selected(client: TestClient) -> None:
     selected_preview = client.get(f"{PROJECTS_URL}/{project_id}/export/preview")
     assert selected_preview.status_code == 200
     assert candidates[0]["title"] in selected_preview.text
+
+
+class _OpeningPartialProvider:
+    name = "partial-opening"
+    model = "partial-opening"
+
+    def generate_text(
+        self, *, system: str, user: str, max_tokens: int, **kwargs: Any
+    ) -> LLMResult:
+        return LLMResult(text="x", model=self.model)
+
+    def generate_json(
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        task: str,
+        **kwargs: Any,
+    ) -> LLMResult:
+        payload = {
+            "candidates": [
+                {"title": "可用开篇", "summary": "保留这一条"},
+                {"title": "缺摘要"},
+            ]
+        }
+        return LLMResult(
+            text=json.dumps(payload, ensure_ascii=False), model=self.model
+        )
+
+
+def test_opening_partial_success_skips_invalid(
+    client: TestClient, monkeypatch
+) -> None:
+    project_id = _create_project(client)
+    monkeypatch.setattr(
+        "app.routers.tree.build_provider",
+        lambda settings: _OpeningPartialProvider(),
+    )
+
+    response = _opening(client, project_id, count=3)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert [item["title"] for item in body["candidates"]] == ["可用开篇"]
+    assert body["skipped"] == 1
+
+    tree = _tree(client, project_id)
+    assert len(tree["opening_candidates"]) == 1

@@ -2958,6 +2958,11 @@
             "type": "integer",
             "title": "Kept With Children",
             "default": 0
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped",
+            "default": 0
           }
         },
         "type": "object",
@@ -6918,6 +6923,11 @@
                 "type": "null"
               }
             ]
+          },
+          "replace_existing": {
+            "type": "boolean",
+            "title": "Replace Existing",
+            "default": true
           }
         },
         "type": "object",

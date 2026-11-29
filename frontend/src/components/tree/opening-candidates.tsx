@@ -90,9 +90,13 @@ export function OpeningCandidates({
   async function handleRegenerate() {
     setActionError(null)
     try {
-      await generate.mutateAsync({
+      const result = await generate.mutateAsync({
         count: Math.min(5, Math.max(3, candidates.length)),
       })
+      const skipped = result.skipped ?? 0
+      if (skipped > 0) {
+        setActionError(`已跳过 ${skipped} 条不合格候选，其余已生成。`)
+      }
     } catch (error) {
       setActionError(readableError(error, '换一批失败，请重试'))
     }

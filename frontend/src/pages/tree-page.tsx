@@ -315,10 +315,14 @@ export function TreePage() {
     }
     setActionError(null)
     try {
-      await generateCandidates.mutateAsync({
+      const result = await generateCandidates.mutateAsync({
         nodeId: selectedNode.id,
         payload: { count: 3 },
       })
+      const skipped = result.skipped ?? 0
+      if (skipped > 0) {
+        setActionError(`已跳过 ${skipped} 条不合格候选，其余已生成。`)
+      }
       focusCandidates()
     } catch (error) {
       setActionError(readableError(error, '生成候选失败，请重试'))
@@ -596,7 +600,16 @@ export function TreePage() {
         projectId={projectId}
         node={selectedNode ?? null}
         mode={nodes.length === 0 ? 'opening' : 'branch'}
-        onGenerated={nodes.length === 0 ? undefined : focusCandidates}
+        onGenerated={
+          nodes.length === 0
+            ? undefined
+            : (skipped) => {
+                if (skipped && skipped > 0) {
+                  setActionError(`已跳过 ${skipped} 条不合格候选，其余已生成。`)
+                }
+                focusCandidates()
+              }
+        }
         hasStoryBible={Boolean(
           projectQuery.data?.story_bible &&
             Object.values(projectQuery.data.story_bible).some((value) => Boolean(value)),

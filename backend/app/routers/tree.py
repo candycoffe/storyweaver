@@ -43,6 +43,7 @@ from app.llm.generation_settings import (
     render_generation_settings,
 )
 from app.llm.long_polish import build_long_polish_prompt, split_long_text
+from app.llm.sanitize import sanitize_generated_content
 from app.llm.style_contract import (
     audit_text,
     compile_style_contract,
@@ -177,13 +178,20 @@ def _generate_text(
     system: str,
     user: str,
     deadline: float | None = None,
+    mode: str = "generate",
 ) -> tuple[str, GenerationMeta]:
     """调用一次文本生成；失败时不改节点。
 
     `LLM_TRUNCATED` 只自动重试一次：提高 max_tokens 并在提示里说明上次截断；
     仍失败则抛出，交给门禁/调用方决定是否回退上一版草稿。
+    润色使用更收敛的 `polish_temperature`，起草使用 `content_temperature`。
     """
     settings = get_settings()
+    temperature = (
+        settings.polish_temperature
+        if mode == "polish"
+        else settings.content_temperature
+    )
 
     def call(max_tokens: int, note: str = ""):
         provider = build_provider(settings)
@@ -199,7 +207,7 @@ def _generate_text(
                 endpoint=endpoint,
                 system=system,
                 user=user + note,
-                temperature=settings.content_temperature,
+                temperature=temperature,
                 thinking=settings.content_thinking,
             )
         finally:
@@ -224,7 +232,7 @@ def _generate_text(
             "可以压缩表达，但不要省略情节或收尾。",
         )
 
-    text = result.text.strip()
+    text = sanitize_generated_content(result.text)
     if not text:
         raise AppError(502, "LLM_EMPTY_RESPONSE", "模型返回空正文", True)
 
@@ -233,7 +241,7 @@ def _generate_text(
         prompt_tokens=result.prompt_tokens,
         completion_tokens=result.completion_tokens,
         style_hash=style_hash(project),
-        temperature=settings.content_temperature,
+        temperature=temperature,
         thinking=settings.content_thinking,
     )
 
@@ -358,7 +366,11 @@ def _run_content_pipeline(
         # 每轮（含首稿）都按同一可删预算重算，P0/P1 不计入。
         if ai_cancel.is_cancelled(payload.request_id):
             raise AppError(499, "AI_CANCELLED", "生成已取消", False)
-        user = fit_context_user(context, instruction)
+        user = fit_context_user(
+            context,
+            instruction,
+            omit_source=(mode == "polish" and bool(instruction)),
+        )
         call_endpoint = endpoint
         if instruction:
             call_endpoint = f"{endpoint}:rewrite"
@@ -369,6 +381,7 @@ def _run_content_pipeline(
             system=context.system,
             user=user,
             deadline=deadline,
+            mode=mode,
         )
         meta_box["meta"] = meta
         return text
@@ -519,6 +532,7 @@ def _run_long_polish_pipeline(
                 system=system,
                 user=user,
                 deadline=deadline,
+                mode="polish",
             )
         except AppError as exc:
             if exc.code == "AI_CANCELLED":
@@ -553,6 +567,7 @@ def _run_long_polish_pipeline(
                     system=system,
                     user=user + note,
                     deadline=deadline,
+                    mode="polish",
                 )
             except AppError as retry_exc:
                 return _long_polish_failed(
@@ -592,7 +607,7 @@ def _run_long_polish_pipeline(
         prompt_tokens=prompt_tokens,
         completion_tokens=completion_tokens,
         style_hash=style_hash(project),
-        temperature=settings.content_temperature,
+        temperature=settings.polish_temperature,
         thinking=settings.content_thinking,
     )
     return merged, meta, audit, conflicts, report, None, overlay
@@ -635,33 +650,46 @@ def _content_result(
     )
 
 
-def _parse_candidate_drafts(parsed: Any, count: int) -> list[CandidateDraft]:
-    """校验模型返回的候选结构、数量与标题去重；开篇/分支共用。"""
+def _parse_candidate_drafts(
+    parsed: Any, count: int
+) -> tuple[list[CandidateDraft], int]:
+    """清洗模型返回的候选：保留合法条目，跳过非法/重复条目。
+
+    返回 `(drafts, skipped)`；没有可用候选时才报错。数量不足不再整批失败，
+    由调用方按实际可用条目落库，并把 skipped 返回给前端。
+    """
     raw_candidates = parsed.get("candidates") if isinstance(parsed, dict) else None
     if not isinstance(raw_candidates, list):
         raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回候选列表", True)
 
     drafts: list[CandidateDraft] = []
+    skipped = 0
+    titles: set[str] = set()
     for item in raw_candidates:
         try:
-            drafts.append(CandidateDraft.model_validate(item))
-        except ValidationError as exc:
-            raise AppError(
-                502, "LLM_INVALID_SCHEMA", "模型返回的候选字段不完整", True
-            ) from exc
+            draft = CandidateDraft.model_validate(item)
+        except ValidationError:
+            skipped += 1
+            continue
+        title = draft.title.strip()
+        summary = draft.summary.strip()
+        if not title or not summary or title in titles:
+            skipped += 1
+            continue
+        titles.add(title)
+        drafts.append(draft)
 
-    if len(drafts) != count:
+    if not drafts:
         raise AppError(
             502,
             "LLM_INVALID_SCHEMA",
-            f"模型返回 {len(drafts)} 个候选，期望 {count} 个",
+            "模型没有返回可用的候选",
             True,
         )
-
-    titles = [draft.title.strip() for draft in drafts]
-    if len(set(titles)) != len(titles):
-        raise AppError(502, "LLM_INVALID_SCHEMA", "模型返回了重复的候选标题", True)
-    return drafts
+    if len(drafts) > count:
+        skipped += len(drafts) - count
+        drafts = drafts[:count]
+    return drafts, skipped
 
 
 @router.get("/projects/{project_id}/tree", response_model=StoryTreeRead)
@@ -834,8 +862,7 @@ def generate_candidates_for_node(
         if callable(close):
             close()
 
-    drafts = _parse_candidate_drafts(parsed, payload.count)
-    titles = [draft.title.strip() for draft in drafts]
+    drafts, skipped = _parse_candidate_drafts(parsed, payload.count)
 
     child = aliased(Node)
     child_exists = exists(select(child.id).where(child.parent_id == Node.id))
@@ -860,14 +887,20 @@ def generate_candidates_for_node(
     used_titles = {
         sibling.title for sibling in siblings if sibling.id not in replaceable_ids
     }
-    duplicated = [title for title in titles if title in used_titles]
-    if duplicated:
+    remaining: list[CandidateDraft] = []
+    for draft in drafts:
+        if draft.title.strip() in used_titles:
+            skipped += 1
+            continue
+        remaining.append(draft)
+    if not remaining:
         raise AppError(
             502,
             "LLM_INVALID_SCHEMA",
-            f"模型返回了与同级节点重复的标题：{', '.join(duplicated)}",
+            "模型返回的候选与同级节点重复，未创建新候选",
             True,
         )
+    drafts = remaining
 
     base_order = max((sibling.order_index for sibling in siblings), default=-1) + 1
     for node in replaceable:
@@ -893,6 +926,7 @@ def generate_candidates_for_node(
         candidates=[node_to_read(node) for node in created],
         replaced=len(replaceable),
         kept_with_children=len(kept_with_children),
+        skipped=skipped,
     )
 
 
@@ -960,7 +994,7 @@ def generate_opening_candidates(
         if callable(close):
             close()
 
-    drafts = _parse_candidate_drafts(parsed, payload.count)
+    drafts, skipped = _parse_candidate_drafts(parsed, payload.count)
 
     if placeholder is None:
         placeholder = Node(
@@ -995,6 +1029,18 @@ def generate_opening_candidates(
             child_exists,
         )
     ).all()
+
+    kept_titles = {node.title for node in kept_with_children}
+    remaining = [draft for draft in drafts if draft.title.strip() not in kept_titles]
+    skipped += len(drafts) - len(remaining)
+    if not remaining:
+        raise AppError(
+            502,
+            "LLM_INVALID_SCHEMA",
+            "模型返回的候选与已有开篇候选重复，未创建新候选",
+            True,
+        )
+    drafts = remaining
 
     base_order = (
         max(
@@ -1032,6 +1078,7 @@ def generate_opening_candidates(
         candidates=[node_to_read(node) for node in created],
         replaced=len(replaceable),
         kept_with_children=len(kept_with_children),
+        skipped=skipped,
     )
 
 

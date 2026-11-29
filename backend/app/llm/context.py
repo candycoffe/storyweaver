@@ -221,6 +221,7 @@ def build_content_prompt(
     relaxed_rule_ids: list[str] | None = None,
     ledger_block: str = "",
     adjacent_block: str = "",
+    omit_source: bool = False,
 ) -> tuple[str, str]:
     """正文起草/润色提示词：合同在 system，事实/路径/方向/任务在 user，末尾复述。
 
@@ -253,7 +254,14 @@ def build_content_prompt(
     )
 
     if mode == "polish":
-        task = f"""【本次任务】
+        if omit_source:
+            # 重写轮次的 instruction 已包含上一稿；这里不再重复注入正文，
+            # 避免同一份源文本在 prompt 里出现两次（CG-09）。
+            task = """【本次任务】
+按【上一稿】润色。保持情节、人物、信息、视角、结尾和段落顺序不变；
+只改善语言与节奏；不增加细节、不扩写、不把概述改成场景；遵守文风合同。"""
+        else:
+            task = f"""【本次任务】
 润色下面这段正文。保持情节、人物、信息、视角、结尾和段落顺序不变；
 只改善语言与节奏；不增加细节、不扩写、不把概述改成场景；遵守文风合同。
 

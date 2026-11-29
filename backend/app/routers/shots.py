@@ -329,12 +329,24 @@ def generate_shots(
         )
 
     existing = session.scalars(select(Shot).where(Shot.project_id == project_id)).all()
-    for old in existing:
-        session.delete(old)
-    session.flush()
+    if payload.replace_existing:
+        for old in existing:
+            session.delete(old)
+        session.flush()
+        start_index = 0
+    else:
+        # 追加模式：保留旧镜头，新镜头排在现有最大序号之后。
+        start_index = max(
+            (int(shot.order_index or 0) for shot in existing), default=0
+        )
 
     created = [
-        Shot(project_id=project_id, order_index=index, mode=payload.mode, **draft)
+        Shot(
+            project_id=project_id,
+            order_index=start_index + index,
+            mode=payload.mode,
+            **draft,
+        )
         for index, draft in enumerate(drafts, start=1)
     ]
     session.add_all(created)
