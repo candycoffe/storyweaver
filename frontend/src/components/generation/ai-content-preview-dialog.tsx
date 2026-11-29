@@ -1,9 +1,23 @@
 import { useState } from 'react'
 import { Loader2, RefreshCw, Sparkles } from 'lucide-react'
 
+import { useAuditNodeContent } from '@/api/ledger'
 import { usePreviewNodeContent, type ContentPreviewMode } from '@/api/tree'
-import type { StoryNode, TextAudit } from '@/api/types'
-import { ContentDirectionFields } from '@/components/generation/content-direction-fields'
+import type {
+  Conflict,
+  ContentAudit,
+  ContextBlock,
+  LedgerPatch,
+  QualityReport,
+  StoryNode,
+  TextAudit,
+} from '@/api/types'
+import { ContentConflictPanel } from '@/components/generation/content-conflict-panel'
+import {
+  ContentDirectionFields,
+  type ContentDirectionConfirmPayload,
+} from '@/components/generation/content-direction-fields'
+import { SemanticAuditPanel } from '@/components/generation/semantic-audit-panel'
 import {
   ContentAuditPanel,
   auditRewriteInstruction,
@@ -21,6 +35,12 @@ interface PreviewResult {
   completionTokens: number | null
   styleHash: string | null
   audit: TextAudit | null
+  conflicts: Conflict[]
+  quality: QualityReport | null
+  contextManifest: ContextBlock[] | null
+  ledgerPatch: LedgerPatch | null
+  patchHash: string | null
+  directionNote: string | null
 }
 
 interface AiContentPreviewDialogProps {
@@ -28,15 +48,19 @@ interface AiContentPreviewDialogProps {
   onOpenChange: (open: boolean) => void
   node: StoryNode | null
   mode: ContentPreviewMode
-  /** 确认后把编辑过的 AI 新稿交给调用方，只进编辑草稿，不写库。 */
-  onApply: (content: string) => void
+  /** 确认后把编辑过的 AI 新稿与本次补丁交给调用方，只进编辑草稿，不写库。 */
+  onApply: (
+    content: string,
+    patch: LedgerPatch | null,
+    patchHash: string | null,
+  ) => void
   /** 可选：调用方覆盖默认标题。 */
   title?: string
 }
 
 /**
- * 树页与正文页共用的 AI 正文预览：先选写作方向，再对比/编辑新旧稿，
- * 用户确认后才把文本交给调用方；预览与替换都不会写库。
+ * 树页与正文页共用的 AI 正文预览：先选写作方向，再对比/编辑新旧稿。
+ * 台账冲突未清零或手改后未复检时，「替换到正文」不可用。
  */
 export function AiContentPreviewDialog({
   open,
@@ -66,11 +90,15 @@ interface PreviewSessionProps {
   onOpenChange: (open: boolean) => void
   node: StoryNode
   mode: ContentPreviewMode
-  onApply: (content: string) => void
+  onApply: (
+    content: string,
+    patch: LedgerPatch | null,
+    patchHash: string | null,
+  ) => void
   title?: string
 }
 
-/** 单次打开期间的预览流程：方向 → 预览/编辑 → 确认。 */
+/** 单次打开期间的预览流程：方向 → 预览/编辑/复检 → 确认。 */
 function PreviewSession({
   onOpenChange,
   node,
@@ -79,12 +107,12 @@ function PreviewSession({
   title,
 }: PreviewSessionProps) {
   const preview = usePreviewNodeContent()
+  const auditNodeContent = useAuditNodeContent()
   const [result, setResult] = useState<PreviewResult | null>(null)
+  const [checked, setChecked] = useState<ContentAudit | null>(null)
   const [draft, setDraft] = useState('')
-  const [lastBrief, setLastBrief] = useState<{
-    direction: string
-    relaxedRuleIds: string[]
-  } | null>(null)
+  const [lastBrief, setLastBrief] =
+    useState<ContentDirectionConfirmPayload | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const currentContent = node.content ?? ''
@@ -97,11 +125,17 @@ function PreviewSession({
   const previewTitle = title ?? defaultTitle
   const directionTitle = mode === 'polish' ? '润色方向' : '起草方向'
 
+  const audit = checked?.audit ?? result?.audit ?? null
+  const conflicts = checked?.conflicts ?? result?.conflicts ?? []
+  const quality = checked?.quality ?? result?.quality ?? null
+  const blocked = Boolean(quality?.blocked)
+  const edited = Boolean(result) && draft !== result.content
+  const needsCheck = edited && checked === null
+  const canApply =
+    Boolean(result) && draft.trim().length > 0 && !blocked && !needsCheck
+
   async function handleGenerate(
-    payload: {
-      direction: string
-      relaxedRuleIds: string[]
-    },
+    payload: ContentDirectionConfirmPayload,
     instruction?: string,
   ) {
     setError(null)
@@ -112,6 +146,7 @@ function PreviewSession({
         instruction,
         direction: payload.direction,
         relaxedRuleIds: payload.relaxedRuleIds,
+        ledgerPatch: payload.ledgerPatch,
       })
       setResult({
         content: response.content,
@@ -119,7 +154,14 @@ function PreviewSession({
         completionTokens: response.meta.completion_tokens,
         styleHash: response.meta.style_hash ?? null,
         audit: response.audit ?? null,
+        conflicts: response.conflicts ?? [],
+        quality: response.quality ?? null,
+        contextManifest: response.context_manifest ?? null,
+        ledgerPatch: response.ledger_patch ?? payload.ledgerPatch ?? null,
+        patchHash: response.patch_hash ?? payload.patchHash ?? null,
+        directionNote: response.direction_note ?? null,
       })
+      setChecked(null)
       setDraft(response.content)
       setLastBrief(payload)
     } catch (caught) {
@@ -132,6 +174,21 @@ function PreviewSession({
     }
   }
 
+  async function handleRecheck() {
+    if (!result) return
+    setError(null)
+    try {
+      const response = await auditNodeContent.mutateAsync({
+        nodeId: node.id,
+        content: draft,
+        ledgerPatch: result.ledgerPatch,
+      })
+      setChecked(response)
+    } catch (caught) {
+      setError(readableError(caught, '重新检查冲突失败，请重试'))
+    }
+  }
+
   return (
     <Dialog
       open
@@ -139,7 +196,7 @@ function PreviewSession({
       title={result ? previewTitle : directionTitle}
       description={
         result
-          ? '替换只进入编辑草稿，仍需手动保存；预览本身不会写库。'
+          ? '替换只进入编辑草稿；保存时自动同步台账，预览本身不会写库。'
           : `${node.title} · 先选写作方向；结果只作预览，不会自动写回节点。`
       }
       className="max-w-4xl"
@@ -182,26 +239,103 @@ function PreviewSession({
                 rows={6}
                 maxHeight="42vh"
                 value={draft}
-                onChange={(event) => setDraft(event.target.value)}
+                onChange={(event) => {
+                  setDraft(event.target.value)
+                  setChecked(null)
+                }}
                 className="min-h-24 text-sm leading-7"
               />
             </section>
           </div>
 
-          {result.audit ? (
+          <ContentConflictPanel
+            conflicts={conflicts}
+            quality={quality}
+            onRecheck={() => void handleRecheck()}
+            isChecking={auditNodeContent.isPending}
+          />
+
+          {needsCheck ? (
+            <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/20 p-3 text-xs">
+              <span className="text-muted-foreground">
+                草稿已手动修改；替换前请先重新检查台账冲突。
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="ml-auto"
+                disabled={auditNodeContent.isPending}
+                onClick={() => void handleRecheck()}
+              >
+                {auditNodeContent.isPending ? (
+                  <Loader2 className="animate-spin" aria-hidden="true" />
+                ) : (
+                  <RefreshCw aria-hidden="true" />
+                )}
+                重新检查冲突
+              </Button>
+            </div>
+          ) : null}
+
+          {audit ? (
             <ContentAuditPanel
-              audit={result.audit}
+              audit={audit}
               isRewriting={preview.isPending}
               onRewrite={
-                result.audit.issues.length > 0
+                audit.issues.length > 0
                   ? () =>
                       void handleGenerate(
-                        lastBrief ?? { direction: '', relaxedRuleIds: [] },
-                        auditRewriteInstruction(result.audit!),
+                        lastBrief ?? {
+                        direction: '',
+                        relaxedRuleIds: [],
+                        ledgerPatch: null,
+                        patchHash: null,
+                      },
+                        auditRewriteInstruction(audit),
                       )
                   : undefined
               }
             />
+          ) : null}
+
+          <SemanticAuditPanel quality={quality} />
+
+          {result.contextManifest && result.contextManifest.length > 0 ? (
+            <details className="rounded-md border bg-muted/20 p-3 text-xs">
+              <summary className="cursor-pointer text-sm font-medium">
+                上下文清单（{result.contextManifest.length} 块）
+              </summary>
+              <ul className="mt-2 space-y-1 text-muted-foreground">
+                {result.contextManifest.map((block) => (
+                  <li
+                    key={block.id}
+                    className="flex flex-wrap items-center gap-2"
+                  >
+                    <span className="font-mono">P{block.priority}</span>
+                    <span>{block.label}</span>
+                    <Badge variant={block.dropped ? 'outline' : 'secondary'}>
+                      {block.dropped ? '预算丢弃' : `${block.chars} 字`}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
+
+          {result.ledgerPatch ? (
+            <section className="rounded-md border border-rose-200 bg-rose-50/60 p-3 text-xs text-rose-900">
+              <h3 className="text-sm font-semibold">方向应用说明</h3>
+              <pre className="mt-2 whitespace-pre-wrap font-sans leading-6">
+                {result.directionNote ??
+                  `【方向应用说明】
+方向原文：${lastBrief?.direction || '（未提供）'}
+临时假设：${result.ledgerPatch.summary || '（无）'}
+正文怎么处理：${result.ledgerPatch.prompt_note || '按临时假设写，不解释原因。'}
+确认保存后写入：补丁中的新增事件/事实/知情更新；旧事实只标覆盖，不删除。
+放弃预览：不写数据库，临时假设与补丁一并丢弃。`}
+              </pre>
+            </section>
           ) : null}
 
           {result.completionTokens ? (
@@ -212,7 +346,16 @@ function PreviewSession({
 
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {blocked ? (
+              <span className="mr-auto text-xs text-destructive">
+                台账冲突未清零，先修改冲突句并重新检查。
+              </span>
+            ) : needsCheck ? (
+              <span className="mr-auto text-xs text-amber-700">
+                手改后需先重新检查冲突。
+              </span>
+            ) : null}
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               取消
             </Button>
@@ -223,6 +366,7 @@ function PreviewSession({
               onClick={() => {
                 setError(null)
                 setResult(null)
+                setChecked(null)
                 setDraft('')
               }}
             >
@@ -234,7 +378,12 @@ function PreviewSession({
               disabled={preview.isPending}
               onClick={() =>
                 void handleGenerate(
-                  lastBrief ?? { direction: '', relaxedRuleIds: [] },
+                  lastBrief ?? {
+                        direction: '',
+                        relaxedRuleIds: [],
+                        ledgerPatch: null,
+                        patchHash: null,
+                      },
                 )
               }
             >
@@ -247,8 +396,10 @@ function PreviewSession({
             </Button>
             <Button
               type="button"
-              disabled={!draft.trim()}
-              onClick={() => onApply(draft)}
+              disabled={!canApply}
+              onClick={() =>
+                onApply(draft, result.ledgerPatch, result.patchHash)
+              }
             >
               替换到正文
             </Button>

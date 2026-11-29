@@ -12,14 +12,22 @@ from app.config import get_settings
 from app.db import get_db
 from app.errors import AppError
 from app.llm import LLMService, build_provider
-from app.llm.context import build_story_bible_prompt, build_style_cards_prompt
+from app.llm.context import build_style_cards_prompt
 from app.llm.generation_settings import (
     apply_generation_settings,
     render_generation_settings,
+    resolve_generation_settings,
+)
+from app.llm.story_bible import (
+    STORY_BIBLE_FIELDS,
+    build_story_bible_audit_prompt,
+    build_story_bible_plan_prompt,
+    build_story_bible_sync_prompt,
 )
 from app.llm.style_contract import audit_style_card
 from app.llm.style_match import build_style_match_prompt, validate_style_match
-from app.models import Node, Project, Shot
+from app.models import Node, Project, Shot, utc_now_iso
+from app.path_service import compute_active_path
 from app.schemas import (
     GenerationMeta,
     GenerationSettings,
@@ -28,8 +36,12 @@ from app.schemas import (
     ProjectList,
     ProjectRead,
     ProjectUpdate,
+    StoryBibleAuditRead,
+    StoryBibleAuditRequest,
     StoryBibleGenerateRead,
     StoryBibleGenerateRequest,
+    StoryBibleMetaUpdate,
+    StoryBibleSyncRead,
     StyleAuditRead,
     StyleAuditRequest,
     StyleCardsGenerateRead,
@@ -42,6 +54,7 @@ from app.schemas import (
     project_to_list_item,
     project_to_read,
 )
+from app.services import story_bible
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
@@ -161,10 +174,27 @@ def generate_story_bible(
     payload: StoryBibleGenerateRequest,
     session: Session = Depends(get_db),
 ) -> StoryBibleGenerateRead:
-    """生成故事圣经预览（设计说明 5.1 / 7）。"""
+    """无正文时重新规划故事事实（设计说明 12.13）。
+
+    只读标题、灵感、本次内容边界与内容素材；不读主题、旧故事事实、正文与台账。
+    """
     project = _get_project_or_404(session, project_id)
-    system, user = build_story_bible_prompt(project, payload.instruction)
-    user = apply_generation_settings(user, session, project, payload.settings)
+    title = (project.title or "").strip()
+    inspiration = (project.inspiration or "").strip()
+    if not title or not inspiration:
+        raise AppError(
+            422,
+            "STORY_BIBLE_TITLE_INSPIRATION_REQUIRED",
+            "请先填写标题和灵感 / 一句话故事",
+        )
+
+    settings = resolve_generation_settings(project, payload.settings)
+    system, user = build_story_bible_plan_prompt(
+        title=title,
+        inspiration=inspiration,
+        constraints=settings.constraints,
+        reference_text=settings.reference_text,
+    )
     data, meta = _generate_json(
         project_id=project_id,
         session=session,
@@ -174,18 +204,100 @@ def generate_story_bible(
         task="story_bible",
     )
 
-    known_fields = {
-        "logline",
-        "characters",
-        "world",
-        "tone",
-        "rules",
-        "ending_direction",
-    }
-    if not (known_fields & set(data)):
-        raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回故事圣经字段", True)
+    story = story_bible.normalize_story_bible(data)
+    if not any(story.values()):
+        raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回故事事实字段", True)
 
-    return StoryBibleGenerateRead(story_bible=data, meta=meta)
+    return StoryBibleGenerateRead(story_bible=story, meta=meta)
+
+
+@router.post(
+    "/{project_id}/story-bible:sync",
+    response_model=StoryBibleSyncRead,
+    tags=["generation"],
+)
+def sync_story_bible(
+    project_id: str,
+    session: Session = Depends(get_db),
+) -> StoryBibleSyncRead:
+    """有正文时只从当前路径增补故事事实；不改旧值、不裁决冲突。"""
+    project = _get_project_or_404(session, project_id)
+    path = compute_active_path(session, project_id)
+    story_bible.ensure_path_has_content(path)
+    current_bible = load_json(project.story_bible_json) or {}
+    system, user, context = build_story_bible_sync_prompt(path, current_bible)
+    data, meta = _generate_json(
+        project_id=project_id,
+        session=session,
+        endpoint="story-bible:sync",
+        system=system,
+        user=user,
+        task="story_bible_sync",
+    )
+    additions, evidence, no_changes = story_bible.normalize_sync_result(
+        data, current_bible
+    )
+    return StoryBibleSyncRead(
+        additions=additions,
+        evidence=evidence,
+        no_changes=no_changes,
+        chapter_count=context.chapter_count,
+        content_chars=context.content_chars,
+        meta=meta,
+    )
+
+
+@router.post(
+    "/{project_id}/story-bible:audit",
+    response_model=StoryBibleAuditRead,
+    tags=["generation"],
+)
+def audit_story_bible(
+    project_id: str,
+    payload: StoryBibleAuditRequest,
+    session: Session = Depends(get_db),
+) -> StoryBibleAuditRead:
+    """有正文、手动改故事事实：只审计改动字段，逐字段给裁决建议。"""
+    project = _get_project_or_404(session, project_id)
+    old_bible = payload.old_story_bible
+    if old_bible is None:
+        old_bible = load_json(project.story_bible_json) or {}
+    old_normalized = story_bible.normalize_story_bible(old_bible)
+    changed_fields = {
+        field: str(value or "")
+        for field, value in payload.changed_fields.items()
+        if field in STORY_BIBLE_FIELDS
+        and str(value or "").strip() != old_normalized[field]
+    }
+    if not changed_fields:
+        return StoryBibleAuditRead(fields=[], has_conflict=False, audited_at=None)
+
+    path = compute_active_path(session, project_id)
+    story_bible.ensure_path_has_content(path)
+    system, user, _context = build_story_bible_audit_prompt(
+        path, old_bible, changed_fields
+    )
+    data, meta = _generate_json(
+        project_id=project_id,
+        session=session,
+        endpoint="story-bible:audit",
+        system=system,
+        user=user,
+        task="story_bible_audit",
+    )
+    fields = story_bible.normalize_audit_result(
+        data,
+        old_bible=old_bible,
+        changed_fields=changed_fields,
+        path=path,
+    )
+    has_conflict = any(field.verdict != "no_conflict" for field in fields)
+    return StoryBibleAuditRead(
+        fields=fields,
+        has_conflict=has_conflict,
+        audited_at=utc_now_iso(),
+        meta=meta,
+    )
 
 
 @router.post(
@@ -359,8 +471,30 @@ def update_project(
         project.writing_style_json = dump_json(data.pop("writing_style"))
     if "visual_style" in data:
         project.visual_style_json = dump_json(data.pop("visual_style"))
+
+    old_bible = load_json(project.story_bible_json) or {}
+    new_bible = old_bible
     if "story_bible" in data:
-        project.story_bible_json = dump_json(data.pop("story_bible"))
+        raw_bible = data.pop("story_bible")
+        project.story_bible_json = dump_json(raw_bible)
+        new_bible = raw_bible or {}
+
+    meta_payload = data.pop("story_bible_meta", None)
+    if meta_payload is not None:
+        if isinstance(meta_payload, StoryBibleMetaUpdate):
+            meta_update = meta_payload
+        else:
+            meta_update = StoryBibleMetaUpdate.model_validate(meta_payload)
+        path = compute_active_path(session, project.id)
+        story_bible.apply_story_bible_meta(
+            session,
+            project,
+            payload=meta_update,
+            node=path[-1] if path else None,
+            old_bible=old_bible,
+            new_bible=new_bible,
+        )
+
     if "generation_settings" in data:
         project.generation_settings_json = dump_json(data.pop("generation_settings"))
 

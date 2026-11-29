@@ -34,6 +34,12 @@ EXPECTED_TABLES = {
     "shots",
     "llm_calls",
     "app_config",
+    # v0.2 叙事台账
+    "narrative_facts",
+    "character_relations",
+    "narrative_events",
+    # 12.12 台账同步任务
+    "ledger_sync_jobs",
 }
 
 
@@ -242,3 +248,32 @@ def test_utc_now_iso_format() -> None:
     assert value.endswith("Z")
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     assert parsed.tzinfo is not None
+
+
+def test_init_db_adds_story_bible_meta_to_old_projects_table(
+    tmp_path: Path,
+) -> None:
+    """旧 SQLite 库只有旧列时，init_db 必须补列且不破坏原表。"""
+    engine = create_engine_for(f"sqlite:///{(tmp_path / 'old.db').as_posix()}")
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "CREATE TABLE projects ("
+                "id TEXT PRIMARY KEY, "
+                "title TEXT NOT NULL, "
+                "inspiration TEXT, "
+                "theme TEXT, "
+                "writing_style_json TEXT, "
+                "visual_style_json TEXT, "
+                "story_bible_json TEXT, "
+                "active_node_id TEXT, "
+                "created_at TEXT NOT NULL, "
+                "updated_at TEXT NOT NULL)"
+            )
+        )
+
+    init_db(engine)
+    columns = {column["name"] for column in inspect(engine).get_columns("projects")}
+    assert "story_bible_meta_json" in columns
+    assert "generation_settings_json" in columns
+    engine.dispose()

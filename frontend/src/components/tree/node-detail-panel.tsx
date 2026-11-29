@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { ArrowLeft, Flag, GitBranch, Loader2, Save, Sparkles, Trash2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { z } from 'zod'
 
+import { ApiError } from '@/api/http'
+import { useLedgerSyncJobs } from '@/api/ledger'
 import { useProject, useUpdateProject } from '@/api/projects'
 import {
   useGenerateCandidates,
@@ -11,15 +14,22 @@ import {
   useSetEnding,
   useUpdateNode,
 } from '@/api/tree'
-import type { StoryNode } from '@/api/types'
+import type {
+  LedgerPatch,
+  StoryNode,
+  UnappliedPatchEvent,
+} from '@/api/types'
 import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
+import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { Toast } from '@/components/ui/toast'
 import { readableError } from '@/lib/errors'
+import { UNSYNCED_LABELS, findNodeJob } from '@/lib/ledger-sync'
 
 const nodeSchema = z.object({
   title: z.string().trim().min(1, '请输入标题'),
@@ -63,6 +73,7 @@ export function NodeDetailPanel({
   onCandidatesGenerated,
 }: NodeDetailPanelProps) {
   const updateNode = useUpdateNode(projectId)
+  const syncJobsQuery = useLedgerSyncJobs(projectId)
   const projectQuery = useProject(projectId)
   const updateProject = useUpdateProject()
   const selectNode = useSelectNode(projectId)
@@ -76,6 +87,27 @@ export function NodeDetailPanel({
     null,
   )
   const [sampleMessage, setSampleMessage] = useState<string | null>(null)
+  // AI 预览里应用的台账补丁：只随「保存修改」提交，取消/重生成前一直挂起。
+  const [appliedPatch, setAppliedPatch] = useState<{
+    patch: LedgerPatch
+    patchHash: string | null
+  } | null>(null)
+  // AI 预览替换后的保存走 gate；保存成功/放弃后清除。
+  const [aiDraft, setAiDraft] = useState(false)
+  const [saveKey, setSaveKey] = useState<string | null>(null)
+  const [patchNotApplied, setPatchNotApplied] = useState<{
+    events: UnappliedPatchEvent[]
+  } | null>(null)
+  const [saveMessage, setSaveMessage] = useState<string | null>(null)
+  const [syncFailure, setSyncFailure] = useState<{
+    attempts: number
+    code: string
+    message: string
+    retryable: boolean
+  } | null>(null)
+  const [emptyConfirm, setEmptyConfirm] = useState<{
+    attempts: number
+  } | null>(null)
 
   const {
     control,
@@ -90,6 +122,15 @@ export function NodeDetailPanel({
     defaultValues: node ? toFormValues(node) : undefined,
   })
   const contentValue = useWatch({ control, name: 'content' })
+  const nodeSyncJob = findNodeJob(syncJobsQuery.data?.jobs, node?.id)
+
+  useEffect(() => {
+    if (!saveMessage) {
+      return
+    }
+    const timer = window.setTimeout(() => setSaveMessage(null), 3200)
+    return () => window.clearTimeout(timer)
+  }, [saveMessage])
 
   if (!node) {
     return (
@@ -99,27 +140,140 @@ export function NodeDetailPanel({
     )
   }
 
-  function nodePayload(values: NodeFormValues) {
+  function nodePayload(
+    values: NodeFormValues,
+    options: {
+      syncMode: 'gate' | 'background'
+      idempotencyKey: string
+      allowEmpty?: boolean
+      patchAction?: 'register' | 'discard'
+    },
+  ) {
     return {
       title: values.title.trim(),
       summary: values.summary.trim(),
       core: values.core.trim(),
       content: values.content.trim() || null,
+      ledger_sync: options.syncMode,
+      idempotency_key: options.idempotencyKey,
+      ...(options.allowEmpty ? { allow_empty: true } : {}),
+      ...(options.patchAction
+        ? { patch_not_applied_action: options.patchAction }
+        : {}),
+      ...(appliedPatch
+        ? {
+            ledger_patch: appliedPatch.patch,
+            patch_hash: appliedPatch.patchHash,
+          }
+        : {}),
+    }
+  }
+
+  /** 保存并按通道处理台账同步结果；返回是否成功写入正文。 */
+  async function submitSave(
+    values: NodeFormValues,
+    options: {
+      syncMode: 'gate' | 'background'
+      allowEmpty?: boolean
+      patchAction?: 'register' | 'discard'
+    },
+  ): Promise<boolean> {
+    setActionError(null)
+    setSyncFailure(null)
+    setEmptyConfirm(null)
+    setSaveMessage(null)
+    const idempotencyKey = saveKey ?? crypto.randomUUID()
+    setSaveKey(idempotencyKey)
+    try {
+      await updateNode.mutateAsync({
+        nodeId: node.id,
+        payload: nodePayload(values, {
+          syncMode: options.syncMode,
+          idempotencyKey,
+          allowEmpty: options.allowEmpty,
+          patchAction: options.patchAction,
+        }),
+      })
+      setAppliedPatch(null)
+      setAiDraft(false)
+      setSaveKey(null)
+      setPatchNotApplied(null)
+      reset(values)
+      const suffix = options.patchAction === 'discard' ? '（补丁未登记）' : ''
+      setSaveMessage(
+        options.syncMode === 'gate'
+          ? `正文与台账已同步${suffix}`
+          : `正文已保存，台账同步中${suffix}`,
+      )
+      return true
+    } catch (error) {
+      if (error instanceof ApiError && error.code === 'LEDGER_PATCH_NOT_APPLIED') {
+        const rawEvents = error.details.events
+        setPatchNotApplied({
+          events: Array.isArray(rawEvents)
+            ? (rawEvents as UnappliedPatchEvent[])
+            : [],
+        })
+        setActionError('补丁中的伏笔没有落到正文里，请选择是否仍然登记。')
+        return false
+      }
+      if (error instanceof ApiError && error.code === 'LEDGER_SYNC_FAILED') {
+        setSyncFailure({
+          attempts: Number(error.details.attempts ?? 0),
+          code: String(error.details.last_error_code ?? error.code),
+          message: String(
+            error.details.last_error_message ?? error.message,
+          ),
+          retryable: Boolean(error.details.retryable ?? error.retryable),
+        })
+        return false
+      }
+      if (error instanceof ApiError && error.code === 'LEDGER_EXTRACTION_EMPTY') {
+        setEmptyConfirm({
+          attempts: Number(error.details.attempts ?? 0),
+        })
+        return false
+      }
+      setActionError(readableError(error, '保存失败，请重试'))
+      return false
+    }
+  }
+
+  async function copyDraft(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(getValues().content)
+      setSaveMessage('正文已复制到剪贴板')
+    } catch {
+      setActionError('复制失败，请手动选中正文复制')
     }
   }
 
   const onSave = handleSubmit(async (values) => {
-    setActionError(null)
-    try {
-      await updateNode.mutateAsync({
-        nodeId: node.id,
-        payload: nodePayload(values),
-      })
-      reset(values)
-    } catch (error) {
-      setActionError(readableError(error, '保存失败，请重试'))
-    }
+    await submitSave(values, {
+      syncMode: aiDraft ? 'gate' : 'background',
+    })
   })
+
+  function handlePatchNotAppliedRegister() {
+    setPatchNotApplied(null)
+    void submitSave(getValues(), {
+      syncMode: aiDraft ? 'gate' : 'background',
+      patchAction: 'register',
+    })
+  }
+
+  function handlePatchNotAppliedDiscard() {
+    setPatchNotApplied(null)
+    void submitSave(getValues(), {
+      syncMode: aiDraft ? 'gate' : 'background',
+      patchAction: 'discard',
+    })
+  }
+
+  function handlePatchNotAppliedCancel() {
+    setPatchNotApplied(null)
+    setActionError(null)
+  }
 
   async function handleSelect() {
     setActionError(null)
@@ -198,19 +352,14 @@ export function NodeDetailPanel({
     if (!kind) {
       return
     }
-    setActionError(null)
-    try {
-      const values = getValues()
-      await updateNode.mutateAsync({
-        nodeId: node.id,
-        payload: nodePayload(values),
-      })
-      reset(values)
-      setPendingAiKind(null)
-      setAiDialogKind(kind)
-    } catch (error) {
-      setActionError(readableError(error, '保存失败，请重试'))
+    const saved = await submitSave(getValues(), {
+      syncMode: 'background',
+    })
+    if (!saved) {
+      return
     }
+    setPendingAiKind(null)
+    setAiDialogKind(kind)
   }
 
   function discardThenGenerate() {
@@ -219,13 +368,28 @@ export function NodeDetailPanel({
       return
     }
     reset(toFormValues(node))
+    setAppliedPatch(null)
+    setAiDraft(false)
+    setSaveKey(null)
+    setSyncFailure(null)
+    setEmptyConfirm(null)
     setPendingAiKind(null)
     setAiDialogKind(kind)
   }
 
-  /** AI 预览确认后只回填表单草稿；真正的 PATCH 由「保存修改」触发。 */
-  function handleApplyAiContent(content: string) {
+  /** AI 预览确认后只回填表单草稿；补丁也先挂起，PATCH 时才提交。 */
+  function handleApplyAiContent(
+    content: string,
+    patch: LedgerPatch | null,
+    patchHash: string | null,
+  ) {
     setValue('content', content, { shouldDirty: true, shouldValidate: true })
+    setAppliedPatch(patch ? { patch, patchHash } : null)
+    setAiDraft(true)
+    setSaveKey(null)
+    setSyncFailure(null)
+    setEmptyConfirm(null)
+    setPatchNotApplied(null)
     setAiDialogKind(null)
   }
 
@@ -240,6 +404,11 @@ export function NodeDetailPanel({
     ) {
       return
     }
+    setAppliedPatch(null)
+    setAiDraft(false)
+    setSaveKey(null)
+    setSyncFailure(null)
+    setEmptyConfirm(null)
     onBackToParent()
   }
 
@@ -269,6 +438,19 @@ export function NodeDetailPanel({
                 : '旧分支'}
           </Badge>
           {node.is_ending ? <Badge variant="secondary">已标记结束</Badge> : null}
+          {nodeSyncJob && UNSYNCED_LABELS[nodeSyncJob.status] ? (
+            <Badge
+              variant={
+                nodeSyncJob.status === 'failed' ? 'destructive' : 'outline'
+              }
+              title={
+                nodeSyncJob.last_error_message ??
+                `已尝试 ${nodeSyncJob.attempts} 次`
+              }
+            >
+              {UNSYNCED_LABELS[nodeSyncJob.status]}
+            </Badge>
+          ) : null}
         </div>
         {isDirty ? <span className="text-xs text-muted-foreground">未保存修改</span> : null}
       </div>
@@ -345,13 +527,99 @@ export function NodeDetailPanel({
 
         {actionError ? <p className="text-sm text-destructive">{actionError}</p> : null}
 
+        {syncFailure ? (
+          <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+            <p>
+              台账同步失败（已尝试 {syncFailure.attempts}/3）：
+              {syncFailure.message}
+            </p>
+            <p className="text-xs">
+              错误码：{syncFailure.code}
+              {syncFailure.retryable ? ' · 可重试' : ' · 请检查模型配置'}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={updateNode.isPending}
+                onClick={() =>
+                  void submitSave(getValues(), { syncMode: 'gate' })
+                }
+              >
+                重试同步
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => void copyDraft()}
+              >
+                复制正文
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setSyncFailure(null)}
+              >
+                取消
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        {emptyConfirm ? (
+          <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            <p>
+              本章正文较长，但台账提取结果为空（{emptyConfirm.attempts}/3）。
+              请确认本章是否真的没有新变化。
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                disabled={updateNode.isPending}
+                onClick={() =>
+                  void submitSave(getValues(), {
+                    syncMode: 'gate',
+                    allowEmpty: true,
+                  })
+                }
+              >
+                确认本章无变化
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={updateNode.isPending}
+                onClick={() =>
+                  void submitSave(getValues(), { syncMode: 'gate' })
+                }
+              >
+                重新提取
+              </Button>
+              <Button asChild type="button" size="sm" variant="outline">
+                <Link to={`/projects/${projectId}/ledger`} target="_blank">
+                  手动补录
+                </Link>
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
         <Button type="submit" size="sm" disabled={isSubmitting || !isDirty}>
           {isSubmitting ? (
             <Loader2 aria-hidden="true" className="animate-spin" />
           ) : (
             <Save aria-hidden="true" />
           )}
-          保存修改
+          {isSubmitting && aiDraft
+            ? '正在同步台账（最多 3 次）…'
+            : aiDraft
+              ? '保存并同步台账'
+              : '保存修改'}
         </Button>
       </form>
 
@@ -420,6 +688,15 @@ export function NodeDetailPanel({
         onApply={handleApplyAiContent}
       />
 
+      <PatchNotAppliedDialog
+        open={patchNotApplied !== null}
+        events={patchNotApplied?.events ?? []}
+        isSaving={updateNode.isPending}
+        onRegister={handlePatchNotAppliedRegister}
+        onDiscard={handlePatchNotAppliedDiscard}
+        onCancel={handlePatchNotAppliedCancel}
+      />
+
       <Dialog
         open={pendingAiKind !== null}
         onOpenChange={(open) => {
@@ -461,6 +738,8 @@ export function NodeDetailPanel({
           </div>
         </div>
       </Dialog>
+
+      <Toast message={saveMessage} />
     </div>
   )
 }

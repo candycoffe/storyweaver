@@ -1,0 +1,814 @@
+"""草稿与台账的确定性冲突检测（设计说明 12.6）。
+
+5 项检查全部用词典匹配，不做 NER：
+
+1. 死亡角色出场；
+2. 知情状态矛盾；
+3. 伏笔状态矛盾；
+4. 位置跳跃；
+5. 设定卡硬字段。
+
+原则：宁可少报；每条冲突都带「草稿句子 vs 台账条目」证据。
+`facade` 关系、推断级事实不做一票否决式误报。
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from app.services.ledger_patch import LedgerOverlay
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import (
+    CharacterRelation,
+    NarrativeEvent,
+    NarrativeFact,
+    Node,
+    Project,
+    SettingItem,
+)
+from app.path_service import compute_active_path
+from app.schemas import load_json, load_json_value
+from app.services import ledger
+
+DEATH_PREDICATES = {"状态", "status", "生死", "存活", "结局", "state"}
+DEATH_WORDS = ("死", "去世", "身亡", "殁", "牺牲", "遇害", "丧命", "不在了")
+ACTION_VERBS = (
+    "推门",
+    "走进",
+    "走进来",
+    "来到",
+    "站在",
+    "坐在",
+    "跑了",
+    "冲进",
+    "笑着说",
+    "问道",
+    "点头",
+    "摇头",
+    "转身",
+    "出现",
+    "回来了",
+    "赶来",
+    "接过",
+    "拿起",
+)
+FLASHBACK_MARKERS = (
+    "那年",
+    "当年",
+    "回忆",
+    "记得",
+    "以前",
+    "曾经",
+    "梦里",
+    "多年前",
+    "小时候",
+)
+TRANSITION_MARKERS = (
+    "后来",
+    "次日",
+    "第二天",
+    "之后",
+    "傍晚",
+    "夜里",
+    "早上",
+    "片刻后",
+    "半小时后",
+    "转眼",
+    "隔天",
+)
+EPISTEMIC_VERBS = (
+    "知道",
+    "明白",
+    "发现",
+    "看穿",
+    "识破",
+    "察觉",
+    "清楚",
+    "晓得",
+    "了解",
+)
+NEGATIONS = ("不", "没", "未", "并不", "并未")
+REVEAL_VERBS = (
+    "揭示",
+    "揭晓",
+    "揭开",
+    "真相",
+    "原来",
+    "竟是",
+    "坦白",
+    "说出",
+    "亮出",
+    "当面拆穿",
+)
+PLANT_VERBS = ("埋下", "伏笔", "暗示", "再次提起", "又提到", "又说起")
+LOCATION_PREDICATES = {"location", "位置", "所在", "地点", "身处"}
+MOVEMENT_VERBS = (
+    "走进",
+    "走进来",
+    "来到",
+    "进入",
+    "推开",
+    "站在",
+    "坐在",
+    "赶到",
+    "回到",
+    "离开",
+    "出现在",
+)
+GENDER_MARKERS = {
+    "男": ("女性", "女人", "女孩", "姑娘", "女子"),
+    "女": ("男性", "男人", "男孩", "男子"),
+}
+
+
+@dataclass(frozen=True)
+class Conflict:
+    """一条冲突；start/end 是草稿原文坐标，聚合类用 0/0。
+
+    `entity` 是台账侧实体（人物名/事件描述），供方向补丁的
+    `allow_conflicts` 做「rule_id + 实体」精确放行。
+    """
+
+    rule_id: str
+    label: str
+    severity: str
+    start: int
+    end: int
+    excerpt: str
+    ledger_entry: str
+    suggestion: str
+    entity: str = ""
+
+
+@dataclass(frozen=True)
+class Entity:
+    """词典匹配用的实体；aliases 来自设定卡 traits。"""
+
+    name: str
+    type: str
+    aliases: tuple[str, ...] = ()
+    traits: dict[str, Any] | None = None
+    setting_id: str | None = None
+
+
+def _clean(text: str, limit: int = 100) -> str:
+    return re.sub(r"\s+", " ", text).strip()[:limit]
+
+
+def _sentences(text: str) -> list[tuple[int, int, str]]:
+    items: list[tuple[int, int, str]] = []
+    for match in re.finditer(r"[^。！？!?\n]+[。！？!?]?", text):
+        sentence = match.group().strip()
+        if sentence:
+            items.append((match.start(), match.end(), sentence))
+    return items
+
+
+def _has_dialogue(sentence: str) -> bool:
+    return any(mark in sentence for mark in ("“", "”", "「", "」", '"'))
+
+
+def _has_any(sentence: str, words: tuple[str, ...] | list[str]) -> bool:
+    return any(word in sentence for word in words)
+
+
+def _near(sentence: str, pos: int, target: int, distance: int = 15) -> bool:
+    return abs(pos - target) <= distance
+
+
+def _aliases(item: SettingItem) -> tuple[str, ...]:
+    traits = load_json(item.traits_json) or {}
+    raw = (
+        traits.get("aliases")
+        or traits.get("alias")
+        or traits.get("别称")
+        or traits.get("昵称")
+    )
+    if isinstance(raw, str):
+        raw = re.split(r"[、,，;；\s]+", raw)
+    if not isinstance(raw, list):
+        return ()
+    return tuple(
+        str(value).strip() for value in raw if str(value).strip()
+    )[:8]
+
+
+def load_entities(
+    session: Session,
+    project_id: str,
+    *,
+    overlay: "LedgerOverlay | None" = None,
+) -> list[Entity]:
+    """从设定卡 + 台账实体名构建词典；overlay 的临时实体一并加入。"""
+    entities: dict[str, Entity] = {}
+    items = session.scalars(
+        select(SettingItem).where(SettingItem.project_id == project_id)
+    ).all()
+    for item in items:
+        entities[item.name] = Entity(
+            name=item.name,
+            type=item.type,
+            aliases=_aliases(item),
+            traits=load_json(item.traits_json) or {},
+            setting_id=item.id,
+        )
+
+    for fact in ledger.list_facts(session, project_id):
+        entities.setdefault(
+            fact.subject_name,
+            Entity(
+                name=fact.subject_name,
+                type=fact.subject_type,
+                setting_id=fact.subject_id,
+            ),
+        )
+    for relation in ledger.list_relations(session, project_id):
+        for name in (relation.a_name, relation.b_name):
+            entities.setdefault(name, Entity(name=name, type="character"))
+    for event in ledger.list_events(session, project_id):
+        for name in _keyword_list(event.related_json):
+            entities.setdefault(name, Entity(name=name, type="unknown"))
+
+    if overlay is not None:
+        for fact in overlay.added_facts:
+            entities.setdefault(
+                fact.subject_name,
+                Entity(name=fact.subject_name, type=fact.subject_type),
+            )
+        for event in overlay.added_events:
+            for name in _keyword_list(event.related_json):
+                entities.setdefault(name, Entity(name=name, type="unknown"))
+    return list(entities.values())
+
+
+def _keyword_list(raw: str | None) -> list[str]:
+    value = load_json_value(raw)
+    if isinstance(value, list):
+        return [str(item).strip() for item in value if str(item).strip()]
+    return []
+
+
+def _entity_forms(entities: list[Entity]) -> list[tuple[str, Entity]]:
+    forms: list[tuple[str, Entity]] = []
+    for entity in entities:
+        if len(entity.name) >= 2:
+            forms.append((entity.name, entity))
+        for alias in entity.aliases:
+            if len(alias) >= 2 and alias != entity.name:
+                forms.append((alias, entity))
+    forms.sort(key=lambda item: len(item[0]), reverse=True)
+    return forms
+
+
+def _entities_in(
+    sentence: str, forms: list[tuple[str, Entity]]
+) -> dict[str, dict[str, Any]]:
+    """返回 canonical 名 → {entity, positions}；长名优先，避免子串误报。"""
+    found: dict[str, dict[str, Any]] = {}
+    covered: list[tuple[int, int]] = []
+    for form, entity in forms:
+        start = 0
+        while True:
+            index = sentence.find(form, start)
+            if index < 0:
+                break
+            end = index + len(form)
+            start = end
+            if any(left < end and index < right for left, right in covered):
+                continue
+            covered.append((index, end))
+            bucket = found.setdefault(
+                entity.name, {"entity": entity, "positions": []}
+            )
+            bucket["positions"].append((index, end))
+    return found
+
+
+def _positive_epistemic(sentence: str) -> bool:
+    for verb in EPISTEMIC_VERBS:
+        for match in re.finditer(re.escape(verb), sentence):
+            prefix = sentence[max(0, match.start() - 3) : match.start()]
+            if not any(negation in prefix for negation in NEGATIONS):
+                return True
+    return False
+
+
+def _relation_keywords(true_relation: str) -> list[str]:
+    generic = {"关系", "身份", "其实", "真实", "表面"}
+    tokens = re.findall(r"[一-龥]{2,}", true_relation)
+    return [token for token in tokens if token not in generic][:6]
+
+
+def _conflict(
+    *,
+    rule_id: str,
+    label: str,
+    severity: str,
+    start: int,
+    end: int,
+    excerpt: str,
+    ledger_entry: str,
+    suggestion: str,
+    entity: str = "",
+) -> Conflict:
+    return Conflict(
+        rule_id=rule_id,
+        label=label,
+        severity=severity,
+        start=max(0, start),
+        end=max(0, end),
+        excerpt=_clean(excerpt) or "（整体）",
+        ledger_entry=_clean(ledger_entry, 160),
+        suggestion=suggestion,
+        entity=_clean(entity, 200),
+    )
+
+
+def _dead_names(facts: list[NarrativeFact]) -> dict[str, NarrativeFact]:
+    names: dict[str, NarrativeFact] = {}
+    for fact in facts:
+        if fact.predicate in DEATH_PREDICATES and _has_any(
+            fact.value, DEATH_WORDS
+        ):
+            names[fact.subject_name] = fact
+    return names
+
+
+def _check_dead_characters(
+    sentences: list[tuple[int, int, str]],
+    entities: list[Entity],
+    valid_facts: list[NarrativeFact],
+) -> list[Conflict]:
+    dead = _dead_names(valid_facts)
+    if not dead:
+        return []
+    forms = _entity_forms(entities)
+    conflicts: list[Conflict] = []
+    for start, end, sentence in sentences:
+        if _has_any(sentence, FLASHBACK_MARKERS) or _has_dialogue(sentence):
+            continue
+        if _has_any(sentence, DEATH_WORDS):
+            continue
+        hits = _entities_in(sentence, forms)
+        for name, fact in dead.items():
+            if name not in hits:
+                continue
+            position = hits[name]["positions"][0][0]
+            prefix = sentence[max(0, position - 6) : position]
+            if any(word in prefix for word in ("已故", "死去的", "去世的", "亡故的")):
+                continue
+            if not _has_any(sentence, ACTION_VERBS):
+                continue
+            conflicts.append(
+                _conflict(
+                    rule_id="ledger.dead_character",
+                    label="死亡角色出场",
+                    severity="error",
+                    start=start,
+                    end=end,
+                    excerpt=sentence,
+                    ledger_entry=(
+                        f"{fact.subject_name}｜{fact.predicate}：{fact.value}"
+                    ),
+                    suggestion=(
+                        "不要把已死亡角色写成在场行动；"
+                        "若确实是回忆/幻觉/伪造消息，明确写出这层依据。"
+                    ),
+                    entity=fact.subject_name,
+                )
+            )
+    return conflicts
+
+
+def _check_knowledge(
+    sentences: list[tuple[int, int, str]],
+    entities: list[Entity],
+    valid_relations: list[CharacterRelation],
+) -> list[Conflict]:
+    rules: list[tuple[CharacterRelation, str]] = []
+    for relation in valid_relations:
+        if not relation.facade or not relation.true_relation:
+            continue
+        known = load_json(relation.known_by_json) or {}
+        for person, knows in known.items():
+            if knows is False:
+                rules.append((relation, str(person)))
+    if not rules:
+        return []
+
+    forms = _entity_forms(entities)
+    conflicts: list[Conflict] = []
+    for start, end, sentence in sentences:
+        if _has_any(sentence, FLASHBACK_MARKERS) or _has_dialogue(sentence):
+            continue
+        if not _positive_epistemic(sentence):
+            continue
+        hits = _entities_in(sentence, forms)
+        for relation, person in rules:
+            if person not in hits:
+                continue
+            keywords = _relation_keywords(relation.true_relation or "")
+            if not any(keyword in sentence for keyword in keywords):
+                continue
+            conflicts.append(
+                _conflict(
+                    rule_id="ledger.knowledge_leak",
+                    label="知情状态矛盾",
+                    severity="warning",
+                    start=start,
+                    end=end,
+                    excerpt=sentence,
+                    ledger_entry=(
+                        f"{relation.a_name} → {relation.b_name}｜"
+                        f"真实：{relation.true_relation}｜"
+                        f"{person}：不知情｜演戏中"
+                    ),
+                    suggestion=(
+                        f"删掉{person}看穿真相的句子，"
+                        "或先写揭示场景再更新 known_by。"
+                    ),
+                    entity=str(person),
+                )
+            )
+    return conflicts
+
+
+def _check_events(
+    sentences: list[tuple[int, int, str]],
+    events: list[NarrativeEvent],
+) -> list[Conflict]:
+    if not events:
+        return []
+    conflicts: list[Conflict] = []
+    for start, end, sentence in sentences:
+        if _has_dialogue(sentence):
+            continue
+        for event in events:
+            keywords = _keyword_list(event.keywords_json)
+            if not keywords:
+                continue
+            matched = sum(1 for keyword in keywords if keyword in sentence)
+            if matched == 0:
+                continue
+            threshold = 1 if len(keywords) == 1 else 2
+            if matched < threshold and all(len(key) < 3 for key in keywords):
+                continue
+            if event.state == "planned" and event.kind in (
+                "foreshadow",
+                "twist",
+            ):
+                if _has_any(sentence, REVEAL_VERBS):
+                    conflicts.append(
+                        _conflict(
+                            rule_id="ledger.foreshadow_premature",
+                            label="伏笔未埋先揭" if event.kind == "foreshadow" else "转折未埋先揭",
+                            severity="warning",
+                            start=start,
+                            end=end,
+                            excerpt=sentence,
+                            ledger_entry=(
+                                f"[{event.kind}/{event.state}] {event.description}"
+                            ),
+                            suggestion=(
+                                "先写埋设/铺垫场景，把事件状态推进到 planted，"
+                                "再写揭示。"
+                            ),
+                            entity=event.description,
+                        )
+                    )
+            elif event.state == "recovered" and event.kind == "foreshadow":
+                if _has_any(sentence, PLANT_VERBS):
+                    conflicts.append(
+                        _conflict(
+                            rule_id="ledger.foreshadow_replant",
+                            label="已回收伏笔重复埋设",
+                            severity="warning",
+                            start=start,
+                            end=end,
+                            excerpt=sentence,
+                            ledger_entry=(
+                                f"[foreshadow/recovered] {event.description}"
+                            ),
+                            suggestion="这条伏笔已回收；若要再提，改写成回忆或新事件。",
+                            entity=event.description,
+                        )
+                    )
+    return conflicts
+
+
+def _check_location(
+    sentences: list[tuple[int, int, str]],
+    entities: list[Entity],
+    valid_facts: list[NarrativeFact],
+) -> list[Conflict]:
+    location_facts = [
+        fact for fact in valid_facts if fact.predicate in LOCATION_PREDICATES
+    ]
+    if not location_facts:
+        return []
+    scene_names = {
+        entity.name for entity in entities if entity.type == "scene"
+    }
+    forms = _entity_forms(entities)
+    conflicts: list[Conflict] = []
+    for start, end, sentence in sentences:
+        if _has_any(sentence, FLASHBACK_MARKERS) or _has_dialogue(sentence):
+            continue
+        if _has_any(sentence, TRANSITION_MARKERS):
+            continue
+        if not _has_any(sentence, MOVEMENT_VERBS):
+            continue
+        hits = _entities_in(sentence, forms)
+        for fact in location_facts:
+            if fact.subject_name not in hits:
+                continue
+            if fact.value and fact.value in sentence:
+                continue
+            other_scenes = [
+                name
+                for name in scene_names
+                if name in sentence and name != fact.value
+            ]
+            if not other_scenes:
+                continue
+            conflicts.append(
+                _conflict(
+                    rule_id="ledger.location_jump",
+                    label="位置跳跃",
+                    severity="warning",
+                    start=start,
+                    end=end,
+                    excerpt=sentence,
+                    ledger_entry=(
+                        f"{fact.subject_name}｜位置：{fact.value}"
+                    ),
+                    suggestion=(
+                        f"补一句从「{fact.value}」到「{other_scenes[0]}」的移动过程，"
+                        "或把场景改回台账位置。"
+                    ),
+                    entity=fact.subject_name,
+                )
+            )
+    return conflicts
+
+
+def _check_setting_hard_fields(
+    sentences: list[tuple[int, int, str]],
+    entities: list[Entity],
+) -> list[Conflict]:
+    characters = [
+        entity
+        for entity in entities
+        if entity.type == "character" and entity.traits
+    ]
+    if not characters:
+        return []
+    forms = _entity_forms(entities)
+    conflicts: list[Conflict] = []
+    for start, end, sentence in sentences:
+        hits = _entities_in(sentence, forms)
+        for entity in characters:
+            if entity.name not in hits:
+                continue
+            traits = entity.traits or {}
+            gender = str(traits.get("gender") or traits.get("性别") or "")
+            if "男" in gender:
+                markers = GENDER_MARKERS["男"]
+                if _has_any(sentence, markers):
+                    conflicts.append(
+                        _conflict(
+                            rule_id="ledger.setting_gender",
+                            label="设定卡硬字段矛盾",
+                            severity="error",
+                            start=start,
+                            end=end,
+                            excerpt=sentence,
+                            ledger_entry=f"设定卡：{entity.name}｜性别：{gender}",
+                            suggestion="按设定卡写；要改性别就先改设定卡。",
+                            entity=entity.name,
+                        )
+                    )
+            elif "女" in gender:
+                markers = GENDER_MARKERS["女"]
+                if _has_any(sentence, markers):
+                    conflicts.append(
+                        _conflict(
+                            rule_id="ledger.setting_gender",
+                            label="设定卡硬字段矛盾",
+                            severity="error",
+                            start=start,
+                            end=end,
+                            excerpt=sentence,
+                            ledger_entry=f"设定卡：{entity.name}｜性别：{gender}",
+                            suggestion="按设定卡写；要改性别就先改设定卡。",
+                            entity=entity.name,
+                        )
+                    )
+
+            signature = str(traits.get("signature") or traits.get("标志特征") or "")
+            if "左" in signature:
+                swapped = signature.replace("左", "右")
+                if swapped and swapped in sentence:
+                    conflicts.append(
+                        _conflict(
+                            rule_id="ledger.setting_signature",
+                            label="设定卡硬字段矛盾",
+                            severity="error",
+                            start=start,
+                            end=end,
+                            excerpt=sentence,
+                            ledger_entry=f"设定卡：{entity.name}｜标志特征：{signature}",
+                            suggestion="按设定卡写左/右；不要镜像。",
+                            entity=entity.name,
+                        )
+                    )
+            elif "右" in signature:
+                swapped = signature.replace("右", "左")
+                if swapped and swapped in sentence:
+                    conflicts.append(
+                        _conflict(
+                            rule_id="ledger.setting_signature",
+                            label="设定卡硬字段矛盾",
+                            severity="error",
+                            start=start,
+                            end=end,
+                            excerpt=sentence,
+                            ledger_entry=f"设定卡：{entity.name}｜标志特征：{signature}",
+                            suggestion="按设定卡写左/右；不要镜像。",
+                            entity=entity.name,
+                        )
+                    )
+
+            age_text = str(traits.get("age") or traits.get("年龄") or "")
+            age_match = re.fullmatch(r"\s*(\d{1,3})\s*岁?\s*", age_text)
+            if age_match:
+                expected = int(age_match.group(1))
+                for number in re.finditer(r"(\d{1,3})\s*岁", sentence):
+                    found = int(number.group(1))
+                    if abs(found - expected) < 10:
+                        continue
+                    name_positions = hits[entity.name]["positions"]
+                    if not any(
+                        _near(sentence, pos, number.start(), 12)
+                        for pos, _ in name_positions
+                    ):
+                        continue
+                    conflicts.append(
+                        _conflict(
+                            rule_id="ledger.setting_age",
+                            label="设定卡硬字段矛盾",
+                            severity="warning",
+                            start=start,
+                            end=end,
+                            excerpt=sentence,
+                            ledger_entry=f"设定卡：{entity.name}｜年龄：{age_text}",
+                            suggestion="核对年龄；若是时间跳跃，写出时间跨度。",
+                            entity=entity.name,
+                        )
+                    )
+    return conflicts
+
+
+def audit_draft(
+    session: Session,
+    project: Project,
+    node: Node,
+    text: str,
+    path: list[Node] | None = None,
+    *,
+    overlay: "LedgerOverlay | None" = None,
+) -> list[Conflict]:
+    """草稿审核：生成后、确认前跑；返回全部冲突。
+
+    `overlay` 是本次生成的一次性台账基线：临时事实/事件参与检查，已覆盖
+    事实不再参与；`allow_conflicts` 命中的冲突直接跳过，不进入门禁计数。
+    """
+    if not (text or "").strip():
+        return []
+    path = path if path is not None else compute_active_path(session, project.id)
+    valid_facts, valid_relations, _ = ledger.collect_valid(
+        session, project.id, path, node.id
+    )
+    all_events = ledger.list_events(session, project.id, include_recovered=True)
+    if overlay is not None:
+        valid_facts = overlay.apply_facts(valid_facts)
+        valid_relations = overlay.apply_relations(valid_relations)
+        all_events = overlay.apply_events(all_events)
+    entities = load_entities(session, project.id, overlay=overlay)
+    sentences = _sentences(text)
+
+    conflicts: list[Conflict] = []
+    conflicts.extend(_check_dead_characters(sentences, entities, valid_facts))
+    conflicts.extend(_check_knowledge(sentences, entities, valid_relations))
+    conflicts.extend(_check_events(sentences, all_events))
+    conflicts.extend(_check_location(sentences, entities, valid_facts))
+    conflicts.extend(_check_setting_hard_fields(sentences, entities))
+    if overlay is not None:
+        conflicts = [
+            item
+            for item in conflicts
+            if not overlay.allows(item.rule_id, item.entity)
+        ]
+    conflicts.sort(key=lambda item: (item.start, item.rule_id))
+    return conflicts
+
+
+def audit_ledger_update(
+    session: Session,
+    project: Project,
+    parsed: dict[str, Any],
+) -> list[Conflict]:
+    """确认后提取时的台账比对；只报告版本变化，不阻塞写入。
+
+    确认正文是真相源：新值会覆盖旧值（旧条目标 superseded），这里列出
+    「哪条变了」，供提取结果与台账页展示。
+    """
+    if not isinstance(parsed, dict):
+        return []
+    conflicts: list[Conflict] = []
+
+    for payload in (
+        parsed.get("facts") if isinstance(parsed.get("facts"), list) else []
+    ):
+        if not isinstance(payload, dict):
+            continue
+        subject_name = str(payload.get("subject_name") or "").strip()
+        predicate = str(payload.get("predicate") or "").strip()
+        value = str(payload.get("value") or "").strip()
+        if not subject_name or not predicate or not value:
+            continue
+        existing = session.scalar(
+            select(NarrativeFact).where(
+                NarrativeFact.project_id == project.id,
+                NarrativeFact.status == "active",
+                NarrativeFact.subject_name == subject_name,
+                NarrativeFact.predicate == predicate,
+            )
+        )
+        if existing is not None and existing.value != value:
+            conflicts.append(
+                _conflict(
+                    rule_id="ledger.version_change",
+                    label="事实版本更新",
+                    severity="info",
+                    start=0,
+                    end=0,
+                    excerpt=f"{subject_name}｜{predicate}：{existing.value} → {value}",
+                    ledger_entry=f"旧值：{existing.value}",
+                    suggestion="按确认正文自动覆盖；旧条目标 superseded。",
+                    entity=subject_name,
+                )
+            )
+
+    for payload in (
+        parsed.get("relations")
+        if isinstance(parsed.get("relations"), list)
+        else []
+    ):
+        if not isinstance(payload, dict):
+            continue
+        a_name = str(payload.get("a_name") or "").strip()
+        b_name = str(payload.get("b_name") or "").strip()
+        if not a_name or not b_name:
+            continue
+        existing = session.scalar(
+            select(CharacterRelation).where(
+                CharacterRelation.project_id == project.id,
+                CharacterRelation.status == "active",
+                (
+                    ((CharacterRelation.a_name == a_name) & (CharacterRelation.b_name == b_name))
+                    | ((CharacterRelation.a_name == b_name) & (CharacterRelation.b_name == a_name))
+                ),
+            )
+        )
+        if existing is None:
+            continue
+        new_surface = str(payload.get("surface") or "").strip()
+        new_true = str(payload.get("true_relation") or "").strip()
+        if (new_surface and new_surface != (existing.surface or "")) or (
+            new_true and new_true != (existing.true_relation or "")
+        ):
+            conflicts.append(
+                _conflict(
+                    rule_id="ledger.version_change",
+                    label="关系版本更新",
+                    severity="info",
+                    start=0,
+                    end=0,
+                    excerpt=f"{a_name} → {b_name}",
+                    ledger_entry=(
+                        f"旧：表面 {existing.surface or '（空）'}；"
+                        f"真实 {existing.true_relation or '（空）'}"
+                    ),
+                    suggestion="按确认正文自动覆盖；旧条目标 superseded。",
+                    entity=f"{a_name} → {b_name}",
+                )
+            )
+
+    return conflicts

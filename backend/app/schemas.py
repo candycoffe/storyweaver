@@ -11,7 +11,18 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.models import Node, NodeRevision, Project, SettingItem, Shot
+from app.models import (
+    CharacterRelation,
+    LedgerSyncJob,
+    NarrativeEvent,
+    NarrativeFact,
+    Node,
+    NodeRevision,
+    Project,
+    SettingItem,
+    Shot,
+)
+from app.services.ledger_patch import LedgerPatch
 
 WritingMode = Literal["ai", "human", "polish"]
 NodeStatus = Literal["candidate", "selected", "branch"]
@@ -19,6 +30,17 @@ NodeSource = Literal["ai", "human"]
 SettingType = Literal["character", "scene", "prop"]
 ShotMode = Literal["prompt", "handoff", "api"]
 ShotGenerateMode = Literal["prompt", "handoff"]
+StoryBibleField = Literal[
+    "logline",
+    "characters",
+    "world",
+    "tone",
+    "rules",
+    "ending_direction",
+]
+StoryBibleVerdict = Literal[
+    "no_conflict", "text_wins", "retcon", "plan", "uncertain"
+]
 
 
 class GenerationSettings(BaseModel):
@@ -104,6 +126,19 @@ class ProjectCreate(BaseModel):
         return value
 
 
+class StoryBibleMetaUpdate(BaseModel):
+    """保存故事事实时附带的审计结果（12.13）。
+
+    - `planned_fields`：用户选择「这是计划」的字段，生成时按计划渲染；
+    - `retcon_fields`：用户选择「只影响后续」的字段，后端写台账版本；
+    - `last_audited_at`：最近一次审计时间，由审计接口返回后原样回传。
+    """
+
+    planned_fields: list[str] = Field(default_factory=list)
+    retcon_fields: list[str] = Field(default_factory=list)
+    last_audited_at: str | None = Field(default=None, max_length=64)
+
+
 class ProjectUpdate(BaseModel):
     title: str | None = Field(default=None, max_length=200)
     inspiration: str | None = None
@@ -111,6 +146,7 @@ class ProjectUpdate(BaseModel):
     writing_style: dict[str, Any] | None = None
     visual_style: dict[str, Any] | None = None
     story_bible: dict[str, Any] | None = None
+    story_bible_meta: StoryBibleMetaUpdate | None = None
     generation_settings: GenerationSettings | None = None
 
     @field_validator("title")
@@ -132,6 +168,7 @@ class ProjectRead(BaseModel):
     writing_style: dict[str, Any] | None
     visual_style: dict[str, Any] | None
     story_bible: dict[str, Any] | None
+    story_bible_meta: dict[str, Any] | None
     generation_settings: GenerationSettings | None
     active_node_id: str | None
     created_at: str
@@ -170,9 +207,30 @@ class ContentGenerateRequest(BaseModel):
     # 预览模式只返回文本，不写回节点、不新增正文版本（正文页确认替换后手动保存）。
     preview: bool = False
     settings: GenerationSettings | None = None
+    # 12.11 方向补丁：只对本次生成生效；预览/保存由前端原样回传。
+    ledger_patch: LedgerPatch | None = None
+
+
+class ContentAuditRequest(BaseModel):
+    """对预览里手动编辑后的草稿重新做冲突 + lint 检查，不写库。"""
+
+    content: str = Field(min_length=1, max_length=20000)
+    # 手改后复检仍要按本次补丁放行已解释的冲突，否则会误判 blocked。
+    ledger_patch: LedgerPatch | None = None
+
+
+class ContentAuditRead(BaseModel):
+    """手动编辑后的复检结果；`quality.blocked=false` 才允许替换。"""
+
+    content: str
+    audit: TextAuditRead
+    conflicts: list[ConflictRead] = Field(default_factory=list)
+    quality: QualityReportRead
 
 
 class StoryBibleGenerateRequest(BaseModel):
+    # 12.13：无正文时只做「重新规划」，不读取主题/旧故事事实/正文。
+    mode: Literal["plan"] = "plan"
     instruction: str | None = Field(default=None, max_length=500)
     settings: GenerationSettings | None = None
 
@@ -182,6 +240,45 @@ class StoryBibleGenerateRead(BaseModel):
 
     story_bible: dict[str, Any]
     meta: GenerationMeta
+
+
+class StoryBibleSyncRead(BaseModel):
+    """同步正文：只返回有增补的字段；`additions` 已是合并后的新值。"""
+
+    additions: dict[str, str] = Field(default_factory=dict)
+    evidence: dict[str, str] = Field(default_factory=dict)
+    no_changes: bool = False
+    chapter_count: int = 0
+    content_chars: int = 0
+    meta: GenerationMeta
+
+
+class StoryBibleAuditRequest(BaseModel):
+    """保存前只审计改动过的字段；未改字段不送模型。"""
+
+    changed_fields: dict[str, str] = Field(default_factory=dict)
+    old_story_bible: dict[str, Any] | None = None
+
+
+class StoryBibleAuditFieldRead(BaseModel):
+    field: StoryBibleField
+    old_value: str
+    new_value: str
+    verdict: StoryBibleVerdict
+    reason: str | None = None
+    evidence: str | None = None
+    evidence_node_id: str | None = None
+    evidence_node_title: str | None = None
+    suggested_value: str | None = None
+
+
+class StoryBibleAuditRead(BaseModel):
+    """逐字段冲突审计；`has_conflict=false` 时可直接保存。"""
+
+    fields: list[StoryBibleAuditFieldRead] = Field(default_factory=list)
+    has_conflict: bool = False
+    audited_at: str | None = None
+    meta: GenerationMeta | None = None
 
 
 class StyleCardContext(BaseModel):
@@ -251,6 +348,40 @@ class ContentBriefRead(BaseModel):
     contract_rules: list[StyleRuleRead]
     has_content: bool
     meta: GenerationMeta | None = None
+    # 12.11：方向与叙事台账的确定性冲突；无方向或无疑义时为空。
+    ledger_conflicts: list[ConflictRead] = Field(default_factory=list)
+    # 12.12：当前路径上未同步台账的章节；前端只提示，不阻塞生成。
+    unsynced_chapters: list[LedgerSyncWarningRead] = Field(default_factory=list)
+
+
+class DirectionPatchRequest(BaseModel):
+    """方向与台账冲突后，用户补充理由，由模型翻译成一次性补丁。"""
+
+    direction: str = Field(min_length=1, max_length=500)
+    reason: str = Field(min_length=1, max_length=200)
+
+
+class LedgerPatchDiffRead(BaseModel):
+    """补丁 diff；由后端确定性拼接，不用模型写说明。"""
+
+    added_events: list[str] = Field(default_factory=list)
+    added_facts: list[str] = Field(default_factory=list)
+    superseded_facts: list[str] = Field(default_factory=list)
+    known_by_updates: list[str] = Field(default_factory=list)
+    allowed_conflicts: list[str] = Field(default_factory=list)
+    prompt_note: str | None = None
+    summary: str | None = None
+
+
+class DirectionPatchRead(BaseModel):
+    """`ok` 时返回补丁；`needs_fix` 时返回原因，仍可改方向或去台账页。"""
+
+    status: Literal["ok", "needs_fix"]
+    patch: LedgerPatch | None = None
+    patch_hash: str | None = None
+    diff: LedgerPatchDiffRead | None = None
+    reason: str | None = None
+    conflicts: list[ConflictRead] = Field(default_factory=list)
 
 
 class StyleAuditRead(BaseModel):
@@ -491,6 +622,7 @@ def project_to_read(project: Project) -> ProjectRead:
         writing_style=load_json(project.writing_style_json),
         visual_style=load_json(project.visual_style_json),
         story_bible=load_json(project.story_bible_json),
+        story_bible_meta=load_json(project.story_bible_meta_json),
         generation_settings=load_json(project.generation_settings_json),
         active_node_id=project.active_node_id,
         created_at=project.created_at,
@@ -550,11 +682,65 @@ class NodeUpdate(BaseModel):
     order_index: int | None = Field(default=None, ge=0)
     position_x: float | None = None
     position_y: float | None = None
+    # 12.11：确认保存时随正文一起提交；无 patch 时行为与旧版一致。
+    ledger_patch: LedgerPatch | None = None
+    patch_hash: str | None = Field(default=None, max_length=64)
+    # 12.12：gate = AI 稿先提取成功才落库；background（默认）= 先存后同步。
+    ledger_sync: Literal["gate", "background"] | None = None
+    idempotency_key: str | None = Field(default=None, max_length=100)
+    # 长正文空提取需作者确认后，再带 allow_empty=true 重试保存。
+    allow_empty: bool | None = None
+    # 12.11 收尾：补丁的 add_event 未落到正文时的作者选择。
+    # register = 仍然登记；discard = 丢弃补丁只保存正文；cancel = 不保存。
+    patch_not_applied_action: Literal["register", "discard", "cancel"] | None = None
 
     @field_validator("title", "summary")
     @classmethod
     def _optional_not_blank(cls, value: str | None) -> str | None:
         return _clean_required(value)
+
+
+LedgerSyncMode = Literal["gate", "background"]
+LedgerSyncStatus = Literal[
+    "pending", "running", "succeeded", "failed", "partial", "cancelled"
+]
+
+
+class LedgerSyncJobRead(BaseModel):
+    """一次台账同步任务的可见状态（设计说明 12.12）。"""
+
+    id: str
+    project_id: str
+    node_id: str
+    node_title: str | None = None
+    revision_id: str | None
+    content_hash: str
+    mode: LedgerSyncMode
+    status: LedgerSyncStatus
+    attempts: int
+    skipped: int = 0
+    last_error_code: str | None = None
+    last_error_message: str | None = None
+    next_retry_at: str | None = None
+    created_at: str
+    finished_at: str | None = None
+    result: dict[str, Any] | None = None
+
+
+class LedgerSyncJobList(BaseModel):
+    jobs: list[LedgerSyncJobRead] = Field(default_factory=list)
+
+
+class LedgerSyncWarningRead(BaseModel):
+    """AI 生成前的未同步章节提示。"""
+
+    node_id: str
+    node_title: str
+    chapter_index: int | None = None
+    status: LedgerSyncStatus
+    attempts: int
+    last_error_code: str | None = None
+    last_error_message: str | None = None
 
 
 class NodeEndingUpdate(BaseModel):
@@ -608,6 +794,12 @@ class NodeRead(BaseModel):
     is_placeholder: bool = False
 
 
+class NodeSaveRead(NodeRead):
+    """保存响应：节点字段保持原样，额外返回本次触发的同步任务。"""
+
+    ledger_sync: LedgerSyncJobRead | None = None
+
+
 class AuditIssueRead(BaseModel):
     """一条生成后体检问题；start/end 是原文坐标，聚合问题用 0/0。"""
 
@@ -628,6 +820,63 @@ class TextAuditRead(BaseModel):
     counts: dict[str, int]
 
 
+class ConflictRead(BaseModel):
+    """草稿与台账的一条冲突；`excerpt` 是草稿句子，`ledger_entry` 是台账证据。"""
+
+    rule_id: str
+    label: str
+    severity: Literal["error", "warning", "info"]
+    start: int
+    end: int
+    excerpt: str
+    ledger_entry: str
+    suggestion: str
+    # 台账侧实体；方向补丁按「rule_id + entity」放行冲突。
+    entity: str = ""
+
+
+class SemanticFindingRead(BaseModel):
+    """语义体检的一条问题；FAIL 会触发重写，WARN 只提示。"""
+
+    rule_id: str
+    label: str
+    severity: Literal["FAIL", "WARN"]
+    excerpt: str
+    reason: str
+    suggestion: str
+
+
+class QualityReportRead(BaseModel):
+    """门禁报告：先冲突、后 lint、再语义；`blocked` 时禁止替换/确认。"""
+
+    passed: bool
+    blocked: bool
+    errors: int
+    warnings: int
+    infos: int
+    conflict_count: int
+    conflict_rounds: int
+    lint_rounds: int
+    rewrite_rounds: int
+    semantic: str = "skipped"
+    semantic_failures: int = 0
+    semantic_findings: list[SemanticFindingRead] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
+
+
+class ContextBlockRead(BaseModel):
+    """上下文清单的一条；`dropped` 表示因预算被丢弃。"""
+
+    id: str
+    priority: int
+    label: str
+    chars: int
+    source: str
+    revision: str | None = None
+    dropped: bool = False
+    temporary: bool = False
+
+
 class NodeContentRead(BaseModel):
     """正文生成/润色结果；默认写回节点，`preview` 时节点保持不变。"""
 
@@ -635,6 +884,14 @@ class NodeContentRead(BaseModel):
     node: NodeRead
     meta: GenerationMeta
     audit: TextAuditRead | None = None
+    # v0.2：先台账冲突、后 lint；冲突未清零时 blocked=true。
+    conflicts: list[ConflictRead] = Field(default_factory=list)
+    quality: QualityReportRead | None = None
+    context_manifest: list[ContextBlockRead] | None = None
+    # 12.11：回显本次使用的补丁与确定性「方向应用说明」。
+    ledger_patch: LedgerPatch | None = None
+    patch_hash: str | None = None
+    direction_note: str | None = None
 
 
 class NodeRevisionRead(BaseModel):
@@ -764,4 +1021,210 @@ def node_to_read(node: Node) -> NodeRead:
         created_at=node.created_at,
         updated_at=node.updated_at,
         is_placeholder=bool(node.is_placeholder),
+    )
+
+
+# --- v0.2 叙事台账（设计说明 2.2.2 / 12.3） ---
+
+LedgerKind = Literal["fact", "relation", "event"]
+
+
+class LedgerFactRead(BaseModel):
+    id: str
+    project_id: str
+    subject_type: str
+    subject_id: str | None
+    subject_name: str
+    predicate: str
+    value: str
+    valid_from_node: str | None
+    valid_to_node: str | None
+    status: Literal["active", "superseded"]
+    confidence: Literal["fact", "inferred"]
+    evidence: str | None
+    source: str
+    created_at: str
+    updated_at: str
+    valid_at_node: bool = True
+
+
+class LedgerRelationRead(BaseModel):
+    id: str
+    project_id: str
+    a_name: str
+    b_name: str
+    surface: str | None
+    true_relation: str | None
+    known_by: dict[str, bool]
+    facade: bool
+    evidence: str | None
+    valid_from_node: str | None
+    valid_to_node: str | None
+    status: Literal["active", "superseded"]
+    created_at: str
+    updated_at: str
+    valid_at_node: bool = True
+
+
+class LedgerEventRead(BaseModel):
+    id: str
+    project_id: str
+    kind: Literal["foreshadow", "twist", "reveal", "payoff"]
+    description: str
+    keywords: list[str]
+    related: list[str]
+    state: Literal["planned", "planted", "recovered"]
+    planted_node: str | None
+    planned_reveal_node: str | None
+    recovered_node: str | None
+    review_count: int
+    last_reviewed_at: str | None
+    defer_reason: str | None
+    evidence: str | None
+    created_at: str
+    updated_at: str
+
+
+class LedgerRead(BaseModel):
+    node_id: str | None = None
+    facts: list[LedgerFactRead] = Field(default_factory=list)
+    relations: list[LedgerRelationRead] = Field(default_factory=list)
+    events: list[LedgerEventRead] = Field(default_factory=list)
+
+
+class LedgerExtractRequest(BaseModel):
+    node_id: str
+    # 不传时用节点当前正文；允许前端把预览里编辑后的稿子传进来。
+    text: str | None = Field(default=None, max_length=20000)
+    source: Literal["confirmed_text", "model_declared"] = "confirmed_text"
+    # 12.11：可显式带补丁；不带时后端读保存时写入的「已提交」标记。
+    ledger_patch: LedgerPatch | None = None
+
+
+class LedgerExtractRead(BaseModel):
+    counts: dict[str, dict[str, int]]
+    # 本章计划回收但未回收的伏笔数（review_count 已递增）
+    deferred_count: int = 0
+    conflicts: list[ConflictRead] = Field(default_factory=list)
+    facts: list[LedgerFactRead] = Field(default_factory=list)
+    relations: list[LedgerRelationRead] = Field(default_factory=list)
+    events: list[LedgerEventRead] = Field(default_factory=list)
+
+
+class LedgerUpdateRequest(BaseModel):
+    kind: LedgerKind
+    # 不传 id 表示手动新增；传 id 表示编辑。
+    id: str | None = None
+    node_id: str | None = None
+    data: dict[str, Any] = Field(default_factory=dict)
+
+
+class LedgerResolveRequest(BaseModel):
+    kind: LedgerKind
+    id: str
+    action: str
+    node_id: str | None = None
+    reason: str | None = Field(default=None, max_length=500)
+
+
+def _bool_dict(raw: str | None) -> dict[str, bool]:
+    value = load_json_value(raw)
+    if not isinstance(value, dict):
+        return {}
+    return {str(key): bool(item) for key, item in value.items()}
+
+
+def _string_list(raw: str | None) -> list[str]:
+    value = load_json_value(raw)
+    if not isinstance(value, list):
+        return []
+    return [str(item) for item in value if str(item).strip()]
+
+
+def fact_to_read(fact: NarrativeFact, valid: bool = True) -> LedgerFactRead:
+    return LedgerFactRead(
+        id=fact.id,
+        project_id=fact.project_id,
+        subject_type=fact.subject_type,
+        subject_id=fact.subject_id,
+        subject_name=fact.subject_name,
+        predicate=fact.predicate,
+        value=fact.value,
+        valid_from_node=fact.valid_from_node,
+        valid_to_node=fact.valid_to_node,
+        status=fact.status,
+        confidence=fact.confidence,
+        evidence=fact.evidence,
+        source=fact.source,
+        created_at=fact.created_at,
+        updated_at=fact.updated_at,
+        valid_at_node=valid,
+    )
+
+
+def relation_to_read(
+    relation: CharacterRelation, valid: bool = True
+) -> LedgerRelationRead:
+    return LedgerRelationRead(
+        id=relation.id,
+        project_id=relation.project_id,
+        a_name=relation.a_name,
+        b_name=relation.b_name,
+        surface=relation.surface,
+        true_relation=relation.true_relation,
+        known_by=_bool_dict(relation.known_by_json),
+        facade=bool(relation.facade),
+        evidence=relation.evidence,
+        valid_from_node=relation.valid_from_node,
+        valid_to_node=relation.valid_to_node,
+        status=relation.status,
+        created_at=relation.created_at,
+        updated_at=relation.updated_at,
+        valid_at_node=valid,
+    )
+
+
+def event_to_read(event: NarrativeEvent) -> LedgerEventRead:
+    return LedgerEventRead(
+        id=event.id,
+        project_id=event.project_id,
+        kind=event.kind,
+        description=event.description,
+        keywords=_string_list(event.keywords_json),
+        related=_string_list(event.related_json),
+        state=event.state,
+        planted_node=event.planted_node,
+        planned_reveal_node=event.planned_reveal_node,
+        recovered_node=event.recovered_node,
+        review_count=event.review_count,
+        last_reviewed_at=event.last_reviewed_at,
+        defer_reason=event.defer_reason,
+        evidence=event.evidence,
+        created_at=event.created_at,
+        updated_at=event.updated_at,
+    )
+
+
+def ledger_sync_job_to_read(
+    job: LedgerSyncJob, *, node_title: str | None = None
+) -> LedgerSyncJobRead:
+    """任务 ORM → API 读模型；result_json 解成对象供前端展示跳过数。"""
+    raw_result = load_json_value(job.result_json)
+    return LedgerSyncJobRead(
+        id=job.id,
+        project_id=job.project_id,
+        node_id=job.node_id,
+        node_title=node_title,
+        revision_id=job.revision_id,
+        content_hash=job.content_hash,
+        mode=job.mode,
+        status=job.status,
+        attempts=int(job.attempts or 0),
+        skipped=int(job.skipped or 0),
+        last_error_code=job.last_error_code,
+        last_error_message=job.last_error_message,
+        next_retry_at=job.next_retry_at,
+        created_at=job.created_at,
+        finished_at=job.finished_at,
+        result=raw_result if isinstance(raw_result, dict) else None,
     )

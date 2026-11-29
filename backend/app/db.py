@@ -82,9 +82,35 @@ def init_db(bind: Engine | None = None) -> None:
                 connection.execute(
                     text("ALTER TABLE projects ADD COLUMN generation_settings_json TEXT")
                 )
+            if "story_bible_meta_json" not in project_columns:
+                connection.execute(
+                    text("ALTER TABLE projects ADD COLUMN story_bible_meta_json TEXT")
+                )
+        if "ledger_sync_jobs" in tables:
+            job_columns = {
+                column["name"]
+                for column in inspector.get_columns("ledger_sync_jobs")
+            }
+            if "patch_hash" not in job_columns:
+                connection.execute(
+                    text("ALTER TABLE ledger_sync_jobs ADD COLUMN patch_hash TEXT")
+                )
 
 
 def get_db() -> Iterator[Session]:
     """FastAPI 依赖：请求级会话。"""
     with SessionLocal() as session:
         yield session
+
+
+def session_factory_for(session: Session) -> sessionmaker:
+    """用请求会话的引擎创建独立 session 工厂。
+
+    台账提取的 `llm_calls` 与后台任务必须独立提交：既不随业务事务回滚，
+    也不能把业务 session 未提交的改动提前 commit。
+    """
+    return sessionmaker(
+        bind=session.get_bind(),
+        autoflush=False,
+        expire_on_commit=False,
+    )

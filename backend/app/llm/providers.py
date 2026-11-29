@@ -42,6 +42,52 @@ class FakeProvider:
             completion_tokens=_estimate_tokens(text),
         )
 
+    @staticmethod
+    def _ledger_patch_payload(user: str) -> dict[str, Any]:
+        """按提示词里的固定标记生成一条可校验的假补丁。"""
+        direction_match = re.search(
+            r"【方向原文】\n(.+?)\n\n【用户理由】", user, re.S
+        )
+        direction = direction_match.group(1).strip() if direction_match else ""
+        conflict_match = re.search(
+            r"rule_id=([^｜\n]+)｜entity=([^｜\n]+)｜label=([^｜\n]+)｜"
+            r"excerpt=([^｜\n]+)｜ledger=([^｜\n]+)",
+            user,
+        )
+        if not conflict_match:
+            return {
+                "status": "needs_fix",
+                "reason": "假模型没有找到可解释的台账冲突，请补充更具体的理由",
+            }
+        rule_id, entity, _label, _excerpt, ledger_entry = (
+            item.strip() for item in conflict_match.groups()
+        )
+        quote = (direction.splitlines()[0] if direction else "").strip()[:100]
+        if not quote:
+            quote = direction[:100]
+        evidence = {"direction_quote": quote, "ledger_entry": ledger_entry}
+        return {
+            "status": "ok",
+            "patch": {
+                "operations": [
+                    {
+                        "type": "add_event",
+                        "kind": "foreshadow",
+                        "description": f"假模型补丁：{entity}的伏笔性出场",
+                        "related": [entity],
+                        "keywords": [entity, "假模型伏笔"],
+                        "state": "planned",
+                        "evidence": evidence,
+                    }
+                ],
+                "allow_conflicts": [
+                    {"rule_id": rule_id, "entity": entity}
+                ],
+                "prompt_note": f"只写{entity}出现，不解释原因。",
+                "summary": f"把{entity}的出场当作伏笔处理，本次不按死亡/知情冲突拦截。",
+            },
+        }
+
     def generate_json(
         self,
         *,
@@ -95,6 +141,55 @@ class FakeProvider:
                 "rules": "测试规则。",
                 "ending_direction": "测试结局。",
             }
+        elif task == "story_bible_sync":
+            payload = {
+                "additions": {
+                    "characters": "假模型同步：新增一名守夜人，负责在雨夜关灯。",
+                    "world": "假模型同步：旧书店的钟停在午夜。",
+                },
+                "evidence": {
+                    "characters": "守夜人在雨夜出现，顺手关掉了店灯。",
+                    "world": "墙上的钟一直停在午夜。",
+                },
+                "no_changes": False,
+            }
+        elif task == "story_bible_audit":
+            fields = re.findall(r"- 字段：([a-z_]+)", user)
+            node_match = re.search(r"节点\d+｜id=([0-9a-fA-F-]+)", user)
+            node_id = node_match.group(1) if node_match else None
+            results = []
+            for field in fields:
+                field_block = re.search(
+                    rf"- 字段：{field}（[^\n]+）\n  旧值：.*?\n  新值：(.*?)(?=\n- 字段：|\Z)",
+                    user,
+                    re.S,
+                )
+                new_value = field_block.group(1).strip() if field_block else ""
+                if "假模型冲突" in new_value:
+                    results.append(
+                        {
+                            "field": field,
+                            "verdict": "text_wins",
+                            "reason": "假模型审计：正文写了不同的事实。",
+                            "evidence": "假模型审计证据：正文与旧值不一致。",
+                            "evidence_node_id": node_id,
+                            "suggested_value": new_value.replace(
+                                "假模型冲突", "按正文修正"
+                            ),
+                        }
+                    )
+                else:
+                    results.append(
+                        {
+                            "field": field,
+                            "verdict": "no_conflict",
+                            "reason": "假模型审计：没有发现冲突。",
+                            "evidence": "",
+                            "evidence_node_id": None,
+                            "suggested_value": None,
+                        }
+                    )
+            payload = {"fields": results}
         elif task == "style_profile_match":
             payload = {
                 "boards": [
@@ -215,6 +310,25 @@ class FakeProvider:
                     },
                 ]
             }
+        elif task == "semantic_audit":
+            payload = {"findings": []}
+        elif task == "ledger_extraction":
+            payload = {
+                "facts": [
+                    {
+                        "subject_type": "character",
+                        "subject_name": "主角",
+                        "predicate": "latest_event",
+                        "value": "假模型提取：当前节点发生了一件可用于测试的事。",
+                        "confidence": "inferred",
+                        "evidence": "假模型提取结果",
+                    }
+                ],
+                "relations": [],
+                "events": [],
+            }
+        elif task == "ledger_patch":
+            payload = self._ledger_patch_payload(user)
         elif task == "shot_narration":
             payload = {"narration": "假口语旁白：雨一直下，旧书店还亮着灯。"}
         elif task == "shot_prompt":

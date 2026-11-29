@@ -7,22 +7,28 @@ W1 读写闭环：树读取、节点新建/编辑/删除、选中切换路径、
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Response, status
 from pydantic import ValidationError
 from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session, aliased
 
 from app.config import get_settings
-from app.db import get_db
+from app.db import get_db, session_factory_for
 from app.errors import AppError
 from app.llm import LLMService, build_provider
+from app.llm.ledger_extraction import run_ledger_extraction
 from app.llm.context import (
     build_candidates_prompt,
     build_content_directions_prompt,
-    build_content_prompt,
     build_opening_candidates_prompt,
+)
+from app.llm.context_pack import ContentContext, build_content_context
+from app.llm.direction_patch import (
+    build_direction_patch_prompt,
+    parse_direction_patch_output,
 )
 from app.llm.generation_settings import apply_generation_settings
 from app.llm.style_contract import (
@@ -32,8 +38,26 @@ from app.llm.style_contract import (
     static_directions,
     style_hash,
 )
-from app.models import Node, NodeRevision, Project
+from app.services import ledger, ledger_sync
+from app.services.consistency_audit import Conflict, audit_draft
+from app.services.direction_audit import audit_direction
+from app.services.ledger_patch import (
+    LedgerOverlay,
+    build_overlay,
+    clear_committed_patch,
+    commit_overlay,
+    describe_patch,
+    filter_extraction_for_patch,
+    find_unapplied_patch_events,
+    patch_hash,
+    render_patch_note,
+    save_committed_patch,
+)
+from app.services.quality_gate import QualityReport, build_report, run_gate
+from app.services.semantic_audit import run_semantic_audit
+from app.models import Node, NodeRevision, Project, SettingItem, utc_now_iso
 from app.path_service import (
+    collect_subtree_ids,
     compute_active_path,
     delete_node,
     get_opening_placeholder,
@@ -45,22 +69,33 @@ from app.schemas import (
     CandidateDraft,
     CandidateGenerateRequest,
     CandidateListRead,
+    ConflictRead,
+    ContentAuditRead,
+    ContentAuditRequest,
     ContentBriefRead,
     ContentBriefRequest,
     ContentGenerateRequest,
     DirectionConflictRead,
+    DirectionPatchRead,
+    DirectionPatchRequest,
     DirectionSuggestionRead,
     GenerationMeta,
+    LedgerPatch,
+    LedgerPatchDiffRead,
+    LedgerSyncWarningRead,
     NodeContentRead,
     NodeCreate,
     NodeEndingUpdate,
     NodeRead,
     NodeRevisionList,
+    NodeSaveRead,
     NodeUpdate,
+    QualityReportRead,
     SelectNodeResult,
     StoryTreeRead,
     StyleRuleRead,
     TextAuditRead,
+    ledger_sync_job_to_read,
     node_to_read,
     revision_to_read,
 )
@@ -146,6 +181,195 @@ def _generate_text(
         style_hash=style_hash(project),
         temperature=settings.content_temperature,
         thinking=settings.content_thinking,
+    )
+
+
+def _conflict_reads(conflicts: list[Conflict]) -> list[ConflictRead]:
+    return [
+        ConflictRead(
+            rule_id=item.rule_id,
+            label=item.label,
+            severity=item.severity,
+            start=item.start,
+            end=item.end,
+            excerpt=item.excerpt,
+            ledger_entry=item.ledger_entry,
+            suggestion=item.suggestion,
+            entity=item.entity,
+        )
+        for item in conflicts
+    ]
+
+
+def _quality_read(report: QualityReport) -> QualityReportRead:
+    return QualityReportRead(**report.as_dict())
+
+
+def _patch_diff_read(diff: dict[str, Any]) -> LedgerPatchDiffRead:
+    return LedgerPatchDiffRead(**diff)
+
+
+def _semantic_check(
+    *,
+    project: Project,
+    node: Node,
+    session: Session,
+    active_path: list[Node],
+    text: str,
+    mode: str,
+) -> dict[str, Any]:
+    """语义体检：模型失败降级为 error，不打断生成。"""
+    valid_facts, valid_relations, open_events = ledger.collect_valid(
+        session, project.id, active_path, node.id
+    )
+    settings = get_settings()
+    provider = build_provider(settings)
+    try:
+        service = LLMService(
+            provider=provider,
+            session=session,
+            project_id=project.id,
+            max_output_tokens=min(settings.max_output_tokens, 1400),
+        )
+        return run_semantic_audit(
+            service=service,
+            project=project,
+            node=node,
+            text=text,
+            facts=valid_facts,
+            relations=valid_relations,
+            events=open_events,
+            mode=mode,
+        )
+    finally:
+        close = getattr(provider, "close", None)
+        if callable(close):
+            close()
+
+
+def _run_content_pipeline(
+    *,
+    project: Project,
+    node: Node,
+    session: Session,
+    active_path: list[Node],
+    mode: str,
+    payload: ContentGenerateRequest,
+    endpoint: str,
+    ledger_patch: LedgerPatch | None = None,
+) -> tuple[
+    str,
+    GenerationMeta,
+    dict[str, Any],
+    list[Conflict],
+    QualityReport,
+    ContentContext,
+    LedgerOverlay | None,
+]:
+    """ContextPack 装配 + 先冲突后 lint 的门禁循环。
+
+    方向补丁的 overlay 同时进入 ContextPack 与冲突检测，保证生成和审核
+    使用同一份临时台账基线。
+    """
+    overlay = (
+        build_overlay(
+            session,
+            project,
+            ledger_patch,
+            direction=payload.direction,
+            node_id=node.id,
+        )
+        if ledger_patch is not None
+        else None
+    )
+    context = build_content_context(
+        session=session,
+        project=project,
+        node=node,
+        active_path=active_path,
+        mode=mode,
+        instruction=payload.instruction,
+        direction=payload.direction,
+        relaxed_rule_ids=payload.relaxed_rule_ids,
+        settings=payload.settings,
+        overlay=overlay,
+    )
+    contract = compile_style_contract(project)
+    meta_box: dict[str, GenerationMeta] = {}
+
+    def generate(instruction: str = "") -> str:
+        user = context.user
+        call_endpoint = endpoint
+        if instruction:
+            user = f"{context.user}\n\n{instruction}"
+            call_endpoint = f"{endpoint}:rewrite"
+        text, meta = _generate_text(
+            project=project,
+            session=session,
+            endpoint=call_endpoint,
+            system=context.system,
+            user=user,
+        )
+        meta_box["meta"] = meta
+        return text
+
+    draft = generate()
+    text, audit, conflicts, report = run_gate(
+        draft=draft,
+        generate=generate,
+        check_conflicts=lambda candidate: audit_draft(
+            session, project, node, candidate, active_path, overlay=overlay
+        ),
+        check_lint=lambda candidate: audit_text(candidate, contract),
+        check_semantic=lambda candidate: _semantic_check(
+            project=project,
+            node=node,
+            session=session,
+            active_path=active_path,
+            text=candidate,
+            mode=mode,
+        ),
+    )
+    meta = meta_box.get("meta")
+    if meta is None:
+        raise AssertionError("unreachable")
+    return text, meta, audit, conflicts, report, context, overlay
+
+
+def _content_result(
+    *,
+    text: str,
+    node: Node,
+    meta: GenerationMeta,
+    audit: dict[str, Any],
+    conflicts: list[Conflict],
+    report: QualityReport,
+    context: ContentContext | None,
+    session: Session,
+    direction: str | None = None,
+    ledger_patch: LedgerPatch | None = None,
+) -> NodeContentRead:
+    diff = (
+        describe_patch(session, node.project_id, ledger_patch)
+        if ledger_patch is not None
+        else None
+    )
+    note = (
+        render_patch_note(ledger_patch, direction=direction, diff=diff)
+        if ledger_patch is not None
+        else None
+    )
+    return NodeContentRead(
+        content=text,
+        node=node_to_read(node),
+        meta=meta,
+        audit=TextAuditRead.model_validate(audit),
+        conflicts=_conflict_reads(conflicts),
+        quality=_quality_read(report),
+        context_manifest=context.manifest() if context else None,
+        ledger_patch=ledger_patch,
+        patch_hash=patch_hash(ledger_patch) if ledger_patch is not None else None,
+        direction_note=note,
     )
 
 
@@ -624,7 +848,19 @@ def content_brief(
     project = _get_project_or_404(session, node.project_id)
     contract = compile_style_contract(project)
     has_content = bool((node.content or "").strip())
+    active_path = compute_active_path(session, node.project_id)
     meta: GenerationMeta | None = None
+    ledger_conflicts = (
+        audit_direction(
+            session,
+            project,
+            node,
+            payload.direction or "",
+            active_path,
+        )
+        if (payload.direction or "").strip()
+        else []
+    )
 
     if payload.use_ai and has_content:
         system, user = build_content_directions_prompt(
@@ -688,6 +924,27 @@ def content_brief(
         DirectionConflictRead(**item)
         for item in detect_direction_conflicts(contract, payload.direction)
     ]
+    path_nodes = {item.id: item for item in active_path}
+    unsynced_jobs = ledger_sync.latest_jobs_by_node(
+        session,
+        project.id,
+        node_ids=set(path_nodes),
+        statuses=ledger_sync.UNSYNCED_STATUSES,
+    )
+    unsynced_chapters = [
+        LedgerSyncWarningRead(
+            node_id=job.node_id,
+            node_title=path_nodes[job.node_id].title,
+            chapter_index=index + 1,
+            status=job.status,
+            attempts=int(job.attempts or 0),
+            last_error_code=job.last_error_code,
+            last_error_message=job.last_error_message,
+        )
+        for index, node_item in enumerate(active_path)
+        for job in unsynced_jobs
+        if job.node_id == node_item.id
+    ]
     return ContentBriefRead(
         directions=directions,
         conflicts=conflicts,
@@ -703,6 +960,119 @@ def content_brief(
         ],
         has_content=has_content,
         meta=meta,
+        ledger_conflicts=_conflict_reads(ledger_conflicts),
+        unsynced_chapters=unsynced_chapters,
+    )
+
+
+@router.post(
+    "/nodes/{node_id}/content:direction:patch",
+    response_model=DirectionPatchRead,
+)
+def create_content_direction_patch(
+    node_id: str,
+    payload: DirectionPatchRequest,
+    session: Session = Depends(get_db),
+) -> DirectionPatchRead:
+    """方向与台账冲突后，把用户理由翻译成一次性 LedgerPatch。
+
+    模型失败/超时/字段非法都返回 `needs_fix`，不阻塞改方向或去台账页；
+    只有补丁能解释全部方向冲突时才返回 `ok`。
+    """
+    node = _get_node_or_404(session, node_id)
+    project = _get_project_or_404(session, node.project_id)
+    active_path = compute_active_path(session, node.project_id)
+    conflicts = audit_direction(
+        session, project, node, payload.direction, active_path
+    )
+    if not conflicts:
+        return DirectionPatchRead(
+            status="needs_fix",
+            reason="这个方向与叙事台账没有冲突，不需要补丁；可直接生成。",
+        )
+
+    valid_facts, valid_relations, open_events = ledger.collect_valid(
+        session, project.id, active_path, node.id
+    )
+    setting_items = session.scalars(
+        select(SettingItem).where(SettingItem.project_id == project.id)
+    ).all()
+    system, user = build_direction_patch_prompt(
+        project=project,
+        node=node,
+        direction=payload.direction,
+        reason=payload.reason,
+        conflicts=conflicts,
+        facts=valid_facts,
+        relations=valid_relations,
+        events=open_events,
+        settings=list(setting_items),
+    )
+    settings = get_settings()
+    provider = build_provider(settings)
+    try:
+        service = LLMService(
+            provider=provider,
+            session=session,
+            project_id=project.id,
+            max_output_tokens=min(settings.max_output_tokens, 1600),
+        )
+        parsed, _ = service.generate_json(
+            endpoint="nodes:content:direction:patch",
+            system=system,
+            user=user,
+            task="ledger_patch",
+        )
+    except AppError as exc:
+        return DirectionPatchRead(
+            status="needs_fix",
+            reason=f"无法自动生成补丁：{exc.message}",
+            conflicts=_conflict_reads(conflicts),
+        )
+    finally:
+        close = getattr(provider, "close", None)
+        if callable(close):
+            close()
+
+    patch, reason = parse_direction_patch_output(parsed)
+    if patch is None:
+        return DirectionPatchRead(
+            status="needs_fix",
+            reason=reason,
+            conflicts=_conflict_reads(conflicts),
+        )
+
+    try:
+        overlay = build_overlay(
+            session,
+            project,
+            patch,
+            direction=payload.direction,
+            node_id=node.id,
+        )
+    except AppError as exc:
+        return DirectionPatchRead(
+            status="needs_fix",
+            reason=f"补丁校验失败：{exc.message}",
+            conflicts=_conflict_reads(conflicts),
+        )
+
+    remaining = audit_direction(
+        session, project, node, payload.direction, active_path, overlay=overlay
+    )
+    if remaining:
+        return DirectionPatchRead(
+            status="needs_fix",
+            reason="补丁没有解释全部台账冲突，请补充更具体的理由或去台账页修改。",
+            conflicts=_conflict_reads(remaining),
+        )
+
+    diff = describe_patch(session, project.id, patch)
+    return DirectionPatchRead(
+        status="ok",
+        patch=patch,
+        patch_hash=patch_hash(patch),
+        diff=_patch_diff_read(diff),
     )
 
 
@@ -712,49 +1082,69 @@ def generate_node_content(
     payload: ContentGenerateRequest,
     session: Session = Depends(get_db),
 ) -> NodeContentRead:
-    """AI 起草正文并写回节点（设计说明 3.3 / 5.2）。"""
+    """AI 起草正文；先过台账冲突，再过去 AI 味门禁。"""
     node = _get_node_or_404(session, node_id)
     project = _get_project_or_404(session, node.project_id)
     active_path = compute_active_path(session, node.project_id)
-    system, user = build_content_prompt(
+    text, meta, audit, conflicts, report, context, overlay = _run_content_pipeline(
         project=project,
         node=node,
+        session=session,
         active_path=active_path,
         mode="generate",
-        instruction=payload.instruction,
-        direction=payload.direction,
-        relaxed_rule_ids=payload.relaxed_rule_ids,
-    )
-    user = apply_generation_settings(user, session, project, payload.settings)
-    text, meta = _generate_text(
-        project=project,
-        session=session,
+        payload=payload,
         endpoint="nodes:content:generate",
-        system=system,
-        user=user,
-    )
-    audit = TextAuditRead.model_validate(
-        audit_text(text, compile_style_contract(project))
+        ledger_patch=payload.ledger_patch,
     )
 
     if payload.preview:
-        return NodeContentRead(
-            content=text,
-            node=node_to_read(node),
+        return _content_result(
+            text=text,
+            node=node,
             meta=meta,
             audit=audit,
+            conflicts=conflicts,
+            report=report,
+            context=context,
+            session=session,
+            direction=payload.direction,
+            ledger_patch=payload.ledger_patch,
         )
 
-    record_revision(session, node)
-    node.content = text
-    if payload.writing_mode is not None:
-        node.writing_mode = payload.writing_mode
-    session.commit()
-    return NodeContentRead(
-        content=text,
-        node=node_to_read(node),
+    if report.blocked:
+        raise AppError(
+            409,
+            "CONTENT_CONFLICTS_UNRESOLVED",
+            "台账冲突未清零，不能写入正文；请先手动修改并重新检查。",
+        )
+
+    try:
+        record_revision(session, node)
+        node.content = text
+        if payload.writing_mode is not None:
+            node.writing_mode = payload.writing_mode
+        if overlay is not None and payload.ledger_patch is not None:
+            commit_overlay(session, project, node, overlay)
+            save_committed_patch(
+                session, node.id, payload.ledger_patch, patch_hash(payload.ledger_patch)
+            )
+        else:
+            clear_committed_patch(session, node.id)
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    return _content_result(
+        text=text,
+        node=node,
         meta=meta,
         audit=audit,
+        conflicts=conflicts,
+        report=report,
+        context=context,
+        session=session,
+        direction=payload.direction,
+        ledger_patch=payload.ledger_patch,
     )
 
 
@@ -764,52 +1154,115 @@ def polish_node_content(
     payload: ContentGenerateRequest,
     session: Session = Depends(get_db),
 ) -> NodeContentRead:
-    """AI 润色已有正文并写回节点（设计说明 3.3 / 5.2）。"""
+    """AI 润色已有正文；先过台账冲突，再过去 AI 味门禁。"""
     node = _get_node_or_404(session, node_id)
     if not (node.content or "").strip():
         raise AppError(422, "CONTENT_REQUIRED", "正文为空，先写一段再来润色", False)
 
     project = _get_project_or_404(session, node.project_id)
     active_path = compute_active_path(session, node.project_id)
-    system, user = build_content_prompt(
+    text, meta, audit, conflicts, report, context, overlay = _run_content_pipeline(
         project=project,
         node=node,
+        session=session,
         active_path=active_path,
         mode="polish",
-        instruction=payload.instruction,
-        direction=payload.direction,
-        relaxed_rule_ids=payload.relaxed_rule_ids,
-    )
-    user = apply_generation_settings(user, session, project, payload.settings)
-    text, meta = _generate_text(
-        project=project,
-        session=session,
+        payload=payload,
         endpoint="nodes:content:polish",
-        system=system,
-        user=user,
-    )
-    audit = TextAuditRead.model_validate(
-        audit_text(text, compile_style_contract(project))
+        ledger_patch=payload.ledger_patch,
     )
 
     if payload.preview:
-        return NodeContentRead(
-            content=text,
-            node=node_to_read(node),
+        return _content_result(
+            text=text,
+            node=node,
             meta=meta,
             audit=audit,
+            conflicts=conflicts,
+            report=report,
+            context=context,
+            session=session,
+            direction=payload.direction,
+            ledger_patch=payload.ledger_patch,
         )
 
-    record_revision(session, node)
-    node.content = text
-    if payload.writing_mode is not None:
-        node.writing_mode = payload.writing_mode
-    session.commit()
-    return NodeContentRead(
-        content=text,
-        node=node_to_read(node),
+    if report.blocked:
+        raise AppError(
+            409,
+            "CONTENT_CONFLICTS_UNRESOLVED",
+            "台账冲突未清零，不能写入正文；请先手动修改并重新检查。",
+        )
+
+    try:
+        record_revision(session, node)
+        node.content = text
+        if payload.writing_mode is not None:
+            node.writing_mode = payload.writing_mode
+        if overlay is not None and payload.ledger_patch is not None:
+            commit_overlay(session, project, node, overlay)
+            save_committed_patch(
+                session, node.id, payload.ledger_patch, patch_hash(payload.ledger_patch)
+            )
+        else:
+            clear_committed_patch(session, node.id)
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+    return _content_result(
+        text=text,
+        node=node,
         meta=meta,
         audit=audit,
+        conflicts=conflicts,
+        report=report,
+        context=context,
+        session=session,
+        direction=payload.direction,
+        ledger_patch=payload.ledger_patch,
+    )
+
+
+@router.post("/nodes/{node_id}/content:audit", response_model=ContentAuditRead)
+def audit_node_content(
+    node_id: str,
+    payload: ContentAuditRequest,
+    session: Session = Depends(get_db),
+) -> ContentAuditRead:
+    """对预览里手动编辑后的草稿复检冲突 + lint；不写库。"""
+    node = _get_node_or_404(session, node_id)
+    project = _get_project_or_404(session, node.project_id)
+    active_path = compute_active_path(session, node.project_id)
+    contract = compile_style_contract(project)
+    audit = audit_text(payload.content, contract)
+    overlay = (
+        build_overlay(session, project, payload.ledger_patch, node_id=node.id)
+        if payload.ledger_patch is not None
+        else None
+    )
+    conflicts = audit_draft(
+        session, project, node, payload.content, active_path, overlay=overlay
+    )
+    semantic = _semantic_check(
+        project=project,
+        node=node,
+        session=session,
+        active_path=active_path,
+        text=payload.content,
+        mode="generate",
+    )
+    report = build_report(
+        audit,
+        conflicts,
+        conflict_rounds=0,
+        lint_rounds=0,
+        semantic=semantic,
+    )
+    return ContentAuditRead(
+        content=payload.content,
+        audit=TextAuditRead.model_validate(audit),
+        conflicts=_conflict_reads(conflicts),
+        quality=_quality_read(report),
     )
 
 
@@ -829,35 +1282,314 @@ def list_node_revisions(
     return NodeRevisionList(revisions=[revision_to_read(row) for row in rows])
 
 
-@router.patch("/nodes/{node_id}", response_model=NodeRead)
+@router.patch("/nodes/{node_id}", response_model=NodeSaveRead)
 def update_node(
     node_id: str,
     payload: NodeUpdate,
+    background_tasks: BackgroundTasks,
     session: Session = Depends(get_db),
-) -> NodeRead:
-    """改标题/摘要/核心/正文/写作模式/排序/画布位置。"""
+) -> NodeSaveRead:
+    """改标题/摘要/核心/正文/写作模式/排序/画布位置。
+
+    12.11：可选的 `ledger_patch` 随最终正文一起提交：后端重算 hash、用最终
+    正文复检冲突，同一事务写正文 + `node_revisions` + 补丁（事件/事实/关系）。
+
+    12.12 两条通道：
+    - `ledger_sync="gate"`：先提取台账（最多 3 次），成功才在同一事务写正文、
+      版本、台账、补丁；失败回滚且不写正文，返回 `LEDGER_SYNC_FAILED`。
+    - `ledger_sync="background"`（默认）：正文 + 任务行同事务，后台重试并显示状态。
+    无 `ledger_sync` 时默认 background，保持旧客户端兼容。
+    """
     node = _get_node_or_404(session, node_id)
     data: dict[str, Any] = payload.model_dump(exclude_unset=True)
+    patch = payload.ledger_patch
+    provided_hash = payload.patch_hash
+    sync_mode = payload.ledger_sync or "background"
+    idempotency_key = payload.idempotency_key
+    allow_empty = bool(payload.allow_empty)
+    patch_action = payload.patch_not_applied_action
+    for field in (
+        "ledger_patch",
+        "patch_hash",
+        "ledger_sync",
+        "idempotency_key",
+        "allow_empty",
+        "patch_not_applied_action",
+    ):
+        data.pop(field, None)
+
+    # 幂等：重复请求直接返回已有任务与节点，不重复写版本。
+    if idempotency_key:
+        existing_job = ledger_sync.find_job_by_idempotency(
+            session, node.id, idempotency_key
+        )
+        if existing_job is not None:
+            return NodeSaveRead(
+                **node_to_read(node).model_dump(),
+                ledger_sync=ledger_sync_job_to_read(
+                    existing_job, node_title=node.title
+                ),
+            )
 
     # 数据库 NOT NULL 的列，显式传 null 视为参数错误，而不是清空。
     for field in ("title", "summary", "writing_mode", "order_index"):
         if field in data and data[field] is None:
             raise AppError(422, "VALIDATION_ERROR", "该字段不能为空")
 
-    if "content" in data and data["content"] != node.content:
-        record_revision(session, node)
+    overlay: LedgerOverlay | None = None
+    if patch is not None:
+        expected_hash = patch_hash(patch)
+        if provided_hash and provided_hash != expected_hash:
+            raise AppError(
+                422,
+                "LEDGER_PATCH_HASH_MISMATCH",
+                "补丁指纹不一致，请重新生成补丁后再保存",
+            )
+        final_content = data.get("content", node.content)
+        if not (final_content or "").strip():
+            raise AppError(
+                422,
+                "LEDGER_PATCH_CONTENT_REQUIRED",
+                "带补丁保存时需要正文；请先写入正文再保存",
+            )
+        unapplied_events = find_unapplied_patch_events(final_content, patch)
+        if unapplied_events and patch_action is None:
+            raise AppError(
+                409,
+                "LEDGER_PATCH_NOT_APPLIED",
+                "补丁中的伏笔没有落到正文里，请选择是否仍然登记。",
+                False,
+                details={
+                    "events": unapplied_events,
+                    "can_review": True,
+                },
+            )
+        if unapplied_events and patch_action == "cancel":
+            raise AppError(
+                409,
+                "LEDGER_PATCH_CANCELLED",
+                "已取消保存，正文与补丁均未写入。",
+                False,
+                details={"events": unapplied_events},
+            )
+        if unapplied_events and patch_action == "discard":
+            # 作者选择丢弃补丁：后续按「无补丁保存」走，正文照常保存。
+            patch = None
+            provided_hash = None
+        if patch is not None:
+            project = _get_project_or_404(session, node.project_id)
+            active_path = compute_active_path(session, node.project_id)
+            overlay = build_overlay(session, project, patch, node_id=node.id)
+            conflicts = audit_draft(
+                session,
+                project,
+                node,
+                final_content,
+                active_path,
+                overlay=overlay,
+            )
+            if conflicts:
+                raise AppError(
+                    409,
+                    "CONTENT_CONFLICTS_UNRESOLVED",
+                    "最终正文仍有未放行的台账冲突，未保存；请修改正文后重试。",
+                )
 
+    content_changed = "content" in data and data["content"] != node.content
+
+    if sync_mode == "gate":
+        project = _get_project_or_404(session, node.project_id)
+        final_content = data.get("content", node.content)
+        if not (final_content or "").strip():
+            raise AppError(
+                422,
+                "LEDGER_TEXT_REQUIRED",
+                "AI 稿为空，无法同步台账；请先写入正文再保存",
+                False,
+            )
+        context = ledger_sync.build_extraction_context(
+            session,
+            project,
+            node,
+            patch=patch,
+            use_committed_marker=False,
+        )
+        prompt_project_id = project.id
+        prompt_project_title = project.title
+        prompt_node_title = node.title
+        prompt_node_summary = node.summary
+        prompt_text = (final_content or "").strip()
+        factory = session_factory_for(session)
+        # 提取期间不持有 SQLite 读事务：llm_calls 由独立 session 提交。
+        session.rollback()
+        try:
+            outcome = run_ledger_extraction(
+                project_id=prompt_project_id,
+                project_title=prompt_project_title,
+                node_title=prompt_node_title,
+                node_summary=prompt_node_summary,
+                text=prompt_text,
+                existing_summary=context.existing_summary,
+                strict=True,
+                allow_empty=allow_empty,
+                session_factory=factory,
+            )
+        except AppError as exc:
+            session.rollback()
+            attempts = int(exc.details.get("attempts") or 0)
+            last_code = str(exc.details.get("last_error_code") or exc.code)
+            last_message = str(
+                exc.details.get("last_error_message") or exc.message
+            )
+            if exc.code == "LEDGER_EXTRACTION_EMPTY":
+                raise AppError(
+                    409,
+                    "LEDGER_EXTRACTION_EMPTY",
+                    exc.message,
+                    True,
+                    details={
+                        "mode": "gate",
+                        "attempts": attempts,
+                        "last_error_code": last_code,
+                        "last_error_message": last_message,
+                        "can_confirm_empty": True,
+                        "no_changes": False,
+                    },
+                ) from exc
+            raise AppError(
+                502,
+                "LEDGER_SYNC_FAILED",
+                "台账同步失败，正文未保存；可重试同步或复制正文",
+                bool(exc.details.get("retryable", exc.retryable)),
+                details={
+                    "mode": "gate",
+                    "attempts": attempts,
+                    "last_error_code": last_code,
+                    "last_error_message": last_message,
+                },
+            ) from exc
+
+        # 提取成功：正文、版本、台账、补丁、任务同一事务提交。
+        node = _get_node_or_404(session, node_id)
+        project = _get_project_or_404(session, node.project_id)
+        revision = record_revision(session, node) if content_changed else None
+        parsed = outcome.parsed
+        dropped = 0
+        if patch is not None:
+            parsed, dropped = filter_extraction_for_patch(parsed, patch)
+        counts = ledger.apply_extraction(
+            session, project, node, parsed, source="confirmed_text"
+        )
+        skipped = sum(
+            int(part.get("skipped", 0)) for part in counts.values()
+        )
+        if dropped:
+            counts["facts"]["skipped"] += dropped
+        deferred = ledger.mark_due_events_deferred(
+            session, project.id, node.id
+        )
+        for field, value in data.items():
+            setattr(node, field, value)
+        if patch is not None:
+            gate_overlay = build_overlay(
+                session, project, patch, node_id=node.id
+            )
+            commit_overlay(session, project, node, gate_overlay)
+        # gate 已在本次保存内完成提取并提交补丁；标记的使命结束，立即清除，
+        # 避免旧的补丁继续过滤后续 `ledger:extract`。失败路径在提交前返回，不会走到这里。
+        clear_committed_patch(session, node.id)
+        ledger_sync.cancel_open_jobs(session, node.id)
+        job = ledger_sync.create_job(
+            session,
+            project_id=node.project_id,
+            node_id=node.id,
+            content_hash_value=ledger_sync.content_hash(node.content),
+            mode="gate",
+            revision_id=revision.id if revision is not None else None,
+            idempotency_key=idempotency_key,
+            patch_hash_value=patch_hash(patch) if patch is not None else None,
+        )
+        job.status = "succeeded"
+        job.attempts = outcome.attempts
+        job.skipped = skipped
+        job.result_json = json.dumps(
+            {
+                "counts": counts,
+                "deferred_count": deferred,
+                "no_changes": outcome.no_changes,
+                "reason": outcome.reason,
+                "accepted_empty": outcome.accepted_empty,
+                "skipped": skipped,
+            },
+            ensure_ascii=False,
+        )
+        job.finished_at = utc_now_iso()
+        try:
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+        return NodeSaveRead(
+            **node_to_read(node).model_dump(),
+            ledger_sync=ledger_sync_job_to_read(
+                job, node_title=node.title
+            ),
+        )
+
+    # background：正文 + 任务行同事务；响应后由后台任务提取。
+    project = _get_project_or_404(session, node.project_id)
+    revision = None
+    if content_changed:
+        ledger_sync.cancel_open_jobs(session, node.id)
+        revision = record_revision(session, node)
     for field, value in data.items():
         setattr(node, field, value)
+    if patch is not None:
+        if overlay is None:
+            overlay = build_overlay(session, project, patch, node_id=node.id)
+        commit_overlay(session, project, node, overlay)
+        save_committed_patch(session, node.id, patch, patch_hash(patch))
+    elif content_changed:
+        # 无补丁的手动保存不再沿用上一次补丁的提取豁免。
+        clear_committed_patch(session, node.id)
 
-    session.commit()
-    return node_to_read(node)
+    job = None
+    if content_changed and (node.content or "").strip():
+        job = ledger_sync.create_job(
+            session,
+            project_id=node.project_id,
+            node_id=node.id,
+            content_hash_value=ledger_sync.content_hash(node.content),
+            mode="background",
+            revision_id=revision.id if revision is not None else None,
+            idempotency_key=idempotency_key,
+            patch_hash_value=patch_hash(patch) if patch is not None else None,
+        )
+    try:
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
+
+    if job is not None:
+        factory = session_factory_for(session)
+        background_tasks.add_task(ledger_sync.run_job, job.id, factory)
+    return NodeSaveRead(
+        **node_to_read(node).model_dump(),
+        ledger_sync=(
+            ledger_sync_job_to_read(job, node_title=node.title)
+            if job is not None
+            else None
+        ),
+    )
 
 
 @router.delete("/nodes/{node_id}", status_code=status.HTTP_204_NO_CONTENT)
 def remove_node(node_id: str, session: Session = Depends(get_db)) -> Response:
-    """删除节点及其子分支（数据库外键级联）。"""
+    """删除节点及其子分支（数据库外键级联），同时清理补丁提交标记。"""
     node = _get_node_or_404(session, node_id)
+    for removed_id in collect_subtree_ids(session, node.id):
+        clear_committed_patch(session, removed_id)
     delete_node(session, node)
     session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

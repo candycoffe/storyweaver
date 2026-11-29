@@ -925,12 +925,23 @@ def render_final_reminder(contract: StyleContract) -> str:
 
 
 def render_story_facts(project: Project) -> str:
-    """故事事实：只给事实，不给写法；写法句在渲染层隔离。"""
+    """故事事实：只给事实，不给写法；写法句在渲染层隔离。
+
+    `story_bible_meta_json.planned_fields` 中的字段按「计划」渲染：
+    生成时可以参考，但不能当作已经发生的既成事实。
+    """
     bible = load_json(project.story_bible_json) or {}
+    meta = load_json(getattr(project, "story_bible_meta_json", None)) or {}
+    planned = {
+        str(field)
+        for field in meta.get("planned_fields", [])
+        if str(field) in {"logline", "characters", "world", "rules", "ending_direction"}
+    }
     lines = ["【故事事实】"]
     logline = _as_text(bible.get("logline"))
     if logline:
-        lines.append(f"Logline：{logline}")
+        marker = "（计划中，尚未发生）" if "logline" in planned else ""
+        lines.append(f"Logline{marker}：{logline}")
     for field_name, label in (
         ("characters", "人物"),
         ("world", "世界"),
@@ -943,6 +954,8 @@ def render_story_facts(project: Project) -> str:
         cleaned, removed = filter_style_sentences(raw)
         if cleaned:
             suffix = f"（已隔离 {removed} 句写法说明）" if removed else ""
+            if field_name in planned:
+                suffix += "（计划中，尚未发生；按计划写，不当作既成事实）"
             lines.append(f"{label}{suffix}：{cleaned}")
     if len(lines) == 1:
         lines.append("（暂无故事事实）")
@@ -1030,6 +1043,35 @@ _FATIGUE_WORDS = (
 _SIMILE_RE = re.compile(r"像|仿佛|如同|宛如|好似")
 _EXCLAMATION_RE = re.compile(r"[！!]")
 _PUNCTUATION_RE = re.compile(r"——|—|：|；|:|;")
+
+# 新增规则按误报代价分组：
+# - 硬错（error）：助手腔/元话语、第一人称外泄；
+# - 高置信句式（warning）：二元对照、疲劳词、比喻/标点/感叹号密度、
+#   重复短语、段末升华、三重排比、段落均一、段首主题句、同构句式、万能修饰词；
+# - 低置信节奏（info）：句长分布偏均匀。
+_TRIPLE_PARALLEL_PATTERNS = (
+    re.compile(
+        r"(?:有的|有人)[^。！？\n]{0,18}(?:有的|有人)[^。！？\n]{0,18}(?:有的|有人)"
+    ),
+    re.compile(
+        r"(?:一会儿|一时)[^。！？\n]{0,18}(?:一会儿|一时)[^。！？\n]{0,18}(?:一会儿|一时)"
+    ),
+    re.compile(r"首先[^。！？\n]{0,24}其次[^。！？\n]{0,24}(?:最后|再次)"),
+    re.compile(r"第一[^。！？\n]{0,18}第二[^。！？\n]{0,18}第三"),
+    re.compile(r"是[^。！？\n，]{1,10}，是[^。！？\n，]{1,10}，也是"),
+)
+_FILLER_ADVERBS = (
+    "深深地",
+    "静静地",
+    "缓缓地",
+    "轻轻地",
+    "默默地",
+    "微微",
+    "悄然",
+    "无声地",
+    "下意识地",
+    "不由自主地",
+)
 
 
 @dataclass(frozen=True)
@@ -1300,6 +1342,129 @@ def audit_text(
             )
         )
         elevation_count += 1
+
+    # 9) 三重排比/三段列举：AI 爱把意思凑成整齐的三段。
+    triple_count = 0
+    for pattern in _TRIPLE_PARALLEL_PATTERNS:
+        for match in list(pattern.finditer(raw))[:2]:
+            if triple_count >= 3:
+                break
+            issues.append(
+                _audit_issue(
+                    raw,
+                    rule_id="ai.triple_parallel",
+                    label="三重排比/三段列举",
+                    severity="warning",
+                    start=match.start(),
+                    end=match.end(),
+                    suggestion="删掉一层，或改成两项对照、一个具体动作。",
+                )
+            )
+            triple_count += 1
+        if triple_count >= 3:
+            break
+
+    # 10) 段落长度均一：多段像同一个模板切出来。
+    if len(paragraphs) >= 4:
+        p_lengths = [len(re.sub(r"\s", "", item)) for item in paragraphs]
+        p_mean = sum(p_lengths) / len(p_lengths)
+        p_variance = (
+            sum((length - p_mean) ** 2 for length in p_lengths) / len(p_lengths)
+        )
+        p_cv = (p_variance**0.5 / p_mean) if p_mean else 0
+        if p_cv < 0.22:
+            issues.append(
+                _audit_issue(
+                    raw,
+                    rule_id="ai.uniform_paragraphs",
+                    label="段落长度偏均一",
+                    severity="warning",
+                    start=0,
+                    end=0,
+                    excerpt=(
+                        f"（整体）{len(paragraphs)} 段，平均 {p_mean:.0f} 字，"
+                        f"变异系数 {p_cv:.2f}"
+                    ),
+                    suggestion="允许一段只有一两句；长短段交错，不要每段一样厚。",
+                )
+            )
+
+    # 11) 段首主题句连用：连续三段都用一句短判断开头。
+    topic_run = 0
+    topic_best = 0
+    for paragraph in paragraphs:
+        first_parts = re.split(r"(?<=[。！？!?])", paragraph)
+        first_sentence = next(
+            (item.strip() for item in first_parts if item.strip()), ""
+        )
+        is_topic = (
+            bool(first_sentence)
+            and len(first_sentence) <= 14
+            and first_sentence[-1:] in "。！？!?"
+        )
+        topic_run = topic_run + 1 if is_topic else 0
+        topic_best = max(topic_best, topic_run)
+    if topic_best >= 3:
+        issues.append(
+            _audit_issue(
+                raw,
+                rule_id="ai.topic_sentence_openers",
+                label="段首主题句连用",
+                severity="warning",
+                start=0,
+                end=0,
+                excerpt=f"（整体）连续 {topic_best} 段以短判断句开头",
+                suggestion="让段首直接落在动作/对话/物件上，不要每段先给结论。",
+            )
+        )
+
+    # 12) 连续同构句式：连着四句同一主语、句长接近。
+    iso_run = 1
+    iso_best = 1
+    for index in range(1, len(sentences)):
+        prev_sentence = sentences[index - 1]
+        current_sentence = sentences[index]
+        same_open = (
+            prev_sentence[:1] in {"他", "她", "它"}
+            and prev_sentence[:1] == current_sentence[:1]
+        )
+        similar = abs(lengths[index] - lengths[index - 1]) <= 3
+        if same_open and similar:
+            iso_run += 1
+            iso_best = max(iso_best, iso_run)
+        else:
+            iso_run = 1
+    if iso_best >= 4:
+        issues.append(
+            _audit_issue(
+                raw,
+                rule_id="ai.isomorphic_sentences",
+                label="连续同构句式",
+                severity="warning",
+                start=0,
+                end=0,
+                excerpt=f"（整体）连续 {iso_best} 句同一起头、句长接近",
+                suggestion="换主语、并句或插入短句，打破同一节拍。",
+            )
+        )
+
+    # 13) 万能修饰词：高频副词把动作磨平。
+    filler_matches: list[re.Match[str]] = []
+    for word in _FILLER_ADVERBS:
+        filler_matches.extend(re.finditer(re.escape(word), raw))
+    if len(filler_matches) >= 3:
+        first = min(filler_matches, key=lambda match: match.start())
+        issues.append(
+            _audit_issue(
+                raw,
+                rule_id="ai.filler_adverbs",
+                label=f"万能修饰词偏多（{len(filler_matches)} 处）",
+                severity="warning",
+                start=first.start(),
+                end=first.end(),
+                suggestion="删掉副词，直接用动作和物件表达程度。",
+            )
+        )
 
     issues.sort(key=lambda item: (item.start, item.rule_id))
     limited = issues[:limit]

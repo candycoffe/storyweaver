@@ -47,6 +47,8 @@ class Project(Base):
     writing_style_json: Mapped[Optional[str]] = mapped_column(Text)
     visual_style_json: Mapped[Optional[str]] = mapped_column(Text)
     story_bible_json: Mapped[Optional[str]] = mapped_column(Text)
+    # 12.13：故事事实的审计元信息（计划字段、retcon 起点、最近审计时间）。
+    story_bible_meta_json: Mapped[Optional[str]] = mapped_column(Text)
     generation_settings_json: Mapped[Optional[str]] = mapped_column(Text)
     active_node_id: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
@@ -255,3 +257,201 @@ class AppConfig(Base):
 
     key: Mapped[str] = mapped_column(Text, primary_key=True)
     value: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+# --- v0.2 叙事台账（设计说明第 4 节 / 12.3） ---
+# 三张表都是「确认正文的派生数据」：确认后自动写入，无待确认/待裁决队列。
+# 版本化靠 status=superseded + valid_to_node，而不是删除旧条目。
+
+
+class NarrativeFact(Base):
+    __tablename__ = "narrative_facts"
+    __table_args__ = (
+        CheckConstraint(
+            "subject_type IN ('character','scene','prop','world')",
+            name="ck_facts_subject_type",
+        ),
+        CheckConstraint(
+            "status IN ('active','superseded')", name="ck_facts_status"
+        ),
+        CheckConstraint(
+            "confidence IN ('fact','inferred')", name="ck_facts_confidence"
+        ),
+        CheckConstraint(
+            "source IN ('confirmed_text','model_declared','author')",
+            name="ck_facts_source",
+        ),
+        Index("ix_facts_project", "project_id", "status"),
+        Index("ix_facts_subject", "project_id", "subject_name"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    subject_type: Mapped[str] = mapped_column(Text, nullable=False)
+    subject_id: Mapped[Optional[str]] = mapped_column(Text)
+    subject_name: Mapped[str] = mapped_column(Text, nullable=False)
+    predicate: Mapped[str] = mapped_column(Text, nullable=False)
+    value: Mapped[str] = mapped_column(Text, nullable=False)
+    valid_from_node: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="SET NULL")
+    )
+    valid_to_node: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="SET NULL")
+    )
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="active", server_default=text("'active'")
+    )
+    confidence: Mapped[str] = mapped_column(
+        Text, nullable=False, default="fact", server_default=text("'fact'")
+    )
+    evidence: Mapped[Optional[str]] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+    updated_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
+    )
+
+
+class CharacterRelation(Base):
+    __tablename__ = "character_relations"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('active','superseded')", name="ck_relations_status"
+        ),
+        Index("ix_relations_project", "project_id", "status"),
+        Index("ix_relations_pair", "project_id", "a_name", "b_name"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    a_name: Mapped[str] = mapped_column(Text, nullable=False)
+    b_name: Mapped[str] = mapped_column(Text, nullable=False)
+    surface: Mapped[Optional[str]] = mapped_column(Text)
+    true_relation: Mapped[Optional[str]] = mapped_column(Text)
+    known_by_json: Mapped[Optional[str]] = mapped_column(Text)
+    facade: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    evidence: Mapped[Optional[str]] = mapped_column(Text)
+    valid_from_node: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="SET NULL")
+    )
+    valid_to_node: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="SET NULL")
+    )
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="active", server_default=text("'active'")
+    )
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+    updated_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
+    )
+
+
+class LedgerSyncJob(Base):
+    """正文保存后的台账同步任务（设计说明 12.12）。
+
+    `pending/running` 任务在启动时补跑；同一章新保存会把旧任务标 `cancelled`。
+    任务完成前校验节点当前正文 hash，不一致则丢弃，避免过期结果写库。
+    """
+
+    __tablename__ = "ledger_sync_jobs"
+    __table_args__ = (
+        CheckConstraint("mode IN ('gate','background')", name="ck_sync_jobs_mode"),
+        CheckConstraint(
+            "status IN ('pending','running','succeeded','failed','partial','cancelled')",
+            name="ck_sync_jobs_status",
+        ),
+        Index("ix_sync_jobs_project", "project_id", "status"),
+        Index("ix_sync_jobs_node", "node_id"),
+        Index(
+            "ux_sync_jobs_idempotency",
+            "node_id",
+            "idempotency_key",
+            unique=True,
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    node_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="CASCADE"), nullable=False
+    )
+    # 保存前旧正文的版本快照 id；新正文本身要到下一次保存才成为 revision。
+    revision_id: Mapped[Optional[str]] = mapped_column(Text)
+    content_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    # 本次保存携带的补丁指纹；stale/cancelled 完成时只清自己的 marker。
+    patch_hash: Mapped[Optional[str]] = mapped_column(Text)
+    mode: Mapped[str] = mapped_column(
+        Text, nullable=False, default="background", server_default=text("'background'")
+    )
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="pending", server_default=text("'pending'")
+    )
+    attempts: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    last_error_code: Mapped[Optional[str]] = mapped_column(Text)
+    last_error_message: Mapped[Optional[str]] = mapped_column(Text)
+    next_retry_at: Mapped[Optional[str]] = mapped_column(Text)
+    # 幂等键不进入设计说明字段表，但「重复请求返回已有结果」需要可查询的落点。
+    idempotency_key: Mapped[Optional[str]] = mapped_column(Text)
+    # 部分成功：跳过条目数 + 计数快照，供台账页展示。
+    skipped: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    result_json: Mapped[Optional[str]] = mapped_column(Text)
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+    finished_at: Mapped[Optional[str]] = mapped_column(Text)
+
+
+class NarrativeEvent(Base):
+    __tablename__ = "narrative_events"
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('foreshadow','twist','reveal','payoff')",
+            name="ck_events_kind",
+        ),
+        CheckConstraint(
+            "state IN ('planned','planted','recovered')",
+            name="ck_events_state",
+        ),
+        Index("ix_events_project", "project_id", "state"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    keywords_json: Mapped[Optional[str]] = mapped_column(Text)
+    related_json: Mapped[Optional[str]] = mapped_column(Text)
+    state: Mapped[str] = mapped_column(
+        Text, nullable=False, default="planned", server_default=text("'planned'")
+    )
+    planted_node: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="SET NULL")
+    )
+    planned_reveal_node: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="SET NULL")
+    )
+    recovered_node: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="SET NULL")
+    )
+    review_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    last_reviewed_at: Mapped[Optional[str]] = mapped_column(Text)
+    defer_reason: Mapped[Optional[str]] = mapped_column(Text)
+    evidence: Mapped[Optional[str]] = mapped_column(Text)
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+    updated_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
+    )

@@ -5,6 +5,7 @@ interface ApiErrorPayload {
     code?: string
     message?: string
     retryable?: boolean
+    [key: string]: unknown
   }
 }
 
@@ -13,13 +14,22 @@ export class ApiError extends Error {
   readonly code: string
   readonly status: number
   readonly retryable: boolean
+  /** 结构化补充字段，如台账同步失败的 attempts / last_error_code。 */
+  readonly details: Record<string, unknown>
 
-  constructor(message: string, code: string, status: number, retryable = false) {
+  constructor(
+    message: string,
+    code: string,
+    status: number,
+    retryable = false,
+    details: Record<string, unknown> = {},
+  ) {
     super(message)
     this.name = 'ApiError'
     this.code = code
     this.status = status
     this.retryable = retryable
+    this.details = details
   }
 }
 
@@ -40,17 +50,20 @@ export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> 
     let code = 'HTTP_ERROR'
     let message = `请求失败（HTTP ${response.status}）`
     let retryable = false
+    let details: Record<string, unknown> = {}
 
     try {
       const payload = (await response.json()) as ApiErrorPayload
-      code = payload.error?.code ?? code
-      message = payload.error?.message ?? message
-      retryable = payload.error?.retryable ?? retryable
+      const error = payload.error ?? {}
+      code = typeof error.code === 'string' ? error.code : code
+      message = typeof error.message === 'string' ? error.message : message
+      retryable = typeof error.retryable === 'boolean' ? error.retryable : retryable
+      details = { ...error }
     } catch {
       // 响应不是 JSON 时保留默认错误信息。
     }
 
-    throw new ApiError(message, code, response.status, retryable)
+    throw new ApiError(message, code, response.status, retryable, details)
   }
 
   if (response.status === 204) {

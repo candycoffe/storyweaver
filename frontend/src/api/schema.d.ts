@@ -58,9 +58,51 @@ export interface paths {
         put?: never;
         /**
          * Generate Story Bible
-         * @description 生成故事圣经预览（设计说明 5.1 / 7）。
+         * @description 无正文时重新规划故事事实（设计说明 12.13）。
+         *
+         *     只读标题、灵感、本次内容边界与内容素材；不读主题、旧故事事实、正文与台账。
          */
         post: operations["generate_story_bible_api_v1_projects__project_id__story_bible_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/story-bible:sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync Story Bible
+         * @description 有正文时只从当前路径增补故事事实；不改旧值、不裁决冲突。
+         */
+        post: operations["sync_story_bible_api_v1_projects__project_id__story_bible_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/story-bible:audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Audit Story Bible
+         * @description 有正文、手动改故事事实：只审计改动字段，逐字段给裁决建议。
+         */
+        post: operations["audit_story_bible_api_v1_projects__project_id__story_bible_audit_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -317,6 +359,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/{node_id}/content:direction:patch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Content Direction Patch
+         * @description 方向与台账冲突后，把用户理由翻译成一次性 LedgerPatch。
+         *
+         *     模型失败/超时/字段非法都返回 `needs_fix`，不阻塞改方向或去台账页；
+         *     只有补丁能解释全部方向冲突时才返回 `ok`。
+         */
+        post: operations["create_content_direction_patch_api_v1_nodes__node_id__content_direction_patch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{node_id}/content:generate": {
         parameters: {
             query?: never;
@@ -328,7 +393,7 @@ export interface paths {
         put?: never;
         /**
          * Generate Node Content
-         * @description AI 起草正文并写回节点（设计说明 3.3 / 5.2）。
+         * @description AI 起草正文；先过台账冲突，再过去 AI 味门禁。
          */
         post: operations["generate_node_content_api_v1_nodes__node_id__content_generate_post"];
         delete?: never;
@@ -348,9 +413,29 @@ export interface paths {
         put?: never;
         /**
          * Polish Node Content
-         * @description AI 润色已有正文并写回节点（设计说明 3.3 / 5.2）。
+         * @description AI 润色已有正文；先过台账冲突，再过去 AI 味门禁。
          */
         post: operations["polish_node_content_api_v1_nodes__node_id__content_polish_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}/content:audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Audit Node Content
+         * @description 对预览里手动编辑后的草稿复检冲突 + lint；不写库。
+         */
+        post: operations["audit_node_content_api_v1_nodes__node_id__content_audit_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -389,7 +474,7 @@ export interface paths {
         post?: never;
         /**
          * Remove Node
-         * @description 删除节点及其子分支（数据库外键级联）。
+         * @description 删除节点及其子分支（数据库外键级联），同时清理补丁提交标记。
          */
         delete: operations["remove_node_api_v1_nodes__node_id__delete"];
         options?: never;
@@ -397,6 +482,15 @@ export interface paths {
         /**
          * Update Node
          * @description 改标题/摘要/核心/正文/写作模式/排序/画布位置。
+         *
+         *     12.11：可选的 `ledger_patch` 随最终正文一起提交：后端重算 hash、用最终
+         *     正文复检冲突，同一事务写正文 + `node_revisions` + 补丁（事件/事实/关系）。
+         *
+         *     12.12 两条通道：
+         *     - `ledger_sync="gate"`：先提取台账（最多 3 次），成功才在同一事务写正文、
+         *       版本、台账、补丁；失败回滚且不写正文，返回 `LEDGER_SYNC_FAILED`。
+         *     - `ledger_sync="background"`（默认）：正文 + 任务行同事务，后台重试并显示状态。
+         *     无 `ledger_sync` 时默认 background，保持旧客户端兼容。
          */
         patch: operations["update_node_api_v1_nodes__node_id__patch"];
         trace?: never;
@@ -706,6 +800,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ledger
+         * @description 台账列表；默认只返回 active，可带 node_id 标记当前有效性。
+         */
+        get: operations["get_ledger_api_v1_projects__project_id__ledger_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/ledger:extract": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Extract Ledger
+         * @description 确认正文后自动提取并写入台账（无二次确认）。
+         */
+        post: operations["extract_ledger_api_v1_projects__project_id__ledger_extract_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/ledger:update": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Update Ledger
+         * @description 手动新增/编辑台账条目；写来源记为 author。
+         */
+        post: operations["update_ledger_api_v1_projects__project_id__ledger_update_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/ledger:resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve Ledger
+         * @description 作废/恢复事实或关系；埋设/回收/评估未回收伏笔。
+         */
+        post: operations["resolve_ledger_api_v1_projects__project_id__ledger_resolve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/ledger:sync-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Ledger Sync Jobs
+         * @description 每个章节最新一条同步任务；默认只列未同步完成的状态。
+         */
+        get: operations["list_ledger_sync_jobs_api_v1_projects__project_id__ledger_sync_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/ledger:sync-jobs/{job_id}:retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retry Ledger Sync Job
+         * @description 手动重试失败/部分成功的后台任务；失败等用户动作，不自动重试。
+         */
+        post: operations["retry_ledger_sync_job_api_v1_projects__project_id__ledger_sync_jobs__job_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -750,6 +964,72 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddEventOperation */
+        AddEventOperation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_event";
+            /**
+             * Kind
+             * @default foreshadow
+             * @enum {string}
+             */
+            kind: "foreshadow" | "twist" | "reveal" | "payoff";
+            /** Description */
+            description: string;
+            /** Related */
+            related?: string[];
+            /** Keywords */
+            keywords?: string[];
+            /**
+             * State
+             * @default planned
+             * @enum {string}
+             */
+            state: "planned" | "planted" | "recovered";
+            /** Planned Reveal Node */
+            planned_reveal_node?: string | null;
+            evidence: components["schemas"]["PatchEvidence"];
+        };
+        /** AddFactOperation */
+        AddFactOperation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "add_fact";
+            /**
+             * Subject Type
+             * @default character
+             * @enum {string}
+             */
+            subject_type: "character" | "scene" | "prop" | "world";
+            /** Subject Name */
+            subject_name: string;
+            /** Predicate */
+            predicate: string;
+            /** Value */
+            value: string;
+            /**
+             * Confidence
+             * @default fact
+             * @enum {string}
+             */
+            confidence: "fact" | "inferred";
+            evidence: components["schemas"]["PatchEvidence"];
+        };
+        /**
+         * AllowedConflict
+         * @description 本次审计放行的一条冲突；不写数据库。
+         */
+        AllowedConflict: {
+            /** Rule Id */
+            rule_id: string;
+            /** Entity */
+            entity: string;
+        };
         /**
          * AuditIssueRead
          * @description 一条生成后体检问题；start/end 是原文坐标，聚合问题用 0/0。
@@ -810,6 +1090,57 @@ export interface components {
              */
             kept_with_children: number;
         };
+        /**
+         * ConflictRead
+         * @description 草稿与台账的一条冲突；`excerpt` 是草稿句子，`ledger_entry` 是台账证据。
+         */
+        ConflictRead: {
+            /** Rule Id */
+            rule_id: string;
+            /** Label */
+            label: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "error" | "warning" | "info";
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Excerpt */
+            excerpt: string;
+            /** Ledger Entry */
+            ledger_entry: string;
+            /** Suggestion */
+            suggestion: string;
+            /**
+             * Entity
+             * @default
+             */
+            entity: string;
+        };
+        /**
+         * ContentAuditRead
+         * @description 手动编辑后的复检结果；`quality.blocked=false` 才允许替换。
+         */
+        ContentAuditRead: {
+            /** Content */
+            content: string;
+            audit: components["schemas"]["TextAuditRead"];
+            /** Conflicts */
+            conflicts?: components["schemas"]["ConflictRead"][];
+            quality: components["schemas"]["QualityReportRead"];
+        };
+        /**
+         * ContentAuditRequest
+         * @description 对预览里手动编辑后的草稿重新做冲突 + lint 检查，不写库。
+         */
+        ContentAuditRequest: {
+            /** Content */
+            content: string;
+            ledger_patch?: components["schemas"]["LedgerPatch"] | null;
+        };
         /** ContentBriefRead */
         ContentBriefRead: {
             /** Directions */
@@ -821,6 +1152,10 @@ export interface components {
             /** Has Content */
             has_content: boolean;
             meta?: components["schemas"]["GenerationMeta"] | null;
+            /** Ledger Conflicts */
+            ledger_conflicts?: components["schemas"]["ConflictRead"][];
+            /** Unsynced Chapters */
+            unsynced_chapters?: components["schemas"]["LedgerSyncWarningRead"][];
         };
         /**
          * ContentBriefRequest
@@ -857,6 +1192,35 @@ export interface components {
              */
             preview: boolean;
             settings?: components["schemas"]["GenerationSettings"] | null;
+            ledger_patch?: components["schemas"]["LedgerPatch"] | null;
+        };
+        /**
+         * ContextBlockRead
+         * @description 上下文清单的一条；`dropped` 表示因预算被丢弃。
+         */
+        ContextBlockRead: {
+            /** Id */
+            id: string;
+            /** Priority */
+            priority: number;
+            /** Label */
+            label: string;
+            /** Chars */
+            chars: number;
+            /** Source */
+            source: string;
+            /** Revision */
+            revision?: string | null;
+            /**
+             * Dropped
+             * @default false
+             */
+            dropped: boolean;
+            /**
+             * Temporary
+             * @default false
+             */
+            temporary: boolean;
         };
         /** DirectionConflictRead */
         DirectionConflictRead: {
@@ -866,6 +1230,35 @@ export interface components {
             label: string;
             /** Positive */
             positive: string;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * DirectionPatchRead
+         * @description `ok` 时返回补丁；`needs_fix` 时返回原因，仍可改方向或去台账页。
+         */
+        DirectionPatchRead: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "needs_fix";
+            patch?: components["schemas"]["LedgerPatch"] | null;
+            /** Patch Hash */
+            patch_hash?: string | null;
+            diff?: components["schemas"]["LedgerPatchDiffRead"] | null;
+            /** Reason */
+            reason?: string | null;
+            /** Conflicts */
+            conflicts?: components["schemas"]["ConflictRead"][];
+        };
+        /**
+         * DirectionPatchRequest
+         * @description 方向与台账冲突后，用户补充理由，由模型翻译成一次性补丁。
+         */
+        DirectionPatchRequest: {
+            /** Direction */
+            direction: string;
             /** Reason */
             reason: string;
         };
@@ -898,6 +1291,20 @@ export interface components {
             missing_prompt_shots: number[];
             /** Warnings */
             warnings: string[];
+        };
+        /**
+         * FramingOperation
+         * @description 幻觉/回忆/传闻/不可靠叙述等一次性写法；不写数据库。
+         */
+        FramingOperation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "framing";
+            /** Description */
+            description: string;
+            evidence: components["schemas"]["PatchEvidence"];
         };
         /**
          * GenerationMeta
@@ -954,6 +1361,322 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** LedgerEventRead */
+        LedgerEventRead: {
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "foreshadow" | "twist" | "reveal" | "payoff";
+            /** Description */
+            description: string;
+            /** Keywords */
+            keywords: string[];
+            /** Related */
+            related: string[];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "planned" | "planted" | "recovered";
+            /** Planted Node */
+            planted_node: string | null;
+            /** Planned Reveal Node */
+            planned_reveal_node: string | null;
+            /** Recovered Node */
+            recovered_node: string | null;
+            /** Review Count */
+            review_count: number;
+            /** Last Reviewed At */
+            last_reviewed_at: string | null;
+            /** Defer Reason */
+            defer_reason: string | null;
+            /** Evidence */
+            evidence: string | null;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /** LedgerExtractRead */
+        LedgerExtractRead: {
+            /** Counts */
+            counts: {
+                [key: string]: {
+                    [key: string]: number;
+                };
+            };
+            /**
+             * Deferred Count
+             * @default 0
+             */
+            deferred_count: number;
+            /** Conflicts */
+            conflicts?: components["schemas"]["ConflictRead"][];
+            /** Facts */
+            facts?: components["schemas"]["LedgerFactRead"][];
+            /** Relations */
+            relations?: components["schemas"]["LedgerRelationRead"][];
+            /** Events */
+            events?: components["schemas"]["LedgerEventRead"][];
+        };
+        /** LedgerExtractRequest */
+        LedgerExtractRequest: {
+            /** Node Id */
+            node_id: string;
+            /** Text */
+            text?: string | null;
+            /**
+             * Source
+             * @default confirmed_text
+             * @enum {string}
+             */
+            source: "confirmed_text" | "model_declared";
+            ledger_patch?: components["schemas"]["LedgerPatch"] | null;
+        };
+        /** LedgerFactRead */
+        LedgerFactRead: {
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /** Subject Type */
+            subject_type: string;
+            /** Subject Id */
+            subject_id: string | null;
+            /** Subject Name */
+            subject_name: string;
+            /** Predicate */
+            predicate: string;
+            /** Value */
+            value: string;
+            /** Valid From Node */
+            valid_from_node: string | null;
+            /** Valid To Node */
+            valid_to_node: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "superseded";
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "fact" | "inferred";
+            /** Evidence */
+            evidence: string | null;
+            /** Source */
+            source: string;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+            /**
+             * Valid At Node
+             * @default true
+             */
+            valid_at_node: boolean;
+        };
+        /**
+         * LedgerPatch
+         * @description 一次性生成补丁；字段与设计说明 12.11 第 2 节一致。
+         */
+        LedgerPatch: {
+            /** Operations */
+            operations?: (components["schemas"]["AddEventOperation"] | components["schemas"]["AddFactOperation"] | components["schemas"]["SupersedeFactOperation"] | components["schemas"]["UpdateKnownByOperation"] | components["schemas"]["FramingOperation"])[];
+            /** Allow Conflicts */
+            allow_conflicts?: components["schemas"]["AllowedConflict"][];
+            /** Prompt Note */
+            prompt_note?: string | null;
+            /** Summary */
+            summary?: string | null;
+        };
+        /**
+         * LedgerPatchDiffRead
+         * @description 补丁 diff；由后端确定性拼接，不用模型写说明。
+         */
+        LedgerPatchDiffRead: {
+            /** Added Events */
+            added_events?: string[];
+            /** Added Facts */
+            added_facts?: string[];
+            /** Superseded Facts */
+            superseded_facts?: string[];
+            /** Known By Updates */
+            known_by_updates?: string[];
+            /** Allowed Conflicts */
+            allowed_conflicts?: string[];
+            /** Prompt Note */
+            prompt_note?: string | null;
+            /** Summary */
+            summary?: string | null;
+        };
+        /** LedgerRead */
+        LedgerRead: {
+            /** Node Id */
+            node_id?: string | null;
+            /** Facts */
+            facts?: components["schemas"]["LedgerFactRead"][];
+            /** Relations */
+            relations?: components["schemas"]["LedgerRelationRead"][];
+            /** Events */
+            events?: components["schemas"]["LedgerEventRead"][];
+        };
+        /** LedgerRelationRead */
+        LedgerRelationRead: {
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /** A Name */
+            a_name: string;
+            /** B Name */
+            b_name: string;
+            /** Surface */
+            surface: string | null;
+            /** True Relation */
+            true_relation: string | null;
+            /** Known By */
+            known_by: {
+                [key: string]: boolean;
+            };
+            /** Facade */
+            facade: boolean;
+            /** Evidence */
+            evidence: string | null;
+            /** Valid From Node */
+            valid_from_node: string | null;
+            /** Valid To Node */
+            valid_to_node: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "superseded";
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+            /**
+             * Valid At Node
+             * @default true
+             */
+            valid_at_node: boolean;
+        };
+        /** LedgerResolveRequest */
+        LedgerResolveRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fact" | "relation" | "event";
+            /** Id */
+            id: string;
+            /** Action */
+            action: string;
+            /** Node Id */
+            node_id?: string | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** LedgerSyncJobList */
+        LedgerSyncJobList: {
+            /** Jobs */
+            jobs?: components["schemas"]["LedgerSyncJobRead"][];
+        };
+        /**
+         * LedgerSyncJobRead
+         * @description 一次台账同步任务的可见状态（设计说明 12.12）。
+         */
+        LedgerSyncJobRead: {
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /** Node Id */
+            node_id: string;
+            /** Node Title */
+            node_title?: string | null;
+            /** Revision Id */
+            revision_id: string | null;
+            /** Content Hash */
+            content_hash: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "gate" | "background";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "running" | "succeeded" | "failed" | "partial" | "cancelled";
+            /** Attempts */
+            attempts: number;
+            /**
+             * Skipped
+             * @default 0
+             */
+            skipped: number;
+            /** Last Error Code */
+            last_error_code?: string | null;
+            /** Last Error Message */
+            last_error_message?: string | null;
+            /** Next Retry At */
+            next_retry_at?: string | null;
+            /** Created At */
+            created_at: string;
+            /** Finished At */
+            finished_at?: string | null;
+            /** Result */
+            result?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /**
+         * LedgerSyncWarningRead
+         * @description AI 生成前的未同步章节提示。
+         */
+        LedgerSyncWarningRead: {
+            /** Node Id */
+            node_id: string;
+            /** Node Title */
+            node_title: string;
+            /** Chapter Index */
+            chapter_index?: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "running" | "succeeded" | "failed" | "partial" | "cancelled";
+            /** Attempts */
+            attempts: number;
+            /** Last Error Code */
+            last_error_code?: string | null;
+            /** Last Error Message */
+            last_error_message?: string | null;
+        };
+        /** LedgerUpdateRequest */
+        LedgerUpdateRequest: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "fact" | "relation" | "event";
+            /** Id */
+            id?: string | null;
+            /** Node Id */
+            node_id?: string | null;
+            /** Data */
+            data?: {
+                [key: string]: unknown;
+            };
+        };
         /** NarrationRewriteRequest */
         NarrationRewriteRequest: {
             /** Instruction */
@@ -970,6 +1693,16 @@ export interface components {
             node: components["schemas"]["NodeRead"];
             meta: components["schemas"]["GenerationMeta"];
             audit?: components["schemas"]["TextAuditRead"] | null;
+            /** Conflicts */
+            conflicts?: components["schemas"]["ConflictRead"][];
+            quality?: components["schemas"]["QualityReportRead"] | null;
+            /** Context Manifest */
+            context_manifest?: components["schemas"]["ContextBlockRead"][] | null;
+            ledger_patch?: components["schemas"]["LedgerPatch"] | null;
+            /** Patch Hash */
+            patch_hash?: string | null;
+            /** Direction Note */
+            direction_note?: string | null;
         };
         /**
          * NodeCreate
@@ -1079,6 +1812,63 @@ export interface components {
             /** Created At */
             created_at: string;
         };
+        /**
+         * NodeSaveRead
+         * @description 保存响应：节点字段保持原样，额外返回本次触发的同步任务。
+         */
+        NodeSaveRead: {
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /** Parent Id */
+            parent_id: string | null;
+            /** Selected Child Id */
+            selected_child_id: string | null;
+            /** Title */
+            title: string;
+            /** Summary */
+            summary: string;
+            /** Core */
+            core: string | null;
+            /** Content */
+            content: string | null;
+            /**
+             * Writing Mode
+             * @enum {string}
+             */
+            writing_mode: "ai" | "human" | "polish";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "selected" | "branch";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "ai" | "human";
+            /** Generation Batch */
+            generation_batch: number | null;
+            /** Is Ending */
+            is_ending: boolean;
+            /** Order Index */
+            order_index: number;
+            /** Position X */
+            position_x: number | null;
+            /** Position Y */
+            position_y: number | null;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+            /**
+             * Is Placeholder
+             * @default false
+             */
+            is_placeholder: boolean;
+            ledger_sync?: components["schemas"]["LedgerSyncJobRead"] | null;
+        };
         /** NodeUpdate */
         NodeUpdate: {
             /** Title */
@@ -1097,6 +1887,27 @@ export interface components {
             position_x?: number | null;
             /** Position Y */
             position_y?: number | null;
+            ledger_patch?: components["schemas"]["LedgerPatch"] | null;
+            /** Patch Hash */
+            patch_hash?: string | null;
+            /** Ledger Sync */
+            ledger_sync?: ("gate" | "background") | null;
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+            /** Allow Empty */
+            allow_empty?: boolean | null;
+            /** Patch Not Applied Action */
+            patch_not_applied_action?: ("register" | "discard" | "cancel") | null;
+        };
+        /**
+         * PatchEvidence
+         * @description 一条操作的理由证据：方向原文 + 台账条目。
+         */
+        PatchEvidence: {
+            /** Direction Quote */
+            direction_quote: string;
+            /** Ledger Entry */
+            ledger_entry: string;
         };
         /** ProjectCreate */
         ProjectCreate: {
@@ -1137,6 +1948,10 @@ export interface components {
             story_bible: {
                 [key: string]: unknown;
             } | null;
+            /** Story Bible Meta */
+            story_bible_meta: {
+                [key: string]: unknown;
+            } | null;
             generation_settings: components["schemas"]["GenerationSettings"] | null;
             /** Active Node Id */
             active_node_id: string | null;
@@ -1171,6 +1986,10 @@ export interface components {
             story_bible: {
                 [key: string]: unknown;
             } | null;
+            /** Story Bible Meta */
+            story_bible_meta: {
+                [key: string]: unknown;
+            } | null;
             generation_settings: components["schemas"]["GenerationSettings"] | null;
             /** Active Node Id */
             active_node_id: string | null;
@@ -1199,7 +2018,46 @@ export interface components {
             story_bible?: {
                 [key: string]: unknown;
             } | null;
+            story_bible_meta?: components["schemas"]["StoryBibleMetaUpdate"] | null;
             generation_settings?: components["schemas"]["GenerationSettings"] | null;
+        };
+        /**
+         * QualityReportRead
+         * @description 门禁报告：先冲突、后 lint、再语义；`blocked` 时禁止替换/确认。
+         */
+        QualityReportRead: {
+            /** Passed */
+            passed: boolean;
+            /** Blocked */
+            blocked: boolean;
+            /** Errors */
+            errors: number;
+            /** Warnings */
+            warnings: number;
+            /** Infos */
+            infos: number;
+            /** Conflict Count */
+            conflict_count: number;
+            /** Conflict Rounds */
+            conflict_rounds: number;
+            /** Lint Rounds */
+            lint_rounds: number;
+            /** Rewrite Rounds */
+            rewrite_rounds: number;
+            /**
+             * Semantic
+             * @default skipped
+             */
+            semantic: string;
+            /**
+             * Semantic Failures
+             * @default 0
+             */
+            semantic_failures: number;
+            /** Semantic Findings */
+            semantic_findings?: components["schemas"]["SemanticFindingRead"][];
+            /** Notes */
+            notes?: string[];
         };
         /** ReferenceImage */
         ReferenceImage: {
@@ -1226,6 +2084,27 @@ export interface components {
              * @default 0
              */
             removed_candidates: number;
+        };
+        /**
+         * SemanticFindingRead
+         * @description 语义体检的一条问题；FAIL 会触发重写，WARN 只提示。
+         */
+        SemanticFindingRead: {
+            /** Rule Id */
+            rule_id: string;
+            /** Label */
+            label: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "FAIL" | "WARN";
+            /** Excerpt */
+            excerpt: string;
+            /** Reason */
+            reason: string;
+            /** Suggestion */
+            suggestion: string;
         };
         /** SettingGenerateRead */
         SettingGenerateRead: {
@@ -1505,6 +2384,63 @@ export interface components {
             /** Continuity Note */
             continuity_note?: string | null;
         };
+        /** StoryBibleAuditFieldRead */
+        StoryBibleAuditFieldRead: {
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "logline" | "characters" | "world" | "tone" | "rules" | "ending_direction";
+            /** Old Value */
+            old_value: string;
+            /** New Value */
+            new_value: string;
+            /**
+             * Verdict
+             * @enum {string}
+             */
+            verdict: "no_conflict" | "text_wins" | "retcon" | "plan" | "uncertain";
+            /** Reason */
+            reason?: string | null;
+            /** Evidence */
+            evidence?: string | null;
+            /** Evidence Node Id */
+            evidence_node_id?: string | null;
+            /** Evidence Node Title */
+            evidence_node_title?: string | null;
+            /** Suggested Value */
+            suggested_value?: string | null;
+        };
+        /**
+         * StoryBibleAuditRead
+         * @description 逐字段冲突审计；`has_conflict=false` 时可直接保存。
+         */
+        StoryBibleAuditRead: {
+            /** Fields */
+            fields?: components["schemas"]["StoryBibleAuditFieldRead"][];
+            /**
+             * Has Conflict
+             * @default false
+             */
+            has_conflict: boolean;
+            /** Audited At */
+            audited_at?: string | null;
+            meta?: components["schemas"]["GenerationMeta"] | null;
+        };
+        /**
+         * StoryBibleAuditRequest
+         * @description 保存前只审计改动过的字段；未改字段不送模型。
+         */
+        StoryBibleAuditRequest: {
+            /** Changed Fields */
+            changed_fields?: {
+                [key: string]: string;
+            };
+            /** Old Story Bible */
+            old_story_bible?: {
+                [key: string]: unknown;
+            } | null;
+        };
         /**
          * StoryBibleGenerateRead
          * @description 生成结果只作为预览返回，不自动保存（设计说明 2.1）。
@@ -1518,9 +2454,61 @@ export interface components {
         };
         /** StoryBibleGenerateRequest */
         StoryBibleGenerateRequest: {
+            /**
+             * Mode
+             * @default plan
+             * @constant
+             */
+            mode: "plan";
             /** Instruction */
             instruction?: string | null;
             settings?: components["schemas"]["GenerationSettings"] | null;
+        };
+        /**
+         * StoryBibleMetaUpdate
+         * @description 保存故事事实时附带的审计结果（12.13）。
+         *
+         *     - `planned_fields`：用户选择「这是计划」的字段，生成时按计划渲染；
+         *     - `retcon_fields`：用户选择「只影响后续」的字段，后端写台账版本；
+         *     - `last_audited_at`：最近一次审计时间，由审计接口返回后原样回传。
+         */
+        StoryBibleMetaUpdate: {
+            /** Planned Fields */
+            planned_fields?: string[];
+            /** Retcon Fields */
+            retcon_fields?: string[];
+            /** Last Audited At */
+            last_audited_at?: string | null;
+        };
+        /**
+         * StoryBibleSyncRead
+         * @description 同步正文：只返回有增补的字段；`additions` 已是合并后的新值。
+         */
+        StoryBibleSyncRead: {
+            /** Additions */
+            additions?: {
+                [key: string]: string;
+            };
+            /** Evidence */
+            evidence?: {
+                [key: string]: string;
+            };
+            /**
+             * No Changes
+             * @default false
+             */
+            no_changes: boolean;
+            /**
+             * Chapter Count
+             * @default 0
+             */
+            chapter_count: number;
+            /**
+             * Content Chars
+             * @default 0
+             */
+            content_chars: number;
+            meta: components["schemas"]["GenerationMeta"];
         };
         /**
          * StoryTreeRead
@@ -1713,6 +2701,17 @@ export interface components {
             /** Check */
             check: string;
         };
+        /** SupersedeFactOperation */
+        SupersedeFactOperation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "supersede_fact";
+            /** Target Fact Id */
+            target_fact_id: string;
+            evidence: components["schemas"]["PatchEvidence"];
+        };
         /**
          * TextAuditRead
          * @description 确定性体检结果：问题清单 + 可观察统计；不产生“AI 味总分”。
@@ -1728,6 +2727,21 @@ export interface components {
             counts: {
                 [key: string]: number;
             };
+        };
+        /** UpdateKnownByOperation */
+        UpdateKnownByOperation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "update_known_by";
+            /** Relation Id */
+            relation_id: string;
+            /** Known By */
+            known_by: {
+                [key: string]: boolean;
+            };
+            evidence: components["schemas"]["PatchEvidence"];
         };
         /** ValidationError */
         ValidationError: {
@@ -1921,6 +2935,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StoryBibleGenerateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sync_story_bible_api_v1_projects__project_id__story_bible_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoryBibleSyncRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    audit_story_bible_api_v1_projects__project_id__story_bible_audit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoryBibleAuditRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoryBibleAuditRead"];
                 };
             };
             /** @description Validation Error */
@@ -2325,6 +3405,41 @@ export interface operations {
             };
         };
     };
+    create_content_direction_patch_api_v1_nodes__node_id__content_direction_patch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DirectionPatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectionPatchRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     generate_node_content_api_v1_nodes__node_id__content_generate_post: {
         parameters: {
             query?: never;
@@ -2382,6 +3497,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodeContentRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    audit_node_content_api_v1_nodes__node_id__content_audit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentAuditRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContentAuditRead"];
                 };
             };
             /** @description Validation Error */
@@ -2476,7 +3626,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["NodeRead"];
+                    "application/json": components["schemas"]["NodeSaveRead"];
                 };
             };
             /** @description Validation Error */
@@ -3178,6 +4328,210 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_ledger_api_v1_projects__project_id__ledger_get: {
+        parameters: {
+            query?: {
+                node_id?: string | null;
+                include_superseded?: boolean;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    extract_ledger_api_v1_projects__project_id__ledger_extract_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerExtractRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerExtractRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_ledger_api_v1_projects__project_id__ledger_update_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_ledger_api_v1_projects__project_id__ledger_resolve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LedgerResolveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_ledger_sync_jobs_api_v1_projects__project_id__ledger_sync_jobs_get: {
+        parameters: {
+            query?: {
+                include_finished?: boolean;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerSyncJobList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    retry_ledger_sync_job_api_v1_projects__project_id__ledger_sync_jobs__job_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerSyncJobRead"];
                 };
             };
             /** @description Validation Error */

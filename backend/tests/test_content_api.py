@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from fastapi.testclient import TestClient
 
+from app.errors import AppError
 from app.llm.base import LLMResult
 
 PROJECTS_URL = "/api/v1/projects"
@@ -286,6 +288,109 @@ def test_generate_includes_direction_and_relaxed_rule(
     assert "【本次例外】" in captured["user"]
     assert "R3 不成段内心戏" in captured["user"]
     assert "每个节点最多 1 句简短心理判断" not in captured["system"]
+
+
+def test_generate_preview_reports_semantic_pass(client: TestClient) -> None:
+    project_id = _create_project(client)
+    node = _create_node(client, project_id)
+
+    response = _generate(client, node["id"], preview=True)
+    assert response.status_code == 200, response.text
+    quality = response.json()["quality"]
+    assert quality["semantic"] == "pass"
+    assert quality["semantic_failures"] == 0
+    assert quality["semantic_findings"] == []
+
+
+def test_semantic_fail_triggers_rewrite(
+    client: TestClient, monkeypatch
+) -> None:
+    outputs = iter(["初稿。", "语义改写稿。"])
+    semantic_calls = {"count": 0}
+
+    class SemanticProvider:
+        name = "semantic"
+        model = "semantic"
+
+        def generate_text(
+            self, *, system: str, user: str, max_tokens: int, **kwargs: Any
+        ) -> LLMResult:
+            return LLMResult(text=next(outputs), model=self.model)
+
+        def generate_json(
+            self, *, task: str, **kwargs: Any
+        ) -> LLMResult:
+            if task == "semantic_audit":
+                semantic_calls["count"] += 1
+                payload = (
+                    {
+                        "findings": [
+                            {
+                                "rule_id": "semantic.hollow_assertion",
+                                "severity": "FAIL",
+                                "excerpt": "他觉得很孤独。",
+                                "reason": "只有抽象判断",
+                                "suggestion": "写一个具体动作",
+                            }
+                        ]
+                    }
+                    if semantic_calls["count"] == 1
+                    else {"findings": []}
+                )
+                return LLMResult(
+                    text=json.dumps(payload, ensure_ascii=False),
+                    model=self.model,
+                )
+            return LLMResult(text="{}", model=self.model)
+
+    monkeypatch.setattr(
+        "app.routers.tree.build_provider", lambda settings: SemanticProvider()
+    )
+    project_id = _create_project(client)
+    node = _create_node(client, project_id)
+
+    response = _generate(client, node["id"], preview=True)
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["content"] == "语义改写稿。"
+    assert body["quality"]["semantic"] == "pass"
+    assert body["quality"]["lint_rounds"] == 1
+    assert semantic_calls["count"] == 2
+
+
+def test_semantic_error_does_not_block(
+    client: TestClient, monkeypatch
+) -> None:
+    class BrokenSemanticProvider:
+        name = "broken"
+        model = "broken"
+
+        def generate_text(
+            self, *, system: str, user: str, max_tokens: int, **kwargs: Any
+        ) -> LLMResult:
+            return LLMResult(text="正文。", model=self.model)
+
+        def generate_json(
+            self, *, task: str, **kwargs: Any
+        ) -> LLMResult:
+            if task == "semantic_audit":
+                raise AppError(503, "SEMANTIC_DOWN", "语义体检不可用", False)
+            return LLMResult(text="{}", model=self.model)
+
+    monkeypatch.setattr(
+        "app.routers.tree.build_provider",
+        lambda settings: BrokenSemanticProvider(),
+    )
+    project_id = _create_project(client)
+    node = _create_node(client, project_id)
+
+    response = _generate(client, node["id"], preview=True)
+    assert response.status_code == 200, response.text
+    quality = response.json()["quality"]
+    assert quality["semantic"] == "error"
+    assert quality["blocked"] is False
+    assert quality["passed"] is True
+    assert any("跳过" in note for note in quality["notes"])
 
 
 def test_unknown_node_returns_404(client: TestClient) -> None:

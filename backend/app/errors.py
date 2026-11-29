@@ -11,7 +11,11 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
 class AppError(Exception):
-    """业务错误；由全局处理器转成统一错误结构。"""
+    """业务错误；由全局处理器转成统一错误结构。
+
+    `details` 用于结构化补充字段（如台账同步失败的 attempts / last_error_code），
+    会平铺在 `error` 对象里，保持旧客户端仍能读 code/message/retryable。
+    """
 
     def __init__(
         self,
@@ -19,23 +23,39 @@ class AppError(Exception):
         code: str,
         message: str,
         retryable: bool = False,
+        details: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(message)
         self.status_code = status_code
         self.code = code
         self.message = message
         self.retryable = retryable
+        self.details = details or {}
 
 
-def error_body(code: str, message: str, retryable: bool = False) -> dict[str, Any]:
-    """构造统一错误响应体。"""
-    return {"error": {"code": code, "message": message, "retryable": retryable}}
+def error_body(
+    code: str,
+    message: str,
+    retryable: bool = False,
+    details: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """构造统一错误响应体；details 平铺进 error。"""
+    body: dict[str, Any] = {
+        "code": code,
+        "message": message,
+        "retryable": retryable,
+    }
+    if details:
+        body.update(details)
+    return {"error": body}
 
 
 async def handle_app_error(_request: Request, exc: AppError) -> JSONResponse:
     return JSONResponse(
         status_code=exc.status_code,
-        content=error_body(exc.code, exc.message, exc.retryable),
+        content=error_body(
+            exc.code, exc.message, exc.retryable, details=exc.details
+        ),
     )
 
 

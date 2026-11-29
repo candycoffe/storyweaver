@@ -1,21 +1,33 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
-import { Loader2, Save, Sparkles } from 'lucide-react'
+import { Loader2, RefreshCw, Save, Sparkles } from 'lucide-react'
 import { useBlocker, useNavigate, useParams } from 'react-router-dom'
 import { z } from 'zod'
 
-import { useGenerateStoryBible } from '@/api/generation'
+import {
+  useAuditStoryBible,
+  useGenerateStoryBible,
+  useSyncStoryBible,
+} from '@/api/generation'
 import { useProject, useUpdateProject } from '@/api/projects'
 import { useStyleOptions } from '@/api/style'
+import { useStoryTree } from '@/api/tree'
 import type {
   GenerationSettings,
   Project,
   ProjectUpdate,
+  StoryBibleAuditField,
+  StoryBibleMetaUpdate,
+  StoryNode,
 } from '@/api/types'
 import { GenerationBriefDialog } from '@/components/generation/generation-brief-dialog'
 import { HelpButton } from '@/components/help/help-button'
 import { GenerationPreviewDialog } from '@/components/setup/generation-preview-dialog'
+import {
+  StoryBibleConflictDialog,
+  type StoryBibleConflictAction,
+} from '@/components/setup/story-bible-conflict-dialog'
 import { StyleProfileCard } from '@/components/setup/style-profile-card'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,12 +37,18 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
 import { useGenerationSettingsOverride } from '@/lib/generation-settings'
+import {
+  STORY_BIBLE_FIELD_KEYS,
+  type StoryBibleFieldKey,
+} from '@/lib/story-bible'
 import { DEFAULT_PROHIBITIONS, conflictMessages } from '@/lib/style-profile'
+import { countCharacters } from '@/lib/word-count'
 
 const setupSchema = z.object({
   title: z.string().trim().min(1, '请输入项目标题').max(200, '标题最多 200 字'),
@@ -51,6 +69,44 @@ const setupSchema = z.object({
 })
 
 type SetupFormValues = z.infer<typeof setupSchema>
+
+const BIBLE_FORM_KEYS = {
+  logline: 'bibleLogline',
+  characters: 'bibleCharacters',
+  world: 'bibleWorld',
+  tone: 'bibleTone',
+  rules: 'bibleRules',
+  ending_direction: 'bibleEndingDirection',
+} as const satisfies Record<StoryBibleFieldKey, keyof SetupFormValues>
+
+function bibleFromProject(project: Project): Record<string, string> {
+  const bible = project.story_bible ?? {}
+  return Object.fromEntries(
+    STORY_BIBLE_FIELD_KEYS.map((field) => [field, textValue(bible[field])]),
+  )
+}
+
+function bibleFromValues(values: SetupFormValues): Record<string, string> {
+  return Object.fromEntries(
+    STORY_BIBLE_FIELD_KEYS.map((field) => [
+      field,
+      textValue(values[BIBLE_FORM_KEYS[field]]),
+    ]),
+  )
+}
+
+function changedBibleFields(
+  project: Project,
+  values: SetupFormValues,
+): Record<string, string> {
+  const oldBible = bibleFromProject(project)
+  const newBible = bibleFromValues(values)
+  return Object.fromEntries(
+    STORY_BIBLE_FIELD_KEYS.filter(
+      (field) => oldBible[field].trim() !== newBible[field].trim(),
+    ).map((field) => [field, newBible[field]]),
+  )
+}
 
 function textValue(value: unknown): string {
   return typeof value === 'string' ? value : ''
@@ -185,20 +241,36 @@ interface GenerationPreview {
   title: string
   data: Record<string, unknown>
   oldData?: Record<string, string>
+  evidence?: Record<string, string>
   onApply: (edited: Record<string, unknown>) => void
+}
+
+interface PendingConflict {
+  fields: StoryBibleAuditField[]
+  values: SetupFormValues
+  navigateAfter: boolean
+  auditedAt: string | null
 }
 
 function SetupForm({ project }: { project: Project }) {
   const navigate = useNavigate()
   const updateProject = useUpdateProject()
   const generateBible = useGenerateStoryBible()
+  const syncBible = useSyncStoryBible()
+  const auditBible = useAuditStoryBible()
   const styleOptionsQuery = useStyleOptions()
+  const treeQuery = useStoryTree(project.id)
   const generationSettingsOverride = useGenerationSettingsOverride()
 
   const [saveError, setSaveError] = useState<string | null>(null)
   const [generationError, setGenerationError] = useState<string | null>(null)
+  const [generationMessage, setGenerationMessage] = useState<string | null>(
+    null,
+  )
   const [preview, setPreview] = useState<GenerationPreview | null>(null)
   const [bibleDialogOpen, setBibleDialogOpen] = useState(false)
+  const [syncConfirmOpen, setSyncConfirmOpen] = useState(false)
+  const [conflict, setConflict] = useState<PendingConflict | null>(null)
   const [shouldNavigate, setShouldNavigate] = useState(false)
   const [storyFactsOpen, setStoryFactsOpen] = useState(false)
 
@@ -223,6 +295,36 @@ function SetupForm({ project }: { project: Project }) {
     useWatch({ control, name: 'styleSampleSource' }) ?? null
   const styleProhibitions =
     useWatch({ control, name: 'styleProhibitions' }) ?? []
+  const title = useWatch({ control, name: 'title' }) ?? ''
+  const inspiration = useWatch({ control, name: 'inspiration' }) ?? ''
+
+  const pathNodes = useMemo(() => {
+    const tree = treeQuery.data
+    if (!tree) {
+      return []
+    }
+    const nodeMap = new Map(tree.nodes.map((node) => [node.id, node]))
+    return tree.active_path
+      .map((nodeId) => nodeMap.get(nodeId))
+      .filter((node): node is StoryNode => Boolean(node))
+  }, [treeQuery.data])
+  const contentNodes = useMemo(
+    () => pathNodes.filter((node) => Boolean(node.content?.trim())),
+    [pathNodes],
+  )
+  const contentChars = useMemo(
+    () =>
+      contentNodes.reduce(
+        (total, node) => total + countCharacters(node.content),
+        0,
+      ),
+    [contentNodes],
+  )
+  const hasContent = contentNodes.length > 0
+  const canPlan = Boolean(title.trim() && inspiration.trim())
+  const treeReady = !treeQuery.isPending && !treeQuery.isError
+  const generationBusy =
+    generateBible.isPending || syncBible.isPending || auditBible.isPending
 
   // 未保存离开时提示（设计说明 2.1）；保存成功后 isDirty 归零再导航，不会误触。
   const blocker = useBlocker(isDirty)
@@ -270,58 +372,146 @@ function SetupForm({ project }: { project: Project }) {
     return true
   }
 
-  const saveOnly = handleSubmit(async (values) => {
-    if (!validateStyle(values)) {
-      return
-    }
-    try {
-      const updated = await updateProject.mutateAsync({
-        projectId: project.id,
-        payload: buildUpdatePayload(project, values),
+  function applyBibleSelection(edited: Record<string, unknown>) {
+    for (const field of STORY_BIBLE_FIELD_KEYS) {
+      if (!(field in edited)) {
+        continue
+      }
+      setValue(BIBLE_FORM_KEYS[field], textValue(edited[field]), {
+        shouldDirty: true,
+        shouldValidate: true,
       })
-      reset(toFormValues(updated))
-    } catch (error) {
-      setSaveError(readableError(error, '保存失败，请稍后重试'))
     }
-  })
+    setStoryFactsOpen(true)
+    setPreview(null)
+  }
 
-  const saveAndGo = handleSubmit(async (values) => {
+  async function performSave(
+    values: SetupFormValues,
+    navigateAfter: boolean,
+    meta?: StoryBibleMetaUpdate,
+  ) {
+    const payload: ProjectUpdate = buildUpdatePayload(project, values)
+    if (meta) {
+      payload.story_bible_meta = meta
+    }
+    const updated = await updateProject.mutateAsync({
+      projectId: project.id,
+      payload,
+    })
+    reset(toFormValues(updated))
+    setPreview(null)
+    setConflict(null)
+    if (navigateAfter) {
+      setShouldNavigate(true)
+    }
+  }
+
+  async function handleSave(
+    values: SetupFormValues,
+    navigateAfter: boolean,
+  ) {
     if (!validateStyle(values)) {
       return
     }
+    const changedFields = changedBibleFields(project, values)
+    if (!hasContent || Object.keys(changedFields).length === 0) {
+      try {
+        await performSave(values, navigateAfter)
+      } catch (error) {
+        setSaveError(readableError(error, '保存失败，请稍后重试'))
+      }
+      return
+    }
+
     try {
-      const updated = await updateProject.mutateAsync({
+      const audit = await auditBible.mutateAsync({
         projectId: project.id,
-        payload: buildUpdatePayload(project, values),
+        changedFields,
+        oldStoryBible: bibleFromProject(project),
       })
-      reset(toFormValues(updated))
-      setShouldNavigate(true)
+      const conflictFields = (audit.fields ?? []).filter(
+        (field) => field.verdict !== 'no_conflict',
+      )
+      if (conflictFields.length > 0) {
+        setConflict({
+          fields: conflictFields,
+          values,
+          navigateAfter,
+          auditedAt: audit.audited_at ?? null,
+        })
+        return
+      }
+      await performSave(values, navigateAfter, {
+        planned_fields: [],
+        retcon_fields: [],
+        last_audited_at: audit.audited_at ?? null,
+      })
+    } catch (error) {
+      setSaveError(readableError(error, '保存前审计失败，请稍后重试'))
+    }
+  }
+
+  const saveOnly = handleSubmit((values) => handleSave(values, false))
+  const saveAndGo = handleSubmit((values) => handleSave(values, true))
+
+  async function handleConflictChoice(action: StoryBibleConflictAction) {
+    if (!conflict) {
+      return
+    }
+    setSaveError(null)
+    try {
+      if (action === 'edit_text') {
+        const target = conflict.fields.find((field) => field.evidence_node_id)
+        setConflict(null)
+        navigate(
+          target
+            ? `/projects/${project.id}/manuscript?node=${target.evidence_node_id}`
+            : `/projects/${project.id}/manuscript`,
+        )
+        return
+      }
+      if (action === 'text_wins') {
+        const nextValues = { ...conflict.values }
+        for (const field of conflict.fields) {
+          if (field.suggested_value != null) {
+            nextValues[BIBLE_FORM_KEYS[field.field]] = field.suggested_value
+          }
+        }
+        await performSave(nextValues, conflict.navigateAfter, {
+          planned_fields: [],
+          retcon_fields: [],
+          last_audited_at: conflict.auditedAt,
+        })
+        return
+      }
+
+      const fields = conflict.fields.map((field) => field.field)
+      await performSave(conflict.values, conflict.navigateAfter, {
+        planned_fields: action === 'plan' ? fields : [],
+        retcon_fields: action === 'retcon' ? fields : [],
+        last_audited_at: conflict.auditedAt,
+      })
     } catch (error) {
       setSaveError(readableError(error, '保存失败，请稍后重试'))
     }
-  })
+  }
 
   async function handleGenerateBible(settings?: GenerationSettings) {
     setGenerationError(null)
+    setGenerationMessage(null)
     const values = getValues()
-    if (!values.inspiration.trim()) {
-      setGenerationError('请先填写灵感 / 一句话故事')
+    if (!values.title.trim() || !values.inspiration.trim()) {
+      setGenerationError('请先填写标题和灵感 / 一句话故事')
       return
     }
     if (!validateStyle(values)) {
       return
     }
     // 生成前的故事事实快照：弹窗里只读展示，用来和新内容对比。
-    const oldBible = {
-      logline: values.bibleLogline,
-      characters: values.bibleCharacters,
-      world: values.bibleWorld,
-      tone: values.bibleTone,
-      rules: values.bibleRules,
-      ending_direction: values.bibleEndingDirection,
-    }
+    const oldBible = bibleFromValues(values)
     try {
-      // 故事事实用当前表单值：先保存，再生成，避免“屏幕上是新值、库里是旧值”。
+      // 先保存当前标题/灵感/内容边界，再按这些值重新规划。
       const updated = await updateProject.mutateAsync({
         projectId: project.id,
         payload: buildUpdatePayload(project, values),
@@ -331,35 +521,37 @@ function SetupForm({ project }: { project: Project }) {
         projectId: project.id,
         ...(settings ? { settings } : {}),
       })
-      const bible = result.story_bible as Record<string, unknown>
       setPreview({
         title: '生成故事事实',
-        data: bible,
+        data: result.story_bible as Record<string, unknown>,
         oldData: oldBible,
-        onApply: (edited) => {
-          setValue('bibleLogline', textValue(edited.logline), {
-            shouldDirty: true,
-            shouldValidate: true,
-          })
-          setValue('bibleCharacters', textValue(edited.characters), {
-            shouldDirty: true,
-          })
-          setValue('bibleWorld', textValue(edited.world), {
-            shouldDirty: true,
-          })
-          setValue('bibleTone', textValue(edited.tone), { shouldDirty: true })
-          setValue('bibleRules', textValue(edited.rules), {
-            shouldDirty: true,
-          })
-          setValue('bibleEndingDirection', textValue(edited.ending_direction), {
-            shouldDirty: true,
-          })
-          setStoryFactsOpen(true)
-          setPreview(null)
-        },
+        onApply: applyBibleSelection,
       })
     } catch (error) {
       setGenerationError(readableError(error, '生成故事事实失败，请稍后重试'))
+    }
+  }
+
+  async function handleSyncBible() {
+    setSyncConfirmOpen(false)
+    setGenerationError(null)
+    setGenerationMessage(null)
+    try {
+      const result = await syncBible.mutateAsync(project.id)
+      const additions = result.additions ?? {}
+      if (result.no_changes || Object.keys(additions).length === 0) {
+        setGenerationMessage('没有可补充的新事实')
+        return
+      }
+      setPreview({
+        title: '同步正文',
+        data: additions as Record<string, unknown>,
+        oldData: bibleFromValues(getValues()),
+        evidence: result.evidence as Record<string, string>,
+        onApply: applyBibleSelection,
+      })
+    } catch (error) {
+      setGenerationError(readableError(error, '同步正文失败，请稍后重试'))
     }
   }
 
@@ -375,7 +567,7 @@ function SetupForm({ project }: { project: Project }) {
         <Button
           type="button"
           variant="outline"
-          disabled={isSubmitting}
+          disabled={isSubmitting || generationBusy || updateProject.isPending}
           onClick={() => void saveOnly()}
         >
           {isSubmitting ? (
@@ -385,7 +577,10 @@ function SetupForm({ project }: { project: Project }) {
           )}
           保存
         </Button>
-        <Button type="submit" disabled={isSubmitting}>
+        <Button
+          type="submit"
+          disabled={isSubmitting || generationBusy || updateProject.isPending}
+        >
           {isSubmitting ? (
             <Loader2 aria-hidden="true" className="animate-spin" />
           ) : (
@@ -398,6 +593,9 @@ function SetupForm({ project }: { project: Project }) {
       {saveError ? <p className="text-sm text-destructive">{saveError}</p> : null}
       {generationError ? (
         <p className="text-sm text-destructive">{generationError}</p>
+      ) : null}
+      {generationMessage ? (
+        <p className="text-sm text-muted-foreground">{generationMessage}</p>
       ) : null}
 
       <Card>
@@ -447,20 +645,43 @@ function SetupForm({ project }: { project: Project }) {
                 >
                   {storyFactsOpen ? '收起' : '展开编辑'}
                 </Button>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={generateBible.isPending}
-                  onClick={() => setBibleDialogOpen(true)}
-                >
-                  {generateBible.isPending ? (
-                    <Loader2 className="animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Sparkles aria-hidden="true" />
-                  )}
-                  {generateBible.isPending ? '生成中…' : '生成故事事实'}
-                </Button>
+                {hasContent ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={syncBible.isPending || updateProject.isPending || !treeReady}
+                    onClick={() => setSyncConfirmOpen(true)}
+                  >
+                    {syncBible.isPending ? (
+                      <Loader2 className="animate-spin" aria-hidden="true" />
+                    ) : (
+                      <RefreshCw aria-hidden="true" />
+                    )}
+                    {syncBible.isPending ? '同步中…' : '同步正文'}
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={
+                      generateBible.isPending ||
+                      updateProject.isPending ||
+                      !treeReady ||
+                      !canPlan
+                    }
+                    title={!canPlan ? '请先填写标题和灵感' : undefined}
+                    onClick={() => setBibleDialogOpen(true)}
+                  >
+                    {generateBible.isPending ? (
+                      <Loader2 className="animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Sparkles aria-hidden="true" />
+                    )}
+                    {generateBible.isPending ? '生成中…' : '生成故事事实'}
+                  </Button>
+                )}
               </div>
             </div>
 
@@ -592,9 +813,49 @@ function SetupForm({ project }: { project: Project }) {
           title={preview.title}
           data={preview.data}
           oldData={preview.oldData}
+          evidence={preview.evidence}
           onApply={preview.onApply}
         />
       ) : null}
+
+      <Dialog
+        open={syncConfirmOpen}
+        onOpenChange={setSyncConfirmOpen}
+        title="同步正文"
+        description={`当前路径 ${pathNodes.length} 章，正文 ${contentChars} 字。只从正文补充新事实，不改已有内容。`}
+      >
+        <div className="flex justify-end gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setSyncConfirmOpen(false)}
+          >
+            取消
+          </Button>
+          <Button
+            type="button"
+            disabled={syncBible.isPending}
+            onClick={() => void handleSyncBible()}
+          >
+            {syncBible.isPending ? (
+              <Loader2 className="animate-spin" aria-hidden="true" />
+            ) : null}
+            开始同步
+          </Button>
+        </div>
+      </Dialog>
+
+      <StoryBibleConflictDialog
+        open={Boolean(conflict)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setConflict(null)
+          }
+        }}
+        fields={conflict?.fields ?? []}
+        pending={updateProject.isPending || auditBible.isPending}
+        onChoose={(action) => void handleConflictChoice(action)}
+      />
 
       {bibleDialogOpen ? (
         <GenerationBriefDialog

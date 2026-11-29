@@ -218,8 +218,14 @@ def build_content_prompt(
     instruction: str | None = None,
     direction: str | None = None,
     relaxed_rule_ids: list[str] | None = None,
+    ledger_block: str = "",
+    adjacent_block: str = "",
 ) -> tuple[str, str]:
-    """正文起草/润色提示词：合同在 system，事实/路径/方向/任务在 user，末尾复述。"""
+    """正文起草/润色提示词：合同在 system，事实/路径/方向/任务在 user，末尾复述。
+
+    `ledger_block`（P0 台账）与 `adjacent_block`（P2 前 3 章全文）由
+    `llm.context_pack` 装配；直接调用时不传即保持旧行为。
+    """
     action = "润色" if mode == "polish" else "起草"
     contract = compile_style_contract(project)
     active_contract = relax_contract(contract, relaxed_rule_ids)
@@ -294,16 +300,22 @@ def build_content_prompt(
             + "；这些规则本次不作为硬约束，其他合同仍然生效。\n\n"
         )
 
-    user = f"""{render_story_facts(project)}
+    extra_parts = [
+        part.strip()
+        for part in (ledger_block, adjacent_block)
+        if part and part.strip()
+    ]
+    extra_section = ("\n\n".join(extra_parts) + "\n\n") if extra_parts else ""
+    user = f"""{direction_block}{exception_block}{task}
+
+{render_story_facts(project)}
 
 {render_path_facts(active_path, node.id)}
 
-【当前节点】
+{extra_section}【当前节点】
 标题：{node.title}
 一句话事件：{node.summary}{summary_note}
 核心/作用：{node.core or '（未填写）'}
-
-{direction_block}{exception_block}{task}
 
 附加指令：{instruction or '（无）'}{reminder}"""
     return system, user
@@ -629,6 +641,63 @@ def build_opening_candidates_prompt(
 - 每个候选是“故事的第一件事/第一个场景”，不是整篇故事梗概；
 - 不引入故事圣经里没有的关键人物；候选语气符合文风坐标；
 - 优先从灵感、主题和故事事实里取材，不要空泛抒情。"""
+    return system, user
+
+
+def build_ledger_extraction_prompt(
+    *,
+    project: Project,
+    node: Node,
+    existing_summary: str,
+    text: str,
+) -> tuple[str, str]:
+    """从已确认正文提取台账变化（设计说明 12.3 写入源①）。"""
+    return build_ledger_extraction_prompt_text(
+        project_title=project.title,
+        node_title=node.title,
+        node_summary=node.summary,
+        existing_summary=existing_summary,
+        text=text,
+    )
+
+
+def build_ledger_extraction_prompt_text(
+    *,
+    project_title: str,
+    node_title: str,
+    node_summary: str,
+    existing_summary: str,
+    text: str,
+) -> tuple[str, str]:
+    """接受纯文本的 prompt 构造；提取期间不持有 ORM 读事务。"""
+    system = (
+        "你是中文故事的叙事台账提取助手。只从已确认正文中提取可复用的事实、"
+        "人物关系与伏笔/转折变化。只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
+        "没有证据的条目不要写；不确定的标为 inferred。"
+    )
+    user = f"""项目标题：{project_title}
+当前节点：{node_title}｜{node_summary}
+
+【已有台账｜避免重复；状态变化时复用相同 description】
+{existing_summary or '（暂无台账）'}
+
+【已确认正文】
+{text}
+
+输出 JSON：
+{{"no_changes": false, "reason": "",
+ "facts": [{{"subject_type": "character|scene|prop|world", "subject_name": "主体名", "predicate": "短谓词", "value": "值", "confidence": "fact|inferred", "evidence": "原文短句"}}],
+ "relations": [{{"a_name": "人物A", "b_name": "人物B", "surface": "表面关系", "true_relation": "真实关系/动机", "known_by": {{"人物名": true, "读者": true}}, "facade": false, "evidence": "原文短句"}}],
+ "events": [{{"kind": "foreshadow|twist|reveal|payoff", "description": "事件描述", "keywords": ["检索词1", "检索词2"], "related": ["人物或物件"], "state": "planned|planted|recovered", "evidence": "原文短句"}}]}}
+
+要求：
+- no_changes：本章确实没有新的可复用事实/关系/伏笔变化时为 true，并在 reason 用一句话说明原因；只有 no_changes=true 时 facts/relations/events 才允许全空。
+- no_changes=false 时至少写一条带证据的条目；不要为凑数写背景常识或重复已有台账。
+- facts：谓词用短词（status/location/knows/owns/goal/relationship 等）；只写正文明确写出或可稳妥推断的；背景常识不要写。
+- relations：只在正文给出关系信息时写；表面与真实不同或有演戏时 facade=true，known_by 写清谁知道真相。
+- events：伏笔用 foreshadow，计划中的反转用 twist，揭示用 reveal，回收用 payoff；keywords 用 2–4 个可在后文检索的词。
+- 已有伏笔状态推进时复用完全相同的 description，不要重复创建。
+- 不要输出解释或 Markdown。"""
     return system, user
 
 

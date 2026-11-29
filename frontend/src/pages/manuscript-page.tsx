@@ -1,16 +1,31 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Loader2, Pencil, RefreshCw, Save, Sparkles } from 'lucide-react'
-import { Link, useBlocker, useParams } from 'react-router-dom'
+import {
+  Link,
+  useBlocker,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom'
 
+import { ApiError } from '@/api/http'
+import { useLedgerSyncJobs } from '@/api/ledger'
 import { treeQueryKey, useStoryTree, useUpdateNode } from '@/api/tree'
-import type { StoryNode } from '@/api/types'
+import type {
+  LedgerPatch,
+  StoryNode,
+  UnappliedPatchEvent,
+} from '@/api/types'
 import { HelpButton } from '@/components/help/help-button'
 import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
+import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
+import { Toast } from '@/components/ui/toast'
 import { readableError } from '@/lib/errors'
+import { UNSYNCED_LABELS, findNodeJob } from '@/lib/ledger-sync'
 import { countCharacters } from '@/lib/word-count'
 import { cn } from '@/lib/utils'
 
@@ -23,8 +38,11 @@ type PendingIntent =
 /** 正文页：左目录 + 右全篇正文；默认阅读态，单章编辑，手动保存（设计说明 2.x）。 */
 export function ManuscriptPage() {
   const { projectId = '' } = useParams()
+  const [searchParams] = useSearchParams()
+  const focusNodeId = searchParams.get('node')
   const treeQuery = useStoryTree(projectId)
   const updateNode = useUpdateNode(projectId)
+  const syncJobsQuery = useLedgerSyncJobs(projectId)
   const queryClient = useQueryClient()
 
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -34,6 +52,31 @@ export function ManuscriptPage() {
   const [aiNodeId, setAiNodeId] = useState<string | null>(null)
   const [aiSession, setAiSession] = useState(0)
   const [activeChapterId, setActiveChapterId] = useState<string | null>(null)
+  // AI 预览应用的台账补丁：只随本章草稿保存提交，取消编辑/放弃草稿即丢弃。
+  const [appliedPatch, setAppliedPatch] = useState<{
+    nodeId: string
+    patch: LedgerPatch
+    patchHash: string | null
+  } | null>(null)
+  // AI 替换后的保存走 gate；保存成功/取消编辑后清除。
+  const [aiDraftNodeId, setAiDraftNodeId] = useState<string | null>(null)
+  const [saveKey, setSaveKey] = useState<string | null>(null)
+  const [patchNotApplied, setPatchNotApplied] = useState<{
+    nodeId: string
+    events: UnappliedPatchEvent[]
+  } | null>(null)
+  const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [syncFailure, setSyncFailure] = useState<{
+    nodeId: string
+    attempts: number
+    code: string
+    message: string
+    retryable: boolean
+  } | null>(null)
+  const [emptyConfirm, setEmptyConfirm] = useState<{
+    nodeId: string
+    attempts: number
+  } | null>(null)
 
   const nodes = useMemo(() => treeQuery.data?.nodes ?? [], [treeQuery.data?.nodes])
   const nodeMap = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes])
@@ -54,6 +97,21 @@ export function ManuscriptPage() {
   )
 
   const pathKey = pathNodes.map((node) => node.id).join('|')
+
+  useEffect(() => {
+    // 设置页「去改正文」会带 ?node=当前章节；只滚到目标章，不自动进入编辑。
+    if (!focusNodeId || !pathKey.split('|').includes(focusNodeId)) {
+      return
+    }
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(`chapter-${focusNodeId}`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+      setActiveChapterId(focusNodeId)
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [focusNodeId, pathKey])
 
   useEffect(() => {
     const ids = pathKey ? pathKey.split('|') : []
@@ -99,6 +157,14 @@ export function ManuscriptPage() {
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
   }, [dirty])
 
+  useEffect(() => {
+    if (!toastMessage) {
+      return
+    }
+    const timer = window.setTimeout(() => setToastMessage(null), 3200)
+    return () => window.clearTimeout(timer)
+  }, [toastMessage])
+
   function scrollToChapter(nodeId: string) {
     document.getElementById(`chapter-${nodeId}`)?.scrollIntoView({
       behavior: 'smooth',
@@ -115,6 +181,19 @@ export function ManuscriptPage() {
     setEditingId(nodeId)
     setDraft(node.content ?? '')
     setEditingError(null)
+    if (appliedPatch && appliedPatch.nodeId !== nodeId) {
+      setAppliedPatch(null)
+    }
+    if (aiDraftNodeId && aiDraftNodeId !== nodeId) {
+      setAiDraftNodeId(null)
+      setSaveKey(null)
+    }
+    if (syncFailure && syncFailure.nodeId !== nodeId) {
+      setSyncFailure(null)
+    }
+    if (emptyConfirm && emptyConfirm.nodeId !== nodeId) {
+      setEmptyConfirm(null)
+    }
     window.requestAnimationFrame(() => scrollToChapter(nodeId))
   }
 
@@ -122,6 +201,12 @@ export function ManuscriptPage() {
     setEditingId(null)
     setDraft('')
     setEditingError(null)
+    setAppliedPatch(null)
+    setAiDraftNodeId(null)
+    setSaveKey(null)
+    setSyncFailure(null)
+    setEmptyConfirm(null)
+    setPatchNotApplied(null)
   }
 
   function openAi(nodeId: string) {
@@ -151,24 +236,112 @@ export function ManuscriptPage() {
     setPendingIntent(intent)
   }
 
-  async function saveEditing(): Promise<boolean> {
+  async function saveEditing(
+    options: {
+      allowEmpty?: boolean
+      patchAction?: 'register' | 'discard'
+    } = {},
+  ): Promise<boolean> {
     if (!editingNode) {
       return true
     }
     setEditingError(null)
+    setSyncFailure(null)
+    setEmptyConfirm(null)
+    setToastMessage(null)
+    const syncMode =
+      aiDraftNodeId === editingNode.id ? 'gate' : 'background'
+    const idempotencyKey = saveKey ?? crypto.randomUUID()
+    setSaveKey(idempotencyKey)
     try {
+      const savedContent = draft.trim() ? draft : null
+      const patch =
+        appliedPatch && appliedPatch.nodeId === editingNode.id
+          ? appliedPatch
+          : null
       await updateNode.mutateAsync({
         nodeId: editingNode.id,
-        payload: { content: draft.trim() ? draft : null },
+        payload: {
+          content: savedContent,
+          ledger_sync: syncMode,
+          idempotency_key: idempotencyKey,
+          ...(options.allowEmpty ? { allow_empty: true } : {}),
+          ...(options.patchAction
+            ? { patch_not_applied_action: options.patchAction }
+            : {}),
+          ...(patch
+            ? {
+                ledger_patch: patch.patch,
+                patch_hash: patch.patchHash,
+              }
+            : {}),
+        },
       })
+      setAppliedPatch(null)
+      setAiDraftNodeId(null)
+      setSaveKey(null)
+      setPatchNotApplied(null)
       await queryClient.invalidateQueries({ queryKey: treeQueryKey(projectId) })
+      const suffix = options.patchAction === 'discard' ? '（补丁未登记）' : ''
+      setToastMessage(
+        syncMode === 'gate'
+          ? `正文与台账已同步${suffix}`
+          : `正文已保存，台账同步中${suffix}`,
+      )
       setEditingId(null)
       setDraft('')
       return true
     } catch (error) {
+      if (error instanceof ApiError && error.code === 'LEDGER_PATCH_NOT_APPLIED') {
+        const rawEvents = error.details.events
+        setPatchNotApplied({
+          nodeId: editingNode.id,
+          events: Array.isArray(rawEvents)
+            ? (rawEvents as UnappliedPatchEvent[])
+            : [],
+        })
+        setEditingError('补丁中的伏笔没有落到正文里，请选择是否仍然登记。')
+        return false
+      }
+      if (error instanceof ApiError && error.code === 'LEDGER_SYNC_FAILED') {
+        setSyncFailure({
+          nodeId: editingNode.id,
+          attempts: Number(error.details.attempts ?? 0),
+          code: String(error.details.last_error_code ?? error.code),
+          message: String(
+            error.details.last_error_message ?? error.message,
+          ),
+          retryable: Boolean(error.details.retryable ?? error.retryable),
+        })
+        setEditingError('台账同步失败，正文未保存；可重试同步或复制正文。')
+        return false
+      }
+      if (error instanceof ApiError && error.code === 'LEDGER_EXTRACTION_EMPTY') {
+        setEmptyConfirm({
+          nodeId: editingNode.id,
+          attempts: Number(error.details.attempts ?? 0),
+        })
+        setEditingError('本章提取为空，请确认是否真的没有新变化。')
+        return false
+      }
       setEditingError(readableError(error, '保存失败，请重试'))
       return false
     }
+  }
+
+  function handlePatchNotAppliedRegister() {
+    setPatchNotApplied(null)
+    void saveEditing({ patchAction: 'register' })
+  }
+
+  function handlePatchNotAppliedDiscard() {
+    setPatchNotApplied(null)
+    void saveEditing({ patchAction: 'discard' })
+  }
+
+  function handlePatchNotAppliedCancel() {
+    setPatchNotApplied(null)
+    setEditingError(null)
   }
 
   async function handleGuardSave() {
@@ -216,15 +389,35 @@ export function ManuscriptPage() {
     }
   }
 
-  function handleAiApply(content: string) {
+  function handleAiApply(
+    content: string,
+    patch: LedgerPatch | null,
+    patchHash: string | null,
+  ) {
     if (!aiNode) {
       return
     }
     setEditingId(aiNode.id)
     setDraft(content)
     setEditingError(null)
+    setAppliedPatch(
+      patch ? { nodeId: aiNode.id, patch, patchHash } : null,
+    )
+    setAiDraftNodeId(aiNode.id)
+    setSaveKey(null)
+    setSyncFailure(null)
+    setEmptyConfirm(null)
     setAiNodeId(null)
     window.requestAnimationFrame(() => scrollToChapter(aiNode.id))
+  }
+
+  async function copyDraft(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(draft)
+      setToastMessage('正文已复制到剪贴板')
+    } catch {
+      setEditingError('复制失败，请手动选中正文复制')
+    }
   }
 
   function aiActionLabel(node: StoryNode): string {
@@ -264,6 +457,7 @@ export function ManuscriptPage() {
   }
 
   const isEmpty = pathNodes.length === 0
+  const syncJobs = syncJobsQuery.data?.jobs ?? []
 
   return (
     <div className="space-y-4">
@@ -339,6 +533,7 @@ export function ManuscriptPage() {
                 {pathNodes.map((node, index) => {
                   const isEditing = editingId === node.id
                   const words = displayWords(node)
+                  const chapterJob = findNodeJob(syncJobs, node.id)
                   return (
                     <section
                       key={node.id}
@@ -355,6 +550,22 @@ export function ManuscriptPage() {
                           <h3 className="mt-1 break-words text-xl font-semibold">
                             {node.title}
                           </h3>
+                          {chapterJob && UNSYNCED_LABELS[chapterJob.status] ? (
+                            <Badge
+                              className="mt-2"
+                              variant={
+                                chapterJob.status === 'failed'
+                                  ? 'destructive'
+                                  : 'outline'
+                              }
+                              title={
+                                chapterJob.last_error_message ??
+                                `已尝试 ${chapterJob.attempts} 次`
+                              }
+                            >
+                              {UNSYNCED_LABELS[chapterJob.status]}
+                            </Badge>
+                          ) : null}
                         </div>
                         {!isEditing ? (
                           <div className="flex shrink-0 gap-2">
@@ -389,12 +600,103 @@ export function ManuscriptPage() {
                             onChange={(event) => {
                               setDraft(event.target.value)
                               setEditingError(null)
+                              // 改动正文视为新的保存意图；重试不再复用旧幂等键。
+                              setSaveKey(null)
                             }}
                             className="min-h-[240px] text-[15px] leading-8"
                           />
                           {editingError ? (
                             <p className="text-sm text-destructive">{editingError}</p>
                           ) : null}
+
+                          {syncFailure?.nodeId === node.id ? (
+                            <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+                              <p>
+                                台账同步失败（已尝试 {syncFailure.attempts}/3）：
+                                {syncFailure.message}
+                              </p>
+                              <p className="text-xs">
+                                错误码：{syncFailure.code}
+                                {syncFailure.retryable
+                                  ? ' · 可重试'
+                                  : ' · 请检查模型配置'}
+                              </p>
+                              <div className="flex flex-wrap gap-2">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={updateNode.isPending}
+                                  onClick={() => void saveEditing()}
+                                >
+                                  重试同步
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => void copyDraft()}
+                                >
+                                  复制正文
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => {
+                                    setSyncFailure(null)
+                                    setEditingError(null)
+                                  }}
+                                >
+                                  取消
+                                </Button>
+                              </div>
+                            </div>
+                          ) : null}
+
+                          {emptyConfirm?.nodeId === node.id ? (
+                            <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                              <p>
+                                本章正文较长，但台账提取结果为空（
+                                {emptyConfirm.attempts}/3）。请确认本章是否真的没有新变化。
+                              </p>
+                              <div className="flex flex-wrap gap-2">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  disabled={updateNode.isPending}
+                                  onClick={() =>
+                                    void saveEditing({ allowEmpty: true })
+                                  }
+                                >
+                                  确认本章无变化
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  disabled={updateNode.isPending}
+                                  onClick={() => void saveEditing()}
+                                >
+                                  重新提取
+                                </Button>
+                                <Button
+                                  asChild
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                >
+                                  <Link
+                                    to={`/projects/${projectId}/ledger`}
+                                    target="_blank"
+                                  >
+                                    手动补录
+                                  </Link>
+                                </Button>
+                              </div>
+                            </div>
+                          ) : null}
+
                           <div className="flex flex-wrap items-center gap-3">
                             <span className="text-xs text-muted-foreground">
                               {dirty ? '未保存修改' : '没有修改'}
@@ -420,7 +722,11 @@ export function ManuscriptPage() {
                                 ) : (
                                   <Save aria-hidden="true" />
                                 )}
-                                保存本章
+                                {aiDraftNodeId === node.id
+                                  ? updateNode.isPending
+                                    ? '正在同步台账（最多 3 次）…'
+                                    : '保存并同步台账'
+                                  : '保存本章'}
                               </Button>
                             </div>
                           </div>
@@ -495,6 +801,17 @@ export function ManuscriptPage() {
         title={aiNode ? aiActionLabel(aiNode) : undefined}
         onApply={handleAiApply}
       />
+
+      <PatchNotAppliedDialog
+        open={patchNotApplied !== null}
+        events={patchNotApplied?.events ?? []}
+        isSaving={updateNode.isPending}
+        onRegister={handlePatchNotAppliedRegister}
+        onDiscard={handlePatchNotAppliedDiscard}
+        onCancel={handlePatchNotAppliedCancel}
+      />
+
+      <Toast message={toastMessage} />
     </div>
   )
 }

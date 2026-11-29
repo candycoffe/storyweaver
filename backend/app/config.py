@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     # 显式关闭后温度才生效，输出 token 与延迟也会明显下降。
     content_temperature: float = 1.2
     content_thinking: bool = False
+    # v0.2 上下文预算（字符数）：超限先丢 P3 参考资料，再丢 P2 邻近全文；
+    # P0+P1 仍超则报 CONTEXT_OVERFLOW，不静默截断。
+    context_budget_chars: int = 12000
     upload_dir: str = str(_BACKEND_DIR / "data" / "uploads")
 
 

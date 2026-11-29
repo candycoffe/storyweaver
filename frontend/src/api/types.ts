@@ -20,10 +20,16 @@ export type StoryNode = components['schemas']['NodeRead']
 export type StoryTree = components['schemas']['StoryTreeRead']
 export type NodeCreate = components['schemas']['NodeCreate']
 export type NodeUpdate = components['schemas']['NodeUpdate']
+export type NodeSave = components['schemas']['NodeSaveRead']
 export type SelectNodeResult = components['schemas']['SelectNodeResult']
 export type CandidateGenerate = components['schemas']['CandidateGenerateRequest']
 export type CandidateList = components['schemas']['CandidateListRead']
 export type StoryBibleGenerate = components['schemas']['StoryBibleGenerateRead']
+export type StoryBibleSync = components['schemas']['StoryBibleSyncRead']
+export type StoryBibleAudit = components['schemas']['StoryBibleAuditRead']
+export type StoryBibleAuditField = components['schemas']['StoryBibleAuditFieldRead']
+export type StoryBibleVerdict = StoryBibleAuditField['verdict']
+export type StoryBibleMetaUpdate = components['schemas']['StoryBibleMetaUpdate']
 export type StyleCardsGenerate = components['schemas']['StyleCardsGenerateRead']
 export type StyleCardContext = components['schemas']['StyleCardContext']
 export type ContentGenerate = components['schemas']['ContentGenerateRequest']
@@ -43,3 +49,36 @@ export type ShotCreate = components['schemas']['ShotCreate']
 export type ShotUpdate = components['schemas']['ShotUpdate']
 export type ShotGenerate = components['schemas']['ShotGenerateRead']
 export type ExportCheck = components['schemas']['ExportCheckRead']
+export type Conflict = components['schemas']['ConflictRead']
+export type QualityReport = components['schemas']['QualityReportRead']
+export type SemanticFinding = components['schemas']['SemanticFindingRead']
+export type ContextBlock = components['schemas']['ContextBlockRead']
+export type ContentAudit = components['schemas']['ContentAuditRead']
+export type LedgerPatch = components['schemas']['LedgerPatch']
+export type LedgerPatchOperation = NonNullable<LedgerPatch['operations']>[number]
+export type LedgerPatchDiff = components['schemas']['LedgerPatchDiffRead']
+export type DirectionPatch = components['schemas']['DirectionPatchRead']
+export type LedgerKind = 'fact' | 'relation' | 'event'
+export type LedgerFact = components['schemas']['LedgerFactRead']
+export type LedgerRelation = components['schemas']['LedgerRelationRead']
+export type LedgerEvent = components['schemas']['LedgerEventRead']
+export type Ledger = components['schemas']['LedgerRead']
+export type LedgerExtract = components['schemas']['LedgerExtractRead']
+export type LedgerExtractRequest = components['schemas']['LedgerExtractRequest']
+export type LedgerUpdateRequest = components['schemas']['LedgerUpdateRequest']
+export type LedgerResolveRequest = components['schemas']['LedgerResolveRequest']
+export type LedgerSyncJob = components['schemas']['LedgerSyncJobRead']
+export type LedgerSyncJobList = components['schemas']['LedgerSyncJobList']
+export type LedgerSyncStatus = LedgerSyncJob['status']
+export type LedgerSyncWarning = components['schemas']['LedgerSyncWarningRead']
+
+/** 12.11 收尾：补丁事件未落到正文时，后端返回的可读事件。 */
+export interface UnappliedPatchEvent {
+  operation_index?: number
+  kind?: string
+  description: string
+  related: string[]
+  keywords: string[]
+}
+
+export type PatchNotAppliedAction = 'register' | 'discard' | 'cancel'

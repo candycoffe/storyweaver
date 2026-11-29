@@ -54,7 +54,9 @@ export const HELP_SECTIONS: HelpSection[] = [
         points: [
           '故事梗概、人物、世界、结局方向可以由 AI 生成，也可以手改。',
           '故事事实只写「故事里有什么」，不写句法、视角、标点、描写方式。',
-          '生成时会先保存当前表单，避免用旧值。',
+          '没有正文时，「生成故事事实」只按标题、灵感、本次内容边界和素材重新规划。',
+          '有正文时按钮变「同步正文」，只追加正文里有证据的新事实；没有新内容会直接提示。',
+          '手动改故事事实保存前会先查正文冲突：以正文为准 / 只影响后续 / 去改正文 / 这是计划。',
           '故事事实折叠在「故事」卡片里，不用一次填完。',
         ],
       },
@@ -255,6 +257,8 @@ export function sectionForPath(pathname: string): string {
   if (pathname.endsWith('/setup')) return 'setup'
   if (pathname.endsWith('/tree')) return 'tree'
   if (pathname.endsWith('/manuscript')) return 'manuscript'
+  // 叙事台账属于正文链路，帮助暂时复用「正文」章节。
+  if (pathname.endsWith('/ledger')) return 'manuscript'
   if (pathname.endsWith('/bible')) return 'bible'
   if (pathname.endsWith('/shots')) return 'shots'
   if (pathname.endsWith('/export')) return 'export'

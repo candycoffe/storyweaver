@@ -28,7 +28,10 @@ function fieldValues(
   source: Record<string, unknown> | undefined,
 ): Record<string, string> {
   return Object.fromEntries(
-    PREVIEW_FIELDS.map((field) => [field.key, textValue(source?.[field.key])]),
+    PREVIEW_FIELDS.filter((field) => field.key in (source ?? {})).map((field) => [
+      field.key,
+      textValue(source?.[field.key]),
+    ]),
   )
 }
 
@@ -36,17 +39,19 @@ interface GenerationPreviewDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
-  /** AI 原始结果；用于初始值与「恢复 AI 原文」，只有 6 个字段参与编辑。 */
+  /** AI 原始结果；只有出现在这里的字段参与预览与勾选。 */
   data: Record<string, unknown>
-  /** 生成前的表单值；任一字段非空时显示只读对比。 */
+  /** 生成/同步前的表单值；用于只读对比与默认勾选。 */
   oldData?: Record<string, string>
-  /** 应用编辑后的 6 个字段；由调用方关闭弹窗。 */
-  onApply: (edited: Record<string, unknown>) => void
+  /** 同步结果的正文证据，按字段展示。 */
+  evidence?: Record<string, string>
+  /** 只把勾选字段写回表单；由调用方关闭弹窗。 */
+  onApply: (selected: Record<string, unknown>) => void
 }
 
 /**
- * 故事事实生成预览：旧内容只读对比，AI 新内容可编辑；
- * 点「应用到表单」才把编辑值交给调用方，应用前不改表单。
+ * 故事事实预览：左旧值只读、右新值可编辑；逐字段勾选「采用」。
+ * 默认只勾有变化的字段；恢复 AI 原文不改变勾选。
  */
 export function GenerationPreviewDialog({
   open,
@@ -54,6 +59,7 @@ export function GenerationPreviewDialog({
   title,
   data,
   oldData,
+  evidence,
   onApply,
 }: GenerationPreviewDialogProps) {
   if (!open) {
@@ -65,6 +71,7 @@ export function GenerationPreviewDialog({
       title={title}
       data={data}
       oldData={oldData}
+      evidence={evidence}
       onApply={onApply}
     />
   )
@@ -75,39 +82,85 @@ interface PreviewSessionProps {
   title: string
   data: Record<string, unknown>
   oldData?: Record<string, string>
-  onApply: (edited: Record<string, unknown>) => void
+  evidence?: Record<string, string>
+  onApply: (selected: Record<string, unknown>) => void
 }
 
-/** 单次打开期间的预览：编辑值随弹窗卸载自然清空。 */
+/** 单次打开期间的预览：编辑值、勾选状态随弹窗卸载自然清空。 */
 function PreviewSession({
   onOpenChange,
   title,
   data,
   oldData,
+  evidence,
   onApply,
 }: PreviewSessionProps) {
-  // data 只在本次打开期间固定；初始值用于「恢复 AI 原文」和判断是否有改动。
+  const fields = PREVIEW_FIELDS.filter((field) => field.key in data)
   const initialValues = fieldValues(data)
-  const [edited, setEdited] = useState<Record<string, string>>(() =>
-    fieldValues(data),
+  const [edited, setEdited] = useState<Record<string, string>>(() => ({
+    ...initialValues,
+  }))
+  const [selected, setSelected] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(
+      fields.map((field) => [
+        field.key,
+        textValue(data[field.key]).trim() !==
+          textValue(oldData?.[field.key]).trim(),
+      ]),
+    ),
   )
 
-  const hasOldContent = PREVIEW_FIELDS.some(
+  const hasOldContent = fields.some(
     (field) => textValue(oldData?.[field.key]).trim().length > 0,
   )
-  const isPristine = PREVIEW_FIELDS.every(
+  const isPristine = fields.every(
     (field) => (edited[field.key] ?? '') === initialValues[field.key],
   )
+  const selectedCount = fields.filter((field) => selected[field.key]).length
+
+  function setAllChecked(checked: boolean) {
+    setSelected(
+      Object.fromEntries(fields.map((field) => [field.key, checked])),
+    )
+  }
+
+  function applySelected() {
+    const result: Record<string, unknown> = {}
+    for (const field of fields) {
+      if (selected[field.key]) {
+        result[field.key] = edited[field.key] ?? ''
+      }
+    }
+    onApply(result)
+  }
 
   return (
     <Dialog
       open
       onOpenChange={onOpenChange}
       title={title}
-      className="max-w-5xl"
+      className="max-w-6xl"
     >
       <div className="space-y-3">
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setAllChecked(true)}
+            >
+              全选
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setAllChecked(false)}
+            >
+              全不选
+            </Button>
+          </div>
           <Button
             type="button"
             size="sm"
@@ -121,9 +174,15 @@ function PreviewSession({
         </div>
 
         <div className="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
-          {PREVIEW_FIELDS.map((field) => {
+          {fields.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              没有可应用的故事事实。
+            </p>
+          ) : null}
+          {fields.map((field) => {
             const oldText = textValue(oldData?.[field.key])
             const newText = edited[field.key] ?? ''
+            const proof = evidence?.[field.key]
             return (
               <section
                 key={field.key}
@@ -132,7 +191,24 @@ function PreviewSession({
                   field.highlight && 'border-primary/30 bg-primary/5',
                 )}
               >
-                <h3 className="text-sm font-semibold">{field.label}</h3>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-sm font-semibold">{field.label}</h3>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="size-4 accent-primary"
+                      aria-label={`采用${field.label}`}
+                      checked={Boolean(selected[field.key])}
+                      onChange={(event) =>
+                        setSelected((current) => ({
+                          ...current,
+                          [field.key]: event.target.checked,
+                        }))
+                      }
+                    />
+                    采用
+                  </label>
+                </div>
                 <div
                   className={cn(
                     'grid gap-3',
@@ -153,7 +229,7 @@ function PreviewSession({
                     </div>
                   ) : null}
 
-                  <div className="min-w-0">
+                  <div className="min-w-0 space-y-1">
                     <Textarea
                       aria-label={`${field.label} AI 新内容`}
                       rows={2}
@@ -166,6 +242,11 @@ function PreviewSession({
                         }))
                       }
                     />
+                    {proof ? (
+                      <p className="text-xs text-muted-foreground">
+                        正文证据：{proof}
+                      </p>
+                    ) : null}
                   </div>
                 </div>
               </section>
@@ -181,9 +262,11 @@ function PreviewSession({
           >
             取消
           </Button>
-          <Button type="button" onClick={() => onApply({ ...edited })}>
-            应用到表单
-          </Button>
+          {selectedCount > 0 ? (
+            <Button type="button" onClick={applySelected}>
+              应用所选（{selectedCount}/{fields.length}）
+            </Button>
+          ) : null}
         </div>
       </div>
     </Dialog>

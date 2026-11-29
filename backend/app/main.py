@@ -1,5 +1,6 @@
 """故事编织机 FastAPI 入口。"""
 
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -18,16 +19,25 @@ from app.errors import (
     handle_http_error,
     handle_validation_error,
 )
-from app.routers import export, projects, settings, shots, style_options, tree
+from app.routers import export, ledger, projects, settings, shots, style_options, tree
 from app.seed import seed_defaults
+from app.services import ledger_sync
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
-    """启动时建表并补齐默认配置。"""
+    """启动时建表、补齐默认配置，并补跑遗留的台账同步任务。"""
     init_db()
     with SessionLocal() as session:
         seed_defaults(session)
+        pending_jobs = ledger_sync.recover_interrupted_jobs(session)
+    if pending_jobs:
+        # 模型调用可能较慢，放后台线程，避免阻塞应用启动。
+        threading.Thread(
+            target=ledger_sync.process_pending_jobs,
+            args=(SessionLocal, pending_jobs),
+            daemon=True,
+        ).start()
     yield
 
 
@@ -51,6 +61,7 @@ api.include_router(tree.router)
 api.include_router(settings.router)
 api.include_router(shots.router)
 api.include_router(export.router)
+api.include_router(ledger.router)
 
 _upload_dir = Path(get_settings().upload_dir)
 _upload_dir.mkdir(parents=True, exist_ok=True)

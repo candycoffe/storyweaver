@@ -1,26 +1,44 @@
 import { useEffect, useState } from 'react'
 import { Check, Loader2, Sparkles } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
-import { useContentBrief } from '@/api/tree'
-import type { ContentBrief, StoryNode } from '@/api/types'
+import { apiFetch } from '@/api/http'
+import { useContentBrief, useDirectionPatch } from '@/api/tree'
+import type {
+  Conflict,
+  ContentBrief,
+  DirectionPatch,
+  LedgerPatch,
+  StoryNode,
+} from '@/api/types'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
+import { UNSYNCED_LABELS } from '@/lib/ledger-sync'
 import { cn } from '@/lib/utils'
+
+export interface ContentDirectionConfirmPayload {
+  direction: string
+  relaxedRuleIds: string[]
+  ledgerPatch: LedgerPatch | null
+  patchHash: string | null
+}
 
 interface ContentDirectionFieldsProps {
   node: StoryNode
   mode: 'generate' | 'polish'
-  onConfirm: (payload: { direction: string; relaxedRuleIds: string[] }) => void
+  onConfirm: (payload: ContentDirectionConfirmPayload) => void
   isGenerating: boolean
   confirmLabel?: string
   error?: string | null
 }
 
+const REASON_MAX_LENGTH = 200
+
 /**
- * 生成前的「写作方向」：自定义方向 + 按需触发的 AI 建议 + 合同冲突裁决。
- * 静态常用方向已下线；AI 建议由用户点击触发；挂载时不预加载 content:brief。
+ * 生成前的「写作方向」：自定义方向 + 按需触发的 AI 建议 + 合同冲突裁决
+ * + 台账方向预检。台账冲突必须改方向、去台账页，或补充理由生成一次性补丁。
  */
 export function ContentDirectionFields({
   node,
@@ -31,16 +49,28 @@ export function ContentDirectionFields({
   error: externalError,
 }: ContentDirectionFieldsProps) {
   const brief = useContentBrief()
+  const directionPatch = useDirectionPatch()
   const [customText, setCustomText] = useState('')
   const [aiDirections, setAiDirections] = useState<ContentBrief['directions']>([])
   const [selectedAiDirections, setSelectedAiDirections] = useState<string[]>([])
   const [aiLoading, setAiLoading] = useState(false)
-  const [conflicts, setConflicts] = useState<ContentBrief['conflicts']>([])
+  const [contractConflicts, setContractConflicts] = useState<
+    ContentBrief['conflicts']
+  >([])
   const [conflictChoice, setConflictChoice] = useState<'contract' | 'relax' | null>(
     null,
   )
+  const [ledgerConflicts, setLedgerConflicts] = useState<Conflict[]>([])
+  const [ledgerChoice, setLedgerChoice] = useState<'continue' | null>(null)
+  const [reason, setReason] = useState('')
+  const [patchResult, setPatchResult] = useState<DirectionPatch | null>(null)
+  const [patchLoading, setPatchLoading] = useState(false)
+  const [patchError, setPatchError] = useState<string | null>(null)
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [unsyncedChapters, setUnsyncedChapters] = useState<
+    NonNullable<ContentBrief['unsynced_chapters']>
+  >([])
 
   const hasContent = Boolean(node.content?.trim())
 
@@ -48,19 +78,49 @@ export function ContentDirectionFields({
     .filter(Boolean)
     .join('\n')
   const relaxedRuleIds =
-    conflictChoice === 'relax' ? conflicts.map((item) => item.rule_id) : []
+    conflictChoice === 'relax'
+      ? contractConflicts.map((item) => item.rule_id)
+      : []
+  const appliedPatch: LedgerPatch | null =
+    patchResult?.status === 'ok' ? (patchResult.patch ?? null) : null
+
+  // 打开方向页时先查一次当前路径的未同步章节；只提示，不阻塞生成。
+  useEffect(() => {
+    let cancelled = false
+    apiFetch<ContentBrief>(`/nodes/${node.id}/content:brief`, {
+      method: 'POST',
+      body: JSON.stringify({ use_ai: false, mode, direction: null }),
+    })
+      .then((result) => {
+        if (!cancelled) {
+          setUnsyncedChapters(result.unsynced_chapters ?? [])
+        }
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+    }
+  }, [node.id, mode])
 
   useEffect(() => {
     if (!direction) {
-      setConflicts([])
+      setContractConflicts([])
+      setLedgerConflicts([])
       setConflictChoice(null)
+      setLedgerChoice(null)
+      setPatchResult(null)
+      setPatchError(null)
       setChecking(false)
       return
     }
     let cancelled = false
     // 方向一变就先锁住确认，避免 350ms 防抖窗口里跳过冲突裁决。
     setChecking(true)
-    setConflicts([])
+    setContractConflicts([])
+    setLedgerConflicts([])
+    setPatchResult(null)
+    setPatchError(null)
+    setLedgerChoice(null)
     const timer = window.setTimeout(() => {
       brief
         .mutateAsync({ nodeId: node.id, mode, useAi: false, direction })
@@ -68,13 +128,16 @@ export function ContentDirectionFields({
           if (cancelled) {
             return
           }
-          setConflicts(result.conflicts)
+          setContractConflicts(result.conflicts)
+          setLedgerConflicts(result.ledger_conflicts ?? [])
+          setUnsyncedChapters(result.unsynced_chapters ?? [])
           setConflictChoice(null)
         })
         .catch(() => {
           // 旧服务没有 content:brief 时仍允许按自定义方向生成。
           if (!cancelled) {
-            setConflicts([])
+            setContractConflicts([])
+            setLedgerConflicts([])
           }
         })
         .finally(() => {
@@ -122,23 +185,108 @@ export function ContentDirectionFields({
   function clearDirection() {
     setCustomText('')
     setSelectedAiDirections([])
-    setConflicts([])
+    setContractConflicts([])
+    setLedgerConflicts([])
     setConflictChoice(null)
+    setLedgerChoice(null)
+    setReason('')
+    setPatchResult(null)
+    setPatchError(null)
+  }
+
+  function clearPatch() {
+    setPatchResult(null)
+    setPatchError(null)
+  }
+
+  async function handleGeneratePatch() {
+    if (!reason.trim() || patchLoading) {
+      return
+    }
+    setPatchError(null)
+    setPatchLoading(true)
+    try {
+      const result = await directionPatch.mutateAsync({
+        nodeId: node.id,
+        direction,
+        reason: reason.trim(),
+      })
+      setPatchResult(result)
+      if (result.status === 'needs_fix') {
+        setPatchError(result.reason ?? '补丁未生成，请补充更具体的理由。')
+      }
+    } catch (caught) {
+      setPatchResult(null)
+      setPatchError(
+        readableError(
+          caught,
+          '无法自动生成补丁；可以改方向，或先去台账页修改。',
+        ),
+      )
+    } finally {
+      setPatchLoading(false)
+    }
   }
 
   function handleConfirm() {
-    if (checking) {
+    if (checking || patchLoading) {
       return
     }
-    onConfirm({ direction, relaxedRuleIds })
+    if (contractConflicts.length > 0 && !conflictChoice) {
+      return
+    }
+    if (ledgerConflicts.length > 0 && !appliedPatch) {
+      return
+    }
+    onConfirm({
+      direction,
+      relaxedRuleIds,
+      ledgerPatch: appliedPatch,
+      patchHash: appliedPatch ? (patchResult?.patch_hash ?? null) : null,
+    })
   }
 
   const directActionLabel = mode === 'polish' ? '直接润色' : '直接起草'
   const skipActionLabel =
     mode === 'polish' ? '跳过方向直接润色' : '跳过方向直接起草'
+  const confirmDisabled =
+    isGenerating ||
+    checking ||
+    patchLoading ||
+    (contractConflicts.length > 0 && !conflictChoice) ||
+    (ledgerConflicts.length > 0 && !appliedPatch)
 
   return (
     <div className="space-y-5">
+      {unsyncedChapters.length > 0 ? (
+        <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+          <p className="font-medium">
+            第{' '}
+            {unsyncedChapters
+              .map((item) =>
+                item.chapter_index ? String(item.chapter_index) : '?',
+              )
+              .join('、')}{' '}
+            章台账未同步，可能使用旧事实。
+          </p>
+          <ul className="mt-1 space-y-0.5 pl-4">
+            {unsyncedChapters.map((item) => (
+              <li key={item.node_id} className="list-disc">
+                「{item.node_title}」：
+                {UNSYNCED_LABELS[item.status] ?? item.status}，尝试{' '}
+                {item.attempts} 次
+                {item.last_error_message ? `（${item.last_error_message}）` : ''}
+              </li>
+            ))}
+          </ul>
+          <Button asChild size="sm" variant="outline" className="mt-2">
+            <Link to={`/projects/${node.project_id}/ledger`} target="_blank">
+              去台账页同步
+            </Link>
+          </Button>
+        </div>
+      ) : null}
+
       <section className="space-y-2">
         <div className="flex items-center justify-between gap-2">
           <Label>AI 建议</Label>
@@ -217,14 +365,16 @@ export function ContentDirectionFields({
       </div>
 
       {checking ? (
-        <p className="text-xs text-muted-foreground">正在检查方向与合同是否冲突…</p>
+        <p className="text-xs text-muted-foreground">
+          正在检查方向与合同/台账是否冲突…
+        </p>
       ) : null}
 
-      {conflicts.length ? (
+      {contractConflicts.length ? (
         <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm">
           <p className="font-medium text-amber-900">这个方向和文风合同冲突：</p>
           <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-amber-800">
-            {conflicts.map((item) => (
+            {contractConflicts.map((item) => (
               <li key={item.rule_id}>
                 {item.rule_id} {item.label}：{item.reason}
               </li>
@@ -246,7 +396,7 @@ export function ContentDirectionFields({
               variant={conflictChoice === 'relax' ? 'default' : 'outline'}
               onClick={() => setConflictChoice('relax')}
             >
-              本次放宽这 {conflicts.length} 条
+              本次放宽这 {contractConflicts.length} 条
             </Button>
             <Button type="button" size="sm" variant="outline" onClick={clearDirection}>
               改方向
@@ -259,8 +409,161 @@ export function ContentDirectionFields({
           ) : null}
           {conflictChoice === 'relax' ? (
             <p className="mt-2 text-xs text-amber-800">
-              本次只放宽：{conflicts.map((item) => item.label).join('、')}；其他规则仍然生效。
+              本次只放宽：
+              {contractConflicts.map((item) => item.label).join('、')}
+              ；其他规则仍然生效。
             </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      {ledgerConflicts.length ? (
+        <div className="rounded-md border border-rose-300 bg-rose-50 p-3 text-sm">
+          <p className="font-medium text-rose-900">这个方向和叙事台账冲突：</p>
+          <ul className="mt-1 space-y-2 text-xs text-rose-900">
+            {ledgerConflicts.map((item) => (
+              <li key={`${item.rule_id}-${item.start}-${item.entity}`}>
+                <p className="font-medium">
+                  {item.label}
+                  {item.entity ? `（${item.entity}）` : ''}
+                </p>
+                <p className="mt-0.5">方向原文：「{item.excerpt}」</p>
+                <p>台账：{item.ledger_entry}</p>
+                <p className="text-rose-700">{item.suggestion}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-rose-800">
+            继续必须补充理由；补丁只对本次生成生效，确认保存前不写库。
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button type="button" size="sm" variant="outline" onClick={clearDirection}>
+              改方向
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={ledgerChoice === 'continue' ? 'default' : 'outline'}
+              onClick={() => setLedgerChoice('continue')}
+            >
+              继续并说明理由
+            </Button>
+            <Button asChild size="sm" variant="outline">
+              <Link to={`/projects/${node.project_id}/ledger`}>去台账页修改</Link>
+            </Button>
+          </div>
+
+          {ledgerChoice === 'continue' ? (
+            <div className="mt-3 space-y-2">
+              <Label htmlFor="ledger-patch-reason">
+                理由（必填，最多 {REASON_MAX_LENGTH} 字）
+              </Label>
+              <Textarea
+                id="ledger-patch-reason"
+                rows={2}
+                maxHeight="30vh"
+                maxLength={REASON_MAX_LENGTH}
+                value={reason}
+                onChange={(event) => {
+                  setReason(event.target.value)
+                  setPatchResult(null)
+                  setPatchError(null)
+                }}
+                placeholder="例如：老周是假死伏笔，这次只写成他出现，不解释原因。"
+              />
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs text-rose-700">
+                  {reason.trim().length}/{REASON_MAX_LENGTH}
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={!reason.trim() || patchLoading}
+                  onClick={() => void handleGeneratePatch()}
+                >
+                  {patchLoading ? (
+                    <Loader2 className="animate-spin" aria-hidden="true" />
+                  ) : null}
+                  {patchLoading ? '正在生成补丁…' : '生成补丁'}
+                </Button>
+              </div>
+              {patchError ? (
+                <p className="text-xs text-destructive">{patchError}</p>
+              ) : null}
+              {patchResult?.status === 'ok' && patchResult.patch ? (
+                <div className="rounded-md border border-rose-200 bg-white/70 p-3 text-xs text-rose-900">
+                  <p className="text-sm font-medium">补丁预览（只对本次生效）</p>
+                  {patchResult.diff?.summary || patchResult.patch.summary ? (
+                    <p className="mt-1">
+                      {patchResult.diff?.summary ?? patchResult.patch.summary}
+                    </p>
+                  ) : null}
+                  <div className="mt-2 space-y-2">
+                    {patchResult.diff?.added_events?.length ? (
+                      <PatchList
+                        title="新增事件"
+                        items={patchResult.diff.added_events}
+                      />
+                    ) : null}
+                    {patchResult.diff?.added_facts?.length ? (
+                      <PatchList
+                        title="新增事实"
+                        items={patchResult.diff.added_facts}
+                      />
+                    ) : null}
+                    {patchResult.diff?.superseded_facts?.length ? (
+                      <PatchList
+                        title="覆盖事实"
+                        items={patchResult.diff.superseded_facts}
+                      />
+                    ) : null}
+                    {patchResult.diff?.known_by_updates?.length ? (
+                      <PatchList
+                        title="知情更新"
+                        items={patchResult.diff.known_by_updates}
+                      />
+                    ) : null}
+                    {patchResult.diff?.allowed_conflicts?.length ? (
+                      <PatchList
+                        title="本次放行冲突"
+                        items={patchResult.diff.allowed_conflicts}
+                      />
+                    ) : null}
+                    <PatchList
+                      title="写作约束"
+                      items={[
+                        patchResult.diff?.prompt_note ||
+                          patchResult.patch.prompt_note ||
+                          '（无额外约束）',
+                      ]}
+                    />
+                  </div>
+                  <div className="mt-3 flex flex-wrap justify-end gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={isGenerating}
+                      onClick={clearPatch}
+                    >
+                      取消补丁
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={confirmDisabled}
+                      onClick={handleConfirm}
+                    >
+                      {isGenerating ? (
+                        <Loader2 className="animate-spin" aria-hidden="true" />
+                      ) : null}
+                      应用并生成
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -276,16 +579,21 @@ export function ContentDirectionFields({
             type="button"
             variant="outline"
             disabled={isGenerating}
-            onClick={() => onConfirm({ direction: '', relaxedRuleIds: [] })}
+            onClick={() =>
+              onConfirm({
+                direction: '',
+                relaxedRuleIds: [],
+                ledgerPatch: null,
+                patchHash: null,
+              })
+            }
           >
             {skipActionLabel}
           </Button>
         ) : null}
         <Button
           type="button"
-          disabled={
-            isGenerating || checking || (conflicts.length > 0 && !conflictChoice)
-          }
+          disabled={confirmDisabled}
           onClick={handleConfirm}
         >
           {isGenerating ? (
@@ -294,6 +602,19 @@ export function ContentDirectionFields({
           {direction ? confirmLabel : directActionLabel}
         </Button>
       </div>
+    </div>
+  )
+}
+
+function PatchList({ title, items }: { title: string; items: string[] }) {
+  return (
+    <div>
+      <p className="font-medium">{title}</p>
+      <ul className="mt-0.5 list-disc space-y-0.5 pl-4">
+        {items.map((item) => (
+          <li key={`${title}-${item}`}>{item}</li>
+        ))}
+      </ul>
     </div>
   )
 }

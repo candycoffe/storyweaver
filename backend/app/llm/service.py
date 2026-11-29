@@ -40,11 +40,14 @@ class LLMService:
         session: Session,
         project_id: str | None = None,
         max_output_tokens: int = 1500,
+        max_attempts: int = MAX_ATTEMPTS,
     ) -> None:
         self.provider = provider
         self.session = session
         self.project_id = project_id
         self.max_output_tokens = max_output_tokens
+        # 12.12：提取链路由外层编排总次数（3），这里必须设 1，避免 3×2。
+        self.max_attempts = max(1, max_attempts)
 
     def _log(
         self,
@@ -79,7 +82,7 @@ class LLMService:
         temperature: float | None = None,
         thinking: bool | None = None,
     ) -> LLMResult:
-        for attempt in range(MAX_ATTEMPTS):
+        for attempt in range(self.max_attempts):
             started = time.perf_counter()
             try:
                 result = self.provider.generate_text(
@@ -98,7 +101,7 @@ class LLMService:
                     status="error",
                     error_message=exc.message,
                 )
-                if exc.retryable and attempt < MAX_ATTEMPTS - 1:
+                if exc.retryable and attempt < self.max_attempts - 1:
                     continue
                 raise
             except Exception as exc:  # noqa: BLE001 - 统一转成业务错误
@@ -135,7 +138,7 @@ class LLMService:
         # max_tokens，导致 finish_reason=length 的截断误报。
         thinking: bool = False,
     ) -> tuple[Any, LLMResult]:
-        for attempt in range(MAX_ATTEMPTS):
+        for attempt in range(self.max_attempts):
             started = time.perf_counter()
             try:
                 result = self.provider.generate_json(
@@ -155,7 +158,7 @@ class LLMService:
                     status="error",
                     error_message=exc.message,
                 )
-                if exc.retryable and attempt < MAX_ATTEMPTS - 1:
+                if exc.retryable and attempt < self.max_attempts - 1:
                     continue
                 raise
             except Exception as exc:  # noqa: BLE001 - 统一转成业务错误
@@ -180,7 +183,7 @@ class LLMService:
                     status="error",
                     error_message="模型返回的 JSON 无法解析",
                 )
-                if attempt < MAX_ATTEMPTS - 1:
+                if attempt < self.max_attempts - 1:
                     continue
                 raise AppError(
                     502, "LLM_INVALID_JSON", "模型返回的 JSON 无法解析", True

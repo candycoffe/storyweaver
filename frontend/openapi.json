@@ -199,7 +199,7 @@
           "generation"
         ],
         "summary": "Generate Story Bible",
-        "description": "生成故事圣经预览（设计说明 5.1 / 7）。",
+        "description": "无正文时重新规划故事事实（设计说明 12.13）。\n\n只读标题、灵感、本次内容边界与内容素材；不读主题、旧故事事实、正文与台账。",
         "operationId": "generate_story_bible_api_v1_projects__project_id__story_bible_generate_post",
         "parameters": [
           {
@@ -229,6 +229,104 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StoryBibleGenerateRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/story-bible:sync": {
+      "post": {
+        "tags": [
+          "projects",
+          "generation"
+        ],
+        "summary": "Sync Story Bible",
+        "description": "有正文时只从当前路径增补故事事实；不改旧值、不裁决冲突。",
+        "operationId": "sync_story_bible_api_v1_projects__project_id__story_bible_sync_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryBibleSyncRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/story-bible:audit": {
+      "post": {
+        "tags": [
+          "projects",
+          "generation"
+        ],
+        "summary": "Audit Story Bible",
+        "description": "有正文、手动改故事事实：只审计改动字段，逐字段给裁决建议。",
+        "operationId": "audit_story_bible_api_v1_projects__project_id__story_bible_audit_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoryBibleAuditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoryBibleAuditRead"
                 }
               }
             }
@@ -817,13 +915,66 @@
         }
       }
     },
+    "/api/v1/nodes/{node_id}/content:direction:patch": {
+      "post": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Create Content Direction Patch",
+        "description": "方向与台账冲突后，把用户理由翻译成一次性 LedgerPatch。\n\n模型失败/超时/字段非法都返回 `needs_fix`，不阻塞改方向或去台账页；\n只有补丁能解释全部方向冲突时才返回 `ok`。",
+        "operationId": "create_content_direction_patch_api_v1_nodes__node_id__content_direction_patch_post",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DirectionPatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DirectionPatchRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/nodes/{node_id}/content:generate": {
       "post": {
         "tags": [
           "tree"
         ],
         "summary": "Generate Node Content",
-        "description": "AI 起草正文并写回节点（设计说明 3.3 / 5.2）。",
+        "description": "AI 起草正文；先过台账冲突，再过去 AI 味门禁。",
         "operationId": "generate_node_content_api_v1_nodes__node_id__content_generate_post",
         "parameters": [
           {
@@ -876,7 +1027,7 @@
           "tree"
         ],
         "summary": "Polish Node Content",
-        "description": "AI 润色已有正文并写回节点（设计说明 3.3 / 5.2）。",
+        "description": "AI 润色已有正文；先过台账冲突，再过去 AI 味门禁。",
         "operationId": "polish_node_content_api_v1_nodes__node_id__content_polish_post",
         "parameters": [
           {
@@ -906,6 +1057,59 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NodeContentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/content:audit": {
+      "post": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Audit Node Content",
+        "description": "对预览里手动编辑后的草稿复检冲突 + lint；不写库。",
+        "operationId": "audit_node_content_api_v1_nodes__node_id__content_audit_post",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentAuditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentAuditRead"
                 }
               }
             }
@@ -972,7 +1176,7 @@
           "tree"
         ],
         "summary": "Update Node",
-        "description": "改标题/摘要/核心/正文/写作模式/排序/画布位置。",
+        "description": "改标题/摘要/核心/正文/写作模式/排序/画布位置。\n\n12.11：可选的 `ledger_patch` 随最终正文一起提交：后端重算 hash、用最终\n正文复检冲突，同一事务写正文 + `node_revisions` + 补丁（事件/事实/关系）。\n\n12.12 两条通道：\n- `ledger_sync=\"gate\"`：先提取台账（最多 3 次），成功才在同一事务写正文、\n  版本、台账、补丁；失败回滚且不写正文，返回 `LEDGER_SYNC_FAILED`。\n- `ledger_sync=\"background\"`（默认）：正文 + 任务行同事务，后台重试并显示状态。\n无 `ledger_sync` 时默认 background，保持旧客户端兼容。",
         "operationId": "update_node_api_v1_nodes__node_id__patch",
         "parameters": [
           {
@@ -1001,7 +1205,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NodeRead"
+                  "$ref": "#/components/schemas/NodeSaveRead"
                 }
               }
             }
@@ -1023,7 +1227,7 @@
           "tree"
         ],
         "summary": "Remove Node",
-        "description": "删除节点及其子分支（数据库外键级联）。",
+        "description": "删除节点及其子分支（数据库外键级联），同时清理补丁提交标记。",
         "operationId": "remove_node_api_v1_nodes__node_id__delete",
         "parameters": [
           {
@@ -2068,6 +2272,339 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/ledger": {
+      "get": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Get Ledger",
+        "description": "台账列表；默认只返回 active，可带 node_id 标记当前有效性。",
+        "operationId": "get_ledger_api_v1_projects__project_id__ledger_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "node_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "include_superseded",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Superseded"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/ledger:extract": {
+      "post": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Extract Ledger",
+        "description": "确认正文后自动提取并写入台账（无二次确认）。",
+        "operationId": "extract_ledger_api_v1_projects__project_id__ledger_extract_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerExtractRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerExtractRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/ledger:update": {
+      "post": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Update Ledger",
+        "description": "手动新增/编辑台账条目；写来源记为 author。",
+        "operationId": "update_ledger_api_v1_projects__project_id__ledger_update_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/ledger:resolve": {
+      "post": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Resolve Ledger",
+        "description": "作废/恢复事实或关系；埋设/回收/评估未回收伏笔。",
+        "operationId": "resolve_ledger_api_v1_projects__project_id__ledger_resolve_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LedgerResolveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/ledger:sync-jobs": {
+      "get": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "List Ledger Sync Jobs",
+        "description": "每个章节最新一条同步任务；默认只列未同步完成的状态。",
+        "operationId": "list_ledger_sync_jobs_api_v1_projects__project_id__ledger_sync_jobs_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "include_finished",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Finished"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerSyncJobList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/ledger:sync-jobs/{job_id}:retry": {
+      "post": {
+        "tags": [
+          "ledger"
+        ],
+        "summary": "Retry Ledger Sync Job",
+        "description": "手动重试失败/部分成功的后台任务；失败等用户动作，不自动重试。",
+        "operationId": "retry_ledger_sync_job_api_v1_projects__project_id__ledger_sync_jobs__job_id__retry_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LedgerSyncJobRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
         "summary": "Health",
@@ -2115,6 +2652,159 @@
   },
   "components": {
     "schemas": {
+      "AddEventOperation": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "add_event",
+            "title": "Type",
+            "default": "add_event"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "foreshadow",
+              "twist",
+              "reveal",
+              "payoff"
+            ],
+            "title": "Kind",
+            "default": "foreshadow"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "related": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Related"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keywords"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "planted",
+              "recovered"
+            ],
+            "title": "State",
+            "default": "planned"
+          },
+          "planned_reveal_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Reveal Node"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/PatchEvidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "evidence"
+        ],
+        "title": "AddEventOperation"
+      },
+      "AddFactOperation": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "add_fact",
+            "title": "Type",
+            "default": "add_fact"
+          },
+          "subject_type": {
+            "type": "string",
+            "enum": [
+              "character",
+              "scene",
+              "prop",
+              "world"
+            ],
+            "title": "Subject Type",
+            "default": "character"
+          },
+          "subject_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Subject Name"
+          },
+          "predicate": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Predicate"
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Value"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "inferred"
+            ],
+            "title": "Confidence",
+            "default": "fact"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/PatchEvidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject_name",
+          "predicate",
+          "value",
+          "evidence"
+        ],
+        "title": "AddFactOperation"
+      },
+      "AllowedConflict": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Rule Id"
+          },
+          "entity": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Entity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "entity"
+        ],
+        "title": "AllowedConflict",
+        "description": "本次审计放行的一条冲突；不写数据库。"
+      },
       "AuditIssueRead": {
         "properties": {
           "rule_id": {
@@ -2241,6 +2931,120 @@
         "title": "CandidateListRead",
         "description": "候选生成结果；候选已落库为 `candidate` 节点，可直接编辑/选中。"
       },
+      "ConflictRead": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ],
+            "title": "Severity"
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          },
+          "excerpt": {
+            "type": "string",
+            "title": "Excerpt"
+          },
+          "ledger_entry": {
+            "type": "string",
+            "title": "Ledger Entry"
+          },
+          "suggestion": {
+            "type": "string",
+            "title": "Suggestion"
+          },
+          "entity": {
+            "type": "string",
+            "title": "Entity",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "label",
+          "severity",
+          "start",
+          "end",
+          "excerpt",
+          "ledger_entry",
+          "suggestion"
+        ],
+        "title": "ConflictRead",
+        "description": "草稿与台账的一条冲突；`excerpt` 是草稿句子，`ledger_entry` 是台账证据。"
+      },
+      "ContentAuditRead": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "audit": {
+            "$ref": "#/components/schemas/TextAuditRead"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/ConflictRead"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          },
+          "quality": {
+            "$ref": "#/components/schemas/QualityReportRead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content",
+          "audit",
+          "quality"
+        ],
+        "title": "ContentAuditRead",
+        "description": "手动编辑后的复检结果；`quality.blocked=false` 才允许替换。"
+      },
+      "ContentAuditRequest": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Content"
+          },
+          "ledger_patch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LedgerPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "ContentAuditRequest",
+        "description": "对预览里手动编辑后的草稿重新做冲突 + lint 检查，不写库。"
+      },
       "ContentBriefRead": {
         "properties": {
           "directions": {
@@ -2277,6 +3081,20 @@
                 "type": "null"
               }
             ]
+          },
+          "ledger_conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/ConflictRead"
+            },
+            "type": "array",
+            "title": "Ledger Conflicts"
+          },
+          "unsynced_chapters": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerSyncWarningRead"
+            },
+            "type": "array",
+            "title": "Unsynced Chapters"
           }
         },
         "type": "object",
@@ -2384,10 +3202,75 @@
                 "type": "null"
               }
             ]
+          },
+          "ledger_patch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LedgerPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
         "title": "ContentGenerateRequest"
+      },
+      "ContextBlockRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "priority": {
+            "type": "integer",
+            "title": "Priority"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "chars": {
+            "type": "integer",
+            "title": "Chars"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "dropped": {
+            "type": "boolean",
+            "title": "Dropped",
+            "default": false
+          },
+          "temporary": {
+            "type": "boolean",
+            "title": "Temporary",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "priority",
+          "label",
+          "chars",
+          "source"
+        ],
+        "title": "ContextBlockRead",
+        "description": "上下文清单的一条；`dropped` 表示因预算被丢弃。"
       },
       "DirectionConflictRead": {
         "properties": {
@@ -2416,6 +3299,96 @@
           "reason"
         ],
         "title": "DirectionConflictRead"
+      },
+      "DirectionPatchRead": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "needs_fix"
+            ],
+            "title": "Status"
+          },
+          "patch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LedgerPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patch_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patch Hash"
+          },
+          "diff": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LedgerPatchDiffRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/ConflictRead"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "DirectionPatchRead",
+        "description": "`ok` 时返回补丁；`needs_fix` 时返回原因，仍可改方向或去台账页。"
+      },
+      "DirectionPatchRequest": {
+        "properties": {
+          "direction": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Direction"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "direction",
+          "reason"
+        ],
+        "title": "DirectionPatchRequest",
+        "description": "方向与台账冲突后，用户补充理由，由模型翻译成一次性补丁。"
       },
       "DirectionSuggestionRead": {
         "properties": {
@@ -2499,6 +3472,32 @@
           "warnings"
         ],
         "title": "ExportCheckRead"
+      },
+      "FramingOperation": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "framing",
+            "title": "Type",
+            "default": "framing"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Description"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/PatchEvidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "evidence"
+        ],
+        "title": "FramingOperation",
+        "description": "幻觉/回忆/传闻/不可靠叙述等一次性写法；不写数据库。"
       },
       "GenerationMeta": {
         "properties": {
@@ -2680,6 +3679,996 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "LedgerEventRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "foreshadow",
+              "twist",
+              "reveal",
+              "payoff"
+            ],
+            "title": "Kind"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keywords"
+          },
+          "related": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Related"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "planted",
+              "recovered"
+            ],
+            "title": "State"
+          },
+          "planted_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planted Node"
+          },
+          "planned_reveal_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Reveal Node"
+          },
+          "recovered_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovered Node"
+          },
+          "review_count": {
+            "type": "integer",
+            "title": "Review Count"
+          },
+          "last_reviewed_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Reviewed At"
+          },
+          "defer_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Defer Reason"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "kind",
+          "description",
+          "keywords",
+          "related",
+          "state",
+          "planted_node",
+          "planned_reveal_node",
+          "recovered_node",
+          "review_count",
+          "last_reviewed_at",
+          "defer_reason",
+          "evidence",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "LedgerEventRead"
+      },
+      "LedgerExtractRead": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            "type": "object",
+            "title": "Counts"
+          },
+          "deferred_count": {
+            "type": "integer",
+            "title": "Deferred Count",
+            "default": 0
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/ConflictRead"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerFactRead"
+            },
+            "type": "array",
+            "title": "Facts"
+          },
+          "relations": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerRelationRead"
+            },
+            "type": "array",
+            "title": "Relations"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerEventRead"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "required": [
+          "counts"
+        ],
+        "title": "LedgerExtractRead"
+      },
+      "LedgerExtractRequest": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 20000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "confirmed_text",
+              "model_declared"
+            ],
+            "title": "Source",
+            "default": "confirmed_text"
+          },
+          "ledger_patch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LedgerPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id"
+        ],
+        "title": "LedgerExtractRequest"
+      },
+      "LedgerFactRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "subject_type": {
+            "type": "string",
+            "title": "Subject Type"
+          },
+          "subject_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Id"
+          },
+          "subject_name": {
+            "type": "string",
+            "title": "Subject Name"
+          },
+          "predicate": {
+            "type": "string",
+            "title": "Predicate"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "valid_from_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From Node"
+          },
+          "valid_to_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To Node"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "superseded"
+            ],
+            "title": "Status"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "inferred"
+            ],
+            "title": "Confidence"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "valid_at_node": {
+            "type": "boolean",
+            "title": "Valid At Node",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "subject_type",
+          "subject_id",
+          "subject_name",
+          "predicate",
+          "value",
+          "valid_from_node",
+          "valid_to_node",
+          "status",
+          "confidence",
+          "evidence",
+          "source",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "LedgerFactRead"
+      },
+      "LedgerPatch": {
+        "properties": {
+          "operations": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/AddEventOperation"
+                },
+                {
+                  "$ref": "#/components/schemas/AddFactOperation"
+                },
+                {
+                  "$ref": "#/components/schemas/SupersedeFactOperation"
+                },
+                {
+                  "$ref": "#/components/schemas/UpdateKnownByOperation"
+                },
+                {
+                  "$ref": "#/components/schemas/FramingOperation"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "type",
+                "mapping": {
+                  "add_event": "#/components/schemas/AddEventOperation",
+                  "add_fact": "#/components/schemas/AddFactOperation",
+                  "framing": "#/components/schemas/FramingOperation",
+                  "supersede_fact": "#/components/schemas/SupersedeFactOperation",
+                  "update_known_by": "#/components/schemas/UpdateKnownByOperation"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Operations"
+          },
+          "allow_conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/AllowedConflict"
+            },
+            "type": "array",
+            "title": "Allow Conflicts"
+          },
+          "prompt_note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Note"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "title": "LedgerPatch",
+        "description": "一次性生成补丁；字段与设计说明 12.11 第 2 节一致。"
+      },
+      "LedgerPatchDiffRead": {
+        "properties": {
+          "added_events": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Added Events"
+          },
+          "added_facts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Added Facts"
+          },
+          "superseded_facts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Superseded Facts"
+          },
+          "known_by_updates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Known By Updates"
+          },
+          "allowed_conflicts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Allowed Conflicts"
+          },
+          "prompt_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Note"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          }
+        },
+        "type": "object",
+        "title": "LedgerPatchDiffRead",
+        "description": "补丁 diff；由后端确定性拼接，不用模型写说明。"
+      },
+      "LedgerRead": {
+        "properties": {
+          "node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Id"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerFactRead"
+            },
+            "type": "array",
+            "title": "Facts"
+          },
+          "relations": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerRelationRead"
+            },
+            "type": "array",
+            "title": "Relations"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerEventRead"
+            },
+            "type": "array",
+            "title": "Events"
+          }
+        },
+        "type": "object",
+        "title": "LedgerRead"
+      },
+      "LedgerRelationRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "a_name": {
+            "type": "string",
+            "title": "A Name"
+          },
+          "b_name": {
+            "type": "string",
+            "title": "B Name"
+          },
+          "surface": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Surface"
+          },
+          "true_relation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "True Relation"
+          },
+          "known_by": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "title": "Known By"
+          },
+          "facade": {
+            "type": "boolean",
+            "title": "Facade"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "valid_from_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From Node"
+          },
+          "valid_to_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid To Node"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "superseded"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "valid_at_node": {
+            "type": "boolean",
+            "title": "Valid At Node",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "a_name",
+          "b_name",
+          "surface",
+          "true_relation",
+          "known_by",
+          "facade",
+          "evidence",
+          "valid_from_node",
+          "valid_to_node",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "LedgerRelationRead"
+      },
+      "LedgerResolveRequest": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "relation",
+              "event"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Id"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "id",
+          "action"
+        ],
+        "title": "LedgerResolveRequest"
+      },
+      "LedgerSyncJobList": {
+        "properties": {
+          "jobs": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerSyncJobRead"
+            },
+            "type": "array",
+            "title": "Jobs"
+          }
+        },
+        "type": "object",
+        "title": "LedgerSyncJobList"
+      },
+      "LedgerSyncJobRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "node_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Title"
+          },
+          "revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision Id"
+          },
+          "content_hash": {
+            "type": "string",
+            "title": "Content Hash"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "gate",
+              "background"
+            ],
+            "title": "Mode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "succeeded",
+              "failed",
+              "partial",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "skipped": {
+            "type": "integer",
+            "title": "Skipped",
+            "default": 0
+          },
+          "last_error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error Code"
+          },
+          "last_error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error Message"
+          },
+          "next_retry_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Retry At"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "node_id",
+          "revision_id",
+          "content_hash",
+          "mode",
+          "status",
+          "attempts",
+          "created_at"
+        ],
+        "title": "LedgerSyncJobRead",
+        "description": "一次台账同步任务的可见状态（设计说明 12.12）。"
+      },
+      "LedgerSyncWarningRead": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "node_title": {
+            "type": "string",
+            "title": "Node Title"
+          },
+          "chapter_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Index"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "succeeded",
+              "failed",
+              "partial",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "attempts": {
+            "type": "integer",
+            "title": "Attempts"
+          },
+          "last_error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error Code"
+          },
+          "last_error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error Message"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "node_title",
+          "status",
+          "attempts"
+        ],
+        "title": "LedgerSyncWarningRead",
+        "description": "AI 生成前的未同步章节提示。"
+      },
+      "LedgerUpdateRequest": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "relation",
+              "event"
+            ],
+            "title": "Kind"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Id"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "LedgerUpdateRequest"
+      },
       "NarrationRewriteRequest": {
         "properties": {
           "instruction": {
@@ -2729,6 +4718,69 @@
                 "type": "null"
               }
             ]
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/ConflictRead"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QualityReportRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "context_manifest": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ContextBlockRead"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Manifest"
+          },
+          "ledger_patch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LedgerPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patch_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patch Hash"
+          },
+          "direction_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direction Note"
           }
         },
         "type": "object",
@@ -3104,6 +5156,183 @@
         ],
         "title": "NodeRevisionRead"
       },
+      "NodeSaveRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "selected_child_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Child Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "core": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Core"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "writing_mode": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "human",
+              "polish"
+            ],
+            "title": "Writing Mode"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "selected",
+              "branch"
+            ],
+            "title": "Status"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "human"
+            ],
+            "title": "Source"
+          },
+          "generation_batch": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Generation Batch"
+          },
+          "is_ending": {
+            "type": "boolean",
+            "title": "Is Ending"
+          },
+          "order_index": {
+            "type": "integer",
+            "title": "Order Index"
+          },
+          "position_x": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position X"
+          },
+          "position_y": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position Y"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          },
+          "is_placeholder": {
+            "type": "boolean",
+            "title": "Is Placeholder",
+            "default": false
+          },
+          "ledger_sync": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LedgerSyncJobRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "parent_id",
+          "selected_child_id",
+          "title",
+          "summary",
+          "core",
+          "content",
+          "writing_mode",
+          "status",
+          "source",
+          "generation_batch",
+          "is_ending",
+          "order_index",
+          "position_x",
+          "position_y",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "NodeSaveRead",
+        "description": "保存响应：节点字段保持原样，额外返回本次触发的同步任务。"
+      },
       "NodeUpdate": {
         "properties": {
           "title": {
@@ -3199,10 +5428,109 @@
               }
             ],
             "title": "Position Y"
+          },
+          "ledger_patch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LedgerPatch"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "patch_hash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patch Hash"
+          },
+          "ledger_sync": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "gate",
+                  "background"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Sync"
+          },
+          "idempotency_key": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Idempotency Key"
+          },
+          "allow_empty": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allow Empty"
+          },
+          "patch_not_applied_action": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "register",
+                  "discard",
+                  "cancel"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Patch Not Applied Action"
           }
         },
         "type": "object",
         "title": "NodeUpdate"
+      },
+      "PatchEvidence": {
+        "properties": {
+          "direction_quote": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Direction Quote"
+          },
+          "ledger_entry": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Ledger Entry"
+          }
+        },
+        "type": "object",
+        "required": [
+          "direction_quote",
+          "ledger_entry"
+        ],
+        "title": "PatchEvidence",
+        "description": "一条操作的理由证据：方向原文 + 台账条目。"
       },
       "ProjectCreate": {
         "properties": {
@@ -3340,6 +5668,18 @@
             ],
             "title": "Story Bible"
           },
+          "story_bible_meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Story Bible Meta"
+          },
           "generation_settings": {
             "anyOf": [
               {
@@ -3387,6 +5727,7 @@
           "writing_style",
           "visual_style",
           "story_bible",
+          "story_bible_meta",
           "generation_settings",
           "active_node_id",
           "created_at",
@@ -3464,6 +5805,18 @@
             ],
             "title": "Story Bible"
           },
+          "story_bible_meta": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Story Bible Meta"
+          },
           "generation_settings": {
             "anyOf": [
               {
@@ -3503,6 +5856,7 @@
           "writing_style",
           "visual_style",
           "story_bible",
+          "story_bible_meta",
           "generation_settings",
           "active_node_id",
           "created_at",
@@ -3582,6 +5936,16 @@
             ],
             "title": "Story Bible"
           },
+          "story_bible_meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StoryBibleMetaUpdate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "generation_settings": {
             "anyOf": [
               {
@@ -3595,6 +5959,84 @@
         },
         "type": "object",
         "title": "ProjectUpdate"
+      },
+      "QualityReportRead": {
+        "properties": {
+          "passed": {
+            "type": "boolean",
+            "title": "Passed"
+          },
+          "blocked": {
+            "type": "boolean",
+            "title": "Blocked"
+          },
+          "errors": {
+            "type": "integer",
+            "title": "Errors"
+          },
+          "warnings": {
+            "type": "integer",
+            "title": "Warnings"
+          },
+          "infos": {
+            "type": "integer",
+            "title": "Infos"
+          },
+          "conflict_count": {
+            "type": "integer",
+            "title": "Conflict Count"
+          },
+          "conflict_rounds": {
+            "type": "integer",
+            "title": "Conflict Rounds"
+          },
+          "lint_rounds": {
+            "type": "integer",
+            "title": "Lint Rounds"
+          },
+          "rewrite_rounds": {
+            "type": "integer",
+            "title": "Rewrite Rounds"
+          },
+          "semantic": {
+            "type": "string",
+            "title": "Semantic",
+            "default": "skipped"
+          },
+          "semantic_failures": {
+            "type": "integer",
+            "title": "Semantic Failures",
+            "default": 0
+          },
+          "semantic_findings": {
+            "items": {
+              "$ref": "#/components/schemas/SemanticFindingRead"
+            },
+            "type": "array",
+            "title": "Semantic Findings"
+          },
+          "notes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "passed",
+          "blocked",
+          "errors",
+          "warnings",
+          "infos",
+          "conflict_count",
+          "conflict_rounds",
+          "lint_rounds",
+          "rewrite_rounds"
+        ],
+        "title": "QualityReportRead",
+        "description": "门禁报告：先冲突、后 lint、再语义；`blocked` 时禁止替换/确认。"
       },
       "ReferenceImage": {
         "properties": {
@@ -3653,6 +6095,49 @@
         ],
         "title": "SelectNodeResult",
         "description": "选中节点后的路径切换结果（设计说明 5.6）。"
+      },
+      "SemanticFindingRead": {
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "title": "Rule Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "FAIL",
+              "WARN"
+            ],
+            "title": "Severity"
+          },
+          "excerpt": {
+            "type": "string",
+            "title": "Excerpt"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "suggestion": {
+            "type": "string",
+            "title": "Suggestion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rule_id",
+          "label",
+          "severity",
+          "excerpt",
+          "reason",
+          "suggestion"
+        ],
+        "title": "SemanticFindingRead",
+        "description": "语义体检的一条问题；FAIL 会触发重写，WARN 只提示。"
       },
       "SettingGenerateRead": {
         "properties": {
@@ -4819,6 +7304,170 @@
         "type": "object",
         "title": "ShotUpdate"
       },
+      "StoryBibleAuditFieldRead": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "logline",
+              "characters",
+              "world",
+              "tone",
+              "rules",
+              "ending_direction"
+            ],
+            "title": "Field"
+          },
+          "old_value": {
+            "type": "string",
+            "title": "Old Value"
+          },
+          "new_value": {
+            "type": "string",
+            "title": "New Value"
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "no_conflict",
+              "text_wins",
+              "retcon",
+              "plan",
+              "uncertain"
+            ],
+            "title": "Verdict"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence"
+          },
+          "evidence_node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Node Id"
+          },
+          "evidence_node_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Node Title"
+          },
+          "suggested_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "old_value",
+          "new_value",
+          "verdict"
+        ],
+        "title": "StoryBibleAuditFieldRead"
+      },
+      "StoryBibleAuditRead": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/StoryBibleAuditFieldRead"
+            },
+            "type": "array",
+            "title": "Fields"
+          },
+          "has_conflict": {
+            "type": "boolean",
+            "title": "Has Conflict",
+            "default": false
+          },
+          "audited_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Audited At"
+          },
+          "meta": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationMeta"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "StoryBibleAuditRead",
+        "description": "逐字段冲突审计；`has_conflict=false` 时可直接保存。"
+      },
+      "StoryBibleAuditRequest": {
+        "properties": {
+          "changed_fields": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Changed Fields"
+          },
+          "old_story_bible": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Old Story Bible"
+          }
+        },
+        "type": "object",
+        "title": "StoryBibleAuditRequest",
+        "description": "保存前只审计改动过的字段；未改字段不送模型。"
+      },
       "StoryBibleGenerateRead": {
         "properties": {
           "story_bible": {
@@ -4840,6 +7489,12 @@
       },
       "StoryBibleGenerateRequest": {
         "properties": {
+          "mode": {
+            "type": "string",
+            "const": "plan",
+            "title": "Mode",
+            "default": "plan"
+          },
           "instruction": {
             "anyOf": [
               {
@@ -4865,6 +7520,81 @@
         },
         "type": "object",
         "title": "StoryBibleGenerateRequest"
+      },
+      "StoryBibleMetaUpdate": {
+        "properties": {
+          "planned_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Planned Fields"
+          },
+          "retcon_fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Retcon Fields"
+          },
+          "last_audited_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Audited At"
+          }
+        },
+        "type": "object",
+        "title": "StoryBibleMetaUpdate",
+        "description": "保存故事事实时附带的审计结果（12.13）。\n\n- `planned_fields`：用户选择「这是计划」的字段，生成时按计划渲染；\n- `retcon_fields`：用户选择「只影响后续」的字段，后端写台账版本；\n- `last_audited_at`：最近一次审计时间，由审计接口返回后原样回传。"
+      },
+      "StoryBibleSyncRead": {
+        "properties": {
+          "additions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Additions"
+          },
+          "evidence": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Evidence"
+          },
+          "no_changes": {
+            "type": "boolean",
+            "title": "No Changes",
+            "default": false
+          },
+          "chapter_count": {
+            "type": "integer",
+            "title": "Chapter Count",
+            "default": 0
+          },
+          "content_chars": {
+            "type": "integer",
+            "title": "Content Chars",
+            "default": 0
+          },
+          "meta": {
+            "$ref": "#/components/schemas/GenerationMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "meta"
+        ],
+        "title": "StoryBibleSyncRead",
+        "description": "同步正文：只返回有增补的字段；`additions` 已是合并后的新值。"
       },
       "StoryTreeRead": {
         "properties": {
@@ -5441,6 +8171,31 @@
         ],
         "title": "StyleRuleRead"
       },
+      "SupersedeFactOperation": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "supersede_fact",
+            "title": "Type",
+            "default": "supersede_fact"
+          },
+          "target_fact_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Target Fact Id"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/PatchEvidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "target_fact_id",
+          "evidence"
+        ],
+        "title": "SupersedeFactOperation"
+      },
       "TextAuditRead": {
         "properties": {
           "issues": {
@@ -5471,6 +8226,40 @@
         ],
         "title": "TextAuditRead",
         "description": "确定性体检结果：问题清单 + 可观察统计；不产生“AI 味总分”。"
+      },
+      "UpdateKnownByOperation": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "update_known_by",
+            "title": "Type",
+            "default": "update_known_by"
+          },
+          "relation_id": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Relation Id"
+          },
+          "known_by": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "minProperties": 1,
+            "title": "Known By"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/PatchEvidence"
+          }
+        },
+        "type": "object",
+        "required": [
+          "relation_id",
+          "known_by",
+          "evidence"
+        ],
+        "title": "UpdateKnownByOperation"
       },
       "ValidationError": {
         "properties": {

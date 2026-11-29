@@ -8,10 +8,13 @@ import type {
   CandidateGenerate,
   CandidateList,
   ContentBrief,
+  DirectionPatch,
   GenerationSettings,
+  LedgerPatch,
   NodeContent,
   NodeCreate,
   NodeRevisionList,
+  NodeSave,
   NodeUpdate,
   SelectNodeResult,
   StoryNode,
@@ -61,14 +64,21 @@ interface UpdateNodeVariables {
 
 export function useUpdateNode(projectId: string) {
   const invalidate = useInvalidateStoryTree(projectId)
+  const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: ({ nodeId, payload }: UpdateNodeVariables) =>
-      apiFetch<StoryNode>(`/nodes/${nodeId}`, {
+      apiFetch<NodeSave>(`/nodes/${nodeId}`, {
         method: 'PATCH',
         body: JSON.stringify(payload),
       }),
-    onSuccess: invalidate,
+    onSuccess: () => {
+      invalidate()
+      // 保存后任务状态可能变化；章节旁徽标与台账页列表需要刷新。
+      void queryClient.invalidateQueries({
+        queryKey: ['projects', projectId, 'ledger-sync-jobs'],
+      })
+    },
   })
 }
 
@@ -178,6 +188,7 @@ function contentBody(
   settings: GenerationSettings | null = null,
   direction?: string,
   relaxedRuleIds?: string[],
+  ledgerPatch?: LedgerPatch | null,
 ): string {
   return JSON.stringify({
     instruction: instruction?.trim() || null,
@@ -185,6 +196,7 @@ function contentBody(
     relaxed_rule_ids: relaxedRuleIds ?? [],
     ...(preview ? { preview: true } : {}),
     settings,
+    ...(ledgerPatch ? { ledger_patch: ledgerPatch } : {}),
   })
 }
 
@@ -196,6 +208,7 @@ interface ContentPreviewVariables {
   instruction?: string
   direction?: string
   relaxedRuleIds?: string[]
+  ledgerPatch?: LedgerPatch | null
 }
 
 /**
@@ -212,10 +225,38 @@ export function usePreviewNodeContent() {
       instruction,
       direction,
       relaxedRuleIds,
+      ledgerPatch,
     }: ContentPreviewVariables) =>
       apiFetch<NodeContent>(`/nodes/${nodeId}/content:${mode}`, {
         method: 'POST',
-        body: contentBody(instruction, true, settings, direction, relaxedRuleIds),
+        body: contentBody(
+          instruction,
+          true,
+          settings,
+          direction,
+          relaxedRuleIds,
+          ledgerPatch,
+        ),
+      }),
+  })
+}
+
+interface DirectionPatchVariables {
+  nodeId: string
+  direction: string
+  reason: string
+}
+
+/** 方向与台账冲突后，把用户理由翻译成一次性台账补丁。 */
+export function useDirectionPatch() {
+  return useMutation({
+    mutationFn: ({ nodeId, direction, reason }: DirectionPatchVariables) =>
+      apiFetch<DirectionPatch>(`/nodes/${nodeId}/content:direction:patch`, {
+        method: 'POST',
+        body: JSON.stringify({
+          direction: direction.trim(),
+          reason: reason.trim(),
+        }),
       }),
   })
 }

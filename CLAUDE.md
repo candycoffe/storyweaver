@@ -1,5 +1,7 @@
 # 故事编织机 · 项目协作说明
 
+> 新会话先读 `HANDOFF.md`（当前状态 / 未完成 / 下一步），再读本文件与设计说明第 12 章。
+
 ## 这个项目是什么
 
 一个「人机共创故事 → 设定集 → 分镜 → 交接文档」的本地 Web 工作台。  
@@ -7,7 +9,7 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 ## 唯一设计源
 
-开工前先读 **`故事编织机_V1设计说明.md`**（6 步页面线框、SQLite 表结构、API 清单、4 周里程碑、DoD）。
+开工前先读 **`故事编织机_V1设计说明.md`**（7 步页面线框、SQLite 表结构、API 清单、4 周里程碑、DoD）。
 
 本文件只记录“为什么”和协作规则；细节以设计说明为准。  
 两者冲突时，先停下来问用户，不要自行改设计。
@@ -67,7 +69,7 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 安装后跑 `npm ls` 看 peer 警告；React 19 下优先升级库，不要直接 `--force`。
 
-## 当前进度（更新至 2026-11-27）
+## 当前进度（更新至 2026-11-29）
 
 - 设计说明完成 v0.1。
 - **W1 完成**：项目列表 / 设置 / 故事树可点；SQLite 7 张表；项目、树、节点、候选 mock API 打通；设定集 / 分镜 / 导出为标注 W3 的占位页。
@@ -106,6 +108,15 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 - **AI 结果先预览再替换（2026-11-27）**：树页节点详情与正文页共用 `AiContentPreviewDialog`：先选写作方向 → 生成预览（`preview:true`，不写库）→ 左旧稿只读、右 AI 新稿可编辑 + 体检面板 → 「替换到正文」只回填编辑草稿，手动保存才落库并产生版本快照。树页删除 `useGenerateNodeContent` / `usePolishNodeContent` 与旧方向 Dialog；正文页替换仍只写本章草稿。`api/tree.ts` 只保留 `usePreviewNodeContent`，`contentBody` 不再发 `writing_mode`；旧 `ai-rewrite-dialog.tsx` 删除。方向步标题按模式为「起草方向 / 润色方向」，预览步为「AI 起草 / AI 重新起草 / AI 润色」，方向步页脚补「取消」（Esc/遮罩仍可关闭）。前端 build/lint 通过（仅既有 warning）；浏览器 E2E（Edge + Playwright，假模型 + 临时库）24 项断言全过（预览不写库、保存后才写库、候选返回、镜头对准新分支、console/网络 0）；未改后端。
 - **故事事实预览对比编辑（2026-11-27）**：新增 `GenerationPreviewDialog`，故事事实生成结果按 6 个字段分块，不再用 320px `<pre>` 展示。生成前抓 `oldData`：任一字段非空时左列旧内容只读（`whitespace-pre-wrap`，空显示「（此前为空）」，无任何可编辑控件）、右列 AI 新内容用共享 `Textarea` 可编辑/自动增高；每块仅保留字段标题与左右内容块，不再显示「旧内容（只读）」/「AI 新内容（可编辑）」列标签与字数徽标；旧内容全空时只渲染新内容整行。一句话梗概淡色高亮；顶部「恢复 AI 原文」还原初始值（未改动时禁用）。紧凑版不再显示顶部说明与原始 JSON 折叠，只保留字段对比与恢复 AI 原文。点「应用到表单」才 `onApply(edited)` 写回 `bible*` 表单并展开故事事实折叠区，应用前不改表单、不改「先保存再生成」顺序。前端 build/lint 通过（仅既有 warning）；浏览器 E2E（假模型 + 临时库）10 项断言全过：旧内容 6 字段只读对比、新内容 6 个 textarea 可编辑、编辑后应用生效、应用未保存时数据库仍是旧值、保存后才更新、旧内容全空不显示对比列、console/失败请求 0；未改后端。
 - **故事事实生成前弹窗简化（2026-11-27）**：`GenerationBriefDialog` 新增 `compact` 变体，仅故事事实使用（设置页传 `compact`；画风卡弹窗 `visual-style-dialog` 保持完整版）。紧凑版去掉常用约束 chips、参考文字「添加/收起」按钮、两处 `border-t` 分隔线与默认 Badge 块：有默认值时只显示一行 `text-xs text-muted-foreground` 摘要（只列非零项），两个平铺输入框改为「内容边界（可选）」「内容素材（可选）」（`aria-label` 分别为「内容边界」「内容素材」，id 仍为 `brief-delta` / `brief-reference`），始终可见、可留空，外层间距 `space-y-5` 收为 `space-y-4`；顶部「项目默认已自动带上；这里只加本次不同的部分，全部可留空。」说明仅在紧凑版隐藏（`description` 传 `undefined`），画风卡完整版保留。`handleGenerate`、约束合并规则、参考文字回退与 `showPresets=false` 时 `presets=[]` 均未变；后端与生成端点未动。前端 build/lint 通过（仅既有 warning）；浏览器 E2E（假模型 + 临时库）7 项断言全过：无 chips、顶部说明已删除、只剩 2 个可留空输入框（内容边界/内容素材）、无添加/收起按钮、填写后仍能生成并进入预览，console/失败请求 0；两个输入框占位符固定为「不新增主要人物；结局保持开放」/「贴一段梗概或世界观说明」（不加「例如：」）；画风卡弹窗未改动。
+
+- **v0.2 V1 台账纵切（2026-11-29）**：三张台账表（事实/关系/伏笔）落库；`services/ledger.py` 版本化与节点有效性；`llm/context_pack.py` P0–P3 + 前 3 章 + manifest；`services/consistency_audit.py` 5 项冲突；`services/quality_gate.py` 先冲突后 lint、各最多 2 轮、冲突未清零 `blocked`；新增 `content:audit` 与 4 个 ledger 端点；前端第 4 步 `/ledger` 页 + AI 预览冲突区/上下文清单；不做待确认/待裁决队列，确认正文后自动提取并覆盖旧条目。后端 **184 passed**；真实 DeepSeek 冒烟 0 冲突（1386 字/0 warning；顺序复验 1195 字/1 warning），提取 8 事实 + 1 关系 + 1 伏笔；Edge E2E console/失败请求 0。
+
+- **v0.2 V1.1 叙事补全（2026-11-29）**：语义体检（6 类 + 失败降级，与 lint 共用 2 轮）；facade 演戏/揭示上下文（演戏隐藏 true，揭示注入 true）；伏笔到期软提醒 + `review_count`/`defer_reason`；台账页搜索/筛选/详情；修复列表型 JSON 读取。后端 **199 passed**；前端 build/lint；Edge E2E 搜索/筛选/语义面板 console/失败请求 0。
+- **v0.2 V1.2 前置 · 方向预检与台账补丁（2026-11-29）**：方向 5 项确定性预检（跳过否定/假设/转述句）+ 理由输入 + 模型 `LedgerPatch`（最多 5 条操作、逐条证据、`allow_conflicts`）；ContextPack、冲突检测、`ledger:extract`、保存事务共用同一 overlay；保存时重算 hash、用最终正文复检、同事务写正文/版本/事件/事实/关系；无 patch 行为不变。后端 **219 passed**；前端 build/lint 通过（warning 与既有持平）；未做浏览器 E2E。
+- **v0.2 V1.2 前置 · 台账提取可靠性（2026-11-29）**：AI 替换保存走 gate（先提取，最多 3 次，成功才同事务写正文/版本/台账/补丁，失败 `LEDGER_SYNC_FAILED` 且不写正文）；普通保存走 background（正文 + `ledger_sync_jobs` 同事务，后台同步，状态徽标/失败重试/手动补录）；提取 prompt 增加 `no_changes`/`reason`，长正文空提取需确认；gate strict 整批失败、background 允许 partial；同章新保存取消旧任务，完成前后校验 `content_hash`，幂等键不重复写版本，启动补跑遗留任务。后端 **235 passed**；前端 build/lint 通过（8 条既有 warning，无新增）；浏览器 E2E 与真实冒烟见下条收尾。
+- **v0.2 V1.2 前置 · 台账同步收尾（2026-11-29）**：gate 成功、background `succeeded`/`partial` 后同事务清除补丁提交标记，失败/回滚保留供重试；新增 4 条标记测试，后端 **239 passed**；浏览器 E2E（Edge + Playwright，fake provider）**37/37**：gate 成功/三次失败、空提取三选一、background pending→succeeded/failed 与徽标、台账页手动补录+重试、方向页未同步提示，非预期 console/失败请求 0；真实 DeepSeek gate 冒烟 1 次调用通过（7 事实 + 1 关系 + 2 伏笔）。未完成项见设计说明 12.12。
+- **v0.2 V1.2 前置 · 二次收尾（2026-11-29）**：补丁 `add_event` 未落到正文时返回 `LEDGER_PATCH_NOT_APPLIED`，前端三选一「仍然登记/丢弃补丁并保存/取消」；`ledger_sync_jobs.patch_hash` 让 stale/cancelled 只清自己的 marker，节点删除/启动补跑清理标记；gate 进度改为「正在同步台账（最多 3 次）」spinner。后端 **250 passed**；收尾 E2E **16/16**（取消/登记/丢弃 + 诚实进度），非预期 console/失败请求 0；未新增依赖。跨请求延迟队列明确不做。
+- **v0.2 V1.2 前置 · 故事事实生成/同步/冲突（2026-11-29）**：后端新增 `llm/story_bible.py`（plan/sync/audit prompt + 8000 字路径预算）、`services/story_bible.py`（六字段校验、同步只增补、审计归一化、retcon 台账版本），`story-bible:generate` 增加 `mode="plan"`，新增 `story-bible:sync` / `story-bible:audit`；`projects.story_bible_meta_json` 存 `planned_fields` / `retcon_from_node` / `last_audited_at`，旧 SQLite 自动补列；`render_story_facts` 按计划渲染。前端设置页按当前路径有无正文切换「生成故事事实 / 同步正文」，plan 走 compact Brief，sync 显示章节数/字数；预览左旧右新、逐字段勾选、应用所选；有正文手动保存先 audit，冲突四选一（以正文为准 / retcon / 去改正文 / 这是计划）。不做待裁决队列，不加正文保存门禁。后端 **270 passed**；前端 build/lint 通过；Edge + Playwright 设置页 E2E **29/29**，非预期 console/失败请求 0。实现偏差见设计说明第 11 章。
 
 ## 协作规则
 

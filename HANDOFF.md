@@ -1,0 +1,119 @@
+# 故事编织机 · 会话交接（2026-11-29）
+
+> 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
+> 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
+
+## 0. 这是什么
+
+本地 Web 工作台：人机共创故事 → 设定集 → 分镜 → 交接文档。
+V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故事 + 分镜包。
+技术栈、协作规则、用户偏好见 `CLAUDE.md`。
+
+## 1. 当前状态（2026-11-29）
+
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **270 passed**，1 条既有 Starlette/httpx 弃用 warning。
+- **前端**：`cd D:\故事编织机\frontend && pnpm build` 通过；`pnpm lint` 通过，8 条既有 warning，无新增。
+- **浏览器 E2E（fake provider + 临时库）**：
+  - 12.12 回归 37/37；
+  - 12.12 收尾 16/16；
+  - 12.13 设置页 29/29；
+  - 非预期 console 错误 0、非预期失败请求 0。
+- **真实 DeepSeek**：12.12 gate 保存冒烟通过（1 次调用，7 事实 + 1 关系 + 2 伏笔）；12.13 的 sync / audit **还没跑真实模型冒烟**。
+- **工作区**：分支 `w1/loop`，大量修改与新增**未提交**。新会话开始前先 `git status`，建议先提交或至少记录 diff；不要带着半成品切换。
+- **PPT**：`D:\Agent\diagrams\storyweaver-context-matrix-ppt.html` 已 5 页（封面 / 矩阵 / 详细流程 / 大白话流程 / 口径页）；第 3 页「12.12 保存门禁」已标为已落地。另有一份 12 按钮 deck：`D:\Agent\diagrams\storyweaver-ai-buttons-ppt.html`。
+
+## 2. 已完成（按时间）
+
+- **V1 样板间**：三张台账表（事实/关系/伏笔）、ContextPack P0–P3、5 项冲突检测、lint/语义门禁、`/ledger` 页、确认正文后自动提取。
+- **V1.1 叙事补全**：facade 演戏/揭示、伏笔到期软提醒、语义体检（6 类，失败降级）、台账页筛选/搜索。
+- **12.11 方向预检与台账补丁**：方向 5 项预检（否定/假设/转述跳过）、理由 → 模型 `LedgerPatch`（≤5 条操作、逐条证据）、生成与审核共用临时 overlay、保存时同事务写正文/版本/补丁。
+- **12.12 台账提取可靠性**：
+  - AI 生成保存走 `ledger_sync=gate`：最多 3 次提取，成功才同事务落库；失败 `LEDGER_SYNC_FAILED`，不写正文、草稿保留。
+  - 手动保存走 `background`：正文 + `ledger_sync_jobs` 同事务，后台重试，状态可见，失败可重试/手动补录。
+  - 空提取 `no_changes` / `reason`；长正文空提取需确认；gate strict、background partial；幂等键、stale hash 丢弃、启动补跑、孤儿标记清理。
+  - 12.11「补丁未落到正文」三选一：仍然登记 / 丢弃补丁并保存 / 取消。
+  - gate 进度是诚实的「正在同步台账（最多 3 次）」spinner；跨请求延迟队列明确不做。
+- **12.13 故事事实生成/同步/冲突**：
+  - 无正文：手动直接保存；AI「生成故事事实」只读标题、灵感、内容边界、内容素材，重新规划，不读主题/旧故事事实/正文。
+  - 有正文：按钮「同步正文」，只从当前路径增补；旧值保留，没新内容 `no_changes`，不整份重写，`ending_direction` 不凭空补。
+  - 有正文手动改：只审计改动字段，冲突四选一：以正文为准 / 只影响后续（retcon）/ 去改正文 / 这是计划；计划存 `planned_fields`，retcon 写台账版本。
+  - 预览：左旧右新、逐字段「采用」、默认只勾变化字段、全选/全不选、应用所选（N/M），应用后回表单，页面保存才落库。
+  - 不做“正文保存前查故事事实”的额外门禁（用户明确要求忽略）。
+
+## 3. 不能推翻的关键决策
+
+- **不做待确认/待裁决队列**；确认后的正文是真相源，旧台账条目自动标 `superseded`。
+- **台账冲突必须清零**；lint/语义最多 2 轮，冲突未清零 `blocked`，不能替换/确认。
+- **方向冲突不能只给“继续”**：必须补理由，模型生成 `LedgerPatch`，用临时 overlay 生成/审核；取消丢弃。
+- **AI 保存是提交前门禁**：提取失败不落正文；手动保存可先存，但台账状态必须可见。
+- **故事事实四种情况**：无正文手动随意保存；无正文 AI 严格重规划；有正文只做增补同步；有正文手动改走四选一。
+- **预览逐字段勾选**，应用所选后回表单再保存，不在预览里直接落库。
+- **位置跳跃等 warning 目前仍计入 `blocked`**。之前讨论过软/硬分级（warning 不 blocked），但**没有拍板/实现**；新会话不要擅自改，先问用户。
+
+## 4. 未完成 / 风险
+
+- 12.13 的 sync / audit **未跑真实 DeepSeek**；重点看 JSON 字段与证据节点 id 稳定性。
+- retcon 的 UI E2E 未跑（后端单测覆盖落库）；`planned_fields` 没有“取消计划”入口。
+- retcon 用 `NarrativeFact` 落地，subject 是「故事事实·字段标签」、predicate 是「设定」；这是实现偏差，后续可考虑独立表/字段。
+- 12.11 完整方向链路浏览器 E2E 未跑（收尾 E2E 已覆盖补丁未落地三选一）。
+- 跨请求延迟重试队列不做（本地单用户）；gate 进度不是服务端事件。
+- 工作区未提交；节点删除/启动清理孤儿 marker 暂无日志。
+- 正文保存时**不**检查故事事实（这是用户明确要求忽略的），不要自行加回。
+
+## 5. 关键入口
+
+**设计**
+
+- `故事编织机_V1设计说明.md`：2.1 设置页、3.7 台账与门禁、12.6–12.13。
+- `CLAUDE.md`：协作规则、技术栈、进度。
+
+**后端**
+
+- `backend/app/routers/tree.py`：正文生成/润色/复检、保存 gate/background。
+- `backend/app/routers/ledger.py`：台账读写、提取、同步任务。
+- `backend/app/routers/projects.py`：故事事实 generate/sync/audit。
+- `backend/app/services/ledger.py` / `ledger_sync.py` / `ledger_patch.py` / `story_bible.py` / `consistency_audit.py` / `quality_gate.py`。
+- `backend/app/llm/context_pack.py` / `story_bible.py` / `ledger_extraction.py` / `direction_patch.py` / `style_contract.py`。
+- `backend/app/models.py`：台账三表、`ledger_sync_jobs`、`projects.story_bible_meta_json`。
+
+**前端**
+
+- `frontend/src/pages/setup-page.tsx`：故事事实四种情况、按钮切换、冲突四选一。
+- `frontend/src/pages/manuscript-page.tsx`、`pages/ledger-page.tsx`。
+- `frontend/src/components/setup/generation-preview-dialog.tsx`：逐字段勾选。
+- `frontend/src/components/setup/story-bible-conflict-dialog.tsx`。
+- `frontend/src/components/generation/ai-content-preview-dialog.tsx`、`content-direction-fields.tsx`、`patch-not-applied-dialog.tsx`。
+- `frontend/src/api/generation.ts` / `tree.ts` / `ledger.ts` / `types.ts`。
+
+**PPT**
+
+- `D:\Agent\diagrams\storyweaver-context-matrix-ppt.html`（5 页）。
+- `D:\Agent\diagrams\storyweaver-ai-buttons-ppt.html`（12 按钮）。
+
+## 6. 怎么跑
+
+```bash
+cd D:\故事编织机\backend && uv run pytest -q
+cd D:\故事编织机\frontend && pnpm build && pnpm lint
+```
+
+- 本地单端口模式：`start-local.bat` / `start-local.sh`（见 `README.md` / `CLAUDE.md`）。
+- 真实模型 Key 只在 `backend/.env`，不要提交。
+- 浏览器 E2E 的临时脚本在 `D:\tmp\storyweaver-e2e` 与系统 Temp，未进仓库；新会话可复用，不要当项目依赖。
+
+## 7. 下一步（建议顺序）
+
+1. **先提交当前工作区**（征得用户同意）；至少确认 `git status` 没有半成品。
+2. 真实 DeepSeek 跑一次 story-bible sync + audit，重点看 JSON 字段、证据节点 id、retcon/planned 语义。
+3. 补 retcon 的 UI E2E；如需要，加「取消计划」入口。
+4. 决定位置跳跃等 warning 是否不 `blocked`（软/硬分级），再改 `quality_gate` + 12.7。
+5. 进入 V1.2 推广：其余 10 个 AI 按钮接入、检索增强、4 套 profile 全量。
+
+## 8. 新会话开场白（复制即用）
+
+```text
+先读 D:\故事编织机\HANDOFF.md、D:\故事编织机\CLAUDE.md，
+再读 故事编织机_V1设计说明.md 的 12.11–12.13。
+先跑 backend 的 uv run pytest -q 和 frontend 的 pnpm build / pnpm lint，
+确认当前状态后，按 HANDOFF.md 的“下一步”继续；先给计划，不要直接改代码。
+```
