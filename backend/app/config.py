@@ -26,14 +26,21 @@ class Settings(BaseSettings):
     deepseek_api_key: str | None = None
     deepseek_base_url: str = "https://api.deepseek.com"
     llm_timeout_seconds: float = 60.0
-    max_output_tokens: int = 3000
+    # 起草输出上限：3000 约 3000–5000 汉字，长章容易截断；默认提到 8000，
+    # 仍被截断时由调用层自动重试一次（见 tree._generate_text）。
+    max_output_tokens: int = 8000
     # 正文生成：deepseek-flash 默认 thinking=on 时 temperature 无效；
     # 显式关闭后温度才生效，输出 token 与延迟也会明显下降。
     content_temperature: float = 1.2
     content_thinking: bool = False
     # v0.2 上下文预算（字符数）：超限先丢 P3 参考资料，再丢 P2 邻近全文；
     # P0+P1 仍超则报 CONTEXT_OVERFLOW，不静默截断。
-    context_budget_chars: int = 12000
+    # 可删内容（前 3 章全文 + 参考材料）的预算；P0/P1 不计入。
+    context_budget_chars: int = 20000
+    # 长章节润色：超过阈值按段落分段，每段目标 2500 字，段间衔接上下文 200 字。
+    polish_chunk_threshold_chars: int = 6000
+    polish_chunk_chars: int = 2500
+    polish_chunk_overlap_chars: int = 200
     upload_dir: str = str(_BACKEND_DIR / "data" / "uploads")
 
 

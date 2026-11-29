@@ -292,3 +292,38 @@ def test_audit_ledger_update_reports_version_changes(
     assert any(item.label == "事实版本更新" for item in conflicts)
     assert any(item.label == "关系版本更新" for item in conflicts)
     assert all(item.severity == "info" for item in conflicts)
+
+def test_dialogue_and_action_in_same_clause_is_checked(
+    db_session: Session,
+) -> None:
+    """闭合引号不能把对白后的动作句整句吞掉。"""
+    project, current, path = _setup(db_session)
+    conflicts = audit_draft(
+        db_session,
+        project,
+        current,
+        "「你回来了？」她说，老周推门进来。",
+        path,
+    )
+    assert "ledger.dead_character" in _ids(conflicts)
+
+
+def test_single_character_name_is_checked(db_session: Session) -> None:
+    project, current, path = _setup(db_session)
+    ledger.write_fact(
+        db_session,
+        project,
+        current,
+        {
+            "subject_type": "character",
+            "subject_name": "岚",
+            "predicate": "状态",
+            "value": "已死亡",
+            "confidence": "fact",
+        },
+        source="author",
+    )
+    db_session.commit()
+
+    conflicts = audit_draft(db_session, project, current, "岚走进来。", path)
+    assert "ledger.dead_character" in _ids(conflicts)

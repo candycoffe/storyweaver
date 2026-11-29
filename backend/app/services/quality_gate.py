@@ -40,6 +40,9 @@ class QualityReport:
     semantic_failures: int = 0
     semantic_findings: list[dict[str, Any]] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    # 模型调用彻底失败时回退上一版草稿；degraded 表示本次不是最终质量结果。
+    degraded: bool = False
+    degraded_reason: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -56,6 +59,8 @@ class QualityReport:
             "semantic_failures": self.semantic_failures,
             "semantic_findings": list(self.semantic_findings),
             "notes": list(self.notes),
+            "degraded": self.degraded,
+            "degraded_reason": self.degraded_reason,
         }
 
 
@@ -80,6 +85,19 @@ def semantic_ok(semantic: dict[str, Any] | None) -> bool:
     return semantic.get("status") in {"pass", "skipped", "error"}
 
 
+def _error_conflicts(conflicts: list[Conflict]) -> list[Conflict]:
+    """只有 error 级冲突阻塞交付；warning 只提示。"""
+    return [item for item in conflicts if item.severity == "error"]
+
+
+def _failure_reason(exc: Exception) -> str:
+    """把模型失败压成一句可读原因；不输出堆栈或密钥。"""
+    code = getattr(exc, "code", None)
+    message = getattr(exc, "message", None) or str(exc)
+    text = f"{code}: {message}" if code else message
+    return str(text).replace("\n", " ")[:200]
+
+
 def build_report(
     audit: dict[str, Any],
     conflicts: list[Conflict],
@@ -88,6 +106,8 @@ def build_report(
     lint_rounds: int,
     semantic: dict[str, Any] | None = None,
     notes: list[str] | None = None,
+    degraded: bool = False,
+    degraded_reason: str | None = None,
 ) -> QualityReport:
     errors, warnings, infos = audit_counts(audit)
     semantic = semantic or {"status": "skipped", "findings": []}
@@ -95,11 +115,15 @@ def build_report(
     semantic_failures = sum(
         1 for item in findings if item.get("severity") == "FAIL"
     )
+    blocking = _error_conflicts(conflicts)
     return QualityReport(
-        passed=lint_passed(audit)
-        and not conflicts
-        and semantic_ok(semantic),
-        blocked=bool(conflicts),
+        passed=(
+            lint_passed(audit)
+            and not blocking
+            and semantic_ok(semantic)
+            and not degraded
+        ),
+        blocked=bool(blocking) and not degraded,
         errors=errors,
         warnings=warnings,
         infos=infos,
@@ -111,6 +135,8 @@ def build_report(
         semantic_failures=semantic_failures,
         semantic_findings=list(findings),
         notes=list(notes or []),
+        degraded=degraded,
+        degraded_reason=degraded_reason,
     )
 
 
@@ -210,36 +236,80 @@ def run_gate(
 ) -> tuple[str, dict[str, Any], list[Conflict], QualityReport]:
     """执行三段式门禁：台账冲突 → lint → 语义体检。
 
-    冲突必须清零；lint 与语义共用最多 2 轮重写；每次重写后复检冲突。
+    只有 error 级冲突会阻塞交付；warning 只提示。
+    冲突修复分两阶段各最多 2 轮：
+    1. 初稿阶段的冲突；
+    2. lint 重写引入的新冲突（独立计数，不占用第一阶段额度）。
+    lint 与语义共用最多 2 轮重写；每次重写后复检冲突。
     """
     text = draft
     notes: list[str] = []
-    conflict_rounds = 0
+    conflict_rounds_phase1 = 0
+    conflict_rounds_phase2 = 0
     lint_rounds = 0
     skipped: dict[str, Any] = {"status": "skipped", "findings": []}
 
     def run_semantic(candidate: str) -> dict[str, Any]:
         return check_semantic(candidate) if check_semantic else dict(skipped)
 
-    conflicts = check_conflicts(text)
-    while conflicts and conflict_rounds < MAX_REWRITE_ROUNDS:
-        text = generate(build_conflict_rewrite_instruction(text, conflicts))
-        conflict_rounds += 1
-        conflicts = check_conflicts(text)
+    degraded_reason: str | None = None
+    last_good = text
 
-    if conflicts:
-        audit = check_lint(text)
-        semantic = run_semantic(text)
-        notes.append(
-            f"台账冲突重写 {conflict_rounds} 轮后仍未清零，已阻止确认。"
+    def safe_generate(instruction: str, stage: str) -> str | None:
+        """失败先带原因重试一次；仍失败则回退上一版草稿，不丢整次结果。"""
+        nonlocal degraded_reason, last_good
+        try:
+            candidate = generate(instruction)
+        except Exception as exc:  # noqa: BLE001 - 统一降级，避免整次 502
+            reason = _failure_reason(exc)
+            try:
+                candidate = generate(
+                    f"{instruction}\n\n【上次失败原因】{reason}\n"
+                    "请重新输出完整正文，避开同样的问题。"
+                )
+            except Exception:  # noqa: BLE001 - 第二次失败才回退
+                degraded_reason = (
+                    f"{stage}模型调用失败：{reason}；"
+                    "已返回上一版可用草稿，可重试。"
+                )
+                notes.append(degraded_reason)
+                return None
+        last_good = candidate
+        return candidate
+
+    conflicts = check_conflicts(text)
+    blocking = _error_conflicts(conflicts)
+    while blocking and conflict_rounds_phase1 < MAX_REWRITE_ROUNDS:
+        candidate = safe_generate(
+            build_conflict_rewrite_instruction(text, blocking),
+            "台账冲突重写",
         )
+        if candidate is None:
+            break
+        text = candidate
+        conflict_rounds_phase1 += 1
+        conflicts = check_conflicts(text)
+        blocking = _error_conflicts(conflicts)
+
+    if blocking or degraded_reason:
+        audit = check_lint(text)
+        semantic = {"status": "skipped", "findings": []}
+        if degraded_reason:
+            text = last_good
+            notes.append("模型调用失败，已返回上一版草稿；可重试。")
+        else:
+            notes.append(
+                f"台账冲突重写 {conflict_rounds_phase1} 轮后仍未清零，已阻止确认。"
+            )
         report = build_report(
             audit,
             conflicts,
-            conflict_rounds=conflict_rounds,
+            conflict_rounds=conflict_rounds_phase1,
             lint_rounds=lint_rounds,
             semantic=semantic,
             notes=notes,
+            degraded=bool(degraded_reason),
+            degraded_reason=degraded_reason,
         )
         return text, audit, conflicts, report
 
@@ -254,27 +324,49 @@ def run_gate(
             if not lint_passed(audit)
             else build_semantic_rewrite_instruction(text, semantic)
         )
-        text = generate(instruction)
+        candidate = safe_generate(instruction, "去 AI 味重写")
+        if candidate is None:
+            break
+        text = candidate
         lint_rounds += 1
         conflicts = check_conflicts(text)
-        if conflicts:
-            notes.append("质量重写引入了新的台账冲突，已回到冲突修复阶段。")
-            while conflicts and conflict_rounds < MAX_REWRITE_ROUNDS:
-                text = generate(
-                    build_conflict_rewrite_instruction(text, conflicts)
+        blocking = _error_conflicts(conflicts)
+        if blocking:
+            notes.append(
+                "质量重写引入了新的台账冲突，进入第二阶段冲突修复"
+                f"（最多 {MAX_REWRITE_ROUNDS} 轮）。"
+            )
+            while blocking and conflict_rounds_phase2 < MAX_REWRITE_ROUNDS:
+                second = safe_generate(
+                    build_conflict_rewrite_instruction(text, blocking),
+                    "第二阶段冲突修复",
                 )
-                conflict_rounds += 1
+                if second is None:
+                    break
+                text = second
+                conflict_rounds_phase2 += 1
                 conflicts = check_conflicts(text)
-            if conflicts:
+                blocking = _error_conflicts(conflicts)
+            if blocking:
                 audit = check_lint(text)
                 semantic = run_semantic(text)
                 break
+            notes.append(
+                f"第二阶段冲突修复 {conflict_rounds_phase2} 轮后已清零。"
+            )
         audit = check_lint(text)
         semantic = run_semantic(text)
 
-    if conflicts:
+    total_conflict_rounds = conflict_rounds_phase1 + conflict_rounds_phase2
+    if degraded_reason:
+        text = last_good
+        audit = check_lint(text)
+        notes.append("模型调用失败，已返回上一版草稿；可重试。")
+    if blocking and not degraded_reason:
         notes.append(
-            f"冲突重写累计 {conflict_rounds} 轮后仍未清零，已阻止确认。"
+            f"冲突重写累计 {total_conflict_rounds} 轮"
+            f"（第一阶段 {conflict_rounds_phase1} 轮、第二阶段 "
+            f"{conflict_rounds_phase2} 轮）后仍未清零，已阻止确认。"
         )
     elif not lint_passed(audit):
         notes.append(
@@ -296,9 +388,11 @@ def run_gate(
     report = build_report(
         audit,
         conflicts,
-        conflict_rounds=conflict_rounds,
+        conflict_rounds=total_conflict_rounds,
         lint_rounds=lint_rounds,
         semantic=semantic,
         notes=notes,
+        degraded=bool(degraded_reason),
+        degraded_reason=degraded_reason,
     )
     return text, audit, conflicts, report

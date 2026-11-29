@@ -238,6 +238,8 @@ def test_content_brief_ai_and_no_content(client: TestClient) -> None:
         title="02 无正文",
         parent_id=node["id"],
     )
+    selected = client.post(f"{NODES_URL}/{child['id']}/select")
+    assert selected.status_code == 200, selected.text
     response = client.post(
         f"{NODES_URL}/{child['id']}/content:brief",
         json={"use_ai": True},
@@ -484,3 +486,38 @@ def test_unknown_node_returns_404(client: TestClient) -> None:
     ):
         assert response.status_code == 404
         assert response.json()["error"]["code"] == "NODE_NOT_FOUND"
+
+def test_off_active_path_node_is_rejected(client: TestClient) -> None:
+    """未选中的候选节点不能直接生成/检查，避免拿到另一条分支的上下文。"""
+    project_id = _create_project(client)
+    root = _create_node(client, project_id)
+    child = _create_node(
+        client,
+        project_id,
+        title="候选分支",
+        summary="还没被选中的分支",
+        content="候选分支的正文。",
+        parent_id=root["id"],
+    )
+
+    rejected = _generate(client, child["id"], preview=True)
+    assert rejected.status_code == 409
+    assert rejected.json()["error"]["code"] == "NODE_NOT_ON_ACTIVE_PATH"
+    for response in (
+        _polish(client, child["id"], preview=True),
+        client.post(
+            f"{NODES_URL}/{child['id']}/content:audit",
+            json={"content": "候选分支的正文。"},
+        ),
+        client.post(
+            f"{NODES_URL}/{child['id']}/content:brief",
+            json={"use_ai": False},
+        ),
+    ):
+        assert response.status_code == 409
+        assert response.json()["error"]["code"] == "NODE_NOT_ON_ACTIVE_PATH"
+
+    selected = client.post(f"{NODES_URL}/{child['id']}/select")
+    assert selected.status_code == 200, selected.text
+    accepted = _generate(client, child["id"], preview=True)
+    assert accepted.status_code == 200, accepted.text

@@ -28,6 +28,7 @@ from app.llm.context import (
 from app.llm.context_pack import (
     ContentContext,
     build_content_context,
+    fit_context_user,
     render_event_block,
     render_fact_block,
     render_relation_block,
@@ -40,10 +41,14 @@ from app.llm.generation_settings import (
     apply_generation_settings,
     render_generation_settings,
 )
+from app.llm.long_polish import build_long_polish_prompt, split_long_text
 from app.llm.style_contract import (
     audit_text,
     compile_style_contract,
     detect_direction_conflicts,
+    relax_contract,
+    relaxed_checks,
+    relaxed_rule_labels,
     static_directions,
     style_hash,
 )
@@ -126,6 +131,20 @@ def _get_node_or_404(session: Session, node_id: str) -> Node:
     return node
 
 
+def _ensure_node_on_active_path(node: Node, active_path: list[Node]) -> None:
+    """AI 生成/检查只允许当前选中路径上的节点。
+
+    未选中的候选节点如果直接用另一条分支的路径/台账生成，会拿到错误上下文；
+    这里显式阻止，前端同时把 AI 按钮置灰。
+    """
+    if node.id not in {item.id for item in active_path}:
+        raise AppError(
+            409,
+            "NODE_NOT_ON_ACTIVE_PATH",
+            "请先选中该节点再生成/检查正文",
+        )
+
+
 def _remove_unselected_ai_siblings(session: Session, node: Node) -> int:
     """选中一个孩子后，清除同父级下未选、无子分支的其他 AI 候选。
 
@@ -157,27 +176,50 @@ def _generate_text(
     system: str,
     user: str,
 ) -> tuple[str, GenerationMeta]:
-    """调用一次文本生成；失败时不改节点。"""
+    """调用一次文本生成；失败时不改节点。
+
+    `LLM_TRUNCATED` 只自动重试一次：提高 max_tokens 并在提示里说明上次截断；
+    仍失败则抛出，交给门禁/调用方决定是否回退上一版草稿。
+    """
     settings = get_settings()
-    provider = build_provider(settings)
+
+    def call(max_tokens: int, note: str = ""):
+        provider = build_provider(settings)
+        try:
+            service = LLMService(
+                provider=provider,
+                session=session,
+                project_id=project.id,
+                max_output_tokens=max_tokens,
+            )
+            return service.generate_text(
+                endpoint=endpoint,
+                system=system,
+                user=user + note,
+                temperature=settings.content_temperature,
+                thinking=settings.content_thinking,
+            )
+        finally:
+            close = getattr(provider, "close", None)
+            if callable(close):
+                close()
+
     try:
-        service = LLMService(
-            provider=provider,
-            session=session,
-            project_id=project.id,
-            max_output_tokens=settings.max_output_tokens,
+        result = call(settings.max_output_tokens)
+    except AppError as exc:
+        if exc.code != "LLM_TRUNCATED":
+            raise
+        retry_max = min(
+            max(settings.max_output_tokens * 2, settings.max_output_tokens + 1000),
+            16000,
         )
-        result = service.generate_text(
-            endpoint=endpoint,
-            system=system,
-            user=user,
-            temperature=settings.content_temperature,
-            thinking=settings.content_thinking,
+        if retry_max <= settings.max_output_tokens:
+            raise
+        result = call(
+            retry_max,
+            "\n\n【上次输出被截断】请在本次输出上限内写完整正文；"
+            "可以压缩表达，但不要省略情节或收尾。",
         )
-    finally:
-        close = getattr(provider, "close", None)
-        if callable(close):
-            close()
 
     text = result.text.strip()
     if not text:
@@ -303,14 +345,16 @@ def _run_content_pipeline(
         settings=payload.settings,
         overlay=overlay,
     )
-    contract = compile_style_contract(project)
+    base_contract = compile_style_contract(project)
+    contract = relax_contract(base_contract, payload.relaxed_rule_ids)
+    suppressed = relaxed_checks(base_contract, payload.relaxed_rule_ids)
     meta_box: dict[str, GenerationMeta] = {}
 
     def generate(instruction: str = "") -> str:
-        user = context.user
+        # 每轮（含首稿）都按同一可删预算重算，P0/P1 不计入。
+        user = fit_context_user(context, instruction)
         call_endpoint = endpoint
         if instruction:
-            user = f"{context.user}\n\n{instruction}"
             call_endpoint = f"{endpoint}:rewrite"
         text, meta = _generate_text(
             project=project,
@@ -329,7 +373,9 @@ def _run_content_pipeline(
         check_conflicts=lambda candidate: audit_draft(
             session, project, node, candidate, active_path, overlay=overlay
         ),
-        check_lint=lambda candidate: audit_text(candidate, contract),
+        check_lint=lambda candidate: audit_text(
+            candidate, contract, suppressed_checks=suppressed
+        ),
         check_semantic=lambda candidate: _semantic_check(
             project=project,
             node=node,
@@ -343,6 +389,197 @@ def _run_content_pipeline(
     if meta is None:
         raise AssertionError("unreachable")
     return text, meta, audit, conflicts, report, context, overlay
+
+
+def _long_polish_failed(
+    *,
+    project: Project,
+    node: Node,
+    session: Session,
+    active_path: list[Node],
+    overlay: LedgerOverlay | None,
+    contract: Any,
+    suppressed: set[str],
+    exc: Exception,
+    chunk_index: int,
+    total: int,
+    model: str,
+    prompt_tokens: int,
+    completion_tokens: int,
+) -> tuple[
+    str,
+    GenerationMeta,
+    dict[str, Any],
+    list[Conflict],
+    QualityReport,
+    None,
+    LedgerOverlay | None,
+]:
+    """任一段彻底失败：整篇返回原文 + 警告，不返回半段混合稿。"""
+    reason = (
+        f"第 {chunk_index}/{total} 段润色失败，已返回原文，可重试："
+        f"{getattr(exc, 'code', '')}: {getattr(exc, 'message', str(exc))[:160]}"
+    )
+    original = node.content or ""
+    audit = audit_text(original, contract, suppressed_checks=suppressed)
+    conflicts = audit_draft(
+        session, project, node, original, active_path, overlay=overlay
+    )
+    report = build_report(
+        audit,
+        conflicts,
+        conflict_rounds=0,
+        lint_rounds=0,
+        notes=[reason],
+        degraded=True,
+        degraded_reason=reason,
+    )
+    settings = get_settings()
+    meta = GenerationMeta(
+        model=model,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        style_hash=style_hash(project),
+        temperature=settings.content_temperature,
+        thinking=settings.content_thinking,
+    )
+    return original, meta, audit, conflicts, report, None, overlay
+
+
+def _run_long_polish_pipeline(
+    *,
+    project: Project,
+    node: Node,
+    session: Session,
+    active_path: list[Node],
+    payload: ContentGenerateRequest,
+) -> tuple[
+    str,
+    GenerationMeta,
+    dict[str, Any],
+    list[Conflict],
+    QualityReport,
+    None,
+    LedgerOverlay | None,
+]:
+    """长章节分段润色：逐段调用模型，合并后只做确定性检查，不做模型重写循环。"""
+    settings = get_settings()
+    overlay = (
+        build_overlay(
+            session,
+            project,
+            payload.ledger_patch,
+            direction=payload.direction,
+            node_id=node.id,
+        )
+        if payload.ledger_patch is not None
+        else None
+    )
+    base_contract = compile_style_contract(project)
+    contract = relax_contract(base_contract, payload.relaxed_rule_ids)
+    suppressed = relaxed_checks(base_contract, payload.relaxed_rule_ids)
+    labels = relaxed_rule_labels(base_contract, payload.relaxed_rule_ids)
+    chunks = split_long_text(
+        node.content or "",
+        chunk_chars=settings.polish_chunk_chars,
+        overlap_chars=settings.polish_chunk_overlap_chars,
+    )
+    total = len(chunks)
+    if total == 0:
+        raise AppError(
+            422, "CONTENT_REQUIRED", "正文为空，先写一段再来润色", False
+        )
+
+    outputs: list[str] = []
+    prompt_tokens = 0
+    completion_tokens = 0
+    model = settings.llm_model
+    for chunk in chunks:
+        system, user = build_long_polish_prompt(
+            contract=contract,
+            relaxed_labels=labels,
+            chunk=chunk,
+            total=total,
+        )
+        try:
+            text, meta = _generate_text(
+                project=project,
+                session=session,
+                endpoint="nodes:content:polish:chunk",
+                system=system,
+                user=user,
+            )
+        except AppError as exc:
+            if not exc.retryable:
+                return _long_polish_failed(
+                    project=project,
+                    node=node,
+                    session=session,
+                    active_path=active_path,
+                    overlay=overlay,
+                    contract=contract,
+                    suppressed=suppressed,
+                    exc=exc,
+                    chunk_index=chunk.index + 1,
+                    total=total,
+                    model=model,
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=completion_tokens,
+                )
+            note = (
+                f"\n\n【上次失败原因】{exc.code}: {exc.message[:120]}；"
+                "请重新润色本段，只输出正文。"
+            )
+            try:
+                text, meta = _generate_text(
+                    project=project,
+                    session=session,
+                    endpoint="nodes:content:polish:chunk",
+                    system=system,
+                    user=user + note,
+                )
+            except AppError as retry_exc:
+                return _long_polish_failed(
+                    project=project,
+                    node=node,
+                    session=session,
+                    active_path=active_path,
+                    overlay=overlay,
+                    contract=contract,
+                    suppressed=suppressed,
+                    exc=retry_exc,
+                    chunk_index=chunk.index + 1,
+                    total=total,
+                    model=model,
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=completion_tokens,
+                )
+        outputs.append(text)
+        model = meta.model or model
+        prompt_tokens += meta.prompt_tokens or 0
+        completion_tokens += meta.completion_tokens or 0
+
+    merged = "\n\n".join(part.strip() for part in outputs if part.strip())
+    audit = audit_text(merged, contract, suppressed_checks=suppressed)
+    conflicts = audit_draft(
+        session, project, node, merged, active_path, overlay=overlay
+    )
+    report = build_report(
+        audit,
+        conflicts,
+        conflict_rounds=0,
+        lint_rounds=0,
+        notes=[f"长文分段润色：{total} 段；不做模型重写循环。"],
+    )
+    meta = GenerationMeta(
+        model=model,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        style_hash=style_hash(project),
+        temperature=settings.content_temperature,
+        thinking=settings.content_thinking,
+    )
+    return merged, meta, audit, conflicts, report, None, overlay
 
 
 def _content_result(
@@ -858,6 +1095,7 @@ def content_brief(
     contract = compile_style_contract(project)
     has_content = bool((node.content or "").strip())
     active_path = compute_active_path(session, node.project_id)
+    _ensure_node_on_active_path(node, active_path)
     meta: GenerationMeta | None = None
     ledger_conflicts = (
         audit_direction(
@@ -1124,6 +1362,7 @@ def generate_node_content(
     node = _get_node_or_404(session, node_id)
     project = _get_project_or_404(session, node.project_id)
     active_path = compute_active_path(session, node.project_id)
+    _ensure_node_on_active_path(node, active_path)
     text, meta, audit, conflicts, report, context, overlay = _run_content_pipeline(
         project=project,
         node=node,
@@ -1154,6 +1393,21 @@ def generate_node_content(
             409,
             "CONTENT_CONFLICTS_UNRESOLVED",
             "台账冲突未清零，不能写入正文；请先手动修改并重新检查。",
+        )
+
+    # 长文任一段失败时返回原文：不重复写一份相同正文的版本快照。
+    if report.degraded and text == (node.content or ""):
+        return _content_result(
+            text=text,
+            node=node,
+            meta=meta,
+            audit=audit,
+            conflicts=conflicts,
+            report=report,
+            context=context,
+            session=session,
+            direction=payload.direction,
+            ledger_patch=payload.ledger_patch,
         )
 
     try:
@@ -1199,16 +1453,31 @@ def polish_node_content(
 
     project = _get_project_or_404(session, node.project_id)
     active_path = compute_active_path(session, node.project_id)
-    text, meta, audit, conflicts, report, context, overlay = _run_content_pipeline(
-        project=project,
-        node=node,
-        session=session,
-        active_path=active_path,
-        mode="polish",
-        payload=payload,
-        endpoint="nodes:content:polish",
-        ledger_patch=payload.ledger_patch,
-    )
+    _ensure_node_on_active_path(node, active_path)
+    settings = get_settings()
+    if len(node.content or "") > settings.polish_chunk_threshold_chars:
+        text, meta, audit, conflicts, report, context, overlay = (
+            _run_long_polish_pipeline(
+                project=project,
+                node=node,
+                session=session,
+                active_path=active_path,
+                payload=payload,
+            )
+        )
+    else:
+        text, meta, audit, conflicts, report, context, overlay = (
+            _run_content_pipeline(
+                project=project,
+                node=node,
+                session=session,
+                active_path=active_path,
+                mode="polish",
+                payload=payload,
+                endpoint="nodes:content:polish",
+                ledger_patch=payload.ledger_patch,
+            )
+        )
 
     if payload.preview:
         return _content_result(
@@ -1229,6 +1498,21 @@ def polish_node_content(
             409,
             "CONTENT_CONFLICTS_UNRESOLVED",
             "台账冲突未清零，不能写入正文；请先手动修改并重新检查。",
+        )
+
+    # 长文任一段失败时返回原文：不重复写一份相同正文的版本快照。
+    if report.degraded and text == (node.content or ""):
+        return _content_result(
+            text=text,
+            node=node,
+            meta=meta,
+            audit=audit,
+            conflicts=conflicts,
+            report=report,
+            context=context,
+            session=session,
+            direction=payload.direction,
+            ledger_patch=payload.ledger_patch,
         )
 
     try:
@@ -1271,6 +1555,7 @@ def audit_node_content(
     node = _get_node_or_404(session, node_id)
     project = _get_project_or_404(session, node.project_id)
     active_path = compute_active_path(session, node.project_id)
+    _ensure_node_on_active_path(node, active_path)
     contract = compile_style_contract(project)
     audit = audit_text(payload.content, contract)
     overlay = (

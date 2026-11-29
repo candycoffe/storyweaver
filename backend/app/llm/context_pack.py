@@ -4,22 +4,23 @@
 
 - P0：意图/方向/禁令、当前节点、有效事实、关系（永不压缩）；
 - P1：文风合同、未回收伏笔与转折（最后丢弃）；
-- P2：当前节点 + 前 3 章全文；
-- P3：参考资料、未命中设定卡等生成设置。
+- P2：当前节点 + 前 3 章全文（可删，最旧章先删）；
+- P3：参考资料、未命中设定卡等生成设置（可删，最后丢）。
 
-超限先丢 P3，再丢 P2；P0+P1 仍超 → `CONTEXT_OVERFLOW`，不静默截断。
+预算只统计可删内容（P2 + P3，默认 20000 字），P0/P1 不计入；
+超限先按「最旧章 → 较新章」删前 3 章，全部删完再丢 P3。
 每次装配输出 `context_manifest`（每块 chars/source/revision），可追溯。
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
-from app.errors import AppError
 from app.llm.context import build_content_prompt
 from app.llm.generation_settings import (
     apply_generation_settings,
@@ -69,6 +70,13 @@ class ContentContext:
     user: str
     blocks: list[ContextBlock] = field(default_factory=list)
     degraded: bool = False
+    # 预算只统计可删内容；这些字段供重写轮次重新裁剪并更新 manifest。
+    adjacent_chapters: list[str] = field(default_factory=list)
+    settings_text: str = ""
+    removable_budget: int = 20000
+    rebuild_user: Callable[[int, bool], str] | None = field(
+        default=None, repr=False
+    )
 
     @property
     def total_chars(self) -> int:
@@ -234,10 +242,10 @@ def render_event_block(
     return "\n".join(lines)
 
 
-def render_adjacent_block(
+def render_adjacent_chapters(
     active_path: list[Node], node: Node
-) -> tuple[str, str | None]:
-    """P2：当前节点之前的最近 3 章全文。返回 (text, revision)。"""
+) -> tuple[list[str], str | None]:
+    """P2：返回当前节点之前最近 3 章的章节文本（旧→新）与 revision。"""
     index = next(
         (i for i, item in enumerate(active_path) if item.id == node.id),
         len(active_path),
@@ -248,13 +256,25 @@ def render_adjacent_block(
         if (item.content or "").strip()
     ][-ADJACENT_CHAPTERS:]
     if not prior:
-        return "", None
-    sections = []
-    for item in prior:
-        sections.append(f"{item.title}\n{item.content.strip()}")
-    text = f"【邻近全文｜前 {len(prior)} 章】\n" + "\n\n".join(sections)
-    revision = prior[-1].updated_at
-    return text, revision
+        return [], None
+    sections = [f"{item.title}\n{item.content.strip()}" for item in prior]
+    return sections, prior[-1].updated_at
+
+
+def _adjacent_text(chapters: list[str], keep: int) -> str:
+    """保留最新 keep 章；keep=0 表示整块不注入。"""
+    if keep <= 0 or not chapters:
+        return ""
+    chosen = chapters[-keep:]
+    return f"【邻近全文｜前 {len(chosen)} 章】\n" + "\n\n".join(chosen)
+
+
+def render_adjacent_block(
+    active_path: list[Node], node: Node
+) -> tuple[str, str | None]:
+    """P2：当前节点之前的最近 3 章全文。返回 (text, revision)。"""
+    chapters, revision = render_adjacent_chapters(active_path, node)
+    return _adjacent_text(chapters, len(chapters)), revision
 
 
 def build_content_context(
@@ -298,24 +318,14 @@ def build_content_context(
         for part in (fact_text, relation_text, overlay_text)
         if part
     )
-    adjacent_text, adjacent_revision = render_adjacent_block(active_path, node)
+    chapters, adjacent_revision = render_adjacent_chapters(active_path, node)
+    settings_text = render_generation_settings(session, project, settings)
 
-    extra_block = "\n\n".join(
-        part for part in (event_text, adjacent_text) if part
-    )
-
-    def build_user(
-        *,
-        include_adjacent: bool,
-        include_settings: bool,
-    ) -> str:
+    def build_user_for(keep: int, include_settings: bool) -> str:
+        """按“保留最新 keep 章 + 是否带 P3”重建 user prompt。"""
+        adjacent = _adjacent_text(chapters, keep)
         block = "\n\n".join(
-            part
-            for part in (
-                event_text,
-                adjacent_text if include_adjacent else "",
-            )
-            if part
+            part for part in (event_text, adjacent) if part
         )
         _, assembled = build_content_prompt(
             project=project,
@@ -334,11 +344,24 @@ def build_content_context(
             )
         return assembled
 
-    settings_text = render_generation_settings(session, project, settings)
-    settings_present = bool(settings_text)
-    adjacent_present = bool(adjacent_text)
-    settings_dropped = False
-    adjacent_dropped = False
+    def removable_chars(keep: int, include_settings: bool) -> int:
+        """预算只统计可删内容：前 3 章 + P3 设置。"""
+        return len(_adjacent_text(chapters, keep)) + (
+            len(settings_text) if include_settings else 0
+        )
+
+    # 先删最旧章（keep 从大到小），全部删完再丢 P3；P0/P1 不计入预算。
+    selected_keep = 0
+    include_settings = False
+    for keep in range(len(chapters), -1, -1):
+        if removable_chars(keep, True) <= budget:
+            selected_keep, include_settings = keep, True
+            break
+    user = build_user_for(selected_keep, include_settings)
+    adjacent_text = _adjacent_text(chapters, selected_keep)
+    settings_dropped = bool(settings_text) and not include_settings
+    adjacent_dropped = selected_keep < len(chapters)
+    degraded = adjacent_dropped or settings_dropped
     system = build_content_prompt(
         project=project,
         node=node,
@@ -348,40 +371,8 @@ def build_content_context(
         direction=direction,
         relaxed_rule_ids=relaxed_rule_ids,
         ledger_block=ledger_block,
-        adjacent_block=extra_block,
+        adjacent_block="",
     )[0]
-    user = build_user(
-        include_adjacent=adjacent_present,
-        include_settings=settings_present,
-    )
-    degraded = False
-
-    if len(system) + len(user) > budget and settings_present:
-        degraded = True
-        settings_dropped = True
-        user = build_user(
-            include_adjacent=adjacent_present,
-            include_settings=False,
-        )
-
-    if len(system) + len(user) > budget and adjacent_present:
-        degraded = True
-        adjacent_dropped = True
-        user = build_user(
-            include_adjacent=False,
-            include_settings=False,
-        )
-
-    if len(system) + len(user) > budget:
-        raise AppError(
-            422,
-            "CONTEXT_OVERFLOW",
-            (
-                f"上下文 {len(system) + len(user)} 字符，超过预算 {budget}；"
-                "请拆分任务或减少参考材料。"
-            ),
-            False,
-        )
 
     path_facts_text = render_path_facts(active_path, node.id)
     story_facts_text = render_story_facts(project)
@@ -499,4 +490,86 @@ def build_content_context(
         user=user,
         blocks=blocks,
         degraded=degraded,
+        adjacent_chapters=chapters,
+        settings_text=settings_text,
+        removable_budget=budget,
+        rebuild_user=build_user_for,
     )
+
+
+def _apply_context_fit(
+    context: ContentContext,
+    keep: int,
+    include_settings: bool,
+    instruction: str,
+) -> None:
+    """把一次预算裁剪的结果写回 user 与 manifest。"""
+    adjacent = _adjacent_text(context.adjacent_chapters, keep)
+    settings_dropped = bool(context.settings_text) and not include_settings
+    for block in context.blocks:
+        if block.id == "adjacent_chapters":
+            block.text = adjacent
+            block.dropped = keep < len(context.adjacent_chapters)
+        elif block.id == "generation_settings":
+            block.dropped = settings_dropped
+    rewrite = next(
+        (block for block in context.blocks if block.id == "rewrite_instruction"),
+        None,
+    )
+    if instruction:
+        if rewrite is None:
+            context.blocks.append(
+                ContextBlock(
+                    id="rewrite_instruction",
+                    priority=0,
+                    label="重写指令",
+                    text=instruction,
+                    source="request",
+                )
+            )
+        else:
+            rewrite.text = instruction
+    elif rewrite is not None:
+        context.blocks.remove(rewrite)
+    context.degraded = (
+        context.degraded
+        or keep < len(context.adjacent_chapters)
+        or settings_dropped
+    )
+
+
+def fit_context_user(context: ContentContext, instruction: str = "") -> str:
+    """按同一预算重新裁剪并返回实际发送的 user；重写轮次必须调用。
+
+    预算只统计可删内容（前 3 章 + P3 + 重写指令）；P0/P1 不计入。
+    """
+    extra = f"\n\n{instruction}" if instruction else ""
+    sent_instruction = instruction
+    if len(extra) > context.removable_budget:
+        extra = (
+            extra[: context.removable_budget]
+            + "\n（重写指令超出预算，已截断）"
+        )
+        sent_instruction = extra.lstrip("\n")
+        context.degraded = True
+    keep = 0
+    include_settings = False
+    for candidate in range(len(context.adjacent_chapters), -1, -1):
+        removable = len(_adjacent_text(context.adjacent_chapters, candidate))
+        removable += len(context.settings_text)
+        if removable + len(extra) <= context.removable_budget:
+            keep, include_settings = candidate, True
+            break
+    if not include_settings:
+        # 所有章节都删完仍不够时，才丢 P3。
+        if len(context.settings_text) + len(extra) <= context.removable_budget:
+            keep, include_settings = 0, True
+        else:
+            keep, include_settings = 0, False
+    if context.rebuild_user is not None:
+        base = context.rebuild_user(keep, include_settings)
+    else:
+        base = context.user
+    context.user = base + extra
+    _apply_context_fit(context, keep, include_settings, sent_instruction)
+    return context.user

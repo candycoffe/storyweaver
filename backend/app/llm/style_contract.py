@@ -761,6 +761,14 @@ def relax_contract(
     return replace(contract, rules=rules)
 
 
+def relaxed_checks(
+    contract: StyleContract, relaxed_rule_ids: list[str] | None
+) -> set[str]:
+    """被放宽规则对应的检查项，用于让 lint 门禁同步放行。"""
+    ids = {item for item in (relaxed_rule_ids or []) if item}
+    return {rule.check for rule in contract.rules if rule.id in ids}
+
+
 def relaxed_rule_labels(
     contract: StyleContract, relaxed_rule_ids: list[str] | None
 ) -> list[str]:
@@ -1120,12 +1128,16 @@ def audit_text(
     contract: StyleContract,
     *,
     limit: int = 24,
+    suppressed_checks: set[str] | None = None,
 ) -> dict[str, Any]:
     """生成后确定性体检：只找可观察问题，不产生“AI 味总分”。
 
     检查项刻意保守：宁可少报，也不把正常修辞一律判死。
     语义类问题（情绪直呼、人物声音趋同）留给“深度体检”的模型调用。
+    `suppressed_checks` 用于本次放宽的规则（如 pov/punctuation），
+    对应检查项不再报错或警告。
     """
+    suppressed = {str(item) for item in (suppressed_checks or set())}
     raw = _as_text(text)
     empty_stats = {
         "chars": 0,
@@ -1197,9 +1209,9 @@ def audit_text(
             )
         )
 
-    # 3) 疲劳词：只提示，不硬判。
+    # 3) 疲劳词：只提示，不硬判；同一个词只记 1 条 warning。
     for word in _FATIGUE_WORDS:
-        for match in list(re.finditer(re.escape(word), raw))[:2]:
+        for match in list(re.finditer(re.escape(word), raw))[:1]:
             issues.append(
                 _audit_issue(
                     raw,
@@ -1216,7 +1228,7 @@ def audit_text(
             )
 
     # 4) 视角外泄：合同写明第三人称时，引号外的“我/我们”算 error。
-    if "第三" in contract.narrative_voice:
+    if "第三" in contract.narrative_voice and "pov" not in suppressed:
         for match in first_person_matches[:3]:
             issues.append(
                 _audit_issue(
@@ -1244,7 +1256,10 @@ def audit_text(
                 suggestion="每个节点最多 1 个明喻；喻体用日常物件，不连续比喻。",
             )
         )
-    if len(punctuation_matches) * 1000 / max(chars, 1) > 12:
+    if (
+        "punctuation" not in suppressed
+        and len(punctuation_matches) * 1000 / max(chars, 1) > 12
+    ):
         first = punctuation_matches[0]
         issues.append(
             _audit_issue(
@@ -1257,7 +1272,9 @@ def audit_text(
                 suggestion="用句号断开，不要靠破折号和冒号制造节奏。",
             )
         )
-    if len(exclamation_matches) > max(1, chars // 400):
+    if "punctuation" not in suppressed and len(exclamation_matches) > max(
+        1, chars // 400
+    ):
         first = exclamation_matches[0]
         issues.append(
             _audit_issue(

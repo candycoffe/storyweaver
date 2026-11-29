@@ -129,6 +129,9 @@ function PreviewSession({
   const conflicts = checked?.conflicts ?? result?.conflicts ?? []
   const quality = checked?.quality ?? result?.quality ?? null
   const blocked = Boolean(quality?.blocked)
+  const degradedNote = quality?.notes?.find((note) =>
+    note.includes('已返回上一版草稿'),
+  )
   const edited = Boolean(result) && draft !== result.content
   const needsCheck = edited && checked === null
   const canApply =
@@ -247,6 +250,12 @@ function PreviewSession({
               />
             </section>
           </div>
+
+          {degradedNote ? (
+            <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+              {degradedNote}
+            </p>
+          ) : null}
 
           <ContentConflictPanel
             conflicts={conflicts}

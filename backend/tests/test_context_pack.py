@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import pytest
 from sqlalchemy.orm import Session
 
-from app.errors import AppError
 from app.llm.context_pack import build_content_context
 from app.models import Node, Project
 from app.schemas import GenerationSettings
@@ -192,20 +190,63 @@ def test_reveal_context_injects_true_relation(
     assert "真实关系已隐藏" not in context.user
 
 
-def test_context_drops_p3_before_p2(db_session: Session) -> None:
+def _adjacent_text(context, keep: int | None = None) -> str:
+    from app.llm.context_pack import _adjacent_text as render
+
+    return render(
+        context.adjacent_chapters,
+        len(context.adjacent_chapters) if keep is None else keep,
+    )
+
+
+def test_budget_drops_oldest_chapter_first(db_session: Session) -> None:
     project, current, path = _setup(db_session)
     base = _context(db_session, project, current, path, budget_chars=100000)
+    assert len(base.adjacent_chapters) == 3
+    # 只够最新 2 章：最旧的「02 发展」必须被删，较新的两章保留。
+    budget = len(_adjacent_text(base, 2)) + 5
+    adjusted = _context(
+        db_session, project, current, path, budget_chars=budget
+    )
+
+    assert adjusted.degraded is True
+    assert "第二段正文标记乙" not in adjusted.user
+    assert "第三段正文标记丙" in adjusted.user
+    assert "第四段正文标记丁" in adjusted.user
+    adjacent_block = next(
+        block for block in adjusted.blocks if block.id == "adjacent_chapters"
+    )
+    assert adjacent_block.dropped is True
+    assert "前 2 章" in adjacent_block.text
+
+
+def test_budget_drops_settings_only_after_chapters_exhausted(
+    db_session: Session,
+) -> None:
+    project, current, path = _setup(db_session)
+    settings = GenerationSettings(reference_text="参" * 2000)
+    base = _context(
+        db_session,
+        project,
+        current,
+        path,
+        budget_chars=100000,
+        settings=settings,
+    )
+    # 参考材料本身超过预算：章节必须先全部删完，才允许丢 P3。
+    budget = len(_adjacent_text(base)) + 5
     adjusted = _context(
         db_session,
         project,
         current,
         path,
-        budget_chars=base.total_chars + 30,
-        settings=GenerationSettings(reference_text="参" * 500),
+        budget_chars=budget,
+        settings=settings,
     )
 
     assert adjusted.degraded is True
     assert "参" * 20 not in adjusted.user
+    assert "第四段正文标记丁" not in adjusted.user
     settings_block = next(
         block for block in adjusted.blocks if block.id == "generation_settings"
     )
@@ -213,33 +254,44 @@ def test_context_drops_p3_before_p2(db_session: Session) -> None:
     adjacent_block = next(
         block for block in adjusted.blocks if block.id == "adjacent_chapters"
     )
-    assert adjacent_block.dropped is False
-    assert "第四段正文标记丁" in adjusted.user
-
-
-def test_context_drops_p2_and_keeps_p0_p1(db_session: Session) -> None:
-    project, current, path = _setup(db_session)
-    base = _context(db_session, project, current, path, budget_chars=100000)
-    adjacent = next(
-        block for block in base.blocks if block.id == "adjacent_chapters"
-    )
-    budget = base.total_chars - len(adjacent.text) + 20
-    adjusted = _context(
-        db_session, project, current, path, budget_chars=budget
-    )
-
-    assert adjusted.degraded is True
-    assert "第四段正文标记丁" not in adjusted.user
-    assert "林默｜status：右手受伤" in adjusted.user
-    assert "断剑的来历" in adjusted.user
-    adjacent_block = next(
-        block for block in adjusted.blocks if block.id == "adjacent_chapters"
-    )
     assert adjacent_block.dropped is True
 
 
-def test_context_overflow_raises(db_session: Session) -> None:
+def test_p0_p1_not_counted_in_budget_and_no_overflow(db_session: Session) -> None:
     project, current, path = _setup(db_session)
-    with pytest.raises(AppError) as excinfo:
-        _context(db_session, project, current, path, budget_chars=50)
-    assert excinfo.value.code == "CONTEXT_OVERFLOW"
+    context = _context(db_session, project, current, path, budget_chars=10)
+
+    # 不可删的 P0/P1 仍在，且不因预算 10 而报错。
+    assert "林默｜status：右手受伤" in context.user
+    assert "断剑的来历" in context.user
+    assert context.degraded is True
+    adjacent_block = next(
+        block for block in context.blocks if block.id == "adjacent_chapters"
+    )
+    assert adjacent_block.dropped is True
+    assert adjacent_block.text == ""
+
+
+def test_fit_context_user_refits_rewrite_and_updates_manifest(
+    db_session: Session,
+) -> None:
+    from app.llm.context_pack import fit_context_user
+
+    project, current, path = _setup(db_session)
+    base = _context(db_session, project, current, path, budget_chars=100000)
+    base.removable_budget = len(_adjacent_text(base, 2)) + 50
+    instruction = "围" * 60
+    user = fit_context_user(base, instruction)
+
+    assert instruction in user
+    rewrite = next(
+        block for block in base.blocks if block.id == "rewrite_instruction"
+    )
+    assert rewrite.text == instruction
+    assert rewrite.as_dict()["chars"] == len(instruction)
+    # 追加 3000 字后，预算不足，最旧章被进一步裁掉。
+    adjacent_block = next(
+        block for block in base.blocks if block.id == "adjacent_chapters"
+    )
+    assert adjacent_block.dropped is True
+    assert len(adjacent_block.text) < len(_adjacent_text(base))

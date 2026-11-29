@@ -344,3 +344,46 @@ def test_modes_produce_different_prompts_and_keep_json_shape() -> None:
     for user in (generate_user, polish_user):
         assert '{"directions": [{"text": "一句话方向"' in user
         assert "3–5 个" in user
+
+
+def test_generate_text_retries_truncation_once(db_session, monkeypatch) -> None:
+    from app.errors import AppError
+    from app.llm.base import LLMResult
+    from app.routers import tree as tree_router
+
+    class TruncatingProvider:
+        name = "fake"
+        model = "fake-test"
+
+        def __init__(self) -> None:
+            self.max_tokens: list[int] = []
+            self.users: list[str] = []
+
+        def generate_text(self, *, system, user, max_tokens, temperature=None, thinking=None):
+            self.max_tokens.append(max_tokens)
+            self.users.append(user)
+            if len(self.max_tokens) == 1:
+                raise AppError(502, "LLM_TRUNCATED", "输出被截断", True)
+            return LLMResult(text="完整正文。", model=self.model)
+
+        def close(self) -> None:
+            return None
+
+    provider = TruncatingProvider()
+    monkeypatch.setattr(tree_router, "build_provider", lambda _settings: provider)
+    project = Project(title="截断测试")
+    db_session.add(project)
+    db_session.commit()
+
+    text, _meta = tree_router._generate_text(
+        project=project,
+        session=db_session,
+        endpoint="test",
+        system="system",
+        user="user",
+    )
+
+    assert text == "完整正文。"
+    assert len(provider.max_tokens) == 2
+    assert provider.max_tokens[1] > provider.max_tokens[0]
+    assert "上次输出被截断" in provider.users[1]

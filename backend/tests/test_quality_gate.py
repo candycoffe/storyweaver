@@ -284,3 +284,113 @@ def test_conflict_rewrite_instruction_carries_evidence() -> None:
     assert "草稿：「老周推门进来。」" in instruction
     assert "台账：老周｜状态：已死亡" in instruction
     assert "不要把已死亡角色写成在场行动。" in instruction
+
+def _warning_conflict() -> Conflict:
+    return Conflict(
+        rule_id="ledger.knowledge_leak",
+        label="知情状态矛盾",
+        severity="warning",
+        start=0,
+        end=4,
+        excerpt="林默说漏了嘴。",
+        ledger_entry="林默｜知情：否",
+        suggestion="改成不知情的反应。",
+    )
+
+
+def test_warning_conflict_does_not_block_or_trigger_rewrite() -> None:
+    calls = 0
+
+    def generate(_instruction: str) -> str:
+        nonlocal calls
+        calls += 1
+        return "林默没有接话。"
+
+    text, audit, conflicts, report = run_gate(
+        draft="林默说漏了嘴。",
+        generate=generate,
+        check_conflicts=lambda _text: [_warning_conflict()],
+        check_lint=lambda _text: _clean_audit(),
+    )
+
+    assert text == "林默说漏了嘴。"
+    assert calls == 0
+    assert len(conflicts) == 1
+    assert report.blocked is False
+    assert report.passed is True
+
+
+def test_lint_conflict_gets_its_own_two_rewrite_rounds() -> None:
+    drafts = iter(
+        [
+            "老周还站着。",  # 第一阶段第 1 轮，仍有冲突
+            "干净初稿。",  # 第一阶段第 2 轮，冲突清零
+            "lint 改写稿。",  # lint 第 1 轮，引入新冲突
+            "第二阶段修复 1。",  # 第二阶段第 1 轮，仍有冲突
+            "第二阶段修复 2。",  # 第二阶段第 2 轮，清零
+        ]
+    )
+    instructions: list[str] = []
+
+    def generate(instruction: str) -> str:
+        instructions.append(instruction)
+        return next(drafts)
+
+    def check_conflicts(text: str) -> list[Conflict]:
+        return [_conflict()] if text in {
+            "老周推门进来。",
+            "老周还站着。",
+            "lint 改写稿。",
+            "第二阶段修复 1。",
+        } else []
+
+    def check_lint(text: str) -> dict:
+        return _error_audit() if text == "干净初稿。" else _clean_audit()
+
+    text, audit, conflicts, report = run_gate(
+        draft="老周推门进来。",
+        generate=generate,
+        check_conflicts=check_conflicts,
+        check_lint=check_lint,
+    )
+
+    assert text == "第二阶段修复 2。"
+    assert conflicts == []
+    assert len(instructions) == 5
+    # 第一次是冲突指令，第二次是 lint 指令，后面两次是第二阶段冲突指令
+    assert "台账冲突" in instructions[0]
+    assert "体检报告" in instructions[2]
+    assert "台账冲突" in instructions[3]
+    assert "台账冲突" in instructions[4]
+    assert report.conflict_rounds == 4
+    assert report.lint_rounds == 1
+    assert report.blocked is False
+    assert any("第二阶段冲突修复 2 轮后已清零" in note for note in report.notes)
+
+
+def test_generate_failure_returns_last_good_draft_and_marks_degraded() -> None:
+    calls = {"n": 0}
+
+    def generate(_instruction: str) -> str:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return "第一版可用稿。"
+        raise RuntimeError("模型超时")
+
+    def check_conflicts(text: str) -> list[Conflict]:
+        return [_conflict()] if text == "冲突初稿。" else []
+
+    text, _audit, _conflicts, report = run_gate(
+        draft="冲突初稿。",
+        generate=generate,
+        check_conflicts=check_conflicts,
+        check_lint=lambda _text: _error_audit(),
+    )
+
+    assert text == "第一版可用稿。"
+    assert report.degraded is True
+    assert report.blocked is False
+    assert report.passed is False
+    assert any("已返回上一版草稿" in note for note in report.notes)
+    # 第一次成功 + 两次失败重试 = 3 次调用，绝不无限重试。
+    assert calls["n"] == 3

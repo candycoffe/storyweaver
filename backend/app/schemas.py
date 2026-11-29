@@ -862,6 +862,8 @@ class QualityReportRead(BaseModel):
     semantic_failures: int = 0
     semantic_findings: list[SemanticFindingRead] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
+    degraded: bool = False
+    degraded_reason: str | None = None
 
 
 class ContextBlockRead(BaseModel):

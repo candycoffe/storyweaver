@@ -170,8 +170,36 @@ def _sentences(text: str) -> list[tuple[int, int, str]]:
     return items
 
 
+_DIALOGUE_OPENERS = {"“": "”", "「": "」", '"': '"'}
+_DIALOGUE_CLOSERS = {"”", "」", '"'}
+
+
+def _strip_dialogue(sentence: str) -> str:
+    """去掉引号内的对白，只留下动作/叙述文本。
+
+    中文引号经常跨句：`「你回来了？」她说，老周推门进来。` 会在问号处
+    切句，下一句以 `」` 开头。逐字符扫描可避免把整句误判为对白，
+    也能处理未闭合的引号（从开引号到句尾都视为对白）。
+    """
+    out: list[str] = []
+    closing: str | None = None
+    for char in sentence:
+        if closing is not None:
+            if char == closing:
+                closing = None
+            continue
+        if char in _DIALOGUE_OPENERS:
+            closing = _DIALOGUE_OPENERS[char]
+            continue
+        if char in _DIALOGUE_CLOSERS:
+            continue
+        out.append(char)
+    return "".join(out)
+
+
 def _has_dialogue(sentence: str) -> bool:
-    return any(mark in sentence for mark in ("“", "”", "「", "」", '"'))
+    """整句都是对白时返回 True；对白夹动作的句子返回 False。"""
+    return not _strip_dialogue(sentence).strip()
 
 
 def _has_any(sentence: str, words: tuple[str, ...] | list[str]) -> bool:
@@ -254,13 +282,27 @@ def _keyword_list(raw: str | None) -> list[str]:
     return []
 
 
+def _is_usable_form(name: str, entity: Entity, *, alias: bool = False) -> bool:
+    """单字名只在明确是人物实体时启用，避免把常见单字词当人名。"""
+    if len(name) >= 2:
+        return True
+    if len(name) != 1 or entity.type != "character":
+        return False
+    if alias:
+        # 单字别名只接受来自设定卡的别名，降低误报。
+        return entity.setting_id is not None
+    return True
+
+
 def _entity_forms(entities: list[Entity]) -> list[tuple[str, Entity]]:
     forms: list[tuple[str, Entity]] = []
     for entity in entities:
-        if len(entity.name) >= 2:
+        if _is_usable_form(entity.name, entity):
             forms.append((entity.name, entity))
         for alias in entity.aliases:
-            if len(alias) >= 2 and alias != entity.name:
+            if alias != entity.name and _is_usable_form(
+                alias, entity, alias=True
+            ):
                 forms.append((alias, entity))
     forms.sort(key=lambda item: len(item[0]), reverse=True)
     return forms
@@ -351,19 +393,22 @@ def _check_dead_characters(
     forms = _entity_forms(entities)
     conflicts: list[Conflict] = []
     for start, end, sentence in sentences:
-        if _has_any(sentence, FLASHBACK_MARKERS) or _has_dialogue(sentence):
+        action_text = _strip_dialogue(sentence)
+        if not action_text.strip():
             continue
-        if _has_any(sentence, DEATH_WORDS):
+        if _has_any(action_text, FLASHBACK_MARKERS):
             continue
-        hits = _entities_in(sentence, forms)
+        if _has_any(action_text, DEATH_WORDS):
+            continue
+        hits = _entities_in(action_text, forms)
         for name, fact in dead.items():
             if name not in hits:
                 continue
             position = hits[name]["positions"][0][0]
-            prefix = sentence[max(0, position - 6) : position]
+            prefix = action_text[max(0, position - 6) : position]
             if any(word in prefix for word in ("已故", "死去的", "去世的", "亡故的")):
                 continue
-            if not _has_any(sentence, ACTION_VERBS):
+            if not _has_any(action_text, ACTION_VERBS):
                 continue
             conflicts.append(
                 _conflict(
@@ -405,16 +450,19 @@ def _check_knowledge(
     forms = _entity_forms(entities)
     conflicts: list[Conflict] = []
     for start, end, sentence in sentences:
-        if _has_any(sentence, FLASHBACK_MARKERS) or _has_dialogue(sentence):
+        action_text = _strip_dialogue(sentence)
+        if not action_text.strip():
             continue
-        if not _positive_epistemic(sentence):
+        if _has_any(action_text, FLASHBACK_MARKERS):
             continue
-        hits = _entities_in(sentence, forms)
+        if not _positive_epistemic(action_text):
+            continue
+        hits = _entities_in(action_text, forms)
         for relation, person in rules:
             if person not in hits:
                 continue
             keywords = _relation_keywords(relation.true_relation or "")
-            if not any(keyword in sentence for keyword in keywords):
+            if not any(keyword in action_text for keyword in keywords):
                 continue
             conflicts.append(
                 _conflict(
@@ -447,13 +495,14 @@ def _check_events(
         return []
     conflicts: list[Conflict] = []
     for start, end, sentence in sentences:
-        if _has_dialogue(sentence):
+        action_text = _strip_dialogue(sentence)
+        if not action_text.strip():
             continue
         for event in events:
             keywords = _keyword_list(event.keywords_json)
             if not keywords:
                 continue
-            matched = sum(1 for keyword in keywords if keyword in sentence)
+            matched = sum(1 for keyword in keywords if keyword in action_text)
             if matched == 0:
                 continue
             threshold = 1 if len(keywords) == 1 else 2
@@ -463,7 +512,7 @@ def _check_events(
                 "foreshadow",
                 "twist",
             ):
-                if _has_any(sentence, REVEAL_VERBS):
+                if _has_any(action_text, REVEAL_VERBS):
                     conflicts.append(
                         _conflict(
                             rule_id="ledger.foreshadow_premature",
@@ -483,7 +532,7 @@ def _check_events(
                         )
                     )
             elif event.state == "recovered" and event.kind == "foreshadow":
-                if _has_any(sentence, PLANT_VERBS):
+                if _has_any(action_text, PLANT_VERBS):
                     conflicts.append(
                         _conflict(
                             rule_id="ledger.foreshadow_replant",
@@ -518,22 +567,25 @@ def _check_location(
     forms = _entity_forms(entities)
     conflicts: list[Conflict] = []
     for start, end, sentence in sentences:
-        if _has_any(sentence, FLASHBACK_MARKERS) or _has_dialogue(sentence):
+        action_text = _strip_dialogue(sentence)
+        if not action_text.strip():
             continue
-        if _has_any(sentence, TRANSITION_MARKERS):
+        if _has_any(action_text, FLASHBACK_MARKERS):
             continue
-        if not _has_any(sentence, MOVEMENT_VERBS):
+        if _has_any(action_text, TRANSITION_MARKERS):
             continue
-        hits = _entities_in(sentence, forms)
+        if not _has_any(action_text, MOVEMENT_VERBS):
+            continue
+        hits = _entities_in(action_text, forms)
         for fact in location_facts:
             if fact.subject_name not in hits:
                 continue
-            if fact.value and fact.value in sentence:
+            if fact.value and fact.value in action_text:
                 continue
             other_scenes = [
                 name
                 for name in scene_names
-                if name in sentence and name != fact.value
+                if name in action_text and name != fact.value
             ]
             if not other_scenes:
                 continue

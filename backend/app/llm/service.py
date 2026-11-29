@@ -101,6 +101,10 @@ class LLMService:
                     status="error",
                     error_message=exc.message,
                 )
+                # 截断不是瞬时错误：同 max_tokens 重试没有意义，
+                # 交给调用层提高上限后再试一次。
+                if exc.code == "LLM_TRUNCATED":
+                    raise
                 if exc.retryable and attempt < self.max_attempts - 1:
                     continue
                 raise

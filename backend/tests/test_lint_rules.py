@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
-from app.llm.style_contract import audit_text, compile_style_contract
+import json
+
+from app.llm.style_contract import (
+    audit_text,
+    compile_style_contract,
+    relaxed_checks,
+)
 from app.models import Project
 
 
@@ -75,3 +81,39 @@ def test_new_rules_are_warnings_not_errors() -> None:
             "ai.filler_adverbs",
         }:
             assert issue["severity"] == "warning"
+
+def test_relaxed_pov_rule_suppresses_first_person_leak() -> None:
+    project = Project(
+        title="视角放宽",
+        writing_style_json=json.dumps(
+            {"profile": {"pov": "第三人称限知"}}, ensure_ascii=False
+        ),
+    )
+    contract = compile_style_contract(project)
+    text = "我推门进去，雨声跟着灌进来。"
+
+    base = audit_text(text, contract)
+    assert any(
+        issue["rule_id"] == "ai.first_person_leak"
+        and issue["severity"] == "error"
+        for issue in base["issues"]
+    )
+
+    suppressed = relaxed_checks(contract, ["POV"])
+    assert "pov" in suppressed
+    relaxed = audit_text(text, contract, suppressed_checks=suppressed)
+    assert not any(
+        issue["rule_id"] == "ai.first_person_leak"
+        for issue in relaxed["issues"]
+    )
+
+
+def test_same_fatigue_word_counts_as_one_warning() -> None:
+    text = "他仿佛看见门开。她仿佛听见雨。他又仿佛想起什么。"
+    issues = audit_text(text, _contract())["issues"]
+    fatigue = [
+        issue
+        for issue in issues
+        if issue["rule_id"] == "ai.fatigue_word" and "仿佛" in issue["label"]
+    ]
+    assert len(fatigue) == 1

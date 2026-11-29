@@ -503,6 +503,8 @@ export function NodeDetailPanel({
                 type="button"
                 size="sm"
                 variant="outline"
+                disabled={!isActiveNode}
+                title={isActiveNode ? undefined : '先选中此节点'}
                 onClick={() => requestGenerateContent('generate')}
               >
                 <Sparkles aria-hidden="true" />
@@ -512,7 +514,8 @@ export function NodeDetailPanel({
                 type="button"
                 size="sm"
                 variant="outline"
-                disabled={!contentValue.trim()}
+                disabled={!isActiveNode || !contentValue.trim()}
+                title={isActiveNode ? undefined : '先选中此节点'}
                 onClick={() => requestGenerateContent('polish')}
               >
                 润色
