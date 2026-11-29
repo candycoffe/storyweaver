@@ -50,6 +50,36 @@ def _use_provider(monkeypatch: pytest.MonkeyPatch, payload: dict[str, Any]) -> S
     return provider
 
 
+class SequencedProvider(ScriptedProvider):
+    """按调用顺序返回不同 payload；用于补全重试用例。"""
+
+    def __init__(self, payloads: list[dict[str, Any]]) -> None:
+        self.payloads = payloads
+        self.calls: list[dict[str, str]] = []
+        self._index = 0
+
+    def generate_json(
+        self, *, system: str, user: str, max_tokens: int, task: str, **kwargs: Any
+    ) -> LLMResult:
+        self.calls.append({"task": task, "system": system, "user": user})
+        index = min(self._index, len(self.payloads) - 1)
+        self._index += 1
+        return LLMResult(
+            text=json.dumps(self.payloads[index], ensure_ascii=False),
+            model=self.model,
+        )
+
+
+def _use_sequenced_provider(
+    monkeypatch: pytest.MonkeyPatch, payloads: list[dict[str, Any]]
+) -> SequencedProvider:
+    provider = SequencedProvider(payloads)
+    monkeypatch.setattr(
+        "app.routers.projects.build_provider", lambda settings: provider
+    )
+    return provider
+
+
 def _create_project(
     client: TestClient,
     *,
@@ -205,6 +235,80 @@ def test_plan_requires_title_and_inspiration(client: TestClient) -> None:
         response.json()["error"]["code"]
         == "STORY_BIBLE_TITLE_INSPIRATION_REQUIRED"
     )
+
+
+def _full_plan_payload(**overrides: str) -> dict[str, str]:
+    payload = {
+        "logline": "新梗概",
+        "characters": "新人物",
+        "world": "新世界",
+        "tone": "新基调",
+        "rules": "新规则",
+        "ending_direction": "新结局",
+    }
+    payload.update(overrides)
+    return payload
+
+
+def test_plan_prompt_requires_all_fields_non_empty(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = _create_project(client)
+    provider = _use_provider(monkeypatch, _full_plan_payload())
+    response = client.post(
+        f"/api/v1/projects/{project['id']}/story-bible:generate",
+        json={"mode": "plan"},
+    )
+    assert response.status_code == 200, response.text
+    prompt = provider.calls[-1]["user"]
+    assert "六个字段都必须有非空内容" in prompt
+    assert "不得留空" in prompt
+    assert "只写环境、社会背景" in prompt
+
+
+def test_plan_repairs_empty_fields_once(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = _create_project(client)
+    provider = _use_sequenced_provider(
+        monkeypatch,
+        [
+            _full_plan_payload(rules=""),
+            _full_plan_payload(rules="补全后的规则"),
+        ],
+    )
+    response = client.post(
+        f"/api/v1/projects/{project['id']}/story-bible:generate",
+        json={"mode": "plan"},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["story_bible"]["rules"] == "补全后的规则"
+    assert len(provider.calls) == 2
+    assert "补全要求" in provider.calls[1]["user"]
+    assert "rules" in provider.calls[1]["user"]
+    assert provider.calls[1]["task"] == "story_bible"
+
+
+def test_plan_rejects_empty_fields_after_repair(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = _create_project(client)
+    provider = _use_sequenced_provider(
+        monkeypatch,
+        [
+            _full_plan_payload(rules=""),
+            _full_plan_payload(rules=""),
+        ],
+    )
+    response = client.post(
+        f"/api/v1/projects/{project['id']}/story-bible:generate",
+        json={"mode": "plan"},
+    )
+    assert response.status_code == 502
+    error = response.json()["error"]
+    assert error["code"] == "STORY_BIBLE_EMPTY_FIELDS"
+    assert error["fields"] == ["rules"]
+    assert len(provider.calls) == 2
 
 
 def test_sync_only_appends_and_keeps_old_values(
@@ -629,7 +733,7 @@ def test_plan_uses_only_constraints_field_not_presets_or_legacy_rules(
     project = _create_project(client)
     provider = _use_provider(
         monkeypatch,
-        {"logline": "新梗概", "characters": "新人物"},
+        _full_plan_payload(),
     )
     response = client.post(
         f"/api/v1/projects/{project['id']}/story-bible:generate",

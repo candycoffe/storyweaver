@@ -19,6 +19,7 @@ from app.llm.generation_settings import (
     resolve_generation_settings,
 )
 from app.llm.story_bible import (
+    STORY_BIBLE_FIELD_LABELS,
     STORY_BIBLE_FIELDS,
     build_story_bible_audit_prompt,
     build_story_bible_plan_prompt,
@@ -205,6 +206,49 @@ def generate_story_bible(
     )
 
     story = story_bible.normalize_story_bible(data)
+    empty_fields = [
+        field for field in STORY_BIBLE_FIELDS if not story[field].strip()
+    ]
+    if empty_fields:
+        labels = "、".join(
+            STORY_BIBLE_FIELD_LABELS.get(field, field)
+            for field in empty_fields
+        )
+        repair_user = (
+            user
+            + f"\n\n【补全要求】上次输出以下字段为空：{labels}"
+            f"（{ '、'.join(empty_fields) }）；"
+            "请补全所有字段，六个字段都必须非空，不要输出空字符串。"
+        )
+        data, meta = _generate_json(
+            project_id=project_id,
+            session=session,
+            endpoint="story-bible:generate:repair",
+            system=system,
+            user=repair_user,
+            task="story_bible",
+        )
+        story = story_bible.normalize_story_bible(data)
+        empty_fields = [
+            field for field in STORY_BIBLE_FIELDS if not story[field].strip()
+        ]
+        if empty_fields:
+            if len(empty_fields) == len(STORY_BIBLE_FIELDS):
+                raise AppError(
+                    502, "LLM_INVALID_SCHEMA", "模型未返回故事事实字段", True
+                )
+            labels = "、".join(
+                STORY_BIBLE_FIELD_LABELS.get(field, field)
+                for field in empty_fields
+            )
+            raise AppError(
+                502,
+                "STORY_BIBLE_EMPTY_FIELDS",
+                f"生成结果仍有空字段：{labels}；请重试",
+                True,
+                details={"fields": empty_fields},
+            )
+
     if not any(story.values()):
         raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回故事事实字段", True)
 
