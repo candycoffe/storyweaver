@@ -17,9 +17,10 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - 12.12 回归 37/37；
   - 12.12 收尾 16/16；
   - 12.13 设置页 29/29；
+  - 12.13 retcon UI E2E 32/32（fake provider + 临时库；取消不发 PATCH、不写库）；
   - 非预期 console 错误 0、非预期失败请求 0。
-- **真实 DeepSeek**：12.12 gate 保存冒烟通过（1 次调用，7 事实 + 1 关系 + 2 伏笔）；12.13 的 sync / audit **还没跑真实模型冒烟**。
-- **工作区**：分支 `w1/loop`，已提交 `2a5af7a`（2026-11-29）。`git status` 仍有三项 `research/` 未跟踪（两份 workflow HTML + `research/gh/`），不属于本次功能提交；需要时单独处理。
+- **真实 DeepSeek**：12.12 gate 保存冒烟通过（1 次调用，7 事实 + 1 关系 + 2 伏笔）；12.13 的 sync / audit **已跑真实 DeepSeek 冒烟**（deepseek-flash，2 次调用 / 4156 tokens，均 success 无重试；限制见 §4）。
+- **工作区**：分支 `w1/loop`，HEAD 为 `1347f65`（其下是 `2a5af7a`，2026-11-29）。`git status` 仍有三项 `research/` 未跟踪（两份 workflow HTML + `research/gh/`），不属于本次功能提交；本轮文档更新未提交，需要时单独处理。
 - **PPT**：`D:\Agent\diagrams\storyweaver-context-matrix-ppt.html` 已 5 页（封面 / 矩阵 / 详细流程 / 大白话流程 / 口径页）；第 3 页「12.12 保存门禁」已标为已落地。另有一份 12 按钮 deck：`D:\Agent\diagrams\storyweaver-ai-buttons-ppt.html`。
 
 ## 2. 已完成（按时间）
@@ -39,6 +40,11 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - 有正文手动改：只审计改动字段，冲突四选一：以正文为准 / 只影响后续（retcon）/ 去改正文 / 这是计划；计划存 `planned_fields`，retcon 写台账版本。
   - 预览：左旧右新、逐字段「采用」、默认只勾变化字段、全选/全不选、应用所选（N/M），应用后回表单，页面保存才落库。
   - 不做“正文保存前查故事事实”的额外门禁（用户明确要求忽略）。
+- **12.13 验证（2026-11-29）**：
+  - 真实 DeepSeek（deepseek-flash + 临时库）sync / audit 各 1 次、均 success 无重试，合计 4156 tokens：sync 仅增补 characters / world / rules（均带 evidence，3 章 / 1519 字，`no_changes=false`）；audit 只审计 characters / tone（characters 判 `text_wins`，证据节点落在 ch1，id 稳定）；retcon 台账旧值 `superseded` + `valid_to_node=ch3`、新值 `active` + `valid_from_node=ch3`；planned `rules` 按「计划中」渲染。
+  - retcon UI E2E（fake provider + 临时库）**32/32**：冲突弹窗四选一、PATCH `retcon_fields=["characters"]`、刷新保留新值、取消不发 PATCH 也不写库；非预期 console 错误 0、失败请求 0。
+  - 非阻塞观察：tone 被判 `text_wins`（期望 `no_conflict`），可后续收紧 audit 对“基调”类字段的判定口径；sync 的 characters / world 追加段复述旧值语句，可考虑 prompt 明确“不要复述旧值”或近似句去重。
+  - 剩余：`planned_fields` 仍缺「取消计划」入口；12.11 完整方向链路 E2E 未跑。限制：仅一次真实采样，未覆盖非法 JSON、超时、可重试错误与服务端重试，未在真实模型下验证前端保存交互，planned 仅验证 rules，未验证多分支 retcon 边界。
 
 ## 3. 不能推翻的关键决策
 
@@ -52,8 +58,8 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 ## 4. 未完成 / 风险
 
-- 12.13 的 sync / audit **未跑真实 DeepSeek**；重点看 JSON 字段与证据节点 id 稳定性。
-- retcon 的 UI E2E 未跑（后端单测覆盖落库）；`planned_fields` 没有“取消计划”入口。
+- 12.13 的 sync / audit **已跑真实 DeepSeek 冒烟**（deepseek-flash，2 次调用 / 4156 tokens，JSON 字段与证据节点 id 稳定）；限制：仅一次采样，未覆盖非法 JSON、超时、可重试错误与服务端重试，未在真实模型下验证前端保存交互，planned 仅验证 rules，未验证多分支 retcon 边界。
+- retcon 的 UI E2E **已跑 32/32**（fake provider + 临时库；取消不落库）；`planned_fields` 没有“取消计划”入口。
 - retcon 用 `NarrativeFact` 落地，subject 是「故事事实·字段标签」、predicate 是「设定」；这是实现偏差，后续可考虑独立表/字段。
 - 12.11 完整方向链路浏览器 E2E 未跑（收尾 E2E 已覆盖补丁未落地三选一）。
 - 跨请求延迟重试队列不做（本地单用户）；gate 进度不是服务端事件。
@@ -103,11 +109,11 @@ cd D:\故事编织机\frontend && pnpm build && pnpm lint
 
 ## 7. 下一步（建议顺序）
 
-1. **确认工作区**：当前已在 `2a5af7a` 提交；新会话先跑 `git status`，只剩 `research/` 未跟踪。若继续研究文件，再决定提交或加 ignore。
-2. 真实 DeepSeek 跑一次 story-bible sync + audit，重点看 JSON 字段、证据节点 id、retcon/planned 语义。
-3. 补 retcon 的 UI E2E；如需要，加「取消计划」入口。
-4. 决定位置跳跃等 warning 是否不 `blocked`（软/硬分级），再改 `quality_gate` + 12.7。
-5. 进入 V1.2 推广：其余 10 个 AI 按钮接入、检索增强、4 套 profile 全量。
+已完成（2026-11-29）：工作区确认、真实 DeepSeek sync / audit 冒烟、retcon UI E2E。当前顺序：
+
+1. 决定是否加「取消计划」入口（原 §7 第 3 项剩余）。
+2. 决定位置跳跃等 warning 是否不 `blocked`（软/硬分级），再改 `quality_gate` + 12.7。
+3. 进入 V1.2 推广：其余 10 个 AI 按钮接入、检索增强、4 套 profile 全量。
 
 ## 8. 新会话开场白（复制即用）
 
