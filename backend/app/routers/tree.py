@@ -42,7 +42,11 @@ from app.llm.generation_settings import (
     apply_generation_settings,
     render_generation_settings,
 )
-from app.llm.long_polish import build_long_polish_prompt, split_long_text
+from app.llm.long_polish import (
+    MIN_OUTPUT_RATIO,
+    build_long_polish_prompt,
+    split_long_text,
+)
 from app.llm.sanitize import sanitize_generated_content
 from app.llm.style_contract import (
     audit_text,
@@ -512,6 +516,7 @@ def _run_long_polish_pipeline(
         )
 
     outputs: list[str] = []
+    length_notes: list[str] = []
     prompt_tokens = 0
     completion_tokens = 0
     model = settings.llm_model
@@ -585,6 +590,50 @@ def _run_long_polish_pipeline(
                     prompt_tokens=prompt_tokens,
                     completion_tokens=completion_tokens,
                 )
+        if len(text.strip()) < len(chunk.text.strip()) * MIN_OUTPUT_RATIO:
+            # 模型把长段“摘要化”：先计入这次短输出的 token，再重试一次。
+            prompt_tokens += meta.prompt_tokens or 0
+            completion_tokens += meta.completion_tokens or 0
+            model = meta.model or model
+            if ai_cancel.is_cancelled(payload.request_id):
+                raise AppError(499, "AI_CANCELLED", "润色已取消", False)
+            too_short_note = (
+                f"\n\n【上次输出过短】本段原文 {len(chunk.text)} 字，"
+                f"上次只输出 {len(text)} 字。请保持信息量与篇幅，"
+                "不得压缩、合并或删除段落；输出不得低于原文的 80%。"
+            )
+            try:
+                retry_text, retry_meta = _generate_text(
+                    project=project,
+                    session=session,
+                    endpoint="nodes:content:polish:chunk",
+                    system=system,
+                    user=user + too_short_note,
+                    deadline=deadline,
+                    mode="polish",
+                )
+            except AppError as retry_exc:
+                if retry_exc.code == "AI_CANCELLED":
+                    raise
+                outputs.append(chunk.text)
+                length_notes.append(
+                    f"第 {chunk.index + 1}/{total} 段润色输出过短且重试失败，"
+                    "已保留原文。"
+                )
+                continue
+            prompt_tokens += retry_meta.prompt_tokens or 0
+            completion_tokens += retry_meta.completion_tokens or 0
+            model = retry_meta.model or model
+            if len(retry_text.strip()) < len(chunk.text.strip()) * MIN_OUTPUT_RATIO:
+                outputs.append(chunk.text)
+                length_notes.append(
+                    f"第 {chunk.index + 1}/{total} 段润色输出过短"
+                    f"（{len(retry_text)}/{len(chunk.text)} 字），已保留原文。"
+                )
+            else:
+                outputs.append(retry_text)
+            continue
+
         outputs.append(text)
         model = meta.model or model
         prompt_tokens += meta.prompt_tokens or 0
@@ -595,12 +644,22 @@ def _run_long_polish_pipeline(
     conflicts = audit_draft(
         session, project, node, merged, active_path, overlay=overlay
     )
+    original_chars = len((node.content or "").strip())
+    merged_chars = len(merged.strip())
+    if original_chars and merged_chars < original_chars * MIN_OUTPUT_RATIO:
+        length_notes.append(
+            f"长文润色总长度 {original_chars} → {merged_chars} 字，"
+            "低于原文 80%；请检查是否被压缩。"
+        )
     report = build_report(
         audit,
         conflicts,
         conflict_rounds=0,
         lint_rounds=0,
-        notes=[f"长文分段润色：{total} 段；不做模型重写循环。"],
+        notes=[
+            f"长文分段润色：{total} 段；不做模型重写循环。",
+            *length_notes,
+        ],
     )
     meta = GenerationMeta(
         model=model,

@@ -121,10 +121,68 @@ def test_long_polish_uses_multiple_chunks(
     assert len(calls) >= 3
     assert all("【文风合同】" in call["system"] for call in calls)
     assert all("【本段正文】" in call["user"] for call in calls)
+    assert all("不得压缩" in call["user"] for call in calls)
+    assert all("80%" in call["user"] for call in calls)
     assert body["content"].count("润色：") == len(calls)
     assert body["context_manifest"] is None
     assert any("长文分段润色" in note for note in body["quality"]["notes"])
     assert body["quality"]["degraded"] is False
+
+
+def test_long_polish_retries_short_chunk(
+    client: TestClient, monkeypatch: Any
+) -> None:
+    project_id = _create_project(client)
+    original = _long_text()
+    node = _create_node(client, project_id, original)
+    attempts: dict[str, int] = {}
+
+    def fake_generate_text(
+        *, project: Any, session: Any, endpoint: str, system: str, user: str,
+        deadline: float | None = None, mode: str = "generate",
+    ):
+        chunk_text = _chunk_from_user(user)
+        attempts[chunk_text] = attempts.get(chunk_text, 0) + 1
+        if "上次输出过短" in user:
+            return "润色：" + chunk_text, _meta()
+        return "短", _meta()
+
+    import app.routers.tree as tree_router
+
+    monkeypatch.setattr(tree_router, "_generate_text", fake_generate_text)
+    response = client.post(
+        f"{NODES_URL}/{node['id']}/content:polish", json={"preview": True}
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert all(count == 2 for count in attempts.values())
+    assert body["content"].count("润色：") == len(attempts)
+    assert not any("已保留原文" in note for note in body["quality"]["notes"])
+
+
+def test_long_polish_keeps_original_when_retry_still_short(
+    client: TestClient, monkeypatch: Any
+) -> None:
+    project_id = _create_project(client)
+    original = _long_text()
+    node = _create_node(client, project_id, original)
+
+    def fake_generate_text(
+        *, project: Any, session: Any, endpoint: str, system: str, user: str,
+        deadline: float | None = None, mode: str = "generate",
+    ):
+        return "短", _meta()
+
+    import app.routers.tree as tree_router
+
+    monkeypatch.setattr(tree_router, "_generate_text", fake_generate_text)
+    response = client.post(
+        f"{NODES_URL}/{node['id']}/content:polish", json={"preview": True}
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["content"].strip() == original.strip()
+    assert any("已保留原文" in note for note in body["quality"]["notes"])
 
 
 def test_short_polish_still_single_call(

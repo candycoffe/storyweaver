@@ -431,6 +431,12 @@ function PreviewSession({
 
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
+          {quality && quality.warnings > 0 && !blocked ? (
+            <p className="text-xs text-amber-700">
+              有 {quality.warnings} 条 warning，不阻塞替换；可先手改再重新检查。
+            </p>
+          ) : null}
+
           <div className="flex flex-wrap items-center justify-end gap-2">
             {blocked ? (
               <span className="mr-auto text-xs text-destructive">

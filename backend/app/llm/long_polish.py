@@ -18,6 +18,9 @@ from app.llm.style_contract import (
 _LINE_RE = re.compile(r"[^\n]+(?:\n+|$)")
 _SENTENCE_RE = re.compile(r"[^。！？!?…]*[。！？!?…]?", re.S)
 
+# 单段润色输出不得低于本段原文的 80%；低于则重试一次，仍低则保留原文。
+MIN_OUTPUT_RATIO = 0.8
+
 
 @dataclass(frozen=True)
 class PolishChunk:
@@ -160,7 +163,9 @@ def build_long_polish_prompt(
         f"\n\n{render_final_reminder(contract)}" if contract.rules else ""
     )
     user = f"""{exception_block}【本次任务】
-润色下面这段长章节正文的第 {chunk.index + 1}/{total} 段。保持情节、人物、信息、视角、结尾和段落顺序不变；只改善语言与节奏；不增加细节、不扩写、不把概述改成场景；不要重复上一段，也不要总结全文；遵守文风合同。
+润色下面这段长章节正文的第 {chunk.index + 1}/{total} 段。保持情节、人物、信息、视角、结尾和段落顺序不变；只改善语言与节奏；不新增事件、人物或信息，不把概述改成场景；不要重复上一段，也不要总结全文；遵守文风合同。
+
+【篇幅要求】不得压缩、合并或删除段落；必须保留原文的事件、对白、动作与信息量；除删冗余外不减少内容；输出长度不得低于本段原文的 80%，目标与原文相当。“不扩写”指不增加原文没有的内容，不是压缩。
 
 {context_block}【本段正文】
 {chunk.text}{reminder}"""
