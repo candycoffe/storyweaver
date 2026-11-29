@@ -11,7 +11,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 ## 1. 当前状态（2026-11-29）
 
-- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **270 passed**，1 条既有 Starlette/httpx 弃用 warning。
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **333 passed**，1 条既有 Starlette/httpx 弃用 warning。
 - **前端**：`cd D:\故事编织机\frontend && pnpm build` 通过；`pnpm lint` 通过，8 条既有 warning，无新增。
 - **浏览器 E2E（fake provider + 临时库）**：
   - 12.12 回归 37/37；
@@ -20,7 +20,8 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - 12.13 retcon UI E2E 32/32（fake provider + 临时库；取消不发 PATCH、不写库）；
   - 非预期 console 错误 0、非预期失败请求 0。
 - **真实 DeepSeek**：12.12 gate 保存冒烟通过（1 次调用，7 事实 + 1 关系 + 2 伏笔）；12.13 的 sync / audit **已跑真实 DeepSeek 冒烟**（deepseek-flash，2 次调用 / 4156 tokens，均 success 无重试；限制见 §4）。
-- **工作区**：分支 `w1/loop`，HEAD 为 `1347f65`（其下是 `2a5af7a`，2026-11-29）。`git status` 仍有三项 `research/` 未跟踪（两份 workflow HTML + `research/gh/`），不属于本次功能提交；本轮文档更新未提交，需要时单独处理。
+- **真实模型小矩阵（AI 文本生成加固后，2026-11-29）**：10 次调用、0 失败；prompt 22,641 / completion 5,249 tokens。短章起草 PASS（548 字 / 4.41s / 1 warning / 0 冲突）；长文润色修复前 7579→3519 字（46.4%），修复后 7579→7552 字（99.6%）；6a/6b 方向各 5 条 PASS；输出净化 PASS；无变化台账任务 succeeded，但样本仍提取出事实，`no_changes=true` 未被真实样本覆盖。限制见 §4。
+- **工作区**：分支 `w1/loop`，HEAD 为 `8f856ba`（AI 文本生成加固的 6 个本地 commit：`ea41ae6` / `17a74e9` / `8e4564a` / `ed7a48a` / `007a407` / `8f856ba`），均未 push。`git status` 仍有三项 `research/` 未跟踪（两份 workflow HTML + `research/gh/`），不属于本次功能提交；本次文档更新未提交，需要时单独处理。
 - **PPT**：`D:\Agent\diagrams\storyweaver-context-matrix-ppt.html` 已 5 页（封面 / 矩阵 / 详细流程 / 大白话流程 / 口径页）；第 3 页「12.12 保存门禁」已标为已落地。另有一份 12 按钮 deck：`D:\Agent\diagrams\storyweaver-ai-buttons-ppt.html`。
 
 ## 2. 已完成（按时间）
@@ -45,25 +46,27 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - retcon UI E2E（fake provider + 临时库）**32/32**：冲突弹窗四选一、PATCH `retcon_fields=["characters"]`、刷新保留新值、取消不发 PATCH 也不写库；非预期 console 错误 0、失败请求 0。
   - 非阻塞观察：tone 被判 `text_wins`（期望 `no_conflict`），可后续收紧 audit 对“基调”类字段的判定口径；sync 的 characters / world 追加段复述旧值语句，可考虑 prompt 明确“不要复述旧值”或近似句去重。
   - 剩余：`planned_fields` 仍缺「取消计划」入口；12.11 完整方向链路 E2E 未跑。限制：仅一次真实采样，未覆盖非法 JSON、超时、可重试错误与服务端重试，未在真实模型下验证前端保存交互，planned 仅验证 rules，未验证多分支 retcon 边界。
+- **AI 文本生成审计与加固（2026-11-29）**：6 个本地 commit 覆盖生成主链路、台账后台任务、前端并发/保存锁与其他 AI 按钮；后端 333 passed，前端 build/lint 通过。方向建议拆为 6a 起草（故事事实/路径/完整台账/AI 写作设置 + ≤300 字旧稿）与 6b 润色（全文/合同/体检）；门禁冲突两阶段各 2 轮、warning 不 block、放宽贯通 lint；可删预算 20000（P0/P1 不计，逐章裁剪）；起草输出 8000、截断重试、失败回退上一版；长文润色分段且每段 ≥80%；后台看门狗/无变化自动成功/取消检查点/幂等载荷/独立执行器；AI 信号量 2 + 300s deadline；保存带 `base_content_hash`、AI 请求可取消、保存锁；其他按钮分镜替换/追加、设定卡合并、候选部分成功、故事事实审计回退。真实模型见 §1；明确未修见 §4。
 
 ## 3. 不能推翻的关键决策
 
 - **不做待确认/待裁决队列**；确认后的正文是真相源，旧台账条目自动标 `superseded`。
-- **台账冲突必须清零**；lint/语义最多 2 轮，冲突未清零 `blocked`，不能替换/确认。
+- **台账冲突（error）必须清零**；lint/语义最多 2 轮；冲突分两阶段（各最多 2 轮），未清零 `blocked`，不能替换/确认。
 - **方向冲突不能只给“继续”**：必须补理由，模型生成 `LedgerPatch`，用临时 overlay 生成/审核；取消丢弃。
 - **AI 保存是提交前门禁**：提取失败不落正文；手动保存可先存，但台账状态必须可见。
 - **故事事实四种情况**：无正文手动随意保存；无正文 AI 严格重规划；有正文只做增补同步；有正文手动改走四选一。
 - **预览逐字段勾选**，应用所选后回表单再保存，不在预览里直接落库。
-- **位置跳跃等 warning 目前仍计入 `blocked`**。之前讨论过软/硬分级（warning 不 blocked），但**没有拍板/实现**；新会话不要擅自改，先问用户。
+- **warning 不再计入 `blocked`（2026-11-29 加固）**：只有 error 级冲突 block；warning 只提示、允许替换。此前“warning 仍计入 blocked”的旧状态已被本轮明确修改。
 
 ## 4. 未完成 / 风险
 
+- **AI 加固未修/未验（2026-11-29）**：B 组按用户决定未修——默认 fake provider 仍静默返回假内容、方向预检/合同冲突检测在错误时仍 fail-open；M2（AI 写作设置透传）与 QG-6（预览手改后重写从已保存正文开始）暂缓；新前端流程未跑浏览器 E2E；429/超时/坏 JSON/截断的真实故障注入未做（仅单测）；执行器/信号量/取消注册表为进程内机制，多进程部署需换 DB 锁；长文样本为 30 段合成文本，压缩比例可能被放大。
 - 12.13 的 sync / audit **已跑真实 DeepSeek 冒烟**（deepseek-flash，2 次调用 / 4156 tokens，JSON 字段与证据节点 id 稳定）；限制：仅一次采样，未覆盖非法 JSON、超时、可重试错误与服务端重试，未在真实模型下验证前端保存交互，planned 仅验证 rules，未验证多分支 retcon 边界。
 - retcon 的 UI E2E **已跑 32/32**（fake provider + 临时库；取消不落库）；`planned_fields` 没有“取消计划”入口。
 - retcon 用 `NarrativeFact` 落地，subject 是「故事事实·字段标签」、predicate 是「设定」；这是实现偏差，后续可考虑独立表/字段。
 - 12.11 完整方向链路浏览器 E2E 未跑（收尾 E2E 已覆盖补丁未落地三选一）。
 - 跨请求延迟重试队列不做（本地单用户）；gate 进度不是服务端事件。
-- 工作区未提交；节点删除/启动清理孤儿 marker 暂无日志。
+- 工作区：6 个本地 commit 未 push；本次文档更新未提交；节点删除/启动清理孤儿 marker 暂无日志。
 - 正文保存时**不**检查故事事实（这是用户明确要求忽略的），不要自行加回。
 
 ## 5. 关键入口
@@ -79,8 +82,10 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 - `backend/app/routers/ledger.py`：台账读写、提取、同步任务。
 - `backend/app/routers/projects.py`：故事事实 generate/sync/audit。
 - `backend/app/services/ledger.py` / `ledger_sync.py` / `ledger_patch.py` / `story_bible.py` / `consistency_audit.py` / `quality_gate.py`。
-- `backend/app/llm/context_pack.py` / `story_bible.py` / `ledger_extraction.py` / `direction_patch.py` / `style_contract.py`。
+- `backend/app/llm/context_pack.py` / `story_bible.py` / `ledger_extraction.py` / `direction_patch.py` / `style_contract.py` / `long_polish.py` / `sanitize.py`。
+- `backend/app/services/ai_cancel.py`：AI 请求取消注册表（`request_id` / TTL / 上限）。
 - `backend/app/models.py`：台账三表、`ledger_sync_jobs`、`projects.story_bible_meta_json`。
+- `backend/tests/test_long_polish.py` / `test_sanitize_content.py` / `test_ai_cancel.py` / `test_ledger_sync_hardening.py` / `test_service_limits.py`。
 
 **前端**
 
@@ -109,11 +114,12 @@ cd D:\故事编织机\frontend && pnpm build && pnpm lint
 
 ## 7. 下一步（建议顺序）
 
-已完成（2026-11-29）：工作区确认、真实 DeepSeek sync / audit 冒烟、retcon UI E2E。当前顺序：
+已完成（2026-11-29）：工作区确认、真实 DeepSeek sync / audit 冒烟、retcon UI E2E、AI 文本生成审计与 4 批加固 + 长文润色热修。当前顺序：
 
-1. 决定是否加「取消计划」入口（原 §7 第 3 项剩余）。
-2. 决定位置跳跃等 warning 是否不 `blocked`（软/硬分级），再改 `quality_gate` + 12.7。
-3. 进入 V1.2 推广：其余 10 个 AI 按钮接入、检索增强、4 套 profile 全量。
+1. 前端 E2E：保存锁、AI 取消、分镜替换/追加、设定卡合并、故事事实审计回退。
+2. B 组：fake provider 显式提示/拒绝、方向预检与合同冲突 fail-open 改 fail-closed 或明确警告。
+3. 真实故障注入：429/超时/坏 JSON/截断，验证失败回退。
+4. 其余 medium/low 与 V1.2 推广（其余 10 个 AI 按钮、检索增强、4 套 profile）。
 
 ## 8. 新会话开场白（复制即用）
 
