@@ -13,13 +13,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
+import threading
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from sqlalchemy import literal_column, select
+from sqlalchemy import delete, func, literal_column, select
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.errors import AppError
 from app.llm.context_pack import (
     render_event_block,
@@ -41,6 +46,87 @@ from app.services.ledger_patch import (
 )
 
 UNSYNCED_STATUSES = ("pending", "running", "failed", "partial")
+TERMINAL_STATUSES = ("succeeded", "failed", "partial", "cancelled")
+MAX_SYNC_ATTEMPTS = 3
+
+logger = logging.getLogger(__name__)
+
+# 进程内同一节点只允许一个提取任务；避免旧任务被取消后仍与新任务并行。
+_RUNNING_NODES: set[str] = set()
+_RUNNING_LOCK = threading.Lock()
+
+# 后台提取并发上限；避免多个任务同时打模型把线程/额度占满。
+_SEMAPHORE: threading.BoundedSemaphore | None = None
+_SEMAPHORE_LOCK = threading.Lock()
+
+
+def _sync_semaphore() -> threading.BoundedSemaphore:
+    global _SEMAPHORE
+    with _SEMAPHORE_LOCK:
+        if _SEMAPHORE is None:
+            _SEMAPHORE = threading.BoundedSemaphore(
+                max(1, int(get_settings().ledger_sync_max_concurrency))
+            )
+        return _SEMAPHORE
+
+
+# 后台台账任务独立执行器：不占 FastAPI/anyio 的前台线程池。
+_EXECUTOR: ThreadPoolExecutor | None = None
+_EXECUTOR_LOCK = threading.Lock()
+
+
+def _executor() -> ThreadPoolExecutor | None:
+    """返回后台执行器；inline 模式返回 None，由 submit_job 同步执行。"""
+    if get_settings().ledger_sync_inline:
+        return None
+    global _EXECUTOR
+    with _EXECUTOR_LOCK:
+        if _EXECUTOR is None:
+            _EXECUTOR = ThreadPoolExecutor(
+                max_workers=max(1, int(get_settings().ledger_sync_max_concurrency)),
+                thread_name_prefix="ledger-sync",
+            )
+        return _EXECUTOR
+
+
+def submit_job(job_id: str, session_factory: Callable[[], Session]) -> None:
+    """提交后台提取任务；inline 模式（测试）同步执行。"""
+    executor = _executor()
+    if executor is None:
+        run_job(job_id, session_factory)
+        return
+    executor.submit(run_job, job_id, session_factory)
+
+
+def shutdown_executor() -> None:
+    """应用关闭时停止接收新任务；排队任务取消，运行中的任务自然结束。"""
+    global _EXECUTOR
+    with _EXECUTOR_LOCK:
+        executor = _EXECUTOR
+        _EXECUTOR = None
+    if executor is not None:
+        executor.shutdown(wait=False, cancel_futures=True)
+
+
+def _parse_iso(value: str | None) -> datetime | None:
+    """解析项目里的 ISO 时间戳；兼容末尾 Z。"""
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
+
+
+def _touch(job: LedgerSyncJob, *, started: bool = False) -> None:
+    """更新任务心跳；running 期间看门狗据此判断是否卡死。"""
+    now = utc_now_iso()
+    job.heartbeat_at = now
+    if started and job.started_at is None:
+        job.started_at = now
 
 
 def content_hash(text: str | None) -> str:
@@ -165,6 +251,32 @@ def cancel_open_jobs(
     return len(jobs)
 
 
+def _latest_ids_select(
+    *,
+    project_id: str | None = None,
+    node_ids: set[str] | None = None,
+):
+    """每节点最新一条任务的 id 子查询；用窗口函数避免全量载入历史。"""
+    ranked = select(
+        LedgerSyncJob.id.label("id"),
+        func.row_number()
+        .over(
+            partition_by=LedgerSyncJob.node_id,
+            order_by=(
+                LedgerSyncJob.created_at.desc(),
+                literal_column("ledger_sync_jobs.rowid").desc(),
+            ),
+        )
+        .label("rn"),
+    )
+    if project_id is not None:
+        ranked = ranked.where(LedgerSyncJob.project_id == project_id)
+    if node_ids is not None:
+        ranked = ranked.where(LedgerSyncJob.node_id.in_(node_ids))
+    sub = ranked.subquery()
+    return select(sub.c.id).where(sub.c.rn == 1)
+
+
 def latest_jobs_by_node(
     session: Session,
     project_id: str,
@@ -173,38 +285,52 @@ def latest_jobs_by_node(
     statuses: tuple[str, ...] | None = None,
 ) -> list[LedgerSyncJob]:
     """每个节点取最新一条任务，再按状态过滤。"""
+    if node_ids is not None and not node_ids:
+        return []
     statement = select(LedgerSyncJob).where(
-        LedgerSyncJob.project_id == project_id
+        LedgerSyncJob.project_id == project_id,
+        LedgerSyncJob.id.in_(
+            _latest_ids_select(project_id=project_id, node_ids=node_ids)
+        ),
     )
-    if node_ids is not None:
-        if not node_ids:
-            return []
-        statement = statement.where(LedgerSyncJob.node_id.in_(node_ids))
-    statement = statement.order_by(
-        LedgerSyncJob.created_at.desc(),
-        literal_column("ledger_sync_jobs.rowid").desc(),
-    )
-    latest: dict[str, LedgerSyncJob] = {}
-    for job in session.scalars(statement).all():
-        latest.setdefault(job.node_id, job)
-    jobs = list(latest.values())
     if statuses is not None:
-        jobs = [job for job in jobs if job.status in statuses]
-    return jobs
+        statement = statement.where(LedgerSyncJob.status.in_(statuses))
+    return list(session.scalars(statement).all())
 
 
 def recover_interrupted_jobs(session: Session) -> list[str]:
     """启动时把遗留 running 重置为 pending，返回所有需要补跑的 pending id。
 
-    同时清理节点已删除的孤儿补丁提交标记。
+    attempts 已达上限的任务直接 failed，不再无限补跑；同时清理孤儿补丁标记。
     """
-    jobs = session.scalars(
+    now = utc_now_iso()
+    interrupted = session.scalars(
         select(LedgerSyncJob).where(LedgerSyncJob.status == "running")
     ).all()
-    now = utc_now_iso()
-    for job in jobs:
-        job.status = "pending"
-        job.next_retry_at = now
+    for job in interrupted:
+        if int(job.attempts or 0) >= MAX_SYNC_ATTEMPTS:
+            _finish(
+                job,
+                "failed",
+                code="LEDGER_SYNC_RETRY_EXHAUSTED",
+                message="补跑次数已达上限，任务标记失败",
+            )
+        else:
+            job.status = "pending"
+            job.next_retry_at = now
+            job.started_at = None
+            job.heartbeat_at = None
+    pending = session.scalars(
+        select(LedgerSyncJob).where(LedgerSyncJob.status == "pending")
+    ).all()
+    for job in pending:
+        if int(job.attempts or 0) >= MAX_SYNC_ATTEMPTS:
+            _finish(
+                job,
+                "failed",
+                code="LEDGER_SYNC_RETRY_EXHAUSTED",
+                message="补跑次数已达上限，任务标记失败",
+            )
     cleanup_orphan_committed_patches(session)
     session.commit()
     return list(
@@ -218,7 +344,7 @@ def process_pending_jobs(
     session_factory: Callable[[], Session],
     job_ids: list[str] | None = None,
 ) -> None:
-    """逐个执行待补跑任务；启动线程与测试共用。"""
+    """逐个执行待补跑任务；单条异常不影响后续任务。"""
     if job_ids is None:
         with session_factory() as session:
             job_ids = list(
@@ -229,7 +355,10 @@ def process_pending_jobs(
                 ).all()
             )
     for job_id in job_ids:
-        run_job(job_id, session_factory)
+        try:
+            run_job(job_id, session_factory)
+        except Exception:  # noqa: BLE001 - 一条任务失败不能中断整批
+            logger.exception("ledger sync job %s failed before run_job", job_id)
 
 
 def retry_job(session: Session, job: LedgerSyncJob) -> LedgerSyncJob:
@@ -260,10 +389,89 @@ def retry_job(session: Session, job: LedgerSyncJob) -> LedgerSyncJob:
     job.last_error_message = None
     job.next_retry_at = None
     job.finished_at = None
+    job.started_at = None
+    job.heartbeat_at = None
     job.skipped = 0
     job.result_json = None
     session.commit()
     return job
+
+
+def fail_stale_running_jobs(
+    session: Session, timeout_seconds: int | None = None
+) -> int:
+    """把超过 timeout 无心跳的 running 任务标 failed；不自动重试。"""
+    timeout = (
+        timeout_seconds
+        if timeout_seconds is not None
+        else int(get_settings().ledger_sync_stale_seconds)
+    )
+    cutoff = datetime.now(timezone.utc) - timedelta(seconds=max(1, timeout))
+    stale: list[LedgerSyncJob] = []
+    for job in session.scalars(
+        select(LedgerSyncJob).where(LedgerSyncJob.status == "running")
+    ).all():
+        stamp = _parse_iso(job.heartbeat_at or job.started_at or job.created_at)
+        if stamp is None or stamp > cutoff:
+            continue
+        _finish(
+            job,
+            "failed",
+            code="LEDGER_SYNC_STALE",
+            message=f"任务超过 {timeout} 秒无心跳，已标记失败",
+        )
+        job.heartbeat_at = utc_now_iso()
+        stale.append(job)
+    if stale:
+        session.commit()
+    return len(stale)
+
+
+def watchdog_loop(
+    session_factory: Callable[[], Session],
+    stop_event: threading.Event,
+    *,
+    interval_seconds: int | None = None,
+    timeout_seconds: int | None = None,
+) -> None:
+    """周期清理卡死任务；线程异常只记日志，不终止循环。"""
+    settings = get_settings()
+    interval = (
+        interval_seconds
+        if interval_seconds is not None
+        else int(settings.ledger_sync_watchdog_interval_seconds)
+    )
+    timeout = (
+        timeout_seconds
+        if timeout_seconds is not None
+        else int(settings.ledger_sync_stale_seconds)
+    )
+    while not stop_event.wait(max(1, interval)):
+        try:
+            with session_factory() as session:
+                fail_stale_running_jobs(session, timeout)
+        except Exception:  # noqa: BLE001 - 看门狗不能因单次失败退出
+            logger.exception("ledger sync watchdog tick failed")
+
+
+def cleanup_old_jobs(session: Session, retention_days: int | None = None) -> int:
+    """删除超过保留期、且不是该节点最新一条的终态任务。"""
+    days = (
+        retention_days
+        if retention_days is not None
+        else int(get_settings().ledger_sync_retention_days)
+    )
+    cutoff_dt = datetime.now(timezone.utc) - timedelta(days=max(1, days))
+    cutoff = cutoff_dt.replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    result = session.execute(
+        delete(LedgerSyncJob).where(
+            LedgerSyncJob.created_at < cutoff,
+            LedgerSyncJob.status.in_(TERMINAL_STATUSES),
+            LedgerSyncJob.id.not_in(_latest_ids_select()),
+        )
+    )
+    session.commit()
+    return int(result.rowcount or 0)
 
 
 def _finish(
@@ -280,8 +488,39 @@ def _finish(
     job.finished_at = utc_now_iso()
 
 
+def _mark_unexpected_failure(
+    job_id: str,
+    session_factory: Callable[[], Session],
+    exc: Exception,
+) -> None:
+    """兜底：任务在进入主 try 之前/之外抛错时，也要把状态落到 failed。"""
+    try:
+        with session_factory() as session:
+            job = session.get(LedgerSyncJob, job_id)
+            if job is None or job.status not in ("pending", "running"):
+                return
+            _finish(
+                job,
+                "failed",
+                code="LEDGER_SYNC_UNEXPECTED",
+                message=f"台账同步异常：{exc}",
+            )
+            job.heartbeat_at = utc_now_iso()
+            session.commit()
+    except Exception:  # noqa: BLE001 - 兜底不能再抛
+        logger.exception("failed to mark ledger sync job %s failed", job_id)
+
+
 def run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
-    """执行一条后台同步任务；异常只落任务状态，不影响已保存正文。"""
+    """执行一条后台同步任务；异常只落任务状态，不影响已保存正文或整批补跑。"""
+    try:
+        _run_job(job_id, session_factory)
+    except Exception as exc:  # noqa: BLE001 - 单条任务异常不能中断整批
+        logger.exception("ledger sync job %s crashed", job_id)
+        _mark_unexpected_failure(job_id, session_factory, exc)
+
+
+def _run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
     with session_factory() as session:
         job = session.get(LedgerSyncJob, job_id)
         if job is None or job.status != "pending":
@@ -320,6 +559,7 @@ def run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
 
         job.status = "running"
         job.next_retry_at = None
+        _touch(job, started=True)
         session.commit()
 
         error: AppError | None = None
@@ -332,18 +572,49 @@ def run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
             prompt_text = node.content or ""
             # 提取期间不持有 SQLite 读事务：独立日志 session 需要写入
             # llm_calls；这里的 rollback 不撤销任何业务写入（只提交过 running 状态）。
+            _touch(job)
+            session.commit()
             session.rollback()
-            outcome = run_ledger_extraction(
-                project_id=prompt_project_id,
-                project_title=prompt_project_title,
-                node_title=prompt_node_title,
-                node_summary=prompt_node_summary,
-                text=prompt_text,
-                existing_summary=context.existing_summary,
-                strict=False,
-                allow_empty=False,
-                session_factory=session_factory,
-            )
+
+            def keep_going() -> bool:
+                """取消检查 + 心跳；每次模型尝试前调用。"""
+                with session_factory() as check:
+                    row = check.get(LedgerSyncJob, job_id)
+                    if row is None or row.status != "running":
+                        return False
+                    row.heartbeat_at = utc_now_iso()
+                    check.commit()
+                    return True
+
+            # 同一节点只允许一个提取任务并行；重复任务直接取消。
+            with _RUNNING_LOCK:
+                if job.node_id in _RUNNING_NODES:
+                    _finish(
+                        job,
+                        "cancelled",
+                        code="LEDGER_SYNC_SUPERSEDED",
+                        message="该章节已有运行中的同步任务",
+                    )
+                    session.commit()
+                    return
+                _RUNNING_NODES.add(job.node_id)
+            try:
+                with _sync_semaphore():
+                    outcome = run_ledger_extraction(
+                        project_id=prompt_project_id,
+                        project_title=prompt_project_title,
+                        node_title=prompt_node_title,
+                        node_summary=prompt_node_summary,
+                        text=prompt_text,
+                        existing_summary=context.existing_summary,
+                        strict=False,
+                        allow_empty=True,
+                        session_factory=session_factory,
+                        should_continue=keep_going,
+                    )
+            finally:
+                with _RUNNING_LOCK:
+                    _RUNNING_NODES.discard(job.node_id)
             # 提取期间可能有新保存：重新读库后再决定是否落库。
             session.expire_all()
             node_now = session.get(Node, job.node_id)
@@ -397,6 +668,7 @@ def run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
             job_now.last_error_code = None
             job_now.last_error_message = None
             job_now.next_retry_at = None
+            job_now.heartbeat_at = utc_now_iso()
             job_now.finished_at = utc_now_iso()
             job_now.status = "partial" if skipped > 0 else "succeeded"
             # 提取成功（含 partial）后补丁已消费；只清属于自己的 marker，
@@ -433,4 +705,5 @@ def run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
             code=last_code,
             message=last_message,
         )
+        job_now.heartbeat_at = utc_now_iso()
         session.commit()

@@ -171,11 +171,11 @@ def test_gate_success_writes_content_revision_and_ledger(
         ).all()
         assert len(calls) == 1 and calls[0].status == "success"
 
-    # 同一幂等键重复保存：返回已有结果，不重复写版本。
+    # 同一幂等键 + 同一载荷重复保存：返回已有结果，不重复写版本。
     duplicate = save_node(
         client,
         node["id"],
-        "另一版正文",
+        "新正文：林默在旧书店里擦杯子。",
         ledger_sync="gate",
         idempotency_key="gate-ok",
     )
@@ -319,7 +319,7 @@ def test_gate_success_clears_marker_so_later_extract_ignores_patch(
     # 后续旧 ledger:extract 不再按旧补丁过滤「林默 状态：活着」。
     extract_provider = ScriptedProvider(ALIVE_FACT)
     monkeypatch.setattr(
-        "app.routers.ledger.build_provider",
+        "app.llm.ledger_extraction.build_provider",
         lambda _settings: extract_provider,
     )
     extracted = client.post(
@@ -380,7 +380,7 @@ def test_background_success_clears_marker_so_later_extract_ignores_patch(
 
     extract_provider = ScriptedProvider(ALIVE_FACT)
     monkeypatch.setattr(
-        "app.routers.ledger.build_provider",
+        "app.llm.ledger_extraction.build_provider",
         lambda _settings: extract_provider,
     )
     extracted = client.post(
@@ -530,7 +530,7 @@ def test_gate_auth_error_fails_fast_without_retry(
     assert get_jobs_all(client, project_id) == []
 
 
-def test_long_text_empty_extraction_requires_confirmation(
+def test_long_text_empty_extraction_succeeds_without_confirmation(
     client: TestClient, session_factory: sessionmaker, monkeypatch
 ) -> None:
     project_id = make_project(client)
@@ -540,26 +540,12 @@ def test_long_text_empty_extraction_requires_confirmation(
     )
     install_provider(monkeypatch, provider)
 
-    first = save_node(client, node["id"], LONG_TEXT, ledger_sync="gate")
-    assert first.status_code == 409, first.text
-    error = first.json()["error"]
-    assert error["code"] == "LEDGER_EXTRACTION_EMPTY"
-    assert error["attempts"] == 2
-    assert error["can_confirm_empty"] is True
-    assert "【空提取复核】" in provider.prompts[1]
-    assert get_jobs_all(client, project_id) == []
-
-    confirmed = save_node(
-        client,
-        node["id"],
-        LONG_TEXT,
-        ledger_sync="gate",
-        allow_empty=True,
-        idempotency_key="empty-confirm",
-    )
-    assert confirmed.status_code == 200, confirmed.text
-    body = confirmed.json()
+    saved = save_node(client, node["id"], LONG_TEXT, ledger_sync="gate")
+    assert saved.status_code == 200, saved.text
+    body = saved.json()
     assert body["ledger_sync"]["status"] == "succeeded"
+    assert body["ledger_sync"]["result"]["no_changes"] is True
+    assert body["ledger_sync"]["result"]["accepted_empty"] is True
     ledger = client.get(f"{PROJECTS_URL}/{project_id}/ledger").json()
     assert ledger["facts"] == []
 
@@ -693,7 +679,40 @@ def test_background_failure_visible_and_manual_retry(
     assert [fact["subject_name"] for fact in ledger["facts"]] == ["林默"]
 
 
-def test_background_idempotency_does_not_write_version_twice(
+def test_idempotency_same_payload_returns_existing_job(
+    client: TestClient, session_factory: sessionmaker, monkeypatch
+) -> None:
+    project_id = make_project(client)
+    node = make_node(client, project_id, content="旧正文")
+    provider = ScriptedProvider(GATE_FACT)
+    install_provider(monkeypatch, provider)
+
+    first = save_node(
+        client,
+        node["id"],
+        "第一版正文",
+        ledger_sync="background",
+        idempotency_key="same-key",
+    )
+    assert first.status_code == 200, first.text
+    second = save_node(
+        client,
+        node["id"],
+        "第一版正文",
+        ledger_sync="background",
+        idempotency_key="same-key",
+    )
+    assert second.status_code == 200, second.text
+    assert second.json()["content"] == "第一版正文"
+
+    revisions = client.get(f"{NODES_URL}/{node['id']}/revisions").json()["revisions"]
+    assert len(revisions) == 1
+    with session_factory() as session:
+        jobs = session.scalars(select(LedgerSyncJob)).all()
+        assert len(jobs) == 1
+
+
+def test_idempotency_different_payload_is_rejected(
     client: TestClient, session_factory: sessionmaker, monkeypatch
 ) -> None:
     project_id = make_project(client)
@@ -716,14 +735,13 @@ def test_background_idempotency_does_not_write_version_twice(
         ledger_sync="background",
         idempotency_key="same-key",
     )
-    assert second.status_code == 200, second.text
-    assert second.json()["content"] == "第一版正文"
+    assert second.status_code == 409, second.text
+    assert second.json()["error"]["code"] == "IDEMPOTENCY_KEY_REUSED"
 
     revisions = client.get(f"{NODES_URL}/{node['id']}/revisions").json()["revisions"]
     assert len(revisions) == 1
     with session_factory() as session:
-        jobs = session.scalars(select(LedgerSyncJob)).all()
-        assert len(jobs) == 1
+        assert session.scalar(select(func.count()).select_from(LedgerSyncJob)) == 1
 
 
 def test_stale_job_hash_discards_result(

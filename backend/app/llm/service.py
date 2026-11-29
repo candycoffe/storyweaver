@@ -3,16 +3,32 @@
 from __future__ import annotations
 
 import json
+import threading
 import time
 from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.errors import AppError
 from app.llm.base import LLMProvider, LLMResult
 from app.models import LLMCall
 
 MAX_ATTEMPTS = 2
+
+# 进程内 AI 调用并发上限：避免多个长请求同时占满模型额度/线程。
+_AI_SEMAPHORE: threading.BoundedSemaphore | None = None
+_AI_SEMAPHORE_LOCK = threading.Lock()
+
+
+def _ai_semaphore() -> threading.BoundedSemaphore:
+    global _AI_SEMAPHORE
+    with _AI_SEMAPHORE_LOCK:
+        if _AI_SEMAPHORE is None:
+            _AI_SEMAPHORE = threading.BoundedSemaphore(
+                max(1, int(get_settings().ai_max_concurrency))
+            )
+        return _AI_SEMAPHORE
 
 
 def parse_json_text(text: str) -> Any:
@@ -41,6 +57,7 @@ class LLMService:
         project_id: str | None = None,
         max_output_tokens: int = 1500,
         max_attempts: int = MAX_ATTEMPTS,
+        deadline: float | None = None,
     ) -> None:
         self.provider = provider
         self.session = session
@@ -48,6 +65,39 @@ class LLMService:
         self.max_output_tokens = max_output_tokens
         # 12.12：提取链路由外层编排总次数（3），这里必须设 1，避免 3×2。
         self.max_attempts = max(1, max_attempts)
+        # time.monotonic() 绝对时间；None 表示不设总时限。
+        self.deadline = deadline
+
+    def _check_deadline(self) -> None:
+        if self.deadline is not None and time.monotonic() >= self.deadline:
+            raise AppError(
+                504,
+                "AI_DEADLINE_EXCEEDED",
+                "本次生成超过总时限，已中止；可稍后重试",
+                False,
+            )
+
+    def _acquire_slot(self) -> None:
+        self._check_deadline()
+        semaphore = _ai_semaphore()
+        if self.deadline is None:
+            acquired = semaphore.acquire()
+        else:
+            remaining = max(0.0, self.deadline - time.monotonic())
+            if remaining <= 0:
+                self._check_deadline()
+            acquired = semaphore.acquire(timeout=remaining)
+        if not acquired:
+            self._check_deadline()
+            raise AppError(
+                503,
+                "AI_BUSY",
+                "模型调用排队超时，请稍后重试",
+                True,
+            )
+
+    def _release_slot(self) -> None:
+        _ai_semaphore().release()
 
     def _log(
         self,
@@ -85,13 +135,18 @@ class LLMService:
         for attempt in range(self.max_attempts):
             started = time.perf_counter()
             try:
-                result = self.provider.generate_text(
-                    system=system,
-                    user=user,
-                    max_tokens=self.max_output_tokens,
-                    temperature=temperature,
-                    thinking=thinking,
-                )
+                self._check_deadline()
+                self._acquire_slot()
+                try:
+                    result = self.provider.generate_text(
+                        system=system,
+                        user=user,
+                        max_tokens=self.max_output_tokens,
+                        temperature=temperature,
+                        thinking=thinking,
+                    )
+                finally:
+                    self._release_slot()
             except AppError as exc:
                 latency_ms = int((time.perf_counter() - started) * 1000)
                 self._log(
@@ -145,14 +200,19 @@ class LLMService:
         for attempt in range(self.max_attempts):
             started = time.perf_counter()
             try:
-                result = self.provider.generate_json(
-                    system=system,
-                    user=user,
-                    max_tokens=self.max_output_tokens,
-                    task=task,
-                    temperature=temperature,
-                    thinking=thinking,
-                )
+                self._check_deadline()
+                self._acquire_slot()
+                try:
+                    result = self.provider.generate_json(
+                        system=system,
+                        user=user,
+                        max_tokens=self.max_output_tokens,
+                        task=task,
+                        temperature=temperature,
+                        thinking=thinking,
+                    )
+                finally:
+                    self._release_slot()
             except AppError as exc:
                 latency_ms = int((time.perf_counter() - started) * 1000)
                 self._log(

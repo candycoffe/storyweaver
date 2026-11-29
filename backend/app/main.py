@@ -31,14 +31,28 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     with SessionLocal() as session:
         seed_defaults(session)
         pending_jobs = ledger_sync.recover_interrupted_jobs(session)
+        ledger_sync.cleanup_old_jobs(session)
     if pending_jobs:
         # 模型调用可能较慢，放后台线程，避免阻塞应用启动。
         threading.Thread(
             target=ledger_sync.process_pending_jobs,
             args=(SessionLocal, pending_jobs),
             daemon=True,
+            name="ledger-sync-recovery",
         ).start()
-    yield
+    # 看门狗：周期把无心跳的 running 任务标 failed，避免永久卡死。
+    stop_event = threading.Event()
+    threading.Thread(
+        target=ledger_sync.watchdog_loop,
+        args=(SessionLocal, stop_event),
+        daemon=True,
+        name="ledger-sync-watchdog",
+    ).start()
+    try:
+        yield
+    finally:
+        stop_event.set()
+        ledger_sync.shutdown_executor()
 
 
 app = FastAPI(

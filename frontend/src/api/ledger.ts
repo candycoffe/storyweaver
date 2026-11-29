@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apiFetch } from './http'
@@ -88,10 +89,12 @@ export function useResolveLedger(projectId: string) {
   })
 }
 
-/** 每章最新一条台账同步任务；有 pending/running 时自动轮询。 */
+/** 每章最新一条台账同步任务；有 pending/running 时退避轮询，终态停止并刷新。 */
 export function useLedgerSyncJobs(projectId: string, includeFinished = false) {
   const params = includeFinished ? '?include_finished=true' : ''
-  return useQuery({
+  const queryClient = useQueryClient()
+  const hadActiveRef = useRef(false)
+  const query = useQuery({
     queryKey: [
       ...ledgerSyncJobsQueryKey(projectId),
       includeFinished,
@@ -101,15 +104,49 @@ export function useLedgerSyncJobs(projectId: string, includeFinished = false) {
         `/projects/${projectId}/ledger:sync-jobs${params}`,
       ),
     retry: false,
-    refetchInterval: (query) => {
-      const jobs = query.state.data?.jobs ?? []
-      return jobs.some(
+    refetchIntervalInBackground: false,
+    refetchInterval: (current) => {
+      if (current.state.status === 'error') {
+        return false
+      }
+      const jobs = current.state.data?.jobs ?? []
+      const active = jobs.some(
         (job) => job.status === 'pending' || job.status === 'running',
       )
-        ? 2000
-        : false
+      if (!active) {
+        return false
+      }
+      const count = current.state.dataUpdateCount ?? 0
+      if (count < 3) {
+        return 2000
+      }
+      if (count < 6) {
+        return 5000
+      }
+      return 10000
     },
   })
+
+  const hasActive = (query.data?.jobs ?? []).some(
+    (job) => job.status === 'pending' || job.status === 'running',
+  )
+
+  useEffect(() => {
+    if (hadActiveRef.current && !hasActive && !query.isFetching) {
+      void queryClient.invalidateQueries({
+        queryKey: ['projects', projectId, 'ledger'],
+      })
+      void queryClient.invalidateQueries({
+        queryKey: ['projects', projectId],
+      })
+      void queryClient.invalidateQueries({
+        queryKey: ['projects', projectId, 'tree'],
+      })
+    }
+    hadActiveRef.current = hasActive
+  }, [hasActive, query.isFetching, queryClient, projectId])
+
+  return query
 }
 
 /** 手动重试失败/部分成功的后台同步任务。 */

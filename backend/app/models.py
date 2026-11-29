@@ -400,6 +400,9 @@ class LedgerSyncJob(Base):
     last_error_code: Mapped[Optional[str]] = mapped_column(Text)
     last_error_message: Mapped[Optional[str]] = mapped_column(Text)
     next_retry_at: Mapped[Optional[str]] = mapped_column(Text)
+    # 看门狗：进入 running 的时间与最近一次心跳；卡死任务据此判失败。
+    started_at: Mapped[Optional[str]] = mapped_column(Text)
+    heartbeat_at: Mapped[Optional[str]] = mapped_column(Text)
     # 幂等键不进入设计说明字段表，但「重复请求返回已有结果」需要可查询的落点。
     idempotency_key: Mapped[Optional[str]] = mapped_column(Text)
     # 部分成功：跳过条目数 + 计数快照，供台账页展示。

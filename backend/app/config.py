@@ -33,14 +33,22 @@ class Settings(BaseSettings):
     # 显式关闭后温度才生效，输出 token 与延迟也会明显下降。
     content_temperature: float = 1.2
     content_thinking: bool = False
-    # v0.2 上下文预算（字符数）：超限先丢 P3 参考资料，再丢 P2 邻近全文；
-    # P0+P1 仍超则报 CONTEXT_OVERFLOW，不静默截断。
-    # 可删内容（前 3 章全文 + 参考材料）的预算；P0/P1 不计入。
+    # 可删内容（前 3 章全文 + 参考材料）的预算；P0/P1 不计入、不报 overflow。
     context_budget_chars: int = 20000
     # 长章节润色：超过阈值按段落分段，每段目标 2500 字，段间衔接上下文 200 字。
     polish_chunk_threshold_chars: int = 6000
     polish_chunk_chars: int = 2500
     polish_chunk_overlap_chars: int = 200
+    # 台账同步：卡死看门狗、并发上限、任务保留天数。
+    ledger_sync_stale_seconds: int = 300
+    ledger_sync_watchdog_interval_seconds: int = 60
+    ledger_sync_max_concurrency: int = 2
+    ledger_sync_retention_days: int = 30
+    # 测试/特殊场景同步执行后台任务；生产默认走独立执行器。
+    ledger_sync_inline: bool = False
+    # AI 调用：全局并发上限与单次请求总时限（秒）。
+    ai_max_concurrency: int = 2
+    ai_request_deadline_seconds: int = 300
     upload_dir: str = str(_BACKEND_DIR / "data" / "uploads")
 
 

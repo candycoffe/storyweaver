@@ -73,11 +73,6 @@ export function ManuscriptPage() {
     message: string
     retryable: boolean
   } | null>(null)
-  const [emptyConfirm, setEmptyConfirm] = useState<{
-    nodeId: string
-    attempts: number
-  } | null>(null)
-
   const nodes = useMemo(() => treeQuery.data?.nodes ?? [], [treeQuery.data?.nodes])
   const nodeMap = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes])
   const pathNodes = useMemo(() => {
@@ -191,9 +186,6 @@ export function ManuscriptPage() {
     if (syncFailure && syncFailure.nodeId !== nodeId) {
       setSyncFailure(null)
     }
-    if (emptyConfirm && emptyConfirm.nodeId !== nodeId) {
-      setEmptyConfirm(null)
-    }
     window.requestAnimationFrame(() => scrollToChapter(nodeId))
   }
 
@@ -205,7 +197,6 @@ export function ManuscriptPage() {
     setAiDraftNodeId(null)
     setSaveKey(null)
     setSyncFailure(null)
-    setEmptyConfirm(null)
     setPatchNotApplied(null)
   }
 
@@ -238,7 +229,6 @@ export function ManuscriptPage() {
 
   async function saveEditing(
     options: {
-      allowEmpty?: boolean
       patchAction?: 'register' | 'discard'
     } = {},
   ): Promise<boolean> {
@@ -247,7 +237,6 @@ export function ManuscriptPage() {
     }
     setEditingError(null)
     setSyncFailure(null)
-    setEmptyConfirm(null)
     setToastMessage(null)
     const syncMode =
       aiDraftNodeId === editingNode.id ? 'gate' : 'background'
@@ -265,7 +254,6 @@ export function ManuscriptPage() {
           content: savedContent,
           ledger_sync: syncMode,
           idempotency_key: idempotencyKey,
-          ...(options.allowEmpty ? { allow_empty: true } : {}),
           ...(options.patchAction
             ? { patch_not_applied_action: options.patchAction }
             : {}),
@@ -314,14 +302,6 @@ export function ManuscriptPage() {
           retryable: Boolean(error.details.retryable ?? error.retryable),
         })
         setEditingError('台账同步失败，正文未保存；可重试同步或复制正文。')
-        return false
-      }
-      if (error instanceof ApiError && error.code === 'LEDGER_EXTRACTION_EMPTY') {
-        setEmptyConfirm({
-          nodeId: editingNode.id,
-          attempts: Number(error.details.attempts ?? 0),
-        })
-        setEditingError('本章提取为空，请确认是否真的没有新变化。')
         return false
       }
       setEditingError(readableError(error, '保存失败，请重试'))
@@ -406,7 +386,6 @@ export function ManuscriptPage() {
     setAiDraftNodeId(aiNode.id)
     setSaveKey(null)
     setSyncFailure(null)
-    setEmptyConfirm(null)
     setAiNodeId(null)
     window.requestAnimationFrame(() => scrollToChapter(aiNode.id))
   }
@@ -649,49 +628,6 @@ export function ManuscriptPage() {
                                   }}
                                 >
                                   取消
-                                </Button>
-                              </div>
-                            </div>
-                          ) : null}
-
-                          {emptyConfirm?.nodeId === node.id ? (
-                            <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-                              <p>
-                                本章正文较长，但台账提取结果为空（
-                                {emptyConfirm.attempts}/3）。请确认本章是否真的没有新变化。
-                              </p>
-                              <div className="flex flex-wrap gap-2">
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  disabled={updateNode.isPending}
-                                  onClick={() =>
-                                    void saveEditing({ allowEmpty: true })
-                                  }
-                                >
-                                  确认本章无变化
-                                </Button>
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                  disabled={updateNode.isPending}
-                                  onClick={() => void saveEditing()}
-                                >
-                                  重新提取
-                                </Button>
-                                <Button
-                                  asChild
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                >
-                                  <Link
-                                    to={`/projects/${projectId}/ledger`}
-                                    target="_blank"
-                                  >
-                                    手动补录
-                                  </Link>
                                 </Button>
                               </div>
                             </div>

@@ -187,6 +187,7 @@ def run_ledger_extraction(
     allow_empty: bool,
     session_factory: Callable[[], Session],
     max_attempts: int = MAX_ATTEMPTS,
+    should_continue: Callable[[], bool] | None = None,
 ) -> ExtractionOutcome:
     """按 12.12 的重试策略执行提取；失败抛 `AppError`（带 attempts 详情）。"""
     cleaned_text = (text or "").strip()
@@ -209,6 +210,19 @@ def run_ledger_extraction(
     attempt_no = 0
     try:
         while attempt_no < max_attempts:
+            # 协作式取消：任务被新保存取代后，不再继续下一次模型调用。
+            if should_continue is not None and not should_continue():
+                raise AppError(
+                    409,
+                    "LEDGER_SYNC_CANCELLED",
+                    "台账同步任务已取消",
+                    False,
+                    details={
+                        "attempts": attempt_no,
+                        "last_error_code": "LEDGER_SYNC_CANCELLED",
+                        "last_error_message": "任务已被同一章节的新保存取代",
+                    },
+                )
             attempt_no += 1
             mode = next_mode
             max_tokens = min(settings.max_output_tokens, 2000)

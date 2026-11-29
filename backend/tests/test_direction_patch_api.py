@@ -681,7 +681,7 @@ def test_extract_reads_committed_patch_marker_and_keeps_death_fact(
             return LLMResult(text="{}", model=self.model)
 
     monkeypatch.setattr(
-        "app.routers.ledger.build_provider",
+        "app.llm.ledger_extraction.build_provider",
         lambda settings: ExtractionProvider(),
     )
     extracted = client.post(

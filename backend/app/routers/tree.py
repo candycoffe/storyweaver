@@ -8,9 +8,10 @@ W1 读写闭环：树读取、节点新建/编辑/删除、选中切换路径、
 from __future__ import annotations
 
 import json
+import time
 from typing import Any
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Response, status
+from fastapi import APIRouter, Depends, Response, status
 from pydantic import ValidationError
 from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session, aliased
@@ -175,6 +176,7 @@ def _generate_text(
     endpoint: str,
     system: str,
     user: str,
+    deadline: float | None = None,
 ) -> tuple[str, GenerationMeta]:
     """调用一次文本生成；失败时不改节点。
 
@@ -191,6 +193,7 @@ def _generate_text(
                 session=session,
                 project_id=project.id,
                 max_output_tokens=max_tokens,
+                deadline=deadline,
             )
             return service.generate_text(
                 endpoint=endpoint,
@@ -349,6 +352,7 @@ def _run_content_pipeline(
     contract = relax_contract(base_contract, payload.relaxed_rule_ids)
     suppressed = relaxed_checks(base_contract, payload.relaxed_rule_ids)
     meta_box: dict[str, GenerationMeta] = {}
+    deadline = time.monotonic() + get_settings().ai_request_deadline_seconds
 
     def generate(instruction: str = "") -> str:
         # 每轮（含首稿）都按同一可删预算重算，P0/P1 不计入。
@@ -362,6 +366,7 @@ def _run_content_pipeline(
             endpoint=call_endpoint,
             system=context.system,
             user=user,
+            deadline=deadline,
         )
         meta_box["meta"] = meta
         return text
@@ -464,6 +469,7 @@ def _run_long_polish_pipeline(
 ]:
     """长章节分段润色：逐段调用模型，合并后只做确定性检查，不做模型重写循环。"""
     settings = get_settings()
+    deadline = time.monotonic() + settings.ai_request_deadline_seconds
     overlay = (
         build_overlay(
             session,
@@ -508,6 +514,7 @@ def _run_long_polish_pipeline(
                 endpoint="nodes:content:polish:chunk",
                 system=system,
                 user=user,
+                deadline=deadline,
             )
         except AppError as exc:
             if not exc.retryable:
@@ -537,6 +544,7 @@ def _run_long_polish_pipeline(
                     endpoint="nodes:content:polish:chunk",
                     system=system,
                     user=user + note,
+                    deadline=deadline,
                 )
             except AppError as retry_exc:
                 return _long_polish_failed(
@@ -1609,7 +1617,6 @@ def list_node_revisions(
 def update_node(
     node_id: str,
     payload: NodeUpdate,
-    background_tasks: BackgroundTasks,
     session: Session = Depends(get_db),
 ) -> NodeSaveRead:
     """改标题/摘要/核心/正文/写作模式/排序/画布位置。
@@ -1629,7 +1636,6 @@ def update_node(
     provided_hash = payload.patch_hash
     sync_mode = payload.ledger_sync or "background"
     idempotency_key = payload.idempotency_key
-    allow_empty = bool(payload.allow_empty)
     patch_action = payload.patch_not_applied_action
     for field in (
         "ledger_patch",
@@ -1647,6 +1653,21 @@ def update_node(
             session, node.id, idempotency_key
         )
         if existing_job is not None:
+            # 幂等键只允许复用同一份载荷；不同正文直接拒绝，避免静默丢弃新内容。
+            expected_content_hash = ledger_sync.content_hash(
+                data.get("content", node.content)
+            )
+            expected_patch_hash = patch_hash(patch) if patch is not None else None
+            if (
+                existing_job.content_hash != expected_content_hash
+                or (existing_job.patch_hash or None) != expected_patch_hash
+            ):
+                raise AppError(
+                    409,
+                    "IDEMPOTENCY_KEY_REUSED",
+                    "该幂等键已用于不同正文或补丁，请更换 idempotency_key",
+                    False,
+                )
             return NodeSaveRead(
                 **node_to_read(node).model_dump(),
                 ledger_sync=ledger_sync_job_to_read(
@@ -1754,7 +1775,7 @@ def update_node(
                 text=prompt_text,
                 existing_summary=context.existing_summary,
                 strict=True,
-                allow_empty=allow_empty,
+                allow_empty=True,
                 session_factory=factory,
             )
         except AppError as exc:
@@ -1764,21 +1785,6 @@ def update_node(
             last_message = str(
                 exc.details.get("last_error_message") or exc.message
             )
-            if exc.code == "LEDGER_EXTRACTION_EMPTY":
-                raise AppError(
-                    409,
-                    "LEDGER_EXTRACTION_EMPTY",
-                    exc.message,
-                    True,
-                    details={
-                        "mode": "gate",
-                        "attempts": attempts,
-                        "last_error_code": last_code,
-                        "last_error_message": last_message,
-                        "can_confirm_empty": True,
-                        "no_changes": False,
-                    },
-                ) from exc
             raise AppError(
                 502,
                 "LEDGER_SYNC_FAILED",
@@ -1896,7 +1902,7 @@ def update_node(
 
     if job is not None:
         factory = session_factory_for(session)
-        background_tasks.add_task(ledger_sync.run_job, job.id, factory)
+        ledger_sync.submit_job(job.id, factory)
     return NodeSaveRead(
         **node_to_read(node).model_dump(),
         ledger_sync=(

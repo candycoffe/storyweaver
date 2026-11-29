@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { ArrowLeft, Flag, GitBranch, Loader2, Save, Sparkles, Trash2 } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import { z } from 'zod'
 
 import { ApiError } from '@/api/http'
@@ -105,10 +104,6 @@ export function NodeDetailPanel({
     message: string
     retryable: boolean
   } | null>(null)
-  const [emptyConfirm, setEmptyConfirm] = useState<{
-    attempts: number
-  } | null>(null)
-
   const {
     control,
     register,
@@ -145,7 +140,6 @@ export function NodeDetailPanel({
     options: {
       syncMode: 'gate' | 'background'
       idempotencyKey: string
-      allowEmpty?: boolean
       patchAction?: 'register' | 'discard'
     },
   ) {
@@ -156,7 +150,6 @@ export function NodeDetailPanel({
       content: values.content.trim() || null,
       ledger_sync: options.syncMode,
       idempotency_key: options.idempotencyKey,
-      ...(options.allowEmpty ? { allow_empty: true } : {}),
       ...(options.patchAction
         ? { patch_not_applied_action: options.patchAction }
         : {}),
@@ -174,13 +167,11 @@ export function NodeDetailPanel({
     values: NodeFormValues,
     options: {
       syncMode: 'gate' | 'background'
-      allowEmpty?: boolean
       patchAction?: 'register' | 'discard'
     },
   ): Promise<boolean> {
     setActionError(null)
     setSyncFailure(null)
-    setEmptyConfirm(null)
     setSaveMessage(null)
     const idempotencyKey = saveKey ?? crypto.randomUUID()
     setSaveKey(idempotencyKey)
@@ -190,7 +181,6 @@ export function NodeDetailPanel({
         payload: nodePayload(values, {
           syncMode: options.syncMode,
           idempotencyKey,
-          allowEmpty: options.allowEmpty,
           patchAction: options.patchAction,
         }),
       })
@@ -225,12 +215,6 @@ export function NodeDetailPanel({
             error.details.last_error_message ?? error.message,
           ),
           retryable: Boolean(error.details.retryable ?? error.retryable),
-        })
-        return false
-      }
-      if (error instanceof ApiError && error.code === 'LEDGER_EXTRACTION_EMPTY') {
-        setEmptyConfirm({
-          attempts: Number(error.details.attempts ?? 0),
         })
         return false
       }
@@ -372,7 +356,6 @@ export function NodeDetailPanel({
     setAiDraft(false)
     setSaveKey(null)
     setSyncFailure(null)
-    setEmptyConfirm(null)
     setPendingAiKind(null)
     setAiDialogKind(kind)
   }
@@ -388,7 +371,6 @@ export function NodeDetailPanel({
     setAiDraft(true)
     setSaveKey(null)
     setSyncFailure(null)
-    setEmptyConfirm(null)
     setPatchNotApplied(null)
     setAiDialogKind(null)
   }
@@ -408,7 +390,6 @@ export function NodeDetailPanel({
     setAiDraft(false)
     setSaveKey(null)
     setSyncFailure(null)
-    setEmptyConfirm(null)
     onBackToParent()
   }
 
@@ -567,46 +548,6 @@ export function NodeDetailPanel({
                 onClick={() => setSyncFailure(null)}
               >
                 取消
-              </Button>
-            </div>
-          </div>
-        ) : null}
-
-        {emptyConfirm ? (
-          <div className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-            <p>
-              本章正文较长，但台账提取结果为空（{emptyConfirm.attempts}/3）。
-              请确认本章是否真的没有新变化。
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                size="sm"
-                disabled={updateNode.isPending}
-                onClick={() =>
-                  void submitSave(getValues(), {
-                    syncMode: 'gate',
-                    allowEmpty: true,
-                  })
-                }
-              >
-                确认本章无变化
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                disabled={updateNode.isPending}
-                onClick={() =>
-                  void submitSave(getValues(), { syncMode: 'gate' })
-                }
-              >
-                重新提取
-              </Button>
-              <Button asChild type="button" size="sm" variant="outline">
-                <Link to={`/projects/${projectId}/ledger`} target="_blank">
-                  手动补录
-                </Link>
               </Button>
             </div>
           </div>

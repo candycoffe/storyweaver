@@ -95,6 +95,14 @@ def init_db(bind: Engine | None = None) -> None:
                 connection.execute(
                     text("ALTER TABLE ledger_sync_jobs ADD COLUMN patch_hash TEXT")
                 )
+            if "started_at" not in job_columns:
+                connection.execute(
+                    text("ALTER TABLE ledger_sync_jobs ADD COLUMN started_at TEXT")
+                )
+            if "heartbeat_at" not in job_columns:
+                connection.execute(
+                    text("ALTER TABLE ledger_sync_jobs ADD COLUMN heartbeat_at TEXT")
+                )
 
 
 def get_db() -> Iterator[Session]:

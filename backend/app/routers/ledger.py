@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, Depends
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -167,64 +167,32 @@ def extract_ledger(
             422, "LEDGER_TEXT_REQUIRED", "节点正文为空，无法提取台账", False
         )
 
-    path = compute_active_path(session, project.id)
     committed_patch = payload.ledger_patch or load_committed_patch(session, node.id)
-    overlay = (
-        build_overlay(session, project, committed_patch, node_id=node.id)
-        if committed_patch is not None
-        else None
+    context = ledger_sync.build_extraction_context(
+        session,
+        project,
+        node,
+        patch=committed_patch,
+        use_committed_marker=False,
     )
-    valid_facts, valid_relations, open_events = ledger.collect_valid(
-        session, project.id, path, node.id
-    )
-    if overlay is not None:
-        valid_facts = overlay.apply_facts(valid_facts)
-        valid_relations = overlay.apply_relations(valid_relations)
-        open_events = overlay.apply_events(open_events)
-    existing_summary = "\n\n".join(
-        part
-        for part in (
-            render_fact_block(valid_facts, path),
-            render_relation_block(
-                valid_relations, path, events=open_events, node=node
-            ),
-            render_event_block(open_events, path, node=node),
-            extraction_note_for_patch(committed_patch)
-            if committed_patch is not None
-            else "",
-        )
-        if part
-    )
-    system, user = build_ledger_extraction_prompt(
-        project=project,
-        node=node,
-        existing_summary=existing_summary,
+    # 与后台同步共用同一套编排：严格 schema、修复 prompt、空提取判定。
+    project_id = project.id
+    project_title = project.title
+    node_title = node.title
+    node_summary = node.summary
+    session.rollback()
+    outcome = ledger_sync.run_ledger_extraction(
+        project_id=project_id,
+        project_title=project_title,
+        node_title=node_title,
+        node_summary=node_summary,
         text=text,
+        existing_summary=context.existing_summary,
+        strict=True,
+        allow_empty=True,
+        session_factory=session_factory_for(session),
     )
-
-    settings = get_settings()
-    provider = build_provider(settings)
-    try:
-        service = LLMService(
-            provider=provider,
-            session=session,
-            project_id=project.id,
-            max_output_tokens=min(settings.max_output_tokens, 2000),
-        )
-        parsed, _ = service.generate_json(
-            endpoint="ledger:extract",
-            system=system,
-            user=user,
-            task="ledger_extraction",
-            thinking=False,
-        )
-    finally:
-        close = getattr(provider, "close", None)
-        if callable(close):
-            close()
-
-    if not isinstance(parsed, dict):
-        raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回台账 JSON", True)
+    parsed = outcome.parsed
 
     dropped = 0
     if committed_patch is not None:
@@ -359,7 +327,6 @@ def list_ledger_sync_jobs(
 def retry_ledger_sync_job(
     project_id: str,
     job_id: str,
-    background_tasks: BackgroundTasks,
     session: Session = Depends(get_db),
 ) -> LedgerSyncJobRead:
     """手动重试失败/部分成功的后台任务；失败等用户动作，不自动重试。"""
@@ -370,7 +337,7 @@ def retry_ledger_sync_job(
     ledger_sync.retry_job(session, job)
     node = session.get(Node, job.node_id)
     factory = session_factory_for(session)
-    background_tasks.add_task(ledger_sync.run_job, job.id, factory)
+    ledger_sync.submit_job(job.id, factory)
     return ledger_sync_job_to_read(
         job, node_title=node.title if node is not None else None
     )
