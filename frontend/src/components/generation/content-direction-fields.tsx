@@ -304,10 +304,10 @@ export function ContentDirectionFields({
               <Sparkles aria-hidden="true" />
             )}
             {aiLoading
-              ? '正在读正文…'
+              ? '正在思考'
               : mode === 'polish'
-                ? '按当前正文帮我想'
-                : '帮我想这次怎么写'}
+                ? '帮我想润色方向'
+                : '帮我想重写策略'}
           </Button>
         </div>
         {aiDirections.length ? (

@@ -25,12 +25,21 @@ from app.llm.context import (
     build_content_directions_prompt,
     build_opening_candidates_prompt,
 )
-from app.llm.context_pack import ContentContext, build_content_context
+from app.llm.context_pack import (
+    ContentContext,
+    build_content_context,
+    render_event_block,
+    render_fact_block,
+    render_relation_block,
+)
 from app.llm.direction_patch import (
     build_direction_patch_prompt,
     parse_direction_patch_output,
 )
-from app.llm.generation_settings import apply_generation_settings
+from app.llm.generation_settings import (
+    apply_generation_settings,
+    render_generation_settings,
+)
 from app.llm.style_contract import (
     audit_text,
     compile_style_contract,
@@ -863,9 +872,38 @@ def content_brief(
     )
 
     if payload.use_ai and has_content:
-        system, user = build_content_directions_prompt(
-            project=project, node=node, mode=payload.mode
-        )
+        # 矩阵 6a/6b：起草读事实/路径/台账，润色只读正文 + 确定性体检。
+        if payload.mode == "polish":
+            system, user = build_content_directions_prompt(
+                project=project, node=node, mode="polish", active_path=active_path
+            )
+        else:
+            valid_facts, valid_relations, open_events = ledger.collect_valid(
+                session, project.id, active_path, node.id
+            )
+            # 与正文生成同一套完整台账渲染：推断/知情/计划回收全部保留，不截断。
+            ledger_block = "\n\n".join(
+                part
+                for part in (
+                    render_fact_block(valid_facts, active_path),
+                    render_relation_block(
+                        valid_relations,
+                        active_path,
+                        events=open_events,
+                        node=node,
+                    ),
+                    render_event_block(open_events, active_path, node=node),
+                )
+                if part
+            )
+            system, user = build_content_directions_prompt(
+                project=project,
+                node=node,
+                mode="generate",
+                active_path=active_path,
+                ledger_block=ledger_block,
+                settings_block=render_generation_settings(session, project),
+            )
         settings = get_settings()
         provider = build_provider(settings)
         try:

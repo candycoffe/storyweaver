@@ -249,6 +249,89 @@ def test_content_brief_ai_and_no_content(client: TestClient) -> None:
     assert body["meta"] is None
 
 
+def test_content_brief_prompt_is_split_by_mode(
+    client: TestClient, monkeypatch
+) -> None:
+    """矩阵 6a/6b：起草读事实/路径/完整台账 + 旧稿片段，润色只读正文全文 + 体检。"""
+    captured: list[dict[str, str]] = []
+
+    class BriefProvider:
+        name = "capture"
+        model = "capture"
+
+        def generate_text(
+            self, *, system: str, user: str, max_tokens: int, **kwargs: Any
+        ) -> LLMResult:
+            raise AssertionError("content:brief 只应调用 generate_json")
+
+        def generate_json(
+            self, *, system: str, user: str, max_tokens: int, task: str, **kwargs: Any
+        ) -> LLMResult:
+            captured.append({"task": task, "system": system, "user": user})
+            return LLMResult(
+                text=json.dumps(
+                    {"directions": [{"text": "从动作切入", "reason": "少写过程"}]}
+                ),
+                model=self.model,
+            )
+
+    monkeypatch.setattr(
+        "app.routers.tree.build_provider", lambda settings: BriefProvider()
+    )
+    project_id = _create_project(client)
+    _set_style(client, project_id)
+    node = _create_node(client, project_id, content="甲" * 3500)
+    response = client.post(
+        f"{PROJECTS_URL}/{project_id}/ledger:update",
+        json={
+            "kind": "fact",
+            "node_id": node["id"],
+            "data": {
+                "subject_type": "character",
+                "subject_name": "他",
+                "predicate": "location",
+                "value": "出租屋",
+            },
+        },
+    )
+    assert response.status_code == 200, response.text
+
+    for mode in ("generate", "polish"):
+        response = client.post(
+            f"{NODES_URL}/{node['id']}/content:brief",
+            json={"use_ai": True, "mode": mode},
+        )
+        assert response.status_code == 200, response.text
+        directions = response.json()["directions"]
+        assert directions[0]["text"] == "从动作切入"
+        assert directions[0]["source"] == "ai"
+
+    assert [item["task"] for item in captured] == ["content_directions"] * 2
+    draft = captured[0]["user"]
+    polish = captured[1]["user"]
+    assert "重写策略" in captured[0]["system"]
+    assert "语言体检" in captured[1]["system"]
+
+    # 6a：事实/路径/完整台账注入，旧稿只给 300 字诊断片段
+    assert "【故事事实】" in draft
+    assert "【当前路径】" in draft
+    assert "【叙事台账·事实｜当前节点有效】" in draft
+    assert "他｜location：出租屋（自" in draft
+    assert "（已省略" not in draft
+    assert "甲" * 300 in draft
+    assert "甲" * 301 not in draft
+    assert draft.count("甲" * 300) == 1
+
+    # 6b：正文全文注入（超过旧的 3000 字上限），不读事实/路径/台账
+    assert "【确定性体检】" in polish
+    assert "甲" * 3500 in polish
+    assert "全文" in polish
+    assert "【故事事实】" not in polish
+    assert "【当前路径】" not in polish
+    assert "【叙事台账" not in polish
+    assert "出租屋" not in polish
+
+
 def test_generate_includes_direction_and_relaxed_rule(
     client: TestClient, monkeypatch
 ) -> None:

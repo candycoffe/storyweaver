@@ -7,6 +7,7 @@ import re
 from typing import Any
 
 from app.llm.style_contract import (
+    audit_text,
     compile_style_contract,
     relax_contract,
     relaxed_rule_labels,
@@ -321,78 +322,149 @@ def build_content_prompt(
     return system, user
 
 
+DIRECTION_OLD_DRAFT_CHARS = 300
+DIRECTION_AUDIT_MAX_ISSUES = 12
+
+
+def _render_direction_audit(content: str, contract: Any) -> str:
+    """润色方向用的确定性体检块：只列可观察问题与统计。"""
+    result = audit_text(content, contract, limit=DIRECTION_AUDIT_MAX_ISSUES)
+    issues = result.get("issues") or []
+    stats = result.get("stats") or {}
+    lines = ["【确定性体检】"]
+    if issues:
+        lines.append(f"可观察问题 {len(issues)} 处：")
+        for issue in issues:
+            lines.append(
+                "- [{}] {}｜「{}」→ {}".format(
+                    issue.get("severity"),
+                    issue.get("label"),
+                    issue.get("excerpt") or "（整体）",
+                    issue.get("suggestion"),
+                )
+            )
+    else:
+        lines.append("（未发现可观察的硬问题；仍需按文风合同自查语言）")
+    lines.append(
+        "统计：字数 {}，段落 {}，句数 {}，平均句长 {}，句长变异系数 {}，"
+        "对话占比 {}，比喻 {} 处，感叹号 {} 个".format(
+            stats.get("chars", 0),
+            stats.get("paragraphs", 0),
+            stats.get("sentences", 0),
+            stats.get("avg_sentence_chars", 0),
+            stats.get("sentence_cv", 0),
+            stats.get("dialogue_ratio", 0),
+            stats.get("simile_count", 0),
+            stats.get("exclamation_count", 0),
+        )
+    )
+    return "\n".join(lines)
+
+
+def _direction_contract_block(contract: Any) -> str:
+    """方向建议用的合同块；去掉合同里“只输出正文、不要 JSON”的尾部指令。"""
+    if not (contract.rules or contract.sample or contract.primary != "未指定"):
+        return "（暂无文风合同）"
+    rendered = render_contract(contract, mode="content")
+    lines = [
+        line for line in rendered.splitlines() if not line.startswith("【输出】")
+    ]
+    return "\n".join(lines).strip()
+
+
 def build_content_directions_prompt(
     *,
     project: Project,
     node: Node,
     mode: str,
+    active_path: list[Node] | None = None,
+    ledger_block: str = "",
+    settings_block: str = "",
 ) -> tuple[str, str]:
-    """基于当前正文给出 3–5 个改进方向；起草与润色给出不同性质的方向。
+    """给出 3–5 个改进方向；起草与润色读不同的上下文（矩阵 6a / 6b）。
 
-    两种模式都读当前正文：润色把它当待改稿，起草把它当可弃的旧稿；
-    差异集中在 system 与任务段，节点信息/合同/正文块保持共用。
+    - 起草（generate，6a）：故事事实、当前路径、完整台账渲染（调用方用
+      `context_pack.render_fact_block / render_relation_block /
+      render_event_block` 拼好传入，不设条数与字数上限）、文风合同、
+      旧稿 ≤300 字诊断片段、AI 写作设置（可选）；不回灌整段旧稿。
+    - 润色（polish，6b）：当前正文全文（不设字数上限）、文风合同、
+      确定性体检；不读故事事实/当前路径/台账/写作设置。
     """
     contract = compile_style_contract(project)
     is_polish = mode == "polish"
     action = "润色" if is_polish else "起草"
-    if is_polish:
-        system = (
-            "你是中文小说写作教练，负责润色前的语言体检。"
-            "基于当前正文给出下一稿可执行的语言修改方向，"
-            "只输出合法 JSON 对象，不要写正文、不要解释。"
-        )
-        content_label = "【待润色正文｜只改语言，不改情节】"
-        empty_note = "（无正文）"
-        reason_hint = "为什么适合当前正文"
-        task = """【本次任务】
-给出 3–5 个润色方向，只改语言，不改情节：
-- 聚焦删冗余、节奏与句长、意象/比喻复读、对白、段落收束、视角/时态一致；
-- 禁止建议新增事件、人物或信息，禁止改结尾事实；
-- reason 必须指出正文里的具体问题，可以引用短语作证据；
-- 不要写成品句子，也不要把方向写成逐句改写稿。"""
-    else:
-        system = (
-            "你是中文小说写作教练，负责重写前的结构判断。"
-            "基于旧稿给出下一稿可执行的重写策略，"
-            "只输出合法 JSON 对象，不要写正文、不要解释。"
-        )
-        content_label = "【旧稿｜仅供参考，不要求保留；本次会从摘要/核心重新起草】"
-        empty_note = "（无旧稿）"
-        reason_hint = "为什么适合本次重写"
-        task = """【本次任务】
-给出 3–5 个“重写策略”方向，不是逐句润色：
-- 聚焦从哪个动作/画面/信息切入、写到哪停、哪些信息必须出现、哪些略过、视角贴谁；
-- 指出旧稿哪里写偏或写满；旧稿只作参考，不要求保留；
-- 禁止“把某句改得更…”这类润色式建议，不要写成品句子。"""
-
-    content = (node.content or "").strip()[:1200]
-    contract_text = (
-        render_contract(contract, mode="content")
-        if (contract.rules or contract.sample or contract.primary != "未指定")
-        else "（暂无文风合同）"
-    )
-    user = f"""项目标题：{project.title}
+    header = f"""项目标题：{project.title}
 当前节点：{node.title}
 一句话事件：{node.summary}
 核心/作用：{node.core or '（未填写）'}
-当前模式：{action}
-
-文风合同（方向尽量不违反这些规则）：
-{contract_text}
-
-{content_label}（最多 1200 字）
-{content or empty_note}
-
-{task}
-
-请输出 JSON：
+当前模式：{action}"""
+    contract_text = _direction_contract_block(contract)
+    def json_block(reason_hint: str) -> str:
+        return f"""请输出 JSON：
 {{"directions": [{{"text": "一句话方向", "reason": "{reason_hint}"}}]}}
 要求：
 - 3–5 个，彼此差异明显；
 - 具体、可执行；不要写“更好/更生动”这类空话；
 - 优先给不违反合同的方向；如果确实建议放宽某条，在 reason 里说明。
 """
-    return system, user
+
+    if is_polish:
+        system = (
+            "你是中文小说写作教练，负责润色前的语言体检。"
+            "基于当前正文给出下一稿可执行的语言修改方向，"
+            "只改语言不改情节，不重写结构；"
+            "只输出合法 JSON 对象，不要写正文、不要解释。"
+        )
+        task = """【本次任务】
+给出 3–5 个润色方向，只改语言，不改情节：
+- 聚焦删冗余、节奏与句长、意象/比喻复读、对白、段落收束、视角/时态一致；
+- 禁止建议新增事件、人物或信息，禁止改结尾事实；
+- 禁止建议调整结构、重写场景或改情节顺序；
+- reason 必须指出正文里的具体问题，可以引用短语作证据；
+- 不要写成品句子，也不要把方向写成逐句改写稿。"""
+        content = (node.content or "").strip()
+        polish_parts = [
+            header,
+            f"文风合同（方向尽量不违反这些规则）：\n{contract_text}",
+            "【待润色正文｜只改语言，不改情节｜全文，不设字数上限】\n"
+            f"{content or '（无正文）'}",
+            _render_direction_audit(content, contract),
+            task,
+            json_block("为什么适合当前正文"),
+        ]
+        return system, "\n\n".join(polish_parts)
+
+    system = (
+        "你是中文小说写作教练，负责重写前的结构判断。"
+        "基于故事事实、当前路径与台账给出下一稿可执行的重写策略，"
+        "旧稿只用于判断哪里写偏；禁止逐句润色式建议；"
+        "只输出合法 JSON 对象，不要写正文、不要解释。"
+    )
+    task = """【本次任务】
+给出 3–5 个“重写策略”方向，不是逐句润色：
+- 聚焦从哪个动作/画面/信息切入、写到哪停、哪些信息必须出现、哪些略过、视角贴谁；
+- 方向要对齐故事事实、当前路径与台账，不与已确立的事实/伏笔冲突；
+- 指出旧稿哪里写偏或写满；旧稿只作参考，不要求保留；
+- 禁止“把某句改得更…”这类润色式建议，不要写成品句子。"""
+    old_draft = (node.content or "").strip()[:DIRECTION_OLD_DRAFT_CHARS]
+    parts = [
+        header,
+        render_story_facts(project),
+    ]
+    if active_path:
+        parts.append(render_path_facts(active_path, node.id))
+    parts.append(ledger_block.strip() or "【叙事台账】\n（暂无台账）")
+    if settings_block.strip():
+        parts.append(settings_block.strip())
+    parts.append(f"文风合同（方向尽量不违反这些规则）：\n{contract_text}")
+    parts.append(
+        f"【旧稿｜仅用于判断哪里写偏，不要围绕它给建议；不要求保留，"
+        f"本次会从摘要/核心重新起草｜最多 {DIRECTION_OLD_DRAFT_CHARS} 字】\n"
+        f"{old_draft or '（无旧稿）'}"
+    )
+    parts.append(task)
+    parts.append(json_block("为什么适合本次重写"))
+    return system, "\n\n".join(parts)
 
 
 def build_setting_prompt(
