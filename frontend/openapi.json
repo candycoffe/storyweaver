@@ -3715,6 +3715,16 @@
             },
             "type": "array",
             "title": "Reference Setting Ids"
+          },
+          "granularity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "scene",
+              "mixed"
+            ],
+            "title": "Granularity",
+            "default": "scene"
           }
         },
         "type": "object",

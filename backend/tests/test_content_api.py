@@ -375,6 +375,39 @@ def test_generate_includes_direction_and_relaxed_rule(
     assert "每个节点最多 1 句简短心理判断" not in captured["system"]
 
 
+def test_generate_defaults_to_scene_granularity(
+    client: TestClient, monkeypatch
+) -> None:
+    captured: dict[str, str] = {}
+
+    class CapturingProvider:
+        name = "capture"
+        model = "capture"
+
+        def generate_text(
+            self, *, system: str, user: str, max_tokens: int, **kwargs: Any
+        ) -> LLMResult:
+            captured.setdefault("system", system)
+            captured.setdefault("user", user)
+            return LLMResult(text="生成正文", model=self.model)
+
+        def generate_json(
+            self, *, system: str, user: str, max_tokens: int, task: str, **kwargs: Any
+        ) -> LLMResult:
+            return LLMResult(text="{}", model=self.model)
+
+    monkeypatch.setattr(
+        "app.routers.tree.build_provider", lambda settings: CapturingProvider()
+    )
+    project_id = _create_project(client)
+    _set_style(client, project_id)
+    node = _create_node(client, project_id)
+    response = client.post(f"{NODES_URL}/{node['id']}/content:generate", json={})
+    assert response.status_code == 200, response.text
+    assert "1000–1800" in captured["user"]
+    assert "2–5 句" not in captured["user"]
+
+
 def test_generate_preview_reports_semantic_pass(client: TestClient) -> None:
     project_id = _create_project(client)
     node = _create_node(client, project_id)

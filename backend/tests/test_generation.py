@@ -315,6 +315,7 @@ def test_generation_settings_roundtrip(client) -> None:
         "reference_text": "参考这段语感",
         "reference_node_ids": [],
         "reference_setting_ids": [],
+        "granularity": "scene",
     }
 
     patched = client.patch(

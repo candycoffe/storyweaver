@@ -67,10 +67,12 @@ export function CandidatePanel({
                 <h3 className="text-sm font-medium">{candidate.title}</h3>
                 <Badge variant="outline">候选</Badge>
               </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">{candidate.summary}</p>
+              <p className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">
+                {candidate.summary}
+              </p>
               {candidate.core ? (
-                <p className="text-xs leading-relaxed">
-                  <span className="text-muted-foreground">核心：</span>
+                <p className="whitespace-pre-wrap text-xs leading-relaxed">
+                  <span className="text-muted-foreground">状态变化：</span>
                   {candidate.core}
                 </p>
               ) : null}

@@ -1374,6 +1374,12 @@ export interface components {
             reference_node_ids?: string[];
             /** Reference Setting Ids */
             reference_setting_ids?: string[];
+            /**
+             * Granularity
+             * @default scene
+             * @enum {string}
+             */
+            granularity: "summary" | "scene" | "mixed";
         };
         /**
          * GenerationSettingsPreviewRead

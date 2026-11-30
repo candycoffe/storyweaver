@@ -12,6 +12,7 @@ import json
 
 from app.llm.context import (
     DIRECTION_OLD_DRAFT_CHARS,
+    build_candidates_prompt,
     build_content_directions_prompt,
     build_content_prompt,
 )
@@ -488,3 +489,74 @@ def test_generate_text_sanitizes_wrapping_fence(db_session, monkeypatch) -> None
         user="user",
     )
     assert text == "他关掉灯。"
+
+
+def test_granularity_selects_content_prompt() -> None:
+    project, node = _project(), _node()
+    path = [node]
+
+    scene_system, scene_user = build_content_prompt(
+        project=project,
+        node=node,
+        active_path=path,
+        mode="generate",
+        granularity="scene",
+    )
+    assert "1000–1800" in scene_user
+    assert "2–5 句" not in scene_user
+    assert "叙述粒度：场景式" in scene_system
+    assert "概述式" not in scene_system
+
+    mixed_system, mixed_user = build_content_prompt(
+        project=project,
+        node=node,
+        active_path=path,
+        mode="generate",
+        granularity="mixed",
+    )
+    assert "800–1400" in mixed_user
+    assert "叙述粒度：混合" in mixed_system
+
+    summary_system, summary_user = build_content_prompt(
+        project=project,
+        node=node,
+        active_path=path,
+        mode="generate",
+        granularity="summary",
+    )
+    assert "400–700" in summary_user
+    assert "2–5 句" in summary_user
+    assert "叙述粒度：概述式" in summary_system
+
+
+def test_generation_settings_defaults_to_scene() -> None:
+    from app.schemas import GenerationSettings
+
+    assert GenerationSettings().granularity == "scene"
+
+
+def test_candidates_prompt_injects_ledger_recent_and_state_change() -> None:
+    project = _project()
+    parent = _node()
+    _, user = build_candidates_prompt(
+        project=project,
+        parent=parent,
+        active_path=[parent],
+        sibling_titles=["旧分支标题"],
+        count=3,
+        batch=2,
+        ledger_block="【叙事台账】\n有效事实：\n- 他（人物）｜location：出租屋",
+        recent_chapters=[
+            ("第一章 雨夜", "第一章的完整正文。" * 20),
+            ("第二章 獠牙", "第二章的完整正文。" * 20),
+        ],
+    )
+    assert "【叙事台账】" in user
+    assert "【前两章正文（全文）】" in user
+    assert "## 第一章 雨夜" in user
+    assert "## 第二章 獠牙" in user
+    assert "状态变化" in user
+    assert "1000 字" in user
+    assert "150–300 字" in user
+    assert "正文节选" not in user
+    assert "本节点事件链" in user

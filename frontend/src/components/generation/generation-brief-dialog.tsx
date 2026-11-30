@@ -101,6 +101,7 @@ export function GenerationBriefDialog({
       reference_text: referenceText.trim() || defaults?.reference_text || null,
       reference_node_ids: defaults?.reference_node_ids ?? [],
       reference_setting_ids: defaults?.reference_setting_ids ?? [],
+      granularity: defaults?.granularity ?? 'scene',
     })
   }
 

@@ -299,8 +299,18 @@ class _PartialCandidateProvider:
     ) -> LLMResult:
         payload = {
             "candidates": [
-                {"title": "可用候选", "summary": "保留这一条"},
+                {
+                    "title": "可用候选",
+                    "summary": (
+                        "主角在雨夜关店时发现门缝里塞着一封旧信，"
+                        "信上写着三年前失踪者的名字。他决定顺着地址去找，"
+                        "却在巷口看见房东正把同样的信交给另一个人，"
+                        "对方转身时露出他熟悉的旧伤疤，并叫出了他的名字。"
+                    ),
+                    "core": "主角拿到信并决定追查，但房东开始怀疑他；他失去安全落脚点，获得一条新线索。",
+                },
                 {"title": "缺摘要"},
+                {"title": "太短候选", "summary": "太短", "core": "变化"},
                 {"title": "可用候选", "summary": "同一批重复"},
             ]
         }
@@ -323,7 +333,7 @@ def test_candidates_partial_success_skips_invalid_and_duplicate(
     assert response.status_code == 200, response.text
     body = response.json()
     assert [item["title"] for item in body["candidates"]] == ["可用候选"]
-    assert body["skipped"] == 2
+    assert body["skipped"] == 3
 
 
 def test_candidates_all_invalid_returns_502(

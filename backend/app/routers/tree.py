@@ -79,6 +79,7 @@ from app.models import Node, NodeRevision, Project, SettingItem, utc_now_iso
 from app.path_service import (
     collect_subtree_ids,
     compute_active_path,
+    compute_path_to_node,
     delete_node,
     get_opening_placeholder,
     get_root,
@@ -709,13 +710,17 @@ def _content_result(
     )
 
 
+MIN_CANDIDATE_SUMMARY_CHARS = 80
+MIN_CANDIDATE_CORE_CHARS = 5
+
+
 def _parse_candidate_drafts(
     parsed: Any, count: int
 ) -> tuple[list[CandidateDraft], int]:
-    """清洗模型返回的候选：保留合法条目，跳过非法/重复条目。
+    """清洗模型返回的候选：保留合法条目，跳过非法/重复/过短条目。
 
-    返回 `(drafts, skipped)`；没有可用候选时才报错。数量不足不再整批失败，
-    由调用方按实际可用条目落库，并把 skipped 返回给前端。
+    候选必须是能支撑 1000 字正文的场景/小章节，因此 summary 至少 80 字、
+    core（状态变化）至少 5 字；不合格条目计入 skipped，不整批失败。
     """
     raw_candidates = parsed.get("candidates") if isinstance(parsed, dict) else None
     if not isinstance(raw_candidates, list):
@@ -732,11 +737,21 @@ def _parse_candidate_drafts(
             continue
         title = draft.title.strip()
         summary = draft.summary.strip()
-        if not title or not summary or title in titles:
+        core = (draft.core or "").strip()
+        if (
+            not title
+            or len(summary) < MIN_CANDIDATE_SUMMARY_CHARS
+            or len(core) < MIN_CANDIDATE_CORE_CHARS
+            or title in titles
+        ):
             skipped += 1
             continue
         titles.add(title)
-        drafts.append(draft)
+        drafts.append(
+            draft.model_copy(
+                update={"title": title, "summary": summary, "core": core}
+            )
+        )
 
     if not drafts:
         raise AppError(
@@ -877,7 +892,30 @@ def generate_candidates_for_node(
         if grandparent is not None and grandparent.is_placeholder:
             raise AppError(409, "OPENING_CANDIDATE_INVALID", "请先选中一个开篇候选")
     siblings = session.scalars(select(Node).where(Node.parent_id == parent.id)).all()
-    active_path = compute_active_path(session, parent.project_id)
+    # 父节点可能在当前活动路径之外（从候选继续分支），按它自己的祖先链取上下文。
+    path_to_parent = compute_path_to_node(session, project, parent)
+    valid_facts, valid_relations, open_events = ledger.collect_valid(
+        session, project.id, path_to_parent, parent.id
+    )
+    ledger_block = "\n\n".join(
+        part
+        for part in (
+            render_fact_block(valid_facts, path_to_parent),
+            render_relation_block(
+                valid_relations,
+                path_to_parent,
+                events=open_events,
+                node=parent,
+            ),
+            render_event_block(open_events, path_to_parent, node=parent),
+        )
+        if part
+    )
+    recent_chapters = [
+        (node.title, (node.content or "").strip())
+        for node in path_to_parent
+        if (node.content or "").strip()
+    ][-2:]
     batch = (
         int(
             session.scalar(
@@ -893,11 +931,13 @@ def generate_candidates_for_node(
     system, user = build_candidates_prompt(
         project=project,
         parent=parent,
-        active_path=active_path,
+        active_path=path_to_parent,
         sibling_titles=[sibling.title for sibling in siblings],
         count=payload.count,
         batch=batch,
         instruction=payload.instruction,
+        ledger_block=ledger_block,
+        recent_chapters=recent_chapters,
     )
     user = apply_generation_settings(user, session, project, payload.settings)
 

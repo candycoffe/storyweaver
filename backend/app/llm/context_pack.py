@@ -25,6 +25,7 @@ from app.llm.context import build_content_prompt
 from app.llm.generation_settings import (
     apply_generation_settings,
     render_generation_settings,
+    resolve_generation_settings,
 )
 from app.llm.style_contract import render_path_facts, render_story_facts
 from app.models import CharacterRelation, NarrativeEvent, NarrativeFact, Node, Project
@@ -297,6 +298,7 @@ def build_content_context(
     注入，并额外生成 `temporary=true` 的补丁块；不传时行为与旧版一致。
     """
     budget = budget_chars or get_settings().context_budget_chars
+    resolved_settings = resolve_generation_settings(project, settings)
     valid_facts, valid_relations, open_events = ledger.collect_valid(
         session, project.id, active_path, node.id
     )
@@ -340,6 +342,7 @@ def build_content_context(
             ledger_block=ledger_block,
             adjacent_block=block,
             omit_source=omit_source,
+            granularity=resolved_settings.granularity,
         )
         if include_settings:
             assembled = apply_generation_settings(
@@ -375,6 +378,7 @@ def build_content_context(
         relaxed_rule_ids=relaxed_rule_ids,
         ledger_block=ledger_block,
         adjacent_block="",
+        granularity=resolved_settings.granularity,
     )[0]
 
     path_facts_text = render_path_facts(active_path, node.id)

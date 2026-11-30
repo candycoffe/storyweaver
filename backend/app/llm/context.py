@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from dataclasses import replace
 from typing import Any
 
 from app.llm.style_contract import (
@@ -222,15 +223,30 @@ def build_content_prompt(
     ledger_block: str = "",
     adjacent_block: str = "",
     omit_source: bool = False,
+    granularity: str | None = None,
 ) -> tuple[str, str]:
     """正文起草/润色提示词：合同在 system，事实/路径/方向/任务在 user，末尾复述。
 
     `ledger_block`（P0 台账）与 `adjacent_block`（P2 前 3 章全文）由
     `llm.context_pack` 装配；直接调用时不传即保持旧行为。
+    `granularity` 覆盖文风卡的叙述粒度（summary/scene/mixed），只影响起草。
     """
     action = "润色" if mode == "polish" else "起草"
     contract = compile_style_contract(project)
     active_contract = relax_contract(contract, relaxed_rule_ids)
+    effective_granularity = granularity or contract.granularity
+    if mode != "polish" and effective_granularity != active_contract.granularity:
+        # 用户本次选择的粒度优先；同时剔除旧的 detail_density 规则，
+        # 避免合同块继续写“概述式/2–5 句”与新粒度自相矛盾。
+        active_contract = replace(
+            active_contract,
+            granularity=effective_granularity,
+            rules=tuple(
+                rule
+                for rule in active_contract.rules
+                if rule.check != "detail_density"
+            ),
+        )
     relaxed_labels = relaxed_rule_labels(contract, relaxed_rule_ids)
     has_contract = (
         bool(active_contract.rules)
@@ -268,21 +284,27 @@ def build_content_prompt(
 【待润色正文｜只改语言，不是风格样例】
 {node.content or ''}"""
     else:
-        uses_overview = any(
-            rule.check == "detail_density" for rule in active_contract.rules
-        )
-        if uses_overview:
+        if effective_granularity == "summary":
             task = """【本次任务】
-请把当前节点写成正文。按事件链推进：只写这个节点发生的一件事/一个时间段，
-2–5 句即可（事件复杂时可到 1–3 段）；写完事件就收，不要为了长度补充
-洗漱、吃饭、通勤等无关过程；不要展开单个动作；不要新增“一句话事件/核心”
+请把当前节点写成正文。按事件链推进：一般 2–5 句，目标 400–700 字；
+事件复杂时可到 1–3 段，但不要为了长度扩写。写完事件就收，不要为了长度补充
+洗漱、吃饭、通勤等无关过程；不要展开单个动作；不要新增“本节点事件链/结束时状态变化”
 之外的事件、人物或关键物件；只允许一句必要的过渡动作；不要自行收尾整个故事，
 除非当前节点已标记结尾。"""
+        elif effective_granularity == "mixed":
+            task = """【本次任务】
+请把当前节点写成正文，目标 800–1400 字。按节点需要混合概述与场景：
+事件链用概述推进，关键转折写成完整场景；必须写出“本节点事件链”的每个节拍，
+结尾落在“结束时状态变化”上。可以写与冲突、人物、氛围直接相关的动作/对白/感官细节，
+但不要为了长度补充无关过程；不要新增事件链之外的关键事件、人物或物件；
+不要自行收尾整条故事，除非当前节点已标记结尾。不要输出标题。"""
         else:
             task = """【本次任务】
-请把当前节点写成正文。落实“一句话事件”和“核心/作用”；
-不要自行收尾整个故事，除非当前节点已标记结尾。
-长度由内容需要决定，不设硬性字数；不要输出标题。"""
+请把当前节点写成一个完整场景，目标 1000–1800 字。按 2–4 个节拍展开：
+进入场景 → 目标/阻碍 → 转折/代价 → 结尾钩子。必须写出“本节点事件链”的每个节拍，
+结尾落在“结束时状态变化”上。可以写与冲突、人物、氛围直接相关的动作/对白/感官细节，
+但不要为了长度补充洗漱、吃饭、通勤等无关过程；不要新增事件链之外的关键事件、
+人物或物件；不要自行收尾整条故事，除非当前节点已标记结尾。不要输出标题。"""
 
     summary_note = ""
     if "第三" in active_contract.narrative_voice and re.search(
@@ -323,8 +345,8 @@ def build_content_prompt(
 
 {extra_section}【当前节点】
 标题：{node.title}
-一句话事件：{node.summary}{summary_note}
-核心/作用：{node.core or '（未填写）'}
+本节点事件链：{node.summary}{summary_note}
+结束时状态变化：{node.core or '（未填写）'}
 
 附加指令：{instruction or '（无）'}{reminder}"""
     return system, user
@@ -695,7 +717,8 @@ def build_opening_candidates_prompt(
     """
     system = (
         "你是中文故事开篇策划助手。基于故事事实与项目设定，"
-        "给出彼此差异明显的开篇候选。只输出合法 JSON 对象，"
+        "给出彼此差异明显的开篇候选。每个候选是一个可支撑 1000 字以上"
+        "正文的场景/小章节，不是一句话事件或整篇故事梗概。只输出合法 JSON 对象，"
         "不要 Markdown 代码块或解释。"
     )
     contract = compile_style_contract(project)
@@ -715,12 +738,15 @@ def build_opening_candidates_prompt(
 附加指令：{instruction or '（无）'}
 
 请输出 JSON：
-{{"candidates": [{{"title": "标题", "summary": "一句话事件", "core": "核心/作用", "purpose": "叙事作用（可选）"}}]}}
+{{"candidates": [{{"title": "标题", "summary": "4–6 句，150–300 字", "core": "本节点结束时的状态变化", "purpose": "叙事作用（可选）"}}]}}
 要求：
 - 恰好输出 {count} 个开篇候选，彼此差异明显；
-- 每个候选是“故事的第一件事/第一个场景”，不是整篇故事梗概；
-- 不引入故事圣经里没有的关键人物；候选语气符合文风坐标；
-- 优先从灵感、主题和故事事实里取材，不要空泛抒情。"""
+- summary 必须 4–6 句、150–300 字，包含：触发 → 阻碍/代价 → 转折/新信息 → 结尾钩子；要留出 2–4 个可写节拍，支撑至少 1000 字正文；
+- core 写开篇结束时主角/世界发生的状态变化：谁变了、目标/关系/信息/风险/位置/资源哪一项变了、代价或新问题；禁止“推进剧情/制造悬念”这类空话；
+- 每个候选至少改变一项故事状态，不是同一事件换皮；
+- 不引入故事圣经里没有的关键人物；如需新角色，给最小理由；
+- 优先从灵感、主题和故事事实里取材，不要空泛抒情；
+- 每个候选是“故事的开篇场景/小章节”，不是整篇故事梗概。"""
     return system, user
 
 
@@ -790,11 +816,18 @@ def build_candidates_prompt(
     count: int,
     batch: int,
     instruction: str | None = None,
+    ledger_block: str = "",
+    recent_chapters: list[tuple[str, str]] | None = None,
 ) -> tuple[str, str]:
-    """构造候选分支生成提示词；只给紧凑文风坐标，不整包注入文风卡。"""
+    """构造候选分支生成提示词；`active_path` 是「根 → 父节点」的路径。
+
+    候选不是「一件事」，而是能支撑至少 1000 字正文的场景/小章节；
+    同时注入叙事台账和前两章全文，避免只凭摘要编小事件。
+    """
     system = (
-        "你是中文故事分支策划助手。基于故事事实与当前路径，"
-        "给出彼此差异明显的后续分支候选。只输出合法 JSON 对象，"
+        "你是中文故事分支策划助手。基于故事事实、叙事台账与当前路径，"
+        "给出彼此差异明显的后续分支候选。每个候选是一个可支撑 1000 字以上"
+        "正文的场景/小章节，不是一句话事件或结局总结。只输出合法 JSON 对象，"
         "不要 Markdown 代码块或解释。"
     )
     contract = compile_style_contract(project)
@@ -804,18 +837,29 @@ def build_candidates_prompt(
         path_lines.append(f"{index}. {node.title}｜{detail[:200]}")
     path_text = "\n".join(path_lines) or "（当前还没有路径）"
     siblings_text = "、".join(sibling_titles) if sibling_titles else "（暂无）"
-    parent_detail = parent.content or parent.summary or ""
+    ledger_text = ledger_block.strip() or "【叙事台账】\n（暂无台账）"
+    recent_text = ""
+    if recent_chapters:
+        chapters = [
+            f"## {title}\n{content.strip()}"
+            for title, content in recent_chapters
+            if content.strip()
+        ]
+        if chapters:
+            recent_text = "【前两章正文（全文）】\n" + "\n\n".join(chapters)
+    recent_section = f"{recent_text}\n\n" if recent_text else ""
     user = f"""{render_story_facts(project)}
 
 {render_contract(contract, mode='candidates')}
 
+{ledger_text}
+
 当前路径：
 {path_text}
 
-当前节点（父节点）：{parent.title}
-一句话事件：{parent.summary}
-核心/作用：{parent.core or '（未填写）'}
-正文节选（只作情节参考，不模仿文风）：{parent_detail[:300] or '（无正文）'}
+{recent_section}当前节点（父节点）：{parent.title}
+本节点事件链：{parent.summary}
+结束时状态变化：{parent.core or '（未填写）'}
 
 同级已探索节点标题：{siblings_text}
 候选数量：{count}
@@ -823,10 +867,13 @@ def build_candidates_prompt(
 附加指令：{instruction or '（无）'}
 
 请输出 JSON：
-{{"candidates": [{{"title": "标题", "summary": "一句话事件", "core": "核心/作用", "purpose": "叙事作用（可选）"}}]}}
+{{"candidates": [{{"title": "标题", "summary": "4–6 句，150–300 字", "core": "本节点结束时的状态变化", "purpose": "叙事作用（可选）"}}]}}
 要求：
 - 恰好输出 {count} 个候选，彼此差异明显；
-- 不引入故事圣经里没有的关键人物，候选语气符合文风坐标；
+- summary 必须 4–6 句、150–300 字，包含：触发 → 阻碍/代价 → 转折/新信息 → 结尾钩子；要留出 2–4 个可写节拍，支撑至少 1000 字正文；
+- core 写本节点结束时的状态变化：谁变了、目标/关系/信息/风险/位置/资源哪一项变了、代价或新问题；禁止“推进剧情/制造悬念”这类空话；
+- 每个候选至少改变一项故事状态；候选之间差异必须体现在状态变化上，不是同一事件换皮；
+- 不引入故事事实/台账里没有的关键人物；如需新角色，给最小理由；
 - 不要与同级已探索标题重复；
-- 每个候选是“接下来可能发生的一件事”，不是结局总结。"""
+- 每个候选是“下一步的一个场景/小章节”，不是结局总结。"""
     return system, user

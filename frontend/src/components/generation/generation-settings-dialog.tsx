@@ -108,9 +108,13 @@ function GenerationSettingsForm({
   const previewSettings = usePreviewGenerationSettings()
   const { override, setOverride, clearOverride } = useGenerationSettingsActions()
   const initial: GenerationSettings =
-    override ?? project.generation_settings ?? {}
+    override ??
+    project.generation_settings ?? { granularity: 'scene' }
 
   const [constraints, setConstraints] = useState(constraintText(initial))
+  const [granularity, setGranularity] = useState<
+    NonNullable<GenerationSettings['granularity']>
+  >(initial.granularity ?? 'scene')
   const [referenceText, setReferenceText] = useState(initial.reference_text ?? '')
   const [nodeIds, setNodeIds] = useState<string[]>(initial.reference_node_ids ?? [])
   const [settingIds, setSettingIds] = useState<string[]>(
@@ -144,6 +148,7 @@ function GenerationSettingsForm({
       reference_text: referenceText.trim() || null,
       reference_node_ids: nodeIds,
       reference_setting_ids: settingIds,
+      granularity,
     }
   }
 
@@ -185,7 +190,8 @@ function GenerationSettingsForm({
       !payload.constraints &&
       !payload.reference_text &&
       payload.reference_node_ids.length === 0 &&
-      payload.reference_setting_ids.length === 0
+      payload.reference_setting_ids.length === 0 &&
+      payload.granularity === 'scene'
 
     if (onlyThisTime) {
       // 空设置也要显式覆盖项目默认，不能回落到旧规则。
@@ -251,6 +257,51 @@ function GenerationSettingsForm({
               : '保存后，本项目所有生成都会遵守。'}
           </p>
         </div>
+      </section>
+
+      <section className="space-y-2 border-t pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Label>叙述粒度</Label>
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                {
+                  value: 'summary',
+                  label: '概述式',
+                  hint: '2–5 句短稿',
+                },
+                {
+                  value: 'scene',
+                  label: '场景式',
+                  hint: '约 1000–1800 字',
+                },
+                {
+                  value: 'mixed',
+                  label: '混合',
+                  hint: '800–1400 字',
+                },
+              ] as const
+            ).map((item) => (
+              <Button
+                key={item.value}
+                type="button"
+                size="sm"
+                variant={granularity === item.value ? 'default' : 'outline'}
+                aria-pressed={granularity === item.value}
+                onClick={() => setGranularity(item.value)}
+              >
+                {item.label}
+              </Button>
+            ))}
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {granularity === 'scene'
+            ? '场景式：一个完整场景，约 1000–1800 字，按 2–4 个节拍展开。'
+            : granularity === 'mixed'
+              ? '混合：按节点需要混合概述与场景，约 800–1400 字。'
+              : '概述式：2–5 句短稿，约 400–700 字，只推进事件。'}
+        </p>
       </section>
 
       <section className="border-t pt-4">
@@ -328,6 +379,13 @@ function GenerationSettingsForm({
       <section className="space-y-2 border-t pt-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium">本次将注入</span>
+          <Badge variant="secondary">
+            {granularity === 'scene'
+              ? '场景式'
+              : granularity === 'mixed'
+                ? '混合'
+                : '概述式'}
+          </Badge>
           <Badge variant="secondary">{constraintCount} 条约束</Badge>
           {referenceText.trim() ? <Badge variant="secondary">1 段参考</Badge> : null}
           {nodeIds.length > 0 ? (

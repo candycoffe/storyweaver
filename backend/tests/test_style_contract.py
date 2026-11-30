@@ -127,7 +127,7 @@ def test_empty_style_does_not_add_default_bans() -> None:
         mode="generate",
     )
     assert "【文风合同｜硬约束】" not in system
-    assert "长度由内容需要决定" in user
+    assert "本节点事件链" in user
 
 
 def test_long_sample_never_drops_rules() -> None:

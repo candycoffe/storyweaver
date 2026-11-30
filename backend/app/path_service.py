@@ -84,6 +84,18 @@ def _ancestor_chain(session: Session, node: Node, project: Project) -> list[Node
     return chain
 
 
+def compute_path_to_node(
+    session: Session, project: Project, node: Node
+) -> list[Node]:
+    """返回根 → `node` 的祖先链；`node` 可以在当前活动路径之外。
+
+    候选分支可能从尚未选中的候选节点继续生成，不能直接用
+    `compute_active_path`（那条路径可能不包含父节点）。
+    """
+    chain = _ancestor_chain(session, node, project)
+    return list(reversed(chain))
+
+
 def select_node(
     session: Session, project: Project, node: Node
 ) -> tuple[list[str], list[str]]:

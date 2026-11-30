@@ -108,8 +108,16 @@ class FakeProvider:
                 "candidates": [
                     {
                         "title": f"假候选{batch}-{index + 1}",
-                        "summary": f"第 {batch} 批的第 {index + 1} 个测试候选。",
-                        "core": "验证候选生成与批次替换。",
+                        "summary": (
+                            f"第 {batch} 批第 {index + 1} 个测试候选：主角在旧书店里"
+                            "发现一封未寄出的信，信上写着三年前失踪者的名字。"
+                            "门外脚步声逼近，他必须在被房东发现前决定是否带走信，"
+                            "代价是失去唯一的落脚处。"
+                        ),
+                        "core": (
+                            "主角拿到信并决定追查，但房东开始怀疑他；"
+                            "他失去了安全落脚点，获得一条新线索。"
+                        ),
                         "purpose": "测试",
                     }
                     for index in range(count)

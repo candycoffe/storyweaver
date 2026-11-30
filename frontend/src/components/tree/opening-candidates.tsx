@@ -166,7 +166,7 @@ export function OpeningCandidates({
                     />
                   </div>
                   <div className="space-y-1">
-                    <Label htmlFor={`opening-core-${candidate.id}`}>核心 / 作用</Label>
+                    <Label htmlFor={`opening-core-${candidate.id}`}>状态变化</Label>
                     <Textarea
                       id={`opening-core-${candidate.id}`}
                       rows={2}
@@ -205,12 +205,12 @@ export function OpeningCandidates({
                     <h3 className="text-sm font-medium">{candidate.title}</h3>
                     <Badge variant="outline">候选</Badge>
                   </div>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
+                  <p className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">
                     {candidate.summary}
                   </p>
                   {candidate.core ? (
-                    <p className="text-xs leading-relaxed">
-                      <span className="text-muted-foreground">核心：</span>
+                    <p className="whitespace-pre-wrap text-xs leading-relaxed">
+                      <span className="text-muted-foreground">状态变化：</span>
                       {candidate.core}
                     </p>
                   ) : null}

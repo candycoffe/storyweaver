@@ -55,6 +55,8 @@ class GenerationSettings(BaseModel):
     reference_text: str | None = Field(default=None, max_length=4000)
     reference_node_ids: list[str] = Field(default_factory=list)
     reference_setting_ids: list[str] = Field(default_factory=list)
+    # 正文叙述粒度：概述式短稿 / 场景式长稿 / 混合。默认场景式。
+    granularity: Literal["summary", "scene", "mixed"] = "scene"
 
 
 class GenerationSettingsPreviewRead(BaseModel):
