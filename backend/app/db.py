@@ -74,6 +74,20 @@ def init_db(bind: Engine | None = None) -> None:
                         "ALTER TABLE nodes ADD COLUMN is_placeholder INTEGER NOT NULL DEFAULT 0"
                     )
                 )
+            # 12.14：节点归属的大纲条目；create_all 已先建好 outline_items 表。
+            if "outline_item_id" not in columns:
+                connection.execute(
+                    text(
+                        "ALTER TABLE nodes ADD COLUMN outline_item_id TEXT "
+                        "REFERENCES outline_items(id) ON DELETE SET NULL"
+                    )
+                )
+            connection.execute(
+                text(
+                    "CREATE INDEX IF NOT EXISTS ix_nodes_outline_item "
+                    "ON nodes (outline_item_id)"
+                )
+            )
         if "projects" in tables:
             project_columns = {
                 column["name"] for column in inspector.get_columns("projects")

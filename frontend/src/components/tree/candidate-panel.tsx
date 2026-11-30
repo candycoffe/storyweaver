@@ -1,11 +1,13 @@
 import { Loader2, Pencil, Plus, RefreshCw } from 'lucide-react'
 
+import { useOutline } from '@/api/outline'
 import type { StoryNode } from '@/api/types'
 import { HelpButton } from '@/components/help/help-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
 interface CandidatePanelProps {
+  projectId: string
   parent: StoryNode | undefined
   candidates: StoryNode[]
   isGenerating: boolean
@@ -18,6 +20,7 @@ interface CandidatePanelProps {
 
 /** 画布下方候选区：未选分支卡片 + 换一批 + 自己写一个（设计说明 2.2）。 */
 export function CandidatePanel({
+  projectId,
   parent,
   candidates,
   isGenerating,
@@ -27,6 +30,27 @@ export function CandidatePanel({
   onEditCandidate,
   onSelectCandidate,
 }: CandidatePanelProps) {
+  // 12.14：候选卡显示它属于第几条大纲；与父节点不同条时标「进入」。
+  const outlineQuery = useOutline(projectId)
+  const outlineItems = outlineQuery.data?.items ?? []
+
+  function outlineBadge(candidate: StoryNode) {
+    const itemId = candidate.outline_item_id
+    if (!itemId) {
+      return null
+    }
+    const index = outlineItems.findIndex((item) => item.id === itemId)
+    if (index < 0) {
+      return null
+    }
+    const entering = itemId !== (parent?.outline_item_id ?? null)
+    return (
+      <Badge variant="secondary" title={`大纲：${outlineItems[index].text}`}>
+        {entering ? '进入' : ''}第 {index + 1} 条
+      </Badge>
+    )
+  }
+
   return (
     <section className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -65,7 +89,10 @@ export function CandidatePanel({
             <article key={candidate.id} className="flex flex-col gap-2 rounded-lg border p-3">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-sm font-medium">{candidate.title}</h3>
-                <Badge variant="outline">候选</Badge>
+                <div className="flex shrink-0 flex-wrap justify-end gap-1.5">
+                  {outlineBadge(candidate)}
+                  <Badge variant="outline">候选</Badge>
+                </div>
               </div>
               <p className="whitespace-pre-wrap text-xs leading-relaxed text-muted-foreground">
                 {candidate.summary}

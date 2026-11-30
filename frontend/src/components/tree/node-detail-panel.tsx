@@ -20,6 +20,7 @@ import type {
 } from '@/api/types'
 import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
 import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
+import { NodeOutlineSelect } from '@/components/tree/node-outline-select'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -308,10 +309,19 @@ export function NodeDetailPanel({
   async function handleBranch() {
     setActionError(null)
     try {
-      await generateCandidates.mutateAsync({
+      const result = await generateCandidates.mutateAsync({
         nodeId: node.id,
         payload: { count: 3 },
       })
+      const notices = [
+        result.skipped && result.skipped > 0
+          ? `已跳过 ${result.skipped} 条不合格候选，其余已生成。`
+          : null,
+        ...(result.warnings ?? []),
+      ].filter((item): item is string => Boolean(item))
+      if (notices.length > 0) {
+        setActionError(notices.join(' '))
+      }
       onCandidatesGenerated?.()
     } catch (error) {
       setActionError(readableError(error, '生成候选失败，请重试'))
@@ -500,6 +510,9 @@ export function NodeDetailPanel({
           />
           {errors.core ? <p className="text-xs text-destructive">{errors.core.message}</p> : null}
         </div>
+
+        {/* 12.14：所属大纲改完立刻保存，不经过下面的「保存修改」。 */}
+        <NodeOutlineSelect projectId={projectId} node={node} />
 
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">

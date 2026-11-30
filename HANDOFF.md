@@ -11,15 +11,16 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 ## 1. 当前状态（2026-11-30）
 
-- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **340 passed**，1 条既有 Starlette/httpx 弃用 warning。
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **360 passed**（12.14 大纲新增 20 条），1 条既有 Starlette/httpx 弃用 warning。
 - **前端**：`cd D:\故事编织机\frontend && pnpm build` 通过；`pnpm lint` 通过，8 条既有 warning，无新增。
 - **浏览器 E2E（fake provider + 临时库）**：
   - 12.12 回归 37/37；
   - 12.12 收尾 16/16；
   - 12.13 设置页 29/29；
   - 12.13 retcon UI E2E 32/32（fake provider + 临时库；取消不发 PATCH、不写库）；
+  - 12.14 大纲 30/30（fake provider + 临时库；脚本 `D:\tmp\storyweaver-e2e\outline-e2e.cjs`）；
   - 非预期 console 错误 0、非预期失败请求 0。
-- **真实 DeepSeek**：12.12 gate 保存冒烟通过（1 次调用，7 事实 + 1 关系 + 2 伏笔）；12.13 的 sync / audit **已跑真实 DeepSeek 冒烟**（deepseek-flash，2 次调用 / 4156 tokens，均 success 无重试；限制见 §4）。
+- **真实 DeepSeek**：12.12 gate 保存冒烟通过（1 次调用，7 事实 + 1 关系 + 2 伏笔）；12.13 的 sync / audit **已跑真实 DeepSeek 冒烟**（deepseek-flash，2 次调用 / 4156 tokens，均 success 无重试；限制见 §4）；12.14 大纲 **已跑真实冒烟**（deepseek-flash，真实库副本的「怪物」项目，2 次调用 / 6978 tokens：15 条大纲 + 带大纲候选 3 条；限制见 §4）。
 - **真实模型小矩阵（AI 文本生成加固后，2026-11-29）**：10 次调用、0 失败；prompt 22,641 / completion 5,249 tokens。短章起草 PASS（548 字 / 4.41s / 1 warning / 0 冲突）；长文润色修复前 7579→3519 字（46.4%），修复后 7579→7552 字（99.6%）；6a/6b 方向各 5 条 PASS；输出净化 PASS；无变化台账任务 succeeded，但样本仍提取出事实，`no_changes=true` 未被真实样本覆盖。限制见 §4。
 - **真实模型验证（叙述粒度 + 候选分支，2026-11-30）**：3 条候选 summary **314 / 294 / 303 字**，core 84 / 92 / 105 字；选中一条场景式正文 **1562 字**；默认设置正文 **3001 字**（≥1000，但超过 1800 软上限）；5 次调用、0 失败、13,338 tokens；无围栏/标题/自检旁白。
 - **工作区**：分支 `w1/loop`，HEAD 为 `3ffd611`（AI 文本生成加固 6 个 commit + 故事事实非空 + 叙述粒度/候选分支：`ea41ae6` / `17a74e9` / `8e4564a` / `ed7a48a` / `007a407` / `8f856ba` / `acc7846` / `3ffd611`），均未 push。`git status` 仍有三项 `research/` 未跟踪（两份 workflow HTML + `research/gh/`），不属于本次功能提交；本次文档更新未提交，需要时单独处理。
@@ -49,6 +50,12 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - 剩余：`planned_fields` 仍缺「取消计划」入口；12.11 完整方向链路 E2E 未跑。限制：仅一次真实采样，未覆盖非法 JSON、超时、可重试错误与服务端重试，未在真实模型下验证前端保存交互，planned 仅验证 rules，未验证多分支 retcon 边界。
 - **AI 文本生成审计与加固（2026-11-29）**：6 个本地 commit 覆盖生成主链路、台账后台任务、前端并发/保存锁与其他 AI 按钮；后端 336 passed，前端 build/lint 通过。方向建议拆为 6a 起草（故事事实/路径/完整台账/AI 写作设置 + ≤300 字旧稿）与 6b 润色（全文/合同/体检）；门禁冲突两阶段各 2 轮、warning 不 block、放宽贯通 lint；可删预算 20000（P0/P1 不计，逐章裁剪）；起草输出 8000、截断重试、失败回退上一版；长文润色分段且每段 ≥80%；后台看门狗/无变化自动成功/取消检查点/幂等载荷/独立执行器；AI 信号量 2 + 300s deadline；保存带 `base_content_hash`、AI 请求可取消、保存锁；其他按钮分镜替换/追加、设定卡合并、候选部分成功、故事事实审计回退。**无正文 plan 六字段非空**（空字段补全一次，仍空 502 `STORY_BIBLE_EMPTY_FIELDS`；有正文 sync 仍允许空）。真实模型见 §1；明确未修见 §4。
 - **叙述粒度与候选分支（2026-11-30）**：AI 写作设置新增叙述粒度（概述/场景/混合，默认**场景式**）；概述 400–700 字、场景 **1000–1800 字**、混合 800–1400 字；修复 `uses_overview`，场景/混合不再被 2–5 句短 prompt 压短。候选 `summary` 改为 **150–300 字、4–6 句**（触发→阻碍/代价→转折/新信息→结尾钩子），`core` 改为「节点结束时的状态变化」；候选注入叙事台账 + 父节点路径**前两章正文全文**；校验 summary ≥80 字、core ≥5 字，不合格跳过并计入 `skipped`。后端 **340 passed**；前端 build/lint 通过；真实模型 3 条候选 314/294/303 字，场景正文 1562 字，默认 3001 字（观察项）。粒度开关/候选卡未跑浏览器 E2E。
+- **12.14 大纲（2026-11-30）**：新增第 2 步「大纲」页（步骤条 7 → 8）。`outline_items` 表 + `nodes.outline_item_id`（旧库自动补列并建索引）；一条大纲由多个节点共同完成，大纲是方向不是锁死。
+  - `POST outline:generate` 只预览不落库：读故事事实 + 当前路径 + AI 写作设置，返回条目与已有节点的归属、`warnings`；条目 <3 补全一次，仍不足 502 `OUTLINE_TOO_FEW`；输出上限 4000 token、全局 AI 时限、可取消。预览逐条勾选 → 应用回填草稿 → `PUT outline` 整体保存。
+  - 候选生成注入「大纲块」（全部条目 + 已写节点数 + 当前条 + 下一条）；候选用 `outline_step`（stay / advance）报数并写入归属，越界 / 非法只提示不阻断；开篇候选归属第一条并在选中后并入正式根；手动子节点继承父节点、根节点取第一条；节点详情「所属大纲」可改。
+  - 正文 ContextPack 新增 P0 块 `outline`「本章所属大纲」；无大纲时所有 prompt 与行为逐字不变。
+  - 验证：后端 **360 passed**；前端 build/lint 通过（无新增 warning）；Edge E2E **30/30**；真实库副本自动迁移通过；真实 DeepSeek 冒烟 2 次调用通过（15 条大纲，已写 3 章被准确概括并续写到结局；带大纲的候选 3 条都围绕当前条）。
+  - 冒烟处理：同一章节被分给两条 → 只保留第一条并计入 warnings；候选倾向一直 stay → 当前条已写 ≥3 个节点时提示优先 advance。
 
 ## 3. 不能推翻的关键决策
 
@@ -71,12 +78,13 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 - 跨请求延迟重试队列不做（本地单用户）；gate 进度不是服务端事件。
 - 工作区：6 个本地 commit 未 push；本次文档更新未提交；节点删除/启动清理孤儿 marker 暂无日志。
 - 正文保存时**不**检查故事事实（这是用户明确要求忽略的），不要自行加回。
+- **大纲（12.14，2026-11-30）**：真实模型只采样 1 次（2 次调用），候选 3 条全部 `stay`、未观察到 `advance`——「当前条写完是否自动进入下一条」需要多写几章后复测；防卡住提示的阈值 `OUTLINE_STALL_NODE_COUNT=3` 未校准；一个已写章节只能归属一条大纲（模型把一章分给两条时只保留第一条）；第二版未做：续写大纲、自动检查偏离、导出带大纲、每分支一份大纲；大纲页未做移动端与超长大纲（>30 条）的浏览器测试。
 
 ## 5. 关键入口
 
 **设计**
 
-- `故事编织机_V1设计说明.md`：2.1 设置页、3.7 台账与门禁、12.6–12.13。
+- `故事编织机_V1设计说明.md`：2.1 设置页、3.7 台账与门禁、12.6–12.14。
 - `CLAUDE.md`：协作规则、技术栈、进度。
 
 **后端**
@@ -84,6 +92,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 - `backend/app/routers/tree.py`：正文生成/润色/复检、保存 gate/background。
 - `backend/app/routers/ledger.py`：台账读写、提取、同步任务。
 - `backend/app/routers/projects.py`：故事事实 generate/sync/audit。
+- `backend/app/routers/outline.py`：大纲 GET / PUT / `outline:generate`（12.14）；`services/outline.py`（校验、当前条、归属、整体保存）；`llm/outline.py`（生成 prompt、大纲块）。
 - `backend/app/services/ledger.py` / `ledger_sync.py` / `ledger_patch.py` / `story_bible.py` / `consistency_audit.py` / `quality_gate.py`。
 - `backend/app/llm/context_pack.py` / `story_bible.py` / `ledger_extraction.py` / `direction_patch.py` / `style_contract.py` / `long_polish.py` / `sanitize.py`。
 - `backend/app/services/ai_cancel.py`：AI 请求取消注册表（`request_id` / TTL / 上限）。
@@ -93,6 +102,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 **前端**
 
 - `frontend/src/pages/setup-page.tsx`：故事事实四种情况、按钮切换、冲突四选一。
+- `frontend/src/pages/outline-page.tsx`（12.14）：大纲列表编辑/保存/进度；`components/outline/outline-preview-dialog.tsx`、`components/tree/node-outline-select.tsx`、`api/outline.ts`。
 - `frontend/src/pages/manuscript-page.tsx`、`pages/ledger-page.tsx`。
 - `frontend/src/components/setup/generation-preview-dialog.tsx`：逐字段勾选。
 - `frontend/src/components/setup/story-bible-conflict-dialog.tsx`。
@@ -117,20 +127,22 @@ cd D:\故事编织机\frontend && pnpm build && pnpm lint
 
 ## 7. 下一步（建议顺序）
 
-已完成（2026-11-29/30）：工作区确认、真实 DeepSeek sync / audit 冒烟、retcon UI E2E、AI 文本生成审计与 4 批加固 + 长文润色热修、故事事实 plan 非空、叙述粒度与候选分支。当前顺序：
+已完成（2026-11-29/30）：工作区确认、真实 DeepSeek sync / audit 冒烟、retcon UI E2E、AI 文本生成审计与 4 批加固 + 长文润色热修、故事事实 plan 非空、叙述粒度与候选分支、12.14 大纲第一版（后端 360 passed、E2E 30/30、真实冒烟通过）。当前顺序：
 
-1. 重开服务后验证粒度开关与候选卡（浏览器 E2E）。
-2. 决定是否给正文加 1800–2200 上限（默认 3001 为观察项）。
-3. 前端 E2E：保存锁、AI 取消、分镜替换/追加、设定卡合并、故事事实审计回退。
-4. B 组：fake provider 显式提示/拒绝、方向预检与合同冲突 fail-open 改 fail-closed 或明确警告。
-5. 真实故障注入：429/超时/坏 JSON/截断，验证失败回退。
-6. 其余 medium/low 与 V1.2 推广（其余 10 个 AI 按钮、检索增强、4 套 profile）。
+1. 大纲真实使用验证：用一个真实项目多写几章，观察当前条写完后候选是否 `advance`，再校准 `OUTLINE_STALL_NODE_COUNT`。
+2. 重开服务后验证粒度开关与候选卡（浏览器 E2E）。
+3. 决定是否给正文加 1800–2200 上限（默认 3001 为观察项）。
+4. 前端 E2E：保存锁、AI 取消、分镜替换/追加、设定卡合并、故事事实审计回退。
+5. B 组：fake provider 显式提示/拒绝、方向预检与合同冲突 fail-open 改 fail-closed 或明确警告。
+6. 真实故障注入：429/超时/坏 JSON/截断，验证失败回退。
+7. 大纲第二版（按需）：续写大纲、自动检查偏离、导出带大纲。
+8. 其余 medium/low 与 V1.2 推广（其余 10 个 AI 按钮、检索增强、4 套 profile）。
 
 ## 8. 新会话开场白（复制即用）
 
 ```text
 先读 D:\故事编织机\HANDOFF.md、D:\故事编织机\CLAUDE.md，
-再读 故事编织机_V1设计说明.md 的 12.11–12.13。
+再读 故事编织机_V1设计说明.md 的 12.11–12.14。
 先跑 backend 的 uv run pytest -q 和 frontend 的 pnpm build / pnpm lint，
 确认当前状态后，按 HANDOFF.md 的“下一步”继续；先给计划，不要直接改代码。
 ```

@@ -19,7 +19,16 @@ from app.errors import (
     handle_http_error,
     handle_validation_error,
 )
-from app.routers import export, ledger, projects, settings, shots, style_options, tree
+from app.routers import (
+    export,
+    ledger,
+    outline,
+    projects,
+    settings,
+    shots,
+    style_options,
+    tree,
+)
 from app.seed import seed_defaults
 from app.services import ledger_sync
 
@@ -71,6 +80,7 @@ app.add_exception_handler(StarletteHTTPException, handle_http_error)
 api = APIRouter(prefix="/api/v1")
 api.include_router(projects.router)
 api.include_router(style_options.router)
+api.include_router(outline.router)
 api.include_router(tree.router)
 api.include_router(settings.router)
 api.include_router(shots.router)

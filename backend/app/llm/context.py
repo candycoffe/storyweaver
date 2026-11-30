@@ -710,10 +710,12 @@ def build_opening_candidates_prompt(
     count: int,
     batch: int,
     instruction: str | None = None,
+    outline_block: str = "",
 ) -> tuple[str, str]:
     """空树开篇候选：没有父节点与路径，只给项目级事实与文风坐标。
 
     故事圣经为空时仍允许生成：用标题、灵感、主题兜底。
+    有大纲时注入「大纲块」（12.14），开篇候选围绕第一条展开。
     """
     system = (
         "你是中文故事开篇策划助手。基于故事事实与项目设定，"
@@ -724,6 +726,7 @@ def build_opening_candidates_prompt(
     contract = compile_style_contract(project)
     inspiration = (project.inspiration or "").strip() or "（未填写）"
     theme = (project.theme or "").strip() or "（未填写）"
+    outline_section = f"{outline_block.strip()}\n\n" if outline_block.strip() else ""
     user = f"""{render_story_facts(project)}
 
 【项目设定】
@@ -733,7 +736,7 @@ def build_opening_candidates_prompt(
 
 {render_contract(contract, mode='candidates')}
 
-候选数量：{count}
+{outline_section}候选数量：{count}
 批次：{batch}
 附加指令：{instruction or '（无）'}
 
@@ -807,6 +810,27 @@ def build_ledger_extraction_prompt_text(
     return system, user
 
 
+def candidate_shape(has_outline: bool) -> str:
+    """候选的 JSON 形状；有大纲时多一个 `outline_step` 报数字段（12.14）。
+
+    没有大纲时与旧 prompt 逐字一致，保证「无大纲行为不变」。
+    """
+    base = (
+        '{"candidates": [{"title": "标题", "summary": "4–6 句，150–300 字", '
+        '"core": "本节点结束时的状态变化", "purpose": "叙事作用（可选）"'
+    )
+    return base + (', "outline_step": "stay|advance"' if has_outline else "") + "}]}"
+
+
+def outline_step_rules(outline_block: str) -> str:
+    """有大纲时追加的报数规则；没有大纲时返回空，不改变旧 prompt。"""
+    if not outline_block.strip():
+        return ""
+    return """
+- 有大纲时：候选都要服务于「当前条」的内容，不要提前写下一条，也不要跳过大纲；
+- outline_step 是候选对自己归属的报数：本章还在「当前条」范围内写 stay；本章把「当前条」的内容写完、下一步该进入下一条时写 advance。只能 stay 或 advance，不能跳到更后面。"""
+
+
 def build_candidates_prompt(
     *,
     project: Project,
@@ -818,11 +842,13 @@ def build_candidates_prompt(
     instruction: str | None = None,
     ledger_block: str = "",
     recent_chapters: list[tuple[str, str]] | None = None,
+    outline_block: str = "",
 ) -> tuple[str, str]:
     """构造候选分支生成提示词；`active_path` 是「根 → 父节点」的路径。
 
     候选不是「一件事」，而是能支撑至少 1000 字正文的场景/小章节；
     同时注入叙事台账和前两章全文，避免只凭摘要编小事件。
+    有大纲时注入「大纲块」（12.14）：全部条目 + 当前条 + 下一条，候选围绕当前条展开。
     """
     system = (
         "你是中文故事分支策划助手。基于故事事实、叙事台账与当前路径，"
@@ -848,13 +874,15 @@ def build_candidates_prompt(
         if chapters:
             recent_text = "【前两章正文（全文）】\n" + "\n\n".join(chapters)
     recent_section = f"{recent_text}\n\n" if recent_text else ""
+    outline_section = f"{outline_block.strip()}\n\n" if outline_block.strip() else ""
+    has_outline = bool(outline_block.strip())
     user = f"""{render_story_facts(project)}
 
 {render_contract(contract, mode='candidates')}
 
 {ledger_text}
 
-当前路径：
+{outline_section}当前路径：
 {path_text}
 
 {recent_section}当前节点（父节点）：{parent.title}
@@ -867,7 +895,7 @@ def build_candidates_prompt(
 附加指令：{instruction or '（无）'}
 
 请输出 JSON：
-{{"candidates": [{{"title": "标题", "summary": "4–6 句，150–300 字", "core": "本节点结束时的状态变化", "purpose": "叙事作用（可选）"}}]}}
+{candidate_shape(has_outline)}
 要求：
 - 恰好输出 {count} 个候选，彼此差异明显；
 - summary 必须 4–6 句、150–300 字，包含：触发 → 阻碍/代价 → 转折/新信息 → 结尾钩子；要留出 2–4 个可写节拍，支撑至少 1000 字正文；
@@ -875,5 +903,14 @@ def build_candidates_prompt(
 - 每个候选至少改变一项故事状态；候选之间差异必须体现在状态变化上，不是同一事件换皮；
 - 不引入故事事实/台账里没有的关键人物；如需新角色，给最小理由；
 - 不要与同级已探索标题重复；
-- 每个候选是“下一步的一个场景/小章节”，不是结局总结。"""
+- 每个候选是“下一步的一个场景/小章节”，不是结局总结。{outline_step_rules(outline_block)}"""
     return system, user
+
+
+def outline_step_rules(outline_block: str) -> str:
+    """有大纲时追加的报数规则（12.14）；没有大纲时原样返回空，不改变旧 prompt。"""
+    if not outline_block.strip():
+        return ""
+    return """
+- 有大纲时：候选都要服务于「当前条」的内容，不要提前写下一条；不要跳过大纲；
+- outline_step 是候选对自己归属的报数：本章还在「当前条」范围内写 stay；本章把「当前条」的内容写完、下一步该进入下一条时写 advance。只能 stay 或 advance，不能跳到更后面。"""

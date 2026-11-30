@@ -33,6 +33,12 @@ def utc_now_iso() -> str:
     )
 
 
+# `OutlineItem` 有一个列叫 `text`，类体里再调用 sqlalchemy `text()` 会被列属性遮住，
+# 所以 server_default 在模块级先算好。
+ZERO_DEFAULT_SQL = text("0")
+HUMAN_SOURCE_SQL = text("'human'")
+
+
 class Base(DeclarativeBase):
     """所有模型的声明式基类。"""
 
@@ -82,6 +88,7 @@ class Node(Base):
         ),
         Index("ix_nodes_project", "project_id"),
         Index("ix_nodes_parent", "parent_id"),
+        Index("ix_nodes_outline_item", "outline_item_id"),
     )
 
     id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
@@ -93,6 +100,10 @@ class Node(Base):
     )
     selected_child_id: Mapped[Optional[str]] = mapped_column(
         Text, ForeignKey("nodes.id", ondelete="SET NULL")
+    )
+    # 12.14：节点属于大纲第几条；一条大纲由多个节点共同完成。
+    outline_item_id: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("outline_items.id", ondelete="SET NULL")
     )
     title: Mapped[str] = mapped_column(Text, nullable=False)
     summary: Mapped[str] = mapped_column(Text, nullable=False)
@@ -159,6 +170,35 @@ class NodeRevision(Base):
     created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
 
     node: Mapped[Node] = relationship(back_populates="revisions")
+
+
+class OutlineItem(Base):
+    """大纲条目（设计说明 12.14）：一句话一段、按顺序排列；一条由多个节点完成。
+
+    节点通过 `nodes.outline_item_id` 指向这里；删除条目时节点自动变为未归属。
+    """
+
+    __tablename__ = "outline_items"
+    __table_args__ = (
+        CheckConstraint("source IN ('ai','human')", name="ck_outline_items_source"),
+        Index("ix_outline_items_project", "project_id", "order_index"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    order_index: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=ZERO_DEFAULT_SQL
+    )
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    source: Mapped[str] = mapped_column(
+        Text, nullable=False, default="human", server_default=HUMAN_SOURCE_SQL
+    )
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+    updated_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
+    )
 
 
 class SettingItem(Base):

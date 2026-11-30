@@ -581,6 +581,154 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/outline": {
+      "get": {
+        "tags": [
+          "outline"
+        ],
+        "summary": "Get Outline",
+        "description": "大纲列表 + 每条下引用的节点。",
+        "operationId": "get_outline_api_v1_projects__project_id__outline_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutlineList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "outline"
+        ],
+        "summary": "Save Outline",
+        "description": "整体保存：带 id 更新、不带 id 新增、缺席删除；节点归属随 `node_ids`。",
+        "operationId": "save_outline_api_v1_projects__project_id__outline_put",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutlineSaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutlineList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/outline:generate": {
+      "post": {
+        "tags": [
+          "outline",
+          "generation"
+        ],
+        "summary": "Generate Outline",
+        "description": "AI 生成整部故事的大纲；只返回预览，不落库。\n\n读故事事实、标题/灵感、当前路径与 AI 写作设置；至少要有灵感或一句话梗概。\n有效条目不足时补全一次，仍不足返回 502 `OUTLINE_TOO_FEW`。",
+        "operationId": "generate_outline_api_v1_projects__project_id__outline_generate_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutlineGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutlineGenerateRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/tree": {
       "get": {
         "tags": [
@@ -2963,6 +3111,13 @@
             "type": "integer",
             "title": "Skipped",
             "default": 0
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
           }
         },
         "type": "object",
@@ -4967,6 +5122,18 @@
               }
             ],
             "title": "Position Y"
+          },
+          "outline_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outline Item Id"
           }
         },
         "type": "object",
@@ -5135,6 +5302,17 @@
             "type": "boolean",
             "title": "Is Placeholder",
             "default": false
+          },
+          "outline_item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outline Item Id"
           }
         },
         "type": "object",
@@ -5394,6 +5572,17 @@
             "title": "Is Placeholder",
             "default": false
           },
+          "outline_item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outline Item Id"
+          },
           "ledger_sync": {
             "anyOf": [
               {
@@ -5613,10 +5802,287 @@
               }
             ],
             "title": "Patch Not Applied Action"
+          },
+          "outline_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outline Item Id"
           }
         },
         "type": "object",
         "title": "NodeUpdate"
+      },
+      "OutlineGenerateRead": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OutlineGeneratedItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/GenerationMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "meta"
+        ],
+        "title": "OutlineGenerateRead",
+        "description": "大纲生成结果只作为预览返回，由前端应用所选后手动保存。"
+      },
+      "OutlineGenerateRequest": {
+        "properties": {
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          },
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GenerationSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "type": "object",
+        "title": "OutlineGenerateRequest"
+      },
+      "OutlineGeneratedItem": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "node_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Node Ids"
+          },
+          "node_titles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Node Titles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "OutlineGeneratedItem",
+        "description": "AI 生成的一条大纲：正文 + 模型分配的已有节点。只做预览，不落库。"
+      },
+      "OutlineItemInput": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "node_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Node Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "OutlineItemInput",
+        "description": "保存时的一条：带 id 更新，不带 id 新增；`node_ids` 列出的节点归属到这一条。"
+      },
+      "OutlineItemRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "order_index": {
+            "type": "integer",
+            "title": "Order Index"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "human"
+            ],
+            "title": "Source"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/OutlineNodeRef"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "order_index",
+          "text",
+          "source",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "OutlineItemRead"
+      },
+      "OutlineList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OutlineItemRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "active_path": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Active Path"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "OutlineList"
+      },
+      "OutlineNodeRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "candidate",
+              "selected",
+              "branch"
+            ],
+            "title": "Status"
+          },
+          "on_active_path": {
+            "type": "boolean",
+            "title": "On Active Path",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "status"
+        ],
+        "title": "OutlineNodeRef",
+        "description": "引用某条大纲的节点；`on_active_path` 表示它是否在当前路径上。"
+      },
+      "OutlineSaveRequest": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OutlineItemInput"
+            },
+            "type": "array",
+            "maxItems": 60,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "OutlineSaveRequest"
       },
       "PatchEvidence": {
         "properties": {

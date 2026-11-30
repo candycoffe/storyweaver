@@ -41,6 +41,11 @@ function useInvalidateStoryTree(projectId: string) {
       { queryKey: projectListQueryKey },
       { cancelRefetch: false },
     )
+    // 12.14：节点增删/选中会改变每条大纲的进度。
+    void queryClient.invalidateQueries(
+      { queryKey: ['projects', projectId, 'outline'] },
+      { cancelRefetch: false },
+    )
   }
 }
 
@@ -94,6 +99,10 @@ export function useUpdateNode(projectId: string) {
       )
       void queryClient.invalidateQueries(
         { queryKey: ['projects', projectId, 'ledger-sync-jobs'] },
+        { cancelRefetch: false },
+      )
+      void queryClient.invalidateQueries(
+        { queryKey: ['projects', projectId, 'outline'] },
         { cancelRefetch: false },
       )
     },

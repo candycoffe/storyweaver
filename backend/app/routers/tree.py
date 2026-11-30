@@ -47,6 +47,7 @@ from app.llm.long_polish import (
     build_long_polish_prompt,
     split_long_text,
 )
+from app.llm.outline import render_outline_block
 from app.llm.sanitize import sanitize_generated_content
 from app.llm.style_contract import (
     audit_text,
@@ -58,7 +59,7 @@ from app.llm.style_contract import (
     static_directions,
     style_hash,
 )
-from app.services import ai_cancel, ledger, ledger_sync
+from app.services import ai_cancel, ledger, ledger_sync, outline
 from app.services.consistency_audit import Conflict, audit_draft
 from app.services.direction_audit import audit_direction
 from app.services.ledger_patch import (
@@ -845,6 +846,17 @@ def create_node(
             raise AppError(409, "ROOT_EXISTS", "项目已有根节点")
         order_index = payload.order_index if payload.order_index is not None else 0
 
+    # 12.14：归属默认值——子节点继承父节点、根节点取第一条；显式传入时必须属于本项目。
+    if payload.outline_item_id is not None:
+        outline_item_id = outline.validate_item(
+            session, project_id, payload.outline_item_id
+        ).id
+    elif payload.parent_id is not None:
+        outline_item_id = parent.outline_item_id
+    else:
+        first_items = outline.list_items(session, project_id)
+        outline_item_id = first_items[0].id if first_items else None
+
     node = Node(
         project_id=project_id,
         parent_id=payload.parent_id,
@@ -858,6 +870,7 @@ def create_node(
         order_index=order_index,
         position_x=payload.position_x,
         position_y=payload.position_y,
+        outline_item_id=outline_item_id,
     )
     if payload.parent_id is None:
         node.status = "selected"
@@ -916,6 +929,18 @@ def generate_candidates_for_node(
         for node in path_to_parent
         if (node.content or "").strip()
     ][-2:]
+    # 12.14：大纲块 = 全部条目（已写几节点）+ 当前条 + 下一条；没有大纲时不注入。
+    outline_items = outline.list_items(session, project.id)
+    outline_counts: dict[str, int] = {}
+    current_item = None
+    if outline_items:
+        outline_counts = outline.node_counts(
+            outline_items, outline.item_nodes(session, project.id)
+        )
+        current_item = outline.resolve_current_item(
+            outline_items, path_to_parent, parent
+        )
+    outline_block = render_outline_block(outline_items, outline_counts, current_item)
     batch = (
         int(
             session.scalar(
@@ -938,6 +963,7 @@ def generate_candidates_for_node(
         instruction=payload.instruction,
         ledger_block=ledger_block,
         recent_chapters=recent_chapters,
+        outline_block=outline_block,
     )
     user = apply_generation_settings(user, session, project, payload.settings)
 
@@ -1005,6 +1031,20 @@ def generate_candidates_for_node(
     for node in replaceable:
         session.delete(node)
 
+    # 12.14：按候选报数落成归属；只能停在当前条或走到下一条，回退只提示。
+    outline_warnings: list[str] = []
+    resolved_items: list[str | None] = []
+    if outline_items and current_item is not None:
+        for draft in drafts:
+            item, notes = outline.resolve_candidate_item(
+                outline_items,
+                current_item,
+                draft.outline_step,
+                title=draft.title,
+            )
+            resolved_items.append(item.id if item is not None else None)
+            outline_warnings.extend(notes)
+
     created = [
         Node(
             project_id=parent.project_id,
@@ -1016,6 +1056,9 @@ def generate_candidates_for_node(
             source="ai",
             generation_batch=batch,
             order_index=base_order + offset,
+            outline_item_id=(
+                resolved_items[offset] if offset < len(resolved_items) else None
+            ),
         )
         for offset, draft in enumerate(drafts)
     ]
@@ -1026,6 +1069,7 @@ def generate_candidates_for_node(
         replaced=len(replaceable),
         kept_with_children=len(kept_with_children),
         skipped=skipped,
+        warnings=outline_warnings,
     )
 
 
@@ -1065,11 +1109,22 @@ def generate_opening_candidates(
         )
         + 1
     )
+    # 12.14：开篇候选围绕大纲第一条展开；选中开篇后归属并入正式根。
+    opening_items = outline.list_items(session, project_id)
+    first_item = opening_items[0] if opening_items else None
+    opening_block = render_outline_block(
+        opening_items,
+        outline.node_counts(opening_items, outline.item_nodes(session, project_id))
+        if opening_items
+        else {},
+        first_item,
+    )
     system, user = build_opening_candidates_prompt(
         project=project,
         count=payload.count,
         batch=batch,
         instruction=payload.instruction,
+        outline_block=opening_block,
     )
     user = apply_generation_settings(user, session, project, payload.settings)
 
@@ -1167,6 +1222,7 @@ def generate_opening_candidates(
             source="ai",
             generation_batch=batch,
             order_index=base_order + offset,
+            outline_item_id=first_item.id if first_item is not None else None,
         )
         for offset, draft in enumerate(drafts)
     ]
@@ -1213,6 +1269,8 @@ def select_opening_candidate(
     placeholder.source = "ai"
     placeholder.selected_child_id = None
     placeholder.order_index = 0
+    # 12.14：开篇候选的大纲归属随内容一起并入正式根。
+    placeholder.outline_item_id = node.outline_item_id
 
     for item in siblings:
         session.delete(item)
@@ -1815,6 +1873,11 @@ def update_node(
         "base_content_hash",
     ):
         data.pop(field, None)
+
+    # 12.14：手动改大纲归属；显式传 null 表示改为未归属。留在 data 里由下方
+    # 两条保存通道统一 setattr，gate 路径 rollback 后重新取节点也不会丢。
+    if data.get("outline_item_id") is not None:
+        outline.validate_item(session, node.project_id, data["outline_item_id"])
 
     # 3a：乐观并发保护。前端基于加载时正文计算 hash；不一致说明正文已被
     # 其他操作（另一个页面/后台 AI 保存）改过，拒绝静默覆盖。未带该字段的

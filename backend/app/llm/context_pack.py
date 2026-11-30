@@ -27,10 +27,11 @@ from app.llm.generation_settings import (
     render_generation_settings,
     resolve_generation_settings,
 )
+from app.llm.outline import render_outline_context
 from app.llm.style_contract import render_path_facts, render_story_facts
 from app.models import CharacterRelation, NarrativeEvent, NarrativeFact, Node, Project
 from app.schemas import GenerationSettings, load_json, load_json_value
-from app.services import ledger
+from app.services import ledger, outline
 from app.services.ledger_patch import LedgerOverlay
 
 ADJACENT_CHAPTERS = 3
@@ -315,9 +316,16 @@ def build_content_context(
     )
     event_text = render_event_block(open_events, active_path, node=node)
     overlay_text = overlay.prompt_text() if overlay is not None else ""
+    # 12.14：本章所属大纲是方向不是锁死，放 P0（不占可删预算）；没有大纲时不注入。
+    outline_text = ""
+    outline_items = outline.list_items(session, project.id)
+    if outline_items:
+        current_item = outline.resolve_current_item(outline_items, active_path, node)
+        if current_item is not None:
+            outline_text = render_outline_context(outline_items, current_item)
     ledger_block = "\n\n".join(
         part
-        for part in (fact_text, relation_text, overlay_text)
+        for part in (fact_text, relation_text, overlay_text, outline_text)
         if part
     )
     chapters, adjacent_revision = render_adjacent_chapters(active_path, node)
@@ -490,6 +498,17 @@ def build_content_context(
                 text=overlay_text,
                 source="ledger_patch",
                 temporary=True,
+            ),
+        )
+    if outline_text:
+        blocks.insert(
+            next(index for index, block in enumerate(blocks) if block.id == "open_events"),
+            ContextBlock(
+                id="outline",
+                priority=0,
+                label="本章所属大纲",
+                text=outline_text,
+                source="outline_items",
             ),
         )
     return ContentContext(

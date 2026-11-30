@@ -151,8 +151,8 @@ interface GenerateCandidatesDialogProps {
   /** `opening`：空树生成开篇候选；`branch`：普通节点生成后续分支。 */
   mode?: 'branch' | 'opening'
   hasStoryBible?: boolean
-  /** 生成成功后通知页面（用于把侧栏滚到候选区）；开篇模式不传。 */
-  onGenerated?: (skipped?: number) => void
+  /** 生成成功后通知页面（用于把侧栏滚到候选区）；开篇模式不传。带跳过数与大纲回退提示。 */
+  onGenerated?: (skipped?: number, warnings?: string[]) => void
 }
 
 /** 生成分支/开篇弹窗：候选数 3–5 + 附加指令（设计说明 3.2 / 5.6）。 */
@@ -194,15 +194,18 @@ export function GenerateCandidatesDialog({
         instruction: instruction.trim() || null,
       }
       let skipped = 0
+      let warnings: string[] = []
       if (isOpening) {
         const result = await generateOpening.mutateAsync(payload)
         skipped = result.skipped ?? 0
+        warnings = result.warnings ?? []
       } else if (node) {
         const result = await generate.mutateAsync({ nodeId: node.id, payload })
         skipped = result.skipped ?? 0
+        warnings = result.warnings ?? []
       }
       handleOpenChange(false)
-      onGenerated?.(skipped)
+      onGenerated?.(skipped, warnings)
     } catch (error) {
       setSubmitError(
         readableError(error, isOpening ? '生成开篇失败，请重试' : '生成候选失败，请重试'),

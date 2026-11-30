@@ -104,6 +104,8 @@ class FakeProvider:
             batch_match = re.search(r"批次[：:]\s*(\d+)", user)
             count = int(count_match.group(1)) if count_match else 3
             batch = int(batch_match.group(1)) if batch_match else 1
+            # 有大纲时最后一个候选报 advance、其余报 stay，便于测试归属逻辑。
+            has_outline = "【大纲｜整部故事的走向" in user
             payload = {
                 "candidates": [
                     {
@@ -119,6 +121,35 @@ class FakeProvider:
                             "他失去了安全落脚点，获得一条新线索。"
                         ),
                         "purpose": "测试",
+                        **(
+                            {
+                                "outline_step": (
+                                    "advance" if index == count - 1 else "stay"
+                                )
+                            }
+                            if has_outline
+                            else {}
+                        ),
+                    }
+                    for index in range(count)
+                ]
+            }
+        elif task == "outline":
+            count_match = re.search(r"大纲条数[：:]\s*(\d+)", user)
+            count = int(count_match.group(1)) if count_match else 8
+            node_numbers = [int(value) for value in re.findall(r"节点(\d+)｜id=", user)]
+            payload = {
+                "items": [
+                    {
+                        "text": (
+                            f"假大纲 {index + 1}：主角沿着线索推进第 {index + 1} 步，"
+                            "遇到新的阻碍并做出选择。"
+                        ),
+                        "node_orders": [
+                            number
+                            for number in node_numbers
+                            if (number - 1) % count == index
+                        ],
                     }
                     for index in range(count)
                 ]

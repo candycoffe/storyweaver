@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Loader2, Pencil, Plus, RefreshCw, Sparkles } from 'lucide-react'
 
+import { useOutline } from '@/api/outline'
 import {
   useGenerateOpeningCandidates,
   useSelectOpeningCandidate,
@@ -33,6 +34,9 @@ export function OpeningCandidates({
   const generate = useGenerateOpeningCandidates(projectId)
   const select = useSelectOpeningCandidate(projectId)
   const updateNode = useUpdateNode(projectId)
+  // 12.14：有大纲时，开篇候选对应第一条；选中后这一条归属并入正式根。
+  const outlineQuery = useOutline(projectId)
+  const firstOutlineItem = outlineQuery.data?.items?.[0]
 
   const [actionError, setActionError] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -134,6 +138,12 @@ export function OpeningCandidates({
       {actionError ? (
         <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
           {actionError}
+        </p>
+      ) : null}
+
+      {firstOutlineItem ? (
+        <p className="text-xs text-muted-foreground">
+          开篇对应大纲第 1 条：{firstOutlineItem.text}
         </p>
       ) : null}
 

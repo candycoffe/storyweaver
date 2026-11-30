@@ -16,7 +16,7 @@ import {
   RefreshCw,
   Sparkles,
 } from 'lucide-react'
-import { useParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 
 import { useProject } from '@/api/projects'
 import {
@@ -84,6 +84,9 @@ function loadInspectorPrefs(): InspectorPrefs {
 /** 故事树页：React Flow 画布 + 节点详情 + 候选分支（设计说明 2.2）。 */
 export function TreePage() {
   const { projectId = '' } = useParams()
+  // 12.14：大纲页的节点名链接带 ?node=<id>，进来后直接选中并展开详情。
+  const [searchParams] = useSearchParams()
+  const focusNodeId = searchParams.get('node')
   const treeQuery = useStoryTree(projectId)
   const projectQuery = useProject(projectId)
   const selectNode = useSelectNode(projectId)
@@ -92,14 +95,18 @@ export function TreePage() {
   const generateCandidates = useGenerateCandidates(projectId)
   const discardOpening = useDiscardOpening(projectId)
 
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null)
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(focusNodeId)
   const [newNodeOpen, setNewNodeOpen] = useState(false)
   const [newNodeParent, setNewNodeParent] = useState<StoryNode | null>(null)
   const [generateOpen, setGenerateOpen] = useState(false)
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<StoryNode | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
-  const [inspector, setInspector] = useState<InspectorPrefs>(loadInspectorPrefs)
+  // 12.14：从大纲页点节点名进来（?node=<id>）时，侧栏即使上次被隐藏也要展开。
+  const [inspector, setInspector] = useState<InspectorPrefs>(() => {
+    const prefs = loadInspectorPrefs()
+    return focusNodeId && prefs.hidden ? { ...prefs, hidden: false } : prefs
+  })
   const [isResizing, setIsResizing] = useState(false)
   const splitRef = useRef<HTMLDivElement>(null)
   const candidateSectionRef = useRef<HTMLDivElement>(null)
@@ -162,6 +169,15 @@ export function TreePage() {
     })
     return () => window.cancelAnimationFrame(frame)
   }, [candidateFocusToken, inspector.hidden])
+
+  /** 候选生成的提示：跳过数 + 大纲回退说明（只提示不阻断）。 */
+  function candidateNotice(skipped: number, warnings: string[]): string | null {
+    const parts = [
+      skipped > 0 ? `已跳过 ${skipped} 条不合格候选，其余已生成。` : null,
+      ...(warnings ?? []),
+    ].filter((item): item is string => Boolean(item))
+    return parts.length > 0 ? parts.join(' ') : null
+  }
 
   function currentMaxInspectorWidth(): number {
     const containerWidth = splitRef.current?.getBoundingClientRect().width ?? 1400
@@ -319,9 +335,9 @@ export function TreePage() {
         nodeId: selectedNode.id,
         payload: { count: 3 },
       })
-      const skipped = result.skipped ?? 0
-      if (skipped > 0) {
-        setActionError(`已跳过 ${skipped} 条不合格候选，其余已生成。`)
+      const notice = candidateNotice(result.skipped ?? 0, result.warnings ?? [])
+      if (notice) {
+        setActionError(notice)
       }
       focusCandidates()
     } catch (error) {
@@ -570,6 +586,7 @@ export function TreePage() {
                   className="scroll-mt-14 border-t bg-muted/20 px-4 py-4"
                 >
                   <CandidatePanel
+                    projectId={projectId}
                     parent={selectedNode}
                     candidates={candidates}
                     isGenerating={generateCandidates.isPending}
@@ -603,9 +620,10 @@ export function TreePage() {
         onGenerated={
           nodes.length === 0
             ? undefined
-            : (skipped) => {
-                if (skipped && skipped > 0) {
-                  setActionError(`已跳过 ${skipped} 条不合格候选，其余已生成。`)
+            : (skipped, warnings) => {
+                const notice = candidateNotice(skipped ?? 0, warnings ?? [])
+                if (notice) {
+                  setActionError(notice)
                 }
                 focusCandidates()
               }

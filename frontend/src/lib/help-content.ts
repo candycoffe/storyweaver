@@ -17,15 +17,17 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: 'start',
     title: '第一次使用',
-    intro: '按 1 → 6 的顺序走一遍；每页只填最少的东西，其余可以后面补。',
+    intro: '按步骤顺序走一遍；每页只填最少的东西，其余可以后面补。',
     blocks: [
       {
         id: 'flow',
         title: '推荐顺序',
         points: [
           '项目设置：标题、灵感、一段语感样例、3 条绝对不要。',
+          '大纲：先列出整个故事的走向（AI 生成或自己写），故事树会按它走。',
           '故事树：写开场节点，生成分支，选一条当前路径。',
           '正文：按当前路径读全文，单章编辑或 AI 重写。',
+          '叙事台账：确认正文后自动记录事实、关系与伏笔。',
           '设定集：给主要人物/场景建卡，分镜会引用它们。',
           '分镜：从当前路径拆镜头，改画面、旁白、提示词。',
           '导出：检查缺失项，下载 Markdown / JSON / zip。',
@@ -76,6 +78,24 @@ export const HELP_SECTIONS: HelpSection[] = [
     ],
   },
   {
+    id: 'outline',
+    title: '大纲',
+    intro: '大纲是计划，故事树是实际写的；一条大纲由多个节点共同完成。',
+    blocks: [
+      {
+        id: 'outline-generate',
+        title: 'AI 生成大纲',
+        points: [
+          '「AI 生成大纲」读故事事实和已写内容，列出整部故事的走向，每条一句话。',
+          '结果先预览、可以改；点「应用所选」回填草稿，再点「保存」才落库。',
+          '已有的节点会顺便分到各条下面；每条显示已写几个节点，点节点名跳到故事树。',
+          '故事树生成分支时会参考「当前条」和「下一条」；候选卡会标它属于第几条。',
+          '节点详情里的「所属大纲」可以随时改；大纲是方向不是锁死，写偏了只提示，不拦你。',
+        ],
+      },
+    ],
+  },
+  {
     id: 'tree',
     title: '故事树',
     intro: '树是可能性；当前路径才是会变成作品的那条线。',
@@ -102,6 +122,7 @@ export const HELP_SECTIONS: HelpSection[] = [
           '旧分支可以随时再选中切回去；只有当前路径会进入导出。',
           '「标记结束」只是告诉 AI 这里可以收尾，不会锁死节点。',
           '一句话事件可以写 2–3 个节拍；正文会按这个事件链写。',
+          '有大纲时，候选围绕大纲的「当前条」展开；选中后节点自动记住属于第几条。',
         ],
       },
     ],
@@ -255,6 +276,7 @@ export const HELP_SECTIONS: HelpSection[] = [
 
 export function sectionForPath(pathname: string): string {
   if (pathname.endsWith('/setup')) return 'setup'
+  if (pathname.endsWith('/outline')) return 'outline'
   if (pathname.endsWith('/tree')) return 'tree'
   if (pathname.endsWith('/manuscript')) return 'manuscript'
   // 叙事台账属于正文链路，帮助暂时复用「正文」章节。

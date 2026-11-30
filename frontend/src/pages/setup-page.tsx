@@ -354,7 +354,8 @@ function SetupForm({ project }: { project: Project }) {
 
   useEffect(() => {
     if (shouldNavigate && !isDirty) {
-      navigate(`/projects/${project.id}/tree`)
+      // 12.14：设置之后是大纲，再到故事树。
+      navigate(`/projects/${project.id}/outline`)
     }
   }, [shouldNavigate, isDirty, navigate, project.id])
 
@@ -619,7 +620,7 @@ function SetupForm({ project }: { project: Project }) {
           ) : (
             <Save aria-hidden="true" />
           )}
-          保存并进入故事树
+          保存并进入大纲
         </Button>
       </div>
 

@@ -40,6 +40,8 @@ EXPECTED_TABLES = {
     "narrative_events",
     # 12.12 台账同步任务
     "ledger_sync_jobs",
+    # 12.14 大纲
+    "outline_items",
 }
 
 
@@ -276,4 +278,74 @@ def test_init_db_adds_story_bible_meta_to_old_projects_table(
     columns = {column["name"] for column in inspect(engine).get_columns("projects")}
     assert "story_bible_meta_json" in columns
     assert "generation_settings_json" in columns
+    engine.dispose()
+
+
+def test_init_db_adds_outline_item_to_old_nodes_table(tmp_path: Path) -> None:
+    """12.14：旧库的 nodes 表没有 outline_item_id 时，init_db 补列、建索引，不破坏原数据。"""
+    engine = create_engine_for(f"sqlite:///{(tmp_path / 'old-nodes.db').as_posix()}")
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "CREATE TABLE projects ("
+                "id TEXT PRIMARY KEY, title TEXT NOT NULL, inspiration TEXT, theme TEXT, "
+                "writing_style_json TEXT, visual_style_json TEXT, story_bible_json TEXT, "
+                "active_node_id TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"
+            )
+        )
+        connection.execute(
+            text(
+                "CREATE TABLE nodes ("
+                "id TEXT PRIMARY KEY, project_id TEXT NOT NULL, parent_id TEXT, "
+                "selected_child_id TEXT, title TEXT NOT NULL, summary TEXT NOT NULL, "
+                "core TEXT, content TEXT, writing_mode TEXT NOT NULL, status TEXT NOT NULL, "
+                "created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO projects (id, title, created_at, updated_at) "
+                "VALUES ('p1', '旧项目', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO nodes (id, project_id, title, summary, writing_mode, status, "
+                "created_at, updated_at) VALUES "
+                "('n1', 'p1', '旧节点', '旧摘要', 'ai', 'selected', "
+                "'2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')"
+            )
+        )
+
+    init_db(engine)
+    init_db(engine)  # 幂等：第二次不应报错。
+
+    inspector = inspect(engine)
+    columns = {column["name"] for column in inspector.get_columns("nodes")}
+    assert "outline_item_id" in columns
+    assert "outline_items" in set(inspector.get_table_names())
+    index_names = {index["name"] for index in inspector.get_indexes("nodes")}
+    assert "ix_nodes_outline_item" in index_names
+
+    with engine.begin() as connection:
+        row = connection.execute(
+            text("SELECT title, outline_item_id FROM nodes WHERE id = 'n1'")
+        ).one()
+        assert tuple(row) == ("旧节点", None)
+
+        # 外键在补列后同样生效：删除条目后节点自动变为未归属。
+        connection.execute(
+            text(
+                "INSERT INTO outline_items (id, project_id, order_index, text, source, "
+                "created_at, updated_at) VALUES "
+                "('o1', 'p1', 0, '测试条目', 'human', '2026-01-01T00:00:00Z', "
+                "'2026-01-01T00:00:00Z')"
+            )
+        )
+        connection.execute(text("UPDATE nodes SET outline_item_id = 'o1' WHERE id = 'n1'"))
+        connection.execute(text("DELETE FROM outline_items WHERE id = 'o1'"))
+        value = connection.execute(
+            text("SELECT outline_item_id FROM nodes WHERE id = 'n1'")
+        ).scalar_one()
+        assert value is None
     engine.dispose()

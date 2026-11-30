@@ -5,6 +5,7 @@ import { ExportPage } from '@/pages/export-page'
 import { LedgerPage } from '@/pages/ledger-page'
 import { ManuscriptPage } from '@/pages/manuscript-page'
 import { NotFoundPage } from '@/pages/not-found-page'
+import { OutlinePage } from '@/pages/outline-page'
 import { ProjectListPage } from '@/pages/project-list-page'
 import { SetupPage } from '@/pages/setup-page'
 import { ShotsPage } from '@/pages/shots-page'
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="setup" replace /> },
       { path: 'setup', element: <SetupPage /> },
+      { path: 'outline', element: <OutlinePage /> },
       { path: 'tree', element: <TreePage /> },
       { path: 'manuscript', element: <ManuscriptPage /> },
       { path: 'ledger', element: <LedgerPage /> },

@@ -19,6 +19,7 @@ from app.models import (
     NarrativeFact,
     Node,
     NodeRevision,
+    OutlineItem,
     Project,
     SettingItem,
     Shot,
@@ -285,6 +286,83 @@ class StoryBibleAuditRead(BaseModel):
     has_conflict: bool = False
     audited_at: str | None = None
     meta: GenerationMeta | None = None
+
+
+# --- 大纲（设计说明 12.14）---
+
+OutlineSource = Literal["ai", "human"]
+
+# 一条大纲最多 200 字：只写「发生什么」，不展开细节。
+OUTLINE_ITEM_MAX_CHARS = 200
+
+
+class OutlineGenerateRequest(BaseModel):
+    instruction: str | None = Field(default=None, max_length=500)
+    settings: GenerationSettings | None = None
+    # 前端生成请求 id；取消时调用 /ai-cancel/{request_id}，补全调用不再发起。
+    request_id: str | None = Field(default=None, max_length=64)
+
+
+class OutlineGeneratedItem(BaseModel):
+    """AI 生成的一条大纲：正文 + 模型分配的已有节点。只做预览，不落库。"""
+
+    text: str
+    node_ids: list[str] = Field(default_factory=list)
+    node_titles: list[str] = Field(default_factory=list)
+
+
+class OutlineGenerateRead(BaseModel):
+    """大纲生成结果只作为预览返回，由前端应用所选后手动保存。"""
+
+    items: list[OutlineGeneratedItem]
+    warnings: list[str] = Field(default_factory=list)
+    meta: GenerationMeta
+
+
+class OutlineItemInput(BaseModel):
+    """保存时的一条：带 id 更新，不带 id 新增；`node_ids` 列出的节点归属到这一条。"""
+
+    id: str | None = Field(default=None, max_length=64)
+    text: str = Field(min_length=1, max_length=OUTLINE_ITEM_MAX_CHARS)
+    node_ids: list[str] = Field(default_factory=list, max_length=500)
+
+    @field_validator("text")
+    @classmethod
+    def _text_not_blank(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("大纲内容不能为空")
+        return cleaned
+
+
+class OutlineSaveRequest(BaseModel):
+    items: list[OutlineItemInput] = Field(max_length=60)
+
+
+class OutlineNodeRef(BaseModel):
+    """引用某条大纲的节点；`on_active_path` 表示它是否在当前路径上。"""
+
+    id: str
+    title: str
+    status: NodeStatus
+    on_active_path: bool = False
+
+
+class OutlineItemRead(BaseModel):
+    id: str
+    project_id: str
+    order_index: int
+    text: str
+    source: OutlineSource
+    nodes: list[OutlineNodeRef] = Field(default_factory=list)
+    created_at: str
+    updated_at: str
+
+
+class OutlineList(BaseModel):
+    items: list[OutlineItemRead]
+    total: int
+    active_path: list[str] = Field(default_factory=list)
 
 
 class StyleCardContext(BaseModel):
@@ -673,6 +751,8 @@ class NodeCreate(BaseModel):
     order_index: int | None = Field(default=None, ge=0)
     position_x: float | None = None
     position_y: float | None = None
+    # 12.14：手动指定属于大纲第几条；不传时子节点继承父节点、根节点取第一条。
+    outline_item_id: str | None = Field(default=None, max_length=64)
 
     @field_validator("title", "summary")
     @classmethod
@@ -704,6 +784,8 @@ class NodeUpdate(BaseModel):
     # 12.11 收尾：补丁的 add_event 未落到正文时的作者选择。
     # register = 仍然登记；discard = 丢弃补丁只保存正文；cancel = 不保存。
     patch_not_applied_action: Literal["register", "discard", "cancel"] | None = None
+    # 12.14：节点属于大纲第几条；显式传 null 表示改为未归属。
+    outline_item_id: str | None = Field(default=None, max_length=64)
 
     @field_validator("title", "summary")
     @classmethod
@@ -767,12 +849,17 @@ class CandidateGenerateRequest(BaseModel):
 
 
 class CandidateDraft(BaseModel):
-    """模型返回的单个候选；`purpose` 可选。"""
+    """模型返回的单个候选；`purpose` 可选。
+
+    `outline_step`（12.14）是候选对自己大纲归属的报数：`stay` 还在当前条、
+    `advance` 进入下一条；非法值由服务端按 `stay` 处理并计入 warnings。
+    """
 
     title: str = Field(min_length=1)
     summary: str = Field(min_length=1)
     core: str | None = None
     purpose: str | None = None
+    outline_step: str | None = None
 
 
 class CandidateListRead(BaseModel):
@@ -783,6 +870,8 @@ class CandidateListRead(BaseModel):
     kept_with_children: int = 0
     # 部分成功：模型返回但被跳过的非法/重复候选数。
     skipped: int = 0
+    # 12.14：大纲归属的回退说明（例如最后一条不能再往后走）；只提示不阻断。
+    warnings: list[str] = Field(default_factory=list)
 
 
 class NodeRead(BaseModel):
@@ -807,6 +896,8 @@ class NodeRead(BaseModel):
     created_at: str
     updated_at: str
     is_placeholder: bool = False
+    # 12.14：属于大纲第几条；未归属为 null。
+    outline_item_id: str | None = None
 
 
 class NodeSaveRead(NodeRead):
@@ -1041,6 +1132,52 @@ def node_to_read(node: Node) -> NodeRead:
         created_at=node.created_at,
         updated_at=node.updated_at,
         is_placeholder=bool(node.is_placeholder),
+        outline_item_id=node.outline_item_id,
+    )
+
+
+def outline_item_to_read(
+    item: OutlineItem, nodes: list[Node], active_path_ids: set[str]
+) -> OutlineItemRead:
+    """大纲条目 ORM → API 读模型；`nodes` 是引用该条的全部节点。"""
+    return OutlineItemRead(
+        id=item.id,
+        project_id=item.project_id,
+        order_index=int(item.order_index or 0),
+        text=item.text,
+        source=item.source,
+        nodes=[
+            OutlineNodeRef(
+                id=node.id,
+                title=node.title,
+                status=node.status,
+                on_active_path=node.id in active_path_ids,
+            )
+            for node in nodes
+        ],
+        created_at=item.created_at,
+        updated_at=item.updated_at,
+    )
+
+
+def outline_to_list(
+    items: list[OutlineItem],
+    nodes: list[Node],
+    active_path: list[Node],
+) -> OutlineList:
+    """按顺序输出大纲，并把节点归到各自的条目下。"""
+    active_path_ids = {node.id for node in active_path}
+    by_item: dict[str, list[Node]] = {}
+    for node in sorted(nodes, key=lambda item: (item.created_at, item.id)):
+        if node.outline_item_id:
+            by_item.setdefault(node.outline_item_id, []).append(node)
+    return OutlineList(
+        items=[
+            outline_item_to_read(item, by_item.get(item.id, []), active_path_ids)
+            for item in items
+        ],
+        total=len(items),
+        active_path=[node.id for node in active_path],
     )
 
 

@@ -119,9 +119,12 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 - **v0.2 V1.2 前置 · 故事事实生成/同步/冲突（2026-11-29）**：后端新增 `llm/story_bible.py`（plan/sync/audit prompt + 8000 字路径预算）、`services/story_bible.py`（六字段校验、同步只增补、审计归一化、retcon 台账版本），`story-bible:generate` 增加 `mode="plan"`，新增 `story-bible:sync` / `story-bible:audit`；`projects.story_bible_meta_json` 存 `planned_fields` / `retcon_from_node` / `last_audited_at`，旧 SQLite 自动补列；`render_story_facts` 按计划渲染。前端设置页按当前路径有无正文切换「生成故事事实 / 同步正文」，plan 走 compact Brief，sync 显示章节数/字数；预览左旧右新、逐字段勾选、应用所选；有正文手动保存先 audit，冲突四选一（以正文为准 / retcon / 去改正文 / 这是计划）。不做待裁决队列，不加正文保存门禁。后端 **270 passed**；前端 build/lint 通过；Edge + Playwright 设置页 E2E **29/29**，非预期 console/失败请求 0。实现偏差见设计说明第 11 章。2026-11-29 真实 DeepSeek sync / audit 冒烟 PASS（2 次调用 / 4156 tokens）；retcon UI E2E 32/32（fake provider + 临时库，取消不落库）。
 - **v0.2 · AI 文本生成审计与加固（2026-11-29）**：完成 5 面审计并修复 4 批 + 1 热修（6 个本地 commit，未 push）；方向建议 6a/6b 拆分、门禁两阶段与 warning 不 block、预算 20000/输出 8000/失败回退、长文分段润色（真实复测 7579→7552 字，99.6%）、后台看门狗/无变化自动成功/独立执行器、AI 信号量+deadline、保存版本/取消/保存锁、分镜替换追加/设定卡合并/候选部分成功/故事事实审计回退。后端 **336 passed**；前端 build/lint 通过（8 条既有 warning）；真实模型初测 10 次调用 0 失败。无正文 plan 六字段非空；sync 仍允许空。未修：B 组（fake provider 静默、预检 fail-open）、M2、QG-6；新前端流程未跑浏览器 E2E。
 - **v0.2 · 叙述粒度与候选分支（2026-11-30）**：AI 写作设置新增叙述粒度（概述/场景/混合，默认场景；概述 400–700、场景 1000–1800、混合 800–1400）；修复 `uses_overview` 使场景/混合不再走 2–5 句短 prompt。候选 summary 改 150–300 字（触发→阻碍→转折→钩子），core 改为状态变化；注入台账 + 当前路径前两章全文；校验 summary ≥80、core ≥5，不合格跳过。后端 **340 passed**；前端 build/lint 通过；真实模型 3 条候选 314/294/303 字，场景正文 1562 字，默认 3001 字（观察项）；粒度开关/候选卡未跑浏览器 E2E。
+- **大纲（2026-11-30，设计说明 12.14）**：新增第 2 步「大纲」页（步骤条 7 → 8）；`outline_items` 表 + `nodes.outline_item_id`（旧库自动补列）；一条大纲由多个节点共同完成，大纲是方向不是锁死。`POST outline:generate` 只预览（读故事事实 + 当前路径 + AI 写作设置；返回条目与已有节点归属、`warnings`），预览逐条勾选 → 应用回填草稿 → 保存落库；`PUT outline` 整体保存。候选生成注入「大纲块」（全部条目 + 当前条 + 下一条），候选以 `outline_step`（stay / advance）报数并写入归属，越界只提示不阻断；开篇候选归属第一条；手动子节点继承父节点；节点详情「所属大纲」可改；正文 ContextPack 新增「本章所属大纲」P0 块。fake provider 支持 `outline` 任务。后端 **360 passed**；前端 build/lint 通过（8 条既有 warning，无新增）；Edge E2E **30/30**（fake provider + 临时库）；真实 DeepSeek 冒烟 2 次调用通过（15 条大纲；候选围绕当前条）。未做：续写大纲、自动检查偏离、导出带大纲；真实模型下 `advance` 触发比例待复测。
 
 ## 协作规则
 
+- 版本号（2026-12-01 起）：当前 **v1.0.0**（`git tag v1.0.0`）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.0.1）；新功能（如大纲第二版）→ 中间位 +1（1.1.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。
+- 用户确认后才 commit；未确认的改动留在工作区。
 - 动手前先读设计说明；先给计划，确认后再改代码。
 - 不自行扩大范围；要加功能先问。
 - 先跑通一条竖切，再做 polish；不要先做“大而全”。

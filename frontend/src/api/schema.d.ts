@@ -206,6 +206,53 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/outline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Outline
+         * @description 大纲列表 + 每条下引用的节点。
+         */
+        get: operations["get_outline_api_v1_projects__project_id__outline_get"];
+        /**
+         * Save Outline
+         * @description 整体保存：带 id 更新、不带 id 新增、缺席删除；节点归属随 `node_ids`。
+         */
+        put: operations["save_outline_api_v1_projects__project_id__outline_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/outline:generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Outline
+         * @description AI 生成整部故事的大纲；只返回预览，不落库。
+         *
+         *     读故事事实、标题/灵感、当前路径与 AI 写作设置；至少要有灵感或一句话梗概。
+         *     有效条目不足时补全一次，仍不足返回 502 `OUTLINE_TOO_FEW`。
+         */
+        post: operations["generate_outline_api_v1_projects__project_id__outline_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/tree": {
         parameters: {
             query?: never;
@@ -1114,6 +1161,8 @@ export interface components {
              * @default 0
              */
             skipped: number;
+            /** Warnings */
+            warnings?: string[];
         };
         /**
          * ConflictRead
@@ -1768,6 +1817,8 @@ export interface components {
             position_x?: number | null;
             /** Position Y */
             position_y?: number | null;
+            /** Outline Item Id */
+            outline_item_id?: string | null;
         };
         /** NodeEndingUpdate */
         NodeEndingUpdate: {
@@ -1828,6 +1879,8 @@ export interface components {
              * @default false
              */
             is_placeholder: boolean;
+            /** Outline Item Id */
+            outline_item_id?: string | null;
         };
         /** NodeRevisionList */
         NodeRevisionList: {
@@ -1908,6 +1961,8 @@ export interface components {
              * @default false
              */
             is_placeholder: boolean;
+            /** Outline Item Id */
+            outline_item_id?: string | null;
             ledger_sync?: components["schemas"]["LedgerSyncJobRead"] | null;
         };
         /** NodeUpdate */
@@ -1941,6 +1996,107 @@ export interface components {
             allow_empty?: boolean | null;
             /** Patch Not Applied Action */
             patch_not_applied_action?: ("register" | "discard" | "cancel") | null;
+            /** Outline Item Id */
+            outline_item_id?: string | null;
+        };
+        /**
+         * OutlineGenerateRead
+         * @description 大纲生成结果只作为预览返回，由前端应用所选后手动保存。
+         */
+        OutlineGenerateRead: {
+            /** Items */
+            items: components["schemas"]["OutlineGeneratedItem"][];
+            /** Warnings */
+            warnings?: string[];
+            meta: components["schemas"]["GenerationMeta"];
+        };
+        /** OutlineGenerateRequest */
+        OutlineGenerateRequest: {
+            /** Instruction */
+            instruction?: string | null;
+            settings?: components["schemas"]["GenerationSettings"] | null;
+            /** Request Id */
+            request_id?: string | null;
+        };
+        /**
+         * OutlineGeneratedItem
+         * @description AI 生成的一条大纲：正文 + 模型分配的已有节点。只做预览，不落库。
+         */
+        OutlineGeneratedItem: {
+            /** Text */
+            text: string;
+            /** Node Ids */
+            node_ids?: string[];
+            /** Node Titles */
+            node_titles?: string[];
+        };
+        /**
+         * OutlineItemInput
+         * @description 保存时的一条：带 id 更新，不带 id 新增；`node_ids` 列出的节点归属到这一条。
+         */
+        OutlineItemInput: {
+            /** Id */
+            id?: string | null;
+            /** Text */
+            text: string;
+            /** Node Ids */
+            node_ids?: string[];
+        };
+        /** OutlineItemRead */
+        OutlineItemRead: {
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /** Order Index */
+            order_index: number;
+            /** Text */
+            text: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "ai" | "human";
+            /** Nodes */
+            nodes?: components["schemas"]["OutlineNodeRef"][];
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /** OutlineList */
+        OutlineList: {
+            /** Items */
+            items: components["schemas"]["OutlineItemRead"][];
+            /** Total */
+            total: number;
+            /** Active Path */
+            active_path?: string[];
+        };
+        /**
+         * OutlineNodeRef
+         * @description 引用某条大纲的节点；`on_active_path` 表示它是否在当前路径上。
+         */
+        OutlineNodeRef: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "candidate" | "selected" | "branch";
+            /**
+             * On Active Path
+             * @default false
+             */
+            on_active_path: boolean;
+        };
+        /** OutlineSaveRequest */
+        OutlineSaveRequest: {
+            /** Items */
+            items: components["schemas"]["OutlineItemInput"][];
         };
         /**
          * PatchEvidence
@@ -3225,6 +3381,107 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StyleOptionsRead"];
+                };
+            };
+        };
+    };
+    get_outline_api_v1_projects__project_id__outline_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutlineList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_outline_api_v1_projects__project_id__outline_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutlineSaveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutlineList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_outline_api_v1_projects__project_id__outline_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OutlineGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutlineGenerateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
