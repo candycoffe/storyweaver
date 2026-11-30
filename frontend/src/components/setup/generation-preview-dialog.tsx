@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { RefreshCw } from 'lucide-react'
+import { Loader2, RefreshCw } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -47,11 +47,18 @@ interface GenerationPreviewDialogProps {
   evidence?: Record<string, string>
   /** 只把勾选字段写回表单；由调用方关闭弹窗。 */
   onApply: (selected: Record<string, unknown>) => void
+  /** 重新跑一次同样的生成；新结果会替换本弹窗内容，弹窗保持打开。 */
+  onRegenerate?: () => void | Promise<void>
+  /** 重新生成进行中：禁用全部操作，避免用旧结果写表单。 */
+  isRegenerating?: boolean
+  /** 重新生成的失败提示；留在弹窗内展示。 */
+  regenerateError?: string | null
 }
 
 /**
  * 故事事实预览：左旧值只读、右新值可编辑；逐字段勾选「采用」。
  * 默认只勾有变化的字段；恢复 AI 原文不改变勾选。
+ * 结果不满意可就地「重新生成」，不必退出弹窗重走一遍。
  */
 export function GenerationPreviewDialog({
   open,
@@ -61,6 +68,9 @@ export function GenerationPreviewDialog({
   oldData,
   evidence,
   onApply,
+  onRegenerate,
+  isRegenerating = false,
+  regenerateError,
 }: GenerationPreviewDialogProps) {
   if (!open) {
     return null
@@ -73,6 +83,9 @@ export function GenerationPreviewDialog({
       oldData={oldData}
       evidence={evidence}
       onApply={onApply}
+      onRegenerate={onRegenerate}
+      isRegenerating={isRegenerating}
+      regenerateError={regenerateError}
     />
   )
 }
@@ -84,6 +97,9 @@ interface PreviewSessionProps {
   oldData?: Record<string, string>
   evidence?: Record<string, string>
   onApply: (selected: Record<string, unknown>) => void
+  onRegenerate?: () => void | Promise<void>
+  isRegenerating: boolean
+  regenerateError?: string | null
 }
 
 /** 单次打开期间的预览：编辑值、勾选状态随弹窗卸载自然清空。 */
@@ -94,6 +110,9 @@ function PreviewSession({
   oldData,
   evidence,
   onApply,
+  onRegenerate,
+  isRegenerating,
+  regenerateError,
 }: PreviewSessionProps) {
   const fields = PREVIEW_FIELDS.filter((field) => field.key in data)
   const initialValues = fieldValues(data)
@@ -254,16 +273,43 @@ function PreviewSession({
           })}
         </div>
 
-        <div className="flex flex-wrap justify-end gap-2">
+        {regenerateError ? (
+          <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+            {regenerateError}
+          </p>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {onRegenerate ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="mr-auto"
+              disabled={isRegenerating}
+              onClick={() => void onRegenerate()}
+            >
+              {isRegenerating ? (
+                <Loader2 className="animate-spin" aria-hidden="true" />
+              ) : (
+                <RefreshCw aria-hidden="true" />
+              )}
+              {isRegenerating ? '重新生成中…' : '重新生成'}
+            </Button>
+          ) : null}
           <Button
             type="button"
             variant="outline"
+            disabled={isRegenerating}
             onClick={() => onOpenChange(false)}
           >
             取消
           </Button>
           {selectedCount > 0 ? (
-            <Button type="button" onClick={applySelected}>
+            <Button
+              type="button"
+              disabled={isRegenerating}
+              onClick={applySelected}
+            >
               应用所选（{selectedCount}/{fields.length}）
             </Button>
           ) : null}

@@ -244,6 +244,8 @@ interface GenerationPreview {
   oldData?: Record<string, string>
   evidence?: Record<string, string>
   onApply: (edited: Record<string, unknown>) => void
+  /** 就地重跑同一个生成；结果只替换弹窗内容，不写库。 */
+  onRegenerate?: () => Promise<void>
 }
 
 interface PendingConflict {
@@ -269,6 +271,10 @@ function SetupForm({ project }: { project: Project }) {
     null,
   )
   const [preview, setPreview] = useState<GenerationPreview | null>(null)
+  // 预览弹窗里「重新生成」的状态；与页面级 generationError 分开，弹窗打开时仍可见。
+  const [regenerateError, setRegenerateError] = useState<string | null>(null)
+  // 每重新生成一次 +1，用作弹窗 key，让编辑值与勾选重置为默认。
+  const [previewVersion, setPreviewVersion] = useState(0)
   const [bibleDialogOpen, setBibleDialogOpen] = useState(false)
   const [syncConfirmOpen, setSyncConfirmOpen] = useState(false)
   const [conflict, setConflict] = useState<PendingConflict | null>(null)
@@ -548,6 +554,7 @@ function SetupForm({ project }: { project: Project }) {
         data: result.story_bible as Record<string, unknown>,
         oldData: oldBible,
         onApply: applyBibleSelection,
+        onRegenerate: handleRegenerateBible,
       })
     } catch (error) {
       setGenerationError(readableError(error, '生成故事事实失败，请稍后重试'))
@@ -571,9 +578,62 @@ function SetupForm({ project }: { project: Project }) {
         oldData: bibleFromValues(getValues()),
         evidence: result.evidence as Record<string, string>,
         onApply: applyBibleSelection,
+        onRegenerate: handleRegenerateSync,
       })
     } catch (error) {
       setGenerationError(readableError(error, '同步正文失败，请稍后重试'))
+    }
+  }
+
+  /**
+   * 预览弹窗里的「重新生成」：结果只替换弹窗内容，不碰表单。
+   * 失败留在弹窗内提示，不退出，避免辛苦写的内容被一次网络抖动赶走。
+   */
+  async function handleRegenerateBible() {
+    setRegenerateError(null)
+    try {
+      // 重新生成前不再保存表单：用户可能已经在预览里改了值，
+      // 这里只按已保存的故事事实重跑，避免弹窗内容与保存值互相打架。
+      const result = await generateBible.mutateAsync({ projectId: project.id })
+      setPreview((current) =>
+        current
+          ? {
+              ...current,
+              data: result.story_bible as Record<string, unknown>,
+              evidence: undefined,
+            }
+          : current,
+      )
+      setPreviewVersion((version) => version + 1)
+    } catch (error) {
+      setRegenerateError(
+        readableError(error, '重新生成失败，请稍后重试'),
+      )
+    }
+  }
+
+  /** 同步正文的重新生成：重新提取一次，仍然只进预览。 */
+  async function handleRegenerateSync() {
+    setRegenerateError(null)
+    try {
+      const result = await syncBible.mutateAsync(project.id)
+      const additions = result.additions ?? {}
+      if (result.no_changes || Object.keys(additions).length === 0) {
+        setRegenerateError('这次没有提出可补充的新事实；可以取消后手动修改。')
+        return
+      }
+      setPreview((current) =>
+        current
+          ? {
+              ...current,
+              data: additions as Record<string, unknown>,
+              evidence: result.evidence as Record<string, string>,
+            }
+          : current,
+      )
+      setPreviewVersion((version) => version + 1)
+    } catch (error) {
+      setRegenerateError(readableError(error, '重新生成失败，请稍后重试'))
     }
   }
 
@@ -838,10 +898,13 @@ function SetupForm({ project }: { project: Project }) {
 
       {preview ? (
         <GenerationPreviewDialog
+          // 每次新结果换一个 key：重新生成后编辑值与勾选回到默认，不会残留上一批。
+          key={`preview-${previewVersion}`}
           open={true}
           onOpenChange={(open) => {
             if (!open) {
               setPreview(null)
+              setRegenerateError(null)
             }
           }}
           title={preview.title}
@@ -849,6 +912,9 @@ function SetupForm({ project }: { project: Project }) {
           oldData={preview.oldData}
           evidence={preview.evidence}
           onApply={preview.onApply}
+          onRegenerate={preview.onRegenerate}
+          isRegenerating={generateBible.isPending || syncBible.isPending}
+          regenerateError={regenerateError}
         />
       ) : null}
 

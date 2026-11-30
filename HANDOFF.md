@@ -19,11 +19,12 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - 12.13 设置页 29/29；
   - 12.13 retcon UI E2E 32/32（fake provider + 临时库；取消不发 PATCH、不写库）；
   - 12.14 大纲 30/30（fake provider + 临时库；脚本 `D:\tmp\storyweaver-e2e\outline-e2e.cjs`）；
+  - 12.15 故事事实预览重新生成 14/14 + 同步正文 12/12 + 失败注入 7/7（脚本 `regen-e2e.cjs` / `regen-sync-e2e.cjs` / `regen-error-e2e.cjs`，端口 8015）；
   - 非预期 console 错误 0、非预期失败请求 0。
 - **真实 DeepSeek**：12.12 gate 保存冒烟通过（1 次调用，7 事实 + 1 关系 + 2 伏笔）；12.13 的 sync / audit **已跑真实 DeepSeek 冒烟**（deepseek-flash，2 次调用 / 4156 tokens，均 success 无重试；限制见 §4）；12.14 大纲 **已跑真实冒烟**（deepseek-flash，真实库副本的「怪物」项目，2 次调用 / 6978 tokens：15 条大纲 + 带大纲候选 3 条；限制见 §4）。
 - **真实模型小矩阵（AI 文本生成加固后，2026-11-29）**：10 次调用、0 失败；prompt 22,641 / completion 5,249 tokens。短章起草 PASS（548 字 / 4.41s / 1 warning / 0 冲突）；长文润色修复前 7579→3519 字（46.4%），修复后 7579→7552 字（99.6%）；6a/6b 方向各 5 条 PASS；输出净化 PASS；无变化台账任务 succeeded，但样本仍提取出事实，`no_changes=true` 未被真实样本覆盖。限制见 §4。
 - **真实模型验证（叙述粒度 + 候选分支，2026-11-30）**：3 条候选 summary **314 / 294 / 303 字**，core 84 / 92 / 105 字；选中一条场景式正文 **1562 字**；默认设置正文 **3001 字**（≥1000，但超过 1800 软上限）；5 次调用、0 失败、13,338 tokens；无围栏/标题/自检旁白。
-- **工作区**：分支 `w1/loop`，无远程仓库（只存在本地）。**v1.0.0** = tag `v1.0.0`（2026-12-01），包含大纲功能 commit `ac90c8e` 与本次文档 commit；此前的 AI 文本生成加固 6 个 commit + 故事事实非空 + 叙述粒度/候选分支（`ea41ae6` / `17a74e9` / `8e4564a` / `ed7a48a` / `007a407` / `8f856ba` / `acc7846` / `3ffd611`）都在其下。版本号规则见 `CLAUDE.md` 协作规则（三处一致 + 同名 tag）。`git status` 仍有三项 `research/` 未跟踪（两份 workflow HTML + `research/gh/`），不属于功能提交；需要时单独处理。
+- **工作区**：分支 `w1/loop`，无远程仓库（只存在本地）。**v1.0.0** = tag `v1.0.0`（2026-12-01），包含大纲功能 commit `ac90c8e` 与随后文档 commit；**v1.0.1**（2026-12-01）为故事事实预览「重新生成」按钮（设计说明 12.15，仅前端）。此前的 AI 文本生成加固 6 个 commit + 故事事实非空 + 叙述粒度/候选分支（`ea41ae6` / `17a74e9` / `8e4564a` / `ed7a48a` / `007a407` / `8f856ba` / `acc7846` / `3ffd611`）都在其下。版本号规则见 `CLAUDE.md` 协作规则（三处一致 + 同名 tag）。`git status` 仍有三项 `research/` 未跟踪（两份 workflow HTML + `research/gh/`），不属于功能提交；需要时单独处理。
 - **PPT**：`D:\Agent\diagrams\storyweaver-context-matrix-ppt.html` 已 5 页（封面 / 矩阵 / 详细流程 / 大白话流程 / 口径页）；第 3 页「12.12 保存门禁」已标为已落地。另有一份 12 按钮 deck：`D:\Agent\diagrams\storyweaver-ai-buttons-ppt.html`。
 
 ## 2. 已完成（按时间）
