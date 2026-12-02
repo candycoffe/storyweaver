@@ -98,7 +98,7 @@ export function HelpDialog({
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="搜索：方向冲突、候选、导出、设定集…"
+          placeholder="搜索：方向冲突、候选、导出、视觉设定…"
           aria-label="搜索使用说明"
         />
 

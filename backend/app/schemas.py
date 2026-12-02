@@ -10,7 +10,7 @@ import hashlib
 import json
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.models import (
     CharacterRelation,
@@ -55,7 +55,9 @@ class GenerationSettings(BaseModel):
     limits: str | None = Field(default=None, max_length=2000)
     reference_text: str | None = Field(default=None, max_length=4000)
     reference_node_ids: list[str] = Field(default_factory=list)
-    reference_setting_ids: list[str] = Field(default_factory=list)
+    # 12.15：`reference_setting_ids` 已删除。设定卡只讲「长什么样」，属于分镜层；
+    # 正文已由故事事实 + 叙事台账双 P0 注入，再塞一份设定卡描述会形成第三份
+    # 无同步的人物设定。旧项目 JSON 里残留该键时按 extra="ignore" 静默丢弃。
     # 正文叙述粒度：概述式短稿 / 场景式长稿 / 混合。默认场景式。
     granularity: Literal["summary", "scene", "mixed"] = "scene"
 
@@ -81,11 +83,23 @@ class StyleConflictRead(BaseModel):
     reason: str
 
 
+class ShotSlotRead(BaseModel):
+    """分镜受控槽位（景别/角度/运镜/焦段/光线/构图/节拍）。"""
+
+    id: str
+    label: str
+    options: list[str]
+    note: str = ""
+
+
 class StyleOptionsRead(BaseModel):
     boards: list[StyleOptionBoardRead]
     prohibitions: list[str]
     default_prohibitions: list[str]
     conflicts: list[StyleConflictRead]
+    # 12.15：分镜下拉直接消费，避免前后端各写一份枚举。
+    shot_slots: list[ShotSlotRead] = Field(default_factory=list)
+    negative_baseline: list[str] = Field(default_factory=list)
 
 
 class StyleProfileMatchRequest(BaseModel):
@@ -484,6 +498,19 @@ class ReferenceImage(BaseModel):
     uploaded_at: str
 
 
+class LockWord(BaseModel):
+    """连戏锁：跨镜一致性的唯一凭据。
+
+    `words` 必须原样出现在提示词主体/环境块里，模型不许改写；
+    `controls` 声明这条锁负责哪几个视觉维度（用于参考图绑定与控制职责标注）。
+    """
+
+    id: str | None = Field(default=None, max_length=64)
+    label: str | None = Field(default=None, max_length=120)
+    words: str = Field(min_length=1, max_length=300)
+    controls: list[str] = Field(default_factory=list)
+
+
 class SettingItemCreate(BaseModel):
     type: SettingType
     name: str = Field(min_length=1, max_length=100)
@@ -494,6 +521,11 @@ class SettingItemCreate(BaseModel):
     traits: dict[str, Any] | None = None
     three_view_prompt: str | None = None
     view_prompts: dict[str, Any] | None = None
+    # 参考图随卡一起建：分两步（先建卡再传图）会让「建完发现图没上去」
+    # 变成常态，而参考图是参考图绑定的唯一来源。
+    reference_images: list[ReferenceImage] | None = None
+    # 12.15：连戏锁词表；跨镜一致性靠锁定词原样粘贴。
+    lock_words: list[LockWord] | None = None
     tags: list[str] | None = None
 
     @field_validator("name")
@@ -514,6 +546,8 @@ class SettingItemUpdate(BaseModel):
     traits: dict[str, Any] | None = None
     three_view_prompt: str | None = None
     view_prompts: dict[str, Any] | None = None
+    reference_images: list[ReferenceImage] | None = None
+    lock_words: list[LockWord] | None = None
     tags: list[str] | None = None
 
     @field_validator("name")
@@ -535,6 +569,7 @@ class SettingItemRead(BaseModel):
     three_view_prompt: str | None
     view_prompts: dict[str, Any] | None
     reference_images: list[ReferenceImage]
+    lock_words: list["LockWord"]
     tags: list[str]
     created_at: str
     updated_at: str
@@ -555,6 +590,173 @@ class SettingGenerateRead(BaseModel):
     meta: GenerationMeta
 
 
+class SettingCandidateSources(BaseModel):
+    """候选的「为什么推荐它」证据，供人判断。"""
+
+    facts: int = 0
+    relations: int = 0
+    events: int = 0
+    first_node_title: str | None = None
+    example_facts: list[str] = Field(default_factory=list)
+
+
+class SettingCandidateExisting(BaseModel):
+    """命中的已有卡；`matched_by` 区分命中名字还是别名。"""
+
+    item_id: str
+    name: str
+    matched_by: Literal["name", "alias"]
+
+
+class SettingCandidateConflict(BaseModel):
+    """名字包含关系提示；不合并、不拦截。"""
+
+    name: str
+    item_id: str | None = None
+
+
+class SettingCandidate(BaseModel):
+    """一条建卡候选。全部字段只读，落库时只用 name + type。"""
+
+    key: str
+    name: str
+    variants: list[str] = Field(default_factory=list)
+    suggested_type: SettingType | None = None
+    type_conflict: bool = False
+    score: int = 0
+    tier: Literal["hot", "warm", "cold"] = "cold"
+    default_checked: bool = False
+    existing: SettingCandidateExisting | None = None
+    conflicts: list[SettingCandidateConflict] = Field(default_factory=list)
+    sources: SettingCandidateSources = Field(default_factory=SettingCandidateSources)
+
+
+class SettingCandidateStats(BaseModel):
+    total_entities: int = 0
+    already_exists: int = 0
+    world_skipped: int = 0
+    type_unknown: int = 0
+    default_selected: int = 0
+
+
+class SettingCandidateList(BaseModel):
+    items: list[SettingCandidate] = Field(default_factory=list)
+    stats: SettingCandidateStats = Field(default_factory=SettingCandidateStats)
+
+
+class SettingBulkItem(BaseModel):
+    """批量建卡只接受 type + name。
+
+    `extra="forbid"` 是刻意的：如果客户端多传了 description 或 lock_words，
+    静默丢弃会让人以为写进去了；直接 422 才能让边界被发现。
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    type: SettingType
+    name: str = Field(min_length=1, max_length=100)
+
+    @field_validator("name")
+    @classmethod
+    def _name_not_blank(cls, value: str) -> str:
+        cleaned = _clean_required(value)
+        assert cleaned is not None
+        return cleaned
+
+
+class SettingBulkRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    # 上限 100：一次勾错建出上千张卡的清理成本远超功能收益。
+    items: list[SettingBulkItem] = Field(min_length=1, max_length=100)
+
+
+class SettingBulkSkipped(BaseModel):
+    name: str
+    reason: Literal["DUPLICATE_EXISTING", "DUPLICATE_IN_REQUEST"]
+
+
+class SettingBulkResult(BaseModel):
+    created: list[SettingItemRead] = Field(default_factory=list)
+    skipped: list[SettingBulkSkipped] = Field(default_factory=list)
+
+
+class ReferenceBinding(BaseModel):
+    """一镜对一张参考图的绑定：图和它负责控制什么。
+
+    `source` 区分「按引用推导出来的」和「人工加上去的」：
+    重装配时只覆盖 `derived` 的条目，`manual` 的保留——
+    否则用户每调一次绑定，一装配就被悄悄改回去。
+    """
+
+    setting_item_id: str
+    image: str
+    role: str = "reference"
+    controls: list[str] = Field(default_factory=list)
+    order: int = 1
+    source: Literal["derived", "manual"] = "derived"
+
+
+class ShotIssue(BaseModel):
+    level: Literal["error", "warning"]
+    code: str
+    shot_id: str | None = None
+    shot_index: int | None = None
+    field: str | None = None
+    message: str
+    fix_hint: str | None = None
+
+
+class ShotChecks(BaseModel):
+    """一镜最近一次门禁结果；`needs_review` 为真表示多轮修复后仍有 ERROR。"""
+
+    needs_review: bool = False
+    errors: int = 0
+    warnings: int = 0
+    issues: list[ShotIssue] = Field(default_factory=list)
+    checked_at: str | None = None
+    revision: str | None = None
+
+
+class ShotChecksRead(BaseModel):
+    """一个项目的全部分镜检查结果。"""
+
+    checks: ShotChecks
+    shots: dict[str, ShotChecks] = Field(default_factory=dict)
+    path_covered: int = 0
+    path_total: int = 0
+
+
+class ShotPlanRequest(BaseModel):
+    """后台拆镜入参。"""
+
+    replace_existing: bool = True
+    mode: ShotGenerateMode = "handoff"
+    instruction: str | None = Field(default=None, max_length=500)
+    # 给默认值，前端不必关心这个数字；只在特殊场景（如小批量试跑）才传。
+    token_budget: int = Field(default=60_000, ge=1000, le=500_000)
+
+
+class ShotPlanJobRead(BaseModel):
+    """拆镜任务进度；前端轮询这个。"""
+
+    id: str
+    project_id: str
+    status: str
+    total_batches: int
+    completed_batches: int
+    total_shots: int
+    tokens_used: int
+    token_budget: int
+    needs_review: int
+    last_error_code: str | None = None
+    last_error_message: str | None = None
+    started_at: str | None = None
+    heartbeat_at: str | None = None
+    created_at: str
+    finished_at: str | None = None
+
+
 class ShotRead(BaseModel):
     id: str
     project_id: str
@@ -573,6 +775,17 @@ class ShotRead(BaseModel):
     negative_prompt: str | None
     mode: ShotMode
     continuity_note: str | None
+    # 12.15：结构化分镜字段。
+    scene_no: int | None = None
+    beat: str | None = None
+    camera_motion: str | None = None
+    focal_length: str | None = None
+    start_state: str | None = None
+    end_state: str | None = None
+    prompt_blocks: dict[str, Any] | None = None
+    checks: ShotChecks | None = None
+    reference_bindings: list[ReferenceBinding] = Field(default_factory=list)
+    approved_at: str | None = None
     created_at: str
     updated_at: str
 
@@ -597,6 +810,13 @@ class ShotCreate(BaseModel):
     negative_prompt: str | None = None
     mode: ShotMode = "prompt"
     continuity_note: str | None = None
+    # 12.15：结构化分镜字段，手工建镜时也要能填。
+    scene_no: int | None = None
+    beat: str | None = None
+    camera_motion: str | None = None
+    focal_length: str | None = None
+    start_state: str | None = None
+    end_state: str | None = None
 
 
 class ShotUpdate(BaseModel):
@@ -614,6 +834,15 @@ class ShotUpdate(BaseModel):
     negative_prompt: str | None = None
     mode: ShotMode | None = None
     continuity_note: str | None = None
+    # 12.15：结构化分镜字段。prompt_blocks/checks/reference_bindings/
+    # approved_at 不在此处——它们由装配、门禁与锁定流程独占写入，
+    # 允许前端 PATCH 会让「锁定后不可改」形同虚设。
+    scene_no: int | None = None
+    beat: str | None = None
+    camera_motion: str | None = None
+    focal_length: str | None = None
+    start_state: str | None = None
+    end_state: str | None = None
 
 
 class ShotGenerateRequest(BaseModel):
@@ -627,6 +856,8 @@ class ShotGenerateRequest(BaseModel):
 class ShotGenerateRead(BaseModel):
     shots: list[ShotRead]
     meta: GenerationMeta
+    # 重生成时跳过的已锁镜头 id。不返回的话，人只会发现「镜数变少了」。
+    skipped_locked: list[str] = Field(default_factory=list)
 
 
 class NarrationRewriteRequest(BaseModel):
@@ -637,6 +868,37 @@ class NarrationRewriteRequest(BaseModel):
 class ShotPromptRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
     settings: GenerationSettings | None = None
+
+
+class ShotLockRequest(BaseModel):
+    """锁定/解锁一镜。
+
+    `confirm` 是解锁时的二次确认标记：已锁镜头可能已经出过图，
+    误点解锁会让后续重生成覆盖人工审过的内容。
+    """
+
+    confirm: bool = False
+
+
+class ShotLockResult(BaseModel):
+    """批量锁定/解锁的结果。
+
+    锁定是有副作用的过滤操作（部分镜可能因门禁未过而被跳过），
+    所以不能只返回列表——前端要能告诉人「为什么少了几个」。
+    """
+
+    shots: list[ShotRead] = Field(default_factory=list)
+    locked: int = 0
+    skipped: list[str] = Field(default_factory=list)
+
+
+class ShotBindingAdd(BaseModel):
+    """手工给一镜加一张参考图。加进来的记为 `manual`，装配不会覆盖。"""
+
+    setting_item_id: str
+    image: str = Field(min_length=1)
+    role: str = "reference"
+    controls: list[str] = Field(default_factory=list)
 
 
 class ShotReorderRequest(BaseModel):
@@ -663,6 +925,11 @@ class ExportCheckRead(BaseModel):
     missing_content_nodes: list[str]
     missing_prompt_shots: list[int]
     warnings: list[str]
+    # 12.15：三项确定性阻断（覆盖 / 块齐全 / 引用存在）；非空即拒绝导出。
+    blocking_errors: list[str] = Field(default_factory=list)
+    blocking_codes: list[str] = Field(default_factory=list)
+    path_covered: int = 0
+    path_total: int = 0
 
 
 def load_json(raw: str | None) -> dict[str, Any] | None:
@@ -1051,6 +1318,9 @@ def revision_to_read(revision: NodeRevision) -> NodeRevisionRead:
 
 def shot_to_read(shot: Shot) -> ShotRead:
     character_ids = load_json_value(shot.character_ids_json)
+    blocks = load_json_value(getattr(shot, "prompt_blocks_json", None))
+    checks = load_json_value(getattr(shot, "checks_json", None))
+    bindings = load_json_value(getattr(shot, "reference_bindings_json", None))
     return ShotRead(
         id=shot.id,
         project_id=shot.project_id,
@@ -1071,6 +1341,22 @@ def shot_to_read(shot: Shot) -> ShotRead:
         negative_prompt=shot.negative_prompt,
         mode=shot.mode,
         continuity_note=shot.continuity_note,
+        scene_no=shot.scene_no,
+        beat=shot.beat,
+        camera_motion=shot.camera_motion,
+        focal_length=shot.focal_length,
+        start_state=shot.start_state,
+        end_state=shot.end_state,
+        prompt_blocks=blocks if isinstance(blocks, dict) else None,
+        checks=checks if isinstance(checks, dict) else None,
+        reference_bindings=[
+            ReferenceBinding.model_validate(value)
+            for value in bindings
+            if isinstance(value, dict)
+        ]
+        if isinstance(bindings, list)
+        else [],
+        approved_at=shot.approved_at,
         created_at=shot.created_at,
         updated_at=shot.updated_at,
     )
@@ -1080,6 +1366,7 @@ def setting_item_to_read(item: SettingItem) -> SettingItemRead:
     traits = load_json_value(item.traits_json)
     view_prompts = load_json_value(item.view_prompts_json)
     reference_images = load_json_value(item.reference_images_json)
+    lock_words = load_json_value(getattr(item, "lock_words_json", None))
     tags = load_json_value(item.tags_json)
     return SettingItemRead(
         id=item.id,
@@ -1099,6 +1386,13 @@ def setting_item_to_read(item: SettingItem) -> SettingItemRead:
             if isinstance(value, dict)
         ]
         if isinstance(reference_images, list)
+        else [],
+        lock_words=[
+            LockWord.model_validate(value)
+            for value in lock_words
+            if isinstance(value, dict)
+        ]
+        if isinstance(lock_words, list)
         else [],
         tags=[value for value in tags if isinstance(value, str)]
         if isinstance(tags, list)

@@ -28,6 +28,8 @@ Thumbs.db
 
 # Claude loop logs / local state
 .claude/settings.local.json
+# 本地 agent 工作记忆（日记与临时进度，属本机状态，不入库）
+.workbuddy/
 
 # Local scratch files
 *.bak

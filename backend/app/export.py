@@ -1,18 +1,17 @@
-"""导出包：Markdown / JSON / ZIP（设计说明第 6 节）。"""
+"""导出包：Markdown / JSON / ZIP（设计说明第 6 节）。
+
+ZIP 已改由 `app.services.handoff` 产出交接包 v2（逐镜一页 + manifest + README）。
+本模块只保留数据收集、门禁检查与 md/json 渲染。
+"""
 
 from __future__ import annotations
 
-import io
 import json
-import re
-import zipfile
-from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.config import get_settings
 from app.models import Project, SettingItem, Shot, utc_now_iso
 from app.path_service import compute_active_path
 from app.schemas import (
@@ -26,7 +25,7 @@ TYPE_LABELS = {"character": "人物", "scene": "场景", "prop": "道具"}
 
 
 def collect_export_data(session: Session, project: Project) -> dict[str, Any]:
-    """收集当前路径、设定集、分镜与元信息；只导出当前路径。"""
+    """收集当前路径、视觉设定、分镜与元信息；只导出当前路径。"""
     path_nodes = compute_active_path(session, project.id)
     settings = session.scalars(
         select(SettingItem)
@@ -47,6 +46,8 @@ def collect_export_data(session: Session, project: Project) -> dict[str, Any]:
         for node in path_nodes
         if not (node.content or "").strip()
     ]
+    path_ids = {node.id for node in path_nodes}
+    covered = len({shot.node_id for shot in shots if shot.node_id in path_ids})
 
     return {
         "version": "1.0",
@@ -74,6 +75,10 @@ def collect_export_data(session: Session, project: Project) -> dict[str, Any]:
             "missing_content_nodes": missing,
             "node_count": len(path_nodes),
             "shot_count": len(shots),
+            # 12.15：导出阻断与交接包都要知道路径节点与覆盖情况。
+            "path_nodes": [{"id": node.id, "title": node.title} for node in path_nodes],
+            "path_covered": covered,
+            "path_total": len(path_nodes),
         },
     }
 
@@ -95,15 +100,19 @@ def export_check(data: dict[str, Any]) -> dict[str, Any]:
     if not data["story_bible"]:
         warnings.append("故事圣经为空，导出文档会缺少世界观与人物总览。")
     if not settings:
-        warnings.append("设定集为空，分镜提示词缺少角色/场景一致性锚点。")
+        warnings.append("视觉设定为空，分镜提示词缺少角色/场景一致性锚点。")
     if not shots:
-        warnings.append("还没有分镜，导出包只有故事与设定集。")
+        warnings.append("还没有分镜，导出包只有故事与视觉设定。")
     if missing:
         warnings.append(f"有 {len(missing)} 个节点没有正文，导出时会用摘要并标注。")
     if missing_prompts:
         warnings.append(
             f"有 {len(missing_prompts)} 个镜头缺少正向提示词：{', '.join(map(str, missing_prompts))}。"
         )
+
+    # 12.15：三项确定性阻断。改造前只检查「有没有正向提示词」，
+    # 10 个节点只生成 7 镜也能导出——交付包直接缺三场戏。
+    blocking_errors, blocking_codes = _blocking_issues(data)
     return {
         "story_bible": bool(data["story_bible"]),
         "setting_counts": counts,
@@ -111,7 +120,103 @@ def export_check(data: dict[str, Any]) -> dict[str, Any]:
         "missing_content_nodes": [item["title"] for item in missing],
         "missing_prompt_shots": missing_prompts,
         "warnings": warnings,
+        "blocking_errors": blocking_errors,
+        "blocking_codes": blocking_codes,
+        "path_covered": data["meta"].get("path_covered", 0),
+        "path_total": data["meta"].get("path_total", 0),
+        # 逐镜结果：交接包要给每一镜写「本镜检查结果」，
+        # 和导出阻断用同一份报告，避免两处判定不一致。
+        # 键名不能叫 `shots`——那个键已经是镜头列表，
+        # 同名会互相覆盖，交接包会拿到一堆检查结果当镜头用。
+        "shot_checks": _per_shot_checks(data),
     }
+
+
+def _per_shot_checks(data: dict[str, Any]) -> dict[str, Any]:
+    """按 shot_id 分组的门禁结果。
+
+    覆盖类问题（E01）没有 shot_id——它说的是「某个节点没镜头」，
+    所以归到 `""` 键下，由调用方决定放哪儿。
+    """
+    report = _run_check(data)
+    if report is None:
+        return {}
+    grouped: dict[str, Any] = {}
+    for issue in report.issues:
+        key = issue.shot_id or ""
+        entry = grouped.setdefault(
+            key,
+            {"needs_review": False, "errors": 0, "warnings": 0, "issues": []},
+        )
+        entry["issues"].append(issue.as_dict())
+        if issue.level == "error":
+            entry["errors"] += 1
+            entry["needs_review"] = True
+        else:
+            entry["warnings"] += 1
+    return grouped
+
+
+def _run_check(data: dict[str, Any]):
+    """跑一次门禁，返回 Report；没有镜头时返回 None。
+
+    单独抽出来是因为导出阻断和交接包都要这份报告——
+    两处各跑一次容易因为参数不一致而给出不同结论。
+    """
+    from app.services.shot_check import check_shots
+
+    shots = data["shots"]
+    if not shots:
+        return None
+
+    path_nodes = data["meta"].get("path_nodes") or []
+    path_ids = [item["id"] for item in path_nodes]
+
+    characters = {
+        item["id"]: item for item in data["setting_items"] if item["type"] == "character"
+    }
+    scenes = {
+        item["id"]: item for item in data["setting_items"] if item["type"] == "scene"
+    }
+    locks: dict[str, list[dict[str, Any]]] = {}
+    for item in data["setting_items"]:
+        raw = item.get("lock_words")
+        if isinstance(raw, list) and raw:
+            locks[item["id"]] = [entry for entry in raw if isinstance(entry, dict)]
+
+    enriched = []
+    for shot in shots:
+        payload = dict(shot)
+        payload["node_id"] = shot.get("node_id")
+        enriched.append(payload)
+
+    legacy = any(not shot.get("prompt_blocks") for shot in enriched)
+    return check_shots(
+        shots=enriched,
+        path_node_ids=path_ids,
+        characters=characters,
+        scenes=scenes,
+        locks_by_item=locks,
+        legacy=legacy,
+    )
+
+
+def _blocking_issues(data: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """导出前只放行三项机械可判的问题，其余都交给前端提示。"""
+    report = _run_check(data)
+    if report is None:
+        return [], []
+
+    allowed = ("E01_COVERAGE", "E02_UNKNOWN_REF", "E05_BLOCKS")
+    messages: list[str] = []
+    codes: list[str] = []
+    for issue in report.errors:
+        if issue.code not in allowed:
+            continue
+        messages.append(issue.message)
+        if issue.code not in codes:
+            codes.append(issue.code)
+    return messages, codes
 
 
 def _text(value: Any) -> str:
@@ -162,7 +267,7 @@ def render_markdown(data: dict[str, Any]) -> str:
     lines.append(f"- 描述：{_text(styles['visual'].get('description')) or '（未填写）'}")
     lines.append("")
 
-    lines += ["## 3. 设定集", ""]
+    lines += ["## 3. 视觉设定", ""]
     for item_type, label in TYPE_LABELS.items():
         group = [item for item in settings if item["type"] == item_type]
         lines += [f"### {label}", ""]
@@ -237,7 +342,7 @@ def render_markdown(data: dict[str, Any]) -> str:
     lines += [
         "## 7. 豆包操作说明",
         "",
-        "1. 先按设定集生成人物三视图和场景图，保存为参考图。",
+        "1. 先按视觉设定生成人物三视图和场景图，保存为参考图。",
         "2. 每镜用“正向提示词”生成，附参考图，保持角色/场景一致。",
         "3. 不要在图里生成文字；caption 另配。",
         "4. 失败时先检查参考图和负面词，再重试。",
@@ -255,25 +360,3 @@ def render_markdown(data: dict[str, Any]) -> str:
 
 def render_json(data: dict[str, Any]) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2)
-
-
-def build_zip(data: dict[str, Any]) -> bytes:
-    settings = get_settings()
-    upload_root = Path(settings.upload_dir)
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("export.md", render_markdown(data))
-        archive.writestr("export.json", render_json(data))
-        for item in data["setting_items"]:
-            for image in item.get("reference_images", []):
-                path = image.get("path", "")
-                if not path.startswith("/uploads/"):
-                    continue
-                source = upload_root / path.removeprefix("/uploads/")
-                if source.is_file():
-                    safe_name = re.sub(r"[^\w.-]+", "_", item["name"])
-                    archive.write(
-                        source,
-                        arcname=f"reference-images/{safe_name}/{source.name}",
-                    )
-    return buffer.getvalue()

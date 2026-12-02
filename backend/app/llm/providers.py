@@ -43,6 +43,100 @@ class FakeProvider:
         )
 
     @staticmethod
+    def _shot_plan_shots(user: str) -> list[dict[str, Any]]:
+        """按提示词里声明的批次范围生成假镜头。
+
+        必须**真的**读批次范围（`序号从 N 开始`），不能恒返回 `node_index: 1`：
+        那样第 2 批之后所有镜头都会落在批次外，测试夹具反而掩盖了
+        「越界序号产出游离镜头」这个真实缺陷。
+        """
+        range_match = re.search(r"序号从 (\d+) 开始", user)
+        start = int(range_match.group(1)) if range_match else 1
+        indices = [
+            int(value)
+            for value in re.findall(r"^(\d+)\. ", user, re.M)
+            if int(value) >= start
+        ]
+        span = sorted(set(indices)) or [start]
+
+        templates = [
+            (
+                "establish",
+                "全景",
+                "平视",
+                "三分",
+                "固定",
+                "35mm",
+                "顺光",
+                "潮湿",
+                "书店居中，两侧留暗",
+                "雨夜街角的旧书店",
+                "前景雨帘，中景玻璃门，后景书架",
+                "街上无人，店门虚掩",
+                "门被推开一条缝",
+                "假旁白：雨夜，旧书店的灯还亮着。",
+            ),
+            (
+                "turn",
+                "特写",
+                "斜角",
+                "中心对称",
+                "推",
+                "85mm",
+                "侧光",
+                "紧张",
+                "铜铃占满画面",
+                "门上的铜铃",
+                "背景是虚化的店内暖光",
+                "门缝开到一半",
+                "铜铃停住，门半开",
+                "假旁白：门铃响了。",
+            ),
+        ]
+        shots: list[dict[str, Any]] = []
+        for node_index in span:
+            for (
+                beat,
+                shot_type,
+                angle,
+                composition,
+                camera_motion,
+                focal_length,
+                lighting,
+                mood,
+                framing,
+                subject,
+                environment,
+                start_state,
+                end_state,
+                narration,
+            ) in templates:
+                shots.append(
+                    {
+                        "node_index": node_index,
+                        "beat": beat,
+                        "shot_type": shot_type,
+                        "angle": angle,
+                        "composition": composition,
+                        "camera_motion": camera_motion,
+                        "focal_length": focal_length,
+                        "lighting": lighting,
+                        "mood": mood,
+                        "framing": framing,
+                        "subject": subject,
+                        "expression": "",
+                        "environment": environment,
+                        "start_state": start_state,
+                        "end_state": end_state,
+                        "character_ids": [],
+                        "scene_id": None,
+                        "lock_ids": [],
+                        "narration": f"{narration}（第{node_index}场）",
+                    }
+                )
+        return shots
+
+    @staticmethod
     def _ledger_patch_payload(user: str) -> dict[str, Any]:
         """按提示词里的固定标记生成一条可校验的假补丁。"""
         direction_match = re.search(
@@ -314,6 +408,11 @@ class FakeProvider:
                 "view_prompts": {"front": "正面", "side": "侧面", "back": "背面"},
                 "tags": ["假标签", "测试"],
             }
+        elif task == "shot_plan":
+            # 12.15：拆镜改为只输出结构化字段，提示词由 prompt_assembler 装配。
+            # 这里刻意不给 positive_prompt，与真实契约保持一致——
+            # 若测试里出现提示词，说明有代码路径还在等模型写提示词。
+            payload = {"shots": self._shot_plan_shots(user)}
         elif task == "shots":
             payload = {
                 "shots": [

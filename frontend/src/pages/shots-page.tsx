@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   GripVertical,
   Loader2,
+  Lock,
   Merge,
   Plus,
   RefreshCw,
@@ -14,19 +15,33 @@ import { useParams } from 'react-router-dom'
 import { useProject } from '@/api/projects'
 import { useSettingItems } from '@/api/settings'
 import {
+  useAddBinding,
+  useAssemblePrompt,
   useCreateShot,
   useDeleteShot,
-  useGenerateShotPrompt,
-  useGenerateShots,
+  useLockAllShots,
+  useLockShot,
   useMergeShots,
+  usePlanJob,
+  usePlanShots,
+  useCancelPlan,
+  useRemoveBinding,
   useReorderShots,
   useRewriteNarration,
   useShots,
+  useShotChecks,
   useSplitShot,
+  useUnlockShot,
   useUpdateShot,
 } from '@/api/shots'
 import type { Shot } from '@/api/types'
 import { HelpButton } from '@/components/help/help-button'
+import { PromptBindingsPanel } from '@/components/shots/prompt-bindings-panel'
+import { PromptBlocksPanel } from '@/components/shots/prompt-blocks-panel'
+import { ShotChecksPanel } from '@/components/shots/shot-checks-panel'
+import { ShotLockBar } from '@/components/shots/shot-lock-bar'
+import { ShotPlanProgress } from '@/components/shots/shot-plan-progress'
+import { ShotSlotSelect, useShotSlots } from '@/components/shots/shot-slot-select'
 import {
   VisualStyleDialog,
   hasVisualStyle,
@@ -51,8 +66,14 @@ interface ShotDraft {
   shotType: string
   angle: string
   composition: string
+  cameraMotion: string
+  focalLength: string
   lighting: string
   mood: string
+  beat: string
+  sceneNo: string
+  startState: string
+  endState: string
   characterIds: string[]
   sceneId: string
   positivePrompt: string
@@ -68,8 +89,14 @@ function toDraft(shot: Shot): ShotDraft {
     shotType: shot.shot_type ?? '',
     angle: shot.angle ?? '',
     composition: shot.composition ?? '',
+    cameraMotion: shot.camera_motion ?? '',
+    focalLength: shot.focal_length ?? '',
     lighting: shot.lighting ?? '',
     mood: shot.mood ?? '',
+    beat: shot.beat ?? '',
+    sceneNo: shot.scene_no == null ? '' : String(shot.scene_no),
+    startState: shot.start_state ?? '',
+    endState: shot.end_state ?? '',
     characterIds: [...shot.character_ids],
     sceneId: shot.scene_id ?? '',
     positivePrompt: shot.positive_prompt ?? '',
@@ -89,12 +116,23 @@ export function ShotsPage() {
   const createShot = useCreateShot(projectId)
   const updateShot = useUpdateShot(projectId)
   const deleteShot = useDeleteShot(projectId)
-  const generateShots = useGenerateShots(projectId)
+  const planShots = usePlanShots(projectId)
+  const [activeJobId, setActiveJobId] = useState<string | null>(null)
+  const planJob = usePlanJob(projectId, activeJobId)
+  const cancelPlan = useCancelPlan(projectId)
   const reorderShots = useReorderShots(projectId)
   const rewriteNarration = useRewriteNarration(projectId)
-  const generatePrompt = useGenerateShotPrompt(projectId)
+  const assemblePrompt = useAssemblePrompt(projectId)
   const splitShot = useSplitShot(projectId)
   const mergeShots = useMergeShots(projectId)
+  const lockShot = useLockShot(projectId)
+  const unlockShot = useUnlockShot(projectId)
+  const lockAllShots = useLockAllShots(projectId)
+  const addBinding = useAddBinding(projectId)
+  const removeBinding = useRemoveBinding(projectId)
+  const shotSlots = useShotSlots()
+  // 没镜头时没必要打检查接口：E01 必然报「没有生成任何镜头」，纯噪音。
+  const checksQuery = useShotChecks(projectId, (shotsQuery.data?.total ?? 0) > 0)
 
   const shots = shotsQuery.data?.items ?? []
   const settings = settingsQuery.data?.items ?? []
@@ -117,6 +155,7 @@ export function ShotsPage() {
   const [generateMode, setGenerateMode] = useState<'prompt' | 'handoff'>('handoff')
   const [generateChoiceOpen, setGenerateChoiceOpen] = useState(false)
   const [visualOpen, setVisualOpen] = useState(false)
+  const [bindingPickerOpen, setBindingPickerOpen] = useState(false)
   const hasVisual = hasVisualStyle(project)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -126,6 +165,19 @@ export function ShotsPage() {
       setDraft(toDraft(selected))
     }
   }, [selected])
+
+  // 拆镜任务完成/中断时刷新镜头表：后台任务改了库，前端不知道。
+  const jobStatus = planJob.data?.status
+  const shotsRefetch = shotsQuery.refetch
+  useEffect(() => {
+    if (
+      jobStatus === 'succeeded' ||
+      jobStatus === 'partial' ||
+      jobStatus === 'failed'
+    ) {
+      void shotsRefetch()
+    }
+  }, [jobStatus, shotsRefetch])
 
   function updateDraft<K extends keyof ShotDraft>(key: K, value: ShotDraft[K]) {
     setDraft((current) => (current ? { ...current, [key]: value } : current))
@@ -146,18 +198,20 @@ export function ShotsPage() {
     setError(null)
     setMessage(null)
     try {
-      const result = await generateShots.mutateAsync({
+      // 12.15：拆镜改后台任务。3 节点/批约 45s，长路径同步接口必然超时，
+      // 所以这里只创建任务，进度靠轮询。
+      const job = await planShots.mutateAsync({
         mode: generateMode,
-        replaceExisting,
+        replace_existing: replaceExisting,
       })
-      setSelectedId(result.shots[0]?.id ?? null)
+      setActiveJobId(job.id)
       setMessage(
         replaceExisting
-          ? `已替换为 ${result.shots.length} 个镜头`
-          : `已追加 ${result.shots.length} 个镜头`,
+          ? '已开始重新拆镜（会清空旧镜头）'
+          : '已开始拆镜（追加到现有镜头后）',
       )
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : '生成分镜失败')
+      setError(caught instanceof Error ? caught.message : '创建拆镜任务失败')
     }
   }
 
@@ -190,6 +244,13 @@ export function ShotsPage() {
           negative_prompt: draft.negativePrompt.trim() || null,
           mode: draft.mode,
           continuity_note: draft.continuityNote.trim() || null,
+          camera_motion: draft.cameraMotion || null,
+          focal_length: draft.focalLength || null,
+          beat: draft.beat || null,
+          // 集数留空表示未定；填了必须是整数，否则后端会回 422。
+          scene_no: draft.sceneNo.trim() === '' ? null : Number(draft.sceneNo),
+          start_state: draft.startState.trim() || null,
+          end_state: draft.endState.trim() || null,
         },
       })
       setDraft(toDraft(shot))
@@ -211,15 +272,18 @@ export function ShotsPage() {
     }
   }
 
-  async function handleGeneratePrompt() {
+  async function handleAssemble(block: string) {
     if (!selected) return
     setError(null)
     try {
-      const shot = await generatePrompt.mutateAsync({ shotId: selected.id })
+      const shot = await assemblePrompt.mutateAsync({
+        shotId: selected.id,
+        block: block || undefined,
+      })
       setDraft(toDraft(shot))
-      setMessage('提示词已生成')
+      setMessage(block ? `已重生成「${block}」块` : '已装配 8 块')
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : '提示词生成失败')
+      setError(caught instanceof Error ? caught.message : '装配失败')
     }
   }
 
@@ -258,6 +322,82 @@ export function ShotsPage() {
       setDraft(null)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '删除失败')
+    }
+  }
+
+  async function handleLock() {
+    if (!selected) return
+    setError(null)
+    try {
+      const shot = await lockShot.mutateAsync(selected.id)
+      setDraft(toDraft(shot))
+      setMessage(`镜头 ${shot.order_index} 已锁定`)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '锁定失败')
+    }
+  }
+
+  async function handleUnlock() {
+    if (!selected) return
+    // 解锁是有代价的操作：这一镜可能已经出过图，解锁后重生成会覆盖它。
+    const ok = window.confirm(
+      `解锁镜头 ${selected.order_index}？解锁后重生成与装配会覆盖你看过的内容。`,
+    )
+    if (!ok) return
+    setError(null)
+    try {
+      const shot = await unlockShot.mutateAsync(selected.id)
+      setDraft(toDraft(shot))
+      setMessage(`镜头 ${shot.order_index} 已解锁`)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '解锁失败')
+    }
+  }
+
+  async function handleLockAll() {
+    setError(null)
+    try {
+      const result = await lockAllShots.mutateAsync()
+      // 跳过数是关键信息：带阻断错误的镜头故意不锁，别让人以为全锁上了。
+      const skipped =
+        result.skipped.length > 0
+          ? `，跳过 ${result.skipped.length} 镜（缺旁白或门禁未过）`
+          : ''
+      setMessage(`已锁定 ${result.locked} 镜${skipped}`)
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '批量锁定失败')
+    }
+  }
+
+  /** 加参考图：先选卡，再从该卡的参考图里挑一张。 */
+  async function handleAddBinding(settingItemId: string, image: string) {
+    if (!selected) return
+    setError(null)
+    try {
+      const shot = await addBinding.mutateAsync({
+        shotId: selected.id,
+        settingItemId,
+        image,
+      })
+      setDraft(toDraft(shot))
+      setMessage('已加入参考图')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '加入参考图失败')
+    }
+  }
+
+  async function handleRemoveBinding(index: number) {
+    if (!selected) return
+    setError(null)
+    try {
+      const shot = await removeBinding.mutateAsync({
+        shotId: selected.id,
+        index,
+      })
+      setDraft(toDraft(shot))
+      setMessage('已移除参考图')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '移除参考图失败')
     }
   }
 
@@ -334,15 +474,15 @@ export function ShotsPage() {
         <div className="flex items-center gap-1">
           <Button
             size="sm"
-            disabled={generateShots.isPending}
+            disabled={planShots.isPending}
             onClick={() => void handleGenerate()}
           >
-            {generateShots.isPending ? (
+            {planShots.isPending ? (
               <Loader2 className="animate-spin" aria-hidden="true" />
             ) : (
               <Sparkles aria-hidden="true" />
             )}
-            {generateShots.isPending ? '生成中…' : '从当前路径生成分镜'}
+            {planShots.isPending ? '创建任务中…' : '从当前路径生成分镜'}
           </Button>
           <HelpButton
             section="shots"
@@ -368,6 +508,18 @@ export function ShotsPage() {
           </Button>
         </div>
       ) : null}
+
+      <ShotPlanProgress
+        job={planJob.data}
+        pending={planShots.isPending}
+        cancelling={cancelPlan.isPending}
+        onCancel={() => {
+          if (activeJobId) {
+            cancelPlan.mutate(activeJobId)
+          }
+        }}
+        onDismiss={() => setActiveJobId(null)}
+      />
 
       {error ? (
         <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
@@ -398,7 +550,23 @@ export function ShotsPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <CardTitle className="text-base">镜头表</CardTitle>
                 <Badge variant="secondary">{shots.length} 镜</Badge>
+                <Badge variant="outline">
+                  已锁 {shots.filter((shot) => shot.approved_at).length}
+                </Badge>
                 <div className="ml-auto flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={lockAllShots.isPending}
+                    onClick={() => void handleLockAll()}
+                  >
+                    {lockAllShots.isPending ? (
+                      <Loader2 className="animate-spin" aria-hidden="true" />
+                    ) : (
+                      <Lock aria-hidden="true" />
+                    )}
+                    锁定全部
+                  </Button>
                   <Button
                     size="sm"
                     variant="outline"
@@ -421,6 +589,7 @@ export function ShotsPage() {
                     <th className="px-2 py-2">角色</th>
                     <th className="px-2 py-2">场景</th>
                     <th className="px-2 py-2">模式</th>
+                    <th className="w-8 px-2 py-2">锁</th>
                     <th className="w-8 px-2 py-2">合</th>
                   </tr>
                 </thead>
@@ -456,6 +625,18 @@ export function ShotsPage() {
                       </td>
                       <td className="px-2 py-2 text-xs">{shot.mode}</td>
                       <td className="px-2 py-2">
+                        {shot.approved_at ? (
+                          <Lock
+                            className="size-3 text-emerald-600"
+                            aria-label={`镜头 ${shot.order_index} 已锁定`}
+                          />
+                        ) : (
+                          <span className="text-muted-foreground" aria-hidden="true">
+                            —
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-2 py-2">
                         <input
                           type="checkbox"
                           checked={mergeSelection.includes(shot.id)}
@@ -471,7 +652,18 @@ export function ShotsPage() {
             </CardContent>
           </Card>
 
-          {selected && draft ? (
+          <div className="space-y-4">
+            <ShotChecksPanel
+              checks={checksQuery.data?.checks}
+              pathCovered={checksQuery.data?.path_covered ?? 0}
+              pathTotal={checksQuery.data?.path_total ?? 0}
+              pending={checksQuery.isPending}
+              errored={checksQuery.isError}
+              onRefresh={() => void checksQuery.refetch()}
+              onFocusShot={(shotId) => setSelectedId(shotId)}
+            />
+
+            {selected && draft ? (
             <Card className="h-fit">
               <CardHeader>
                 <div className="flex items-center justify-between gap-2">
@@ -482,7 +674,7 @@ export function ShotsPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      disabled={splitShot.isPending}
+                      disabled={splitShot.isPending || Boolean(selected.approved_at)}
                       onClick={() => void handleSplit()}
                     >
                       <Scissors aria-hidden="true" />
@@ -490,7 +682,7 @@ export function ShotsPage() {
                     </Button>
                     <Button
                       size="sm"
-                      disabled={updateShot.isPending}
+                      disabled={updateShot.isPending || Boolean(selected.approved_at)}
                       onClick={() => void handleSave()}
                     >
                       保存
@@ -499,7 +691,25 @@ export function ShotsPage() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-2">
+                <ShotLockBar
+                  approvedAt={selected.approved_at}
+                  locking={lockShot.isPending}
+                  unlocking={unlockShot.isPending}
+                  onLock={() => void handleLock()}
+                  onUnlock={() => void handleUnlock()}
+                />
+
+                {/* 锁定后整个编辑区置灰：任何字段改动都会被后端 409 挡回来，
+                    与其让人填完才吃到错误，不如一开始就说明白。 */}
+                <fieldset
+                  disabled={Boolean(selected.approved_at)}
+                  className={
+                    selected.approved_at
+                      ? 'space-y-4 opacity-60'
+                      : 'space-y-4'
+                  }
+                >
+                  <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <Label htmlFor="shot-narration">旁白</Label>
                     <Button
@@ -537,24 +747,76 @@ export function ShotsPage() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
-                  {(
-                    [
-                      ['shotType', '景别'],
-                      ['angle', '角度'],
-                      ['composition', '构图'],
-                      ['lighting', '光线'],
-                      ['mood', '氛围'],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <div key={key} className="space-y-1">
-                      <Label htmlFor={`shot-${key}`}>{label}</Label>
-                      <Input
-                        id={`shot-${key}`}
-                        value={draft[key]}
-                        onChange={(event) => updateDraft(key, event.target.value)}
-                      />
-                    </div>
-                  ))}
+                  <ShotSlotSelect
+                    slotId="shot_type"
+                    label="景别"
+                    value={draft.shotType}
+                    slots={shotSlots}
+                    onChange={(value) => updateDraft('shotType', value)}
+                  />
+                  <ShotSlotSelect
+                    slotId="angle"
+                    label="角度"
+                    value={draft.angle}
+                    slots={shotSlots}
+                    onChange={(value) => updateDraft('angle', value)}
+                  />
+                  <ShotSlotSelect
+                    slotId="camera_motion"
+                    label="运镜"
+                    value={draft.cameraMotion}
+                    slots={shotSlots}
+                    onChange={(value) => updateDraft('cameraMotion', value)}
+                  />
+                  <ShotSlotSelect
+                    slotId="focal_length"
+                    label="焦段"
+                    value={draft.focalLength}
+                    slots={shotSlots}
+                    onChange={(value) => updateDraft('focalLength', value)}
+                  />
+                  <ShotSlotSelect
+                    slotId="lighting"
+                    label="光线"
+                    value={draft.lighting}
+                    slots={shotSlots}
+                    onChange={(value) => updateDraft('lighting', value)}
+                  />
+                  <ShotSlotSelect
+                    slotId="composition"
+                    label="构图"
+                    value={draft.composition}
+                    slots={shotSlots}
+                    onChange={(value) => updateDraft('composition', value)}
+                  />
+                  <ShotSlotSelect
+                    slotId="beat"
+                    label="节拍"
+                    value={draft.beat}
+                    slots={shotSlots}
+                    onChange={(value) => updateDraft('beat', value)}
+                  />
+                  <div className="space-y-1">
+                    <Label htmlFor="shot-scene-no">集数</Label>
+                    <Input
+                      id="shot-scene-no"
+                      inputMode="numeric"
+                      placeholder="未定"
+                      value={draft.sceneNo}
+                      onChange={(event) =>
+                        updateDraft('sceneNo', event.target.value.replace(/\D/g, ''))
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="shot-mood">氛围</Label>
+                    <Input
+                      id="shot-mood"
+                      placeholder="压抑 / 松弛…"
+                      value={draft.mood}
+                      onChange={(event) => updateDraft('mood', event.target.value)}
+                    />
+                  </div>
                   <div className="space-y-1">
                     <Label htmlFor="shot-mode">模式</Label>
                     <select
@@ -574,12 +836,40 @@ export function ShotsPage() {
                   </div>
                 </div>
 
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label htmlFor="shot-start-state">起始状态</Label>
+                    <Textarea
+                      id="shot-start-state"
+                      rows={2}
+                      placeholder="开场时人和物在哪"
+                      value={draft.startState}
+                      onChange={(event) =>
+                        updateDraft('startState', event.target.value)
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="shot-end-state">结束状态</Label>
+                    <Textarea
+                      id="shot-end-state"
+                      rows={2}
+                      placeholder="本镜结束时人和物在哪"
+                      value={draft.endState}
+                      onChange={(event) => updateDraft('endState', event.target.value)}
+                    />
+                    <p className="text-xs text-muted-foreground">
+                      下一镜靠它接力，必须写。
+                    </p>
+                  </div>
+                </div>
+
                 <div className="space-y-2">
                   <Label>角色引用</Label>
                   <div className="flex flex-wrap gap-3 text-sm">
                     {characters.length === 0 ? (
                       <span className="text-xs text-muted-foreground">
-                        设定集里还没有人物卡
+                        视觉设定里还没有人物卡
                       </span>
                     ) : (
                       characters.map((character) => (
@@ -622,29 +912,32 @@ export function ShotsPage() {
                   </select>
                 </div>
 
+                <PromptBindingsPanel
+                  shot={selected}
+                  characterName={characterName}
+                  disabled={Boolean(selected.approved_at)}
+                  onAdd={() => setBindingPickerOpen(true)}
+                  onRemove={(index) => void handleRemoveBinding(index)}
+                />
+
+                <PromptBlocksPanel
+                  shot={selected}
+                  onRegenerate={(block) => void handleAssemble(block)}
+                  regeneratingBlock={
+                    assemblePrompt.isPending
+                      ? (assemblePrompt.variables?.block ?? 'all')
+                      : null
+                  }
+                />
+
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="shot-positive">正向提示词</Label>
-                    <div className="flex items-center gap-1">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        disabled={generatePrompt.isPending}
-                        onClick={() => void handleGeneratePrompt()}
-                      >
-                        {generatePrompt.isPending ? (
-                          <Loader2 className="animate-spin" aria-hidden="true" />
-                        ) : (
-                          <Sparkles aria-hidden="true" />
-                        )}
-                        生成提示词
-                      </Button>
-                      <HelpButton
-                        section="shots"
-                        block="prompt"
-                        label="生成提示词"
-                      />
-                    </div>
+                    <Label htmlFor="shot-positive">正向提示词（成品）</Label>
+                    <HelpButton
+                      section="shots"
+                      block="prompt"
+                      label="生成提示词"
+                    />
                   </div>
                   <Textarea
                     id="shot-positive"
@@ -654,6 +947,9 @@ export function ShotsPage() {
                       updateDraft('positivePrompt', event.target.value)
                     }
                   />
+                  <p className="text-xs text-muted-foreground">
+                    这里是装配后的成品，手工改动会在下次装配时被覆盖。
+                  </p>
                 </div>
 
                 <div className="space-y-2">
@@ -679,13 +975,14 @@ export function ShotsPage() {
                     }
                   />
                 </div>
+                </fieldset>
 
                 <div className="flex justify-end border-t pt-3">
                   <Button
                     size="sm"
                     variant="outline"
                     className="text-destructive"
-                    disabled={deleteShot.isPending}
+                    disabled={deleteShot.isPending || Boolean(selected.approved_at)}
                     onClick={() => void handleDelete()}
                   >
                     <Trash2 aria-hidden="true" />
@@ -694,7 +991,8 @@ export function ShotsPage() {
                 </div>
               </CardContent>
             </Card>
-          ) : null}
+            ) : null}
+          </div>
         </div>
       )}
 
@@ -715,19 +1013,72 @@ export function ShotsPage() {
           <Button
             type="button"
             variant="outline"
-            disabled={generateShots.isPending}
+            disabled={planShots.isPending}
             onClick={() => void runGenerate(false)}
           >
             追加到现有镜头
           </Button>
           <Button
             type="button"
-            disabled={generateShots.isPending}
+            disabled={planShots.isPending}
             onClick={() => void runGenerate(true)}
           >
             替换现有镜头
           </Button>
         </div>
+      </Dialog>
+
+      <Dialog
+        open={bindingPickerOpen}
+        onOpenChange={setBindingPickerOpen}
+        title="选择参考图"
+        description="只能选已上传到视觉设定里的参考图；没有图就先去设定页上传。"
+      >
+        {(() => {
+          const withImages = settings.filter(
+            (item) => (item.reference_images?.length ?? 0) > 0,
+          )
+          if (withImages.length === 0) {
+            return (
+              <p className="text-sm text-muted-foreground">
+                视觉设定里还没有任何参考图。先去「故事事实 / 视觉设定」上传，
+                再回来绑定。
+              </p>
+            )
+          }
+          return (
+            <div className="max-h-96 space-y-3 overflow-auto">
+              {withImages.map((item) => (
+                <div key={item.id} className="space-y-1">
+                  <p className="text-xs font-medium">
+                    {item.name}
+                    <span className="ml-2 text-muted-foreground">
+                      {item.type === 'character' ? '人物' : item.type === 'scene' ? '场景' : '道具'}
+                    </span>
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {item.reference_images.map((image) => (
+                      <button
+                        key={image.path}
+                        type="button"
+                        className="rounded-md border px-2 py-1 text-left text-xs hover:bg-accent"
+                        onClick={() => {
+                          setBindingPickerOpen(false)
+                          void handleAddBinding(item.id, image.path)
+                        }}
+                      >
+                        <span className="block">{image.name}</span>
+                        <code className="block text-[10px] text-muted-foreground">
+                          {image.path}
+                        </code>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
+        })()}
       </Dialog>
 
       {visualOpen && project ? (

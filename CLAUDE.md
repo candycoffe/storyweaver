@@ -125,7 +125,7 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 ## 协作规则
 
-- 版本号（2026-12-01 起）：当前 **v1.0.0**（`git tag v1.0.0`）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.0.1）；新功能（如大纲第二版）→ 中间位 +1（1.1.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。
+- 版本号（2026-12-01 起）：当前 **v1.1.0**（`git tag v1.1.0`）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
 - 用户确认后才 commit；未确认的改动留在工作区。
 - 动手前先读设计说明；先给计划，确认后再改代码。
 - 不自行扩大范围；要加功能先问。

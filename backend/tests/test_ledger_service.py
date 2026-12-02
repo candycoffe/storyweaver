@@ -347,3 +347,83 @@ def test_apply_extraction_skips_invalid_entries(db_session: Session) -> None:
     assert counts["facts"]["skipped"] == 1
     assert counts["relations"]["skipped"] == 1
     assert counts["events"] == {"created": 0, "updated": 0, "skipped": 0}
+
+def test_same_transaction_repeated_predicate_supersedes(db_session: Session) -> None:
+    """同事务内连续写同谓词：第二次必须 supersede 第一次（flush 回归）。
+
+    回归背景：Session 以 autoflush=False 创建，`write_fact` 内的 select 在
+    flush 之前看不到同事务刚 add 的行，导致两条矛盾取值同时 active。
+    """
+    project = _project(db_session)
+    root = _node(db_session, project, "01")
+    third = _node(db_session, project, "03", root)
+
+    first, created_first, _ = ledger.write_fact(
+        db_session,
+        project,
+        root,
+        {
+            "subject_type": "character",
+            "subject_name": "林默",
+            "predicate": "location",
+            "value": "柜台前",
+        },
+    )
+    second, created_second, superseded = ledger.write_fact(
+        db_session,
+        project,
+        third,
+        {
+            "subject_type": "character",
+            "subject_name": "林默",
+            "predicate": "location",
+            "value": "楼梯口",
+        },
+    )
+
+    assert created_first is True
+    assert created_second is True
+    assert superseded is True
+    assert first.status == "superseded"
+    assert second.status == "active"
+    db_session.commit()
+
+    active = ledger.list_facts(db_session, project.id)
+    assert [item.value for item in active] == ["楼梯口"]
+
+
+def test_apply_extraction_dedupes_repeated_predicate_in_one_batch(
+    db_session: Session,
+) -> None:
+    """单次提取里模型冗余输出同谓词两条：只应留最后一条 active。"""
+    project = _project(db_session)
+    root = _node(db_session, project, "01")
+    counts = ledger.apply_extraction(
+        db_session,
+        project,
+        root,
+        {
+            "facts": [
+                {
+                    "subject_type": "character",
+                    "subject_name": "林默",
+                    "predicate": "location",
+                    "value": "门口",
+                },
+                {
+                    "subject_type": "character",
+                    "subject_name": "林默",
+                    "predicate": "location",
+                    "value": "柜台",
+                },
+            ],
+            "relations": [],
+            "events": [],
+        },
+    )
+    db_session.commit()
+
+    assert counts["facts"]["created"] == 2
+    assert counts["facts"]["superseded"] == 1
+    active = ledger.list_facts(db_session, project.id)
+    assert [item.value for item in active] == ["柜台"]

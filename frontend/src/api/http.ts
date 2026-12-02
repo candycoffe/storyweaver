@@ -1,4 +1,6 @@
-const API_BASE = '/api/v1'
+import { API_PREFIX } from '@/lib/base-path'
+
+const API_BASE = API_PREFIX
 
 interface ApiErrorPayload {
   error?: {

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -15,11 +15,14 @@ from app.llm import LLMService, build_provider
 from app.llm.generation_settings import apply_generation_settings
 from app.llm.context import (
     build_narration_prompt,
-    build_shot_prompt_prompt,
     build_shots_prompt,
 )
-from app.models import Node, Project, SettingItem, Shot
+from app.llm.prompt_assembler import BLOCK_ORDER, assemble_shot
+from app.models import Node, Project, SettingItem, Shot, ShotPlanJob, utc_now_iso
 from app.path_service import compute_active_path
+from app.services import shot_plan_job
+from app.services.reference_binding import derive_bindings
+from app.services.shot_check import Report, check_shots, needs_review
 from app.schemas import (
     GenerationMeta,
     NarrationRewriteRequest,
@@ -27,8 +30,16 @@ from app.schemas import (
     ShotGenerateRead,
     ShotGenerateRequest,
     ShotList,
+    ShotLockRequest,
+    ShotLockResult,
     ShotMergeRequest,
     ShotPairRead,
+    ShotChecks,
+    ShotChecksRead,
+    ShotBindingAdd,
+    ShotIssue,
+    ShotPlanJobRead,
+    ShotPlanRequest,
     ShotPromptRequest,
     ShotRead,
     ShotReorderRequest,
@@ -138,6 +149,95 @@ def _generate_json(
     )
 
 
+def _settings_maps(
+    session: Session, project_id: str
+) -> tuple[dict[str, SettingItem], dict[str, SettingItem], dict[str, list[dict[str, Any]]]]:
+    """一次查出角色/场景/锁定词，供门禁使用。"""
+    items = session.scalars(
+        select(SettingItem).where(SettingItem.project_id == project_id)
+    ).all()
+    characters = {item.id: item for item in items if item.type == "character"}
+    scenes = {item.id: item for item in items if item.type == "scene"}
+    locks: dict[str, list[dict[str, Any]]] = {}
+    for item in items:
+        raw = load_json_value(getattr(item, "lock_words_json", None))
+        if isinstance(raw, list) and raw:
+            locks[item.id] = [entry for entry in raw if isinstance(entry, dict)]
+    return characters, scenes, locks
+
+
+def run_project_checks(
+    session: Session, project: Project, *, legacy: bool = False
+) -> tuple[Report, dict[str, ShotChecks]]:
+    """对一个项目的全部镜头跑门禁；返回总报告与逐镜结果。
+
+    `legacy` 由调用方给：项目里存在没有装配块的老镜头时，E04/E05/E06
+    降级为警告，避免老项目一打开就满屏红点。
+    """
+    rows = session.scalars(
+        select(Shot)
+        .where(Shot.project_id == project.id)
+        .order_by(Shot.order_index, Shot.created_at, Shot.id)
+    ).all()
+    active_path = compute_active_path(session, project.id)
+    path_ids = [node.id for node in active_path]
+    characters, scenes, locks = _settings_maps(session, project.id)
+
+    enriched: list[dict[str, Any]] = []
+    for row in rows:
+        payload = shot_to_read(row).model_dump()
+        enriched.append(payload)
+
+    if not legacy:
+        legacy = any(
+            not _truthy_blocks(item.get("prompt_blocks")) for item in enriched
+        )
+
+    report = check_shots(
+        shots=enriched,
+        path_node_ids=path_ids,
+        characters=characters,
+        scenes=scenes,
+        locks_by_item=locks,
+        legacy=legacy,
+    )
+    by_shot: dict[str, ShotChecks] = {}
+    for shot_id, issues in report.by_shot().items():
+        if not shot_id:
+            continue
+        errors = sum(1 for issue in issues if issue.level == "error")
+        warnings = sum(1 for issue in issues if issue.level == "warning")
+        by_shot[shot_id] = ShotChecks(
+            needs_review=errors > 0,
+            errors=errors,
+            warnings=warnings,
+            issues=[ShotIssue.model_validate(issue.as_dict()) for issue in issues],
+            revision=project.updated_at,
+        )
+    return report, by_shot
+
+
+def _truthy_blocks(value: Any) -> bool:
+    return isinstance(value, dict) and any(
+        (bool(item) if not isinstance(item, str) else bool(item.strip()))
+        for item in value.values()
+    )
+
+
+def persist_checks(session: Session, checks: dict[str, ShotChecks]) -> None:
+    """把逐镜结果写回 shots.checks_json；空结果也写，便于前端清掉旧红点。"""
+    from app.models import utc_now_iso
+
+    stamped = utc_now_iso()
+    for shot_id, payload in checks.items():
+        row = session.get(Shot, shot_id)
+        if row is None:
+            continue
+        data = payload.model_dump()
+        data["checked_at"] = data.get("checked_at") or stamped
+        row.checks_json = dump_json_value(data)
+
+
 @router.get("/projects/{project_id}/shots", response_model=ShotList)
 def list_shots(project_id: str, session: Session = Depends(get_db)) -> ShotList:
     _get_project_or_404(session, project_id)
@@ -147,6 +247,150 @@ def list_shots(project_id: str, session: Session = Depends(get_db)) -> ShotList:
         .order_by(Shot.order_index, Shot.created_at, Shot.id)
     ).all()
     return ShotList(items=[shot_to_read(row) for row in rows], total=len(rows))
+
+
+def _session_factory(session: Session) -> Any:
+    """给后台任务用的会话工厂，指向**当前请求实际使用的数据库**。
+
+    后台线程不能复用请求的 Session（跨线程不安全），但必须打同一个库。
+    这里从请求 Session 的绑定引擎现造一个工厂：测试把 `get_db` 覆盖到
+    临时库时，后台任务自然跟着落到临时库，不会污染真实数据。
+    """
+    from sqlalchemy.orm import sessionmaker
+
+    bind = session.get_bind()
+    return sessionmaker(bind=bind, autoflush=False, expire_on_commit=False)
+
+
+@router.post(
+    "/projects/{project_id}/shots:plan",
+    response_model=ShotPlanJobRead,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+def plan_shots(
+    project_id: str,
+    payload: ShotPlanRequest,
+    session: Session = Depends(get_db),
+) -> ShotPlanJobRead:
+    """创建后台拆镜任务；立即返回 job_id，前端轮询进度。
+
+    为什么必须后台：3 节点/批最坏约 45s，5 节点/批会到 67.5s 直接超过
+    `llm_timeout_seconds=60`；同步接口在长路径上必然超时。
+    """
+    project = _get_project_or_404(session, project_id)
+    path_nodes = compute_active_path(session, project_id)
+    if not path_nodes:
+        raise AppError(409, "EMPTY_PATH", "当前路径没有节点，先写正文再拆镜")
+
+    job = shot_plan_job.create_job(
+        session,
+        project=project,
+        path_nodes=path_nodes,
+        replace_existing=payload.replace_existing,
+        mode=payload.mode,
+        instruction=payload.instruction,
+        token_budget=payload.token_budget,
+    )
+    session.commit()
+
+    factory = _session_factory(session)
+    shot_plan_job.submit_job(job.id, factory)
+    return _plan_job_read(job)
+
+
+@router.get("/shots-jobs/{job_id}", response_model=ShotPlanJobRead)
+def get_plan_job(job_id: str, session: Session = Depends(get_db)) -> ShotPlanJobRead:
+    job = session.get(ShotPlanJob, job_id)
+    if job is None:
+        raise AppError(404, "JOB_NOT_FOUND", "拆镜任务不存在")
+    return _plan_job_read(job)
+
+
+@router.get(
+    "/projects/{project_id}/shots-jobs", response_model=list[ShotPlanJobRead]
+)
+def list_plan_jobs(
+    project_id: str,
+    limit: int = Query(default=10, ge=1, le=50),
+    session: Session = Depends(get_db),
+) -> list[ShotPlanJobRead]:
+    _get_project_or_404(session, project_id)
+    rows = session.scalars(
+        select(ShotPlanJob)
+        .where(ShotPlanJob.project_id == project_id)
+        .order_by(ShotPlanJob.created_at.desc())
+        .limit(limit)
+    ).all()
+    return [_plan_job_read(job) for job in rows]
+
+
+@router.post("/shots-jobs/{job_id}/cancel", response_model=ShotPlanJobRead)
+def cancel_plan_job(
+    job_id: str, session: Session = Depends(get_db)
+) -> ShotPlanJobRead:
+    job = session.get(ShotPlanJob, job_id)
+    if job is None:
+        raise AppError(404, "JOB_NOT_FOUND", "拆镜任务不存在")
+    shot_plan_job.cancel_job(session, job)
+    return _plan_job_read(job)
+
+
+def _plan_job_read(job: ShotPlanJob) -> ShotPlanJobRead:
+    return ShotPlanJobRead(
+        id=job.id,
+        project_id=job.project_id,
+        status=job.status,
+        total_batches=job.total_batches,
+        completed_batches=job.completed_batches,
+        total_shots=job.total_shots,
+        tokens_used=job.tokens_used,
+        token_budget=job.token_budget,
+        needs_review=job.needs_review,
+        last_error_code=job.last_error_code,
+        last_error_message=job.last_error_message,
+        started_at=job.started_at,
+        heartbeat_at=job.heartbeat_at,
+        created_at=job.created_at,
+        finished_at=job.finished_at,
+    )
+
+
+@router.get("/projects/{project_id}/shots/checks", response_model=ShotChecksRead)
+def get_shot_checks(
+    project_id: str,
+    persist: bool = False,
+    session: Session = Depends(get_db),
+) -> ShotChecksRead:
+    """跑一次分镜门禁，返回总报告与逐镜结果。
+
+    `persist=true` 时把结果写回 `shots.checks_json`；默认只读，
+    便于前端打开检查面板时不产生写操作。
+    """
+    project = _get_project_or_404(session, project_id)
+    report, by_shot = run_project_checks(session, project)
+    if persist:
+        persist_checks(session, by_shot)
+        session.commit()
+
+    active_path = compute_active_path(session, project_id)
+    path_ids = [node.id for node in active_path]
+    rows = session.scalars(
+        select(Shot.node_id).where(Shot.project_id == project_id)
+    ).all()
+    covered = len({node_id for node_id in rows if node_id in set(path_ids)})
+    overall = ShotChecks(
+        needs_review=bool(report.errors),
+        errors=len(report.errors),
+        warnings=len(report.warnings),
+        issues=[ShotIssue.model_validate(issue.as_dict()) for issue in report.issues],
+        revision=project.updated_at,
+    )
+    return ShotChecksRead(
+        checks=overall,
+        shots=by_shot,
+        path_covered=covered,
+        path_total=len(path_ids),
+    )
 
 
 @router.post(
@@ -188,6 +432,12 @@ def create_shot(
         negative_prompt=payload.negative_prompt,
         mode=payload.mode,
         continuity_note=payload.continuity_note,
+        scene_no=payload.scene_no,
+        beat=payload.beat,
+        camera_motion=payload.camera_motion,
+        focal_length=payload.focal_length,
+        start_state=payload.start_state,
+        end_state=payload.end_state,
     )
     session.add(shot)
     session.commit()
@@ -204,6 +454,15 @@ def update_shot(
     data: dict[str, Any] = payload.model_dump(exclude_unset=True)
     if "mode" in data and data["mode"] is None:
         raise AppError(422, "VALIDATION_ERROR", "镜头模式不能为空")
+    # 已锁镜头不接受内容改动。放行会让「锁定后不可改」变成只锁了个标记，
+    # 而锁定存在的意义正是阻止审过的内容被覆盖。
+    if shot.approved_at and data:
+        raise AppError(
+            409,
+            "SHOT_LOCKED",
+            "该镜头已锁定，先解锁再改",
+            False,
+        )
     if "node_id" in data:
         _node_or_error(session, shot.project_id, data["node_id"])
     if "character_ids" in data:
@@ -225,9 +484,159 @@ def update_shot(
     return shot_to_read(shot)
 
 
+@router.post("/shots/{shot_id}/bindings", response_model=ShotRead)
+def add_shot_binding(
+    shot_id: str,
+    payload: ShotBindingAdd,
+    session: Session = Depends(get_db),
+) -> ShotRead:
+    """手工给一镜加一张参考图。
+
+    记成 `source=manual`：装配只覆盖推导出来的绑定，人工加的不动。
+    否则用户每加一张图，下次装配就被清掉，等于这个功能不可用。
+    """
+    shot = _get_shot_or_404(session, shot_id)
+    if shot.approved_at:
+        raise AppError(409, "SHOT_LOCKED", "该镜头已锁定，先解锁再改绑定", False)
+
+    item = session.get(SettingItem, payload.setting_item_id)
+    if item is None or item.project_id != shot.project_id:
+        raise AppError(422, "INVALID_SETTING", "设定卡不存在或不属于该项目")
+
+    stored = load_json_value(getattr(shot, "reference_bindings_json", None))
+    bindings = [entry for entry in (stored or []) if isinstance(entry, dict)]
+    bindings.append(
+        {
+            "setting_item_id": item.id,
+            "image": payload.image,
+            "role": payload.role or item.type,
+            "controls": payload.controls or [],
+            "order": len(bindings) + 1,
+            "source": "manual",
+        }
+    )
+    shot.reference_bindings_json = dump_json_value(bindings)
+    session.commit()
+    return shot_to_read(shot)
+
+
+@router.delete("/shots/{shot_id}/bindings/{image_index}", response_model=ShotRead)
+def remove_shot_binding(
+    shot_id: str,
+    image_index: int,
+    session: Session = Depends(get_db),
+) -> ShotRead:
+    """按位置删一张绑定，并把后续 `order` 补齐。
+
+    `order` 是交接包里的贴图顺序，删了中间一张不重排会留下空洞，
+    README 里「按顺序贴」就说不清了。
+    """
+    shot = _get_shot_or_404(session, shot_id)
+    if shot.approved_at:
+        raise AppError(409, "SHOT_LOCKED", "该镜头已锁定，先解锁再改绑定", False)
+
+    stored = load_json_value(getattr(shot, "reference_bindings_json", None))
+    bindings = [entry for entry in (stored or []) if isinstance(entry, dict)]
+    if image_index < 0 or image_index >= len(bindings):
+        raise AppError(422, "INVALID_BINDING_INDEX", "绑定序号超出范围")
+
+    bindings.pop(image_index)
+    for order, entry in enumerate(bindings, start=1):
+        entry["order"] = order
+    shot.reference_bindings_json = dump_json_value(bindings)
+    session.commit()
+    return shot_to_read(shot)
+
+
+@router.post("/shots/{shot_id}/lock", response_model=ShotRead)
+def lock_shot(shot_id: str, session: Session = Depends(get_db)) -> ShotRead:
+    """锁定一镜：`approved_at` 非空即锁。
+
+    为什么要锁：拆镜、装配、AI 改写都可能重跑，人工审过的镜头
+    一旦被覆盖就白审了。锁定是「这镜我已经看过，别再动」的承诺。
+    """
+    shot = _get_shot_or_404(session, shot_id)
+    if not shot.approved_at:
+        shot.approved_at = utc_now_iso()
+        session.commit()
+    return shot_to_read(shot)
+
+
+@router.post("/shots/{shot_id}/unlock", response_model=ShotRead)
+def unlock_shot(
+    shot_id: str,
+    payload: ShotLockRequest | None = None,
+    session: Session = Depends(get_db),
+) -> ShotRead:
+    """解锁一镜。必须显式 `confirm=true`——已锁镜头可能已经出过图。"""
+    shot = _get_shot_or_404(session, shot_id)
+    if not shot.approved_at:
+        return shot_to_read(shot)
+    if not (payload and payload.confirm):
+        raise AppError(
+            422,
+            "UNLOCK_UNCONFIRMED",
+            "解锁需要二次确认：这镜已审过，解锁后重生成会覆盖它",
+            False,
+        )
+    shot.approved_at = None
+    session.commit()
+    return shot_to_read(shot)
+
+
+@router.post(
+    "/projects/{project_id}/shots:lock", response_model=ShotLockResult
+)
+def lock_project_shots(
+    project_id: str,
+    payload: ShotLockRequest | None = None,
+    session: Session = Depends(get_db),
+) -> ShotLockResult:
+    """批量锁定整个项目里「可锁」的镜头。
+
+    「可锁」= 有旁白 + 没有未解决的门禁 ERROR。把带 ERROR 的镜头
+    一起锁掉，等于把问题钉死在库里，后续重生成也不再修它。
+    """
+    _get_project_or_404(session, project_id)
+    rows = session.scalars(
+        select(Shot).where(Shot.project_id == project_id).order_by(Shot.order_index)
+    ).all()
+
+    locked_rows: list[Shot] = []
+    skipped: list[str] = []
+    now = utc_now_iso()
+    for shot in rows:
+        if shot.approved_at:
+            continue
+        checks = load_json_value(getattr(shot, "checks_json", None))
+        has_blocking = isinstance(checks, dict) and (
+            int(checks.get("errors") or 0) > 0
+        )
+        if has_blocking or not (shot.narration or "").strip():
+            skipped.append(shot.id)
+            continue
+        shot.approved_at = now
+        locked_rows.append(shot)
+
+    if locked_rows:
+        session.commit()
+    return ShotLockResult(
+        shots=[shot_to_read(shot) for shot in locked_rows],
+        locked=len(locked_rows),
+        skipped=skipped,
+    )
+
+
 @router.delete("/shots/{shot_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_shot(shot_id: str, session: Session = Depends(get_db)) -> Response:
     shot = _get_shot_or_404(session, shot_id)
+    if shot.approved_at:
+        raise AppError(
+            409,
+            "SHOT_LOCKED",
+            "该镜头已锁定，先解锁再删",
+            False,
+        )
     project_id = shot.project_id
     session.delete(shot)
     session.flush()
@@ -329,11 +738,18 @@ def generate_shots(
         )
 
     existing = session.scalars(select(Shot).where(Shot.project_id == project_id)).all()
+    skipped_locked = [shot.id for shot in existing if shot.approved_at]
     if payload.replace_existing:
+        # 替换模式下保留已锁镜头：锁定的意思就是「别动这镜」，
+        # 整批替换把它一起删掉，锁定就形同虚设。
         for old in existing:
-            session.delete(old)
+            if not old.approved_at:
+                session.delete(old)
         session.flush()
-        start_index = 0
+        start_index = max(
+            (int(shot.order_index or 0) for shot in existing if shot.approved_at),
+            default=0,
+        )
     else:
         # 追加模式：保留旧镜头，新镜头排在现有最大序号之后。
         start_index = max(
@@ -354,6 +770,7 @@ def generate_shots(
     return ShotGenerateRead(
         shots=[shot_to_read(row) for row in created],
         meta=meta,
+        skipped_locked=skipped_locked,
     )
 
 
@@ -365,6 +782,13 @@ def rewrite_narration(
 ) -> ShotRead:
     shot = _get_shot_or_404(session, shot_id)
     project = _get_project_or_404(session, shot.project_id)
+    if shot.approved_at:
+        raise AppError(
+            409,
+            "SHOT_LOCKED",
+            "该镜头已锁定，改写会覆盖审过的旁白；先解锁",
+            False,
+        )
     node = session.get(Node, shot.node_id) if shot.node_id else None
     system, user = build_narration_prompt(
         project=project, node=node, shot=shot, instruction=payload.instruction
@@ -386,44 +810,143 @@ def rewrite_narration(
     return shot_to_read(shot)
 
 
+def _assemble_context(
+    session: Session, shot: Shot, project: Project
+) -> tuple[list[SettingItem], list[SettingItem], list[dict[str, Any]]]:
+    """装配所需的三样东西：本镜角色、本镜场景、全部锁定词池。
+
+    锁池平铺并打上 `owner_id`——装配器靠它判断锁进主体块还是环境块。
+    """
+    all_items = session.scalars(
+        select(SettingItem).where(SettingItem.project_id == shot.project_id)
+    ).all()
+    raw_ids = load_json_value(shot.character_ids_json)
+    character_ids = (
+        {value for value in raw_ids if isinstance(value, str)}
+        if isinstance(raw_ids, list)
+        else set()
+    )
+    characters = [item for item in all_items if item.id in character_ids]
+    scenes = [item for item in all_items if item.id == shot.scene_id]
+
+    pool: list[dict[str, Any]] = []
+    for item in all_items:
+        raw = load_json_value(getattr(item, "lock_words_json", None))
+        if not isinstance(raw, list):
+            continue
+        for entry in raw:
+            if isinstance(entry, dict):
+                pool.append({**entry, "owner_id": item.id})
+    return characters, scenes, pool
+
+
+def _shot_character_ids(shot: Shot) -> list[str]:
+    raw = load_json_value(shot.character_ids_json)
+    return [value for value in raw if isinstance(value, str)] if isinstance(raw, list) else []
+
+
+def _has_manual_bindings(shot: Shot) -> bool:
+    """绑定里有没有人工增删过的条目。
+
+    靠 `source` 字段显式判断，不靠「controls 像不像推导结果」去猜——
+    猜的版本会把锁定词产生的细分职责误认成人工改动，也会漏掉
+    用户手工加的同职责条目。
+    """
+    stored = load_json_value(getattr(shot, "reference_bindings_json", None))
+    if not isinstance(stored, list):
+        return False
+    return any(
+        isinstance(entry, dict) and entry.get("source") == "manual"
+        for entry in stored
+    )
+
+
+@router.post("/shots/{shot_id}/prompt:assemble", response_model=ShotRead)
+def assemble_shot_prompt(
+    shot_id: str,
+    block: str | None = Query(default=None),
+    session: Session = Depends(get_db),
+) -> ShotRead:
+    """纯代码装配 8 块提示词，不调模型。
+
+    `block` 指定时只重生成那一块，其余块原样保留——改环境不该动主体。
+    """
+    shot = _get_shot_or_404(session, shot_id)
+    project = _get_project_or_404(session, shot.project_id)
+
+    if block and block not in BLOCK_ORDER:
+        raise AppError(
+            422,
+            "INVALID_BLOCK",
+            f"未知装配块：{block}；可选：{'、'.join(BLOCK_ORDER)}",
+        )
+    if shot.approved_at:
+        raise AppError(
+            409,
+            "SHOT_LOCKED",
+            "该镜头已锁定，装配会覆盖审过的内容；先解锁",
+            False,
+        )
+
+    characters, scenes, pool = _assemble_context(session, shot, project)
+    result = assemble_shot(
+        project=project,
+        shot=shot,
+        characters=characters,
+        scenes=scenes,
+        locks_pool=pool,
+    )
+    # 装配同时也刷新参考图绑定：引用变了，贴哪些图就该跟着变。
+    # 只在没有人工增删过时覆盖——用户调过的绑定不该被装配悄悄改回去。
+    if not _has_manual_bindings(shot):
+        shot.reference_bindings_json = dump_json_value(
+            derive_bindings(
+                character_ids=_shot_character_ids(shot),
+                scene_id=shot.scene_id,
+                items_by_id={
+                    item.id: item for item in [*characters, *scenes]
+                },
+            )
+        )
+
+    if block:
+        # 单块重生成：用新装配结果覆盖该块，其余块保持旧值。
+        stored = load_json_value(getattr(shot, "prompt_blocks_json", None))
+        stored = stored if isinstance(stored, dict) else {}
+        stored[block] = result["blocks"].get(block)
+        shot.prompt_blocks_json = dump_json_value(stored)
+        # 单块改动也要同步回拼好的正向词，否则两处不一致
+        shot.positive_prompt = "，".join(
+            str(stored.get(key) or "").strip()
+            for key in BLOCK_ORDER
+            if key != "exclusions" and str(stored.get(key) or "").strip()
+        )
+
+    session.commit()
+    return shot_to_read(shot)
+
+
 @router.post("/shots/{shot_id}/prompt:generate", response_model=ShotRead)
 def generate_shot_prompt(
     shot_id: str,
     payload: ShotPromptRequest,
     session: Session = Depends(get_db),
 ) -> ShotRead:
+    """兼容旧前端的入口：现在走纯代码装配，不再让模型写提示词。
+
+    保留这个端点是因为旧前端、旧脚本、以及 E2E 都在调它；
+    真正的内容来源已经换成 `prompt_assembler`。
+    """
     shot = _get_shot_or_404(session, shot_id)
     project = _get_project_or_404(session, shot.project_id)
-    all_items = session.scalars(
-        select(SettingItem).where(SettingItem.project_id == shot.project_id)
-    ).all()
-    # 从 JSON 列读取引用，避免依赖 ShotRead 的转换。
-    raw_ids = load_json_value(shot.character_ids_json)
-    character_ids = {value for value in raw_ids if isinstance(value, str)} if isinstance(raw_ids, list) else set()
-    characters = [item for item in all_items if item.id in character_ids]
-    scenes = [item for item in all_items if item.id == shot.scene_id]
-    system, user = build_shot_prompt_prompt(
+    characters, scenes, pool = _assemble_context(session, shot, project)
+    assemble_shot(
         project=project,
         shot=shot,
         characters=characters,
         scenes=scenes,
-        instruction=payload.instruction,
+        locks_pool=pool,
     )
-    user = apply_generation_settings(user, session, project, payload.settings)
-    parsed, _ = _generate_json(
-        project_id=shot.project_id,
-        session=session,
-        endpoint="shots:prompt:generate",
-        system=system,
-        user=user,
-        task="shot_prompt",
-    )
-    positive = _str_or_none(parsed.get("positive_prompt"))
-    negative = _str_or_none(parsed.get("negative_prompt"))
-    if not positive:
-        raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回正向提示词", True)
-    shot.positive_prompt = positive
-    shot.negative_prompt = negative
     session.commit()
     return shot_to_read(shot)
 

@@ -4,6 +4,9 @@ import { useGenerationSettingsOverride } from '@/lib/generation-settings'
 
 import { apiFetch } from './http'
 import type {
+  SettingBulkItem,
+  SettingBulkResult,
+  SettingCandidateList,
   SettingGenerate,
   SettingItem,
   SettingItemCreate,
@@ -13,6 +16,9 @@ import type {
 
 export const settingsQueryKey = (projectId: string) =>
   ['projects', projectId, 'settings'] as const
+
+export const settingCandidatesQueryKey = (projectId: string) =>
+  ['projects', projectId, 'settings', 'candidates'] as const
 
 function useInvalidateSettings(projectId: string) {
   const queryClient = useQueryClient()
@@ -105,5 +111,44 @@ export function useUploadSettingReference(projectId: string) {
       })
     },
     onSuccess: invalidate,
+  })
+}
+
+/** 从台账推导建卡候选（只读，不写库）。
+ *
+ * `staleTime: 0`：候选是台账的投影，每次打开都该看到最新状态，
+ * 而不是上次打开时的残留。
+ */
+export function useSettingCandidates(projectId: string, enabled = true) {
+  return useQuery({
+    queryKey: settingCandidatesQueryKey(projectId),
+    queryFn: () =>
+      apiFetch<SettingCandidateList>(
+        `/projects/${projectId}/setting-items:derive`,
+      ),
+    enabled,
+    retry: false,
+    staleTime: 0,
+  })
+}
+
+export function useBulkCreateSettingItems(projectId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (items: SettingBulkItem[]) =>
+      apiFetch<SettingBulkResult>(
+        `/projects/${projectId}/setting-items:bulk`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ items }),
+        },
+      ),
+    onSuccess: () => {
+      // 建完卡后列表与候选都要重算：刚建的卡现在应显示为「已存在」。
+      void queryClient.invalidateQueries({ queryKey: settingsQueryKey(projectId) })
+      void queryClient.invalidateQueries({
+        queryKey: settingCandidatesQueryKey(projectId),
+      })
+    },
   })
 }

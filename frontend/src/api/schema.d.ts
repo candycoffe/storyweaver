@@ -38,7 +38,7 @@ export interface paths {
         post?: never;
         /**
          * Delete Project
-         * @description 删除项目；节点、设定集、分镜由外键级联清理。
+         * @description 删除项目；节点、视觉设定、分镜由外键级联清理。
          */
         delete: operations["delete_project_api_v1_projects__project_id__delete"];
         options?: never;
@@ -638,6 +638,51 @@ export interface paths {
         patch: operations["update_setting_item_api_v1_setting_items__item_id__patch"];
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/setting-items:derive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Derive Setting Candidates
+         * @description 从台账推导建卡候选（只读，不落库）。
+         *
+         *     纯代码聚合，不产生 LLM 调用：台账的 `subject_type` / `subject_name`
+         *     已经是 `ledger:extract` 的输出，「理解」这一步不需要再做一遍。
+         */
+        get: operations["derive_setting_candidates_api_v1_projects__project_id__setting_items_derive_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/setting-items:bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Bulk Create Setting Items
+         * @description 批量建空壳卡：只写 type + name，其余字段留空。
+         *
+         *     返回 200 而非 201：这是混合结果的批量操作，`created` 可能为空。
+         */
+        post: operations["bulk_create_setting_items_api_v1_projects__project_id__setting_items_bulk_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/setting-items/{item_id}/generate": {
         parameters: {
             query?: never;
@@ -696,6 +741,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/shots:plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Plan Shots
+         * @description 创建后台拆镜任务；立即返回 job_id，前端轮询进度。
+         *
+         *     为什么必须后台：3 节点/批最坏约 45s，5 节点/批会到 67.5s 直接超过
+         *     `llm_timeout_seconds=60`；同步接口在长路径上必然超时。
+         */
+        post: operations["plan_shots_api_v1_projects__project_id__shots_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shots-jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Plan Job */
+        get: operations["get_plan_job_api_v1_shots_jobs__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/shots-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Plan Jobs */
+        get: operations["list_plan_jobs_api_v1_projects__project_id__shots_jobs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shots-jobs/{job_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Plan Job */
+        post: operations["cancel_plan_job_api_v1_shots_jobs__job_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/shots/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Shot Checks
+         * @description 跑一次分镜门禁，返回总报告与逐镜结果。
+         *
+         *     `persist=true` 时把结果写回 `shots.checks_json`；默认只读，
+         *     便于前端打开检查面板时不产生写操作。
+         */
+        get: operations["get_shot_checks_api_v1_projects__project_id__shots_checks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shots/{shot_id}": {
         parameters: {
             query?: never;
@@ -712,6 +854,118 @@ export interface paths {
         head?: never;
         /** Update Shot */
         patch: operations["update_shot_api_v1_shots__shot_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/shots/{shot_id}/bindings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add Shot Binding
+         * @description 手工给一镜加一张参考图。
+         *
+         *     记成 `source=manual`：装配只覆盖推导出来的绑定，人工加的不动。
+         *     否则用户每加一张图，下次装配就被清掉，等于这个功能不可用。
+         */
+        post: operations["add_shot_binding_api_v1_shots__shot_id__bindings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shots/{shot_id}/bindings/{image_index}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Shot Binding
+         * @description 按位置删一张绑定，并把后续 `order` 补齐。
+         *
+         *     `order` 是交接包里的贴图顺序，删了中间一张不重排会留下空洞，
+         *     README 里「按顺序贴」就说不清了。
+         */
+        delete: operations["remove_shot_binding_api_v1_shots__shot_id__bindings__image_index__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shots/{shot_id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lock Shot
+         * @description 锁定一镜：`approved_at` 非空即锁。
+         *
+         *     为什么要锁：拆镜、装配、AI 改写都可能重跑，人工审过的镜头
+         *     一旦被覆盖就白审了。锁定是「这镜我已经看过，别再动」的承诺。
+         */
+        post: operations["lock_shot_api_v1_shots__shot_id__lock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shots/{shot_id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Unlock Shot
+         * @description 解锁一镜。必须显式 `confirm=true`——已锁镜头可能已经出过图。
+         */
+        post: operations["unlock_shot_api_v1_shots__shot_id__unlock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/shots:lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Lock Project Shots
+         * @description 批量锁定整个项目里「可锁」的镜头。
+         *
+         *     「可锁」= 有旁白 + 没有未解决的门禁 ERROR。把带 ERROR 的镜头
+         *     一起锁掉，等于把问题钉死在库里，后续重生成也不再修它。
+         */
+        post: operations["lock_project_shots_api_v1_projects__project_id__shots_lock_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/projects/{project_id}/shots/reorder": {
@@ -765,6 +1019,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shots/{shot_id}/prompt:assemble": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assemble Shot Prompt
+         * @description 纯代码装配 8 块提示词，不调模型。
+         *
+         *     `block` 指定时只重生成那一块，其余块原样保留——改环境不该动主体。
+         */
+        post: operations["assemble_shot_prompt_api_v1_shots__shot_id__prompt_assemble_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/shots/{shot_id}/prompt:generate": {
         parameters: {
             query?: never;
@@ -774,7 +1050,13 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Generate Shot Prompt */
+        /**
+         * Generate Shot Prompt
+         * @description 兼容旧前端的入口：现在走纯代码装配，不再让模型写提示词。
+         *
+         *     保留这个端点是因为旧前端、旧脚本、以及 E2E 都在调它；
+         *     真正的内容来源已经换成 `prompt_assembler`。
+         */
         post: operations["generate_shot_prompt_api_v1_shots__shot_id__prompt_generate_post"];
         delete?: never;
         options?: never;
@@ -1371,6 +1653,20 @@ export interface components {
             missing_prompt_shots: number[];
             /** Warnings */
             warnings: string[];
+            /** Blocking Errors */
+            blocking_errors?: string[];
+            /** Blocking Codes */
+            blocking_codes?: string[];
+            /**
+             * Path Covered
+             * @default 0
+             */
+            path_covered: number;
+            /**
+             * Path Total
+             * @default 0
+             */
+            path_total: number;
         };
         /**
          * FramingOperation
@@ -1421,8 +1717,6 @@ export interface components {
             reference_text?: string | null;
             /** Reference Node Ids */
             reference_node_ids?: string[];
-            /** Reference Setting Ids */
-            reference_setting_ids?: string[];
             /**
              * Granularity
              * @default scene
@@ -1762,6 +2056,23 @@ export interface components {
             data?: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * LockWord
+         * @description 连戏锁：跨镜一致性的唯一凭据。
+         *
+         *     `words` 必须原样出现在提示词主体/环境块里，模型不许改写；
+         *     `controls` 声明这条锁负责哪几个视觉维度（用于参考图绑定与控制职责标注）。
+         */
+        LockWord: {
+            /** Id */
+            id?: string | null;
+            /** Label */
+            label?: string | null;
+            /** Words */
+            words: string;
+            /** Controls */
+            controls?: string[];
         };
         /** NarrationRewriteRequest */
         NarrationRewriteRequest: {
@@ -2265,6 +2576,38 @@ export interface components {
             /** Degraded Reason */
             degraded_reason?: string | null;
         };
+        /**
+         * ReferenceBinding
+         * @description 一镜对一张参考图的绑定：图和它负责控制什么。
+         *
+         *     `source` 区分「按引用推导出来的」和「人工加上去的」：
+         *     重装配时只覆盖 `derived` 的条目，`manual` 的保留——
+         *     否则用户每调一次绑定，一装配就被悄悄改回去。
+         */
+        ReferenceBinding: {
+            /** Setting Item Id */
+            setting_item_id: string;
+            /** Image */
+            image: string;
+            /**
+             * Role
+             * @default reference
+             */
+            role: string;
+            /** Controls */
+            controls?: string[];
+            /**
+             * Order
+             * @default 1
+             */
+            order: number;
+            /**
+             * Source
+             * @default derived
+             * @enum {string}
+             */
+            source: "derived" | "manual";
+        };
         /** ReferenceImage */
         ReferenceImage: {
             /** Path */
@@ -2312,6 +2655,167 @@ export interface components {
             /** Suggestion */
             suggestion: string;
         };
+        /**
+         * SettingBulkItem
+         * @description 批量建卡只接受 type + name。
+         *
+         *     `extra="forbid"` 是刻意的：如果客户端多传了 description 或 lock_words，
+         *     静默丢弃会让人以为写进去了；直接 422 才能让边界被发现。
+         */
+        SettingBulkItem: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "character" | "scene" | "prop";
+            /** Name */
+            name: string;
+        };
+        /** SettingBulkRequest */
+        SettingBulkRequest: {
+            /** Items */
+            items: components["schemas"]["SettingBulkItem"][];
+        };
+        /** SettingBulkResult */
+        SettingBulkResult: {
+            /** Created */
+            created?: components["schemas"]["SettingItemRead"][];
+            /** Skipped */
+            skipped?: components["schemas"]["SettingBulkSkipped"][];
+        };
+        /** SettingBulkSkipped */
+        SettingBulkSkipped: {
+            /** Name */
+            name: string;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "DUPLICATE_EXISTING" | "DUPLICATE_IN_REQUEST";
+        };
+        /**
+         * SettingCandidate
+         * @description 一条建卡候选。全部字段只读，落库时只用 name + type。
+         */
+        SettingCandidate: {
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            /** Variants */
+            variants?: string[];
+            /** Suggested Type */
+            suggested_type?: ("character" | "scene" | "prop") | null;
+            /**
+             * Type Conflict
+             * @default false
+             */
+            type_conflict: boolean;
+            /**
+             * Score
+             * @default 0
+             */
+            score: number;
+            /**
+             * Tier
+             * @default cold
+             * @enum {string}
+             */
+            tier: "hot" | "warm" | "cold";
+            /**
+             * Default Checked
+             * @default false
+             */
+            default_checked: boolean;
+            existing?: components["schemas"]["SettingCandidateExisting"] | null;
+            /** Conflicts */
+            conflicts?: components["schemas"]["SettingCandidateConflict"][];
+            sources?: components["schemas"]["SettingCandidateSources"];
+        };
+        /**
+         * SettingCandidateConflict
+         * @description 名字包含关系提示；不合并、不拦截。
+         */
+        SettingCandidateConflict: {
+            /** Name */
+            name: string;
+            /** Item Id */
+            item_id?: string | null;
+        };
+        /**
+         * SettingCandidateExisting
+         * @description 命中的已有卡；`matched_by` 区分命中名字还是别名。
+         */
+        SettingCandidateExisting: {
+            /** Item Id */
+            item_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Matched By
+             * @enum {string}
+             */
+            matched_by: "name" | "alias";
+        };
+        /** SettingCandidateList */
+        SettingCandidateList: {
+            /** Items */
+            items?: components["schemas"]["SettingCandidate"][];
+            stats?: components["schemas"]["SettingCandidateStats"];
+        };
+        /**
+         * SettingCandidateSources
+         * @description 候选的「为什么推荐它」证据，供人判断。
+         */
+        SettingCandidateSources: {
+            /**
+             * Facts
+             * @default 0
+             */
+            facts: number;
+            /**
+             * Relations
+             * @default 0
+             */
+            relations: number;
+            /**
+             * Events
+             * @default 0
+             */
+            events: number;
+            /** First Node Title */
+            first_node_title?: string | null;
+            /** Example Facts */
+            example_facts?: string[];
+        };
+        /** SettingCandidateStats */
+        SettingCandidateStats: {
+            /**
+             * Total Entities
+             * @default 0
+             */
+            total_entities: number;
+            /**
+             * Already Exists
+             * @default 0
+             */
+            already_exists: number;
+            /**
+             * World Skipped
+             * @default 0
+             */
+            world_skipped: number;
+            /**
+             * Type Unknown
+             * @default 0
+             */
+            type_unknown: number;
+            /**
+             * Default Selected
+             * @default 0
+             */
+            default_selected: number;
+        };
         /** SettingGenerateRead */
         SettingGenerateRead: {
             item: components["schemas"]["SettingItemRead"];
@@ -2350,6 +2854,10 @@ export interface components {
             view_prompts?: {
                 [key: string]: unknown;
             } | null;
+            /** Reference Images */
+            reference_images?: components["schemas"]["ReferenceImage"][] | null;
+            /** Lock Words */
+            lock_words?: components["schemas"]["LockWord"][] | null;
             /** Tags */
             tags?: string[] | null;
         };
@@ -2393,6 +2901,8 @@ export interface components {
             } | null;
             /** Reference Images */
             reference_images: components["schemas"]["ReferenceImage"][];
+            /** Lock Words */
+            lock_words: components["schemas"]["LockWord"][];
             /** Tags */
             tags: string[];
             /** Created At */
@@ -2424,8 +2934,77 @@ export interface components {
             view_prompts?: {
                 [key: string]: unknown;
             } | null;
+            /** Reference Images */
+            reference_images?: components["schemas"]["ReferenceImage"][] | null;
+            /** Lock Words */
+            lock_words?: components["schemas"]["LockWord"][] | null;
             /** Tags */
             tags?: string[] | null;
+        };
+        /**
+         * ShotBindingAdd
+         * @description 手工给一镜加一张参考图。加进来的记为 `manual`，装配不会覆盖。
+         */
+        ShotBindingAdd: {
+            /** Setting Item Id */
+            setting_item_id: string;
+            /** Image */
+            image: string;
+            /**
+             * Role
+             * @default reference
+             */
+            role: string;
+            /** Controls */
+            controls?: string[];
+        };
+        /**
+         * ShotChecks
+         * @description 一镜最近一次门禁结果；`needs_review` 为真表示多轮修复后仍有 ERROR。
+         */
+        ShotChecks: {
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
+            /**
+             * Errors
+             * @default 0
+             */
+            errors: number;
+            /**
+             * Warnings
+             * @default 0
+             */
+            warnings: number;
+            /** Issues */
+            issues?: components["schemas"]["ShotIssue"][];
+            /** Checked At */
+            checked_at?: string | null;
+            /** Revision */
+            revision?: string | null;
+        };
+        /**
+         * ShotChecksRead
+         * @description 一个项目的全部分镜检查结果。
+         */
+        ShotChecksRead: {
+            checks: components["schemas"]["ShotChecks"];
+            /** Shots */
+            shots?: {
+                [key: string]: components["schemas"]["ShotChecks"];
+            };
+            /**
+             * Path Covered
+             * @default 0
+             */
+            path_covered: number;
+            /**
+             * Path Total
+             * @default 0
+             */
+            path_total: number;
         };
         /** ShotCreate */
         ShotCreate: {
@@ -2461,12 +3040,26 @@ export interface components {
             mode: "prompt" | "handoff" | "api";
             /** Continuity Note */
             continuity_note?: string | null;
+            /** Scene No */
+            scene_no?: number | null;
+            /** Beat */
+            beat?: string | null;
+            /** Camera Motion */
+            camera_motion?: string | null;
+            /** Focal Length */
+            focal_length?: string | null;
+            /** Start State */
+            start_state?: string | null;
+            /** End State */
+            end_state?: string | null;
         };
         /** ShotGenerateRead */
         ShotGenerateRead: {
             /** Shots */
             shots: components["schemas"]["ShotRead"][];
             meta: components["schemas"]["GenerationMeta"];
+            /** Skipped Locked */
+            skipped_locked?: string[];
         };
         /** ShotGenerateRequest */
         ShotGenerateRequest: {
@@ -2485,12 +3078,64 @@ export interface components {
              */
             replace_existing: boolean;
         };
+        /** ShotIssue */
+        ShotIssue: {
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "error" | "warning";
+            /** Code */
+            code: string;
+            /** Shot Id */
+            shot_id?: string | null;
+            /** Shot Index */
+            shot_index?: number | null;
+            /** Field */
+            field?: string | null;
+            /** Message */
+            message: string;
+            /** Fix Hint */
+            fix_hint?: string | null;
+        };
         /** ShotList */
         ShotList: {
             /** Items */
             items: components["schemas"]["ShotRead"][];
             /** Total */
             total: number;
+        };
+        /**
+         * ShotLockRequest
+         * @description 锁定/解锁一镜。
+         *
+         *     `confirm` 是解锁时的二次确认标记：已锁镜头可能已经出过图，
+         *     误点解锁会让后续重生成覆盖人工审过的内容。
+         */
+        ShotLockRequest: {
+            /**
+             * Confirm
+             * @default false
+             */
+            confirm: boolean;
+        };
+        /**
+         * ShotLockResult
+         * @description 批量锁定/解锁的结果。
+         *
+         *     锁定是有副作用的过滤操作（部分镜可能因门禁未过而被跳过），
+         *     所以不能只返回列表——前端要能告诉人「为什么少了几个」。
+         */
+        ShotLockResult: {
+            /** Shots */
+            shots?: components["schemas"]["ShotRead"][];
+            /**
+             * Locked
+             * @default 0
+             */
+            locked: number;
+            /** Skipped */
+            skipped?: string[];
         };
         /** ShotMergeRequest */
         ShotMergeRequest: {
@@ -2501,6 +3146,66 @@ export interface components {
         ShotPairRead: {
             /** Shots */
             shots: components["schemas"]["ShotRead"][];
+        };
+        /**
+         * ShotPlanJobRead
+         * @description 拆镜任务进度；前端轮询这个。
+         */
+        ShotPlanJobRead: {
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /** Status */
+            status: string;
+            /** Total Batches */
+            total_batches: number;
+            /** Completed Batches */
+            completed_batches: number;
+            /** Total Shots */
+            total_shots: number;
+            /** Tokens Used */
+            tokens_used: number;
+            /** Token Budget */
+            token_budget: number;
+            /** Needs Review */
+            needs_review: number;
+            /** Last Error Code */
+            last_error_code?: string | null;
+            /** Last Error Message */
+            last_error_message?: string | null;
+            /** Started At */
+            started_at?: string | null;
+            /** Heartbeat At */
+            heartbeat_at?: string | null;
+            /** Created At */
+            created_at: string;
+            /** Finished At */
+            finished_at?: string | null;
+        };
+        /**
+         * ShotPlanRequest
+         * @description 后台拆镜入参。
+         */
+        ShotPlanRequest: {
+            /**
+             * Replace Existing
+             * @default true
+             */
+            replace_existing: boolean;
+            /**
+             * Mode
+             * @default handoff
+             * @enum {string}
+             */
+            mode: "prompt" | "handoff";
+            /** Instruction */
+            instruction?: string | null;
+            /**
+             * Token Budget
+             * @default 60000
+             */
+            token_budget: number;
         };
         /** ShotPromptRequest */
         ShotPromptRequest: {
@@ -2547,6 +3252,27 @@ export interface components {
             mode: "prompt" | "handoff" | "api";
             /** Continuity Note */
             continuity_note: string | null;
+            /** Scene No */
+            scene_no?: number | null;
+            /** Beat */
+            beat?: string | null;
+            /** Camera Motion */
+            camera_motion?: string | null;
+            /** Focal Length */
+            focal_length?: string | null;
+            /** Start State */
+            start_state?: string | null;
+            /** End State */
+            end_state?: string | null;
+            /** Prompt Blocks */
+            prompt_blocks?: {
+                [key: string]: unknown;
+            } | null;
+            checks?: components["schemas"]["ShotChecks"] | null;
+            /** Reference Bindings */
+            reference_bindings?: components["schemas"]["ReferenceBinding"][];
+            /** Approved At */
+            approved_at?: string | null;
             /** Created At */
             created_at: string;
             /** Updated At */
@@ -2556,6 +3282,23 @@ export interface components {
         ShotReorderRequest: {
             /** Order */
             order: string[];
+        };
+        /**
+         * ShotSlotRead
+         * @description 分镜受控槽位（景别/角度/运镜/焦段/光线/构图/节拍）。
+         */
+        ShotSlotRead: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Options */
+            options: string[];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /** ShotSplitRequest */
         ShotSplitRequest: {
@@ -2594,6 +3337,18 @@ export interface components {
             mode?: ("prompt" | "handoff" | "api") | null;
             /** Continuity Note */
             continuity_note?: string | null;
+            /** Scene No */
+            scene_no?: number | null;
+            /** Beat */
+            beat?: string | null;
+            /** Camera Motion */
+            camera_motion?: string | null;
+            /** Focal Length */
+            focal_length?: string | null;
+            /** Start State */
+            start_state?: string | null;
+            /** End State */
+            end_state?: string | null;
         };
         /** StoryBibleAuditFieldRead */
         StoryBibleAuditFieldRead: {
@@ -2868,6 +3623,10 @@ export interface components {
             default_prohibitions: string[];
             /** Conflicts */
             conflicts: components["schemas"]["StyleConflictRead"][];
+            /** Shot Slots */
+            shot_slots?: components["schemas"]["ShotSlotRead"][];
+            /** Negative Baseline */
+            negative_baseline?: string[];
         };
         /** StyleProfileMatchRead */
         StyleProfileMatchRead: {
@@ -4179,6 +4938,72 @@ export interface operations {
             };
         };
     };
+    derive_setting_candidates_api_v1_projects__project_id__setting_items_derive_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingCandidateList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    bulk_create_setting_items_api_v1_projects__project_id__setting_items_bulk_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingBulkRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingBulkResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     generate_setting_item_api_v1_setting_items__item_id__generate_post: {
         parameters: {
             query?: never;
@@ -4315,6 +5140,169 @@ export interface operations {
             };
         };
     };
+    plan_shots_api_v1_projects__project_id__shots_plan_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShotPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotPlanJobRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_job_api_v1_shots_jobs__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotPlanJobRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_plan_jobs_api_v1_projects__project_id__shots_jobs_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotPlanJobRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_plan_job_api_v1_shots_jobs__job_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotPlanJobRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_shot_checks_api_v1_projects__project_id__shots_checks_get: {
+        parameters: {
+            query?: {
+                persist?: boolean;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotChecksRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     delete_shot_api_v1_shots__shot_id__delete: {
         parameters: {
             query?: never;
@@ -4366,6 +5354,174 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ShotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_shot_binding_api_v1_shots__shot_id__bindings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShotBindingAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_shot_binding_api_v1_shots__shot_id__bindings__image_index__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shot_id: string;
+                image_index: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lock_shot_api_v1_shots__shot_id__lock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unlock_shot_api_v1_shots__shot_id__unlock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                shot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ShotLockRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lock_project_shots_api_v1_projects__project_id__shots_lock_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ShotLockRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotLockResult"];
                 };
             };
             /** @description Validation Error */
@@ -4463,6 +5619,39 @@ export interface operations {
                 "application/json": components["schemas"]["NarrationRewriteRequest"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assemble_shot_prompt_api_v1_shots__shot_id__prompt_assemble_post: {
+        parameters: {
+            query?: {
+                block?: string | null;
+            };
+            header?: never;
+            path: {
+                shot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -4653,6 +5842,7 @@ export interface operations {
         parameters: {
             query?: {
                 format?: "md" | "json" | "zip";
+                force?: boolean;
             };
             header?: never;
             path: {

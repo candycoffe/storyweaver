@@ -314,7 +314,6 @@ def test_generation_settings_roundtrip(client) -> None:
         "limits": "第一人称过去时",
         "reference_text": "参考这段语感",
         "reference_node_ids": [],
-        "reference_setting_ids": [],
         "granularity": "scene",
     }
 
@@ -382,7 +381,8 @@ def test_generation_settings_preview_returns_counts(client) -> None:
     assert data["counts"]["constraints"] == 2
     assert data["counts"]["reference_text"] == 4
     assert data["counts"]["nodes"] == 0
-    assert data["counts"]["settings"] == 0
+    # 12.15：设定卡引用已从正文设置移除，计数里不再有 settings。
+    assert "settings" not in data["counts"]
 
 
 def test_generation_settings_resolve_references_and_override(
@@ -397,7 +397,8 @@ def test_generation_settings_resolve_references_and_override(
         f"/api/v1/nodes/{node['id']}",
         json={"content": "客人说他在等一个人。"},
     )
-    item = client.post(
+    # 建一张视觉设定卡：它不应再出现在正文设置块里（12.15 切割验证）。
+    client.post(
         f"/api/v1/projects/{project['id']}/setting-items",
         json={"type": "character", "name": "林默", "description": "沉默的年轻人"},
     ).json()
@@ -419,7 +420,6 @@ def test_generation_settings_resolve_references_and_override(
         limits="第一人称",
         reference_text="参考雨夜的语感",
         reference_node_ids=[node["id"]],
-        reference_setting_ids=[item["id"]],
     )
     block = render_generation_settings(db_session, project_row, override)
     assert "临时规则" in block
@@ -428,5 +428,7 @@ def test_generation_settings_resolve_references_and_override(
     assert "参考雨夜的语感" in block
     assert "02 留在店里" in block
     assert "客人说他在等一个人。" in block
-    assert "人物「林默」" in block
-    assert "沉默的年轻人" in block
+    # 12.15：设定卡片段已从正文设置中移除。正文的人物信息只来自
+    # 故事事实 characters 与叙事台账，设定卡只服务分镜提示词层。
+    assert "人物「林默」" not in block
+    assert "沉默的年轻人" not in block

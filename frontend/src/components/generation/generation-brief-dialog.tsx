@@ -72,13 +72,11 @@ export function GenerationBriefDialog({
   const inheritedConstraints = inheritedConstraintText(defaults)
   const inheritedConstraintCount = lineCount(inheritedConstraints)
   const inheritedNodes = defaults?.reference_node_ids?.length ?? 0
-  const inheritedSettings = defaults?.reference_setting_ids?.length ?? 0
+  // 12.15：设定集不再作为「正文生成的参考」参与装配——视觉设定只喂分镜，
+  // 喂正文会把外观描写混进叙事。这条继承项随之取消。
   const inheritedReference = defaults?.reference_text?.trim() ? 1 : 0
   const hasInherited =
-    inheritedConstraintCount > 0 ||
-    inheritedNodes > 0 ||
-    inheritedSettings > 0 ||
-    inheritedReference > 0
+    inheritedConstraintCount > 0 || inheritedNodes > 0 || inheritedReference > 0
 
   function togglePreset(value: string) {
     setPresets((current) =>
@@ -100,7 +98,6 @@ export function GenerationBriefDialog({
       limits: null,
       reference_text: referenceText.trim() || defaults?.reference_text || null,
       reference_node_ids: defaults?.reference_node_ids ?? [],
-      reference_setting_ids: defaults?.reference_setting_ids ?? [],
       granularity: defaults?.granularity ?? 'scene',
     })
   }
@@ -132,7 +129,6 @@ export function GenerationBriefDialog({
                   : null,
                 inheritedReference > 0 ? '1 段参考文字' : null,
                 inheritedNodes > 0 ? `${inheritedNodes} 个节点` : null,
-                inheritedSettings > 0 ? `${inheritedSettings} 张设定卡` : null,
               ]
                 .filter(Boolean)
                 .join('、')}
@@ -152,11 +148,6 @@ export function GenerationBriefDialog({
               ) : null}
               {inheritedNodes > 0 ? (
                 <Badge variant="secondary">{inheritedNodes} 个节点</Badge>
-              ) : null}
-              {inheritedSettings > 0 ? (
-                <Badge variant="secondary">
-                  {inheritedSettings} 张设定卡
-                </Badge>
               ) : null}
             </div>
           </div>

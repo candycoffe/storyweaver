@@ -808,6 +808,24 @@ def filter_style_sentences(text: str) -> tuple[str, int]:
     return "；".join(kept), removed
 
 
+def narration_person_rule(contract: StyleContract) -> str:
+    """旁白人称规则：跟随文风合同的视角，不写死第一人称。
+
+    旁白是「讲给观众听」的复述，通常比正文更贴身，但人称必须与正文一致：
+    第一人称项目用「我」，第三人称项目用「他/她」，客观镜头项目不用人称代词。
+    """
+    voice = contract.narrative_voice or ""
+    if "第一人称" in voice and "第三人称" not in voice:
+        person = "用第一人称「我」"
+    elif "第二人称" in voice:
+        person = "用第二人称「你」"
+    elif "客观镜头" in voice:
+        person = "只陈述外部可见的动作，不引入人称叙述者"
+    else:
+        person = "用第三人称，贴着视角人物的见闻"
+    return f"{person}；短句、可朗读；不念文学描写；不改情节。"
+
+
 def _render_v2(contract: StyleContract, *, mode: str = "content") -> str:
     """v2 渲染：硬约束在前，软倾向在后；候选/旁白只取坐标。"""
     if mode == "candidates":
@@ -824,7 +842,7 @@ def _render_v2(contract: StyleContract, *, mode: str = "content") -> str:
     if mode == "narration":
         lines = [
             "【口语旁白规则】",
-            "短句、可朗读；第一人称或贴身视角；不念文学描写；不改情节。",
+            narration_person_rule(contract),
             f"文风坐标：{contract.primary}",
         ]
         if contract.accent:
@@ -866,7 +884,7 @@ def render_contract(contract: StyleContract, *, mode: str = "content") -> str:
         return "\n".join(lines)
 
     if mode == "narration":
-        lines = ["【口语旁白规则】", "短句、可朗读；第一人称或贴身视角；不念文学描写；不改情节。"]
+        lines = ["【口语旁白规则】", narration_person_rule(contract)]
         lines.append(f"文风坐标：{contract.primary}")
         if contract.accent:
             lines.append(f"辅风格：{contract.accent}")

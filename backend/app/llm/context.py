@@ -10,6 +10,7 @@ from typing import Any
 from app.llm.style_contract import (
     audit_text,
     compile_style_contract,
+    narration_person_rule,
     relax_contract,
     relaxed_rule_labels,
     render_contract,
@@ -507,8 +508,8 @@ def build_setting_prompt(
     type_label = {"character": "人物", "scene": "场景", "prop": "道具"}[item.type]
     if item.type == "character":
         shape = """{
-  "description": "人物小传",
-  "appearance": "外貌",
+  "description": "画面可见特征（体型/发型/肤色/年龄感/标志物）；不写身世、性格、人物关系",
+  "appearance": "外貌细节（脸型、五官、发型、肤色、疤痕等可画出来的部分）",
   "outfit": "服装",
   "traits": {"age": "", "gender": "", "signature": "标志特征"},
   "three_view_prompt": "正面/侧面/背面三视图的中文提示词，强调一致性",
@@ -534,11 +535,12 @@ def build_setting_prompt(
     existing_traits = load_json_value(item.traits_json)
     existing_views = load_json_value(item.view_prompts_json)
     system = (
-        f"你是中文{type_label}设定助手，负责补齐可用于 AI 生图的设定卡。"
-        "只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
+        f"你是中文{type_label}视觉设定助手，负责补齐可用于 AI 生图的设定卡。"
+        "只写画面里看得见的东西；人物身世、性格、动机、人物关系属于故事事实，"
+        "不要写进本卡。只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
     )
     user = f"""项目标题：{project.title}
-故事圣经：{_json_block(load_json(project.story_bible_json))}
+故事事实（人物是谁、发生过什么以这里为准；本卡只负责长相）：{_json_block(load_json(project.story_bible_json))}
 画风卡：
 {_visual_block(project)}
 
@@ -555,23 +557,126 @@ def build_setting_prompt(
 输出 JSON 形状：
 {shape}
 要求：中文；写具体、可直接用于生图；强调角色/场景一致性；
-不要引入与故事圣经冲突的关键设定。"""
+不要引入与故事事实冲突的关键设定；
+description 只写画面可见特征，不要写人物小传、身世或关系。"""
     return system, user
 
 
+SETTINGS_BLOCK_ITEM_BUDGET = 400
+SETTINGS_BLOCK_TOTAL_BUDGET = 6000
+
+
+def _clip_text(value: str | None, limit: int) -> str:
+    text = (value or "").strip()
+    if not text:
+        return ""
+    return text if len(text) <= limit else text[:limit] + "…"
+
+
+def _lock_words(item: SettingItem) -> list[dict[str, Any]]:
+    """读取连戏锁词表；结构错的行直接丢弃，不让脏数据进 prompt。"""
+    raw = load_json_value(item.lock_words_json) if hasattr(item, "lock_words_json") else None
+    if not isinstance(raw, list):
+        return []
+    locks: list[dict[str, Any]] = []
+    for entry in raw:
+        if not isinstance(entry, dict):
+            continue
+        words = str(entry.get("words") or "").strip()
+        if not words:
+            continue
+        locks.append(
+            {
+                "id": str(entry.get("id") or "").strip() or None,
+                "label": str(entry.get("label") or "").strip() or None,
+                "words": words,
+                "controls": [
+                    str(value).strip()
+                    for value in (entry.get("controls") or [])
+                    if str(value).strip()
+                ],
+            }
+        )
+    return locks
+
+
+def _setting_row(item: SettingItem) -> dict[str, Any]:
+    """按类型组装一张设定卡的视觉字段；空值不进 JSON，省预算。"""
+    traits = load_json_value(item.traits_json)
+    if not isinstance(traits, dict):
+        traits = {}
+    views = load_json_value(item.view_prompts_json)
+    if not isinstance(views, dict):
+        views = {}
+
+    row: dict[str, Any] = {"id": item.id, "name": item.name}
+    if item.type == "character":
+        row.update(
+            {
+                "role": item.role,
+                "appearance": _clip_text(item.appearance, 200),
+                "outfit": _clip_text(item.outfit, 200),
+                "signature": _clip_text(str(traits.get("signature") or ""), 120),
+                "three_view_prompt": _clip_text(item.three_view_prompt, 200),
+            }
+        )
+    elif item.type == "scene":
+        row.update(
+            {
+                "description": _clip_text(item.description, 160),
+                "interior_exterior": _clip_text(str(traits.get("interior_exterior") or ""), 40),
+                "layout": _clip_text(str(traits.get("layout") or ""), 160),
+                "key_props": _clip_text(str(traits.get("key_props") or ""), 160),
+                "lighting": _clip_text(str(traits.get("lighting") or ""), 80),
+                "palette": _clip_text(str(traits.get("palette") or ""), 80),
+                "view_prompts": {
+                    key: _clip_text(str(value or ""), 140)
+                    for key, value in views.items()
+                    if str(value or "").strip()
+                },
+            }
+        )
+    else:
+        row.update(
+            {
+                "appearance": _clip_text(item.appearance, 200),
+                "purpose": _clip_text(str(traits.get("purpose") or ""), 120),
+                "shots": _clip_text(str(traits.get("shots") or ""), 80),
+            }
+        )
+    locks = _lock_words(item)
+    if locks:
+        row["lock_words"] = locks
+    tags = load_json_value(item.tags_json)
+    if isinstance(tags, list) and tags:
+        row["tags"] = [str(value) for value in tags if str(value).strip()][:8]
+    # 丢弃所有空值，避免 prompt 里出现一堆 null
+    return {
+        key: value
+        for key, value in row.items()
+        if value not in (None, "", [], {})
+    }
+
+
 def _settings_block(items: list[SettingItem]) -> str:
+    """设定卡进 prompt 的唯一入口：只给视觉事实，不给写作指令。
+
+    改造前只输出 id/name/role/description/tags，用户认真填的外貌、服装、
+    三视图提示词全部丢弃，模型只能猜长相。现在按类型输出视觉字段，
+    单卡 ≤400 字、全块 ≤6000 字，超出按「锁定词 > 外貌 > 服装 > 特征 > 三视图」
+    顺序丢弃尾部——锁定词永不丢。
+    """
     if not items:
         return "（暂无设定卡）"
-    rows = [
-        {
-            "id": item.id,
-            "name": item.name,
-            "role": item.role,
-            "description": item.description,
-            "tags": load_json_value(item.tags_json),
-        }
-        for item in items
-    ]
+    rows: list[dict[str, Any]] = []
+    used = 0
+    for item in items:
+        row = _setting_row(item)
+        size = len(json.dumps(row, ensure_ascii=False))
+        if used + size > SETTINGS_BLOCK_TOTAL_BUDGET and rows:
+            break
+        rows.append(row)
+        used += size
     return _json_block(rows)
 
 
@@ -671,36 +776,7 @@ def build_narration_prompt(
 附加指令：{instruction or '（无）'}
 
 输出 JSON：{{"narration": "口语旁白"}}
-要求：第一人称或贴身视角；短句、可朗读；不念文学描写；不改情节。"""
-    return system, user
-
-
-def build_shot_prompt_prompt(
-    *,
-    project: Project,
-    shot: Any,
-    characters: list[SettingItem],
-    scenes: list[SettingItem],
-    instruction: str | None = None,
-) -> tuple[str, str]:
-    """为单个镜头生成正/负向中文提示词（设计说明 2.4 / 2.3）。"""
-    system = (
-        "你是中文 AI 生图提示词工程师。为分镜镜头写正向与负向提示词。"
-        "只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
-    )
-    user = f"""项目标题：{project.title}
-画风卡：
-{_visual_block(project)}
-镜头画面：{shot.visual_description or '（未填写）'}
-景别/角度/构图：{shot.shot_type or ''} / {shot.angle or ''} / {shot.composition or ''}
-光线/氛围：{shot.lighting or ''} / {shot.mood or ''}
-连续性备注：{shot.continuity_note or '（无）'}
-人物设定：{_settings_block(characters)}
-场景设定：{_settings_block(scenes)}
-附加指令：{instruction or '（无）'}
-
-输出 JSON：{{"positive_prompt": "正向提示词", "negative_prompt": "负向提示词"}}
-要求：中文；包含角色/场景一致性约束；负向词覆盖文字水印、畸形手指、低清晰度、画风不一致。"""
+要求：{narration_person_rule(contract)}"""
     return system, user
 
 
@@ -820,15 +896,6 @@ def candidate_shape(has_outline: bool) -> str:
         '"core": "本节点结束时的状态变化", "purpose": "叙事作用（可选）"'
     )
     return base + (', "outline_step": "stay|advance"' if has_outline else "") + "}]}"
-
-
-def outline_step_rules(outline_block: str) -> str:
-    """有大纲时追加的报数规则；没有大纲时返回空，不改变旧 prompt。"""
-    if not outline_block.strip():
-        return ""
-    return """
-- 有大纲时：候选都要服务于「当前条」的内容，不要提前写下一条，也不要跳过大纲；
-- outline_step 是候选对自己归属的报数：本章还在「当前条」范围内写 stay；本章把「当前条」的内容写完、下一步该进入下一条时写 advance。只能 stay 或 advance，不能跳到更后面。"""
 
 
 def build_candidates_prompt(

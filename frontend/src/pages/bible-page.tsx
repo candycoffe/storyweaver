@@ -1,17 +1,29 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent } from 'react'
-import { Loader2, Plus, RefreshCw, Sparkles, Trash2, Upload } from 'lucide-react'
+import {
+  Loader2,
+  ListPlus,
+  Plus,
+  RefreshCw,
+  Sparkles,
+  Trash2,
+  Upload,
+} from 'lucide-react'
 import { useParams } from 'react-router-dom'
 
 import {
+  useBulkCreateSettingItems,
   useCreateSettingItem,
   useDeleteSettingItem,
   useGenerateSettingItem,
+  useSettingCandidates,
   useSettingItems,
   useUpdateSettingItem,
   useUploadSettingReference,
 } from '@/api/settings'
-import type { SettingItem } from '@/api/types'
+import type { SettingBulkItem, SettingCandidate, SettingItem } from '@/api/types'
+import { withBase } from '@/lib/base-path'
+import { ImportCandidatesDialog } from '@/components/settings/import-candidates-dialog'
 import { HelpButton } from '@/components/help/help-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -31,6 +43,7 @@ const TYPE_META = {
 type ItemType = keyof typeof TYPE_META
 
 const EMPTY_ITEMS: SettingItem[] = []
+const EMPTY_CANDIDATES: SettingCandidate[] = []
 
 const TRAITS_PLACEHOLDER: Record<ItemType, string> = {
   character: '{\n  "age": "",\n  "gender": "",\n  "signature": ""\n}',
@@ -77,7 +90,11 @@ function parseJsonObject(text: string, label: string): Record<string, unknown> |
   return parsed as Record<string, unknown>
 }
 
-/** 设定集页：人物/场景/道具列表 + 编辑卡（设计说明 2.3）。 */
+/** 视觉设定页：人物/场景/道具的视觉卡列表 + 编辑（设计说明 2.3）。
+ *
+ * 12.15：本页只管「长什么样」。人物是谁、经历过什么归故事事实（setup 页），
+ * 此刻在哪/持有什么归叙事台账。三者分工在帮助文案里写清，避免同一信息两处维护。
+ */
 export function BiblePage() {
   const { projectId = '' } = useParams()
   const query = useSettingItems(projectId)
@@ -86,6 +103,7 @@ export function BiblePage() {
   const deleteItem = useDeleteSettingItem(projectId)
   const generateItem = useGenerateSettingItem(projectId)
   const uploadReference = useUploadSettingReference(projectId)
+  const bulkCreate = useBulkCreateSettingItems(projectId)
 
   const items = query.data?.items ?? EMPTY_ITEMS
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -97,6 +115,9 @@ export function BiblePage() {
   const [createOpen, setCreateOpen] = useState(false)
   const [createType, setCreateType] = useState<ItemType>('character')
   const [createName, setCreateName] = useState('')
+  const [importOpen, setImportOpen] = useState(false)
+  // 只在打开对话框时请求：候选是台账的投影，页面上没有常驻的必要。
+  const candidatesQuery = useSettingCandidates(projectId, importOpen)
 
   useEffect(() => {
     if (selected) {
@@ -115,6 +136,22 @@ export function BiblePage() {
 
   function updateDraft<K extends keyof Draft>(key: K, value: Draft[K]) {
     setDraft((current) => (current ? { ...current, [key]: value } : current))
+  }
+
+  async function handleBulkCreate(payload: SettingBulkItem[]) {
+    setError(null)
+    setMessage(null)
+    try {
+      const result = await bulkCreate.mutateAsync(payload)
+      const skipped = result.skipped.length
+      setMessage(
+        `已建 ${result.created.length} 张卡${skipped > 0 ? `，跳过 ${skipped} 张（已存在）` : ''}`,
+      )
+      setImportOpen(false)
+    } catch (caught) {
+      // 失败时保持对话框打开、保留勾选；单事务已回滚，不会有残留。
+      throw caught instanceof Error ? caught : new Error('批量建卡失败')
+    }
   }
 
   async function handleCreate() {
@@ -243,7 +280,11 @@ export function BiblePage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start gap-3">
         <div className="mr-auto">
-          <h2 className="text-xl font-semibold">设定集</h2>
+          <h2 className="text-xl font-semibold">视觉设定</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            只管「长什么样」：外貌、服装、三视图提示词与参考图，供分镜引用。
+            人物是谁、经历过什么写在故事事实里，不在这里重复。
+          </p>
         </div>
         <Badge variant="secondary">共 {items.length} 张</Badge>
         <div className="flex gap-2">
@@ -258,6 +299,10 @@ export function BiblePage() {
           <Button size="sm" variant="outline" onClick={() => openCreate('prop')}>
             <Plus aria-hidden="true" />
             道具
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
+            <ListPlus aria-hidden="true" />
+            从台账导入
           </Button>
         </div>
       </div>
@@ -275,9 +320,9 @@ export function BiblePage() {
 
       {items.length === 0 ? (
         <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
-          <h3 className="text-base font-semibold">还没有设定卡</h3>
+          <h3 className="text-base font-semibold">还没有视觉设定</h3>
           <p className="max-w-md text-sm text-muted-foreground">
-            先建一个人物或场景；AI 生成设定时会参考故事圣经、文风卡与画风卡。
+            先建一个人物或场景；AI 生成时只补画面可见特征，人物背景以故事事实为准。
           </p>
           <Button size="sm" onClick={() => openCreate('character')}>
             <Plus aria-hidden="true" />
@@ -477,7 +522,7 @@ export function BiblePage() {
                     {selected.reference_images.map((image) => (
                       <img
                         key={image.path}
-                        src={image.path}
+                        src={withBase(image.path)}
                         alt={image.name}
                         className="size-20 rounded-md border object-cover"
                       />
@@ -518,6 +563,17 @@ export function BiblePage() {
           ) : null}
         </div>
       )}
+
+      <ImportCandidatesDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        candidates={candidatesQuery.data?.items ?? EMPTY_CANDIDATES}
+        isPending={candidatesQuery.isPending}
+        isError={candidatesQuery.isError}
+        onRetry={() => void candidatesQuery.refetch()}
+        onSubmit={handleBulkCreate}
+        submitting={bulkCreate.isPending}
+      />
 
       <Dialog
         open={createOpen}

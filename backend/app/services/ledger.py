@@ -235,6 +235,10 @@ def write_fact(
     if confidence not in CONFIDENCE_LEVELS:
         confidence = "inferred"
     node_id = node.id if node is not None else None
+    # 12.15：Session 以 autoflush=False 创建，select 看不到同事务内刚 add 未落库的
+    # 行，若模型一次输出同谓词两条，第二条就查不到第一条 → supersede 失效，
+    # 会出现同一人物两个矛盾取值同时 active。这里显式 flush，保证写入可见。
+    session.flush()
     existing = session.scalar(
         select(NarrativeFact).where(
             NarrativeFact.project_id == project.id,
@@ -290,6 +294,9 @@ def write_relation(
     evidence = _text(payload.get("evidence"), 1000) or None
     node_id = node.id if node is not None else None
 
+    # 12.15：同 write_fact，autoflush=False 下必须先 flush 才能查到同事务内
+    # 刚写入的关系，否则同两人重复写入会累积多条 active。
+    session.flush()
     existing = session.scalar(
         select(CharacterRelation).where(
             CharacterRelation.project_id == project.id,

@@ -16,7 +16,18 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 const FORMATS: { value: ExportFormat; label: string; hint: string }[] = [
   { value: 'md', label: 'Markdown', hint: '人读 / 贴豆包' },
   { value: 'json', label: 'JSON', hint: '程序读' },
-  { value: 'zip', label: 'ZIP', hint: 'Markdown + JSON + 参考图' },
+  { value: 'zip', label: '交接包 ZIP', hint: '逐镜一页 + 参考图目录' },
+]
+
+/** 交接包 v2 的目录骨架，让人知道下载下来会看到什么。 */
+const HANDBOFF_LAYOUT: { path: string; note: string }[] = [
+  { path: 'manifest.json', note: '机器可读索引：镜数、覆盖、阻断' },
+  { path: 'README.md', note: '操作顺序与贴图规则' },
+  { path: 'story/story.md', note: '当前路径正文' },
+  { path: 'bible/settings.md', note: '视觉设定 + 锁定词 + 三视图提示词' },
+  { path: 'shots/001-<slug>.md', note: '每镜一页：8 块 + 负向 + 参考图 + 检查结果' },
+  { path: 'shots/checks.json', note: '全量自动校验结果' },
+  { path: 'reference-images/<LOCK-ID>/', note: '参考图原件，按锁定词分组' },
 ]
 
 /** 导出页：完整性检查 + Markdown 预览 + md/json/zip 下载（设计说明 2.5）。 */
@@ -72,7 +83,7 @@ export function ExportPage() {
               </Badge>
             </div>
             <div className="rounded-lg border px-3 py-2">
-              <p className="text-xs text-muted-foreground">设定集</p>
+              <p className="text-xs text-muted-foreground">视觉设定</p>
               <p className="text-sm">
                 人物 {counts.character} / 场景 {counts.scene} / 道具 {counts.prop}
               </p>
@@ -99,6 +110,40 @@ export function ExportPage() {
           ) : (
             <p className="text-xs text-muted-foreground">没有阻塞项，可以导出。</p>
           )}
+
+          {/* 阻断项必须显式列出：只有代码（E01_COVERAGE）人看不懂，
+              但也别只给一句「有 3 个问题」——要说清是哪些。 */}
+          {data.blocking_errors.length > 0 ? (
+            <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+              <p className="font-medium">
+                导出被阻断（{data.blocking_codes.join('、')}）
+              </p>
+              <ul className="mt-1 space-y-1">
+                {data.blocking_errors.map((message) => (
+                  <li key={message}>· {message}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">交接包里有什么</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ul className="space-y-1 text-xs">
+            {HANDBOFF_LAYOUT.map((entry) => (
+              <li key={entry.path} className="flex flex-wrap gap-2">
+                <code className="rounded bg-muted px-1.5 py-0.5">{entry.path}</code>
+                <span className="text-muted-foreground">{entry.note}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-xs text-muted-foreground">
+            逐镜一页是刻意的：出图要一镜一镜做，能单独打印、单独发人、单独记录返工。
+          </p>
         </CardContent>
       </Card>
 

@@ -1,4 +1,4 @@
-"""设定集 API：人物/场景/道具 CRUD、AI 生成与参考图上传（设计说明 2.3 / 5.3）。"""
+"""视觉设定 API：人物/场景/道具 CRUD、AI 生成与参考图上传（设计说明 2.3 / 5.3）。"""
 
 from __future__ import annotations
 
@@ -19,6 +19,11 @@ from app.llm.generation_settings import apply_generation_settings
 from app.models import Project, SettingItem, utc_now_iso
 from app.schemas import (
     GenerationMeta,
+    SettingBulkItem,
+    SettingBulkRequest,
+    SettingBulkResult,
+    SettingBulkSkipped,
+    SettingCandidateList,
     SettingGenerateRead,
     SettingGenerateRequest,
     SettingItemCreate,
@@ -29,6 +34,11 @@ from app.schemas import (
     dump_json_value,
     load_json_value,
     setting_item_to_read,
+)
+from app.services.setting_derive import (
+    derive_candidates,
+    existing_index,
+    normalize_name,
 )
 
 router = APIRouter(tags=["settings"])
@@ -98,7 +108,14 @@ def create_setting_item(
         traits_json=dump_json_value(payload.traits),
         three_view_prompt=payload.three_view_prompt,
         view_prompts_json=dump_json_value(payload.view_prompts),
-        reference_images_json="[]",
+        # 之前这里硬编码成 "[]"，创建时传的参考图被直接丢弃——
+        # 后果是参考图绑定永远是空的，交接包也就永远没有图可贴。
+        reference_images_json=dump_json_value(
+            [image.model_dump() for image in (payload.reference_images or [])]
+        ),
+        lock_words_json=dump_json_value(
+            [word.model_dump() for word in (payload.lock_words or [])]
+        ),
         tags_json=dump_json_value(payload.tags),
     )
     session.add(item)
@@ -130,6 +147,11 @@ def update_setting_item(
         item.traits_json = dump_json_value(data.pop("traits"))
     if "view_prompts" in data:
         item.view_prompts_json = dump_json_value(data.pop("view_prompts"))
+    if "reference_images" in data:
+        item.reference_images_json = dump_json_value(data.pop("reference_images") or [])
+    if "lock_words" in data:
+        words = data.pop("lock_words") or []
+        item.lock_words_json = dump_json_value(words)
     if "tags" in data:
         item.tags_json = dump_json_value(data.pop("tags"))
 
@@ -145,6 +167,78 @@ def delete_setting_item(
     item = _get_item_or_404(session, item_id)
     session.delete(item)
     session.commit()
+
+
+@router.get(
+    "/projects/{project_id}/setting-items:derive",
+    response_model=SettingCandidateList,
+)
+def derive_setting_candidates(
+    project_id: str,
+    session: Session = Depends(get_db),
+) -> SettingCandidateList:
+    """从台账推导建卡候选（只读，不落库）。
+
+    纯代码聚合，不产生 LLM 调用：台账的 `subject_type` / `subject_name`
+    已经是 `ledger:extract` 的输出，「理解」这一步不需要再做一遍。
+    """
+    project = _get_project_or_404(session, project_id)
+    items, stats = derive_candidates(session, project)
+    return SettingCandidateList(items=items, stats=stats)
+
+
+@router.post(
+    "/projects/{project_id}/setting-items:bulk",
+    response_model=SettingBulkResult,
+)
+def bulk_create_setting_items(
+    project_id: str,
+    payload: SettingBulkRequest,
+    session: Session = Depends(get_db),
+) -> SettingBulkResult:
+    """批量建空壳卡：只写 type + name，其余字段留空。
+
+    返回 200 而非 201：这是混合结果的批量操作，`created` 可能为空。
+    """
+    _get_project_or_404(session, project_id)
+
+    # 事务内重新读一次已有卡：不能信任前端传来的勾选结果，也不能信任
+    # 几秒前的 derive 结果（期间可能有人手工建了同名卡）。
+    existing = existing_index(session, project_id)
+
+    created: list[SettingItem] = []
+    skipped: list[SettingBulkSkipped] = []
+    seen: set[str] = set()
+    for row in payload.items:
+        key = normalize_name(row.name)
+        if key in existing:
+            skipped.append(
+                SettingBulkSkipped(name=row.name, reason="DUPLICATE_EXISTING")
+            )
+            continue
+        if key in seen:
+            skipped.append(
+                SettingBulkSkipped(name=row.name, reason="DUPLICATE_IN_REQUEST")
+            )
+            continue
+        seen.add(key)
+        item = SettingItem(
+            project_id=project_id,
+            type=row.type,
+            name=row.name,
+            # 其余字段全部留空：锁词、描述、参考图由人按镜头需要补。
+            # 刻意不写 role/description/appearance——写空串会让前端
+            # 「未填」判断失效，也会让「看起来填过了」误导人。
+        )
+        session.add(item)
+        created.append(item)
+
+    # 单事务：失败全回滚，不出现「建了 40 张然后报错」。
+    session.commit()
+    return SettingBulkResult(
+        created=[setting_item_to_read(item) for item in created],
+        skipped=skipped,
+    )
 
 
 @router.post(

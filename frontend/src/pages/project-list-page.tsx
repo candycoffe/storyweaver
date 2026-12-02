@@ -176,7 +176,7 @@ function DeleteProjectDialog({ project, onOpenChange, onDeleted }: DeleteProject
       open={project !== null}
       onOpenChange={handleOpenChange}
       title="删除项目"
-      description={`将删除「${project?.title ?? ''}」及其全部节点、设定集和分镜，无法恢复。`}
+      description={`将删除「${project?.title ?? ''}」及其全部节点、视觉设定和分镜，无法恢复。`}
     >
       <div className="space-y-4">
         {deleteError ? <p className="text-sm text-destructive">{deleteError}</p> : null}
@@ -274,7 +274,9 @@ export function ProjectListPage() {
           <BookOpen aria-hidden="true" className="size-6" />
           <div className="mr-auto">
             <h1 className="text-xl font-semibold">故事编织机</h1>
-            <p className="text-sm text-muted-foreground">本地工作台 · 数据存在本机 SQLite</p>
+            <p className="text-sm text-muted-foreground">
+              人机共创故事 → 视觉设定 → 分镜 → 交接文档
+            </p>
           </div>
           <Button onClick={() => setCreateOpen(true)}>
             <Plus aria-hidden="true" />

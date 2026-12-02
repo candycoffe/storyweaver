@@ -271,4 +271,20 @@ def options_payload() -> dict[str, object]:
             {"a": left, "b": right, "reason": reason}
             for left, right, reason in CONFLICT_PAIRS
         ],
+        # 12.15：分镜受控槽位与负向基线也在这里暴露，前端下拉直接用。
+        "shot_slots": _shot_slots_payload(),
+        "negative_baseline": list(_negative_baseline()),
     }
+
+
+def _shot_slots_payload() -> list[dict[str, object]]:
+    # 延迟导入，避免 style_options ↔ shot_options 循环引用。
+    from app.llm.shot_options import slots_payload
+
+    return slots_payload()
+
+
+def _negative_baseline() -> tuple[str, ...]:
+    from app.llm.shot_options import NEGATIVE_BASELINE
+
+    return NEGATIVE_BASELINE

@@ -11,7 +11,7 @@ export const PROJECT_STEPS: readonly ProjectStep[] = [
   { segment: 'tree', label: '故事树', index: 3 },
   { segment: 'manuscript', label: '正文', index: 4 },
   { segment: 'ledger', label: '叙事台账', index: 5 },
-  { segment: 'bible', label: '设定集', index: 6 },
+  { segment: 'bible', label: '视觉设定', index: 6 },
   { segment: 'shots', label: '分镜', index: 7 },
   { segment: 'export', label: '导出', index: 8 },
 ] as const

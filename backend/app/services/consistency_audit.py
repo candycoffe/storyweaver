@@ -35,6 +35,7 @@ from app.models import (
 from app.path_service import compute_active_path
 from app.schemas import load_json, load_json_value
 from app.services import ledger
+from app.services.setting_derive import extract_aliases
 
 DEATH_PREDICATES = {"状态", "status", "生死", "存活", "结局", "state"}
 DEATH_WORDS = ("死", "去世", "身亡", "殁", "牺牲", "遇害", "丧命", "不在了")
@@ -211,20 +212,11 @@ def _near(sentence: str, pos: int, target: int, distance: int = 15) -> bool:
 
 
 def _aliases(item: SettingItem) -> tuple[str, ...]:
-    traits = load_json(item.traits_json) or {}
-    raw = (
-        traits.get("aliases")
-        or traits.get("alias")
-        or traits.get("别称")
-        or traits.get("昵称")
-    )
-    if isinstance(raw, str):
-        raw = re.split(r"[、,，;；\s]+", raw)
-    if not isinstance(raw, list):
-        return ()
-    return tuple(
-        str(value).strip() for value in raw if str(value).strip()
-    )[:8]
+    """别名列表；实现放在 `setting_derive` 供建卡推导共用。
+
+    两处必须同一口径：否则「审计认为是同一个人、建卡却认为不是」。
+    """
+    return extract_aliases(item)
 
 
 def load_entities(

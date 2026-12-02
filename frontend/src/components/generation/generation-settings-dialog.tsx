@@ -3,7 +3,6 @@ import { Loader2, Settings2, X } from 'lucide-react'
 
 import { usePreviewGenerationSettings } from '@/api/generation'
 import { useProject, useUpdateProject } from '@/api/projects'
-import { useSettingItems } from '@/api/settings'
 import { useStoryTree } from '@/api/tree'
 import type { GenerationSettings, Project } from '@/api/types'
 import { ConstraintChips } from '@/components/generation/constraint-chips'
@@ -104,7 +103,6 @@ function GenerationSettingsForm({
 }) {
   const updateProject = useUpdateProject()
   const treeQuery = useStoryTree(project.id)
-  const settingsQuery = useSettingItems(project.id)
   const previewSettings = usePreviewGenerationSettings()
   const { override, setOverride, clearOverride } = useGenerationSettingsActions()
   const initial: GenerationSettings =
@@ -117,9 +115,6 @@ function GenerationSettingsForm({
   >(initial.granularity ?? 'scene')
   const [referenceText, setReferenceText] = useState(initial.reference_text ?? '')
   const [nodeIds, setNodeIds] = useState<string[]>(initial.reference_node_ids ?? [])
-  const [settingIds, setSettingIds] = useState<string[]>(
-    initial.reference_setting_ids ?? [],
-  )
   const [onlyThisTime, setOnlyThisTime] = useState(Boolean(override))
   const [referenceOpen, setReferenceOpen] = useState(
     Boolean(initial.reference_text),
@@ -130,9 +125,7 @@ function GenerationSettingsForm({
   const [error, setError] = useState<string | null>(null)
 
   const nodes = treeQuery.data?.nodes ?? []
-  const settingItems = settingsQuery.data?.items ?? []
   const nodeMap = new Map(nodes.map((node) => [node.id, node]))
-  const settingMap = new Map(settingItems.map((item) => [item.id, item]))
   const constraintCount = constraints
     .split('\n')
     .map((line) => line.trim())
@@ -147,17 +140,13 @@ function GenerationSettingsForm({
       limits: null,
       reference_text: referenceText.trim() || null,
       reference_node_ids: nodeIds,
-      reference_setting_ids: settingIds,
       granularity,
     }
   }
 
   function clearAll() {
     if (
-      (constraints.trim() ||
-        referenceText.trim() ||
-        nodeIds.length ||
-        settingIds.length) &&
+      (constraints.trim() || referenceText.trim() || nodeIds.length) &&
       !window.confirm('清空全部内容边界与参考？此操作只改当前表单。')
     ) {
       return
@@ -165,7 +154,6 @@ function GenerationSettingsForm({
     setConstraints('')
     setReferenceText('')
     setNodeIds([])
-    setSettingIds([])
     setPreview(null)
     setError(null)
   }
@@ -190,7 +178,6 @@ function GenerationSettingsForm({
       !payload.constraints &&
       !payload.reference_text &&
       payload.reference_node_ids.length === 0 &&
-      payload.reference_setting_ids.length === 0 &&
       payload.granularity === 'scene'
 
     if (onlyThisTime) {
@@ -340,7 +327,7 @@ function GenerationSettingsForm({
 
       <section className="space-y-2 border-t pt-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Label>参考节点与设定卡</Label>
+          <Label>参考节点</Label>
           <Button
             type="button"
             size="sm"
@@ -350,22 +337,13 @@ function GenerationSettingsForm({
             选择
           </Button>
         </div>
-        {nodeIds.length > 0 || settingIds.length > 0 ? (
+        {nodeIds.length > 0 ? (
           <div className="flex flex-wrap gap-2">
             {nodeIds.map((id) => (
               <SelectedChip
                 key={`node-${id}`}
                 label={nodeMap.get(id)?.title ?? id}
                 onRemove={() => setNodeIds(nodeIds.filter((item) => item !== id))}
-              />
-            ))}
-            {settingIds.map((id) => (
-              <SelectedChip
-                key={`setting-${id}`}
-                label={settingMap.get(id)?.name ?? id}
-                onRemove={() =>
-                  setSettingIds(settingIds.filter((item) => item !== id))
-                }
               />
             ))}
           </div>
@@ -390,9 +368,6 @@ function GenerationSettingsForm({
           {referenceText.trim() ? <Badge variant="secondary">1 段参考</Badge> : null}
           {nodeIds.length > 0 ? (
             <Badge variant="secondary">{nodeIds.length} 个节点</Badge>
-          ) : null}
-          {settingIds.length > 0 ? (
-            <Badge variant="secondary">{settingIds.length} 张设定卡</Badge>
           ) : null}
           <Button
             type="button"
@@ -447,11 +422,8 @@ function GenerationSettingsForm({
         open={pickerOpen}
         onOpenChange={setPickerOpen}
         nodes={nodes}
-        settings={settingItems}
         nodeIds={nodeIds}
-        settingIds={settingIds}
         onNodeIdsChange={setNodeIds}
-        onSettingIdsChange={setSettingIds}
       />
     </div>
   )

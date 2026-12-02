@@ -30,7 +30,8 @@ from app.routers import (
     tree,
 )
 from app.seed import seed_defaults
-from app.services import ledger_sync
+from app.services import ledger_sync, shot_plan_job
+from app.version import get_version
 
 
 @asynccontextmanager
@@ -41,6 +42,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         seed_defaults(session)
         pending_jobs = ledger_sync.recover_interrupted_jobs(session)
         ledger_sync.cleanup_old_jobs(session)
+        # 12.15：拆镜任务也要补跑。中断时已落库的批次不重做，
+        # 从 completed_batches 之后继续，避免生成重复镜头。
+        pending_plans = shot_plan_job.recover_interrupted_jobs(session)
     if pending_jobs:
         # 模型调用可能较慢，放后台线程，避免阻塞应用启动。
         threading.Thread(
@@ -48,6 +52,13 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             args=(SessionLocal, pending_jobs),
             daemon=True,
             name="ledger-sync-recovery",
+        ).start()
+    for plan_id in pending_plans:
+        threading.Thread(
+            target=shot_plan_job.run_job,
+            args=(plan_id, SessionLocal),
+            daemon=True,
+            name=f"shot-plan-recovery-{plan_id[:8]}",
         ).start()
     # 看门狗：周期把无心跳的 running 任务标 failed，避免永久卡死。
     stop_event = threading.Event()
@@ -62,11 +73,12 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     finally:
         stop_event.set()
         ledger_sync.shutdown_executor()
+        shot_plan_job.shutdown_executor()
 
 
 app = FastAPI(
     title="故事编织机 API",
-    version="0.1.0",
+    version=get_version(),
     openapi_url="/api/v1/openapi.json",
     docs_url="/api/v1/docs",
     redoc_url=None,

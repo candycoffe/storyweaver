@@ -487,7 +487,6 @@ def preview_generation_settings(
         ),
         "reference_text": len(payload.reference_text or ""),
         "nodes": len(payload.reference_node_ids),
-        "settings": len(payload.reference_setting_ids),
     }
     return GenerationSettingsPreviewRead(block=block, counts=counts)
 
@@ -548,7 +547,7 @@ def update_project(
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_project(project_id: str, session: Session = Depends(get_db)) -> Response:
-    """删除项目；节点、设定集、分镜由外键级联清理。"""
+    """删除项目；节点、视觉设定、分镜由外键级联清理。"""
     project = _get_project_or_404(session, project_id)
     session.delete(project)
     session.commit()

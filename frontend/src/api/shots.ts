@@ -5,19 +5,27 @@ import { useGenerationSettingsOverride } from '@/lib/generation-settings'
 import { apiFetch } from './http'
 import type {
   Shot,
+  ShotChecksResult,
   ShotCreate,
   ShotGenerate,
   ShotList,
+  ShotLockResult,
+  ShotPlanJob,
+  ShotPlanRequest,
   ShotUpdate,
 } from './types'
 
 export const shotsQueryKey = (projectId: string) =>
   ['projects', projectId, 'shots'] as const
 
+export const shotChecksQueryKey = (projectId: string) =>
+  ['projects', projectId, 'shots', 'checks'] as const
+
 function useInvalidateShots(projectId: string) {
   const queryClient = useQueryClient()
   return () => {
     void queryClient.invalidateQueries({ queryKey: shotsQueryKey(projectId) })
+    void queryClient.invalidateQueries({ queryKey: shotChecksQueryKey(projectId) })
     void queryClient.invalidateQueries({ queryKey: ['projects', projectId] })
   }
 }
@@ -27,6 +35,18 @@ export function useShots(projectId: string) {
     queryKey: shotsQueryKey(projectId),
     queryFn: () => apiFetch<ShotList>(`/projects/${projectId}/shots`),
     retry: false,
+  })
+}
+
+/** 分镜门禁结果：只读，打开检查面板时跑一次（不写库）。 */
+export function useShotChecks(projectId: string, enabled = true) {
+  return useQuery({
+    queryKey: shotChecksQueryKey(projectId),
+    queryFn: () =>
+      apiFetch<ShotChecksResult>(`/projects/${projectId}/shots/checks`),
+    enabled,
+    retry: false,
+    staleTime: 5_000,
   })
 }
 
@@ -126,23 +146,138 @@ export function useRewriteNarration(projectId: string) {
   })
 }
 
-export function useGenerateShotPrompt(projectId: string) {
+/** 创建后台拆镜任务；立即返回，进度靠轮询。 */
+export function usePlanShots(projectId: string) {
   const invalidate = useInvalidateShots(projectId)
-  const settings = useGenerationSettingsOverride()
+  return useMutation({
+    mutationFn: (payload: Partial<ShotPlanRequest>) =>
+      apiFetch<ShotPlanJob>(`/projects/${projectId}/shots:plan`, {
+        method: 'POST',
+        // 后端每个字段都有默认值；这里补齐是为了满足生成的类型，
+        // 也避免因省略字段而让后端行为随默认值变化而悄悄改变。
+        body: JSON.stringify({
+          replace_existing: payload.replace_existing ?? true,
+          mode: payload.mode ?? 'handoff',
+          instruction: payload.instruction ?? null,
+          token_budget: payload.token_budget ?? 60_000,
+        }),
+      }),
+    onSuccess: invalidate,
+  })
+}
+
+const ACTIVE_PLAN_STATUSES = new Set(['pending', 'running'])
+
+/** 轮询拆镜进度；任务终态后自动停止。 */
+export function usePlanJob(projectId: string, jobId: string | null) {
+  return useQuery({
+    queryKey: ['projects', projectId, 'shots-job', jobId],
+    queryFn: () => apiFetch<ShotPlanJob>(`/shots-jobs/${jobId}`),
+    enabled: Boolean(jobId),
+    // 终态不再轮询，否则会一直打接口
+    refetchInterval: (query) => {
+      const status = query.state.data?.status
+      return status && ACTIVE_PLAN_STATUSES.has(status) ? 1500 : false
+    },
+    retry: false,
+  })
+}
+
+export function useCancelPlan(projectId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (jobId: string) =>
+      apiFetch<ShotPlanJob>(`/shots-jobs/${jobId}/cancel`, { method: 'POST' }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({
+        queryKey: ['projects', projectId, 'shots-job'],
+      })
+    },
+  })
+}
+
+/** 纯代码装配 8 块提示词；不传 block 时整镜重装。 */
+export function useAssemblePrompt(projectId: string) {
+  const invalidate = useInvalidateShots(projectId)
+  return useMutation({
+    mutationFn: ({ shotId, block }: { shotId: string; block?: string }) => {
+      const query = block ? `?block=${encodeURIComponent(block)}` : ''
+      return apiFetch<Shot>(`/shots/${shotId}/prompt:assemble${query}`, {
+        method: 'POST',
+      })
+    },
+    onSuccess: invalidate,
+  })
+}
+
+/** 手工给一镜加一张参考图；加进去的标为 manual，装配不会覆盖。 */
+export function useAddBinding(projectId: string) {
+  const invalidate = useInvalidateShots(projectId)
   return useMutation({
     mutationFn: ({
       shotId,
-      instruction,
+      settingItemId,
+      image,
+      controls,
     }: {
       shotId: string
-      instruction?: string
+      settingItemId: string
+      image: string
+      controls?: string[]
     }) =>
-      apiFetch<Shot>(`/shots/${shotId}/prompt:generate`, {
+      apiFetch<Shot>(`/shots/${shotId}/bindings`, {
         method: 'POST',
         body: JSON.stringify({
-          instruction: instruction?.trim() || null,
-          settings,
+          setting_item_id: settingItemId,
+          image,
+          controls: controls ?? [],
         }),
+      }),
+    onSuccess: invalidate,
+  })
+}
+
+/** 按位置删一张绑定；后端会把后续 order 补齐。 */
+export function useRemoveBinding(projectId: string) {
+  const invalidate = useInvalidateShots(projectId)
+  return useMutation({
+    mutationFn: ({ shotId, index }: { shotId: string; index: number }) =>
+      apiFetch<Shot>(`/shots/${shotId}/bindings/${index}`, { method: 'DELETE' }),
+    onSuccess: invalidate,
+  })
+}
+
+/** 锁定一镜：锁定后不再接受任何内容改动与重生成覆盖。 */
+export function useLockShot(projectId: string) {
+  const invalidate = useInvalidateShots(projectId)
+  return useMutation({
+    mutationFn: (shotId: string) =>
+      apiFetch<Shot>(`/shots/${shotId}/lock`, { method: 'POST' }),
+    onSuccess: invalidate,
+  })
+}
+
+/** 解锁；必须显式传 confirm，否则后端回 422。 */
+export function useUnlockShot(projectId: string) {
+  const invalidate = useInvalidateShots(projectId)
+  return useMutation({
+    mutationFn: (shotId: string) =>
+      apiFetch<Shot>(`/shots/${shotId}/unlock`, {
+        method: 'POST',
+        body: JSON.stringify({ confirm: true }),
+      }),
+    onSuccess: invalidate,
+  })
+}
+
+/** 批量锁定整个项目里可锁的镜头（无阻断错误且有旁白）。 */
+export function useLockAllShots(projectId: string) {
+  const invalidate = useInvalidateShots(projectId)
+  return useMutation({
+    mutationFn: () =>
+      apiFetch<ShotLockResult>(`/projects/${projectId}/shots:lock`, {
+        method: 'POST',
+        body: JSON.stringify({}),
       }),
     onSuccess: invalidate,
   })

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "0.1.0"
+    "version": "1.1.0"
   },
   "paths": {
     "/api/v1/projects": {
@@ -162,7 +162,7 @@
           "projects"
         ],
         "summary": "Delete Project",
-        "description": "删除项目；节点、设定集、分镜由外键级联清理。",
+        "description": "删除项目；节点、视觉设定、分镜由外键级联清理。",
         "operationId": "delete_project_api_v1_projects__project_id__delete",
         "parameters": [
           {
@@ -1735,6 +1735,102 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/setting-items:derive": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Derive Setting Candidates",
+        "description": "从台账推导建卡候选（只读，不落库）。\n\n纯代码聚合，不产生 LLM 调用：台账的 `subject_type` / `subject_name`\n已经是 `ledger:extract` 的输出，「理解」这一步不需要再做一遍。",
+        "operationId": "derive_setting_candidates_api_v1_projects__project_id__setting_items_derive_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingCandidateList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/setting-items:bulk": {
+      "post": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Bulk Create Setting Items",
+        "description": "批量建空壳卡：只写 type + name，其余字段留空。\n\n返回 200 而非 201：这是混合结果的批量操作，`created` 可能为空。",
+        "operationId": "bulk_create_setting_items_api_v1_projects__project_id__setting_items_bulk_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingBulkRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingBulkResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/setting-items/{item_id}/generate": {
       "post": {
         "tags": [
@@ -1933,6 +2029,254 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/shots:plan": {
+      "post": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "Plan Shots",
+        "description": "创建后台拆镜任务；立即返回 job_id，前端轮询进度。\n\n为什么必须后台：3 节点/批最坏约 45s，5 节点/批会到 67.5s 直接超过\n`llm_timeout_seconds=60`；同步接口在长路径上必然超时。",
+        "operationId": "plan_shots_api_v1_projects__project_id__shots_plan_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShotPlanRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShotPlanJobRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shots-jobs/{job_id}": {
+      "get": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "Get Plan Job",
+        "operationId": "get_plan_job_api_v1_shots_jobs__job_id__get",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShotPlanJobRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/shots-jobs": {
+      "get": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "List Plan Jobs",
+        "operationId": "list_plan_jobs_api_v1_projects__project_id__shots_jobs_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ShotPlanJobRead"
+                  },
+                  "title": "Response List Plan Jobs Api V1 Projects  Project Id  Shots Jobs Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shots-jobs/{job_id}/cancel": {
+      "post": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "Cancel Plan Job",
+        "operationId": "cancel_plan_job_api_v1_shots_jobs__job_id__cancel_post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShotPlanJobRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/shots/checks": {
+      "get": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "Get Shot Checks",
+        "description": "跑一次分镜门禁，返回总报告与逐镜结果。\n\n`persist=true` 时把结果写回 `shots.checks_json`；默认只读，\n便于前端打开检查面板时不产生写操作。",
+        "operationId": "get_shot_checks_api_v1_projects__project_id__shots_checks_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "persist",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Persist"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShotChecksRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/shots/{shot_id}": {
       "patch": {
         "tags": [
@@ -2004,6 +2348,274 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shots/{shot_id}/bindings": {
+      "post": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "Add Shot Binding",
+        "description": "手工给一镜加一张参考图。\n\n记成 `source=manual`：装配只覆盖推导出来的绑定，人工加的不动。\n否则用户每加一张图，下次装配就被清掉，等于这个功能不可用。",
+        "operationId": "add_shot_binding_api_v1_shots__shot_id__bindings_post",
+        "parameters": [
+          {
+            "name": "shot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shot Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShotBindingAdd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShotRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shots/{shot_id}/bindings/{image_index}": {
+      "delete": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "Remove Shot Binding",
+        "description": "按位置删一张绑定，并把后续 `order` 补齐。\n\n`order` 是交接包里的贴图顺序，删了中间一张不重排会留下空洞，\nREADME 里「按顺序贴」就说不清了。",
+        "operationId": "remove_shot_binding_api_v1_shots__shot_id__bindings__image_index__delete",
+        "parameters": [
+          {
+            "name": "shot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shot Id"
+            }
+          },
+          {
+            "name": "image_index",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Image Index"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShotRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shots/{shot_id}/lock": {
+      "post": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "Lock Shot",
+        "description": "锁定一镜：`approved_at` 非空即锁。\n\n为什么要锁：拆镜、装配、AI 改写都可能重跑，人工审过的镜头\n一旦被覆盖就白审了。锁定是「这镜我已经看过，别再动」的承诺。",
+        "operationId": "lock_shot_api_v1_shots__shot_id__lock_post",
+        "parameters": [
+          {
+            "name": "shot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shot Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShotRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shots/{shot_id}/unlock": {
+      "post": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "Unlock Shot",
+        "description": "解锁一镜。必须显式 `confirm=true`——已锁镜头可能已经出过图。",
+        "operationId": "unlock_shot_api_v1_shots__shot_id__unlock_post",
+        "parameters": [
+          {
+            "name": "shot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shot Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ShotLockRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShotRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/shots:lock": {
+      "post": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "Lock Project Shots",
+        "description": "批量锁定整个项目里「可锁」的镜头。\n\n「可锁」= 有旁白 + 没有未解决的门禁 ERROR。把带 ERROR 的镜头\n一起锁掉，等于把问题钉死在库里，后续重生成也不再修它。",
+        "operationId": "lock_project_shots_api_v1_projects__project_id__shots_lock_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ShotLockRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Payload"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShotLockResult"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -2174,12 +2786,72 @@
         }
       }
     },
+    "/api/v1/shots/{shot_id}/prompt:assemble": {
+      "post": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "Assemble Shot Prompt",
+        "description": "纯代码装配 8 块提示词，不调模型。\n\n`block` 指定时只重生成那一块，其余块原样保留——改环境不该动主体。",
+        "operationId": "assemble_shot_prompt_api_v1_shots__shot_id__prompt_assemble_post",
+        "parameters": [
+          {
+            "name": "shot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shot Id"
+            }
+          },
+          {
+            "name": "block",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Block"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShotRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/shots/{shot_id}/prompt:generate": {
       "post": {
         "tags": [
           "shots"
         ],
         "summary": "Generate Shot Prompt",
+        "description": "兼容旧前端的入口：现在走纯代码装配，不再让模型写提示词。\n\n保留这个端点是因为旧前端、旧脚本、以及 E2E 都在调它；\n真正的内容来源已经换成 `prompt_assembler`。",
         "operationId": "generate_shot_prompt_api_v1_shots__shot_id__prompt_generate_post",
         "parameters": [
           {
@@ -2431,6 +3103,16 @@
               "type": "string",
               "default": "md",
               "title": "Format"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Force"
             }
           }
         ],
@@ -3692,6 +4374,30 @@
             },
             "type": "array",
             "title": "Warnings"
+          },
+          "blocking_errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blocking Errors"
+          },
+          "blocking_codes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blocking Codes"
+          },
+          "path_covered": {
+            "type": "integer",
+            "title": "Path Covered",
+            "default": 0
+          },
+          "path_total": {
+            "type": "integer",
+            "title": "Path Total",
+            "default": 0
           }
         },
         "type": "object",
@@ -3863,13 +4569,6 @@
             },
             "type": "array",
             "title": "Reference Node Ids"
-          },
-          "reference_setting_ids": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Reference Setting Ids"
           },
           "granularity": {
             "type": "string",
@@ -4910,6 +5609,53 @@
           "kind"
         ],
         "title": "LedgerUpdateRequest"
+      },
+      "LockWord": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "words": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Words"
+          },
+          "controls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Controls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "words"
+        ],
+        "title": "LockWord",
+        "description": "连戏锁：跨镜一致性的唯一凭据。\n\n`words` 必须原样出现在提示词主体/环境块里，模型不许改写；\n`controls` 声明这条锁负责哪几个视觉维度（用于参考图绑定与控制职责标注）。"
       },
       "NarrationRewriteRequest": {
         "properties": {
@@ -6629,6 +7375,51 @@
         "title": "QualityReportRead",
         "description": "门禁报告：先冲突、后 lint、再语义；`blocked` 时禁止替换/确认。"
       },
+      "ReferenceBinding": {
+        "properties": {
+          "setting_item_id": {
+            "type": "string",
+            "title": "Setting Item Id"
+          },
+          "image": {
+            "type": "string",
+            "title": "Image"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "default": "reference"
+          },
+          "controls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Controls"
+          },
+          "order": {
+            "type": "integer",
+            "title": "Order",
+            "default": 1
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "derived",
+              "manual"
+            ],
+            "title": "Source",
+            "default": "derived"
+          }
+        },
+        "type": "object",
+        "required": [
+          "setting_item_id",
+          "image"
+        ],
+        "title": "ReferenceBinding",
+        "description": "一镜对一张参考图的绑定：图和它负责控制什么。\n\n`source` 区分「按引用推导出来的」和「人工加上去的」：\n重装配时只覆盖 `derived` 的条目，`manual` 的保留——\n否则用户每调一次绑定，一装配就被悄悄改回去。"
+      },
       "ReferenceImage": {
         "properties": {
           "path": {
@@ -6729,6 +7520,321 @@
         ],
         "title": "SemanticFindingRead",
         "description": "语义体检的一条问题；FAIL 会触发重写，WARN 只提示。"
+      },
+      "SettingBulkItem": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "character",
+              "scene",
+              "prop"
+            ],
+            "title": "Type"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "name"
+        ],
+        "title": "SettingBulkItem",
+        "description": "批量建卡只接受 type + name。\n\n`extra=\"forbid\"` 是刻意的：如果客户端多传了 description 或 lock_words，\n静默丢弃会让人以为写进去了；直接 422 才能让边界被发现。"
+      },
+      "SettingBulkRequest": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SettingBulkItem"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "SettingBulkRequest"
+      },
+      "SettingBulkResult": {
+        "properties": {
+          "created": {
+            "items": {
+              "$ref": "#/components/schemas/SettingItemRead"
+            },
+            "type": "array",
+            "title": "Created"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/SettingBulkSkipped"
+            },
+            "type": "array",
+            "title": "Skipped"
+          }
+        },
+        "type": "object",
+        "title": "SettingBulkResult"
+      },
+      "SettingBulkSkipped": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "DUPLICATE_EXISTING",
+              "DUPLICATE_IN_REQUEST"
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "reason"
+        ],
+        "title": "SettingBulkSkipped"
+      },
+      "SettingCandidate": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "variants": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Variants"
+          },
+          "suggested_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "character",
+                  "scene",
+                  "prop"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggested Type"
+          },
+          "type_conflict": {
+            "type": "boolean",
+            "title": "Type Conflict",
+            "default": false
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score",
+            "default": 0
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "hot",
+              "warm",
+              "cold"
+            ],
+            "title": "Tier",
+            "default": "cold"
+          },
+          "default_checked": {
+            "type": "boolean",
+            "title": "Default Checked",
+            "default": false
+          },
+          "existing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SettingCandidateExisting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/SettingCandidateConflict"
+            },
+            "type": "array",
+            "title": "Conflicts"
+          },
+          "sources": {
+            "$ref": "#/components/schemas/SettingCandidateSources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "name"
+        ],
+        "title": "SettingCandidate",
+        "description": "一条建卡候选。全部字段只读，落库时只用 name + type。"
+      },
+      "SettingCandidateConflict": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "SettingCandidateConflict",
+        "description": "名字包含关系提示；不合并、不拦截。"
+      },
+      "SettingCandidateExisting": {
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "title": "Item Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "matched_by": {
+            "type": "string",
+            "enum": [
+              "name",
+              "alias"
+            ],
+            "title": "Matched By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_id",
+          "name",
+          "matched_by"
+        ],
+        "title": "SettingCandidateExisting",
+        "description": "命中的已有卡；`matched_by` 区分命中名字还是别名。"
+      },
+      "SettingCandidateList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SettingCandidate"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/SettingCandidateStats"
+          }
+        },
+        "type": "object",
+        "title": "SettingCandidateList"
+      },
+      "SettingCandidateSources": {
+        "properties": {
+          "facts": {
+            "type": "integer",
+            "title": "Facts",
+            "default": 0
+          },
+          "relations": {
+            "type": "integer",
+            "title": "Relations",
+            "default": 0
+          },
+          "events": {
+            "type": "integer",
+            "title": "Events",
+            "default": 0
+          },
+          "first_node_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Node Title"
+          },
+          "example_facts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Example Facts"
+          }
+        },
+        "type": "object",
+        "title": "SettingCandidateSources",
+        "description": "候选的「为什么推荐它」证据，供人判断。"
+      },
+      "SettingCandidateStats": {
+        "properties": {
+          "total_entities": {
+            "type": "integer",
+            "title": "Total Entities",
+            "default": 0
+          },
+          "already_exists": {
+            "type": "integer",
+            "title": "Already Exists",
+            "default": 0
+          },
+          "world_skipped": {
+            "type": "integer",
+            "title": "World Skipped",
+            "default": 0
+          },
+          "type_unknown": {
+            "type": "integer",
+            "title": "Type Unknown",
+            "default": 0
+          },
+          "default_selected": {
+            "type": "integer",
+            "title": "Default Selected",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "SettingCandidateStats"
       },
       "SettingGenerateRead": {
         "properties": {
@@ -6869,6 +7975,34 @@
               }
             ],
             "title": "View Prompts"
+          },
+          "reference_images": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ReferenceImage"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Images"
+          },
+          "lock_words": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LockWord"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lock Words"
           },
           "tags": {
             "anyOf": [
@@ -7022,6 +8156,13 @@
             "type": "array",
             "title": "Reference Images"
           },
+          "lock_words": {
+            "items": {
+              "$ref": "#/components/schemas/LockWord"
+            },
+            "type": "array",
+            "title": "Lock Words"
+          },
           "tags": {
             "items": {
               "type": "string"
@@ -7052,6 +8193,7 @@
           "three_view_prompt",
           "view_prompts",
           "reference_images",
+          "lock_words",
           "tags",
           "created_at",
           "updated_at"
@@ -7167,6 +8309,34 @@
             ],
             "title": "View Prompts"
           },
+          "reference_images": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ReferenceImage"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Images"
+          },
+          "lock_words": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/LockWord"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lock Words"
+          },
           "tags": {
             "anyOf": [
               {
@@ -7184,6 +8354,119 @@
         },
         "type": "object",
         "title": "SettingItemUpdate"
+      },
+      "ShotBindingAdd": {
+        "properties": {
+          "setting_item_id": {
+            "type": "string",
+            "title": "Setting Item Id"
+          },
+          "image": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Image"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "default": "reference"
+          },
+          "controls": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Controls"
+          }
+        },
+        "type": "object",
+        "required": [
+          "setting_item_id",
+          "image"
+        ],
+        "title": "ShotBindingAdd",
+        "description": "手工给一镜加一张参考图。加进来的记为 `manual`，装配不会覆盖。"
+      },
+      "ShotChecks": {
+        "properties": {
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
+          "errors": {
+            "type": "integer",
+            "title": "Errors",
+            "default": 0
+          },
+          "warnings": {
+            "type": "integer",
+            "title": "Warnings",
+            "default": 0
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ShotIssue"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          }
+        },
+        "type": "object",
+        "title": "ShotChecks",
+        "description": "一镜最近一次门禁结果；`needs_review` 为真表示多轮修复后仍有 ERROR。"
+      },
+      "ShotChecksRead": {
+        "properties": {
+          "checks": {
+            "$ref": "#/components/schemas/ShotChecks"
+          },
+          "shots": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ShotChecks"
+            },
+            "type": "object",
+            "title": "Shots"
+          },
+          "path_covered": {
+            "type": "integer",
+            "title": "Path Covered",
+            "default": 0
+          },
+          "path_total": {
+            "type": "integer",
+            "title": "Path Total",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "checks"
+        ],
+        "title": "ShotChecksRead",
+        "description": "一个项目的全部分镜检查结果。"
       },
       "ShotCreate": {
         "properties": {
@@ -7342,6 +8625,72 @@
               }
             ],
             "title": "Continuity Note"
+          },
+          "scene_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scene No"
+          },
+          "beat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beat"
+          },
+          "camera_motion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Motion"
+          },
+          "focal_length": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focal Length"
+          },
+          "start_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start State"
+          },
+          "end_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End State"
           }
         },
         "type": "object",
@@ -7358,6 +8707,13 @@
           },
           "meta": {
             "$ref": "#/components/schemas/GenerationMeta"
+          },
+          "skipped_locked": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skipped Locked"
           }
         },
         "type": "object",
@@ -7409,6 +8765,77 @@
         "type": "object",
         "title": "ShotGenerateRequest"
       },
+      "ShotIssue": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning"
+            ],
+            "title": "Level"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "shot_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shot Id"
+          },
+          "shot_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shot Index"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "fix_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fix Hint"
+          }
+        },
+        "type": "object",
+        "required": [
+          "level",
+          "code",
+          "message"
+        ],
+        "title": "ShotIssue"
+      },
       "ShotList": {
         "properties": {
           "items": {
@@ -7429,6 +8856,44 @@
           "total"
         ],
         "title": "ShotList"
+      },
+      "ShotLockRequest": {
+        "properties": {
+          "confirm": {
+            "type": "boolean",
+            "title": "Confirm",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "ShotLockRequest",
+        "description": "锁定/解锁一镜。\n\n`confirm` 是解锁时的二次确认标记：已锁镜头可能已经出过图，\n误点解锁会让后续重生成覆盖人工审过的内容。"
+      },
+      "ShotLockResult": {
+        "properties": {
+          "shots": {
+            "items": {
+              "$ref": "#/components/schemas/ShotRead"
+            },
+            "type": "array",
+            "title": "Shots"
+          },
+          "locked": {
+            "type": "integer",
+            "title": "Locked",
+            "default": 0
+          },
+          "skipped": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Skipped"
+          }
+        },
+        "type": "object",
+        "title": "ShotLockResult",
+        "description": "批量锁定/解锁的结果。\n\n锁定是有副作用的过滤操作（部分镜可能因门禁未过而被跳过），\n所以不能只返回列表——前端要能告诉人「为什么少了几个」。"
       },
       "ShotMergeRequest": {
         "properties": {
@@ -7463,6 +8928,160 @@
           "shots"
         ],
         "title": "ShotPairRead"
+      },
+      "ShotPlanJobRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "total_batches": {
+            "type": "integer",
+            "title": "Total Batches"
+          },
+          "completed_batches": {
+            "type": "integer",
+            "title": "Completed Batches"
+          },
+          "total_shots": {
+            "type": "integer",
+            "title": "Total Shots"
+          },
+          "tokens_used": {
+            "type": "integer",
+            "title": "Tokens Used"
+          },
+          "token_budget": {
+            "type": "integer",
+            "title": "Token Budget"
+          },
+          "needs_review": {
+            "type": "integer",
+            "title": "Needs Review"
+          },
+          "last_error_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error Code"
+          },
+          "last_error_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Error Message"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "heartbeat_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heartbeat At"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "status",
+          "total_batches",
+          "completed_batches",
+          "total_shots",
+          "tokens_used",
+          "token_budget",
+          "needs_review",
+          "created_at"
+        ],
+        "title": "ShotPlanJobRead",
+        "description": "拆镜任务进度；前端轮询这个。"
+      },
+      "ShotPlanRequest": {
+        "properties": {
+          "replace_existing": {
+            "type": "boolean",
+            "title": "Replace Existing",
+            "default": true
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "prompt",
+              "handoff"
+            ],
+            "title": "Mode",
+            "default": "handoff"
+          },
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          },
+          "token_budget": {
+            "type": "integer",
+            "maximum": 500000.0,
+            "minimum": 1000.0,
+            "title": "Token Budget",
+            "default": 60000
+          }
+        },
+        "type": "object",
+        "title": "ShotPlanRequest",
+        "description": "后台拆镜入参。"
       },
       "ShotPromptRequest": {
         "properties": {
@@ -7654,6 +9273,112 @@
             ],
             "title": "Continuity Note"
           },
+          "scene_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scene No"
+          },
+          "beat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beat"
+          },
+          "camera_motion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Motion"
+          },
+          "focal_length": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focal Length"
+          },
+          "start_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start State"
+          },
+          "end_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End State"
+          },
+          "prompt_blocks": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Blocks"
+          },
+          "checks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ShotChecks"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reference_bindings": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceBinding"
+            },
+            "type": "array",
+            "title": "Reference Bindings"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
           "created_at": {
             "type": "string",
             "title": "Created At"
@@ -7703,6 +9428,38 @@
           "order"
         ],
         "title": "ShotReorderRequest"
+      },
+      "ShotSlotRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Options"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "options"
+        ],
+        "title": "ShotSlotRead",
+        "description": "分镜受控槽位（景别/角度/运镜/焦段/光线/构图/节拍）。"
       },
       "ShotSplitRequest": {
         "properties": {
@@ -7895,6 +9652,72 @@
               }
             ],
             "title": "Continuity Note"
+          },
+          "scene_no": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scene No"
+          },
+          "beat": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Beat"
+          },
+          "camera_motion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Camera Motion"
+          },
+          "focal_length": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Focal Length"
+          },
+          "start_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start State"
+          },
+          "end_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End State"
           }
         },
         "type": "object",
@@ -8632,6 +10455,20 @@
             },
             "type": "array",
             "title": "Conflicts"
+          },
+          "shot_slots": {
+            "items": {
+              "$ref": "#/components/schemas/ShotSlotRead"
+            },
+            "type": "array",
+            "title": "Shot Slots"
+          },
+          "negative_baseline": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Negative Baseline"
           }
         },
         "type": "object",

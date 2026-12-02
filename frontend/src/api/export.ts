@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
+import { API_PREFIX } from '@/lib/base-path'
+
 import { apiFetch } from './http'
 import type { ExportCheck } from './types'
 
@@ -19,7 +21,7 @@ export function useExportCheck(projectId: string) {
 }
 
 async function fetchPreview(projectId: string): Promise<string> {
-  const response = await fetch(`/api/v1/projects/${projectId}/export/preview`)
+  const response = await fetch(`${API_PREFIX}/projects/${projectId}/export/preview`)
   if (!response.ok) {
     throw new Error(`Markdown 预览失败（HTTP ${response.status}）`)
   }
@@ -35,5 +37,5 @@ export function useExportPreview(projectId: string) {
 }
 
 export function exportDownloadUrl(projectId: string, format: ExportFormat): string {
-  return `/api/v1/projects/${projectId}/export?format=${format}`
+  return `${API_PREFIX}/projects/${projectId}/export?format=${format}`
 }

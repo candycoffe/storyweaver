@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     ForeignKey,
     Index,
@@ -56,6 +57,11 @@ class Project(Base):
     # 12.13：故事事实的审计元信息（计划字段、retcon 起点、最近审计时间）。
     story_bible_meta_json: Mapped[Optional[str]] = mapped_column(Text)
     generation_settings_json: Mapped[Optional[str]] = mapped_column(Text)
+    # 12.15：分镜画幅（写入每镜提示词第 1 块）与风格尾缀覆盖值。
+    aspect_ratio: Mapped[str] = mapped_column(
+        Text, nullable=False, default="9:16", server_default=text("'9:16'")
+    )
+    shots_style_suffix: Mapped[Optional[str]] = mapped_column(Text)
     active_node_id: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
     updated_at: Mapped[str] = mapped_column(
@@ -225,6 +231,10 @@ class SettingItem(Base):
     three_view_prompt: Mapped[Optional[str]] = mapped_column(Text)
     view_prompts_json: Mapped[Optional[str]] = mapped_column(Text)
     reference_images_json: Mapped[Optional[str]] = mapped_column(Text)
+    # 12.15：连戏锁词表。跨镜一致性靠「锁定词原样粘贴」，不靠「保持一致」这种空话。
+    # [{"id":"LOCK-LINMO-COAT","label":"林默·藏青呢大衣",
+    #   "words":"navy wool overcoat, dark grey scarf","controls":["服装","体态"]}]
+    lock_words_json: Mapped[Optional[str]] = mapped_column(Text)
     tags_json: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
     updated_at: Mapped[str] = mapped_column(
@@ -268,10 +278,88 @@ class Shot(Base):
         Text, nullable=False, default="prompt", server_default=text("'prompt'")
     )
     continuity_note: Mapped[Optional[str]] = mapped_column(Text)
+    # 12.15：分镜结构化字段。全部可空，旧数据不受影响。
+    scene_no: Mapped[Optional[int]] = mapped_column(Integer)
+    beat: Mapped[Optional[str]] = mapped_column(Text)
+    camera_motion: Mapped[Optional[str]] = mapped_column(Text)
+    focal_length: Mapped[Optional[str]] = mapped_column(Text)
+    start_state: Mapped[Optional[str]] = mapped_column(Text)
+    end_state: Mapped[Optional[str]] = mapped_column(Text)
+    prompt_blocks_json: Mapped[Optional[str]] = mapped_column(Text)
+    checks_json: Mapped[Optional[str]] = mapped_column(Text)
+    reference_bindings_json: Mapped[Optional[str]] = mapped_column(Text)
+    approved_at: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
     updated_at: Mapped[str] = mapped_column(
         Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
     )
+
+
+class ShotPlanJob(Base):
+    """后台分批拆镜任务（总方案 §7.1）。
+
+    为什么必须后台跑：5 节点/批最坏 5400 tok、单次 67.5s，超过
+    `llm_timeout_seconds=60`；同步接口会直接超时。3 节点/批最坏 3240 tok、
+    单次约 45s，留有余量。
+
+    `completed_batches` 是断点续跑的唯一依据：进程重启后从这一批之后补跑，
+    已落库的批次不重做，避免重复镜头。
+    """
+
+    __tablename__ = "shot_plan_jobs"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending','running','succeeded','failed','partial','cancelled')",
+            name="ck_plan_jobs_status",
+        ),
+        Index("ix_plan_jobs_project", "project_id", "status"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="pending", server_default=text("'pending'")
+    )
+    # 进度：批次是唯一可续跑的粒度。
+    total_batches: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    completed_batches: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    total_shots: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    # 批次路径快照：节点 id 列表。任务期间路径改了 → 结果作废，不写库。
+    path_json: Mapped[Optional[str]] = mapped_column(Text)
+    # replace=true 会先删旧镜头；false 追加。
+    replace_existing: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=True, server_default=text("1")
+    )
+    mode: Mapped[str] = mapped_column(
+        Text, nullable=False, default="handoff", server_default=text("'handoff'")
+    )
+    instruction: Mapped[Optional[str]] = mapped_column(Text)
+    # token 预算与轮次用尽后的 partial 标记。
+    token_budget: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=60000, server_default=text("60000")
+    )
+    tokens_used: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    last_error_code: Mapped[Optional[str]] = mapped_column(Text)
+    last_error_message: Mapped[Optional[str]] = mapped_column(Text)
+    started_at: Mapped[Optional[str]] = mapped_column(Text)
+    heartbeat_at: Mapped[Optional[str]] = mapped_column(Text)
+    # 需要人工确认的镜头数（多轮修复后仍有 ERROR）。
+    needs_review: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    result_json: Mapped[Optional[str]] = mapped_column(Text)
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+    finished_at: Mapped[Optional[str]] = mapped_column(Text)
 
 
 class LLMCall(Base):

@@ -6,7 +6,7 @@ from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Node, Project, SettingItem
+from app.models import Node, Project
 from app.schemas import GenerationSettings, load_json
 
 MAX_REFERENCE_ITEMS = 8
@@ -73,29 +73,12 @@ def render_generation_settings(
         if lines:
             parts.append("参考故事节点：\n" + "\n".join(lines))
 
-    setting_ids = list(dict.fromkeys(settings.reference_setting_ids))[
-        :MAX_REFERENCE_ITEMS
-    ]
-    if setting_ids:
-        items = session.scalars(
-            select(SettingItem).where(
-                SettingItem.project_id == project.id,
-                SettingItem.id.in_(setting_ids),
-            )
-        ).all()
-        by_id: dict[str, SettingItem] = {item.id: item for item in items}
-        type_label = {"character": "人物", "scene": "场景", "prop": "道具"}
-        lines = []
-        for setting_id in setting_ids:
-            item = by_id.get(setting_id)
-            if item is None:
-                continue
-            detail = _clip(item.description or item.three_view_prompt)
-            lines.append(
-                f"- {type_label.get(item.type, item.type)}「{item.name}」｜{detail or '（无描述）'}"
-            )
-        if lines:
-            parts.append("参考设定卡：\n" + "\n".join(lines))
+    # 12.15：这里原本会把「参考设定卡」拼进正文 prompt。已删除，原因：
+    # 1) 正文已有故事事实 characters + 叙事台账（谁在哪/持有什么）两次 P0 注入，
+    #    设定卡片段是第三份没有同步机制的人物描述，会造成人物设定互相打架；
+    # 2) 它兜底取 `three_view_prompt`（正面/侧面/背面的生图语言），会污染小说 prompt；
+    # 3) 它挂在「本次内容边界」下，语义错位——恒定外貌不是「本次写什么」的边界。
+    # 设定卡只服务分镜与提示词层，不再进入正文生成。
 
     if not parts:
         return ""

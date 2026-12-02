@@ -100,6 +100,18 @@ def init_db(bind: Engine | None = None) -> None:
                 connection.execute(
                     text("ALTER TABLE projects ADD COLUMN story_bible_meta_json TEXT")
                 )
+            # 12.15：画幅与风格尾缀，写入每镜提示词第 1、2 块。
+            if "aspect_ratio" not in project_columns:
+                connection.execute(
+                    text(
+                        "ALTER TABLE projects ADD COLUMN aspect_ratio TEXT "
+                        "NOT NULL DEFAULT '9:16'"
+                    )
+                )
+            if "shots_style_suffix" not in project_columns:
+                connection.execute(
+                    text("ALTER TABLE projects ADD COLUMN shots_style_suffix TEXT")
+                )
         if "ledger_sync_jobs" in tables:
             job_columns = {
                 column["name"]
@@ -117,6 +129,37 @@ def init_db(bind: Engine | None = None) -> None:
                 connection.execute(
                     text("ALTER TABLE ledger_sync_jobs ADD COLUMN heartbeat_at TEXT")
                 )
+        if "setting_items" in tables:
+            setting_columns = {
+                column["name"]
+                for column in inspector.get_columns("setting_items")
+            }
+            # 12.15：连戏锁词表，跨镜一致性靠锁定词原样粘贴。
+            if "lock_words_json" not in setting_columns:
+                connection.execute(
+                    text("ALTER TABLE setting_items ADD COLUMN lock_words_json TEXT")
+                )
+        if "shots" in tables:
+            shot_columns = {
+                column["name"] for column in inspector.get_columns("shots")
+            }
+            # 12.15：分镜结构化字段（场次/节拍/运镜/焦段/起止状态/装配块/门禁/锁定）。
+            for name, ddl in (
+                ("scene_no", "INTEGER"),
+                ("beat", "TEXT"),
+                ("camera_motion", "TEXT"),
+                ("focal_length", "TEXT"),
+                ("start_state", "TEXT"),
+                ("end_state", "TEXT"),
+                ("prompt_blocks_json", "TEXT"),
+                ("checks_json", "TEXT"),
+                ("reference_bindings_json", "TEXT"),
+                ("approved_at", "TEXT"),
+            ):
+                if name not in shot_columns:
+                    connection.execute(
+                        text(f"ALTER TABLE shots ADD COLUMN {name} {ddl}")
+                    )
 
 
 def get_db() -> Iterator[Session]:
