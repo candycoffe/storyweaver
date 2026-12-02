@@ -27,5 +27,12 @@ Thumbs.db
 .idea/
 
 # Claude loop logs / local state
-.claude/plans/*.log
 .claude/settings.local.json
+
+# Local scratch files
+*.bak
+*.orig
+*.rej
+
+# 调研原始材料：只在本机保留，不进存档
+research/
