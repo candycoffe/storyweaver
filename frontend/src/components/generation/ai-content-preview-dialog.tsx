@@ -328,7 +328,7 @@ function PreviewSession({
           </div>
 
           {degradedNote ? (
-            <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+            <p className="rounded-md border border-warning/35 bg-warning-soft p-3 text-xs text-warning-foreground">
               {degradedNote}
             </p>
           ) : null}
@@ -409,7 +409,7 @@ function PreviewSession({
           ) : null}
 
           {result.ledgerPatch ? (
-            <section className="rounded-md border border-rose-200 bg-rose-50/60 p-3 text-xs text-rose-900">
+            <section className="rounded-md border border-destructive/25 bg-destructive/5 p-3 text-xs text-destructive">
               <h3 className="text-sm font-semibold">方向应用说明</h3>
               <pre className="mt-2 whitespace-pre-wrap font-sans leading-6">
                 {result.directionNote ??
@@ -432,7 +432,7 @@ function PreviewSession({
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
           {quality && quality.warnings > 0 && !blocked ? (
-            <p className="text-xs text-amber-700">
+            <p className="text-xs text-warning-foreground">
               有 {quality.warnings} 条 warning，不阻塞替换；可先手改再重新检查。
             </p>
           ) : null}
@@ -443,7 +443,7 @@ function PreviewSession({
                 台账冲突未清零，先修改冲突句并重新检查。
               </span>
             ) : needsCheck ? (
-              <span className="mr-auto text-xs text-amber-700">
+              <span className="mr-auto text-xs text-warning-foreground">
                 手改后需先重新检查冲突。
               </span>
             ) : null}

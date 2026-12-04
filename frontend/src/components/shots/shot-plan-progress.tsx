@@ -47,12 +47,12 @@ export function ShotPlanProgress({
         {active ? (
           <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
         ) : status === 'succeeded' ? (
-          <CheckCircle2 className="size-3.5 text-emerald-500" aria-hidden="true" />
+          <CheckCircle2 className="size-3.5 text-success" aria-hidden="true" />
         ) : status === 'cancelled' ? (
           <XCircle className="size-3.5 text-muted-foreground" aria-hidden="true" />
         ) : (
           <AlertTriangle
-            className="size-3.5 text-amber-500"
+            className="size-3.5 text-warning"
             aria-hidden="true"
           />
         )}

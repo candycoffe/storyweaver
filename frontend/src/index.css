@@ -2,49 +2,96 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * 设计语言：靛蓝 · 素纸 · 织线
+ * - 底色是偏冷的纸（不是暖奶油），墨色带一点靛，避免纯灰的“后台感”。
+ * - 主色取靛蓝染料，语义色用中国传统颜料名：朱砂(危险)、赭石(警告)、竹青(成功)。
+ * - 正文阅读区用衬线体，长文中文更稳；界面其余部分用无衬线。
+ */
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+
+  --background: oklch(0.986 0.0025 255);
+  --foreground: oklch(0.225 0.012 265);
+
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --card-foreground: oklch(0.225 0.012 265);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --popover-foreground: oklch(0.225 0.012 265);
+
+  --primary: oklch(0.42 0.098 268);
+  --primary-foreground: oklch(0.985 0.004 268);
+
+  --secondary: oklch(0.962 0.005 258);
+  --secondary-foreground: oklch(0.3 0.014 264);
+
+  --muted: oklch(0.965 0.004 258);
+  --muted-foreground: oklch(0.5 0.014 262);
+
+  --accent: oklch(0.948 0.014 268);
+  --accent-foreground: oklch(0.36 0.06 268);
+
+  /* 朱砂 */
+  --destructive: oklch(0.545 0.185 26.5);
+  --destructive-foreground: oklch(0.99 0.004 60);
+
+  /* 赭石 */
+  --warning: oklch(0.72 0.135 76);
+  --warning-soft: oklch(0.972 0.032 88);
+  --warning-foreground: oklch(0.44 0.088 68);
+
+  /* 竹青 */
+  --success: oklch(0.545 0.083 158);
+  --success-soft: oklch(0.968 0.024 158);
+  --success-foreground: oklch(0.375 0.06 158);
+
+  --border: oklch(0.902 0.007 258);
+  --input: oklch(0.885 0.008 258);
+  --ring: oklch(0.52 0.075 268);
+
+  /* 纸面与织线：卡片/画布用的两个专色 */
+  --paper: oklch(0.998 0.001 255);
+  --thread: oklch(0.9 0.02 268);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
+  --background: oklch(0.185 0.008 265);
+  --foreground: oklch(0.965 0.004 265);
+
+  --card: oklch(0.225 0.009 265);
+  --card-foreground: oklch(0.965 0.004 265);
+  --popover: oklch(0.235 0.009 265);
+  --popover-foreground: oklch(0.965 0.004 265);
+
+  --primary: oklch(0.735 0.098 268);
+  --primary-foreground: oklch(0.2 0.03 268);
+
+  --secondary: oklch(0.285 0.01 264);
+  --secondary-foreground: oklch(0.96 0.004 264);
+
+  --muted: oklch(0.278 0.009 264);
+  --muted-foreground: oklch(0.72 0.012 262);
+
+  --accent: oklch(0.305 0.028 268);
+  --accent-foreground: oklch(0.93 0.02 268);
+
+  --destructive: oklch(0.66 0.165 26);
+  --destructive-foreground: oklch(0.99 0.004 60);
+
+  --warning: oklch(0.79 0.12 78);
+  --warning-soft: oklch(0.29 0.045 80);
+  --warning-foreground: oklch(0.87 0.09 84);
+
+  --success: oklch(0.72 0.078 160);
+  --success-soft: oklch(0.28 0.035 160);
+  --success-foreground: oklch(0.86 0.06 160);
+
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 16%);
+  --ring: oklch(0.62 0.08 268);
+
+  --paper: oklch(0.205 0.007 265);
+  --thread: oklch(0.34 0.03 268);
 }
 
 @theme inline {
@@ -64,16 +111,31 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-foreground: var(--success-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-paper: var(--paper);
+  --color-thread: var(--thread);
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
   --font-sans:
-    'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system,
-    'Segoe UI', sans-serif;
+    'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Source Han Sans SC', system-ui,
+    -apple-system, 'Segoe UI', sans-serif;
+  --font-serif:
+    'Noto Serif SC', 'Source Han Serif SC', 'Songti SC', STSong, 'SimSun', Georgia, serif;
+
+  /* 统一的柔和阴影：卡片只到这一层，不叠加 */
+  --shadow-card: 0 1px 2px oklch(0.25 0.02 265 / 5%), 0 8px 24px -18px oklch(0.25 0.02 265 / 18%);
 }
 
 @layer base {
@@ -87,7 +149,93 @@
     height: 100%;
   }
 
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    text-rendering: optimizeLegibility;
   }
+
+  ::selection {
+    @apply bg-primary/15 text-foreground;
+  }
+
+  /* 细窄滚动条：宽表/侧栏滚动时不抢视觉 */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  /* 尊重系统的减少动效偏好 */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* 正文阅读：衬线、宽行距、控制行宽 */
+  .read-prose {
+    @apply font-serif text-[1.0625rem] leading-[2] text-foreground/92;
+    letter-spacing: 0.01em;
+  }
+
+  .read-prose > p + p {
+    @apply mt-[0.85em];
+  }
+}
+/*
+ * React Flow 主题适配。
+ * 注意：@xyflow 的 style.css 是「未分层」样式，而未分层规则在层叠中永远
+ * 优先于任何 @layer（包括 Tailwind 的 utilities）。所以这段必须留在
+ * 所有 @layer 之外，并用 .react-flow.react-flow 双重类名提特异性，
+ * 否则不论写多具体都会被库的默认亮色压回去（暗色下就是白色方块）。
+ */
+.react-flow.react-flow {
+  /* 画布点阵：用边框色，亮暗两边都不抢节点 */
+  --xy-background-pattern-dots-color: var(--border);
+
+  /* 缩放控件跟随卡片色 */
+  --xy-controls-button-background-color: var(--card);
+  --xy-controls-button-background-color-hover: var(--accent);
+  --xy-controls-button-color: var(--foreground);
+  --xy-controls-button-color-hover: var(--accent-foreground);
+  --xy-controls-button-border-color: var(--border);
+  --xy-controls-box-shadow: none;
+
+  /* 署名条透明，只留一行很淡的字 */
+  --xy-attribution-background-color: transparent;
+
+  /* 连线与手柄 */
+  --xy-edge-stroke: var(--border);
+  --xy-handle-background-color: var(--card);
+  --xy-handle-border-color: var(--border);
+}
+
+.react-flow.react-flow .react-flow__controls {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.react-flow.react-flow .react-flow__controls-button {
+  width: 26px;
+  height: 26px;
+}
+
+.react-flow.react-flow .react-flow__controls-button:last-child {
+  border-bottom: none;
+}
+
+.react-flow.react-flow .react-flow__attribution a {
+  color: var(--muted-foreground);
+  opacity: 0.55;
 }

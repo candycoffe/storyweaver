@@ -432,7 +432,7 @@ export function NodeDetailPanel({
 
   return (
     <div className="flex flex-col">
-      <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b bg-card px-4 py-3">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 border-b bg-card/95 px-4 py-2.5 backdrop-blur-sm">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           {node.status === 'candidate' && onBackToParent ? (
             <Button
@@ -447,7 +447,7 @@ export function NodeDetailPanel({
               返回
             </Button>
           ) : null}
-          <h2 className="text-sm font-semibold">节点详情</h2>
+          <h2 className="text-[13px] font-semibold tracking-tight">节点详情</h2>
           <Badge variant="outline">
             {node.status === 'selected'
               ? '当前路径'
@@ -473,7 +473,7 @@ export function NodeDetailPanel({
         {isDirty ? <span className="text-xs text-muted-foreground">未保存修改</span> : null}
       </div>
 
-      <form onSubmit={onSave} className="space-y-4 px-4 py-4">
+      <form onSubmit={onSave} className="space-y-3.5 px-4 py-4">
         <div className="space-y-1.5">
           <Label htmlFor="node-title">标题</Label>
           <Input
@@ -497,7 +497,7 @@ export function NodeDetailPanel({
           {errors.summary ? (
             <p className="text-xs text-destructive">{errors.summary.message}</p>
           ) : null}
-                  </div>
+        </div>
 
         <div className="space-y-1.5">
           <Label htmlFor="node-core">核心 / 作用</Label>
@@ -563,7 +563,7 @@ export function NodeDetailPanel({
             {...register('content')}
           />
           {sampleMessage ? (
-            <p className="text-xs text-emerald-700">{sampleMessage}</p>
+            <p className="text-xs text-success-foreground">{sampleMessage}</p>
           ) : null}
         </div>
 
@@ -641,7 +641,7 @@ export function NodeDetailPanel({
         </Button>
       </form>
 
-      <div className="space-y-2 border-t px-4 py-3">
+      <div className="space-y-2 border-t bg-muted/20 px-4 py-3">
         <Button
           type="button"
           size="sm"

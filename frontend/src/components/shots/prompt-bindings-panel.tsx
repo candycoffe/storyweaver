@@ -76,7 +76,7 @@ export function PromptBindingsPanel({
               <span
                 className={`shrink-0 rounded px-1 ${
                   binding.source === 'manual'
-                    ? 'bg-amber-500/10 text-amber-700'
+                    ? 'bg-warning-soft text-warning-foreground'
                     : 'bg-muted text-muted-foreground'
                 }`}
                 title={

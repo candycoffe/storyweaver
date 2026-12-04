@@ -37,7 +37,7 @@ export function ContentAuditPanel({
       return null
     }
     return (
-      <p className="flex items-center gap-1 text-xs text-emerald-700">
+      <p className="flex items-center gap-1 text-xs text-success-foreground">
         <CheckCircle2 className="size-3.5" aria-hidden="true" />
         体检：未发现明显问题
       </p>
@@ -60,7 +60,7 @@ export function ContentAuditPanel({
           <span className="text-destructive">{errorCount} 个硬问题</span>
         ) : null}
         {warningCount > 0 ? (
-          <span className="text-amber-700">{warningCount} 个建议</span>
+          <span className="text-warning-foreground">{warningCount} 个建议</span>
         ) : null}
         <Button
           type="button"
@@ -100,7 +100,7 @@ export function ContentAuditPanel({
                   />
                 ) : issue.severity === 'warning' ? (
                   <AlertTriangle
-                    className="size-3.5 text-amber-600"
+                    className="size-3.5 text-warning-foreground"
                     aria-hidden="true"
                   />
                 ) : (

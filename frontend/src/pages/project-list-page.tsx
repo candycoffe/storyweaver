@@ -9,6 +9,7 @@ import { useCreateProject, useDeleteProject, useProjectList } from '@/api/projec
 import type { Project, ProjectListItem } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Callout } from '@/components/ui/callout'
 import {
   Card,
   CardContent,
@@ -21,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
+import { cn } from '@/lib/utils'
 
 const createProjectSchema = z.object({
   title: z.string().trim().min(1, '请输入项目标题').max(200, '标题最多 200 字'),
@@ -40,7 +42,6 @@ function formatDate(value: string): string {
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date)
 }
-
 
 interface NewProjectDialogProps {
   open: boolean
@@ -93,7 +94,7 @@ function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogPro
       description="先给故事一个标题，灵感和主旨可以稍后再补。"
     >
       <form className="space-y-4" onSubmit={onSubmit} noValidate>
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="new-project-title">标题</Label>
           <Input
             id="new-project-title"
@@ -106,7 +107,7 @@ function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogPro
           ) : null}
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="new-project-inspiration">灵感</Label>
           <Textarea
             id="new-project-inspiration"
@@ -115,7 +116,7 @@ function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogPro
           />
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-1.5">
           <Label htmlFor="new-project-theme">主旨</Label>
           <Textarea
             id="new-project-theme"
@@ -124,9 +125,9 @@ function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogPro
           />
         </div>
 
-        {submitError ? <p className="text-sm text-destructive">{submitError}</p> : null}
+        {submitError ? <Callout tone="danger">{submitError}</Callout> : null}
 
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 pt-1">
           <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
             取消
           </Button>
@@ -179,7 +180,7 @@ function DeleteProjectDialog({ project, onOpenChange, onDeleted }: DeleteProject
       description={`将删除「${project?.title ?? ''}」及其全部节点、视觉设定和分镜，无法恢复。`}
     >
       <div className="space-y-4">
-        {deleteError ? <p className="text-sm text-destructive">{deleteError}</p> : null}
+        {deleteError ? <Callout tone="danger">{deleteError}</Callout> : null}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
             取消
@@ -211,26 +212,31 @@ function ProjectCard({
   const logline = project.inspiration?.trim() || project.theme?.trim() || '暂无灵感描述'
 
   return (
-    <Card className="gap-4 py-5">
-      <CardHeader className="space-y-1">
-        <CardTitle className="truncate text-base" title={project.title}>
+    <Card className="group relative gap-4 py-5 transition-colors hover:border-foreground/15">
+      <CardHeader className="gap-1.5">
+        <CardTitle className="line-clamp-1 text-base tracking-tight" title={project.title}>
           {project.title}
         </CardTitle>
-        <CardDescription className="line-clamp-2 min-h-10">{logline}</CardDescription>
+        <CardDescription className="line-clamp-2 min-h-10 leading-6">{logline}</CardDescription>
       </CardHeader>
 
-      <CardContent className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+      <CardContent className="space-y-3.5">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted-foreground">
           <Badge variant="secondary">{project.node_count} 节点</Badge>
           <Badge variant="outline">{project.shot_count} 镜</Badge>
-          <span>更新于 {formatDate(project.updated_at)}</span>
+          <span className="tabular-nums">更新于 {formatDate(project.updated_at)}</span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between gap-2">
           <Button asChild size="sm">
-            <Link to={`/projects/${project.id}/setup`}>打开</Link>
+            <Link to={`/projects/${project.id}/setup`}>打开项目</Link>
           </Button>
-          <Button size="sm" variant="ghost" onClick={() => onDelete(project)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="text-muted-foreground hover:text-destructive"
+            onClick={() => onDelete(project)}
+          >
             删除
           </Button>
         </div>
@@ -241,12 +247,13 @@ function ProjectCard({
 
 function ProjectListSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
       {[0, 1, 2].map((key) => (
         <Card key={key} className="gap-4 py-5">
-          <CardHeader className="space-y-2">
+          <CardHeader className="gap-2">
             <div className="h-5 w-2/3 animate-pulse rounded bg-muted" />
             <div className="h-4 w-full animate-pulse rounded bg-muted" />
+            <div className="h-4 w-4/5 animate-pulse rounded bg-muted" />
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
@@ -268,57 +275,74 @@ export function ProjectListPage() {
   const projects = data?.items ?? []
 
   return (
-    <div className="min-h-full bg-muted/30">
-      <header className="border-b bg-card">
-        <div className="mx-auto flex w-full max-w-[1400px] flex-wrap items-center gap-3 px-4 py-6">
-          <BookOpen aria-hidden="true" className="size-6" />
-          <div className="mr-auto">
-            <h1 className="text-xl font-semibold">故事编织机</h1>
-            <p className="text-sm text-muted-foreground">
-              人机共创故事 → 视觉设定 → 分镜 → 交接文档
-            </p>
+    <div className="min-h-full bg-background">
+      <header className="border-b bg-card/70">
+        <div className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-6 sm:py-9">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+                >
+                  <BookOpen className="size-4" />
+                </span>
+                <h1 className="text-xl font-semibold tracking-tight">故事编织机</h1>
+              </div>
+              <p className="mt-2 text-sm text-muted-foreground">
+                人机共创故事 → 视觉设定 → 分镜 → 交接文档
+              </p>
+            </div>
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus aria-hidden="true" />
+              新建项目
+            </Button>
           </div>
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus aria-hidden="true" />
-            新建项目
-          </Button>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1400px] space-y-4 px-4 py-6">
+      <main className="mx-auto w-full max-w-[1440px] space-y-4 px-4 py-6 sm:px-6 sm:py-8">
         {isPending ? <ProjectListSkeleton /> : null}
 
         {isError ? (
-          <Card className="border-destructive/40">
-            <CardHeader>
-              <CardTitle>项目列表加载失败</CardTitle>
-              <CardDescription>{readableError(error, '请确认后端服务正在运行')}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button variant="outline" onClick={() => void refetch()}>
+          <Callout
+            tone="danger"
+            action={
+              <Button variant="outline" size="sm" onClick={() => void refetch()}>
                 重试
               </Button>
-            </CardContent>
-          </Card>
+            }
+          >
+            <p className="font-medium">项目列表加载失败</p>
+            <p className="mt-0.5 text-destructive/80">
+              {readableError(error, '请确认后端服务正在运行')}
+            </p>
+          </Callout>
         ) : null}
 
         {!isPending && !isError && projects.length === 0 ? (
-          <Card className="border-dashed">
-            <CardHeader>
-              <CardTitle>还没有项目</CardTitle>
-              <CardDescription>从一个标题开始，让故事慢慢长出来。</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Button onClick={() => setCreateOpen(true)}>
-                <Plus aria-hidden="true" />
-                新建项目
-              </Button>
-            </CardContent>
-          </Card>
+          <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed bg-card/60 px-6 py-20 text-center">
+            <span
+              aria-hidden="true"
+              className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"
+            >
+              <BookOpen className="size-5" />
+            </span>
+            <div className="space-y-1">
+              <p className="text-base font-medium">还没有项目</p>
+              <p className="text-sm text-muted-foreground">
+                从一个标题开始，让故事慢慢长出来。
+              </p>
+            </div>
+            <Button onClick={() => setCreateOpen(true)}>
+              <Plus aria-hidden="true" />
+              新建项目
+            </Button>
+          </div>
         ) : null}
 
         {!isPending && !isError && projects.length > 0 ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={cn('grid gap-4 sm:grid-cols-2 xl:grid-cols-3')}>
             {projects.map((project) => (
               <ProjectCard key={project.id} project={project} onDelete={setProjectToDelete} />
             ))}

@@ -54,7 +54,7 @@ function IssueRow({
         />
       ) : (
         <AlertTriangle
-          className="mt-0.5 size-3.5 shrink-0 text-amber-500"
+          className="mt-0.5 size-3.5 shrink-0 text-warning"
           aria-hidden="true"
         />
       )}
@@ -154,7 +154,7 @@ export function ShotChecksPanel({
           </p>
         ) : issues.length === 0 ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <CheckCircle2 className="size-3.5 text-emerald-500" aria-hidden="true" />
+            <CheckCircle2 className="size-3.5 text-success" aria-hidden="true" />
             没有发现问题。
           </p>
         ) : (

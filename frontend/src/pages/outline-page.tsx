@@ -1,6 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useBlocker, Link, useParams } from 'react-router-dom'
-import { ArrowDown, ArrowUp, Loader2, Plus, Save, Sparkles, Trash2 } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowUp,
+  ListOrdered,
+  Loader2,
+  Plus,
+  Save,
+  Sparkles,
+  Trash2,
+} from 'lucide-react'
 
 import { useGenerateOutline, useOutline, useSaveOutline } from '@/api/outline'
 import { useProject } from '@/api/projects'
@@ -10,7 +19,9 @@ import { HelpButton } from '@/components/help/help-button'
 import { GenerationBriefDialog } from '@/components/generation/generation-brief-dialog'
 import { OutlinePreviewDialog } from '@/components/outline/outline-preview-dialog'
 import { Badge } from '@/components/ui/badge'
+import { PageHeader } from '@/components/ui/page-header'
 import { Button } from '@/components/ui/button'
+import { Callout, EmptyState } from '@/components/ui/callout'
 import { Toast } from '@/components/ui/toast'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
@@ -264,81 +275,84 @@ function OutlineEditor({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <h2 className="flex items-center gap-2 text-base font-semibold">
-          大纲
-          <HelpButton section="outline" block="outline-generate" label="大纲" />
-        </h2>
-        <Badge variant="secondary">{rows.length} 条</Badge>
-        {isDirty ? (
-          <span className="text-xs text-muted-foreground">未保存修改</span>
-        ) : null}
-        <div className="ml-auto flex gap-2">
-          <Button
-            type="button"
-            size="sm"
-            disabled={generateOutline.isPending}
-            onClick={() => setBriefOpen(true)}
-          >
-            {generateOutline.isPending ? (
-              <Loader2 aria-hidden="true" className="animate-spin" />
-            ) : (
-              <Sparkles aria-hidden="true" />
-            )}
-            AI 生成大纲
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={rows.length >= OUTLINE_MAX_ITEMS}
-            onClick={addRow}
-          >
-            <Plus aria-hidden="true" />
-            加一条
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            disabled={!isDirty || saveOutline.isPending}
-            onClick={() => void handleSave()}
-          >
-            {saveOutline.isPending ? (
-              <Loader2 aria-hidden="true" className="animate-spin" />
-            ) : (
-              <Save aria-hidden="true" />
-            )}
-            保存
-          </Button>
-        </div>
-      </div>
-
-      {actionError ? (
-        <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {actionError}
-        </p>
-      ) : null}
-
-      {rows.length === 0 ? (
-        <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
-          <h3 className="text-base font-semibold">还没有大纲</h3>
-          <div className="flex flex-wrap justify-center gap-2">
+      <PageHeader
+        title="大纲"
+        help={<HelpButton section="outline" block="outline-generate" label="大纲" />}
+        meta={
+          <>
+            <Badge variant="secondary">{rows.length} 条</Badge>
+            {isDirty ? (
+              <span className="text-xs text-muted-foreground">未保存</span>
+            ) : null}
+          </>
+        }
+        actions={
+          rows.length === 0 ? null : (
+          <>
             <Button
               type="button"
               size="sm"
               disabled={generateOutline.isPending}
               onClick={() => setBriefOpen(true)}
             >
-              <Sparkles aria-hidden="true" />
-              AI 生成大纲
+              {generateOutline.isPending ? (
+                <Loader2 aria-hidden="true" className="animate-spin" />
+              ) : (
+                <Sparkles aria-hidden="true" />
+              )}
+              AI 生成
             </Button>
-            <Button type="button" size="sm" variant="outline" onClick={addRow}>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={rows.length >= OUTLINE_MAX_ITEMS}
+              onClick={addRow}
+            >
               <Plus aria-hidden="true" />
-              自己写一条
+              加一条
             </Button>
-          </div>
-        </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={!isDirty || saveOutline.isPending}
+              onClick={() => void handleSave()}
+            >
+              {saveOutline.isPending ? (
+                <Loader2 aria-hidden="true" className="animate-spin" />
+              ) : (
+                <Save aria-hidden="true" />
+              )}
+              保存
+            </Button>
+          </>
+          )
+        }
+      />
+
+      {actionError ? <Callout tone="danger">{actionError}</Callout> : null}
+
+      {rows.length === 0 ? (
+        <EmptyState
+          icon={ListOrdered}
+          title="还没有大纲"
+          description="让 AI 按故事事实排一遍，或自己写第一条。"
+        >
+          <Button
+            type="button"
+            size="sm"
+            disabled={generateOutline.isPending}
+            onClick={() => setBriefOpen(true)}
+          >
+            <Sparkles aria-hidden="true" />
+            AI 生成大纲
+          </Button>
+          <Button type="button" size="sm" variant="outline" onClick={addRow}>
+            <Plus aria-hidden="true" />
+            自己写一条
+          </Button>
+        </EmptyState>
       ) : (
         <ol className="space-y-2">
           {rows.map((row, index) => (

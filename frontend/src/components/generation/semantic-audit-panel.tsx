@@ -25,7 +25,7 @@ export function SemanticAuditPanel({ quality }: SemanticAuditPanelProps) {
   const findings = quality.semantic_findings ?? []
   if (findings.length === 0) {
     return (
-      <p className="flex items-center gap-1 text-xs text-emerald-700">
+      <p className="flex items-center gap-1 text-xs text-success-foreground">
         <CheckCircle2 className="size-3.5" aria-hidden="true" />
         语义体检：通过
       </p>
@@ -45,7 +45,7 @@ export function SemanticAuditPanel({ quality }: SemanticAuditPanelProps) {
           <span className="text-destructive">{failCount} 个 FAIL</span>
         ) : null}
         {quality.semantic === 'fail' ? (
-          <span className="text-amber-700">
+          <span className="text-warning-foreground">
             重写 {quality.lint_rounds} 轮后仍 FAIL，按约定交付并附报告。
           </span>
         ) : null}

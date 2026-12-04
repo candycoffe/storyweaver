@@ -256,7 +256,7 @@ function DialogBody({
                     className={cn(
                       'flex items-start gap-3 px-3 py-2.5',
                       existing ? 'bg-muted/40 opacity-70' : null,
-                      !existing && hasConflict ? 'bg-amber-50 dark:bg-amber-950/20' : null,
+                      !existing && hasConflict ? 'bg-warning-soft' : null,
                     )}
                   >
                     <input
@@ -326,7 +326,7 @@ function DialogBody({
                               </span>
                             ) : null}
                             {candidate.type_conflict ? (
-                              <span className="text-xs text-amber-600 dark:text-amber-500">
+                              <span className="text-xs text-warning-foreground">
                                 类型存在并列
                               </span>
                             ) : null}
@@ -339,7 +339,7 @@ function DialogBody({
                         )}
                       </div>
                       {existing ? null : hasConflict ? (
-                        <p className="flex items-start gap-1 text-xs text-amber-700 dark:text-amber-500">
+                        <p className="flex items-start gap-1 text-xs text-warning-foreground dark:text-warning">
                           <AlertTriangle aria-hidden="true" className="mt-0.5 size-3" />
                           <span>
                             与「
@@ -365,7 +365,7 @@ function DialogBody({
             </div>
 
             {conflicts.length > 0 ? (
-              <p className="text-xs text-amber-700 dark:text-amber-500">
+              <p className="text-xs text-warning-foreground dark:text-warning">
                 有 {conflicts.length} 项与已有名字相近，已按分数默认勾选，请确认后再提交。
               </p>
             ) : null}

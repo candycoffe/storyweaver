@@ -28,13 +28,13 @@ export function ShotLockBar({
     <div
       className={`flex flex-wrap items-center gap-2 rounded-md border px-3 py-2 text-sm ${
         locked
-          ? 'border-emerald-500/40 bg-emerald-500/5'
+          ? 'border-success/35 bg-success-soft'
           : 'bg-muted/30 text-muted-foreground'
       }`}
     >
       {locked ? (
         <>
-          <Lock className="size-4 shrink-0 text-emerald-600" aria-hidden="true" />
+          <Lock className="size-4 shrink-0 text-success" aria-hidden="true" />
           <span className="mr-auto">
             已锁定（{formatTime(approvedAt)}）。重生成与装配都会跳过这一镜。
           </span>

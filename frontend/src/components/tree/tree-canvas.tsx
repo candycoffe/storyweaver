@@ -43,12 +43,22 @@ function TreeViewportController({ nodes, signature }: TreeViewportControllerProp
   const { fitView } = useReactFlow()
   const previousRef = useRef<{ ids: Set<string>; signature: string } | null>(null)
 
+  // 首屏取景：容器宽度可能在挂载后才测量出来（窄屏/侧栏折叠时尤其明显），
+  // 所以挂载后再补一次取景，避免出现“画布空白、节点跑到视口外”。
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void fitView({ padding: 0.28, duration: 0, maxZoom: 0.9 })
+    }, 80)
+    return () => window.clearTimeout(timer)
+    // 只在挂载时补一次，后续由下面的结构变化逻辑接管。
+  }, [fitView])
+
   useEffect(() => {
     const currentIds = new Set(nodes.map((node) => node.id))
     const previous = previousRef.current
     previousRef.current = { ids: currentIds, signature }
 
-    // 首次挂载交给 ReactFlow 的 fitView prop，避免与首屏取景重复。
+    // 首次挂载交给上面的补取景，避免与结构变化逻辑重复。
     if (previous === null) {
       return
     }
@@ -153,13 +163,16 @@ export function TreeCanvas({
         nodes={flowNodes}
         edges={flowEdges}
         nodeTypes={NODE_TYPES}
+        // 容器高度由外面的卡片决定，这里用绝对定位铺满：
+        // 百分比高度在「父级只有 min-height」时解析不出来，会导致画布 0 高。
+        className="!absolute inset-0"
         onNodeClick={(_event, node) => onSelectNode(node.id)}
         nodesDraggable={false}
         nodesConnectable={false}
         elementsSelectable
         fitView
-        fitViewOptions={{ padding: 0.2 }}
-        minZoom={0.55}
+        fitViewOptions={{ padding: 0.28 }}
+        minZoom={0.45}
         maxZoom={1.5}
       >
         <Background gap={16} />

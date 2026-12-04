@@ -60,7 +60,7 @@ export function ShotSlotSelect({
       <select
         id={id}
         className={`h-9 w-full rounded-md border bg-transparent px-3 text-sm ${
-          stray ? 'border-amber-500/60' : ''
+          stray ? 'border-warning/60' : ''
         }`}
         value={value}
         disabled={disabled}
@@ -75,7 +75,7 @@ export function ShotSlotSelect({
         {stray ? <option value={value}>{value}（不在枚举内）</option> : null}
       </select>
       {stray ? (
-        <p className="text-xs text-amber-600 dark:text-amber-400">
+        <p className="text-xs text-warning-foreground">
           「{value}」不在受控词表内，导出会被门禁阻断。请从列表中重选。
         </p>
       ) : note ? (

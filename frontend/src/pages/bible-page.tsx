@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import {
-  Loader2,
+  Layers,
   ListPlus,
+  Loader2,
   Plus,
   RefreshCw,
   Sparkles,
@@ -27,10 +28,12 @@ import { ImportCandidatesDialog } from '@/components/settings/import-candidates-
 import { HelpButton } from '@/components/help/help-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Callout, EmptyState } from '@/components/ui/callout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { PageHeader } from '@/components/ui/page-header'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 
@@ -278,57 +281,45 @@ export function BiblePage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="mr-auto">
-          <h2 className="text-xl font-semibold">视觉设定</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            只管「长什么样」：外貌、服装、三视图提示词与参考图，供分镜引用。
-            人物是谁、经历过什么写在故事事实里，不在这里重复。
-          </p>
-        </div>
-        <Badge variant="secondary">共 {items.length} 张</Badge>
-        <div className="flex gap-2">
-          <Button size="sm" variant="outline" onClick={() => openCreate('character')}>
-            <Plus aria-hidden="true" />
-            人物
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => openCreate('scene')}>
-            <Plus aria-hidden="true" />
-            场景
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => openCreate('prop')}>
-            <Plus aria-hidden="true" />
-            道具
-          </Button>
-          <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
-            <ListPlus aria-hidden="true" />
-            从台账导入
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        title="视觉设定"
+        meta={<Badge variant="secondary">共 {items.length} 张</Badge>}
+        actions={
+          <>
+            <Button size="sm" variant="outline" onClick={() => openCreate('character')}>
+              <Plus aria-hidden="true" />
+              人物
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => openCreate('scene')}>
+              <Plus aria-hidden="true" />
+              场景
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => openCreate('prop')}>
+              <Plus aria-hidden="true" />
+              道具
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
+              <ListPlus aria-hidden="true" />
+              从台账导入
+            </Button>
+          </>
+        }
+      />
 
-      {error ? (
-        <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
-      {message ? (
-        <p className="rounded-md border bg-muted px-3 py-2 text-sm text-muted-foreground">
-          {message}
-        </p>
-      ) : null}
+      {error ? <Callout tone="danger">{error}</Callout> : null}
+      {message ? <Callout>{message}</Callout> : null}
 
       {items.length === 0 ? (
-        <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
-          <h3 className="text-base font-semibold">还没有视觉设定</h3>
-          <p className="max-w-md text-sm text-muted-foreground">
-            先建一个人物或场景；AI 生成时只补画面可见特征，人物背景以故事事实为准。
-          </p>
+        <EmptyState
+          icon={Layers}
+          title="还没有视觉设定"
+          description="先建一个人物或场景。"
+        >
           <Button size="sm" onClick={() => openCreate('character')}>
             <Plus aria-hidden="true" />
             新建人物
           </Button>
-        </div>
+        </EmptyState>
       ) : (
         <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)]">
           <Card className="h-fit">
@@ -579,7 +570,7 @@ export function BiblePage() {
         open={createOpen}
         onOpenChange={setCreateOpen}
         title="新增设定卡"
-        description="先填名称；生成描述和视图提示词可以稍后再做。"
+        description="先填名称，其余可以稍后再补。"
       >
         <div className="space-y-4">
           <div className="space-y-2">

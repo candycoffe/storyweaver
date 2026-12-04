@@ -31,6 +31,7 @@ import {
 } from '@/components/setup/story-bible-conflict-dialog'
 import { StyleProfileCard } from '@/components/setup/style-profile-card'
 import { Button } from '@/components/ui/button'
+import { Callout } from '@/components/ui/callout'
 import {
   Card,
   CardContent,
@@ -41,6 +42,7 @@ import {
 import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { PageHeader } from '@/components/ui/page-header'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
 import { useGenerationSettingsOverride } from '@/lib/generation-settings'
@@ -654,50 +656,48 @@ function SetupForm({ project }: { project: Project }) {
       }}
       noValidate
     >
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="mr-auto">
-          <h2 className="text-xl font-semibold">项目设置</h2>
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          disabled={isSubmitting || generationBusy || updateProject.isPending}
-          onClick={() => void saveOnly()}
-        >
-          {isSubmitting ? (
-            <Loader2 aria-hidden="true" className="animate-spin" />
-          ) : (
-            <Save aria-hidden="true" />
-          )}
-          保存
-        </Button>
-        <Button
-          type="submit"
-          disabled={isSubmitting || generationBusy || updateProject.isPending}
-        >
-          {isSubmitting ? (
-            <Loader2 aria-hidden="true" className="animate-spin" />
-          ) : (
-            <Save aria-hidden="true" />
-          )}
-          保存并进入大纲
-        </Button>
-      </div>
+      <PageHeader
+        title="项目设置"
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isSubmitting || generationBusy || updateProject.isPending}
+              onClick={() => void saveOnly()}
+            >
+              {isSubmitting ? (
+                <Loader2 aria-hidden="true" className="animate-spin" />
+              ) : (
+                <Save aria-hidden="true" />
+              )}
+              保存
+            </Button>
+            <Button
+              type="submit"
+              disabled={isSubmitting || generationBusy || updateProject.isPending}
+            >
+              {isSubmitting ? (
+                <Loader2 aria-hidden="true" className="animate-spin" />
+              ) : (
+                <Save aria-hidden="true" />
+              )}
+              保存并进入大纲
+            </Button>
+          </>
+        }
+      />
 
-      {saveError ? <p className="text-sm text-destructive">{saveError}</p> : null}
-      {generationError ? (
-        <p className="text-sm text-destructive">{generationError}</p>
-      ) : null}
-      {generationMessage ? (
-        <p className="text-sm text-muted-foreground">{generationMessage}</p>
-      ) : null}
+      {saveError ? <Callout tone="danger">{saveError}</Callout> : null}
+      {generationError ? <Callout tone="danger">{generationError}</Callout> : null}
+      {generationMessage ? <Callout>{generationMessage}</Callout> : null}
 
       <Card>
         <CardHeader>
           <CardTitle>故事</CardTitle>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
+        <CardContent className="space-y-5">
+          <div className="space-y-1.5">
             <Label htmlFor="setup-title">标题</Label>
             <Input
               id="setup-title"
@@ -709,7 +709,7 @@ function SetupForm({ project }: { project: Project }) {
             ) : null}
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="setup-inspiration">灵感 / 一句话故事</Label>
             <Textarea
               id="setup-inspiration"
@@ -724,7 +724,7 @@ function SetupForm({ project }: { project: Project }) {
             ) : null}
           </div>
 
-          <div className="rounded-md border bg-muted/20 p-3">
+          <div className="rounded-lg border bg-muted/30 p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <p className="text-sm font-medium">故事事实</p>
@@ -781,23 +781,15 @@ function SetupForm({ project }: { project: Project }) {
 
             {storyFactsOpen ? (
               <div className="mt-4 grid gap-4 md:grid-cols-2">
-                <div className="space-y-2 md:col-span-2">
+                <div className="space-y-1.5 md:col-span-2">
                   <Label htmlFor="setup-theme">主题（可选）</Label>
-                  <Input
-                    id="setup-theme"
-                    placeholder="例如：被当成流程处理的异常，如何变成日常。"
-                    {...register('theme')}
-                  />
+                  <Input id="setup-theme" {...register('theme')} />
                 </div>
-                <div className="space-y-2 md:col-span-2">
+                <div className="space-y-1.5 md:col-span-2">
                   <Label htmlFor="setup-bible-logline">故事梗概</Label>
-                  <Input
-                    id="setup-bible-logline"
-                    placeholder="一句话概括故事"
-                    {...register('bibleLogline')}
-                  />
+                  <Input id="setup-bible-logline" {...register('bibleLogline')} />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Label htmlFor="setup-bible-characters">人物</Label>
                   <Textarea
                     id="setup-bible-characters"
@@ -805,7 +797,7 @@ function SetupForm({ project }: { project: Project }) {
                     {...register('bibleCharacters')}
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Label htmlFor="setup-bible-world">世界</Label>
                   <Textarea
                     id="setup-bible-world"
@@ -813,7 +805,7 @@ function SetupForm({ project }: { project: Project }) {
                     {...register('bibleWorld')}
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Label htmlFor="setup-bible-tone">情绪基调（≤30 字）</Label>
                   <Textarea
                     id="setup-bible-tone"
@@ -821,7 +813,7 @@ function SetupForm({ project }: { project: Project }) {
                     {...register('bibleTone')}
                   />
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <Label htmlFor="setup-bible-rules">世界规则</Label>
                   <Textarea
                     id="setup-bible-rules"
@@ -829,7 +821,7 @@ function SetupForm({ project }: { project: Project }) {
                     {...register('bibleRules')}
                   />
                 </div>
-                <div className="space-y-2 md:col-span-2">
+                <div className="space-y-1.5 md:col-span-2">
                   <Label htmlFor="setup-bible-ending">结局方向</Label>
                   <Textarea
                     id="setup-bible-ending"
@@ -840,8 +832,7 @@ function SetupForm({ project }: { project: Project }) {
               </div>
             ) : (
               <p className="mt-3 line-clamp-2 text-xs text-muted-foreground">
-                {textValue((project.story_bible ?? {}).logline) ||
-                  '还没有故事事实；点右侧生成。'}
+                {textValue((project.story_bible ?? {}).logline) || '还没有故事事实。'}
               </p>
             )}
           </div>

@@ -2,6 +2,10 @@ import * as React from 'react'
 
 import { cn } from '@/lib/utils'
 
+/**
+ * 基于原生 `<dialog>` 的受控弹窗。
+ * 供新建、删除确认、生成分支等场景复用，不引入额外弹窗库。
+ */
 interface DialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -11,10 +15,6 @@ interface DialogProps {
   className?: string
 }
 
-/**
- * 基于原生 `<dialog>` 的受控弹窗。
- * 供新建、删除确认、生成分支等场景复用，不引入额外弹窗库。
- */
 export function Dialog({
   open,
   onOpenChange,
@@ -54,16 +54,18 @@ export function Dialog({
         }
       }}
       className={cn(
-        'm-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl border bg-card p-0 text-card-foreground shadow-lg backdrop:bg-black/40',
+        'm-auto max-h-[88vh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-xl border bg-card p-0 text-card-foreground shadow-xl backdrop:bg-foreground/35 backdrop:backdrop-blur-[2px]',
         className,
       )}
     >
-      <div className="space-y-4 p-6">
-        <div className="space-y-1">
-          <h2 id={titleId} className="text-lg font-semibold">
+      <div className="space-y-4 p-5 sm:p-6">
+        <div className="space-y-1.5">
+          <h2 id={titleId} className="text-base font-semibold tracking-tight">
             {title}
           </h2>
-          {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+          {description ? (
+            <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
+          ) : null}
         </div>
         {children}
       </div>

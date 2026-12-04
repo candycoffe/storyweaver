@@ -8,6 +8,7 @@ import {
   Eye,
   EyeOff,
   Flag,
+  GitBranch,
   GripVertical,
   Loader2,
   PanelRightClose,
@@ -35,6 +36,7 @@ import { OpeningCandidates } from '@/components/tree/opening-candidates'
 import { TreeCanvas } from '@/components/tree/tree-canvas'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Callout, EmptyState } from '@/components/ui/callout'
 import { Dialog } from '@/components/ui/dialog'
 import { readableError } from '@/lib/errors'
 import { cn } from '@/lib/utils'
@@ -395,25 +397,30 @@ export function TreePage() {
 
   if (treeQuery.isError) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-3 rounded-xl border bg-card text-sm">
-        <p className="text-muted-foreground">
-          {readableError(treeQuery.error, '故事树加载失败')}
-        </p>
-        <Button variant="outline" size="sm" onClick={() => void treeQuery.refetch()}>
-          <RefreshCw aria-hidden="true" />
-          重试
-        </Button>
-      </div>
+      <Callout
+        tone="danger"
+        action={
+          <Button variant="outline" size="sm" onClick={() => void treeQuery.refetch()}>
+            <RefreshCw aria-hidden="true" />
+            重试
+          </Button>
+        }
+      >
+        {readableError(treeQuery.error, '故事树加载失败')}
+      </Callout>
     )
   }
 
   const toolbar = (
     <div className="flex flex-wrap items-center gap-2">
-      <Badge variant="secondary">当前 {nodeCount} 节点</Badge>
-      {nodeCount > 500 ? (
-        <span className="text-xs text-muted-foreground">节点较多，建议折叠分支或使用搜索。</span>
-      ) : null}
-      <div className="ml-auto flex gap-2">
+      <div className="mr-auto flex flex-wrap items-center gap-2">
+        <h1 className="text-[1.375rem] leading-tight font-semibold tracking-tight">故事树</h1>
+        <Badge variant="secondary">{nodeCount} 节点</Badge>
+        {nodeCount > 500 ? (
+          <span className="text-xs text-muted-foreground">节点较多，可折叠分支查看。</span>
+        ) : null}
+      </div>
+      <div className="flex flex-wrap gap-2">
         <Button
           type="button"
           size="sm"
@@ -470,11 +477,7 @@ export function TreePage() {
     <div className="space-y-4">
       {toolbar}
 
-      {actionError ? (
-        <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {actionError}
-        </p>
-      ) : null}
+      {actionError ? <Callout tone="danger">{actionError}</Callout> : null}
 
       {nodes.length === 0 ? (
         openingCandidates.length > 0 ? (
@@ -485,24 +488,25 @@ export function TreePage() {
             onWriteOwn={handleWriteOwn}
           />
         ) : (
-          <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
-            <h2 className="text-base font-semibold">还没有根节点</h2>
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button type="button" size="sm" onClick={() => setGenerateOpen(true)}>
-                <Sparkles aria-hidden="true" />
-                AI 生成开篇
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => openNewNode(null)}
-              >
-                <Plus aria-hidden="true" />
-                写第一个节点
-              </Button>
-            </div>
-          </div>
+          <EmptyState
+            icon={GitBranch}
+            title="还没有根节点"
+            description="让 AI 给几个开篇方向，或自己写下第一句。"
+          >
+            <Button type="button" size="sm" onClick={() => setGenerateOpen(true)}>
+              <Sparkles aria-hidden="true" />
+              AI 生成开篇
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => openNewNode(null)}
+            >
+              <Plus aria-hidden="true" />
+              写第一个节点
+            </Button>
+          </EmptyState>
         )
       ) : (
         <>
@@ -513,10 +517,14 @@ export function TreePage() {
             {!inspector.canvasHidden ? (
               <div
                 className={cn(
-                  'h-[520px] min-w-0 flex-1 overflow-hidden rounded-xl border bg-card',
-                  !inspector.hidden && 'xl:h-auto xl:min-h-[520px]',
+                  'relative h-[62vh] min-h-[420px] min-w-0 flex-1 overflow-hidden rounded-xl border bg-card',
+                  !inspector.hidden && 'xl:h-auto xl:min-h-[calc(100vh-13rem)]',
                 )}
               >
+                {/* 窄屏下树图字太小，读不清节点内容；给出路径，避免误以为画布坏了。 */}
+                <p className="pointer-events-none absolute inset-x-0 bottom-0 z-10 border-t bg-card/85 px-3 py-2 text-center text-[11px] text-muted-foreground backdrop-blur-sm md:hidden">
+                  双指缩放查看分支
+                </p>
                 <TreeCanvas
                   nodes={nodes}
                   activePath={activePath}
@@ -554,7 +562,7 @@ export function TreePage() {
               id="node-inspector"
               style={{ '--inspector-width': `${inspector.width}px` } as CSSProperties}
               className={cn(
-                'flex h-[calc(100vh-11rem)] min-h-[420px] w-full shrink-0 flex-col overflow-hidden rounded-xl border bg-card xl:min-h-[520px]',
+                'flex h-[calc(100vh-13.5rem)] min-h-[420px] w-full shrink-0 flex-col overflow-hidden rounded-xl border bg-card xl:min-h-[calc(100vh-13rem)]',
                 inspector.canvasHidden
                   ? 'max-w-none'
                   : 'xl:w-[var(--inspector-width)] xl:max-w-[75%]',

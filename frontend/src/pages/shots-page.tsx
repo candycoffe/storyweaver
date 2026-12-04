@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  Clapperboard,
   GripVertical,
   Loader2,
   Lock,
@@ -47,7 +48,9 @@ import {
   hasVisualStyle,
 } from '@/components/shots/visual-style-dialog'
 import { Badge } from '@/components/ui/badge'
+import { PageHeader } from '@/components/ui/page-header'
 import { Button } from '@/components/ui/button'
+import { Callout, EmptyState } from '@/components/ui/callout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -446,67 +449,68 @@ export function ShotsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="mr-auto">
-          <h2 className="text-xl font-semibold">分镜</h2>
-        </div>
-        <Button
-          size="sm"
-          variant="outline"
-          onClick={() => setVisualOpen(true)}
-        >
-          画风
-          <Badge variant={hasVisual ? 'secondary' : 'outline'}>
-            {hasVisual ? '已设置' : '未设置'}
-          </Badge>
-        </Button>
-        <HelpButton section="shots" block="visual-style" label="画风" />
-        <select
-          className="h-9 rounded-md border bg-transparent px-3 text-sm"
-          value={generateMode}
-          onChange={(event) =>
-            setGenerateMode(event.target.value as 'prompt' | 'handoff')
-          }
-        >
-          <option value="handoff">模式 3 · 交接文档</option>
-          <option value="prompt">模式 2 · 提示词</option>
-        </select>
-        <div className="flex items-center gap-1">
-          <Button
-            size="sm"
-            disabled={planShots.isPending}
-            onClick={() => void handleGenerate()}
-          >
-            {planShots.isPending ? (
-              <Loader2 className="animate-spin" aria-hidden="true" />
-            ) : (
-              <Sparkles aria-hidden="true" />
-            )}
-            {planShots.isPending ? '创建任务中…' : '从当前路径生成分镜'}
-          </Button>
-          <HelpButton
-            section="shots"
-            block="generate"
-            label="从当前路径生成分镜"
-          />
-        </div>
-        <Button size="sm" variant="outline" onClick={() => void handleCreate()}>
-          <Plus aria-hidden="true" />
-          新增镜头
-        </Button>
-      </div>
+      <PageHeader
+        title="分镜"
+        actions={
+          <>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setVisualOpen(true)}
+            >
+              画风
+              <Badge variant={hasVisual ? 'secondary' : 'outline'}>
+                {hasVisual ? '已设置' : '未设置'}
+              </Badge>
+            </Button>
+            <HelpButton section="shots" block="visual-style" label="画风" />
+            <select
+              aria-label="生成模式"
+              className="h-8 max-sm:flex-1 rounded-md border border-input bg-card px-2.5 text-[13px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+              value={generateMode}
+              onChange={(event) =>
+                setGenerateMode(event.target.value as 'prompt' | 'handoff')
+              }
+            >
+              <option value="handoff">模式 3 · 交接文档</option>
+              <option value="prompt">模式 2 · 提示词</option>
+            </select>
+            <Button
+              size="sm"
+              disabled={planShots.isPending}
+              onClick={() => void handleGenerate()}
+            >
+              {planShots.isPending ? (
+                <Loader2 className="animate-spin" aria-hidden="true" />
+              ) : (
+                <Sparkles aria-hidden="true" />
+              )}
+              {planShots.isPending ? '创建任务中…' : '生成'}
+            </Button>
+            <HelpButton
+              section="shots"
+              block="generate"
+              label="从当前路径生成分镜"
+            />
+            <Button size="sm" variant="outline" onClick={() => void handleCreate()}>
+              <Plus aria-hidden="true" />
+              新增镜头
+            </Button>
+          </>
+        }
+      />
 
       {!hasVisual ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-          <span>还没设置画风，分镜提示词会缺少统一视觉语言。</span>
-          <Button
-            size="sm"
-            variant="ghost"
-            onClick={() => setVisualOpen(true)}
-          >
-            去设置画风
-          </Button>
-        </div>
+        <Callout
+          tone="warning"
+          action={
+            <Button size="sm" variant="outline" onClick={() => setVisualOpen(true)}>
+              去设置
+            </Button>
+          }
+        >
+          还没设置画风，提示词会缺少统一视觉语言。
+        </Callout>
       ) : null}
 
       <ShotPlanProgress
@@ -521,28 +525,20 @@ export function ShotsPage() {
         onDismiss={() => setActiveJobId(null)}
       />
 
-      {error ? (
-        <p className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
-      {message ? (
-        <p className="rounded-md border bg-muted px-3 py-2 text-sm text-muted-foreground">
-          {message}
-        </p>
-      ) : null}
+      {error ? <Callout tone="danger">{error}</Callout> : null}
+      {message ? <Callout>{message}</Callout> : null}
 
       {shots.length === 0 ? (
-        <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
-          <h3 className="text-base font-semibold">还没有镜头</h3>
-          <p className="max-w-md text-sm text-muted-foreground">
-            点「从当前路径生成分镜」让 AI 拆分镜头，或先手动新增一个。
-          </p>
+        <EmptyState
+          icon={Clapperboard}
+          title="还没有镜头"
+          description="按当前路径拆分镜头，或手动新增。"
+        >
           <Button size="sm" onClick={() => void handleGenerate()}>
             <Sparkles aria-hidden="true" />
-            从当前路径生成分镜
+            从当前路径生成
           </Button>
-        </div>
+        </EmptyState>
       ) : (
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_420px]">
           <Card className="min-w-0">
@@ -580,8 +576,9 @@ export function ShotsPage() {
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              <table className="w-full text-sm">
-                <thead className="border-y bg-muted/40 text-left text-xs text-muted-foreground">
+              <div className="w-full overflow-x-auto">
+              <table className="w-full min-w-[620px] text-sm">
+                <thead className="border-y bg-muted/40 text-left text-[11px] font-medium tracking-wide text-muted-foreground">
                   <tr>
                     <th className="w-8 px-2 py-2" />
                     <th className="w-8 px-2 py-2">#</th>
@@ -627,7 +624,7 @@ export function ShotsPage() {
                       <td className="px-2 py-2">
                         {shot.approved_at ? (
                           <Lock
-                            className="size-3 text-emerald-600"
+                            className="size-3 text-success"
                             aria-label={`镜头 ${shot.order_index} 已锁定`}
                           />
                         ) : (
@@ -649,6 +646,7 @@ export function ShotsPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </CardContent>
           </Card>
 

@@ -11,7 +11,9 @@ import {
 import { HelpButton } from '@/components/help/help-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Callout } from '@/components/ui/callout'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { PageHeader } from '@/components/ui/page-header'
 
 const FORMATS: { value: ExportFormat; label: string; hint: string }[] = [
   { value: 'md', label: 'Markdown', hint: '人读 / 贴豆包' },
@@ -63,9 +65,7 @@ export function ExportPage() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-xl font-semibold">导出</h2>
-      </div>
+      <PageHeader title="导出" />
 
       <Card>
         <CardHeader>
@@ -95,10 +95,10 @@ export function ExportPage() {
           </div>
 
           {data.missing_content_nodes.length > 0 ? (
-            <p className="rounded-md border border-amber-500/40 bg-amber-500/5 px-3 py-2 text-xs text-amber-700">
+            <Callout tone="warning">
               {data.missing_content_nodes.length} 个节点没有正文，文档会用摘要并标注：
               {data.missing_content_nodes.join('、')}
-            </p>
+            </Callout>
           ) : null}
 
           {data.warnings.length > 0 ? (
@@ -108,13 +108,13 @@ export function ExportPage() {
               ))}
             </ul>
           ) : (
-            <p className="text-xs text-muted-foreground">没有阻塞项，可以导出。</p>
+            <p className="text-xs text-muted-foreground">没有阻塞项。</p>
           )}
 
           {/* 阻断项必须显式列出：只有代码（E01_COVERAGE）人看不懂，
               但也别只给一句「有 3 个问题」——要说清是哪些。 */}
           {data.blocking_errors.length > 0 ? (
-            <div className="rounded-md border border-destructive/40 bg-destructive/5 px-3 py-2 text-xs text-destructive">
+            <Callout tone="danger">
               <p className="font-medium">
                 导出被阻断（{data.blocking_codes.join('、')}）
               </p>
@@ -123,7 +123,7 @@ export function ExportPage() {
                   <li key={message}>· {message}</li>
                 ))}
               </ul>
-            </div>
+            </Callout>
           ) : null}
         </CardContent>
       </Card>
@@ -141,9 +141,7 @@ export function ExportPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-muted-foreground">
-            逐镜一页是刻意的：出图要一镜一镜做，能单独打印、单独发人、单独记录返工。
-          </p>
+
         </CardContent>
       </Card>
 

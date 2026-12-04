@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { Loader2, Pencil, RefreshCw, Save, Sparkles } from 'lucide-react'
+import { FileText, Loader2, Pencil, RefreshCw, Save, Sparkles } from 'lucide-react'
 import {
   Link,
   useBlocker,
@@ -21,7 +21,9 @@ import { AiContentPreviewDialog } from '@/components/generation/ai-content-previ
 import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { Callout, EmptyState } from '@/components/ui/callout'
 import { Dialog } from '@/components/ui/dialog'
+import { PageHeader } from '@/components/ui/page-header'
 import { Textarea } from '@/components/ui/textarea'
 import { Toast } from '@/components/ui/toast'
 import { readableError } from '@/lib/errors'
@@ -438,15 +440,17 @@ export function ManuscriptPage() {
 
   if (treeQuery.isError) {
     return (
-      <div className="flex h-64 flex-col items-center justify-center gap-3 rounded-xl border bg-card text-sm">
-        <p className="text-muted-foreground">
-          {readableError(treeQuery.error, '正文加载失败')}
-        </p>
-        <Button variant="outline" size="sm" onClick={() => void treeQuery.refetch()}>
-          <RefreshCw aria-hidden="true" />
-          重试
-        </Button>
-      </div>
+      <Callout
+        tone="danger"
+        action={
+          <Button variant="outline" size="sm" onClick={() => void treeQuery.refetch()}>
+            <RefreshCw aria-hidden="true" />
+            重试
+          </Button>
+        }
+      >
+        {readableError(treeQuery.error, '正文加载失败')}
+      </Callout>
     )
   }
 
@@ -455,26 +459,26 @@ export function ManuscriptPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <h2 className="text-xl font-semibold">正文</h2>
-        <HelpButton section="manuscript" block="ai-rewrite" label="AI 重写" />
-      </div>
+      <PageHeader
+        title="正文"
+        help={<HelpButton section="manuscript" block="ai-rewrite" label="AI 重写" />}
+      />
 
       {isEmpty ? (
-        <div className="flex min-h-64 flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card px-6 py-12 text-center">
-          <h3 className="text-base font-semibold">还没有正文可读</h3>
-          <p className="max-w-md text-sm text-muted-foreground">
-            故事树里还没有节点。先在故事树写下开场，再回来通读整篇正文。
-          </p>
+        <EmptyState
+          icon={FileText}
+          title="还没有正文"
+          description="故事树里还没有节点，先写下开场。"
+        >
           <Button asChild size="sm">
             <Link to={`/projects/${projectId}/tree`}>去故事树</Link>
           </Button>
-        </div>
+        </EmptyState>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
-          <aside className="max-h-64 overflow-y-auto rounded-xl border bg-card p-3 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)]">
-            <div className="px-2 py-1">
-              <h3 className="text-sm font-semibold">目录</h3>
+          <aside className="max-h-64 overflow-y-auto rounded-xl border bg-card p-2.5 lg:sticky lg:top-28 lg:max-h-[calc(100vh-9rem)]">
+            <div className="px-2 py-1.5">
+              <h3 className="text-xs font-medium tracking-wide text-muted-foreground">目录</h3>
             </div>
             <ol className="mt-2 space-y-1">
               {pathNodes.map((node, index) => {
@@ -522,8 +526,8 @@ export function ManuscriptPage() {
           </aside>
 
           <div className="min-w-0">
-            <div className="mx-auto max-w-3xl rounded-xl border bg-card px-5 py-8 sm:px-10">
-              <div className="space-y-14">
+            <div className="mx-auto max-w-[44rem] rounded-xl border bg-[var(--paper)] px-5 py-9 sm:px-11 sm:py-12">
+              <div className="space-y-16">
                 {pathNodes.map((node, index) => {
                   const isEditing = editingId === node.id
                   const words = displayWords(node)
@@ -534,14 +538,14 @@ export function ManuscriptPage() {
                       id={`chapter-${node.id}`}
                       className="scroll-mt-24"
                     >
-                      <header className="flex flex-wrap items-start justify-between gap-2 border-b pb-3">
+                      <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-[11px] tracking-wide text-muted-foreground/80 uppercase">
                             {titleHasOrdinal(node.title)
                               ? `${words} 字`
                               : `第 ${index + 1} 章 · ${words} 字`}
                           </p>
-                          <h3 className="mt-1 break-words text-xl font-semibold">
+                          <h3 className="mt-1.5 font-serif text-2xl leading-snug font-semibold break-words">
                             {node.title}
                           </h3>
                           {chapterJob && UNSYNCED_LABELS[chapterJob.status] ? (
@@ -598,7 +602,7 @@ export function ManuscriptPage() {
                               // 改动正文视为新的保存意图；重试不再复用旧幂等键。
                               setSaveKey(null)
                             }}
-                            className="min-h-[240px] text-[15px] leading-8"
+                            className="min-h-[260px] font-serif text-[1.0625rem] leading-[2]"
                           />
                           {editingError ? (
                             <p className="text-sm text-destructive">{editingError}</p>
@@ -615,18 +619,16 @@ export function ManuscriptPage() {
                           ) : null}
 
                           {syncFailure?.nodeId === node.id ? (
-                            <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
+                            <Callout tone="danger">
                               <p>
                                 台账同步失败（已尝试 {syncFailure.attempts}/3）：
                                 {syncFailure.message}
                               </p>
-                              <p className="text-xs">
-                                错误码：{syncFailure.code}
-                                {syncFailure.retryable
-                                  ? ' · 可重试'
-                                  : ' · 请检查模型配置'}
+                              <p className="mt-1 text-xs opacity-80">
+                                {syncFailure.code}
+                                {syncFailure.retryable ? ' · 可重试' : ' · 请检查模型配置'}
                               </p>
-                              <div className="flex flex-wrap gap-2">
+                              <div className="mt-2.5 flex flex-wrap gap-2">
                                 <Button
                                   type="button"
                                   size="sm"
@@ -656,7 +658,7 @@ export function ManuscriptPage() {
                                   取消
                                 </Button>
                               </div>
-                            </div>
+                            </Callout>
                           ) : null}
 
                           <div className="flex flex-wrap items-center gap-3">
@@ -694,11 +696,11 @@ export function ManuscriptPage() {
                           </div>
                         </div>
                       ) : (node.content ?? '').trim() ? (
-                        <div className="mt-4 whitespace-pre-wrap break-words text-[15px] leading-8 text-foreground/90">
+                        <div className="read-prose whitespace-pre-wrap break-words">
                           {node.content}
                         </div>
                       ) : (
-                        <div className="mt-4 rounded-xl border border-dashed bg-muted/20 px-4 py-8 text-center">
+                        <div className="rounded-lg border border-dashed border-border px-4 py-8 text-center">
                           <p className="text-sm text-muted-foreground">本章还没有正文。</p>
                           <div className="mt-3 flex flex-wrap justify-center gap-2">
                             <Button

@@ -322,7 +322,7 @@ export function ContentDirectionFields({
   return (
     <div className="space-y-5">
       {unsyncedChapters.length > 0 ? (
-        <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+        <div className="rounded-md border border-warning/35 bg-warning-soft p-3 text-xs text-warning-foreground">
           <p className="font-medium">
             第{' '}
             {unsyncedChapters
@@ -434,16 +434,16 @@ export function ContentDirectionFields({
       ) : null}
 
       {contractConflicts.length ? (
-        <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm">
-          <p className="font-medium text-amber-900">这个方向和文风合同冲突：</p>
-          <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-amber-800">
+        <div className="rounded-md border border-warning/35 bg-warning-soft p-3 text-sm">
+          <p className="font-medium text-warning-foreground">这个方向和文风合同冲突：</p>
+          <ul className="mt-1 list-disc space-y-1 pl-4 text-xs text-warning-foreground/90">
             {contractConflicts.map((item) => (
               <li key={item.rule_id}>
                 {item.rule_id} {item.label}：{item.reason}
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-amber-800">你打算：</p>
+          <p className="mt-2 text-xs text-warning-foreground/90">你打算：</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <Button
               type="button"
@@ -466,12 +466,12 @@ export function ContentDirectionFields({
             </Button>
           </div>
           {conflictChoice === 'contract' ? (
-            <p className="mt-2 text-xs text-amber-800">
+            <p className="mt-2 text-xs text-warning-foreground/90">
               方向中与合同冲突的部分会被忽略；生成时仍按合同执行。
             </p>
           ) : null}
           {conflictChoice === 'relax' ? (
-            <p className="mt-2 text-xs text-amber-800">
+            <p className="mt-2 text-xs text-warning-foreground/90">
               本次只放宽：
               {contractConflicts.map((item) => item.label).join('、')}
               ；其他规则仍然生效。
@@ -481,9 +481,9 @@ export function ContentDirectionFields({
       ) : null}
 
       {ledgerConflicts.length ? (
-        <div className="rounded-md border border-rose-300 bg-rose-50 p-3 text-sm">
-          <p className="font-medium text-rose-900">这个方向和叙事台账冲突：</p>
-          <ul className="mt-1 space-y-2 text-xs text-rose-900">
+        <div className="rounded-md border border-destructive/35 bg-destructive/5 p-3 text-sm">
+          <p className="font-medium text-destructive">这个方向和叙事台账冲突：</p>
+          <ul className="mt-1 space-y-2 text-xs text-destructive">
             {ledgerConflicts.map((item) => (
               <li key={`${item.rule_id}-${item.start}-${item.entity}`}>
                 <p className="font-medium">
@@ -492,11 +492,11 @@ export function ContentDirectionFields({
                 </p>
                 <p className="mt-0.5">方向原文：「{item.excerpt}」</p>
                 <p>台账：{item.ledger_entry}</p>
-                <p className="text-rose-700">{item.suggestion}</p>
+                <p className="text-destructive">{item.suggestion}</p>
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-xs text-rose-800">
+          <p className="mt-2 text-xs text-destructive/90">
             继续必须补充理由；补丁只对本次生成生效，确认保存前不写库。
           </p>
           <div className="mt-2 flex flex-wrap gap-2">
@@ -535,7 +535,7 @@ export function ContentDirectionFields({
                 placeholder="例如：老周是假死伏笔，这次只写成他出现，不解释原因。"
               />
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs text-rose-700">
+                <span className="text-xs text-destructive">
                   {reason.trim().length}/{REASON_MAX_LENGTH}
                 </span>
                 <Button
@@ -555,7 +555,7 @@ export function ContentDirectionFields({
                 <p className="text-xs text-destructive">{patchError}</p>
               ) : null}
               {patchResult?.status === 'ok' && patchResult.patch ? (
-                <div className="rounded-md border border-rose-200 bg-white/70 p-3 text-xs text-rose-900">
+                <div className="rounded-md border border-destructive/20 bg-card/70 p-3 text-xs text-destructive">
                   <p className="text-sm font-medium">补丁预览（只对本次生效）</p>
                   {patchResult.diff?.summary || patchResult.patch.summary ? (
                     <p className="mt-1">

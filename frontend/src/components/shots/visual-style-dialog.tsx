@@ -216,7 +216,7 @@ export function VisualStyleDialog({
         </section>
 
         {error ? <p className="text-sm text-destructive">{error}</p> : null}
-        {message ? <p className="text-sm text-emerald-700">{message}</p> : null}
+        {message ? <p className="text-sm text-success-foreground">{message}</p> : null}
 
         <div className="flex flex-wrap items-center justify-end gap-2">
           <Button

@@ -48,7 +48,7 @@ export function StepPlaceholder({
       <div className="flex flex-wrap items-start gap-3">
         <div className="mr-auto">
           <div className="flex items-center gap-2">
-            <h2 className="text-xl font-semibold">{title}</h2>
+            <h2 className="text-[1.375rem] leading-tight font-semibold tracking-tight">{title}</h2>
             <Badge variant="outline">步骤 {step}/5</Badge>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>

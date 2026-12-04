@@ -6,7 +6,7 @@ export function Toast({ message }: { message: string | null }) {
   return (
     <div
       role="status"
-      className="fixed bottom-4 right-4 z-50 max-w-sm rounded-md border bg-card px-4 py-2 text-sm shadow-lg"
+      className="fixed bottom-5 left-1/2 z-50 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-lg border bg-card px-4 py-2.5 text-center text-sm shadow-lg sm:left-auto sm:right-5 sm:translate-x-0 sm:text-left"
     >
       {message}
     </div>
