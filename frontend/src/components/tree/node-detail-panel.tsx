@@ -21,6 +21,7 @@ import type {
 import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
 import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
 import { NodeOutlineSelect } from '@/components/tree/node-outline-select'
+import { RevisionHistory } from '@/components/tree/revision-history'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -565,6 +566,21 @@ export function NodeDetailPanel({
           {sampleMessage ? (
             <p className="text-xs text-success-foreground">{sampleMessage}</p>
           ) : null}
+
+          {/* 版本历史：恢复只回填表单草稿，仍需「保存修改」才写库。 */}
+          <RevisionHistory
+            projectId={projectId}
+            nodeId={node.id}
+            currentContent={node.content ?? null}
+            onRestored={(content) => {
+              // 恢复已由后端写库；回填表单让作者看到最新正文，并清掉挂起补丁。
+              setValue('content', content, { shouldDirty: false })
+              setAppliedPatch(null)
+              setAiDraft(false)
+              setSaveKey(null)
+              setSaveMessage('已恢复该版本，正文已写入')
+            }}
+          />
         </div>
 
         {actionError ? <p className="text-sm text-destructive">{actionError}</p> : null}

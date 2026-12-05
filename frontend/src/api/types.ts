@@ -89,6 +89,18 @@ export type LedgerSyncJob = components['schemas']['LedgerSyncJobRead']
 export type LedgerSyncJobList = components['schemas']['LedgerSyncJobList']
 export type LedgerSyncStatus = LedgerSyncJob['status']
 export type LedgerSyncWarning = components['schemas']['LedgerSyncWarningRead']
+export type AgentConversation = components['schemas']['ConversationRead']
+export type AgentConversationList = components['schemas']['ConversationListRead']
+export type AgentConversationDetail = components['schemas']['ConversationDetailRead']
+export type AgentMessage = components['schemas']['MessageRead']
+export type AgentRun = components['schemas']['RunRead']
+export type AgentStep = components['schemas']['StepRead']
+export type AgentProposal = components['schemas']['ProposalRead']
+export type AgentProposalApply = components['schemas']['ProposalApplyRead']
+export type AgentTurn = components['schemas']['TurnRead']
+/** C1：一次草稿生成的上下文快照；blocks 与正文预览的清单同结构。 */
+export type AgentContextSnapshot = components['schemas']['ContextSnapshotRead']
+export type AgentContextSnapshotList = components['schemas']['ContextSnapshotList']
 
 /** 12.11 收尾：补丁事件未落到正文时，后端返回的可读事件。 */
 export interface UnappliedPatchEvent {

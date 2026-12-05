@@ -14,6 +14,7 @@ import type {
   TextAudit,
 } from '@/api/types'
 import { ContentConflictPanel } from '@/components/generation/content-conflict-panel'
+import { ContextManifestList } from '@/components/generation/context-manifest-list'
 import {
   ContentDirectionFields,
   type ContentDirectionConfirmPayload,
@@ -387,24 +388,13 @@ function PreviewSession({
           <SemanticAuditPanel quality={quality} />
 
           {result.contextManifest && result.contextManifest.length > 0 ? (
-            <details className="rounded-md border bg-muted/20 p-3 text-xs">
+            <details className="rounded-md border bg-muted/20 p-3">
               <summary className="cursor-pointer text-sm font-medium">
-                上下文清单（{result.contextManifest.length} 块）
+                上下文清单
               </summary>
-              <ul className="mt-2 space-y-1 text-muted-foreground">
-                {result.contextManifest.map((block) => (
-                  <li
-                    key={block.id}
-                    className="flex flex-wrap items-center gap-2"
-                  >
-                    <span className="font-mono">P{block.priority}</span>
-                    <span>{block.label}</span>
-                    <Badge variant={block.dropped ? 'outline' : 'secondary'}>
-                      {block.dropped ? '预算丢弃' : `${block.chars} 字`}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-2">
+                <ContextManifestList blocks={result.contextManifest} />
+              </div>
             </details>
           ) : null}
 

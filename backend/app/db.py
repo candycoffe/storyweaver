@@ -48,13 +48,15 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 def init_db(bind: Engine | None = None) -> None:
     """建表（幂等），并给旧 SQLite 库补 W2 新列。"""
     target = bind or engine
+    # Before creating new tables, inspect legacy tables so new SQLAlchemy
+    # ForeignKeys such as llm_calls.run_id do not require an Agent table first.
+    inspector = inspect(target)
+    tables = set(inspector.get_table_names())
     Base.metadata.create_all(target)
 
     # create_all 不会给已存在的表加列；这里做一次最小的向前迁移。
     if target.dialect.name != "sqlite":
         return
-    inspector = inspect(target)
-    tables = set(inspector.get_table_names())
     if not tables:
         return
     with target.begin() as connection:
@@ -160,6 +162,33 @@ def init_db(bind: Engine | None = None) -> None:
                     connection.execute(
                         text(f"ALTER TABLE shots ADD COLUMN {name} {ddl}")
                     )
+        # Agent 归因列：create_all 已建好新表；旧库的 llm_calls 仅补列。
+        if "llm_calls" in tables:
+            call_columns = {
+                column["name"] for column in inspector.get_columns("llm_calls")
+            }
+            for name, ddl in (
+                ("run_id", "TEXT"),
+                ("step_id", "TEXT"),
+            ):
+                if name not in call_columns:
+                    connection.execute(
+                        text(f"ALTER TABLE llm_calls ADD COLUMN {name} {ddl}")
+                    )
+            # 兼容旧库的 Agent 表：create_all 不会给已存在的表补列。
+        if "node_revisions" in tables:
+            revision_columns = {
+                column["name"]
+                for column in inspector.get_columns("node_revisions")
+            }
+            # S1：版本写入序号。旧数据的 seq 保持 0，排序回退到 created_at。
+            if "seq" not in revision_columns:
+                connection.execute(
+                    text(
+                        "ALTER TABLE node_revisions ADD COLUMN seq INTEGER "
+                        "NOT NULL DEFAULT 0"
+                    )
+                )
 
 
 def get_db() -> Iterator[Session]:

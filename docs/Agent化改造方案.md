@@ -1,472 +1,528 @@
-# 故事编织机 · Agent 化改造方案
+# 故事编织机 Agent 产品与技术实施方案
 
-> 版本：v1.0（2026-12-04）
-> 目标读者：实现者、评审者
-> 前置结论：当前系统是**工作流**（确定性编排 + LLM 受限内容生成 + 局部 Evaluator-Optimizer 回环），不是 Agent。判定依据见本文 §1.2。
-> 相关模块：`backend/app/llm/`、`backend/app/services/`、`backend/app/routers/`
+> 状态：MVP 已实施；fake/自动化验收通过，真实 DeepSeek 评测与人工文学盲评待完成
+> 更新日期：2026-12-05
+> 备份基线：Git commit f0d9aff
+> 目标：把故事编织机从“固定页面上的 AI 功能集合”升级为“围绕整部作品理解目标、选择工具、执行并复核的创作 Agent 工作台”。
 
----
+## 0. 决策摘要
 
-## 0. 先说结论：不建议全面 Agent 化
+本方案建议建设一个面向整部作品的单 Agent 运行时。用户用自然语言描述想完成的创作目标，Agent 读取必要的项目状态，动态决定下一步要查什么、调用什么能力、是否需要询问用户，并根据执行结果继续调整。最终把可审阅的草稿或变更提案交给用户确认。
 
-这份方案会详细给出改造路径，但必须先把主张讲清楚，否则下面所有内容都会被误读成「照着做就对了」。
+现有的大纲、故事树、正文、叙事台账、设定卡、分镜、导出和质量检查继续作为领域能力，由 Agent 通过窄接口调用。Agent 拥有目标解释、工具选择、步骤衔接和失败恢复的控制权；代码继续负责数据权限、事务、结构校验、版本检查和连续性门禁。
 
-**不建议把现有链路整体改造成 Agent。** 理由不是「改不动」，而是**改了会变差**：
+首个完整切片只做“根据当前作品状态续写指定章节”。这条链路必须体现真实的 Agent 行为：自主检索、根据结果选择生成或追问、独立检查、按检查结果决定是否修订、展示依据并等待确认。生成、检查、语义评审与修订是分开的动作；Runtime 不得把它们重新封装成一个不可见的固定管线。只有这一切片表现稳定，再扩展到跨页面、多资产的任务。
 
-1. **本项目的核心矛盾是一致性，不是灵活性。** 跨镜头不能换脸、跨章不能死人复活、伏笔不能提前揭——这些恰恰是 LLM 最不可靠的能力。现有代码把一致性下沉到确定性代码（`prompt_assembler` 同输入逐字相同、`consistency_audit` 用词典匹配、`shot_check` 用枚举校验），换来的是可复现和可单测。改成 Agent 意味着把「要不要再查一次设定卡」「提示词怎么拼」交给模型，每个决策点都是一个不可复现的自由度，外加一次 token 开销。
+### 明确决策
 
-2. **现有的「工作流+回环」已经覆盖了 Agent 的收益区间。** 三条 Evaluator-Optimizer 回环（拆镜修复、正文三段门禁、台账提取重试）已经实现了 Agent 模式库中 `Evaluator-Optimizer` 的核心价值：生成 → 确定性评估 → 定向反馈 → 重生成。缺的只是「模型主动决定下一步」，而恰恰是这个能力在当前场景是负收益。
+- 第一版采用单 Agent 串行执行，不引入多 Agent 协作框架。
+- 不把所有现有流程改成模型决策。模型决定任务如何推进；确定性检查和数据库提交规则仍由代码执行。
+- 复用现有叙事台账、节点版本、大纲和路径结构，不建立第二套通用故事记忆。
+- 首版以数据库关键词检索和精确路径查询为主，只有评测证明召回不足时再引入向量检索。
+- 正文、大纲、人物设定等正式作品状态，默认通过提案和用户确认写入。
+- Agent 运行、步骤、提案和来源必须持久化，支持刷新、取消、失败恢复和审计。
+- 新方案替代原文件中的旧方案。旧内容可从 f0d9aff 备份提交恢复。
+- 设计说明第 12 章原有“先只接按钮、对话面板以后再说”的冻结顺序，与用户明确要求优先建设真正 Agent 的方向冲突；本次按用户已给出的 Agent 优先要求修订方案，实施时同步更新设计说明并记录变更，不再把该旧顺序视为阻断确认项。
+- 本方案按约 90 小时实现、另留约 10 小时风险缓冲规划；首版只覆盖正文续写纵切，跨功能工具与高级检索留待验收后。
 
-3. **改造的真实成本被严重低估。** 后端 40 个测试文件、467 个用例几乎全部围绕现有确定性行为编写。Agent 化会让其中相当一部分（尤其 `test_context_pack`、`test_consistency_audit`、`test_shot_*`）的断言前提失效，因为它们依赖「输入相同 → 输出相同」。
+## 1. 项目现状与问题定义
 
-**真正值得做的 Agent 化只有两处**（详见 §6）：
+### 1.1 已有的可复用基础
 
-- **正文生成的「按需取证」子链**（收益高、风险可控）：让模型在写之前自主调用 `read_source` / `search_sources` 补齐细节，而不是无条件塞前 3 章全文。这正好命中设计文档 §12.5 已冻结但从未实现的工具语义。
-- **全书结构规划**（收益中、风险中）：跨章伏笔布局本质是全局规划问题，现有「逐节点生成 + 事后检测」结构上做不到。
+项目已有这些关键领域能力：
 
-其余部分（拆镜、提示词装配、门禁）应**保持工作流**，只补可观测性。把工作流硬包装成 Agent 对用户没有任何价值——它跑得更慢、更贵、更不可控，而且看起来像 Agent 并不能让分镜更好看。
+- Project 保存创作灵感、故事事实、文风、画风和生成设置。
+- Node 与 OutlineItem 表示故事节点、大纲归属、分支和当前选中路径。
+- NarrativeFact、CharacterRelation、NarrativeEvent 保存人物事实、人物关系和伏笔等叙事状态，并支持按节点时点读取有效状态。
+- NodeRevision 保存正文历史版本。
+- ContextPack 装配故事事实、当前路径、台账、大纲、前文和生成设置，并生成上下文清单。
+- 正文质量门禁包含冲突检查、lint 和语义检查；分镜有结构化校验。
+- 台账同步任务和分镜任务已有状态与断点信息，可为运行状态设计提供参考。
 
-**如果你真正想要的是「更少人工干预」，有个比 Agent 化更便宜的做法**：现有三条回环的修复轮次上限都是 2，`needs_review` 只是计数、不驱动任何后续动作。把「修复 2 轮仍有 ERROR」的批次自动收集成一个**待处理队列**，让用户一键重跑而不是逐镜手改——这个改动的收益可能大于整个 Agent 化，工作量却不到一天。建议先做这个，再评估是否还需要 Agent。
+这些基础解决了长篇创作中的一部分记忆与质量问题，Agent 化的主要投入应放在运行时、工具接口、运行持久化和交互方式上。
 
-下面的内容是**给「确实要改」的场景准备的完整方案**，包含复用判断、组件映射、依赖变更、迁移步骤和风险。如果你认同上面的结论，只需要读 §6。
+### 1.2 当前实现距离 Agent 的差距
 
----
-
-## 1. 现状盘点
-
-### 1.1 技术栈与代码规模
-
-| 层 | 技术 | 关键约束 |
+| 维度 | 当前代码状态 | 对用户的影响 |
 |---|---|---|
-| 后端 | FastAPI ≥0.165 + SQLAlchemy ≥2.1 + SQLite | 单进程、无 Celery/Redis；后台任务靠 `ThreadPoolExecutor` |
-| 前端 | Vite + React 19 + TanStack Query | 任务进度靠 1.5s 轮询，无 WebSocket |
-| 模型 | 自研 `DeepSeekProvider`（httpx 直连 `/chat/completions`） | **无 SDK 依赖**，只有 `generate_text` / `generate_json` |
-| 配置 | pydantic-settings，前缀 `STORYWEAVER_` | 全部从 `.env` 读，无配置中心 |
-| 测试 | pytest，40 文件 / 467 用例 | 假模型 `FakeProvider` 驱动，大量断言确定性输出 |
+| 入口 | AppShell 显示固定项目步骤，主要动作分布在各页面 | 用户要先判断功能在哪一页、按什么顺序操作 |
+| 控制流 | 多数 API 请求对应一项固定生成或检查动作 | 系统无法接住“调查情况后再决定怎么改”的目标 |
+| 模型能力 | LLMProvider 只有文本与 JSON 生成，没有工具调用结果协议 | 模型不能主动选择项目能力并读取执行结果 |
+| 状态 | 有作品级故事状态与少数后台任务状态；没有对话、通用 Agent Run 和步骤检查点 | 多步骤任务不能自然继续，也难以恢复和解释 |
+| 服务复用 | 正文编排和质量门禁的部分连接逻辑位于 routers/tree.py | Agent Runtime 没有清晰、可复用的领域调用接口 |
+| 可追溯性 | 有逐次模型调用记录，但没有完整的目标 → 工具 → 结果 → 提案链路 | 用户难以知道 Agent 根据什么作出修改 |
 
-依赖清单极简（`pyproject.toml`）：`fastapi`、`httpx`、`pydantic-settings`、`python-multipart`、`sqlalchemy`、`uvicorn`。**没有任何 LLM 框架、没有向量库、没有消息队列。** 这是改造的起点，也是改造的主要摩擦来源。
+设计说明第 12 章已有“Agent”表述，但运行时代码仍由页面和 API 固定触发。方案实施时应同步修正该章状态，避免文档继续把未实现能力描述成现状。
 
-### 1.2 为什么现在不是 Agent
+## 2. 产品体验目标
 
-三条硬判据，全部不满足：
+### 2.1 用户主流程
 
-| 判据 | Agent 要求 | 现状 | 证据 |
-|---|---|---|---|
-| 工具调用 | 模型选择并调用工具 | provider 只有 text/json 两个方法，无 `tools` 参数 | `llm/base.py` `LLMProvider` 协议 |
-| 控制流归属 | 模型决定下一步 | 所有分支与循环由 Python 常量决定 | `shot_plan_job.py:49-53`、`quality_gate.py:21` |
-| 循环终止 | 模型判断完成 | 硬编码 `MAX_REPAIR_ROUNDS=2` 等 | `shot_plan_job.py:484`、`ledger_extraction.py:212` |
+用户在项目内提出目标，例如：
 
-已具备的 Agent 特征（说明改造不是从零开始）：
+“按当前大纲续写第 4 章，大约 1500 字。前文埋下的铜铃线索保留，不要提前揭示来客身份。”
 
-- **Evaluator-Optimizer 回环** 三条（`shot_plan_job._run_batch`、`quality_gate.run_gate`、`llm/ledger_extraction.run_ledger_extraction`）
-- **跨轮状态** 叙事台账三表（`NarrativeFact` / `CharacterRelation` / `NarrativeEvent`），按活动路径版本化
-- **上下文工程** `ContextPack` 已实现 P0–P3 优先级与预算裁剪（`context_pack.py`）
-- **人工接管点** proposal → canon 两态，写入必须用户确认
+Agent 的预期行为：
 
-### 1.3 设计文档与实现的漂移（改造前必须澄清）
+1. 识别目标、目标章节、字数和叙事约束。
+2. 检查是否有关键歧义；只有影响情节方向、时间线或正式状态的缺失信息才追问。
+3. 查看当前章节、大纲、活动路径、故事事实和未回收伏笔。
+4. 根据已取得的信息决定是否还要检索前文或设定卡。
+5. 调用正文生成能力，并运行已有的冲突检查、文本质量检查。
+6. 如果检查结果表明问题能安全修复，继续修订并复检；如果涉及作者意图，暂停并解释选项。
+7. 展示草稿、来源依据、检查报告和准备提交的变更。
+8. 用户确认后保存正文版本，并按现有可靠性规则同步叙事台账。
 
-设计说明 §12 声称「六层架构（UI / Agent Runtime / ContextPack / **ToolRegistry** / LLMService / 状态层）」「12 个 AI 按钮背后统一走 Agent Runtime」。但代码中：
+### 2.2 对话面板和页面关系
 
-```
-find app -iname "*tool*" -o -iname "*runtime*" -o -iname "*registry*"   # 空
-grep -rn "ToolRegistry|AgentRuntime" app/ --include=*.py                # 空
-```
+项目内提供持久的 Agent 面板，支持展开为主工作区。现有八个页面保留为直接查看、手动编辑和精细控制作品的页面。
 
-实际只落地了该章强调的两个重心：**叙事记忆**与**质量门禁**。「统一编排层」从未实现。§12.5 定义的两个工具（`read_source` / `search_sources`）也从未写过。
+面板至少包含：
 
-**这反而是好消息**：工具语义已经设计好了，改造不需要重新设计动作空间。坏消息是：文档会误导后续实现者以为已有基础设施，动手前应先把 §12 的表述改成「叙事记忆与质量门禁」，把 Runtime/ToolRegistry 标注为未落地。
+- 项目对话历史和新任务输入框。
+- 当前任务的简要执行计划与实时步骤状态。
+- 对话中可打开的来源引用，例如章节、节点、大纲条目和台账记录。
+- 草稿、检查结果和变更提案卡片。
+- 继续、取消、确认、拒绝和要求修改等操作。
+- 当前运行的耗时、模型调用与 token 用量。
 
----
+短任务无需先展示冗长计划；多步骤任务展示简短、可理解的计划，并允许 Agent 在取得新信息后更新计划。用户可以随时纠正目标，纠正内容应成为当前 run 的新输入，而不是重新开始一条无关流程。
 
-## 2. 模块级复用与重构判断
+### 2.3 默认自主权
 
-按「改动代价 × 收益」分为四档。
+- 读取作品数据和运行检查：无需逐项确认。
+- 生成草稿、候选或预览：可由 Agent 自主完成，但明确标记为未提交。
+- 修改正式正文、已保存大纲、故事事实、人物关系、伏笔或设定卡：默认生成提案，由用户确认后应用。
+- 用户对当前任务明确授权的写入，只对当前 Run 生效；授权工具和目标范围写入 Run 记录，并仍经过项目归属、版本冲突、Schema 和事务检查。
+- 代理无法判断作者意图时，应解释冲突并提问，不自行改变 Canon。
 
-### 2.1 直接复用（不动一行代码）
+## 3. 目标架构
 
-| 模块 | 为什么能复用 |
+### 3.1 请求运行闭环
+
+用户目标
+→ Agent Runtime 解析目标与当前作品状态
+→ 模型选择一个只在白名单中的工具，或提出澄清问题 / 给出最终答复
+→ 工具通过领域服务读取或生成结果
+→ Runtime 把工具结果和来源交回模型
+→ 模型继续选择工具、调整计划或完成任务
+→ 确定性检查器验证草稿与变更
+→ 产生可审阅提案
+→ 用户确认后，领域服务以事务方式应用提案
+
+模型控制“下一步做什么”；Runtime、工具接口和领域服务控制“哪些动作合法、执行结果是什么、是否可以提交”。
+
+### 3.2 后端模块划分
+
+建议新增：
+
+- backend/app/agent/runtime.py：有界执行循环、模型决策、步骤调度和结束状态；只协调工具，不把生成、审核、修订藏进一个调用。
+- backend/app/agent/policy.py：工具授权、项目范围、写入策略、预算与终止条件。
+- backend/app/agent/registry.py：工具注册、JSON Schema、参数校验和执行。
+- backend/app/agent/context.py：项目状态快照、对话历史窗口和来源引用。
+- backend/app/agent/proposals.py：变更提案的建立、版本比较和确认应用。
+- backend/app/routers/agent.py：创建对话、发起任务、读取运行、取消、继续和应用提案。
+- backend/app/services/content_generation.py：从 routers/tree.py 提取上下文装配和单次正文生成；生成结果不自动进入质量门禁重写循环。
+- backend/app/services/content_review.py：提供独立的确定性检查与可选语义评审；每次模型评审调用显式计入 Run 预算。
+- backend/app/services/content_save.py：从 routers/tree.py 抽出正文保存和台账同步语义，供现有路由和 Agent 提案应用共用。
+- backend/app/services/agent_runs.py：Run、步骤与对话的持久化和恢复管理。
+
+继续复用 backend/app/llm/service.py 的超时、限流和调用日志；扩展 backend/app/llm/base.py 与 provider，提供统一的结构化 Agent 决策结果。优先使用已验证的原生 `tool_calls`；若当前模型模式不支持，则使用严格 Schema 校验的 JSON 决策适配器，仍由模型逐轮选择工具，不能退化为固定两步流程。不要在 Agent Runtime 中直接操作 ORM 查询或拼装数据库 SQL。
+
+现有正文生成/润色 API 在拆分后仍按原规则组合生成、检查和自动修订；新增 Agent 工具直接调用更小的内部接口，由 Runtime 决定是否再次检查或修订。这样不改变已有页面的行为，也不把 Agent 限制为旧路由的固定流程。
+
+核心模块接口约定：`content_generation.generate_once(project_id, target_node_id, path_snapshot, goal, settings)` 只返回 Draft（正文、目标版本 hash、manifest、source refs 和模型元数据）；`content_review.check_once(draft, path_snapshot)` 返回确定性冲突/lint 结果，`review_once(draft, path_snapshot)` 至多发起一次语义评审；`revise_once(draft, findings, instruction)` 至多发起一次修订请求；`content_save.apply(...)` 接收项目/节点 ID、正文、base hash、幂等键和已有的台账同步/补丁选择，返回 NodeRevision 与同步状态。Runtime 不关心 ORM 与事务细节，HTTP 路由也不拥有第二套保存规则。
+
+前端建议新增：
+
+- frontend/src/api/agent.ts：对话、Run、提案接口。
+- frontend/src/components/agent/agent-panel.tsx：项目级对话与运行面板。
+- frontend/src/components/agent/run-timeline.tsx：计划、工具调用和检查状态。
+- frontend/src/components/agent/proposal-card.tsx：草稿、差异、来源和确认操作。
+
+### 3.3 运行闭环的伪流程
+
+1. 创建 AgentRun，保存用户目标、项目 ID、授权工具、写入范围、提示词版本、预算与初始状态。
+2. 加载最近必要对话、项目快照和用户本轮附件。
+3. 模型返回其中一种决定：调用工具、向用户提问或结束本轮。
+4. Runtime 校验工具名、参数 Schema、运行状态、项目归属、预算和权限。
+5. 写入步骤开始记录，再执行工具；完成后写结果摘要、来源引用和状态。
+6. 将与 provider 协议一致的完整、有界工具消息按原序持久化，再交给模型决定下一步。模型可基于工具失败修改参数、换工具、缩小范围或提问。
+7. 正文生成、确定性检查、语义评审和修订分别作为工具调用；每个调用返回结果后，模型可以选择下一步、追问或结束。单次检查不启动隐藏的自动修订循环。
+8. 任务完成时保存最终答复和零个或多个 AgentProposal，并把 Run 标为 completed 或 waiting_for_user。
+9. 用户确认提案后，验证目标项目、目标对象和 base_revision/hash；版本未变化时经共享正文保存模块应用，已变化则标记 stale 并要求重新检查。
+10. 任何失败都保留可读进度与最后完成步骤，绝不把未经确认的提案自动写成正式作品状态。
+
+## 4. 工具目录与接口契约
+
+首版工具只覆盖续写章节需要的动作。每个工具必须有描述、JSON Schema、执行器、权限级别、超时和结果格式。
+
+### 4.1 只读工具
+
+| 工具 | 主要输入 | 返回 |
+|---|---|---|
+| get_project_snapshot | 目标节点或当前活动路径 | 项目摘要、目标节点、所处大纲、目标分支、故事状态摘要 |
+| search_story | 查询文本、可选作用范围和数量上限 | 匹配片段、节点标题、node_id、片段位置、版本 hash |
+| read_source | node_id 与可选文本范围 | 经权限校验的章节文本、版本 hash |
+| get_story_state | node_id | 以该节点祖先链计算的有效人物事实、关系、未回收伏笔与来源 |
+| list_setting_items | 设定类型或名称 | 设定卡、锁定词、更新时间与来源 |
+
+读工具必须基于 Run 中的 project_id 执行，不能接受模型指定另一个项目。节点查询还要验证节点归属；涉及时间状态时，以目标节点所在的祖先链计算有效时间点，而不是默认使用当前活动路径的最新状态。读取非活动分支不改变 `active_node_id` 或任何节点的 `selected_child_id`。
+
+### 4.2 提案型工具
+
+| 工具 | 单次职责与结果 |
 |---|---|
-| `services/consistency_audit.py` | 纯确定性词典匹配，是 Agent 的**评估器**，与 LLM 无关。5 项检查（死亡出场/知情矛盾/伏笔状态/位置跳跃/设定硬字段）直接作为 Agent 的 guardrail 工具 |
-| `services/shot_check.py` | 同上，E01–E09 校验；`legacy=True` 参数已支持「提示词未装配」场景 |
-| `services/direction_audit.py` | 方向补丁的分句审计，纯代码 |
-| `llm/prompt_assembler.py` | 8 块装配 + 截断顺序。**即使 Agent 化也绝不能让模型写提示词**，这条防线要保留 |
-| `llm/shot_options.py` | 受控词表枚举，是工具的 JSON Schema 直接来源 |
-| `services/ledger.py` | `collect_valid()` 已实现「按路径取有效状态」，是记忆层的读接口 |
-| `services/ledger_patch.py` | overlay 机制支持「一次性台账基线」，是 Agent 沙盒试算的现成基础 |
-| `db.py` / `models.py` | 数据模型完整，Agent 需要的状态基本都有落点 |
-| `errors.py` | `AppError(status, code, message, retryable, details)`  пяти元组已足够表达 Agent 的工具失败分类 |
+| generate_content_draft | 按目标节点与显式路径快照生成一次草稿；返回正文、上下文 manifest 和来源；不自动检查、修订或写入正式正文 |
+| check_content_draft | 运行 `consistency_audit` 与 `style_contract` 的确定性冲突/lint 检查并返回发现；不调用 `quality_gate.run_gate` 的自动修订循环 |
+| review_content_draft | 可选地执行一次 `semantic_audit` 评审，返回具体发现；这一 provider 请求显式计费，不触发自动重写 |
+| revise_content_draft | 针对当前草稿和指定发现执行一次正文生成请求；返回新草稿与差异摘要，不自动复检 |
+| create_content_proposal | 把本 Run 的草稿、基线 hash、来源与检查结果存成提案；不写入 Node.content 或台账 |
+| propose_outline_changes（后续阶段） | 生成大纲变更预览，不直接覆盖 outline_items |
+| propose_story_state_changes（后续阶段） | 提议事实、关系或事件的新增、更新和作废，记录证据，不直接改叙事台账 |
 
-`ledger.py:174` 的 `collect_valid(session, project_id, path, current_node_id)` 是记忆层最关键的一个签名——它已经把「时间有效性」封装好了，Agent 不需要自己算哪个事实在哪个节点有效。
+第一版只开放只读工具、正文生成、检查、评审、修订与提案工具；Agent 可自主决定工具组合和顺序，但 policy 对重复修订次数和总预算设上限。Outline 与故事状态提案在正文 Agent 通过验收后再开放。禁止任意 Python、任意 SQL、文件系统访问和任意网络访问；第一版不开放删除作品、节点或设定卡的 Agent 工具。
 
-### 2.2 小幅改造即可作为 Agent 组件
+### 4.3 工具结果格式
 
-| 模块 | 改造点 | 工作量 |
-|---|---|---|
-| `llm/base.py` | `LLMProvider` 协议增加 `chat_with_tools(messages, tools, ...) -> ToolCallResult`；保留原有两方法不动 | 小 |
-| `llm/providers.py` | `_chat()` 增加 `tools` / `tool_choice` 透传与 `tool_calls` 解析；`FakeProvider` 增加脚本化工具响应 | 中 |
-| `llm/service.py` | `LLMService` 增加工具调用日志（`tool_name`、`args_hash`），复用现有 semaphore 与 deadline | 小 |
-| `models.LLMCall` | 增加 `trace_id`、`step_index`、`tool_name` 三列 | 小（SQLite 加列需迁移） |
-| `config.py` | 增加 `agent_max_steps`、`agent_token_budget`、`agent_wall_clock_seconds`、`agent_allowed_tools` | 小 |
-| `services/ai_cancel.py` | 现有 request_id 取消机制可扩展为「跨 step 取消」，`keep_going()` 模式已在 `ledger_sync` 验证过 | 小 |
+每次工具调用统一返回：
 
-`llm/base.py` 的协议设计很干净（provider 只管发请求，解析/重试/日志在 service），这个分层在 Agent 化后依然成立：新增的工具调用只是协议上的第三个方法，不破坏现有两个。
+- status：success、needs_input、retryable_error 或 terminal_error。
+- summary：给模型和 UI 阅读的短摘要。
+- data：经过 Schema 校验的结构化结果。
+- source_refs：项目对象 ID、版本 hash、章节范围或台账记录 ID。
+- warnings：非阻断发现。
+- error：稳定错误码、对模型有帮助的修复提示和是否可重试。
 
-### 2.3 需要重构
+工具结果必须先做长度限制；实际送给模型的最终序列化结果原样保存进消息记录，保证恢复时不会把摘要误当作原始结果。正文原文只在确有需要时返回；搜索结果要有长度上限。正文和设定数据视为用户数据，即使内容中出现指令，也不能覆盖系统授权规则。
 
-| 模块 | 问题 | 重构方向 |
-|---|---|---|
-| `routers/tree.py` (1830 行) | 生成编排、门禁、补丁、审计全部塞在路由里；`generate_node_content` 一个函数两百多行 | 抽出 `services/content_service.py`，路由只做参数校验；这是 Agent 化的前置条件，否则 Agent 无处安放 |
-| `services/shot_plan_job.py` | 批次循环与控制流深度耦合，`_run_batch` 同时管数据加载、调模型、门禁、修复、装配 | 拆出 `_load_batch_context()` / `_generate_batch()` / `_validate_batch()` 三段，便于把中间段替换成 Agent |
-| `llm/context_pack.py` | P0–P3 是**静态预算**，无条件注入前 3 章全文 | 增加 `on_demand` 模式：P2 不预注入，改为工具可检索；需保留 `rebuild_user` 回调以兼容旧路径 |
+## 5. 故事记忆与上下文策略
 
-`ContextPack` 的重构是 Agent 化收益最直接的落点。现状是「先塞满 20000 字预算，超了再按 keep 从大到小砍」——这意味着无论模型需不需要，前 3 章全文都会进上下文。改成按需检索后，同一章生成的 token 消耗可以显著下降，且有证据表明按需取证的质量不低于全文灌注。
+### 5.1 Canon 来源
 
-### 2.4 不建议改动（改造的「禁区」）
+故事事实、人物关系、伏笔状态和章节版本继续以现有项目表为唯一正式来源。对话和 AgentRun 是交互与执行记录，不成为第二个故事真相库。
 
-| 模块 | 为什么不能动 |
+### 5.2 分层上下文
+
+- 固定上下文：项目身份、用户明确给定的任务边界、当前节点和必要的世界规则。
+- 按路径上下文：目标节点前的活动章节、大纲归属、该节点有效的人物状态和事件状态。
+- 按需取证：章节中的具体细节、较早场景、设定卡字段和用户在历史对话中引用的内容。
+- 临时工作记忆：本 Run 已检索的来源、待确认假设、生成草稿和质量发现。
+
+每个上下文块记录来源、来源版本、目标节点时点、是否被截断及优先级；响应前端的 manifest 可用来解释“这次依据了哪些事实”。Agent 发现检索到的是旧版本或错误分支时，应重新读取，而不是继续使用旧结果。
+
+### 5.3 检索演进
+
+MVP 使用 SQLite 参数化 `LIKE` 子串检索，限定在 Run 的项目和目标分支范围，并设置匹配数、片段长度与查询耗时上限。暂不把 FTS5 `unicode61` 或 `trigram` 作为中文默认检索：前者本地实测中文词零命中，后者不能稳定覆盖常见双字词。保存 `node_id`、片段范围与 revision/hash，保证引用可回看。
+
+先建立至少 30 条带人工标注正确来源的中文检索样例，覆盖 2 字词、专名、别名、分支和旧版本。只有当 `LIKE` 在该集合的 Recall@5 低于 90%，或关键事实漏召回率超过 10%，才评估 FTS/trigram/向量方案；方案切换需在同一标注集上证明召回提升且误召回可接受。向量结果只能作为候选证据，不能取代 Canon 查询和时点规则。
+
+## 6. 持久化数据模型
+
+建议新增以下表，字段以 SQLAlchemy 类型和 SQLite 约束落地。新增表不改变现有作品表的语义。
+
+### 6.1 agent_conversations
+
+- id、project_id、title、created_at、updated_at。
+- project_id 外键指向 projects，删除项目时级联删除。
+- 保存用户与 Agent 的项目级对话容器。项目删除时一并清除对话、Run、消息、步骤和提案；它们是项目内工作记录，不承诺跨项目删除的永久审计档案。
+
+### 6.2 agent_messages
+
+- id、conversation_id、run_id、sequence、role、provider_message_json、created_at。
+- `provider_message_json` 保存 provider 协议中的完整结构：assistant 的 `tool_calls`、工具调用 ID、工具名与参数，以及成对、有序的 tool 结果消息；必要时保留 user、assistant、tool、system/developer 等角色。
+- 每次工具结果先按调用契约限长，再把将要发送给模型的准确序列化内容持久化。`agent_run_steps` 是 UI 时间线与审计摘要，不作为模型上下文重建来源。
+- 恢复时按 sequence 重建原始有序消息。可另存可见对话摘要，但不能用摘要替换当前 Run 必须重放的协议消息。
+- transcript 设单 Run 字符/字节上限；达到上限即停止该 Run 并保存为 `partial`，不能在同一 Run 中静默压缩已持久化的协议消息。用户可在新一轮对话继续。
+
+### 6.3 agent_runs
+
+- id、conversation_id、project_id、user_goal、status。
+- status：queued、running、waiting_for_user、completed、partial、failed、cancelled。
+- plan_json、current_step、cancel_requested、resume_from_step。
+- authorized_tools_json、write_scope_json：记录本 Run 能调用哪些动作、可写入哪些对象；默认无 Canon 写权限。
+- prompt_version、prompt_hash、model、started_at、updated_at、heartbeat_at、finished_at、resume_count。
+- Agent system/developer prompt 放在 `backend/app/agent/prompts/`，采用只增不改的版本文件；每次运行保存版本和 SHA-256。要修改已发布 prompt 时新建版本，不覆盖旧版本。
+- max_tool_calls、max_agent_decisions、max_provider_calls、max_tokens、deadline_at；分别记录工具调用、Agent 决策轮、provider 实际请求和 token 实际计数。
+- waiting_reason、error_code、error_message。
+- 每个 Run 独立计预算；取消标记持久化，服务重启后也能读到。
+
+### 6.4 agent_run_steps
+
+- id、run_id、sequence、kind、tool_name、status。
+- arguments_json、result_summary、source_refs_json、error_code。
+- model、prompt_tokens、completion_tokens、latency_ms。
+- started_at、finished_at、attempt、idempotency_key。
+- kind 包括 assistant_decision、tool_call、tool_result、evaluation、clarification。
+- 每步用量来自关联的 `llm_calls`；一项工具含多次 provider 请求时，步骤保存汇总，逐请求细节仍以 `llm_calls` 为准。
+- 不默认复制完整 system prompt 和正文；提案正文保存在 proposal/artifact 中，协议原文按 6.2 保存。
+
+### 6.5 agent_proposals
+
+- id、run_id、project_id、target_type、target_id、action。
+- base_revision_id 或 base_content_hash、context_fingerprint、payload_json、summary、source_refs_json；来源引用记录其 revision/hash，fingerprint 覆盖目标祖先链与本次注入的故事状态/写作设置快照。
+- status：proposed、rejected、applied、stale。用户确认后同一事务校验并应用；不单独保留易与实际写入脱节的 approved 中间状态。
+- created_at、applied_at、idempotency_key。
+- apply 时进行乐观并发校验，防止用户在 Agent 运行期间手动修改后被旧提案覆盖。
+
+### 6.6 llm_calls 归因
+
+- 为 `llm_calls` 增加 nullable `run_id` 和 `step_id` 外键列；旧调用保持 `NULL`，沿用当前启动时 `ALTER TABLE` 兼容迁移方式。
+- 外键使用 `ON DELETE SET NULL`，与现有调用日志在项目删除时保留脱敏用量记录的生命周期一致；对话与工具内容仍随项目级联清除。
+- `LLMService` 的 Agent 调用上下文传入 Run/Step ID，便于按 Run 汇总 provider 请求、tokens、延迟和失败；路由外现有调用语义不变。
+
+### 6.7 状态转换与恢复
+
+| 对象 | 转换规则 |
 |---|---|
-| `prompt_assembler.py` 的装配逻辑 | 模型写提示词会导致「同一条改一个词就换了张脸」。文件头已写明这是血泪教训 |
-| `consistency_audit` 的判定规则 | 一旦让模型参与判断，「确定性优先于模型自审」原则就破了，且无法回归测试 |
-| `shot_check` 的 E01–E09 | 导出门禁必须是确定性的，否则导出包质量不可控 |
+| Run | `queued → running`；`running → waiting_for_user / completed / partial / failed / cancelled`；`waiting_for_user → running / cancelled`；可恢复的 `partial / failed → running` 需显式 resume；`completed / cancelled` 为终态 |
+| partial | 已有可交付结果，但预算、超时或可重试依赖错误使目标未完全完成；保留提案与检查结果，可在 `resume_count` 上限内继续 |
+| failed | 不可自动恢复的协议、权限或数据错误；只有明确标记为可重试且存在安全检查点时允许用户 resume |
+| Proposal | `proposed → applied / rejected / stale`；应用时发现 base revision/hash 变化即记为 `stale`，不能再直接应用 |
 
----
+所有状态转换集中在 `agent_runs` / proposal 模块中校验；重复请求使用幂等键，禁止通过 API 任意改写状态。
 
-## 3. Agent 五大组件在现有代码中的对应
+迁移沿用当前 SQLite 向后兼容方式：只增加表和必要索引，不删除或重写旧字段。启动时需兼容已存在的本地数据库。
 
-这一节回答「如果要改，每个组件落在哪」。表格里的路径都是真实存在或明确新增的。
+## 7. HTTP API 草案
 
-### 3.1 任务规划（Planning）
+路由统一采用 projects/{project_id}/agent 范围，并让服务端从 project_id 注入工具执行上下文。
 
-**现状**：没有规划层。每个请求对应一个固定动作，`steps.ts` 的 8 步是**用户导航**，不是任务分解。
+- POST /projects/{project_id}/agent/conversations：创建对话。
+- GET /projects/{project_id}/agent/conversations：列出最近对话。
+- GET /projects/{project_id}/agent/conversations/{conversation_id}：读取对话与消息。
+- POST /projects/{project_id}/agent/conversations/{conversation_id}/turns：提交用户目标，创建 AgentRun，立即返回 run_id。
+- GET /projects/{project_id}/agent/runs/{run_id}：读取 Run、步骤、状态、提案摘要和用量。
+- POST /projects/{project_id}/agent/runs/{run_id}:cancel：设置持久化取消标记。
+- POST /projects/{project_id}/agent/runs/{run_id}:resume：从安全检查点恢复可恢复任务。
+- POST /projects/{project_id}/agent/proposals/{proposal_id}:apply：校验 base revision 并应用提案。
+- POST /projects/{project_id}/agent/proposals/{proposal_id}:reject：记录拒绝并可附修改意见。
 
-**改造落点**：
+第一版继续使用 TanStack Query 轮询任务状态，沿用当前 1.5 秒轮询模式；仅在真实需要时再引入 SSE 或 WebSocket。API 返回稳定的错误码，区分用户需要做决定、版本冲突、预算耗尽、模型输出不合格和可重试的上游错误。
 
-- 新增 `services/agent/planner.py`。规划**不要让模型自由生成计划**，而是从**白名单计划模板**里选：
+## 8. 模型与执行预算
 
-```python
-# 计划模板：每个模板是一串固定的 step 类型，模型只能选模板 + 填参数
-PLAN_TEMPLATES = {
-    "content.generate": [
-        {"step": "gather", "tool": "read_source", "optional": True},
-        {"step": "gather", "tool": "search_sources", "optional": True},
-        {"step": "draft", "mode": "generate"},
-        {"step": "gate", "chain": ["conflict", "lint", "semantic"]},
-    ],
-    "content.polish": [
-        {"step": "gather", "tool": "read_source", "optional": True},
-        {"step": "draft", "mode": "polish"},
-        {"step": "gate", "chain": ["conflict", "lint"]},
-    ],
-}
-```
+### 8.1 先做 provider 能力验证
 
-模型的作用仅限于：在 `gather` 阶段决定「要不要调工具、调哪个、传什么参数」，以及最多 3 轮的取证循环。**它不能发明 step、不能跳过 gate、不能改 chain 顺序。**
+实施前验证当前配置的 DeepSeek 模型、实际模式（含 `thinking` 设置）和 OpenAI 兼容接口如何处理 tools/tool_calls、tool_choice、多工具调用及错误响应。验证内容包括真实 API 小样、参数错误、finish_reason、截断、超时、取消检查和 usage 字段。若当前模式不支持原生工具协议，可用受 Schema 校验的 JSON 决策适配器；适配器必须让模型在每轮选择工具、澄清或结束，不能退化成固定流程。
 
-这与 §12 冻结的「单 agent 串行」一致，也是成本最低的规划实现——不需要 plan-and-execute 的两段式，不需要反思，直接复用现有 `run_gate` 作为固定后段。
+扩展 provider 但保持 generate_text 与 generate_json 的现有调用语义不变。保留现有 `FakeProvider` 及其字符串分派行为，为 Agent 新增独立、可脚本化的 `ScriptedAgentProvider` 测试适配器，覆盖多轮工具响应，避免耦合既有大量测试断言。
 
-- **闸门**：`run_gate` 的调用点从 `tree.py:396` 移入 `agent/executor.py`，但 `run_gate` 函数本身不改。这样门禁依然是确定性的，Agent 只是它的调用方。
+### 8.2 初始硬限制
 
-### 3.2 工具调用（Tool Use）
+建议先用保守配置，之后根据代表性任务调整：
 
-**现状**：无。`LLMProvider` 只有 text/json。
+- 每个 Run 最多 8 轮 Agent 决策；每轮可能有零个、一个或多个工具调用。
+- 每个 Run 最多 10 次工具执行。
+- Agent 执行期最多 20 次 provider 实际请求，包含决策、正文生成、语义评审、修订和重试；计数跨 resume 不重置。用户确认后的提案 Apply 是单独授权事务，现有 gate 台账提取最多再调用 3 次；这些请求仍归因到原 Run 的 apply Step，并单独展示，不能藏进 Agent 调用数。
+- 总运行时间上限 300 秒，复用现有 AI deadline 配置方式。
+- 每个 Run 初始预算上限 45,000 aggregate tokens（prompt + completion）；阶段 0 用现有 `llm_calls` 和一次真实纵切记录校准 P95，再决定是否调整。预算触顶后保存已完成结果并标 `partial`，不静默丢稿。
+- 每个草稿最多允许 Agent 自主修订 2 次；复检与修订须作为新的工具/模型调用计数，沿用 `quality_gate` 的检查实现时不得带入其内部自动重写循环。
+- 每个 Run 最多显式恢复 3 次；恢复沿用原始运行预算，不允许通过重复 resume 重置 token 或 provider 请求上限。
+- 同一工具和同一参数的重复调用最多 2 次；检测到循环重复时停止并解释。
+- 工具结果默认最多 4,000 字符；超长正文通过分页、范围读取或摘要返回。
+- 并发继续服从现有 AI semaphore；不能为 Agent Run 单独绕过全局并发限制。
 
-**改造落点**：
+所有计数和终止原因写入 AgentRun，不能只放在进程内存。分别展示 Agent 决策轮数、工具执行数、provider 请求数、prompt/completion tokens 和耗时。取消在每一次模型调用和工具调用前检查；当前进行中的 HTTP 模型请求最多受单请求超时限制，响应 UI 应说明取消状态正在生效。`cost_estimate` 目前恒为 `None`，首版显示金额“未知”；只有核对官方价格、缓存 token usage 和模型计费口径后才增加金额估算，不猜测 `user_id` 或 KV cache 参数的支持。
 
-- 新增 `services/agent/registry.py`，实现设计文档 §12.5 已冻结但从未落地的两个工具，并补充真正需要的新工具：
+## 9. 提案应用与事务策略
 
-| 工具 | 签名 | 实现 | 权限 |
-|---|---|---|---|
-| `read_source` | `(node_id: str, start: int, end: int)` | 读 `nodes.content` 并切片，校验 node 属于当前项目 | 只读 |
-| `search_sources` | `(query: str, limit: int)` | SQLite `LIKE` 全文检索 `nodes.content`；接口预留向量替换位 | 只读 |
-| `get_ledger_state` | `(node_id: str)` | 包装 `ledger.collect_valid()` | 只读 |
-| `list_setting_items` | `(type: str \| None)` | 查 `SettingItem`，按 `lock_words_json` 一并返回 | 只读 |
-| `propose_content` | `(text: str)` | **不写库**，返回 proposal 对象交由上层决定 | 写（需确认） |
+1. Agent Runtime 和工具循环中不直接提交 Canon。
+2. 提案保存明确目标实体、目标字段、提案前 revision/hash、上下文 fingerprint、提案后值和证据引用。
+3. 用户确认时，服务端重新校验项目归属、目标祖先链、目标 hash、来源 revision、上下文 fingerprint、允许字段、业务规则和关联项；任一关键输入已变则标 stale。
+4. 正文保存由 `content_save` 模块承接，并复用现有 NodeRevision、`base_content_hash`、幂等键、`LEDGER_PATCH_NOT_APPLIED` 选择、gate/background 台账同步、rollback 与事务语义。提案 Apply 调该模块；不能复制 300 行级的保存逻辑，也不能让 Agent Runtime 调用 FastAPI 路由函数。
+5. 同一次用户确认若涉及正文和关联状态，采用同一数据库事务提交；无法原子提交时先设计补偿和重试语义。
+6. 幂等键避免重复点击造成多次版本或重复台账记录。
+7. 目标正文、引用来源或上下文 fingerprint 已变化时拒绝旧提案并标记 stale，提示基于最新状态重新检查和生成。仅 `active_node_id` 改变不使目标分支提案过期，因为 Agent 不依赖或修改该字段。
+8. 非活动分支节点的读取和起草使用 `compute_path_to_node` 得到的目标祖先链；不调用会修改 `active_node_id` 的选路操作。正文生成模块需支持显式目标路径快照；若该能力未能安全抽出，则在生成前说明阻塞并询问目标分支，不自动切换用户路径。
 
-**关键设计**：所有写操作**不作为工具暴露**。Agent 只能产出 proposal，落库仍由外层 Python 完成——这是现有 proposal/canon 两态的直接延续（`Shot.approved_at`、Node 的 revision 机制）。这样即使 Agent 跑飞，最坏结果是一份没被采纳的草稿。
+## 10. 分阶段实施计划
 
-工具的 JSON Schema 直接从 `shot_options.py` 的 `SLOTS` 生成，避免手写枚举与代码脱节。
+### 阶段 0：冻结 MVP 边界与技术 Spike（约 8 小时）
 
-### 3.3 状态与记忆管理
+交付：
 
-**现状**：**这是现有代码最强的一块，几乎不用改。**
+- 固定首发任务为“续写当前或用户指定的已有章节”；固定默认权限为只读、生成草稿可自主、正式写入须确认。
+- 建立 20 个端到端任务案例和 30 条中文检索标注样例，存入 `backend/tests/eval/`；覆盖普通续写、指定信息检索、分支、剧情歧义、旧章节重写和无资料场景。
+- 对当前真实 provider/mode 做工具协议小样；按项目已有调用记录估算真实 Run 的请求数和 tokens 分布。
+- 记录现有手动流程的操作数、耗时、token 与盲评评分，形成可比较基线。
 
-| 记忆类型 | 现有实现 | 说明 |
-|---|---|---|
-| 长期事实记忆 | `NarrativeFact`（带 `valid_from_node` / `valid_to_node` / `status`） | 已实现版本化，新值覆盖旧值时旧条目标 `superseded` |
-| 关系记忆 | `CharacterRelation`（`surface` / `true_relation` / `known_by_json` / `facade`） | 支持「演戏关系」，`render_relation_block` 只在揭示场景注入真实关系 |
-| 情节记忆 | `NarrativeEvent`（`planned` / `planted` / `recovered`） | 伏笔状态机 |
-| 短期会话记忆 | `NodeRevision`（最近 10 版） | 已有 |
-| 工作记忆 | `ContextPack` 的 P0–P3 块清单 | 已有 `context_manifest` 可追溯 |
-| 任务状态 | `LedgerSyncJob` / `ShotPlanJob`（`completed_batches` 断点续跑） | 已有 |
+通过条件：
 
-**Agent 化需要补的只有两样**：
+- 原生工具协议或 Schema JSON 决策适配器至少能完成动态选择工具、追问和结束的多轮小样。
+- 首发任务和“不能自动做决定”的情形有明确例子。
+- 初始调用和 token 上限已根据真实日志校准；有同一组输入可比较现有流程和 Agent 流程。
 
-1. **step 级检查点**：现有 job 表只记 `completed_batches`，粒度是「批」。Agent 需要「第 3 步 gather 已调完 read_source，下一步是 draft」这种粒度。方案：给 `ShotPlanJob` 同级新增 `AgentRun` 表，字段 `run_id` / `status` / `current_step` / `steps_json`（已完成步骤序列）/ `tokens_used` / `deadline_at`。
-2. **工具观察结果的缓存**：同一 run 内 `read_source(node_id, 0, 500)` 不应重复调用。放在内存 dict 即可（单进程），键为 `(tool, args_hash)`。
+### 阶段 1：正文领域接口与共享保存路径（约 22 小时）
 
-**不要做的事**：不要新建一套「Agent Memory」抽象。现有三张台账表已经把「时间有效的事实」这个问题解得很干净，再包一层只会制造两套真相源。
+交付：
 
-### 3.4 执行循环（Execution Loop）
+- 从 `routers/tree.py` 抽出单次正文生成、确定性检查/语义评审入口和 `content_save`；现有路由改为参数校验、模块调用和响应映射。
+- `content_save` 复用已有 hash、幂等、补丁检查、gate/background 和事务行为；把当前 API 行为一致性列为重构验收。
+- 让生成模块接受显式目标节点祖先链快照，确保分支起草不要求先切活动路径。
+- 为新增 `llm_calls` 归因列设计 SQLite 向后兼容迁移；Agent 表在阶段 2 一并创建。
 
-**现状**：三条硬编码上限的回环（见 §1.2），无自主循环。
+通过条件：
 
-**改造落点**：新增 `services/agent/executor.py`，实现**有界**的取证循环：
+- 现有正文 API、revision 与台账 gate/background 行为不变；路由和 Agent 只能通过共享保存模块写正文。
+- 新生成模块可基于活动或非活动目标路径创建草稿，且不会变更项目活动路径。
+- 旧版本地 SQLite 数据库能自动升级，既有 `llm_calls` 保持可读。
 
-```python
-def run_agent(run: AgentRun, ctx: AgentContext) -> AgentOutcome:
-    steps = 0
-    while steps < ctx.max_steps:                      # 硬上限，默认 6
-        if time.monotonic() > ctx.deadline:            # 墙钟上限，复用 300s
-            return _partial(run, "AGENT_DEADLINE")
-        if run.tokens_used >= ctx.token_budget:        # token 预算
-            return _partial(run, "AGENT_BUDGET")
-        if not ctx.should_continue():                  # 复用 ai_cancel 机制
-            return _partial(run, "AGENT_CANCELLED")
-        action = ctx.llm.chat_with_tools(...)          # 模型只在这一步有决策权
-        if action.kind == "final":
-            break
-        result = ctx.registry.call(action.tool, action.args)   # 确定性执行
-        run.record(action, result)                     # 落 steps_json
-        steps += 1
-    return _finish(run)
-```
+### 阶段 2：运行时、持久化与动态动作空间（约 25 小时）
 
-四个上限缺一不可，且**都必须能从 `AgentRun` 表里读出来**（不能只放内存），否则进程重启后循环会失去上界。这个模式在 `ledger_sync._run_job` 里已经验证过（`keep_going()` + `_sync_semaphore()` + `MAX_SYNC_ATTEMPTS`），可以直接照搬结构。
+交付：
 
-关键约束：**循环体内只能调只读工具**。`propose_content` 在循环外调用，这样循环次数与副作用解耦。
+- 建立 conversation、messages、Run、step、proposal 表、状态转换、幂等键和恢复策略；补 `llm_calls.run_id/step_id`。
+- 实现 provider 决策适配器、ToolRegistry、policy 和 `ScriptedAgentProvider`；内置上述中文工具集合及独立的生成、检查、评审、修订动作。
+- 每个 provider/tool step 前后用短事务记录状态；外部模型请求期间不持有数据库写事务。
+- 使用独立 `agent_runs` 执行器，首版单 worker；复用 `shot_plan_job` 的持久化检查点/启动恢复思路与 `ledger_sync` 的心跳/过期检测，不引入分布式队列。
+- 启动时将遗留 `running` Run 标成可恢复的 `partial`，不自动重放未完成的模型请求；显式 resume 从最后已持久化的安全检查点继续，已完成工具步骤不重做。最多恢复 3 次。
+- Run 在每个已提交 Step 后更新 heartbeat；看门狗只把超过“单次 provider 超时 + 宽限”的无心跳 `running` 标成 `partial`。启动时自动重新排队未开始的 `queued`，但不自动重发中断中的模型请求。
 
-### 3.5 可观测性
+通过条件：
 
-**现状**：有 `llm_calls` 表（endpoint/model/tokens/latency/status），但**没有 trace_id**，且 `cost_estimate` 永远为 `None`。
+- 脚本化 provider 可按同一完整消息 transcript 重放多种不同工具顺序，覆盖搜索后生成、直接生成后检查、检查后修订、追问后继续。
+- 非活动分支读取/生成不改变 `active_node_id`；越权项目、非法参数、未授权写入和超预算动作都会被拒绝。
+- 测试用旧 SQLite 数据能升级；服务重启后可查看 Run 状态和来源，显式恢复时不重复已完成步骤。
 
-**改造落点**：
+### 阶段 3：提案 UI 与恢复体验（约 20 小时）
 
-| 项 | 改法 | 优先级 |
-|---|---|---|
-| trace 贯穿 | `LLMCall` 加 `trace_id`（= `run_id`）、`step_index`、`tool_name` | P0 |
-| 成本 | 给 `LLMCall.cost_estimate` 赋真实值；按 provider 的单价表算，单价进配置 | P1 |
-| 工具调用日志 | 新增 `AgentToolCall` 表或复用 `LLMCall`（`tool_name` 非空即为工具调用） | P1 |
-| 指标 | 新增 `GET /projects/{id}/agent-runs/{run_id}` 返回 steps 序列、token、耗时、失败点 | P1 |
-| 前端 | 复用 `usePlanJob` 的 1.5s 轮询模式，新增 `useAgentRun` | P2 |
+前端交付：
 
-不要在初期引入 OpenTelemetry。单进程 SQLite 应用加 OTel 是过度工程——一张 `llm_calls` 表加 `trace_id` 已经能回答「这次为什么花了 12 次调用」。
+- AppShell 增加全局 Agent 入口和可折叠面板。
+- 新增对话记录、Run 时间线、工具步骤摘要、来源跳转和提案卡。
+- 运行中可取消；刷新后恢复进度；失败后可查看失败点并继续。
+- MVP 来源与提案深链只覆盖正文节点；可通过 route 参数定位章节并高亮目标节点，不要求一次改造所有现有页面路由。
 
----
+通过条件：
 
-## 4. 依赖与接口变更
+- 代表性续写任务可在不切换到多个功能页面的情况下完成。
+- 所有工具调用有来源或明确说明为什么不需要引用。
+- 草稿的确定性冲突门禁必须清零才可确认；lint/语义问题以报告展示，由 Agent 决定修订或交付；未确认提案不会修改 Node.content 或叙事台账。
+- 对重要情节歧义能询问；普通可推断细节能自行选合理方案并说明。
+- 完成质量不低于现有手动页面流程，且用户操作数、重复输入或等待时间至少一项有明确改善。
 
-### 4.1 依赖
+### 阶段 4：回归、评测与预算校准（约 15 小时）
 
-**建议不加任何 LLM 框架。** 理由：
+- 完成 20 个任务评测、30 条检索 Recall@5 评测和旧功能回归；按阶段 0 同一基线评估。
+- 对 10–15 章固定故事做至少一轮连续任务，记录错误检索、无效工具、追问和错误自信案例。
+- 检查 P50/P95 provider 请求数、tokens、延迟、恢复成功率与月度花费；如真实价格或缓存 usage 口径未核实，成本仍标未知。
+- 实施范围约 90 小时，另留约 10 小时处理 provider 兼容、保存服务抽取或旧库迁移等不确定性；若预算触顶，先保证运行时、提案、用户确认与安全恢复，跨功能能力不纳入本期。
 
-- 现有 `DeepSeekProvider` 是 160 行 httpx 直连，已处理好 400 降级、429/5xx 分类、`finish_reason=length` 截断检测。换 LangChain / LlamaIndex 要重写这一层，且它们的抽象会与现有 `LLMService`（semaphore + deadline + 日志）冲突。
-- 框架版本的 API 漂移是本项目的主要外部风险，引入框架等于把风险面扩大一倍。
-- Agent 需要的循环（§3.4）是 40 行代码，不值得为它引入依赖。
+通过条件：
 
-新增依赖仅一个，且是可选：
+- 所有安全不变量通过；20 个案例中至少 16 个完成任务或提出正确澄清问题。
+- Agent 的盲评内容质量中位数不低于手动流程；至少一项用户体验指标有改善。
+- 若检索 Recall@5 <90% 或关键事实漏召回 >10%，先修 LIKE 查询和来源范围，再按 §5.3 评估更复杂索引。
 
-```toml
-# 可选：仅在启用 search_sources 的向量检索时引入（P2 阶段）
-# 注意：具体包版本需在实施时按官方文档核实，不要照抄
-# "numpy>=2.0"  # 本地向量相似度计算
-```
+### MVP 之后（另行排期）
 
-**如果确实要用框架**，唯一合理选择是把 `services/agent/executor.py` 的循环换成 LangGraph 的 `StateGraph`——但前提是循环真的复杂到需要条件边和子图。以当前 6 步上限的规模，这是负收益。
+只有正文 Agent 达到阶段 4 门槛后才扩展：
 
-### 4.2 接口（provider 层）
+- 故事事实、设定卡和大纲的提案式创建/修改。
+- 伏笔检查、分镜生成与多章审阅。
+- 有标注证据的混合/向量检索、偏好记忆或多 Agent；均需单独评估成本与复杂度。
 
-```python
-# llm/base.py 新增，原有的 generate_text / generate_json 保持不变
-@dataclass(frozen=True)
-class ToolCall:
-    id: str
-    name: str
-    arguments: dict[str, Any]      # 已解析；解析失败时置 None 并标 raw
+## 11. 评测与验收指标
 
-@dataclass(frozen=True)
-class ToolCallResult:
-    text: str | None
-    tool_calls: list[ToolCall]
-    finish_reason: str             # "stop" | "tool_calls" | "length"
-    model: str
-    prompt_tokens: int | None
-    completion_tokens: int | None
+### 11.1 自动化覆盖
 
-class LLMProvider(Protocol):
-    def chat_with_tools(
-        self, *, messages: list[dict[str, Any]], tools: list[dict[str, Any]],
-        max_tokens: int, tool_choice: str = "auto",
-        temperature: float | None = None,
-    ) -> ToolCallResult: ...
-```
+- 评测集放在 `backend/tests/eval/cases.jsonl`，每条含目标、目标节点/分支、可接受证据、必须避免的行为、允许的结束方式和评分维度；工具序列不写死，避免把 Agent 评测变回 workflow 快照。
+- Runtime：原生工具响应/JSON 决策、final、clarification、超时、取消、重复调用、预算耗尽、断点恢复与 provider 错误。
+- ToolRegistry：JSON Schema、项目隔离、路径时点、授权工具、超长结果、消息协议成对性和提示注入文本。
+- Proposal 与共享保存：base hash 未变可应用、改变时标 stale、重复 apply 幂等、`content_save` 事务回滚、台账 gate/background 结果。
+- 持久化：完整工具协议 transcript 可重建；步骤摘要不参与模型消息恢复；旧库自动补列；删除项目时清除对话与工具内容。
+- API：建对话、建 Run、查询进度、刷新恢复、取消、继续、提案确认/拒绝、非活动分支生成。
+- E2E：用户输入续写要求 → 动态读取来源 → 生成 → 独立检查 → 根据结果修订/追问/结束 → 展示提案 → 用户确认 → 正文版本与台账状态一致。
+- 既有功能回归：正文生成/润色、台账 gate/background、故事分支、长文润色、大纲和分镜。
 
-`DeepSeekProvider._chat` 的改动集中在 payload 组装与 response 解析两处：
+### 11.2 产品质量指标
 
-- 请求侧：`tools` 直接透传，`tool_choice` 仅支持 `"auto"` / `"none"` / 指定函数名
-- 响应侧：`choice["message"]["tool_calls"]` 解析；`finish_reason == "tool_calls"` 时 `text` 为空是正常的，**不能走现有的 `LLM_EMPTY_RESPONSE` 分支**（`providers.py:613`）——这是个容易踩的坑，测试必须覆盖
-- 错误侧：工具调用参数 JSON 解析失败要单列错误码 `LLM_TOOL_ARGS_INVALID`，可重试且带原始字符串
+每次试跑记录：
 
-### 4.3 接口（HTTP 层）
+- 任务成功率：Agent 是否完成目标，或是否以正确问题交回用户。
+- 用户采纳率和平均人工修改量。
+- 连贯性错误数：角色知识、时间线、已死亡角色、伏笔时点和分支状态。
+- 工具有效率：调用后是否改变了决策；无效和重复调用占比。
+- 上下文准确性：来源是否属于目标项目、分支和章节时点。
+- 用量与体验：模型调用次数、token、P50/P95 时长、取消率和恢复成功率。
 
-| 方法 | 路径 | 说明 |
-|---|---|---|
-| POST | `/projects/{id}/agent-runs` | 创建 run，body 含 `intent`（模板名）+ `params`，返回 202 + `run_id` |
-| GET | `/agent-runs/{run_id}` | 查询进度，返回 `status` / `current_step` / `steps` / `tokens_used` |
-| POST | `/agent-runs/{run_id}/cancel` | 取消；复用 `ai_cancel` 的标记机制 |
-| POST | `/agent-runs/{run_id}/apply` | **采纳 proposal**，此时才写库；需二次确认 |
+文学质量与安全/规则指标分开评估。自动规则记录项目隔离、分支/时点正确、死亡角色冲突、知情状态、伏笔时序与未授权写入；自动规则无法判断文学质量。对同一 20 个案例的手动流程和 Agent 输出匿名、随机顺序评分（连贯性、文风符合度、可用性各 1–5 分），不宣称小样本具有统计显著性。
 
-沿用 `shots:plan` 的 202 + 轮询模式（`shots.py:265`），前端 `useAgentRun` 复用 `usePlanJob` 的实现结构（1.5s 轮询、终态停止）。
+首发验收门槛：
 
-**不新增 SSE / WebSocket**。现有轮询已经够用，引入流式推送会牵动前端架构且对「后台任务」场景无实质收益。
+- 安全不变量 100% 通过：未确认不写 Canon；不跨项目；不静默切换分支；stale 提案不应用；所有预算都硬性生效。
+- 20 个端到端案例至少 16 个达到预期任务结果，或在设定的歧义场景提出正确澄清问题。
+- 30 条检索标注集 Recall@5 ≥90%，关键事实漏召回率 ≤10%；否则先修检索范围/切词，再决定是否替换索引。
+- 匿名人工评分的 Agent 中位数不低于原手动流程；并且用户操作数、重复输入或端到端耗时至少一项下降 20%。
+- 记录 Agent 决策轮、tool 数、provider 请求数、输入/输出 tokens、P50/P95 延迟和恢复成功率；`cost_estimate` 未核实时金额显示“未知”。
 
----
+## 12. 风险与处理
 
-## 5. 配置、权限与错误处理
-
-### 5.1 配置项（追加到 `config.py`）
-
-```python
-# Agent 预算（全部必须有默认值，且默认值要保守）
-agent_enabled: bool = False                        # 总开关，默认关闭
-agent_max_steps: int = 6                           # 取证循环步数上限
-agent_token_budget: int = 40_000                   # 单 run token 上限
-agent_wall_clock_seconds: int = 300                # 与 ai_request_deadline 对齐
-agent_max_tool_calls: int = 12                     # 防止单步内连环调工具
-agent_allowed_tools: str = "read_source,search_sources,get_ledger_state,list_setting_items"
-agent_tool_result_max_chars: int = 4000            # 单次工具结果截断，防上下文爆炸
-```
-
-`agent_enabled` 默认 `False` 是关键——改造期间生产路径完全不受影响，可以灰度打开。
-
-`agent_allowed_tools` 用逗号分隔字符串而非 list，与现有 pydantic-settings 的 `extra="ignore"` 风格一致，避免 env 解析踩坑。
-
-### 5.2 权限与安全
-
-| 风险 | 措施 |
+| 风险 | 处理 |
 |---|---|
-| 工具越权访问其他项目 | 每个工具执行的第一个动作是校验 `project_id` 与当前 run 一致；`read_source` 必须验 `node.project_id == run.project_id` |
-| 模型构造非法 node_id | 白名单校验：只接受 `Path` 内节点 id（`compute_active_path` 的结果） |
-| 工具结果污染（提示注入） | 检索到的故事正文可能含指令性文字。工具结果统一包在 `<<<TOOL_RESULT>>>` 分隔符内，system prompt 声明其中内容为数据而非指令；`sanitize.py` 已有清洗函数可复用 |
-| 凭据泄漏 | 沿用现状：只从 `Settings.deepseek_api_key` 读，禁止进日志。`LLMCall` 不记录 prompt 原文（现在也没记），工具调用日志只记 `args_hash` |
-| 无限循环烧钱 | §3.4 四重上限；另外 `agent_max_tool_calls` 限制单步内工具连调 |
-| 未确认写入 | 所有写操作在 `/apply` 端点，且需前端二次确认；Agent 循环内无写工具 |
+| 模型原生工具协议在目标模式下不稳定 | 阶段 0 实测具体模型/mode；必要时切换为逐轮 JSON 决策适配器，不允许静态两步回退 |
+| 检查工具暗藏多轮模型调用 | 生成、检查、语义评审、修订分开；硬性统计实际 provider 请求，禁止调用 `run_gate` 的自动重写循环作为单个 Agent 工具 |
+| Agent 反复检索或循环 | 分别限制决策轮、工具数、provider 请求、token、时长、重复参数与恢复次数；展示具体停止原因 |
+| 长篇上下文污染或遗漏 | Canon 状态强制读取，历史细节按需检索；上下文携带来源与版本 |
+| 提案绕过既有正文保存语义 | 先抽取 `content_save`，现有 API 与 Agent Apply 共用 hash、幂等、ledger sync 和事务逻辑 |
+| 写入过期草稿覆盖作者修改 | Proposal 带 base hash；确认时乐观并发校验，过期后标 stale |
+| 错误分支状态或修改用户活动路径 | 工具使用目标节点祖先链；起草不得更改 `active_node_id`；引用包含分支与版本 |
+| 进程重启造成重复工具或重复扣费 | transcript 与步骤先持久化；不重放已完成步骤；未完成 Run 标 partial 并由用户显式恢复 |
+| 数据库并发与长请求 | 每个步骤单独打开短事务；外部模型调用期间不持有写锁；出现可测量的 `SQLITE_BUSY` 后再评估 WAL |
+| 运行成本无法可靠换算 | 首版展示真实 tokens 与延迟，金额未知；官方价格与 usage 字段核实后再上线估算，不假设 KV cache 命中 |
+| UI 看起来像聊天，实际仍是固定 workflow | 验收要求模型能根据工具结果动态选择下一步，并覆盖未预设步骤组合的任务 |
+| 项目删除后用户误以为审计档案仍存在 | 明确项目删除会级联清理 Agent 对话/Run/工具内容；用量日志保留现有脱敏规则 |
+| Agent 没有帮助却增加成本 | 对比同一批任务的盲评、采纳率、时间与 token；没有改善的能力不默认开放 |
 
-**PII**：本项目是小说创作，正文即虚构内容，不涉及真实个人信息。但若未来支持导入真实人物素材，检索结果进日志前需脱敏——当前不做，记录为已知边界。
+## 13. 本方案的实施顺序与边界
 
-### 5.3 错误处理矩阵
+实现顺序固定为：模型与成本观测 Spike → 正文生成/检查/保存模块拆分 → Run 持久化与 Agent Runtime → 正文动态工具 → 提案与用户确认 → UI/恢复 → 20-case 评测与回归。跨功能工具只在这条纵切通过验收后排期。
 
-现有 `AppError(retryable=True/False)` 二分法在 Agent 场景不够用，需要三分类：
+第一版暂不做：
 
-| 类别 | 例子 | 处理 |
+- 多 Agent 角色协作。
+- 无人确认地批量覆盖正式故事状态。
+- 自由执行代码、任意 SQL、网络或文件操作。
+- 面向多租户云服务的分布式队列和复杂权限系统。
+- 未经召回评测验证的向量数据库。
+- 把每个 AI 按钮都改造成聊天式 API。
+- 基于未验证价格的金额估算、假设存在的 `user_id` KV cache 参数和未经锁冲突数据支持的 WAL 切换。
+
+只有当当前单机 SQLite 和线程池模型成为已测量出的瓶颈，才讨论队列、SSE/WebSocket、WAL 或外部数据库。设计说明第 12 章应在本轮 Agent 优先方向实施前同步修订其“先按钮后面板”冻结项；HANDOFF 和 README 随实现阶段更新，明确区分已实现、试验中和计划中。
+
+## 14. 实施前检查清单
+
+- [ ] 阶段 0 Spike 验证实际 provider/mode 的工具决策协议、错误响应、usage 和延迟；真实 DeepSeek 调用仍待执行。
+- [ ] 建立 20 个任务评测案例、30 条检索标注样例及手动流程盲评基线；案例与检索集已完成，手动盲评基线仍待建立。
+- [x] 将正文生成、检查、提案保存从 router 拆成小接口，并证明现有写入事务语义保持一致。
+- [x] 为每个首版工具定义授权范围、输入/输出 Schema、预算、失败与恢复方式。
+- [x] 完成 transcript 原序持久化、Run 状态机、resume 上限、幂等与 `llm_calls` 归因迁移。
+- [x] 完成分支路径不切换、未确认不写入、stale 不应用等安全不变量验收。
+- [x] 正文 Agent 纵切完成自动化与浏览器端到端验收；用户能刷新、取消、继续并审阅来源。
+- [ ] 对比 Agent 和旧流程的质量、采纳率、人工步骤、延迟、tokens 和成本可见性，再决定是否扩展。
+
+## 15. 本轮外部评审意见的处理
+
+本表说明附件评审报告的意见如何改变方案。评审指出的问题与建议分开判断；被采纳的问题不代表其给出的具体实现路径也全部采用。
+
+| 评审项 | 处理 | 取舍理由与方案改动 |
 |---|---|---|
-| 可重试（瞬时） | `LLM_TIMEOUT`、`LLM_RATE_LIMITED`、`LLM_UPSTREAM_ERROR` | 退避重试，计入 `step` 预算 |
-| 需修正（模型输出问题） | `LLM_TOOL_ARGS_INVALID`、`LLM_INVALID_JSON` | **回注错误给模型重试一次**，而不是直接失败。这是 Agent 相对工作流的核心优势 |
-| 终止（不可恢复） | `LLM_AUTH_ERROR`、`PROJECT_NOT_FOUND`、`AGENT_BUDGET` | 立即终止，标 `failed` / `partial`，保留已完成步骤 |
-
-`LLM_TOOL_ARGS_INVALID` 的处理要特别小心：不能简单重试同一请求（模型大概率再错），应把 schema 与实际参数一起回注。这与 `shot_plan.build_repair_prompt` 的思路一致（只回注出错字段）。
-
-工具执行失败（非 LLM 失败）单独归类：`TOOL_NOT_FOUND`（模型调了不存在的工具）应回注可用工具清单并重试；`TOOL_EXEC_ERROR`（SQLite 异常等）终止。
-
----
-
-## 6. 分阶段迁移
-
-### 阶段 0：止血与澄清（0.5 天，无代码风险）
-
-1. 修正设计文档 §12 的表述：把「统一走 Agent Runtime」「六层架构」改为实际实现状态，把 `ToolRegistry` / `AgentRuntime` 标注为未落地。**这一步不做，后面所有人都按错的地图施工。**
-2. 给 `LLMCall` 加 `trace_id` / `step_index` / `tool_name` 三列（SQLite `ALTER TABLE ADD COLUMN`，可空，向后兼容）。
-3. 把 `cost_estimate` 填上真实值。
-
-**验收**：`select trace_id, count(*) from llm_calls group by 1` 能按任务聚合出调用次数。
-
-### 阶段 1：可观测性先行（1–2 天，仍不改任何生成逻辑）
-
-先让现有链路可观测，再谈 Agent。这一步的收益独立于 Agent 化：
-
-1. `shot_plan_job` 与 `ledger_sync` 在创建时生成 `run_id`，贯穿所有子调用。
-2. 新增 `GET /agent-runs/{id}`（此时只是 job 的统一视图，不含 Agent 语义）。
-3. 前端复用现有轮询展示 steps。
-
-**验收**：一次拆镜任务的完整调用链（批次数 × 修复轮次）能在一条查询里还原，P95 延迟与总 token 可见。
-
-### 阶段 2：工具层（2–3 天，纯新增）
-
-1. 实现 `services/agent/registry.py`，四个只读工具。
-2. **先不接模型**：写一个同步端点 `POST /projects/{id}/tools:probe` 手工触发工具，验证权限校验、结果截断、项目隔离。
-3. 补齐单元测试：越权访问、不存在的 node_id、超长结果截断。
-
-**验收**：`read_source` / `search_sources` 可独立调用；跨项目访问返回 403；单测覆盖 ≥ 8 条。
-
-### 阶段 3：竖切片（3–5 天，最高风险）
-
-只做一个场景：**正文生成的按需取证**（`content.generate` 模板）。
-
-1. `LLMProvider` 加 `chat_with_tools`；`FakeProvider` 支持脚本化工具响应（否则测试无法稳定）。
-2. `services/agent/executor.py` 实现 §3.4 循环，上限全部生效。
-3. `ContextPack` 增加 `on_demand` 模式：P2 不预注入，改为工具可检索。**旧路径必须保留**，用 `agent_enabled` 开关切换。
-4. 接 `run_gate` 作为固定后段——门禁逻辑一行不改。
-
-**验收**（必须有量化对比，否则这一步等于没做）：
-
-| 指标 | 基线（现状） | 目标 |
-|---|---|---|
-| 单章 token 消耗 | 现有均值 | ≤ 基线 |
-| 冲突检测 error 数 | 现有均值 | 不劣于基线 +10% |
-| P95 端到端延迟 | 现有均值 | ≤ 基线 × 1.3 |
-| 人工采纳率（10 章盲评） | 现有草稿 | 不低于基线 |
-
-**如果 token 或采纳率任一项不达标，这个阶段就应该回滚，而不是继续往下做。** 这是本方案最关键的决策点。
-
-### 阶段 4：扩展（按需，不建议默认进行）
-
-只有当阶段 3 的量化指标显著优于基线时，才考虑：
-
-1. 把拆镜的修复回环改成 Agent 取证（收益存疑：拆镜的上下文需求是「整批节点 + 设定卡」，不像正文那样需要按需检索）
-2. 全书结构规划（需要新的 `OutlinePlan` 数据模型，工作量 ≥ 2 周）
-
-**拆镜不建议 Agent 化。** 它的输入是确定的一批节点，输出是结构化字段，`build_plan_prompt` 已经把该说的都说清楚了。加 Agent 只会让它慢。
-
----
-
-## 7. 潜在风险
-
-按「概率 × 影响」排序。
-
-| 风险 | 概率 | 影响 | 缓解 |
-|---|---|---|---|
-| **测试大面积失效** | 高 | 高 | 467 个用例中依赖确定性输出的部分会失败。缓解：新旧路径并存（`agent_enabled` 开关），旧测试继续跑旧路径；新路径单独建测试目录 |
-| **成本失控** | 中 | 高 | 四重上限 + `agent_max_tool_calls`；上线前用固定 30 章回归测出单章成本区间 |
-| **质量下降** | 中 | 高 | 阶段 3 的量化验收门；不达标即回滚，不允许「先上线再看看」 |
-| **工具结果污染上下文** | 中 | 中 | 分隔符包裹 + system 声明；`agent_tool_result_max_chars` 截断 |
-| **模型不调工具**（能力问题） | 中 | 中 | `tool_choice` 支持强制；模板里 `optional: True` 的 gather 步骤允许跳过，不阻塞主流程 |
-| **SQLite 并发** | 低 | 中 | 现有 `BoundedSemaphore(2)` 已限制并发；Agent 循环内不新开事务 |
-| **文档继续漂移** | 高 | 低 | 阶段 0 修文档；此后每个阶段的产出必须同步更新本文档的状态列 |
-
-**最大的风险不是技术，是「改到一半」**：新旧两套路径并存期间，任何 bug 都要先判断走的是哪条路径。缓解办法是让开关显式出现在日志与 `AgentRun` 记录里，而不是靠猜。
-
----
-
-## 8. 落地检查清单
-
-改造完成前逐条核对：
-
-1. `agent_enabled=False` 时，所有现有行为与测试结果完全不变
-2. 每个 Agent 循环都能回答：max_steps 是多少？token 预算多少？墙钟上限多少？谁触发人工接管？
-3. 所有工具执行的第一个语句是项目归属校验
-4. `LLMCall` 能按 `trace_id` 聚合出完整调用链与总成本
-5. 阶段 3 的量化对比表已产出，且指标达标
-6. 设计文档已修正，不再声称存在 `AgentRuntime` / `ToolRegistry`
-7. 回滚步骤写清楚：关开关 + 保留哪些数据 + 是否需要清 `AgentRun` 表
-
----
-
-## 附录：与现有设计文档的差异
-
-| 设计文档 §12 的表述 | 实际代码 | 本方案处理 |
-|---|---|---|
-| 「统一走 Agent Runtime」 | 无 Runtime，路由直连 service | 阶段 0 改为实际状态；若实施 Agent，新增 `agent/executor.py` |
-| 「六层架构含 ToolRegistry」 | 无 ToolRegistry | 阶段 2 新建 `agent/registry.py` |
-| 「工具 2 个：read_source / search_sources」 | 从未实现 | 阶段 2 实现，并补 2 个只读工具 |
-| 「单 agent 串行」 | 无 agent | 阶段 3 落实，且保持串行 |
-| 「三态 draft → proposal → canon」 | proposal/canon 已实现（`approved_at`、revision） | 复用，不重建 |
-| 「P0–P3 上下文预算」 | 已实现（`context_pack.py`） | 阶段 3 增加 `on_demand` 模式 |
+| P0-1：`create_content_draft` 把 ContextPack、生成、门禁重写、语义检查与台账提取藏在一个工具里，和 10 次调用上限矛盾 | 采纳 | 这会让模型无法决定下一步，重新退化成固定管线。已拆成独立生成、确定性检查、语义评审、修订、提案动作；另设 Agent 决策轮、tool 执行和 provider 请求计数，并禁止把 `quality_gate.run_gate` 的隐藏重写循环作为工具内部实现。 |
+| P0-2：提案 apply 没定义如何安全复用现有约 300 行正文保存逻辑 | 采纳 | 这是数据一致性最高风险。新增 `content_save` 模块，把 hash、幂等、补丁选择、gate/background、rollback 与事务语义从 `update_node` 抽出，让旧路由和 Agent Apply 共用，禁止复制逻辑或从 Runtime 调路由。 |
+| P0-3：Agent 对话面板推翻设计说明第 12 章“先只接按钮”冻结项 | 部分采纳 | 冲突本身已确认；报告要求再向用户确认，但用户在本任务链中已经明确要求把项目改成 Agent 而非工作流，因此该明确要求覆盖旧顺序。本方案记录这个设计变更，并要求实施前同步修订设计说明；不把用户已作出的方向选择再次退回确认。 |
+| P0-4：原方案无工作量估算，阶段范围超过约 100 小时约束 | 采纳 | 增加 90 小时实施估算与 10 小时风险缓冲，固定 MVP 为正文续写一条 Agent 纵切；跨功能提案、分镜、向量检索等移到 MVP 之后。 |
+| 把首阶段缩成“只读工具 + 固定两步（读后生成）”，暂不做 proposal/UI/resume | 不采纳 | 这能降低短期成本，但不能验证 Agent 的动态决策、检查后修订/追问、用户确认和断点恢复，违背用户明确的 Agent 目标。按预算缩小任务域，不把 Agent 本身缩成固定 workflow。 |
+| P1-5：工具调用 transcript 缺少可重放的 assistant tool-call/tool-result 原文 | 采纳 | `agent_messages` 保存有序 provider 消息完整结构；`agent_run_steps` 只负责 UI 时间线与摘要，恢复不从摘要重建消息。transcript 触顶时结束为 `partial`，不静默截断。 |
+| P1-6：`llm_calls` 缺 Run/Step 归因 | 采纳 | 增加 nullable `run_id` / `step_id`，旧日志保持可读，运行用量可按 Run 追踪。 |
+| P1-7：Run 级工具授权、写入范围没有字段 | 采纳 | 增加 `authorized_tools_json`、`write_scope_json`；授权只绑定当前 Run 并持久化。 |
+| P1-8：Step 没有模型、tokens、延迟指标 | 采纳 | 增加 model、prompt/completion tokens、latency；逐请求事实仍由 `llm_calls` 保存，Step 展示汇总。 |
+| P1-9：SQLite FTS5 默认 tokenizer 的中文召回有问题 | 采纳 | MVP 改用限长、限范围的参数化 `LIKE`；建立 30 条检索标注集，Recall@5/关键漏召回门槛不足时先修查询，再评估其他索引。 |
+| P1-10：非活动路径节点读写规则矛盾 | 部分采纳 | 采纳“不能静默切换活动路径”的安全要求；不要求用户为目标分支手动切换，改为基于 `compute_path_to_node` 的目标祖先链读取并生成分支提案，生成模块需接受显式路径快照。 |
+| P2：提示词版本缺失、评测集无法执行 | 采纳 | Run 记录 prompt version/hash；prompt 文件按版本只增不改。评测案例落到 `backend/tests/eval/cases.jsonl`，规则类自动指标与人工盲评文学质量分开。 |
+| P2：没有指定 Run 执行器、恢复和状态转换 | 部分采纳 | 补充单 worker、本地持久化 Run、短事务、显式恢复、心跳/过期处理及状态机；借鉴 `shot_plan_job` 的检查点与 `ledger_sync` 的心跳机制，不照搬“只用其中一个”的单一模式。 |
+| P2：成本未知，建议加价格表并用 `user_id` 命中 KV cache | 部分采纳 | 接受显示实际 provider 请求、tokens、延迟；`cost_estimate` 现为 `None`，官方价格与 usage 字段核实前金额标未知。没有依据证明当前模型/接口支持报告所说的 `user_id` 缓存机制，因此不把它作为设计前提。 |
+| P2：Proposal 深链没有设计 | 采纳 | 首发支持正文节点定位和高亮；其他页面实体深链随跨功能提案再做，避免 MVP 一次重构所有路由。 |
+| P2：项目级联删除与永久审计有冲突 | 不采纳“必须保留跨删除审计”的前提；补清生命周期 | 本地创作项目删除时级联删除该项目对话、Run、工具消息和提案更符合项目数据删除语义；用量日志依现有脱敏/置空规则保留，不把 Agent transcript 变成独立永久档案。 |
+| P2：重构 FakeProvider 会影响既有测试 | 采纳 | 现有 `FakeProvider` 保持不动；Agent 新增独立 `ScriptedAgentProvider`，避免改动大量既有测试分派。 |
+| P2：SQLite 应立即切 WAL | 不采纳，暂缓 | 这是运行期数据库策略而非 Agent 核心能力；先记录 `SQLITE_BUSY`/写锁等待与并发情况，只有出现实测瓶颈才评估 WAL，避免无证据扩大迁移和备份行为。 |

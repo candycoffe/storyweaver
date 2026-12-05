@@ -1240,7 +1240,11 @@ class QualityReportRead(BaseModel):
 
 
 class ContextBlockRead(BaseModel):
-    """上下文清单的一条；`dropped` 表示因预算被丢弃。"""
+    """上下文清单的一条（方案 §4.3 统一契约）。
+
+    旧字段 `dropped / source / revision` 保持原样，前端既有读取逻辑不用改；
+    新增字段用于上下文检查面板展示「为什么进/为什么没进」。
+    """
 
     id: str
     priority: int
@@ -1250,6 +1254,23 @@ class ContextBlockRead(BaseModel):
     revision: str | None = None
     dropped: bool = False
     temporary: bool = False
+    # --- 统一契约新增字段；缺省值保证旧清单/旧快照仍能反序列化 ---
+    kind: str = "canon"
+    source_type: str | None = None
+    source_id: str | None = None
+    included: bool = True
+    truncated: bool = False
+    # 稳定 reason code（included / dropped_by_budget / excluded_by_author ...），
+    # 中文文案由前端按 code 映射，不把展示语写进审计数据。
+    reason: str = "included"
+    estimated_tokens: int = 0
+    content_hash: str | None = None
+    path_id: str | None = None
+    validity_from: str | None = None
+    validity_to: str | None = None
+    source_refs: list[dict[str, Any]] = Field(default_factory=list)
+    # 仅在快照类清单里出现：块正文摘录（受 64 KiB 约束）。
+    excerpt: str | None = None
 
 
 class NodeContentRead(BaseModel):
@@ -1276,11 +1297,19 @@ class NodeRevisionRead(BaseModel):
     summary: str | None
     core: str | None
     content: str | None
+    # 写入序号：`created_at` 只到秒，同一秒内多次保存要靠它区分先后。
+    seq: int = 0
     created_at: str
 
 
 class NodeRevisionList(BaseModel):
     revisions: list[NodeRevisionRead]
+
+
+class RevisionRestore(BaseModel):
+    """恢复历史版本的请求体；幂等键避免重复点击产生多条同内容版本。"""
+
+    idempotency_key: str | None = Field(default=None, max_length=128)
 
 
 class SelectNodeResult(BaseModel):
@@ -1312,6 +1341,7 @@ def revision_to_read(revision: NodeRevision) -> NodeRevisionRead:
         summary=revision.summary,
         core=revision.core,
         content=revision.content,
+        seq=revision.seq,
         created_at=revision.created_at,
     )
 

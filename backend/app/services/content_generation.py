@@ -1,0 +1,112 @@
+"""正文单次生成领域服务。
+
+这里只发起一次（或在旧路由明确允许时因截断重试一次）生成，不运行
+质量门禁的自动重写循环，也不写节点正文。旧正文路由与 Agent 工具共用
+本模块，门禁编排仍由各自调用方决定。
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from sqlalchemy.orm import Session
+
+from app.config import get_settings
+from app.errors import AppError
+from app.llm import LLMService, build_provider
+from app.llm.sanitize import sanitize_generated_content
+from app.llm.style_contract import style_hash
+from app.models import Project
+from app.schemas import GenerationMeta
+
+
+@dataclass(frozen=True)
+class GeneratedContent:
+    text: str
+    meta: GenerationMeta
+
+
+def generate_once(
+    *,
+    project: Project,
+    session: Session,
+    endpoint: str,
+    system: str,
+    user: str,
+    deadline: float | None = None,
+    mode: str = "generate",
+    retry_truncated: bool = True,
+    provider_factory: Callable[[object], object] = build_provider,
+    run_id: str | None = None,
+    step_id: str | None = None,
+) -> GeneratedContent:
+    """按显式提示词生成一次正文；返回净化后的文本与调用元信息。
+
+    `retry_truncated=False` 供 Agent 使用：每次实际 provider 请求都必须由
+    Runtime 单独计入预算，不能在工具内部隐藏第二次调用。
+    """
+
+    settings = get_settings()
+    temperature = (
+        settings.polish_temperature
+        if mode == "polish"
+        else settings.content_temperature
+    )
+
+    def call(max_tokens: int, note: str = ""):
+        provider = provider_factory(settings)
+        try:
+            service = LLMService(
+                provider=provider,
+                session=session,
+                project_id=project.id,
+                max_output_tokens=max_tokens,
+                max_attempts=1,
+                deadline=deadline,
+                run_id=run_id,
+                step_id=step_id,
+            )
+            return service.generate_text(
+                endpoint=endpoint,
+                system=system,
+                user=user + note,
+                temperature=temperature,
+                thinking=settings.content_thinking,
+            )
+        finally:
+            close = getattr(provider, "close", None)
+            if callable(close):
+                close()
+
+    try:
+        result = call(settings.max_output_tokens)
+    except AppError as exc:
+        if not retry_truncated or exc.code != "LLM_TRUNCATED":
+            raise
+        retry_max = min(
+            max(settings.max_output_tokens * 2, settings.max_output_tokens + 1000),
+            16000,
+        )
+        if retry_max <= settings.max_output_tokens:
+            raise
+        result = call(
+            retry_max,
+            "\n\n【上次输出被截断】请在本次输出上限内写完整正文；"
+            "可以压缩表达，但不要省略情节或收尾。",
+        )
+
+    text = sanitize_generated_content(result.text)
+    if not text:
+        raise AppError(502, "LLM_EMPTY_RESPONSE", "模型返回空正文", True)
+    return GeneratedContent(
+        text=text,
+        meta=GenerationMeta(
+            model=result.model,
+            prompt_tokens=result.prompt_tokens,
+            completion_tokens=result.completion_tokens,
+            style_hash=style_hash(project),
+            temperature=temperature,
+            thinking=settings.content_thinking,
+        ),
+    )

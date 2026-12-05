@@ -338,3 +338,47 @@ export function useNodeRevisions(nodeId: string, enabled = true) {
     retry: false,
   })
 }
+
+interface RestoreRevisionVariables {
+  nodeId: string
+  revisionId: string
+  idempotencyKey?: string
+}
+
+/**
+ * 把历史版本恢复为新版本。
+ *
+ * 服务端是「再写一次」而不是「回滚」：旧版本仍在列表里，当前正文变成新
+ * 版本，所以恢复本身可以再次撤销。这里只负责失效缓存，不做本地内容改写。
+ */
+export function useRestoreRevision(projectId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ nodeId, revisionId, idempotencyKey }: RestoreRevisionVariables) =>
+      apiFetch<NodeSave>(`/nodes/${nodeId}/revisions/${revisionId}:restore`, {
+        method: 'POST',
+        body: JSON.stringify({
+          idempotency_key: idempotencyKey ?? null,
+        }),
+      }),
+    onSuccess: (_data, variables) => {
+      void queryClient.invalidateQueries(
+        { queryKey: treeQueryKey(projectId) },
+        { cancelRefetch: false },
+      )
+      void queryClient.invalidateQueries(
+        { queryKey: projectQueryKey(projectId) },
+        { cancelRefetch: false },
+      )
+      void queryClient.invalidateQueries(
+        { queryKey: ['nodes', variables.nodeId, 'revisions'] },
+        { cancelRefetch: false },
+      )
+      void queryClient.invalidateQueries(
+        { queryKey: ['projects', projectId, 'ledger-sync-jobs'] },
+        { cancelRefetch: false },
+      )
+    },
+  })
+}

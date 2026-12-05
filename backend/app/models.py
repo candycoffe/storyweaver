@@ -173,6 +173,11 @@ class NodeRevision(Base):
     summary: Mapped[Optional[str]] = mapped_column(Text)
     core: Mapped[Optional[str]] = mapped_column(Text)
     content: Mapped[Optional[str]] = mapped_column(Text)
+    # 写入顺序：`created_at` 只精确到秒，同一秒内的多次保存无法靠时间排序，
+    # 而 id 是随机 UUID；没有这个序号时「新的在前」在快照/连续保存时会错乱。
+    seq: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
     created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
 
     node: Mapped[Node] = relationship(back_populates="revisions")
@@ -371,6 +376,12 @@ class LLMCall(Base):
     )
     endpoint: Mapped[str] = mapped_column(Text, nullable=False)
     model: Mapped[str] = mapped_column(Text, nullable=False)
+    # Agent 归因列保留 nullable，旧调用日志不受影响。
+    # SQLite cannot add a FK constraint via ALTER TABLE ADD COLUMN reliably.
+    # Keep legacy attribution as nullable scalar IDs; new databases get the
+    # Agent tables through create_all, existing DBs get the columns in init_db.
+    run_id: Mapped[Optional[str]] = mapped_column(Text)
+    step_id: Mapped[Optional[str]] = mapped_column(Text)
     prompt_tokens: Mapped[Optional[int]] = mapped_column(Integer)
     completion_tokens: Mapped[Optional[int]] = mapped_column(Integer)
     cost_estimate: Mapped[Optional[float]] = mapped_column(REAL)
@@ -378,6 +389,282 @@ class LLMCall(Base):
     status: Mapped[str] = mapped_column(Text, nullable=False)
     error_message: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+
+
+class AgentConversation(Base):
+    """项目级 Agent 对话容器；项目删除时级联清除。"""
+
+    __tablename__ = "agent_conversations"
+    __table_args__ = (
+        Index("ix_agent_conversations_project", "project_id", "updated_at"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    title: Mapped[str] = mapped_column(
+        Text, nullable=False, default="新的创作任务"
+    )
+    created_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso
+    )
+    updated_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
+    )
+
+
+class AgentRun(Base):
+    """一次可由 UI 轮询、取消和恢复的 Agent 执行。"""
+
+    __tablename__ = "agent_runs"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('queued','running','waiting_for_user','completed','partial','failed','cancelled')",
+            name="ck_agent_runs_status",
+        ),
+        Index("ix_agent_runs_conversation", "conversation_id", "created_at"),
+        Index("ix_agent_runs_project", "project_id", "status"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    conversation_id: Mapped[str] = mapped_column(
+        Text,
+        ForeignKey("agent_conversations.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    user_goal: Mapped[str] = mapped_column(Text, nullable=False)
+    target_node_id: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="SET NULL")
+    )
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="queued", server_default=text("'queued'")
+    )
+    plan_json: Mapped[Optional[str]] = mapped_column(Text)
+    current_step: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    cancel_requested: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    authorized_tools_json: Mapped[Optional[str]] = mapped_column(Text)
+    write_scope_json: Mapped[Optional[str]] = mapped_column(Text)
+    prompt_version: Mapped[str] = mapped_column(Text, nullable=False)
+    prompt_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    model: Mapped[str] = mapped_column(Text, nullable=False)
+    max_tool_calls: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=10, server_default=text("10")
+    )
+    max_agent_decisions: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=8, server_default=text("8")
+    )
+    max_provider_calls: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=20, server_default=text("20")
+    )
+    max_tokens: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=45000, server_default=text("45000")
+    )
+    tool_calls: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    agent_decisions: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    provider_calls: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    prompt_tokens: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    completion_tokens: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    deadline_at: Mapped[Optional[str]] = mapped_column(Text)
+    resume_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    waiting_reason: Mapped[Optional[str]] = mapped_column(Text)
+    error_code: Mapped[Optional[str]] = mapped_column(Text)
+    error_message: Mapped[Optional[str]] = mapped_column(Text)
+    started_at: Mapped[Optional[str]] = mapped_column(Text)
+    heartbeat_at: Mapped[Optional[str]] = mapped_column(Text)
+    finished_at: Mapped[Optional[str]] = mapped_column(Text)
+    created_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso
+    )
+    updated_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
+    )
+
+
+class AgentMessage(Base):
+    """provider 协议消息原文；恢复时按 sequence 重放。"""
+
+    __tablename__ = "agent_messages"
+    __table_args__ = (
+        Index("ix_agent_messages_run", "run_id", "sequence"),
+        Index("ix_agent_messages_conversation", "conversation_id", "sequence"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    conversation_id: Mapped[str] = mapped_column(
+        Text,
+        ForeignKey("agent_conversations.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    run_id: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("agent_runs.id", ondelete="CASCADE")
+    )
+    sequence: Mapped[int] = mapped_column(Integer, nullable=False)
+    role: Mapped[str] = mapped_column(Text, nullable=False)
+    provider_message_json: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso
+    )
+
+
+class AgentDraft(Base):
+    """Run 内的临时草稿与检查结果；确认提案前不进入 Node.content。"""
+
+    __tablename__ = "agent_drafts"
+    __table_args__ = (
+        Index("ix_agent_drafts_run", "run_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    run_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("agent_runs.id", ondelete="CASCADE"), nullable=False
+    )
+    node_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="CASCADE"), nullable=False
+    )
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    base_content_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    manifest_json: Mapped[Optional[str]] = mapped_column(Text)
+    source_refs_json: Mapped[Optional[str]] = mapped_column(Text)
+    checks_json: Mapped[Optional[str]] = mapped_column(Text)
+    review_json: Mapped[Optional[str]] = mapped_column(Text)
+    revision: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    created_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso
+    )
+
+
+class AgentRunStep(Base):
+    """给 UI 展示的时间线；不用于重建模型上下文。"""
+
+    __tablename__ = "agent_run_steps"
+    __table_args__ = (
+        Index("ix_agent_run_steps_run", "run_id", "sequence"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    run_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("agent_runs.id", ondelete="CASCADE"), nullable=False
+    )
+    sequence: Mapped[int] = mapped_column(Integer, nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    tool_name: Mapped[Optional[str]] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(Text, nullable=False)
+    arguments_json: Mapped[Optional[str]] = mapped_column(Text)
+    result_summary: Mapped[Optional[str]] = mapped_column(Text)
+    source_refs_json: Mapped[Optional[str]] = mapped_column(Text)
+    error_code: Mapped[Optional[str]] = mapped_column(Text)
+    model: Mapped[Optional[str]] = mapped_column(Text)
+    prompt_tokens: Mapped[Optional[int]] = mapped_column(Integer)
+    completion_tokens: Mapped[Optional[int]] = mapped_column(Integer)
+    latency_ms: Mapped[Optional[int]] = mapped_column(Integer)
+    started_at: Mapped[Optional[str]] = mapped_column(Text)
+    finished_at: Mapped[Optional[str]] = mapped_column(Text)
+
+
+class AgentProposal(Base):
+    """正式作品状态的待确认变更；确认前不写 Node.content。"""
+
+    __tablename__ = "agent_proposals"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('proposed','rejected','applied','stale')",
+            name="ck_agent_proposals_status",
+        ),
+        Index("ix_agent_proposals_run", "run_id", "created_at"),
+        Index("ix_agent_proposals_project", "project_id", "status"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    run_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("agent_runs.id", ondelete="CASCADE"), nullable=False
+    )
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    target_type: Mapped[str] = mapped_column(
+        Text, nullable=False, default="node_content"
+    )
+    target_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="CASCADE"), nullable=False
+    )
+    action: Mapped[str] = mapped_column(
+        Text, nullable=False, default="replace_content"
+    )
+    base_revision_id: Mapped[Optional[str]] = mapped_column(Text)
+    base_content_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    context_fingerprint: Mapped[Optional[str]] = mapped_column(Text)
+    payload_json: Mapped[str] = mapped_column(Text, nullable=False)
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    source_refs_json: Mapped[Optional[str]] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="proposed", server_default=text("'proposed'")
+    )
+    idempotency_key: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso
+    )
+    applied_at: Mapped[Optional[str]] = mapped_column(Text)
+
+
+class AgentContextSnapshot(Base):
+    """一次草稿生成的上下文快照（方案 C1）。
+
+    只追加、不更新：同一 Run 里重复生成会留下多条，用于对比"两次生成看到
+    的上下文差在哪"。`manifest_json` 与草稿共用同一套清单格式（v2），
+    因此可以直接比对 `content_hash` 与 `reason`，不需要再引入第二种结构。
+    """
+
+    __tablename__ = "agent_context_snapshots"
+    __table_args__ = (
+        Index("ix_agent_context_snapshots_run", "run_id", "created_at"),
+        Index("ix_agent_context_snapshots_project", "project_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    run_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("agent_runs.id", ondelete="CASCADE"), nullable=False
+    )
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    node_id: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="SET NULL")
+    )
+    # 与 AgentProposal.context_fingerprint 同一个值，用于判定快照是否仍有效。
+    context_fingerprint: Mapped[str] = mapped_column(Text, nullable=False)
+    manifest_json: Mapped[str] = mapped_column(Text, nullable=False)
+    # 装配策略：预算、模式、是否降级、excludes；排查"为什么这章被删"用。
+    policy_json: Mapped[Optional[str]] = mapped_column(Text)
+    trigger: Mapped[str] = mapped_column(
+        Text, nullable=False, default="generate_content_draft"
+    )
+    created_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso
+    )
+
+
 
 
 class AppConfig(Base):

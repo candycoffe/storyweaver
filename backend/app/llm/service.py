@@ -58,6 +58,8 @@ class LLMService:
         max_output_tokens: int = 1500,
         max_attempts: int = MAX_ATTEMPTS,
         deadline: float | None = None,
+        run_id: str | None = None,
+        step_id: str | None = None,
     ) -> None:
         self.provider = provider
         self.session = session
@@ -67,6 +69,10 @@ class LLMService:
         self.max_attempts = max(1, max_attempts)
         # time.monotonic() 绝对时间；None 表示不设总时限。
         self.deadline = deadline
+        self.run_id = run_id
+        self.step_id = step_id
+        self.last_result: LLMResult | None = None
+        self.last_latency_ms: int | None = None
 
     def _check_deadline(self) -> None:
         if self.deadline is not None and time.monotonic() >= self.deadline:
@@ -112,6 +118,8 @@ class LLMService:
             LLMCall(
                 project_id=self.project_id,
                 endpoint=endpoint,
+                run_id=self.run_id,
+                step_id=self.step_id,
                 model=result.model if result else self.provider.model,
                 prompt_tokens=result.prompt_tokens if result else None,
                 completion_tokens=result.completion_tokens if result else None,
@@ -181,6 +189,8 @@ class LLMService:
                 latency_ms=latency_ms,
                 status="success",
             )
+            self.last_result = result
+            self.last_latency_ms = latency_ms
             return result
 
         raise AssertionError("unreachable")
@@ -260,6 +270,78 @@ class LLMService:
                 latency_ms=latency_ms,
                 status="success",
             )
+            self.last_result = result
+            self.last_latency_ms = latency_ms
             return parsed, result
 
+        raise AssertionError("unreachable")
+
+    def generate_agent_decision(
+        self,
+        *,
+        endpoint: str,
+        system: str,
+        messages: list[dict[str, Any]],
+        step_id: str | None = None,
+    ) -> tuple[Any, LLMResult]:
+        """发起一次完整 transcript 的 Agent 决策请求。"""
+        for attempt in range(self.max_attempts):
+            started = time.perf_counter()
+            old_step = self.step_id
+            self.step_id = step_id or old_step
+            try:
+                self._check_deadline()
+                self._acquire_slot()
+                try:
+                    result = self.provider.generate_agent_decision(
+                        system=system,
+                        messages=messages,
+                        max_tokens=self.max_output_tokens,
+                        temperature=0,
+                        thinking=False,
+                    )
+                finally:
+                    self._release_slot()
+            except AppError as exc:
+                latency_ms = int((time.perf_counter() - started) * 1000)
+                self._log(
+                    endpoint=endpoint,
+                    result=None,
+                    latency_ms=latency_ms,
+                    status="error",
+                    error_message=exc.message,
+                )
+                if exc.retryable and attempt < self.max_attempts - 1:
+                    continue
+                raise
+            except Exception as exc:  # noqa: BLE001
+                latency_ms = int((time.perf_counter() - started) * 1000)
+                self._log(
+                    endpoint=endpoint,
+                    result=None,
+                    latency_ms=latency_ms,
+                    status="error",
+                    error_message=str(exc),
+                )
+                raise AppError(500, "LLM_UNEXPECTED", "模型调用失败", False) from exc
+            finally:
+                self.step_id = old_step
+
+            latency_ms = int((time.perf_counter() - started) * 1000)
+            self._log(
+                endpoint=endpoint,
+                result=result,
+                latency_ms=latency_ms,
+                status="success",
+            )
+            self.last_result = result
+            self.last_latency_ms = latency_ms
+            try:
+                return parse_json_text(result.text), result
+            except (json.JSONDecodeError, ValueError) as exc:
+                if attempt < self.max_attempts - 1:
+                    continue
+                raise AppError(
+                    502, "LLM_INVALID_JSON", "模型决策不是合法 JSON", True
+                ) from exc
         raise AssertionError("unreachable")

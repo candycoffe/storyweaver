@@ -1,4 +1,4 @@
-# 故事编织机 · 会话交接（2026-11-30）
+# 故事编织机 · 会话交接（2026-12-05）
 
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
@@ -9,10 +9,12 @@
 V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故事 + 分镜包。
 技术栈、协作规则、用户偏好见 `CLAUDE.md`。
 
-## 1. 当前状态（2026-11-30）
+## 1. 当前状态（2026-12-05）
 
-- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **360 passed**（12.14 大纲新增 20 条），1 条既有 Starlette/httpx 弃用 warning。
-- **前端**：`cd D:\故事编织机\frontend && pnpm build` 通过；`pnpm lint` 通过，8 条既有 warning，无新增。
+- **2026-12-05 Agent MVP 纵切收尾**：项目级 Agent 面板、动态工具运行时、持久化 Run/步骤/提案、提案确认与拒绝、取消/恢复、来源深链已实现。补充了上下文指纹、粗细分离写入授权、provider 预算预扣、turn 幂等载荷绑定和 proposal 刷新/错误反馈。fake 自检任务案例自动结构 `20/20`、检索 `41/41`（Recall@5 `100%`）；真实 DeepSeek 20-case 与人工文学盲评仍未执行。实施状态与遗留项见 `docs/Agent化实施状态.md`。
+
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **535 passed**，1 条既有 Starlette/httpx 弃用 warning。
+- **前端**：`cd D:\故事编织机\frontend && pnpm build` 通过；`pnpm lint` 通过，仅有既有 warning。
 - **浏览器 E2E（fake provider + 临时库）**：
   - 12.12 回归 37/37；
   - 12.12 收尾 16/16；
@@ -58,6 +60,15 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - 验证：后端 **360 passed**；前端 build/lint 通过（无新增 warning）；Edge E2E **30/30**；真实库副本自动迁移通过；真实 DeepSeek 冒烟 2 次调用通过（15 条大纲，已写 3 章被准确概括并续写到结局；带大纲的候选 3 条都围绕当前条）。
   - 冒烟处理：同一章节被分给两条 → 只保留第一条并计入 warnings；候选倾向一直 stay → 当前条已写 ≥3 个节点时提示优先 advance。
 
+- **上下文契约统一 + Agent 快照 + 检索抽取 + 版本恢复（v1.2.0，2026-12-05）**：按 `docs/产品优化与Agent上下文实施方案.md` 只做可演示纵切，未按原方案 94–147 PD 全量排期（评审 B6：与单人项目错配）。四块落地：
+  - **C0 数据契约**：新建 `backend/app/llm/context_manifest.py`，成为 `ContextBlock`/`ContextManifest` 的唯一实现（`MANIFEST_VERSION=v2`、`ESTIMATOR_VERSION=cjk-v1`、稳定 reason code、`estimate_tokens` 字符分档 + 10% 余量、`path_id_of`、`build_manifest`/`encode_manifest`/`decode_manifest`/`upgrade_legacy_manifest`）。`context_pack.py` 删除本地块定义改为复用，10+ 个块补齐 `kind/source_type/source_id/path_id/source_refs`；`ContentContext` 新增 `path_id`/`target_node_id`/`total_estimated_tokens`/`block()`；`build_content_context` 新增 `excluded_block_ids`（作者排除只影响本次装配，块仍留在清单里并标 `excluded_by_author`）；空块标 `empty_source`。`schemas.py::ContextBlockRead` 同步扩展到全字段，否则新字段会被 Pydantic 静默丢弃。
+  - **C1 上下文快照**：新增 `agent_context_snapshots` 表（`run_id/project_id/node_id/context_fingerprint/manifest_json/policy_json/trigger/created_at`，只追加）。`generate_content_draft` 与 `AgentDraft` **同事务**写快照，`manifest_json` 与草稿**逐字节相同**，避免"草稿说删了、快照说没删"。新增 `GET /projects/{id}/agent/runs/{run_id}/context` 与 `GET /projects/{id}/agent/context/{snapshot_id}`；`stale` 复用提案的 `context_fingerprint`（同一口径，不会一边过期一边有效）；目标节点已删时返回 `null` 而不是谎报有效。
+  - **C4 检索抽取**：`search_story` 的检索逻辑抽到 `backend/app/services/retrieval.py`（`search_paths` / `RetrievalMatch` / `RetrievalResult`），工具只负责范围解析与响应映射，评测可脱离 Agent 直接重放。检索集 30 → **41 条**：新增 8 条难例（一字/两字高频词、分支隔离、历史版本、同词多命中）与 3 条负样本（`expected_empty`，其中 1 条专门验证"支线词不得越界"）。`eval_agent_cases.py` 的硬校验改为 `≥N` + `family` 覆盖度 + `MIN_HARD_CASES`/`MIN_NEGATIVE_CASES`，指标新增 `hard_recall_at_5`、`negative_pass_rate`、`positive_cases`。
+  - **S1 版本恢复**：`POST /nodes/{id}/revisions/{revision_id}:restore`，走同一条 `content_save` 路径（台账同步/版本/门禁语义与手动保存一致）；恢复是"再写一次"，被恢复的旧版本保持不变，当前正文成为新版本，因此恢复可再撤销。只回退正文，标题/摘要/核心保持当前值。前端 `RevisionHistory` 面板（展开全文、标出"与当前正文相同"、恢复后回填表单）。
+  - **顺带修掉的真实缺陷**：`node_revisions.created_at` 只精确到秒，同一秒内连续保存的"新的在前"靠随机 UUID 排序，**实测会错序**（单跑通过、全量失败暴露）。新增 `seq` 写入序号（`record_revision` 取 `max(seq)+1`），读取/裁剪统一走 `revision_order()`；`db.py` 给旧库补列，旧数据 `seq=0` 回退到 `created_at`。
+  - **歧义处理记录**：方案要求"新建 `ContextManifest`"，按评审 B2 改为**扩展现有 `ContextBlock`**（不新建并行结构），避免两套装配路径；统一用 `context_fingerprint`，不引入 `context_hash`；`agent/context.py` 降级为"指纹计算 + 统一编码入口"。
+  - 验证：后端 **535 passed**（510 既有 + 25 新增）；前端 `pnpm build` 通过、`pnpm lint` 0 error / 11 warning（全部既有）；评测 dry-run `Recall@5 100%`、难例 `100%`、负样本 `100%`。
+
 ## 3. 不能推翻的关键决策
 
 - **不做待确认/待裁决队列**；确认后的正文是真相源，旧台账条目自动标 `superseded`。
@@ -69,6 +80,14 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 - **warning 不再计入 `blocked`（2026-11-29 加固）**：只有 error 级冲突 block；warning 只提示、允许替换。此前“warning 仍计入 blocked”的旧状态已被本轮明确修改。
 
 ## 4. 未完成 / 风险
+
+- **本轮（v1.2.0）未做 / 需人工确认**：
+  - 方案 C2（提案 diff）、C3（handoff 载荷重排）、C5（跨 Run 摘要）**未实施**；原方案 S0–S5 只落地 S1 的版本恢复，S2 起未动。
+  - 上下文检查面板只有 Agent 侧；正文预览弹窗复用同一清单组件但**未提供**"手动排除某块再重生成"的入口——后端 `excluded_block_ids` 已就绪，前端控件未做（方案 §4.3 的 pin/exclude 交互）。
+  - 快照保留策略未做清理：每条草稿写一条快照且不自动回收，长期会涨。方案 §9.2 的"每快照最多 64 KiB 摘录"目前只在 `build_manifest(excerpt_budget>0)` 提供能力，草稿路径**未启用**摘录（只存块元数据），因此单条快照很小，但条数无上限。
+  - 难例是**确定性 LIKE 检索**下的难例，不代表向量/混合检索表现；负样本只有 3 条，"范围内确实没有"的覆盖仍偏薄。
+  - 版本恢复未跑浏览器 E2E；版本列表仍是 `MAX_REVISIONS=10`（评审 B1 的"被快照/提案引用的 revision 钉住"未做，仍可能删掉提案引用的版本）。
+  - `agent_context_snapshots` 与 `AgentProposal` 未建立外键关联，只能靠 `context_fingerprint` 对齐。
 
 - **叙述粒度/候选（2026-11-30）**：默认正文可能超过 1800 软上限（真实观察到 3001 字）；候选 prompt 注入前两章全文，超长章节的 prompt 体积未压测；粒度开关与候选卡未跑浏览器 E2E。
 - **AI 加固未修/未验（2026-11-29）**：B 组按用户决定未修——默认 fake provider 仍静默返回假内容、方向预检/合同冲突检测在错误时仍 fail-open；M2（AI 写作设置透传）与 QG-6（预览手改后重写从已保存正文开始）暂缓；新前端流程未跑浏览器 E2E；429/超时/坏 JSON/截断的真实故障注入未做（仅单测）；执行器/信号量/取消注册表为进程内机制，多进程部署需换 DB 锁；长文样本为 30 段合成文本，压缩比例可能被放大。
@@ -95,7 +114,10 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 - `backend/app/routers/projects.py`：故事事实 generate/sync/audit。
 - `backend/app/routers/outline.py`：大纲 GET / PUT / `outline:generate`（12.14）；`services/outline.py`（校验、当前条、归属、整体保存）；`llm/outline.py`（生成 prompt、大纲块）。
 - `backend/app/services/ledger.py` / `ledger_sync.py` / `ledger_patch.py` / `story_bible.py` / `consistency_audit.py` / `quality_gate.py`。
+- `backend/app/llm/context_manifest.py`（v1.2.0）：`ContextBlock`/`ContextManifest` 唯一实现、token 估算、reason code、清单编解码。
 - `backend/app/llm/context_pack.py` / `story_bible.py` / `ledger_extraction.py` / `direction_patch.py` / `style_contract.py` / `long_polish.py` / `sanitize.py`。
+- `backend/app/services/retrieval.py`（v1.2.0）：`search_paths`，可脱离 Agent 单测的确定性检索。
+- `backend/app/agent/context.py`（v1.2.0 起只管指纹 + 清单编码转发）；`routers/agent.py` 的上下文快照端点；`app/revisions.py` 的 `seq`/`revision_order`/`list_revisions`。
 - `backend/app/services/ai_cancel.py`：AI 请求取消注册表（`request_id` / TTL / 上限）。
 - `backend/app/models.py`：台账三表、`ledger_sync_jobs`、`projects.story_bible_meta_json`。
 - `backend/tests/test_long_polish.py` / `test_sanitize_content.py` / `test_ai_cancel.py` / `test_ledger_sync_hardening.py` / `test_service_limits.py`。
@@ -106,6 +128,9 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 - `frontend/src/pages/outline-page.tsx`（12.14）：大纲列表编辑/保存/进度；`components/outline/outline-preview-dialog.tsx`、`components/tree/node-outline-select.tsx`、`api/outline.ts`。
 - `frontend/src/pages/manuscript-page.tsx`、`pages/ledger-page.tsx`。
 - `frontend/src/components/setup/generation-preview-dialog.tsx`：逐字段勾选。
+- `frontend/src/components/generation/context-manifest-list.tsx`（v1.2.0）：上下文清单展示（reason/来源/token/摘录），正文预览与 Agent 快照共用。
+- `frontend/src/components/agent/context-snapshot-panel.tsx`（v1.2.0）：Agent 上下文检查面板（快照切换、过期提示、只看未注入）。
+- `frontend/src/components/tree/revision-history.tsx`（v1.2.0）：正文版本历史与恢复。
 - `frontend/src/components/setup/story-bible-conflict-dialog.tsx`。
 - `frontend/src/components/generation/ai-content-preview-dialog.tsx`、`content-direction-fields.tsx`、`patch-not-applied-dialog.tsx`。
 - `frontend/src/api/generation.ts` / `tree.ts` / `ledger.ts` / `types.ts`。

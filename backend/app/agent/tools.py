@@ -1,0 +1,661 @@
+"""正文 Agent 首版工具目录与领域调用。"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from typing import Any
+
+from pydantic import BaseModel, Field
+from sqlalchemy import or_, select
+from sqlalchemy.orm import Session
+
+from app.errors import AppError
+from app.agent.context import (
+    context_fingerprint,
+    decode_manifest,
+    encode_manifest,
+    fingerprint_from_manifest,
+)
+from app.llm.context_pack import (
+    build_content_context,
+    fit_context_user,
+    render_event_block,
+    render_fact_block,
+    render_relation_block,
+)
+from app.models import (
+    AgentContextSnapshot,
+    AgentDraft,
+    AgentProposal,
+    AgentRun,
+    Node,
+    NodeRevision,
+    OutlineItem,
+    Project,
+    SettingItem,
+)
+from app.path_service import compute_path_to_node
+from app.services import content_generation, content_review, ledger
+from app.services.ledger_sync import content_hash
+from app.services.retrieval import search_paths
+from app.agent.registry import ToolRegistry, ToolSpec
+
+
+@dataclass
+class ToolContext:
+    session: Session
+    project: Project
+    run: AgentRun
+    path: list[Node]
+    current_step_id: str | None = None
+
+    @property
+    def target(self) -> Node | None:
+        node_id = self.run.target_node_id
+        if node_id:
+            node = self.session.get(Node, node_id)
+            if node is None or node.project_id != self.project.id:
+                raise AppError(404, "NODE_NOT_FOUND", "目标节点不存在")
+            return node
+        if self.project.active_node_id:
+            node = self.session.get(Node, self.project.active_node_id)
+            if node is not None and node.project_id == self.project.id:
+                return node
+        return self.path[-1] if self.path else None
+
+    @property
+    def draft(self) -> AgentDraft | None:
+        return self.session.scalars(
+            select(AgentDraft)
+            .where(AgentDraft.run_id == self.run.id)
+            .order_by(AgentDraft.created_at.desc(), AgentDraft.id.desc())
+            .limit(1)
+        ).first()
+
+
+class EmptyArgs(BaseModel):
+    pass
+
+
+class SnapshotArgs(BaseModel):
+    node_id: str | None = None
+
+
+class SearchArgs(BaseModel):
+    query: str = Field(min_length=1, max_length=200)
+    limit: int = Field(default=5, ge=1, le=10)
+    node_id: str | None = None
+
+
+class ReadArgs(BaseModel):
+    node_id: str
+    start: int = Field(default=0, ge=0)
+    limit: int = Field(default=2400, ge=1, le=8000)
+
+
+class StateArgs(BaseModel):
+    node_id: str | None = None
+
+
+class SettingArgs(BaseModel):
+    query: str | None = Field(default=None, max_length=100)
+    item_type: str | None = None
+    limit: int = Field(default=10, ge=1, le=30)
+
+
+class GenerateArgs(BaseModel):
+    node_id: str | None = None
+    instruction: str = Field(default="", max_length=500)
+
+
+class CheckArgs(BaseModel):
+    draft_id: str | None = None
+
+
+class ReviewArgs(BaseModel):
+    draft_id: str | None = None
+
+
+class ReviseArgs(BaseModel):
+    draft_id: str | None = None
+    instruction: str = Field(min_length=1, max_length=1000)
+
+
+class ProposalArgs(BaseModel):
+    draft_id: str | None = None
+    summary: str = Field(default="正文续写提案", max_length=500)
+
+
+def _resolve_draft(context: ToolContext, draft_id: str | None = None) -> AgentDraft:
+    draft = context.draft
+    if draft is None or (draft_id and draft.id != draft_id):
+        raise AppError(422, "AGENT_DRAFT_NOT_FOUND", "当前运行没有可用的草稿")
+    return draft
+
+
+def _begin_provider_call(context: ToolContext) -> None:
+    if context.run.provider_calls >= context.run.max_provider_calls:
+        raise AppError(
+            409,
+            "AGENT_PROVIDER_BUDGET",
+            "Provider 请求预算已耗尽",
+            False,
+        )
+    # 失败请求同样消耗一次实际调用预算，避免通过失败重试绕过硬上限。
+    context.run.provider_calls += 1
+
+
+def _ref_node(node: Node, *, label: str | None = None) -> dict[str, Any]:
+    return {
+        "type": "node",
+        "node_id": node.id,
+        "title": label or node.title,
+        "revision": content_hash(node.content),
+    }
+
+
+def _context_node(context: ToolContext, node_id: str | None) -> Node:
+    if node_id:
+        node = context.session.get(Node, node_id)
+        if node is None or node.project_id != context.project.id:
+            raise AppError(404, "NODE_NOT_FOUND", "节点不属于当前项目")
+        return node
+    target = context.target
+    if target is None:
+        raise AppError(422, "AGENT_TARGET_REQUIRED", "请先指定目标章节")
+    return target
+
+
+def _context_path(context: ToolContext, node: Node) -> list[Node]:
+    if context.target is not None and node.id == context.target.id:
+        return context.path
+    return compute_path_to_node(context.session, context.project, node)
+
+
+def _record_context_snapshot(
+    context: ToolContext,
+    node: Node,
+    fingerprint: str,
+    manifest_json: str,
+    *,
+    trigger: str = "generate_content_draft",
+) -> AgentContextSnapshot:
+    """落一条上下文快照；只追加，绝不改写既有快照。
+
+    快照与草稿共用同一份 `manifest_json`，因此两者的 `content_hash` 与
+    `reason` 可以直接对齐，不存在"草稿说删了、快照说没删"的漂移。
+    """
+    manifest = decode_manifest(manifest_json) or {}
+    snapshot = AgentContextSnapshot(
+        run_id=context.run.id,
+        project_id=context.project.id,
+        node_id=node.id,
+        context_fingerprint=fingerprint,
+        manifest_json=manifest_json,
+        policy_json=json.dumps(
+            {
+                "trigger": trigger,
+                "version": manifest.get("version"),
+                "estimator": manifest.get("estimator"),
+                "policy": manifest.get("policy"),
+                "totals": manifest.get("totals"),
+            },
+            ensure_ascii=False,
+        ),
+        trigger=trigger,
+    )
+    context.session.add(snapshot)
+    return snapshot
+
+
+def get_project_snapshot(args: SnapshotArgs, context: ToolContext) -> dict[str, Any]:
+    node = _context_node(context, args.node_id)
+    path = _context_path(context, node)
+    facts, relations, events = ledger.collect_valid(
+        context.session, context.project.id, path, node.id
+    )
+    outline_item = (
+        context.session.get(OutlineItem, node.outline_item_id)
+        if node.outline_item_id
+        else None
+    )
+    return {
+        "status": "success",
+        "summary": f"{context.project.title} · 当前目标「{node.title}」",
+        "data": {
+            "project": {
+                "id": context.project.id,
+                "title": context.project.title,
+                "theme": context.project.theme,
+            },
+            "target": {
+                "id": node.id,
+                "title": node.title,
+                "summary": node.summary,
+                "content_hash": content_hash(node.content),
+                "content_chars": len(node.content or ""),
+                "outline_item": outline_item.text if outline_item else None,
+            },
+            "path": [item.title for item in path],
+            "counts": {
+                "facts": len(facts),
+                "relations": len(relations),
+                "open_events": len(events),
+            },
+        },
+        "source_refs": [_ref_node(node)],
+        "warnings": [],
+        "error": None,
+    }
+
+
+def search_story(args: SearchArgs, context: ToolContext) -> dict[str, Any]:
+    """在目标分支内检索正文；检索逻辑全在 `services.retrieval.search_paths`。"""
+    path = context.path
+    if args.node_id:
+        scope_node = _context_node(context, args.node_id)
+        path = _context_path(context, scope_node)
+    if not path:
+        return {
+            "status": "success",
+            "summary": "目标分支为空，没有可检索正文",
+            "data": {"query": args.query, "matches": []},
+            "source_refs": [],
+            "warnings": [],
+            "error": None,
+        }
+    result = search_paths(
+        context.session,
+        project_id=context.project.id,
+        path_ids=[item.id for item in path],
+        query=args.query,
+        limit=args.limit,
+    )
+    return {
+        "status": "success",
+        "summary": f"在目标分支找到 {len(result.matches)} 条匹配",
+        "data": {
+            "query": args.query,
+            "matches": [item.as_dict() for item in result.matches],
+        },
+        "source_refs": result.source_refs,
+        "warnings": result.warnings,
+        "error": None,
+    }
+
+
+def read_source(args: ReadArgs, context: ToolContext) -> dict[str, Any]:
+    node = _context_node(context, args.node_id)
+    text = node.content or ""
+    chunk = text[args.start : args.start + args.limit]
+    return {
+        "status": "success",
+        "summary": f"读取「{node.title}」第 {args.start}-{args.start + len(chunk)} 字",
+        "data": {
+            "node_id": node.id,
+            "title": node.title,
+            "content": chunk,
+            "start": args.start,
+            "end": args.start + len(chunk),
+            "total_chars": len(text),
+            "content_hash": content_hash(text),
+        },
+        "source_refs": [_ref_node(node)],
+        "warnings": [],
+        "error": None,
+    }
+
+
+def get_story_state(args: StateArgs, context: ToolContext) -> dict[str, Any]:
+    node = _context_node(context, args.node_id)
+    path = _context_path(context, node)
+    facts, relations, events = ledger.collect_valid(
+        context.session, context.project.id, path, node.id
+    )
+    return {
+        "status": "success",
+        "summary": f"目标节点有效事实 {len(facts)}、关系 {len(relations)}、未回收伏笔 {len(events)}",
+        "data": {
+            "node_id": node.id,
+            "facts": render_fact_block(facts, path),
+            "relations": render_relation_block(relations, path, events=events, node=node),
+            "events": render_event_block(events, path, node=node),
+        },
+        "source_refs": [_ref_node(node)],
+        "warnings": [],
+        "error": None,
+    }
+
+
+def list_setting_items(args: SettingArgs, context: ToolContext) -> dict[str, Any]:
+    statement = select(SettingItem).where(
+        SettingItem.project_id == context.project.id
+    )
+    if args.query:
+        statement = statement.where(SettingItem.name.like(f"%{args.query}%"))
+    if args.item_type:
+        statement = statement.where(SettingItem.type == args.item_type)
+    rows = context.session.scalars(statement.limit(args.limit)).all()
+    return {
+        "status": "success",
+        "summary": f"读取到 {len(rows)} 张设定卡",
+        "data": {
+            "items": [
+                {
+                    "id": row.id,
+                    "type": row.type,
+                    "name": row.name,
+                    "role": row.role,
+                    "description": row.description,
+                }
+                for row in rows
+            ]
+        },
+        "source_refs": [
+            {"type": "setting_item", "id": row.id, "name": row.name}
+            for row in rows
+        ],
+        "warnings": [],
+        "error": None,
+    }
+
+
+def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str, Any]:
+    node = _context_node(context, args.node_id)
+    path = _context_path(context, node)
+    _begin_provider_call(context)
+    content_context = build_content_context(
+        session=context.session,
+        project=context.project,
+        node=node,
+        active_path=path,
+        mode="generate",
+        instruction=args.instruction or context.run.user_goal,
+    )
+    fingerprint = context_fingerprint(
+        context.session,
+        context.project,
+        node,
+        path,
+    )
+    generated = content_generation.generate_once(
+        project=context.project,
+        session=context.session,
+        endpoint="agent:generate:content",
+        system=content_context.system,
+        user=fit_context_user(content_context, args.instruction),
+        mode="generate",
+        retry_truncated=False,
+        run_id=context.run.id,
+        step_id=context.current_step_id,
+    )
+    text = generated.text
+    context.run.prompt_tokens += generated.meta.prompt_tokens or 0
+    context.run.completion_tokens += generated.meta.completion_tokens or 0
+    manifest_json = encode_manifest(
+        content_context.manifest(),
+        fingerprint,
+        # 预算与模式写进清单，快照回看时才知道「当时按什么规则裁剪」。
+        policy={
+            "mode": "generate",
+            "removable_budget": content_context.removable_budget,
+            "degraded": content_context.degraded,
+        },
+    )
+    draft = AgentDraft(
+        run_id=context.run.id,
+        node_id=node.id,
+        content=text,
+        base_content_hash=content_hash(node.content),
+        manifest_json=manifest_json,
+        source_refs_json=json.dumps(
+            [_ref_node(item) for item in path[-3:]], ensure_ascii=False
+        ),
+    )
+    context.session.add(draft)
+    # 快照与草稿同事务落库：草稿一旦存在，就必须有可回看的上下文依据。
+    _record_context_snapshot(context, node, fingerprint, manifest_json)
+    context.session.commit()
+    return {
+        "status": "success",
+        "summary": f"已生成草稿 {len(text)} 字；尚未写入正式正文",
+        "data": {
+            "draft_id": draft.id,
+            "node_id": node.id,
+            "chars": len(text),
+            "content_hash": content_hash(text),
+            "manifest": content_context.manifest(),
+        },
+        "source_refs": [_ref_node(node)],
+        "warnings": [],
+        "error": None,
+    }
+
+
+def check_content_draft(args: CheckArgs, context: ToolContext) -> dict[str, Any]:
+    draft = _resolve_draft(context, args.draft_id)
+    node = context.session.get(Node, draft.node_id)
+    if node is None:
+        raise AppError(404, "NODE_NOT_FOUND", "草稿目标节点不存在")
+    path = _context_path(context, node)
+    checked = content_review.check_once(
+        session=context.session,
+        project=context.project,
+        node=node,
+        active_path=path,
+        text=draft.content,
+    )
+    audit = checked.audit
+    errors = [
+        {
+            "rule_id": item.rule_id,
+            "severity": item.severity,
+            "excerpt": item.excerpt,
+            "detail": item.ledger_entry,
+            "suggestion": item.suggestion,
+        }
+        for item in checked.conflicts
+    ]
+    draft.checks_json = json.dumps(
+        {"audit": audit, "conflicts": errors}, ensure_ascii=False
+    )
+    context.session.commit()
+    return {
+        "status": "success" if not errors else "needs_input",
+        "summary": f"检查发现 {len(errors)} 个阻断冲突、{len(audit.get('issues', []))} 个语言问题",
+        "data": {"draft_id": draft.id, "conflicts": errors, "audit": audit},
+        "source_refs": [_ref_node(node)],
+        "warnings": [],
+        "error": None,
+    }
+
+
+def review_content_draft(args: ReviewArgs, context: ToolContext) -> dict[str, Any]:
+    draft = _resolve_draft(context, args.draft_id)
+    node = context.session.get(Node, draft.node_id)
+    if node is None:
+        raise AppError(404, "NODE_NOT_FOUND", "草稿目标节点不存在")
+    path = _context_path(context, node)
+    _begin_provider_call(context)
+    reviewed = content_review.review_once(
+        session=context.session,
+        project=context.project,
+        node=node,
+        active_path=path,
+        text=draft.content,
+        mode="generate",
+        run_id=context.run.id,
+        step_id=context.current_step_id,
+    )
+    review = reviewed.review
+    draft.review_json = json.dumps(review, ensure_ascii=False)
+    context.run.prompt_tokens += reviewed.prompt_tokens or 0
+    context.run.completion_tokens += reviewed.completion_tokens or 0
+    context.session.commit()
+    return {
+        "status": "success",
+        "summary": f"语义评审完成：{review.get('status', 'unknown')}",
+        "data": {"draft_id": draft.id, "review": review},
+        "source_refs": [_ref_node(node)],
+        "warnings": [],
+        "error": None,
+    }
+
+
+def revise_content_draft(args: ReviseArgs, context: ToolContext) -> dict[str, Any]:
+    current = _resolve_draft(context, args.draft_id)
+    # 限制单 Run 自主修订次数；检查与修订分开计入工具次数。
+    if current.revision >= 2:
+        raise AppError(409, "AGENT_REVISION_LIMIT", "草稿已达到修订次数上限", False)
+    generated = generate_content_draft(
+        GenerateArgs(node_id=current.node_id, instruction=args.instruction),
+        context,
+    )
+    old = context.session.get(AgentDraft, generated["data"]["draft_id"])
+    if old is not None:
+        old.revision = current.revision + 1
+        old.source_refs_json = current.source_refs_json
+        old.manifest_json = current.manifest_json
+        context.session.commit()
+    return {
+        **generated,
+        "summary": "已按检查结果修订草稿；尚未写入正式正文",
+        "data": {**generated["data"], "revision": old.revision if old else 1},
+    }
+
+
+def create_content_proposal(args: ProposalArgs, context: ToolContext) -> dict[str, Any]:
+    draft = _resolve_draft(context, args.draft_id)
+    if not draft.checks_json:
+        raise AppError(
+            409,
+            "AGENT_CHECK_REQUIRED",
+            "建立提案前必须先运行确定性检查",
+            False,
+        )
+    try:
+        checks = json.loads(draft.checks_json)
+    except ValueError as exc:
+        raise AppError(
+            422,
+            "AGENT_CHECK_INVALID",
+            "草稿检查结果损坏，请重新检查",
+            False,
+        ) from exc
+    if not isinstance(checks, dict):
+        raise AppError(
+            422,
+            "AGENT_CHECK_INVALID",
+            "草稿检查结果格式不正确，请重新检查",
+            False,
+        )
+    if checks.get("conflicts"):
+        raise AppError(
+            409,
+            "AGENT_PROPOSAL_BLOCKED",
+            "确定性冲突尚未清零，不能建立提案",
+            False,
+        )
+    node = context.session.get(Node, draft.node_id)
+    if node is None:
+        raise AppError(404, "NODE_NOT_FOUND", "草稿目标节点不存在")
+    if content_hash(node.content) != draft.base_content_hash:
+        raise AppError(409, "AGENT_PROPOSAL_STALE", "正文已变化，草稿已过期", False)
+    stored_fingerprint = fingerprint_from_manifest(draft.manifest_json)
+    if stored_fingerprint:
+        path = _context_path(context, node)
+        current_fingerprint = context_fingerprint(
+            context.session,
+            context.project,
+            node,
+            path,
+        )
+        if current_fingerprint != stored_fingerprint:
+            raise AppError(
+                409,
+                "AGENT_CONTEXT_STALE",
+                "生成依据已经变化，请基于最新作品状态重新生成草稿",
+                False,
+            )
+    existing = context.session.scalar(
+        select(AgentProposal).where(
+            AgentProposal.run_id == context.run.id,
+            AgentProposal.status == "proposed",
+        )
+    )
+    if existing is not None:
+        return {
+            "status": "success",
+            "summary": "本运行已有待确认提案",
+            "data": {"proposal_id": existing.id, "target_node_id": node.id},
+            "source_refs": json.loads(existing.source_refs_json or "[]"),
+            "warnings": [],
+            "error": None,
+        }
+    proposal = AgentProposal(
+        run_id=context.run.id,
+        project_id=context.project.id,
+        target_type="node_content",
+        target_id=node.id,
+        action="replace_content",
+        base_content_hash=draft.base_content_hash,
+        context_fingerprint=stored_fingerprint
+        or hashlib.sha256(
+            (draft.manifest_json or "").encode("utf-8")
+        ).hexdigest(),
+        payload_json=json.dumps(
+            {"content": draft.content, "draft_id": draft.id}, ensure_ascii=False
+        ),
+        summary=args.summary,
+        source_refs_json=draft.source_refs_json,
+        status="proposed",
+        idempotency_key=f"{context.run.id}:{draft.id}",
+    )
+    context.session.add(proposal)
+    context.session.commit()
+    return {
+        "status": "success",
+        "summary": "提案已建立，等待作者确认；正式正文尚未改变",
+        "data": {"proposal_id": proposal.id, "target_node_id": node.id},
+        "source_refs": json.loads(draft.source_refs_json or "[]"),
+        "warnings": [],
+        "error": None,
+    }
+
+
+def build_registry() -> ToolRegistry:
+    return ToolRegistry(
+        [
+            ToolSpec("get_project_snapshot", "读取目标章节、路径和项目摘要", SnapshotArgs, get_project_snapshot),
+            ToolSpec("search_story", "在目标分支按关键词检索正文", SearchArgs, search_story),
+            ToolSpec("read_source", "读取目标项目正文片段", ReadArgs, read_source),
+            ToolSpec("get_story_state", "读取目标祖先链上的有效事实、关系与未回收伏笔", StateArgs, get_story_state),
+            ToolSpec("list_setting_items", "读取当前项目设定卡", SettingArgs, list_setting_items),
+            ToolSpec(
+                "generate_content_draft",
+                "生成一次正文草稿，不写入正式正文",
+                GenerateArgs,
+                generate_content_draft,
+                "draft",
+            ),
+            ToolSpec("check_content_draft", "运行确定性冲突与语言检查，不重写", CheckArgs, check_content_draft),
+            ToolSpec("review_content_draft", "执行一次语义评审，不重写", ReviewArgs, review_content_draft),
+            ToolSpec(
+                "revise_content_draft",
+                "针对当前草稿执行一次修订，不自动复检",
+                ReviseArgs,
+                revise_content_draft,
+                "draft",
+            ),
+            ToolSpec(
+                "create_content_proposal",
+                "把草稿和依据建立为待确认提案",
+                ProposalArgs,
+                create_content_proposal,
+                "content_proposal",
+            ),
+        ]
+    )
+

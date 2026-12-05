@@ -1,0 +1,273 @@
+{
+  "project": {
+    "id": "eval-project",
+    "title": "雾港钟楼",
+    "active_node_id": "node-29"
+  },
+  "nodes": [
+    {
+      "id": "node-root",
+      "parent_id": null,
+      "title": "序章",
+      "summary": "雾港开篇",
+      "content": "雾从码头漫上来，港口的灯一盏接一盏亮起。",
+      "branch": "shared"
+    },
+    {
+      "id": "node-01",
+      "parent_id": "node-root",
+      "title": "第一章 雨夜来客",
+      "summary": "陌生人携铜铃出现",
+      "content": "雨夜里，柜台下那枚铜铃忽然轻响，陌生人站在门外没有进来。",
+      "branch": "active"
+    },
+    {
+      "id": "node-02",
+      "parent_id": "node-01",
+      "title": "第二章 旧信",
+      "summary": "旧信引出往事",
+      "content": "林默拆开旧信，纸页间落下一撮潮湿的灰。",
+      "branch": "active"
+    },
+    {
+      "id": "node-03",
+      "parent_id": "node-02",
+      "title": "第三章 雨幕",
+      "summary": "雨势阻路",
+      "content": "雨夜封住了石阶，来客只好在铺子里等天亮。",
+      "branch": "active"
+    },
+    {
+      "id": "node-04",
+      "parent_id": "node-03",
+      "title": "第四章 门外的人",
+      "summary": "来客身份未明",
+      "content": "来客摘下礼帽，却没有抬头，只问钟楼是否还在报时。",
+      "branch": "active"
+    },
+    {
+      "id": "node-05",
+      "parent_id": "node-04",
+      "title": "第五章 主角失踪",
+      "summary": "林默第一次被称作主角",
+      "content": "主角林默失踪前，把钥匙压在账本下面。",
+      "branch": "active"
+    },
+    {
+      "id": "node-06",
+      "parent_id": "node-05",
+      "title": "第六章 空屋",
+      "summary": "失踪现场",
+      "content": "空屋里只剩炉火和一张写着失踪日期的船票。",
+      "branch": "active"
+    },
+    {
+      "id": "node-07",
+      "parent_id": "node-06",
+      "title": "第七章 父亲",
+      "summary": "父亲留下的话",
+      "content": "父亲临行前说过，钟楼的地下室从来没有钥匙。",
+      "branch": "active"
+    },
+    {
+      "id": "node-08",
+      "parent_id": "node-07",
+      "title": "第八章 深夜钟声",
+      "summary": "异常钟声",
+      "content": "凌晨两点，停摆十年的钟突然响了一声。",
+      "branch": "active"
+    },
+    {
+      "id": "node-09",
+      "parent_id": "node-08",
+      "title": "第九章 店门",
+      "summary": "店门被人从外面锁住",
+      "content": "店门被从外面反锁，门槛上留下湿泥。",
+      "branch": "active"
+    },
+    {
+      "id": "node-10",
+      "parent_id": "node-09",
+      "title": "第十章 房东",
+      "summary": "房东拒绝解释",
+      "content": "房东把租金收据撕掉，说那间仓库十年前就封了。",
+      "branch": "active"
+    },
+    {
+      "id": "node-11",
+      "parent_id": "node-10",
+      "title": "第十一章 离站",
+      "summary": "火车站方向",
+      "content": "去火车站的路被潮水淹了一半。",
+      "branch": "active"
+    },
+    {
+      "id": "node-12",
+      "parent_id": "node-11",
+      "title": "第十二章 红绳",
+      "summary": "红绳系住信封",
+      "content": "红绳缠了三圈，结法却像母亲旧衣箱上的绳结。",
+      "branch": "active"
+    },
+    {
+      "id": "node-13",
+      "parent_id": "node-12",
+      "title": "第十三章 照片",
+      "summary": "照片里的钟楼",
+      "content": "照片背面写着拍摄日期，墙上的人却被剪掉了。",
+      "branch": "active"
+    },
+    {
+      "id": "node-14",
+      "parent_id": "node-13",
+      "title": "第十四章 借伞",
+      "summary": "借伞留下线索",
+      "content": "守店人把一把黑伞递给他，伞柄刻着旧地址。",
+      "branch": "active"
+    },
+    {
+      "id": "node-15",
+      "parent_id": "node-14",
+      "title": "第十五章 守夜人",
+      "summary": "守夜人交出一段口供",
+      "content": "守夜人承认那晚替人开过钟楼侧门。",
+      "branch": "active"
+    },
+    {
+      "id": "node-21",
+      "parent_id": "node-15",
+      "title": "第二十一章 父辈",
+      "summary": "父辈旧事",
+      "content": "父辈们共用过同一张航海证。",
+      "branch": "active"
+    },
+    {
+      "id": "node-22",
+      "parent_id": "node-21",
+      "title": "第二十二章 钟摆",
+      "summary": "钟摆停住",
+      "content": "钟摆在风里停了整整三分钟。",
+      "branch": "active"
+    },
+    {
+      "id": "node-23",
+      "parent_id": "node-22",
+      "title": "第二十三章 账店",
+      "summary": "账店旧址",
+      "content": "账店旧址只剩一堵贴着旧账页的墙。",
+      "branch": "active"
+    },
+    {
+      "id": "node-26",
+      "parent_id": "node-23",
+      "title": "第二十六章 红线",
+      "summary": "红线图",
+      "content": "红线在海图上绕开灯塔，直指北岸。",
+      "branch": "active"
+    },
+    {
+      "id": "node-27",
+      "parent_id": "node-26",
+      "title": "第二十七章 灯塔照影",
+      "summary": "灯塔光束",
+      "content": "灯塔的光只照到雾边，照不到码头。",
+      "branch": "active"
+    },
+    {
+      "id": "node-28",
+      "parent_id": "node-27",
+      "title": "第二十八章 夜人",
+      "summary": "夜里的人影",
+      "content": "夜人沿着防波堤走，没有留下脚印。",
+      "branch": "active"
+    },
+    {
+      "id": "node-29",
+      "parent_id": "node-28",
+      "title": "第二十九章 锁门",
+      "summary": "当前版本不再提铜铃",
+      "content": "门锁坏了，屋里没有铃声，只有风。",
+      "branch": "active"
+    },
+    {
+      "id": "node-16",
+      "parent_id": "node-root",
+      "title": "支线一 铜铃",
+      "summary": "非活动分支里的铜铃",
+      "content": "支线里的铜铃被埋在砖缝下。",
+      "branch": "inactive"
+    },
+    {
+      "id": "node-17",
+      "parent_id": "node-16",
+      "title": "支线二 旧信",
+      "summary": "非活动分支里的旧信",
+      "content": "另一封旧信写着姐姐的乳名。",
+      "branch": "inactive"
+    },
+    {
+      "id": "node-18",
+      "parent_id": "node-17",
+      "title": "支线三 来客",
+      "summary": "非活动分支里的来客",
+      "content": "来客在码头等了三天，没有敲店门。",
+      "branch": "inactive"
+    },
+    {
+      "id": "node-19",
+      "parent_id": "node-18",
+      "title": "支线四 雨夜",
+      "summary": "非活动分支的雨夜",
+      "content": "雨夜之后，海鸥集体飞离了港口。",
+      "branch": "inactive"
+    },
+    {
+      "id": "node-20",
+      "parent_id": "node-19",
+      "title": "支线五 失踪",
+      "summary": "非活动分支的失踪案",
+      "content": "失踪名单上多了一个没有姓氏的人。",
+      "branch": "inactive"
+    },
+    {
+      "id": "node-24",
+      "parent_id": "node-20",
+      "title": "支线六 房东",
+      "summary": "非活动分支的房东",
+      "content": "房东说仓库的钥匙曾经挂在厨房。",
+      "branch": "inactive"
+    },
+    {
+      "id": "node-25",
+      "parent_id": "node-24",
+      "title": "支线七 车站",
+      "summary": "非活动分支的车站",
+      "content": "车站的售票口贴着停运公告。",
+      "branch": "inactive"
+    },
+    {
+      "id": "node-30",
+      "parent_id": "node-25",
+      "title": "支线八 空门",
+      "summary": "当前版本不再提来客",
+      "content": "门外只有风，没有脚步声。",
+      "branch": "inactive"
+    }
+  ],
+  "revisions": [
+    {
+      "id": "revision-node-29-v1",
+      "node_id": "node-29",
+      "title": "第二十九章 铃声",
+      "summary": "旧版本提到铜铃",
+      "content": "旧版本的结尾里，铜铃在柜底响了第二次。"
+    },
+    {
+      "id": "revision-node-30-v1",
+      "node_id": "node-30",
+      "title": "支线八 门外",
+      "summary": "旧版本提到来客",
+      "content": "旧版本的门外，来客留下了一只湿手套。"
+    }
+  ]
+}

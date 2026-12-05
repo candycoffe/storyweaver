@@ -51,6 +51,15 @@ class Settings(BaseSettings):
     # AI 调用：全局并发上限与单次请求总时限（秒）。
     ai_max_concurrency: int = 2
     ai_request_deadline_seconds: int = 300
+    # 测试可把 Agent 执行放在请求内，避免临时库线程竞态；生产默认后台。
+    agent_inline: bool = False
+    # 单次 provider 超时 300 秒后再留 60 秒宽限；看门狗只处理无心跳 Run。
+    agent_run_stale_seconds: int = 360
+    agent_watchdog_interval_seconds: int = 60
+    # provider 协议原文单 Run 上限；触顶后停止并保存 partial，不静默压缩。
+    # 中文通常先触发字符上限，UTF-8 字节上限用于覆盖高字节字符。
+    agent_transcript_max_chars: int = 60000
+    agent_transcript_max_bytes: int = 240000
     upload_dir: str = str(_BACKEND_DIR / "data" / "uploads")
 
 

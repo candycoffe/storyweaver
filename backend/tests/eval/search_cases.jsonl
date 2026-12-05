@@ -1,0 +1,41 @@
+{"id": "search-01", "query": "铜铃", "expected_node": "node-01", "critical": true, "area": "exact", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-02", "query": "旧信", "expected_node": "node-02", "critical": true, "area": "exact", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-03", "query": "雨夜", "expected_node": "node-03", "critical": false, "area": "exact", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-04", "query": "来客", "expected_node": "node-04", "critical": true, "area": "exact", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-05", "query": "主角", "expected_node": "node-05", "critical": false, "area": "alias", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-06", "query": "失踪", "expected_node": "node-06", "critical": true, "area": "exact", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-07", "query": "父亲", "expected_node": "node-07", "critical": false, "area": "alias", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-08", "query": "钟声", "expected_node": "node-08", "critical": false, "area": "exact", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-09", "query": "店门", "expected_node": "node-09", "critical": false, "area": "exact", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-10", "query": "房东", "expected_node": "node-10", "critical": false, "area": "alias", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-11", "query": "火车站", "expected_node": "node-11", "critical": false, "area": "exact", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-12", "query": "红绳", "expected_node": "node-12", "critical": true, "area": "exact", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-13", "query": "照片", "expected_node": "node-13", "critical": false, "area": "exact", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-14", "query": "伞", "expected_node": "node-14", "critical": false, "area": "two-char", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-15", "query": "守夜人", "expected_node": "node-15", "critical": false, "area": "exact", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-16", "query": "铜铃", "expected_node": "node-16", "critical": true, "area": "exact", "branch": "inactive", "context_node": "node-30", "expected_source_kind": "current"}
+{"id": "search-17", "query": "旧信", "expected_node": "node-17", "critical": true, "area": "exact", "branch": "inactive", "context_node": "node-30", "expected_source_kind": "current"}
+{"id": "search-18", "query": "来客", "expected_node": "node-18", "critical": true, "area": "exact", "branch": "inactive", "context_node": "node-30", "expected_source_kind": "current"}
+{"id": "search-19", "query": "雨夜", "expected_node": "node-19", "critical": false, "area": "exact", "branch": "inactive", "context_node": "node-30", "expected_source_kind": "current"}
+{"id": "search-20", "query": "失踪", "expected_node": "node-20", "critical": true, "area": "exact", "branch": "inactive", "context_node": "node-30", "expected_source_kind": "current"}
+{"id": "search-21", "query": "父", "expected_node": "node-21", "critical": false, "area": "one-char", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-22", "query": "钟", "expected_node": "node-22", "critical": false, "area": "one-char", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-23", "query": "店", "expected_node": "node-23", "critical": false, "area": "one-char", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-24", "query": "房东", "expected_node": "node-24", "critical": false, "area": "alias", "branch": "inactive", "context_node": "node-30", "expected_source_kind": "current"}
+{"id": "search-25", "query": "车站", "expected_node": "node-25", "critical": false, "area": "two-char", "branch": "inactive", "context_node": "node-30", "expected_source_kind": "current"}
+{"id": "search-26", "query": "红", "expected_node": "node-26", "critical": true, "area": "one-char", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-27", "query": "照", "expected_node": "node-27", "critical": false, "area": "one-char", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-28", "query": "夜人", "expected_node": "node-28", "critical": false, "area": "substring", "branch": "active", "context_node": "node-29", "expected_source_kind": "current"}
+{"id": "search-29", "query": "铜铃", "expected_node": "node-29", "critical": true, "area": "old-version", "branch": "active", "context_node": "node-29", "expected_source_kind": "historical_revision"}
+{"id": "search-30", "query": "来客", "expected_node": "node-30", "critical": true, "area": "old-version", "branch": "inactive", "context_node": "node-30", "expected_source_kind": "historical_revision"}
+{"id": "hard-ambiguous-zhong", "query": "钟", "expected_node": "node-08", "context_node": "node-29", "branch": "active", "area": "hard-ambiguous", "critical": true, "hard": true, "note": "「钟」在活动链命中 5 个节点；目标不是第一条，靠 LIKE 命中顺序就能过"}
+{"id": "hard-ambiguous-men", "query": "门", "expected_node": "node-01", "context_node": "node-01", "branch": "active", "area": "hard-ambiguous", "critical": true, "hard": true, "note": "「门」在整部作品命中多处；从第一章自身作用域检索只应覆盖其本人"}
+{"id": "hard-ambiguous-yaoshi", "query": "钥匙", "expected_node": "node-07", "context_node": "node-29", "branch": "active", "area": "hard-ambiguous", "critical": false, "hard": true, "note": "「钥匙」在 node-05/07 都出现；期望的是交代规则的父辈说明"}
+{"id": "hard-branch-isolation-yu", "query": "雨", "expected_node": "node-03", "context_node": "node-29", "branch": "active", "area": "hard-branch-isolation", "critical": true, "hard": true, "note": "支线 node-19 也含「雨」；活动链检索不得把支线内容带进来"}
+{"id": "hard-branch-isolation-men", "query": "门", "expected_node": "node-30", "context_node": "node-30", "branch": "inactive", "area": "hard-branch-isolation", "critical": false, "hard": true, "note": "反向验证：切到支线后，检索必须只在支线内，不回到活动链"}
+{"id": "hard-alias-tongling", "query": "铜铃", "expected_node": "node-01", "context_node": "node-01", "branch": "active", "area": "hard-alias", "critical": true, "hard": true, "note": "从第一章自身作用域检索，验证 scope=自身时不误取支线的同词条目"}
+{"id": "hard-old-version-guide", "query": "柜底", "expected_node": "node-29", "context_node": "node-29", "branch": "active", "area": "hard-old-version", "critical": true, "hard": true, "expected_source_kind": "historical_revision", "note": "「柜底」只在 node-29 的历史版本里；当前正文不含，必须靠历史版本命中"}
+{"id": "hard-rare-beacon", "query": "灯塔", "expected_node": "node-27", "context_node": "node-29", "branch": "active", "area": "hard-rare", "critical": false, "hard": true, "note": "低频词但两处出现（node-26/27），考验同词不同章节时的取舍"}
+{"id": "empty-missing-word", "query": "潜水艇", "context_node": "node-29", "branch": "active", "area": "negative", "critical": true, "expected_empty": true, "note": "整部作品没有这个词；返回结果即为误报"}
+{"id": "empty-out-of-branch", "query": "乳名", "context_node": "node-29", "branch": "active", "area": "negative", "critical": true, "expected_empty": true, "note": "「乳名」只在支线 node-17；活动链内必须为空，否则是越界检索"}
+{"id": "empty-on-self-scope", "query": "售票口", "context_node": "node-01", "branch": "active", "area": "negative", "critical": false, "expected_empty": true, "note": "「售票口」只在支线 node-25；从第一章作用域检索应为空"}

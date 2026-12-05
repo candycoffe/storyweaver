@@ -123,9 +123,17 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 - **v1.0.1 · 故事事实预览就地重新生成（2026-12-01，设计说明 12.15）**：`components/setup/generation-preview-dialog.tsx` 新增可选 `onRegenerate` / `isRegenerating` / `regenerateError`，弹窗底部左侧加「重新生成」（与「取消 / 应用所选」同一行等高）；结果只替换弹窗内容，不写库、不重存表单；新结果以 `previewVersion` 作 key 重挂载，清掉上一轮编辑与勾选；失败留弹窗内提示且不关闭。设置页新增 `handleRegenerateBible`（`story-bible:generate`）与 `handleRegenerateSync`（`story-bible:sync`）。后端无改动，仍 **360 passed**；前端 build/lint 通过（8 条既有 warning，无新增）；Edge E2E 主流程 14/14、同步正文 12/12、失败注入 7/7，console 错误 0、失败请求 0。
 
+- **v1.2.0 · 上下文契约统一 + Agent 快照 + 检索抽取 + 版本恢复（2026-12-05）**：按 `docs/产品优化与Agent上下文实施方案.md` 做可演示纵切（评审 B6：原方案 94–147 PD 与单人项目错配，不按全量排期）。
+  - **C0**：新建 `backend/app/llm/context_manifest.py` 作为 `ContextBlock`/`ContextManifest` 唯一实现（manifest v2、`cjk-v1` token 估算、稳定 reason code、清单编解码 + 旧格式升级）；`context_pack.py` 改为复用并给全部块补齐 `kind/source_type/source_id/path_id/source_refs`；新增 `excluded_block_ids`（作者排除只影响本次装配）；`ContextBlockRead` 同步扩展全字段。
+  - **C1**：新增 `agent_context_snapshots`（只追加）；草稿与快照**同事务**、`manifest_json` **逐字节相同**；新增 `GET /agent/runs/{run_id}/context` 与 `GET /agent/context/{snapshot_id}`，`stale` 复用提案的 `context_fingerprint`；前端上下文检查面板。
+  - **C4**：检索抽为 `backend/app/services/retrieval.py`（可脱离 Agent 单测）；检索集 30 → **41 条**（8 难例 + 3 负样本）；评测校验改「下限 + family 覆盖度 + 难例/负样本下限」，新增 `hard_recall_at_5` / `negative_pass_rate`。
+  - **S1**：`POST /nodes/{id}/revisions/{revision_id}:restore`（恢复=再写一次，旧版本保留、可再撤销）；前端版本历史面板。
+  - **修掉真实缺陷**：`node_revisions.created_at` 只到秒，同秒内「新的在前」靠随机 UUID 排序会错序 → 新增 `seq` 写入序号 + 旧库补列。
+  - 后端 **535 passed**；前端 build 通过、lint 0 error / 11 既有 warning；评测 dry-run Recall@5 / 难例 / 负样本均 100%。
+
 ## 协作规则
 
-- 版本号（2026-12-01 起）：当前 **v1.1.0**（`git tag v1.1.0`）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
+- 版本号（2026-12-01 起）：当前 **v1.2.0**（三处已同步；尚未 commit / 打 tag）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
 - 用户确认后才 commit；未确认的改动留在工作区。
 - 动手前先读设计说明；先给计划，确认后再改代码。
 - 不自行扩大范围；要加功能先问。

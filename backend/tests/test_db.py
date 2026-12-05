@@ -44,6 +44,15 @@ EXPECTED_TABLES = {
     "outline_items",
     # 12.15 后台分批拆镜
     "shot_plan_jobs",
+    # Agent runtime
+    "agent_conversations",
+    "agent_messages",
+    "agent_runs",
+    "agent_run_steps",
+    "agent_proposals",
+    "agent_drafts",
+    # C1：每次草稿生成的上下文快照（只追加）
+    "agent_context_snapshots",
 }
 
 
@@ -350,4 +359,47 @@ def test_init_db_adds_outline_item_to_old_nodes_table(tmp_path: Path) -> None:
             text("SELECT outline_item_id FROM nodes WHERE id = 'n1'")
         ).scalar_one()
         assert value is None
+    engine.dispose()
+
+
+def test_init_db_adds_agent_attribution_to_legacy_llm_calls(tmp_path: Path) -> None:
+    """旧库仅补 Agent 归因列；旧调用和 Agent 新表都可用的兼容契约。"""
+    engine = create_engine_for(f"sqlite:///{(tmp_path / 'old-llm.db').as_posix()}")
+    with engine.begin() as connection:
+        connection.execute(
+            text(
+                "CREATE TABLE projects ("
+                "id TEXT PRIMARY KEY, title TEXT NOT NULL, inspiration TEXT, theme TEXT, "
+                "writing_style_json TEXT, visual_style_json TEXT, story_bible_json TEXT, "
+                "active_node_id TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)"
+            )
+        )
+        connection.execute(
+            text(
+                "CREATE TABLE llm_calls ("
+                "id TEXT PRIMARY KEY, project_id TEXT, endpoint TEXT NOT NULL, "
+                "model TEXT NOT NULL, prompt_tokens INTEGER, completion_tokens INTEGER, "
+                "cost_estimate REAL, latency_ms INTEGER, status TEXT NOT NULL, "
+                "error_message TEXT, created_at TEXT NOT NULL)"
+            )
+        )
+        connection.execute(
+            text(
+                "INSERT INTO llm_calls "
+                "(id, endpoint, model, status, created_at) "
+                "VALUES ('old-call', 'old', 'old-model', 'success', '2026-01-01T00:00:00Z')"
+            )
+        )
+
+    init_db(engine)
+    init_db(engine)
+    inspector = inspect(engine)
+    columns = {column["name"] for column in inspector.get_columns("llm_calls")}
+    assert {"run_id", "step_id"}.issubset(columns)
+    assert "agent_runs" in set(inspector.get_table_names())
+    with engine.begin() as connection:
+        row = connection.execute(
+            text("SELECT id, run_id, step_id FROM llm_calls WHERE id = 'old-call'")
+        ).one()
+        assert tuple(row) == ("old-call", None, None)
     engine.dispose()

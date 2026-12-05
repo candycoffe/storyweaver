@@ -7,7 +7,7 @@ provider 只负责发请求和返回原始文本；JSON 解析、重试与日志
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 
 @dataclass(frozen=True)
@@ -48,3 +48,14 @@ class LLMProvider(Protocol):
         thinking: bool | None = None,
     ) -> LLMResult:
         """生成 JSON 文本；`task` 用于 fake provider 选择固定响应。"""
+
+    def generate_agent_decision(
+        self,
+        *,
+        system: str,
+        messages: list[dict[str, Any]],
+        max_tokens: int,
+        temperature: float | None = None,
+        thinking: bool | None = None,
+    ) -> LLMResult:
+        """返回一次完整 transcript 的 Agent 决策 JSON。"""

@@ -1,4 +1,4 @@
-"""ContextPack 装配（设计说明 12.4）。
+"""ContextPack 装配（设计说明 12.4；方案 §4.3 统一上下文契约）。
 
 优先级与压缩顺序：
 
@@ -9,7 +9,9 @@
 
 预算只统计可删内容（P2 + P3，默认 20000 字），P0/P1 不计入；
 超限先按「最旧章 → 较新章」删前 3 章，全部删完再丢 P3。
-每次装配输出 `context_manifest`（每块 chars/source/revision），可追溯。
+每次装配输出 `context_manifest`；块结构统一由
+`app.llm.context_manifest.ContextBlock` 提供（含 reason / hash / tokens），
+正文生成与 Agent 草稿共用同一套序列化，不再各自维护一份清单。
 """
 
 from __future__ import annotations
@@ -22,6 +24,23 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.llm.context import build_content_prompt
+from app.llm.context_manifest import (
+    KIND_CANON,
+    KIND_CHAPTER_TEXT,
+    KIND_INTENT,
+    KIND_LEDGER,
+    KIND_OUTLINE,
+    KIND_OVERLAY,
+    KIND_SETTINGS,
+    KIND_STYLE,
+    KIND_TARGET,
+    REASON_BUDGET,
+    REASON_EMPTY,
+    REASON_INCLUDED,
+    ContextBlock,
+    estimate_tokens,
+    path_id_of,
+)
 from app.llm.generation_settings import (
     apply_generation_settings,
     render_generation_settings,
@@ -34,34 +53,20 @@ from app.schemas import GenerationSettings, load_json, load_json_value
 from app.services import ledger, outline
 from app.services.ledger_patch import LedgerOverlay
 
+__all__ = [
+    "ADJACENT_CHAPTERS",
+    "ContentContext",
+    "ContextBlock",
+    "build_content_context",
+    "fit_context_user",
+    "render_adjacent_block",
+    "render_adjacent_chapters",
+    "render_event_block",
+    "render_fact_block",
+    "render_relation_block",
+]
+
 ADJACENT_CHAPTERS = 3
-
-
-@dataclass
-class ContextBlock:
-    """一个可追溯的上下文块。"""
-
-    id: str
-    priority: int
-    label: str
-    text: str
-    source: str
-    revision: str | None = None
-    dropped: bool = False
-    # 生成期台账补丁块：只对本次生效，预览与排查时与正式台账区分。
-    temporary: bool = False
-
-    def as_dict(self) -> dict[str, Any]:
-        return {
-            "id": self.id,
-            "priority": self.priority,
-            "label": self.label,
-            "chars": len(self.text),
-            "source": self.source,
-            "revision": self.revision,
-            "dropped": self.dropped,
-            "temporary": self.temporary,
-        }
 
 
 @dataclass
@@ -79,13 +84,23 @@ class ContentContext:
     rebuild_user: Callable[[int, bool, bool], str] | None = field(
         default=None, repr=False
     )
+    # 装配时固定的路径标识与目标节点；快照据此判断"同一条分支"。
+    path_id: str | None = None
+    target_node_id: str | None = None
 
     @property
     def total_chars(self) -> int:
         return len(self.system) + len(self.user)
 
+    @property
+    def total_estimated_tokens(self) -> int:
+        return sum(estimate_tokens(block.text) for block in self.blocks)
+
     def manifest(self) -> list[dict[str, Any]]:
         return [block.as_dict() for block in self.blocks]
+
+    def block(self, block_id: str) -> ContextBlock | None:
+        return next((item for item in self.blocks if item.id == block_id), None)
 
 
 def _node_label(path: list[Node], node_id: str | None) -> str:
@@ -263,6 +278,17 @@ def render_adjacent_chapters(
     return sections, prior[-1].updated_at
 
 
+def render_adjacent_sources(active_path: list[Node], node: Node) -> list[Node]:
+    """与 `render_adjacent_chapters` 同一取数口径，返回源节点（供 source_refs）。"""
+    index = next(
+        (i for i, item in enumerate(active_path) if item.id == node.id),
+        len(active_path),
+    )
+    return [
+        item for item in active_path[:index] if (item.content or "").strip()
+    ][-ADJACENT_CHAPTERS:]
+
+
 def _adjacent_text(chapters: list[str], keep: int) -> str:
     """保留最新 keep 章；keep=0 表示整块不注入。"""
     if keep <= 0 or not chapters:
@@ -292,11 +318,14 @@ def build_content_context(
     settings: GenerationSettings | None = None,
     budget_chars: int | None = None,
     overlay: LedgerOverlay | None = None,
+    excluded_block_ids: list[str] | None = None,
 ) -> ContentContext:
     """装配正文生成的 P0–P3 上下文；超过预算时按优先级降级。
 
     `overlay` 是方向补丁的一次性台账基线；传入时事实/关系/事件按补丁版本
     注入，并额外生成 `temporary=true` 的补丁块；不传时行为与旧版一致。
+    `excluded_block_ids` 是作者在本次上下文里主动排除的来源（方案 §4.3
+    `excludes`）；排除只影响本次装配，不写库、不跨 Run 延续。
     """
     budget = budget_chars or get_settings().context_budget_chars
     resolved_settings = resolve_generation_settings(project, settings)
@@ -318,18 +347,23 @@ def build_content_context(
     overlay_text = overlay.prompt_text() if overlay is not None else ""
     # 12.14：本章所属大纲是方向不是锁死，放 P0（不占可删预算）；没有大纲时不注入。
     outline_text = ""
+    outline_item_id: str | None = None
     outline_items = outline.list_items(session, project.id)
     if outline_items:
         current_item = outline.resolve_current_item(outline_items, active_path, node)
         if current_item is not None:
             outline_text = render_outline_context(outline_items, current_item)
+            outline_item_id = current_item.id
     ledger_block = "\n\n".join(
         part
         for part in (fact_text, relation_text, overlay_text, outline_text)
         if part
     )
     chapters, adjacent_revision = render_adjacent_chapters(active_path, node)
+    chapter_nodes = render_adjacent_sources(active_path, node)
     settings_text = render_generation_settings(session, project, settings)
+    path_id = path_id_of([item.id for item in active_path])
+    excluded = {item for item in (excluded_block_ids or []) if item}
 
     def build_user_for(
         keep: int, include_settings: bool, omit_source: bool = False
@@ -404,6 +438,30 @@ def build_content_context(
         if part
     )
 
+    def adjacency_refs(keep: int) -> list[dict[str, Any]]:
+        chosen = chapter_nodes[-keep:] if keep > 0 else []
+        return [
+            {
+                "type": "node",
+                "node_id": item.id,
+                "title": item.title,
+                "revision": item.updated_at,
+            }
+            for item in chosen
+        ]
+
+    # 台账块只有 summary 级来源引用；正文证据仍由 read_source / 台账页回看。
+    ledger_refs = [
+        {"type": "narrative_fact", "id": item.id, "subject": item.subject_name}
+        for item in valid_facts
+    ] + [
+        {"type": "character_relation", "id": item.id}
+        for item in valid_relations
+    ] + [
+        {"type": "narrative_event", "id": item.id, "kind": item.kind}
+        for item in open_events
+    ]
+
     blocks = [
         ContextBlock(
             id="story_facts",
@@ -411,7 +469,12 @@ def build_content_context(
             label="故事事实",
             text=story_facts_text,
             source="story_bible",
+            kind=KIND_CANON,
+            source_type="project",
+            source_id=project.id,
             revision=project.updated_at,
+            path_id=path_id,
+            source_refs=[{"type": "project", "id": project.id, "field": "story_bible"}],
         ),
         ContextBlock(
             id="path_facts",
@@ -419,7 +482,15 @@ def build_content_context(
             label="当前路径摘要",
             text=path_facts_text,
             source="nodes",
+            kind=KIND_CANON,
+            source_type="node_path",
+            source_id=node.id,
             revision=node.updated_at,
+            path_id=path_id,
+            source_refs=[
+                {"type": "node", "node_id": item.id, "title": item.title}
+                for item in active_path
+            ],
         ),
         ContextBlock(
             id="ledger_facts",
@@ -427,6 +498,20 @@ def build_content_context(
             label="有效事实",
             text=fact_text,
             source="narrative_facts",
+            kind=KIND_LEDGER,
+            source_type="narrative_fact",
+            source_id=None,
+            path_id=path_id,
+            source_refs=[
+                {
+                    "type": "narrative_fact",
+                    "id": item.id,
+                    "subject": item.subject_name,
+                    "valid_from_node": item.valid_from_node,
+                    "valid_to_node": item.valid_to_node,
+                }
+                for item in valid_facts
+            ],
         ),
         ContextBlock(
             id="ledger_relations",
@@ -434,6 +519,13 @@ def build_content_context(
             label="人物关系",
             text=relation_text,
             source="character_relations",
+            kind=KIND_LEDGER,
+            source_type="character_relation",
+            path_id=path_id,
+            source_refs=[
+                {"type": "character_relation", "id": item.id}
+                for item in valid_relations
+            ],
         ),
         ContextBlock(
             id="open_events",
@@ -441,6 +533,13 @@ def build_content_context(
             label="未回收伏笔与转折",
             text=event_text,
             source="narrative_events",
+            kind=KIND_LEDGER,
+            source_type="narrative_event",
+            path_id=path_id,
+            source_refs=[
+                {"type": "narrative_event", "id": item.id, "kind": item.kind}
+                for item in open_events
+            ],
         ),
         ContextBlock(
             id="style_contract",
@@ -448,7 +547,14 @@ def build_content_context(
             label="文风合同",
             text=system,
             source="writing_style",
+            kind=KIND_STYLE,
+            source_type="project",
+            source_id=project.id,
             revision=project.updated_at,
+            path_id=path_id,
+            source_refs=[
+                {"type": "project", "id": project.id, "field": "writing_style"}
+            ],
         ),
         ContextBlock(
             id="current_node",
@@ -456,7 +562,14 @@ def build_content_context(
             label="当前节点",
             text=node_text,
             source="nodes",
+            kind=KIND_TARGET,
+            source_type="node",
+            source_id=node.id,
             revision=node.updated_at,
+            path_id=path_id,
+            source_refs=[
+                {"type": "node", "node_id": node.id, "title": node.title}
+            ],
         ),
         ContextBlock(
             id="intent",
@@ -464,6 +577,10 @@ def build_content_context(
             label="本次意图/方向/禁令",
             text=intent_text,
             source="request",
+            kind=KIND_INTENT,
+            source_type="request",
+            path_id=path_id,
+            source_refs=[],
         ),
         ContextBlock(
             id="adjacent_chapters",
@@ -471,8 +588,14 @@ def build_content_context(
             label="前 3 章全文",
             text=adjacent_text,
             source="nodes",
+            kind=KIND_CHAPTER_TEXT,
+            source_type="node_revision",
             revision=adjacent_revision,
             dropped=adjacent_dropped,
+            reason=REASON_BUDGET if adjacent_dropped else REASON_INCLUDED,
+            truncated=adjacent_dropped,
+            path_id=path_id,
+            source_refs=adjacency_refs(selected_keep),
         ),
         ContextBlock(
             id="generation_settings",
@@ -480,7 +603,18 @@ def build_content_context(
             label="本次参考与边界",
             text=settings_text,
             source="generation_settings",
+            kind=KIND_SETTINGS,
+            source_type="generation_settings",
+            path_id=path_id,
             dropped=settings_dropped,
+            reason=(
+                REASON_BUDGET
+                if settings_dropped
+                else REASON_EMPTY
+                if not settings_text
+                else REASON_INCLUDED
+            ),
+            source_refs=[],
         ),
     ]
     if overlay_text:
@@ -497,7 +631,11 @@ def build_content_context(
                 label="生成期台账补丁（临时）",
                 text=overlay_text,
                 source="ledger_patch",
+                kind=KIND_OVERLAY,
+                source_type="ledger_patch",
                 temporary=True,
+                path_id=path_id,
+                source_refs=[{"type": "ledger_patch", "temporary": True}],
             ),
         )
     if outline_text:
@@ -509,8 +647,27 @@ def build_content_context(
                 label="本章所属大纲",
                 text=outline_text,
                 source="outline_items",
+                kind=KIND_OUTLINE,
+                source_type="outline_item",
+                source_id=outline_item_id,
+                path_id=path_id,
+                source_refs=(
+                    [{"type": "outline_item", "id": outline_item_id}]
+                    if outline_item_id
+                    else []
+                ),
             ),
         )
+
+    # 作者排除：把对应块标成未注入并写明原因，而不是从清单里删掉——
+    # 删掉会让"我排除了什么"在审计里消失。空块同理记 empty_source。
+    for block in blocks:
+        if block.id in excluded:
+            block.mark_dropped(REASON_AUTHOR_EXCLUDE)
+            block.text = ""
+        elif not block.dropped and not (block.text or "").strip():
+            block.reason = REASON_EMPTY
+
     return ContentContext(
         system=system,
         user=user,
@@ -520,6 +677,8 @@ def build_content_context(
         settings_text=settings_text,
         removable_budget=budget,
         rebuild_user=build_user_for,
+        path_id=path_id,
+        target_node_id=node.id,
     )
 
 
@@ -551,12 +710,21 @@ def _apply_context_fit(
                     label="重写指令",
                     text=instruction,
                     source="request",
+                    kind=KIND_INTENT,
+                    source_type="request",
+                    path_id=context.path_id,
                 )
             )
         else:
             rewrite.text = instruction
     elif rewrite is not None:
         context.blocks.remove(rewrite)
+    if keep < len(context.adjacent_chapters) or settings_dropped:
+        for block in context.blocks:
+            if block.id == "adjacent_chapters" and block.dropped:
+                block.reason = REASON_BUDGET
+            elif block.id == "generation_settings" and block.dropped:
+                block.reason = REASON_BUDGET
     context.degraded = (
         context.degraded
         or keep < len(context.adjacent_chapters)

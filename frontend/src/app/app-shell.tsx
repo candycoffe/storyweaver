@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   ArrowLeft,
+  Bot,
   BookOpen,
   ChevronDown,
   Circle,
@@ -16,6 +17,7 @@ import {
 } from 'react-router-dom'
 
 import { useProject } from '@/api/projects'
+import { AgentPanel } from '@/components/agent/agent-panel'
 import { GenerationSettingsDialog } from '@/components/generation/generation-settings-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -128,6 +130,7 @@ function ProjectShell() {
   const { data: project, isPending, isError, isFetching } = useProject(projectId)
   const { override } = useGenerationSettingsActions()
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [agentOpen, setAgentOpen] = useState(false)
   const { openHelp } = useHelp()
   const currentStep = findStepByPath(location.pathname, projectId)
 
@@ -159,6 +162,18 @@ function ProjectShell() {
             <StepSelect projectId={projectId} currentIndex={currentStep?.index ?? null} />
 
             <div className="flex shrink-0 items-center gap-0.5">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setAgentOpen((value) => !value)}
+                aria-label="打开创作 Agent"
+                aria-expanded={agentOpen}
+                className="px-2 text-primary"
+              >
+                <Bot aria-hidden="true" />
+                <span className="hidden lg:inline">创作 Agent</span>
+              </Button>
               <Button
                 type="button"
                 variant="ghost"
@@ -247,6 +262,11 @@ function ProjectShell() {
           projectId={projectId}
         />
       ) : null}
+      <AgentPanel
+        projectId={projectId}
+        open={agentOpen}
+        onOpenChange={setAgentOpen}
+      />
     </div>
   )
 }

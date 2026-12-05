@@ -529,6 +529,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/{node_id}/revisions/{revision_id}:restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Node Revision
+         * @description 把历史版本恢复为新版本。
+         *
+         *     恢复是「再写一次」而不是「回滚」：被恢复的旧版本本身保持不变，当前
+         *     正文作为新版本入栈，因此恢复动作同样可被再次恢复。写入仍走
+         *     `content_save`，台账同步、版本记录和门禁语义与手动保存完全一致。
+         */
+        post: operations["restore_node_revision_api_v1_nodes__node_id__revisions__revision_id__restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{node_id}": {
         parameters: {
             query?: never;
@@ -548,16 +572,7 @@ export interface paths {
         head?: never;
         /**
          * Update Node
-         * @description 改标题/摘要/核心/正文/写作模式/排序/画布位置。
-         *
-         *     12.11：可选的 `ledger_patch` 随最终正文一起提交：后端重算 hash、用最终
-         *     正文复检冲突，同一事务写正文 + `node_revisions` + 补丁（事件/事实/关系）。
-         *
-         *     12.12 两条通道：
-         *     - `ledger_sync="gate"`：先提取台账（最多 3 次），成功才在同一事务写正文、
-         *       版本、台账、补丁；失败回滚且不写正文，返回 `LEDGER_SYNC_FAILED`。
-         *     - `ledger_sync="background"`（默认）：正文 + 任务行同事务，后台重试并显示状态。
-         *     无 `ledger_sync` 时默认 background，保持旧客户端兼容。
+         * @description 改节点字段并通过共享正文保存服务同步台账。
          */
         patch: operations["update_node_api_v1_nodes__node_id__patch"];
         trace?: never;
@@ -1269,6 +1284,200 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/agent/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Conversations */
+        get: operations["list_conversations_api_v1_projects__project_id__agent_conversations_get"];
+        put?: never;
+        /** Create Conversation */
+        post: operations["create_conversation_api_v1_projects__project_id__agent_conversations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Conversation */
+        get: operations["get_conversation_api_v1_projects__project_id__agent_conversations__conversation_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/conversations/{conversation_id}/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Turn */
+        post: operations["create_turn_api_v1_projects__project_id__agent_conversations__conversation_id__turns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Run */
+        get: operations["get_run_api_v1_projects__project_id__agent_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/runs/{run_id}:cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Run */
+        post: operations["cancel_run_api_v1_projects__project_id__agent_runs__run_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/runs/{run_id}:resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resume Run */
+        post: operations["resume_run_api_v1_projects__project_id__agent_runs__run_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/runs/{run_id}:continue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Continue Run
+         * @description 用户澄清作为当前 Run 的新输入，不另起无关任务。
+         */
+        post: operations["continue_run_api_v1_projects__project_id__agent_runs__run_id__continue_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/runs/{run_id}/context": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Run Context
+         * @description 列出一个 Run 产生的全部上下文快照（新的在前）。
+         */
+        get: operations["list_run_context_api_v1_projects__project_id__agent_runs__run_id__context_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/context/{snapshot_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Context Snapshot */
+        get: operations["get_context_snapshot_api_v1_projects__project_id__agent_context__snapshot_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/proposals/{proposal_id}:apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply Proposal */
+        post: operations["apply_proposal_api_v1_projects__project_id__agent_proposals__proposal_id__apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/proposals/{proposal_id}:reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Proposal */
+        post: operations["reject_proposal_api_v1_projects__project_id__agent_proposals__proposal_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1558,7 +1767,10 @@ export interface components {
         };
         /**
          * ContextBlockRead
-         * @description 上下文清单的一条；`dropped` 表示因预算被丢弃。
+         * @description 上下文清单的一条（方案 §4.3 统一契约）。
+         *
+         *     旧字段 `dropped / source / revision` 保持原样，前端既有读取逻辑不用改；
+         *     新增字段用于上下文检查面板展示「为什么进/为什么没进」。
          */
         ContextBlockRead: {
             /** Id */
@@ -1583,6 +1795,128 @@ export interface components {
              * @default false
              */
             temporary: boolean;
+            /**
+             * Kind
+             * @default canon
+             */
+            kind: string;
+            /** Source Type */
+            source_type?: string | null;
+            /** Source Id */
+            source_id?: string | null;
+            /**
+             * Included
+             * @default true
+             */
+            included: boolean;
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated: boolean;
+            /**
+             * Reason
+             * @default included
+             */
+            reason: string;
+            /**
+             * Estimated Tokens
+             * @default 0
+             */
+            estimated_tokens: number;
+            /** Content Hash */
+            content_hash?: string | null;
+            /** Path Id */
+            path_id?: string | null;
+            /** Validity From */
+            validity_from?: string | null;
+            /** Validity To */
+            validity_to?: string | null;
+            /** Source Refs */
+            source_refs?: {
+                [key: string]: unknown;
+            }[];
+            /** Excerpt */
+            excerpt?: string | null;
+        };
+        /** ContextSnapshotList */
+        ContextSnapshotList: {
+            /** Items */
+            items?: components["schemas"]["ContextSnapshotRead"][];
+        };
+        /**
+         * ContextSnapshotRead
+         * @description 一次上下文快照；`blocks` 与正文预览里的清单同结构。
+         */
+        ContextSnapshotRead: {
+            /** Id */
+            id: string;
+            /** Run Id */
+            run_id: string;
+            /** Project Id */
+            project_id: string;
+            /** Node Id */
+            node_id: string | null;
+            /** Context Fingerprint */
+            context_fingerprint: string;
+            /** Version */
+            version?: string | null;
+            /** Estimator */
+            estimator?: string | null;
+            /** Policy */
+            policy?: {
+                [key: string]: unknown;
+            } | null;
+            /** Totals */
+            totals?: {
+                [key: string]: unknown;
+            };
+            /** Blocks */
+            blocks?: {
+                [key: string]: unknown;
+            }[];
+            /** Trigger */
+            trigger: string;
+            /** Created At */
+            created_at: string;
+            /** Stale */
+            stale?: boolean | null;
+        };
+        /** ContinueRun */
+        ContinueRun: {
+            /** Message */
+            message: string;
+        };
+        /** ConversationCreate */
+        ConversationCreate: {
+            /** Title */
+            title?: string | null;
+        };
+        /** ConversationDetailRead */
+        ConversationDetailRead: {
+            conversation: components["schemas"]["ConversationRead"];
+            /** Messages */
+            messages?: components["schemas"]["MessageRead"][];
+            /** Runs */
+            runs?: components["schemas"]["RunRead"][];
+        };
+        /** ConversationListRead */
+        ConversationListRead: {
+            /** Items */
+            items: components["schemas"]["ConversationRead"][];
+        };
+        /** ConversationRead */
+        ConversationRead: {
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /** Title */
+            title: string;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
         };
         /** DirectionConflictRead */
         DirectionConflictRead: {
@@ -2074,6 +2408,19 @@ export interface components {
             /** Controls */
             controls?: string[];
         };
+        /** MessageRead */
+        MessageRead: {
+            /** Role */
+            role: string;
+            /** Run Id */
+            run_id: string | null;
+            /** Created At */
+            created_at: string;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+        };
         /** NarrationRewriteRequest */
         NarrationRewriteRequest: {
             /** Instruction */
@@ -2212,6 +2559,11 @@ export interface components {
             core: string | null;
             /** Content */
             content: string | null;
+            /**
+             * Seq
+             * @default 0
+             */
+            seq: number;
             /** Created At */
             created_at: string;
         };
@@ -2531,6 +2883,52 @@ export interface components {
             story_bible_meta?: components["schemas"]["StoryBibleMetaUpdate"] | null;
             generation_settings?: components["schemas"]["GenerationSettings"] | null;
         };
+        /** ProposalAction */
+        ProposalAction: {
+            /** Idempotency Key */
+            idempotency_key: string;
+            /** Rejection Reason */
+            rejection_reason?: string | null;
+        };
+        /** ProposalApplyRead */
+        ProposalApplyRead: {
+            proposal: components["schemas"]["ProposalRead"];
+            /** Node Id */
+            node_id: string;
+            /** Applied */
+            applied: boolean;
+        };
+        /** ProposalRead */
+        ProposalRead: {
+            /** Id */
+            id: string;
+            /** Run Id */
+            run_id: string;
+            /** Target Type */
+            target_type: string;
+            /** Target Id */
+            target_id: string;
+            /** Action */
+            action: string;
+            /** Summary */
+            summary: string;
+            /** Status */
+            status: string;
+            /** Source Refs */
+            source_refs?: {
+                [key: string]: unknown;
+            }[];
+            /** Base Content Hash */
+            base_content_hash: string;
+            /** Payload */
+            payload?: {
+                [key: string]: unknown;
+            };
+            /** Created At */
+            created_at: string;
+            /** Applied At */
+            applied_at?: string | null;
+        };
         /**
          * QualityReportRead
          * @description 门禁报告：先冲突、后 lint、再语义；`blocked` 时禁止替换/确认。
@@ -2616,6 +3014,98 @@ export interface components {
             name: string;
             /** Uploaded At */
             uploaded_at: string;
+        };
+        /**
+         * RevisionRestore
+         * @description 恢复历史版本的请求体；幂等键避免重复点击产生多条同内容版本。
+         */
+        RevisionRestore: {
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+        };
+        /** RunRead */
+        RunRead: {
+            /** Id */
+            id: string;
+            /** Conversation Id */
+            conversation_id: string;
+            /** Project Id */
+            project_id: string;
+            /** User Goal */
+            user_goal: string;
+            /** Target Node Id */
+            target_node_id: string | null;
+            /** Status */
+            status: string;
+            /** Current Step */
+            current_step: number;
+            /** Cancel Requested */
+            cancel_requested: boolean;
+            /** Waiting Reason */
+            waiting_reason: string | null;
+            /** Error Code */
+            error_code: string | null;
+            /** Error Message */
+            error_message: string | null;
+            /** Plan */
+            plan?: string[];
+            /** Steps */
+            steps?: components["schemas"]["StepRead"][];
+            /** Proposals */
+            proposals?: components["schemas"]["ProposalRead"][];
+            /**
+             * Tool Calls
+             * @default 0
+             */
+            tool_calls: number;
+            /**
+             * Agent Decisions
+             * @default 0
+             */
+            agent_decisions: number;
+            /**
+             * Provider Calls
+             * @default 0
+             */
+            provider_calls: number;
+            /**
+             * Prompt Tokens
+             * @default 0
+             */
+            prompt_tokens: number;
+            /**
+             * Completion Tokens
+             * @default 0
+             */
+            completion_tokens: number;
+            /**
+             * Max Tool Calls
+             * @default 10
+             */
+            max_tool_calls: number;
+            /**
+             * Max Agent Decisions
+             * @default 8
+             */
+            max_agent_decisions: number;
+            /**
+             * Max Provider Calls
+             * @default 20
+             */
+            max_provider_calls: number;
+            /**
+             * Max Tokens
+             * @default 45000
+             */
+            max_tokens: number;
+            /** Cost Estimate */
+            cost_estimate?: null;
+            /** Started At */
+            started_at?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+            /** Created At */
+            created_at: string;
         };
         /**
          * SelectNodeResult
@@ -3350,6 +3840,39 @@ export interface components {
             /** End State */
             end_state?: string | null;
         };
+        /** StepRead */
+        StepRead: {
+            /** Id */
+            id: string;
+            /** Sequence */
+            sequence: number;
+            /** Kind */
+            kind: string;
+            /** Tool Name */
+            tool_name: string | null;
+            /** Status */
+            status: string;
+            /** Summary */
+            summary?: string | null;
+            /** Source Refs */
+            source_refs?: {
+                [key: string]: unknown;
+            }[];
+            /** Error Code */
+            error_code?: string | null;
+            /** Model */
+            model?: string | null;
+            /** Prompt Tokens */
+            prompt_tokens?: number | null;
+            /** Completion Tokens */
+            completion_tokens?: number | null;
+            /** Latency Ms */
+            latency_ms?: number | null;
+            /** Started At */
+            started_at?: string | null;
+            /** Finished At */
+            finished_at?: string | null;
+        };
         /** StoryBibleAuditFieldRead */
         StoryBibleAuditFieldRead: {
             /**
@@ -3697,6 +4220,22 @@ export interface components {
             counts: {
                 [key: string]: number;
             };
+        };
+        /** TurnCreate */
+        TurnCreate: {
+            /** Goal */
+            goal: string;
+            /** Node Id */
+            node_id?: string | null;
+            /** Idempotency Key */
+            idempotency_key?: string | null;
+        };
+        /** TurnRead */
+        TurnRead: {
+            /** Run Id */
+            run_id: string;
+            /** Status */
+            status: string;
         };
         /** UpdateKnownByOperation */
         UpdateKnownByOperation: {
@@ -4663,6 +5202,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodeRevisionList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_node_revision_api_v1_nodes__node_id__revisions__revision_id__restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+                revision_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RevisionRestore"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeSaveRead"];
                 };
             };
             /** @description Validation Error */
@@ -6063,6 +6638,406 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LedgerSyncJobRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_conversations_api_v1_projects__project_id__agent_conversations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationListRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_conversation_api_v1_projects__project_id__agent_conversations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_conversation_api_v1_projects__project_id__agent_conversations__conversation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationDetailRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_turn_api_v1_projects__project_id__agent_conversations__conversation_id__turns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TurnRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_api_v1_projects__project_id__agent_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_run_api_v1_projects__project_id__agent_runs__run_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resume_run_api_v1_projects__project_id__agent_runs__run_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    continue_run_api_v1_projects__project_id__agent_runs__run_id__continue_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContinueRun"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_run_context_api_v1_projects__project_id__agent_runs__run_id__context_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContextSnapshotList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_context_snapshot_api_v1_projects__project_id__agent_context__snapshot_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                snapshot_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContextSnapshotRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_proposal_api_v1_projects__project_id__agent_proposals__proposal_id__apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalApplyRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_proposal_api_v1_projects__project_id__agent_proposals__proposal_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalAction"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalRead"];
                 };
             };
             /** @description Validation Error */

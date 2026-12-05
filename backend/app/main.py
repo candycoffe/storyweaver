@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app.agent import runtime as agent_runtime
 from app.config import get_settings
 from app.db import SessionLocal, init_db
 from app.errors import (
@@ -20,6 +21,7 @@ from app.errors import (
     handle_validation_error,
 )
 from app.routers import (
+    agent,
     export,
     ledger,
     outline,
@@ -45,6 +47,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         # 12.15：拆镜任务也要补跑。中断时已落库的批次不重做，
         # 从 completed_batches 之后继续，避免生成重复镜头。
         pending_plans = shot_plan_job.recover_interrupted_jobs(session)
+    agent.recover_runs_on_startup()
     if pending_jobs:
         # 模型调用可能较慢，放后台线程，避免阻塞应用启动。
         threading.Thread(
@@ -67,6 +70,12 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         args=(SessionLocal, stop_event),
         daemon=True,
         name="ledger-sync-watchdog",
+    ).start()
+    threading.Thread(
+        target=agent_runtime.watchdog_loop,
+        args=(SessionLocal, stop_event),
+        daemon=True,
+        name="agent-watchdog",
     ).start()
     try:
         yield
@@ -98,6 +107,7 @@ api.include_router(settings.router)
 api.include_router(shots.router)
 api.include_router(export.router)
 api.include_router(ledger.router)
+api.include_router(agent.router)
 
 _upload_dir = Path(get_settings().upload_dir)
 _upload_dir.mkdir(parents=True, exist_ok=True)

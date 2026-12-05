@@ -485,6 +485,72 @@ class FakeProvider:
             completion_tokens=_estimate_tokens(text),
         )
 
+    def generate_agent_decision(
+        self,
+        *,
+        system: str,
+        messages: list[dict[str, Any]],
+        max_tokens: int,
+        temperature: float | None = None,
+        thinking: bool | None = None,
+    ) -> LLMResult:
+        """本地演示的安全决策：先读取、生成、检查，再建立提案。"""
+        called_tools: set[str] = set()
+        for item in messages:
+            if item.get("role") != "assistant":
+                continue
+            try:
+                payload = json.loads(str(item.get("content") or "{}"))
+            except ValueError:
+                continue
+            if isinstance(payload, dict) and payload.get("kind") == "tool":
+                called_tools.add(str(payload.get("tool_name") or ""))
+        has_snapshot = "get_project_snapshot" in called_tools
+        has_draft = "generate_content_draft" in called_tools
+        has_check = "check_content_draft" in called_tools
+        has_proposal = "create_content_proposal" in called_tools
+        if not has_snapshot:
+            decision = {
+                "kind": "tool",
+                "tool_name": "get_project_snapshot",
+                "arguments": {},
+                "plan": ["读取目标章节和当前路径", "生成并检查草稿", "建立待确认提案"],
+            }
+        elif not has_draft:
+            decision = {
+                "kind": "tool",
+                "tool_name": "generate_content_draft",
+                "arguments": {},
+                "plan": ["读取目标章节和当前路径", "生成并检查草稿", "建立待确认提案"],
+            }
+        elif not has_check:
+            decision = {
+                "kind": "tool",
+                "tool_name": "check_content_draft",
+                "arguments": {},
+                "plan": ["读取目标章节和当前路径", "生成并检查草稿", "建立待确认提案"],
+            }
+        elif not has_proposal:
+            decision = {
+                "kind": "tool",
+                "tool_name": "create_content_proposal",
+                "arguments": {"summary": "根据当前作品状态生成的正文续写草稿"},
+                "plan": ["读取目标章节和当前路径", "生成并检查草稿", "建立待确认提案"],
+            }
+        else:
+            decision = {
+                "kind": "final",
+                "message": "草稿、检查结果和提案已准备完成，请在面板中审阅。",
+                "plan": ["读取目标章节和当前路径", "生成并检查草稿", "建立待确认提案"],
+            }
+        text = json.dumps(decision, ensure_ascii=False)
+        return LLMResult(
+            text=text,
+            model=self.model,
+            prompt_tokens=_estimate_tokens(system + str(messages)),
+            completion_tokens=_estimate_tokens(text),
+        )
+
 
 class DeepSeekProvider:
     """DeepSeek / OpenAI 兼容的 `/chat/completions` 客户端。"""
@@ -657,4 +723,79 @@ class DeepSeekProvider:
             json_mode=True,
             temperature=temperature,
             thinking=thinking,
+        )
+
+    def generate_agent_decision(
+        self,
+        *,
+        system: str,
+        messages: list[dict[str, Any]],
+        max_tokens: int,
+        temperature: float | None = None,
+        thinking: bool | None = None,
+    ) -> LLMResult:
+        """多轮 transcript 决策；严格 JSON 输出，但允许无工具纯答复。"""
+        if not self.api_key:
+            raise AppError(
+                503, "LLM_NOT_CONFIGURED", "未配置模型 API Key", False
+            )
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": [{"role": "system", "content": system}, *messages],
+            "max_tokens": max_tokens,
+            "stream": False,
+            "response_format": {"type": "json_object"},
+        }
+        if temperature is not None:
+            payload["temperature"] = temperature
+        if thinking is not None:
+            payload["thinking"] = {
+                "type": "enabled" if thinking else "disabled"
+            }
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+        }
+        try:
+            response = self._client.post(
+                f"{self.base_url}/chat/completions",
+                headers=headers,
+                json=payload,
+            )
+        except httpx.TimeoutException as exc:
+            raise AppError(504, "LLM_TIMEOUT", "模型调用超时", True) from exc
+        except httpx.HTTPError as exc:
+            raise AppError(502, "LLM_UPSTREAM_ERROR", "模型服务连接失败", True) from exc
+        if response.status_code in (401, 403):
+            raise AppError(502, "LLM_AUTH_ERROR", "模型鉴权失败", False)
+        if response.status_code == 429:
+            raise AppError(429, "LLM_RATE_LIMITED", "模型请求过于频繁", True)
+        if response.status_code >= 500:
+            raise AppError(502, "LLM_UPSTREAM_ERROR", "模型服务暂时不可用", True)
+        if response.status_code >= 400:
+            raise AppError(
+                502, "LLM_REQUEST_ERROR", response.text[:200], False
+            )
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise AppError(502, "LLM_BAD_RESPONSE", "模型返回不是 JSON", True) from exc
+        try:
+            choice = data["choices"][0]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise AppError(502, "LLM_BAD_RESPONSE", "模型返回缺少 choices", True) from exc
+        if isinstance(choice, dict) and choice.get("finish_reason") == "length":
+            raise AppError(502, "LLM_TRUNCATED", "模型决策被截断", True)
+        try:
+            content = choice["message"]["content"]
+        except (KeyError, TypeError) as exc:
+            raise AppError(502, "LLM_BAD_RESPONSE", "模型返回缺少内容", True) from exc
+        if not isinstance(content, str) or not content.strip():
+            raise AppError(502, "LLM_EMPTY_RESPONSE", "模型返回空内容", True)
+        usage = data.get("usage") or {}
+        return LLMResult(
+            text=content,
+            model=str(data.get("model") or self.model),
+            prompt_tokens=usage.get("prompt_tokens"),
+            completion_tokens=usage.get("completion_tokens"),
         )
