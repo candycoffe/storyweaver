@@ -158,6 +158,17 @@
 - **风险与应对：** 修改边界漂移或稀释作者声音；始终保留原文、限制选区外改动、让作者提供文风示例；不通过高采纳率单一指标优化。
 - **验收：** 未确认不写正式正文；使用 selectionStart/selectionEnd 锚定 textarea 选区；确定性 diff 发现选区外变化即拒绝采纳；提案保留来源和 base hash；作者可撤回或恢复版本。
 
+- **实施状态（v1.6.0）：桌面端已落地；"逐段采纳/忽略"与 Agent 提案打通未做。**
+  - 端点 `POST /nodes/{node_id}/content:local-edit`，请求带 `selection_start`/`selection_end`（字符偏移，对应 textarea 的 `selectionStart`/`selectionEnd`，不用行号——行号在软换行和 CRLF 下会漂移）+ `intent`（润色/精简/展开/对白/节奏）+ 可选 `instruction`。
+  - **「选区外不许变」是构造上成立的，不是靠校验**：建议稿由 `content[:start] + suggestion + content[end:]` 拼回，选区外那两段就是原文切片。原先写的「拼回后比对前后缀」是同义反复（必然通过），已删掉——那种校验只会给人虚假的安全感。
+  - 真正需要校验的是**建议稿自身**：空的、只有原文 30% 以下（截断或只回了说明）、超过原文 3 倍的（已经算整章扩写），一律拒绝并说明原因（`LOCAL_EDIT_OUT_OF_SELECTION`）。范围非法/选中空白/超过 2000 字另给专门错误码。
+  - **上下文回显**是这类功能最常见的失效：提示词给了上文，模型就把上文一起抄进输出。`strip_context_echo()` 做**精确匹配**剥离（开头逐字等于上文末尾、或结尾逐字等于下文开头才剥），剥掉的部分本来就会被拼接原样还原，不丢作者的字；剥过会在响应里标 `echoed_context` 并在界面提示，免得作者以为被截断。提示词里另把上下文明确标成「仅供理解语境，不要重写」。
+  - `preview=true`（默认）只回建议稿不写库；采纳走 `content_save.save_content` 并带 `base_content_hash` 乐观锁，与手动保存、版本记录、台账同步同一条通道。
+  - 前端 `LocalEditDialog`：五种改法 + 补充要求 + 双栏 `TextDiffView`（复用 §3.6 的共享组件，只比**选中那段**——整篇 diff 会把选区外等长内容也画出来，反而看不出改了什么）。采纳只回填编辑器，仍需点「保存修改」才落库。
+  - textarea 的 ref 要与 react-hook-form 共用：合并成一个 callback ref，否则任一方被覆盖——RHF 读不到值或选区读不到。
+  - 未做：逐段采纳/忽略（当前是整段替换）、与 Agent 提案（`target_type=node_content`）打通、诊断模式（只给意见不改稿）、`selection` 之外的跨行范围语义（当前是纯字符区间，跨段落也能改）。
+  - 测试：`backend/tests/test_local_edit.py` 16 条；浏览器 E2E 21 项（含「保存后选区外仍然一字未改」这条不变量）。
+
 ### 3.10 项目列表、归档和分类
 
 - **优先级/依赖/估算：** P1；依赖项目列表 API；3–5 PD。

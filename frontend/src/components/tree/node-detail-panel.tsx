@@ -1,7 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
-import { ArrowLeft, Flag, GitBranch, Loader2, Save, Sparkles, Trash2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  Flag,
+  GitBranch,
+  Loader2,
+  Save,
+  Scissors,
+  Sparkles,
+  Trash2,
+} from 'lucide-react'
 import { z } from 'zod'
 
 import { ApiError } from '@/api/http'
@@ -23,6 +32,7 @@ import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied
 import { NodeOutlineSelect } from '@/components/tree/node-outline-select'
 import { RevisionHistory } from '@/components/tree/revision-history'
 import { DraftRecovery } from '@/components/tree/draft-recovery'
+import { LocalEditDialog } from '@/components/tree/local-edit-dialog'
 import { useNodeDraft } from '@/lib/use-node-draft'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -102,6 +112,10 @@ export function NodeDetailPanel({
     events: UnappliedPatchEvent[]
   } | null>(null)
   const [saveMessage, setSaveMessage] = useState<string | null>(null)
+  // 局部 AI 编辑（§3.9）：记住正文框里选中的区间；null 表示没在选。
+  const [localEdit, setLocalEdit] = useState<{ start: number; end: number } | null>(
+    null,
+  )
   const [staleConflictNodeId, setStaleConflictNodeId] = useState<string | null>(
     null,
   )
@@ -128,6 +142,19 @@ export function NodeDetailPanel({
     defaultValues: node ? toFormValues(node) : undefined,
   })
   const contentValue = useWatch({ control, name: 'content' })
+  // 局部编辑要先拿到 textarea 的真实选区；受控组件自己记不住光标。
+  const contentRef = useRef<HTMLTextAreaElement | null>(null)
+  const captureSelection = () => {
+    const el = contentRef.current
+    if (!el) return
+    const { selectionStart, selectionEnd } = el
+    // 没选区或只选了空白就不弹窗——「改这一段」没有段可改。
+    if (selectionStart === selectionEnd) {
+      setSaveMessage('先在正文里选中要改的一段')
+      return
+    }
+    setLocalEdit({ start: selectionStart, end: selectionEnd })
+  }
   const nodeSyncJob = findNodeJob(syncJobsQuery.data?.jobs, node?.id)
   // 方案 §3.5 / §9.3：正文写本地草稿，刷新/崩溃后可恢复。
   const draftState = useNodeDraft({
@@ -569,13 +596,38 @@ export function NodeDetailPanel({
               >
                 润色
               </Button>
+              {/* §3.9：整章润色会重排全篇；只想改一句时用这个。 */}
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={!isActiveNode || !contentValue.trim() || updateNode.isPending}
+                title={
+                  isActiveNode ? '在正文里选中一段后点这里' : '先选中此节点'
+                }
+                onClick={captureSelection}
+              >
+                <Scissors aria-hidden="true" />
+                改选中段
+              </Button>
             </div>
           </div>
           <Textarea
             id="node-content"
             rows={6}
             disabled={updateNode.isPending}
-            {...register('content')}
+            {...(() => {
+              // RHF 需要它自己的 ref 才能读值；局部编辑又需要同一个 DOM
+              // 节点读选区。合并成一个 callback ref，别互相覆盖。
+              const field = register('content')
+              return {
+                ...field,
+                ref: (el: HTMLTextAreaElement | null) => {
+                  field.ref(el)
+                  contentRef.current = el
+                },
+              }
+            })()}
           />
           {/* 方案 §3.5 / §9.3：本地草稿自动恢复。放在编辑器下方——
               作者刚发现正文没了时，视线就在这里。 */}
@@ -597,6 +649,22 @@ export function NodeDetailPanel({
           {sampleMessage ? (
             <p className="text-xs text-success-foreground">{sampleMessage}</p>
           ) : null}
+
+          {/* §3.9 局部编辑：改完只回填编辑器，保存仍走「保存修改」。 */}
+          <LocalEditDialog
+            open={localEdit !== null}
+            onOpenChange={(next) => {
+              if (!next) setLocalEdit(null)
+            }}
+            nodeId={node.id}
+            content={contentValue ?? ''}
+            selectionStart={localEdit?.start ?? 0}
+            selectionEnd={localEdit?.end ?? 0}
+            onAdopt={(next) => {
+              setValue('content', next, { shouldDirty: true, shouldValidate: true })
+              setSaveMessage('局部改写已填回编辑器；确认后点「保存修改」写入')
+            }}
+          />
 
           {/* 版本历史：恢复只回填表单草稿，仍需「保存修改」才写库。 */}
           <RevisionHistory

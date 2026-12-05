@@ -276,6 +276,91 @@ export function usePreviewNodeContent() {
   })
 }
 
+/** 局部 AI 编辑（方案 §3.9）：选中一段，只改这一段。 */
+export type LocalEditIntent = 'polish' | 'tighten' | 'expand' | 'dialogue' | 'rhythm'
+
+export const LOCAL_EDIT_INTENTS: { value: LocalEditIntent; label: string; hint: string }[] = [
+  { value: 'polish', label: '润色', hint: '改善语言与节奏，不动情节' },
+  { value: 'tighten', label: '精简', hint: '删重复与赘词，保留信息' },
+  { value: 'expand', label: '展开', hint: '把概述写成具体场景' },
+  { value: 'dialogue', label: '对白', hint: '让人物说话更像本人' },
+  { value: 'rhythm', label: '节奏', hint: '调整句长与段落切分' },
+]
+
+/** 后端字段是 snake_case；在这里一次转好，组件只认 camelCase。 */
+export interface LocalEditResult {
+  content: string
+  suggestion: string
+  selectionStart: number
+  selectionEnd: number
+  baseContentHash: string
+  echoedContext: boolean
+}
+
+interface LocalEditVariables {
+  nodeId: string
+  selectionStart: number
+  selectionEnd: number
+  intent: LocalEditIntent
+  instruction?: string
+  /** 默认 true：只拿建议稿。采纳由调用方另发一次 `preview: false`。 */
+  preview?: boolean
+  signal?: AbortSignal
+}
+
+/**
+ * 局部改写。
+ *
+ * 选区用字符偏移传，后端据此切段并校验「选区外不许变」。失败时后端返回
+ * `LOCAL_EDIT_OUT_OF_SELECTION` 并说明原因（空的、被截断的、扩写过头），
+ * 这里不吞掉——作者需要知道为什么这次没给结果。
+ */
+export function useLocalEdit() {
+  return useMutation({
+    mutationFn: async ({
+      nodeId,
+      selectionStart,
+      selectionEnd,
+      intent,
+      instruction,
+      preview = true,
+      signal,
+    }: LocalEditVariables): Promise<LocalEditResult> => {
+      const raw = await apiFetch<LocalEditResultRaw>(
+        `/nodes/${nodeId}/content:local-edit`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            selection_start: selectionStart,
+            selection_end: selectionEnd,
+            intent,
+            instruction: instruction?.trim() || null,
+            preview,
+          }),
+          signal,
+        },
+      )
+      return {
+        content: raw.content,
+        suggestion: raw.suggestion,
+        selectionStart: raw.selection_start,
+        selectionEnd: raw.selection_end,
+        baseContentHash: raw.base_content_hash,
+        echoedContext: raw.echoed_context,
+      }
+    },
+  })
+}
+
+type LocalEditResultRaw = {
+  content: string
+  suggestion: string
+  selection_start: number
+  selection_end: number
+  base_content_hash: string
+  echoed_context: boolean
+}
+
 interface DirectionPatchVariables {
   nodeId: string
   direction: string

@@ -1273,6 +1273,42 @@ class ContextBlockRead(BaseModel):
     excerpt: str | None = None
 
 
+class LocalEditRequest(BaseModel):
+    """局部 AI 编辑（方案 §3.9）。
+
+    偏移量对应 textarea 的 `selectionStart` / `selectionEnd`，单位是字符
+    而不是行号——行号在软换行和 CRLF 下会漂移。后端用它切出片段，并把
+    「选区外一个字都不能变」作为采纳前提。
+    """
+
+    selection_start: int = Field(ge=0)
+    selection_end: int = Field(gt=0)
+    # polish / tighten / expand / dialogue / rhythm；未知值按 polish 处理。
+    intent: str = Field(default="polish", max_length=32)
+    instruction: str | None = Field(default=None, max_length=500)
+    # 预览只回建议稿，不写正文；即便 preview=false，也只在通过选区校验后才保存。
+    preview: bool = True
+    request_id: str | None = Field(default=None, max_length=64)
+
+
+class LocalEditRead(BaseModel):
+    """局部改写结果。
+
+    `content` 是拼回选区后的完整正文，`suggestion` 只是那一段；前端双栏
+    对照用后者，保存用前者。
+    """
+
+    content: str
+    suggestion: str
+    selection_start: int
+    selection_end: int
+    base_content_hash: str
+    meta: GenerationMeta
+    # 模型把上下文一起返回了，已自动剥掉；界面提示一句免得作者以为被截断。
+    echoed_context: bool = False
+    node: NodeRead | None = None
+
+
 class NodeContentRead(BaseModel):
     """正文生成/润色结果；默认写回节点，`preview` 时节点保持不变。"""
 

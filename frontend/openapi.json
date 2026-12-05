@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "1.5.0"
+    "version": "1.6.0"
   },
   "paths": {
     "/api/v1/projects": {
@@ -1205,6 +1205,59 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NodeContentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/content:local-edit": {
+      "post": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Local Edit Node Content",
+        "description": "选中一段，只改这一段（方案 §3.9）。\n\n与整章润色的区别：选区外的字节必须原样保留。所以这里生成完先做确定性\n校验，不通过就报 `LOCAL_EDIT_OUT_OF_SELECTION`，绝不返回一个「大概对」\n的整篇稿；作者看不到自己哪句被悄悄改了。\n\n`preview=true`（默认）只回建议稿；保存发生在作者点「采纳」之后，用\n`base_content_hash` 走乐观锁，避免覆盖这期间的手改。",
+        "operationId": "local_edit_node_content_api_v1_nodes__node_id__content_local_edit_post",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalEditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalEditRead"
                 }
               }
             }
@@ -7566,6 +7619,115 @@
           "kind"
         ],
         "title": "LedgerUpdateRequest"
+      },
+      "LocalEditRead": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "suggestion": {
+            "type": "string",
+            "title": "Suggestion"
+          },
+          "selection_start": {
+            "type": "integer",
+            "title": "Selection Start"
+          },
+          "selection_end": {
+            "type": "integer",
+            "title": "Selection End"
+          },
+          "base_content_hash": {
+            "type": "string",
+            "title": "Base Content Hash"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/GenerationMeta"
+          },
+          "echoed_context": {
+            "type": "boolean",
+            "title": "Echoed Context",
+            "default": false
+          },
+          "node": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "content",
+          "suggestion",
+          "selection_start",
+          "selection_end",
+          "base_content_hash",
+          "meta"
+        ],
+        "title": "LocalEditRead",
+        "description": "局部改写结果。\n\n`content` 是拼回选区后的完整正文，`suggestion` 只是那一段；前端双栏\n对照用后者，保存用前者。"
+      },
+      "LocalEditRequest": {
+        "properties": {
+          "selection_start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Selection Start"
+          },
+          "selection_end": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Selection End"
+          },
+          "intent": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Intent",
+            "default": "polish"
+          },
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          },
+          "preview": {
+            "type": "boolean",
+            "title": "Preview",
+            "default": true
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "selection_start",
+          "selection_end"
+        ],
+        "title": "LocalEditRequest",
+        "description": "局部 AI 编辑（方案 §3.9）。\n\n偏移量对应 textarea 的 `selectionStart` / `selectionEnd`，单位是字符\n而不是行号——行号在软换行和 CRLF 下会漂移。后端用它切出片段，并把\n「选区外一个字都不能变」作为采纳前提。"
       },
       "LockWord": {
         "properties": {

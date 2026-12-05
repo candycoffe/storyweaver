@@ -469,6 +469,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/{node_id}/content:local-edit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Local Edit Node Content
+         * @description 选中一段，只改这一段（方案 §3.9）。
+         *
+         *     与整章润色的区别：选区外的字节必须原样保留。所以这里生成完先做确定性
+         *     校验，不通过就报 `LOCAL_EDIT_OUT_OF_SELECTION`，绝不返回一个「大概对」
+         *     的整篇稿；作者看不到自己哪句被悄悄改了。
+         *
+         *     `preview=true`（默认）只回建议稿；保存发生在作者点「采纳」之后，用
+         *     `base_content_hash` 走乐观锁，避免覆盖这期间的手改。
+         */
+        post: operations["local_edit_node_content_api_v1_nodes__node_id__content_local_edit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{node_id}/content:audit": {
         parameters: {
             query?: never;
@@ -2736,6 +2763,60 @@ export interface components {
             data?: {
                 [key: string]: unknown;
             };
+        };
+        /**
+         * LocalEditRead
+         * @description 局部改写结果。
+         *
+         *     `content` 是拼回选区后的完整正文，`suggestion` 只是那一段；前端双栏
+         *     对照用后者，保存用前者。
+         */
+        LocalEditRead: {
+            /** Content */
+            content: string;
+            /** Suggestion */
+            suggestion: string;
+            /** Selection Start */
+            selection_start: number;
+            /** Selection End */
+            selection_end: number;
+            /** Base Content Hash */
+            base_content_hash: string;
+            meta: components["schemas"]["GenerationMeta"];
+            /**
+             * Echoed Context
+             * @default false
+             */
+            echoed_context: boolean;
+            node?: components["schemas"]["NodeRead"] | null;
+        };
+        /**
+         * LocalEditRequest
+         * @description 局部 AI 编辑（方案 §3.9）。
+         *
+         *     偏移量对应 textarea 的 `selectionStart` / `selectionEnd`，单位是字符
+         *     而不是行号——行号在软换行和 CRLF 下会漂移。后端用它切出片段，并把
+         *     「选区外一个字都不能变」作为采纳前提。
+         */
+        LocalEditRequest: {
+            /** Selection Start */
+            selection_start: number;
+            /** Selection End */
+            selection_end: number;
+            /**
+             * Intent
+             * @default polish
+             */
+            intent: string;
+            /** Instruction */
+            instruction?: string | null;
+            /**
+             * Preview
+             * @default true
+             */
+            preview: boolean;
+            /** Request Id */
+            request_id?: string | null;
         };
         /**
          * LockWord
@@ -5635,6 +5716,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["NodeContentRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    local_edit_node_content_api_v1_nodes__node_id__content_local_edit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocalEditRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalEditRead"];
                 };
             };
             /** @description Validation Error */

@@ -66,6 +66,7 @@ from app.services import (
     content_save,
     ledger,
     ledger_sync,
+    local_edit,
     outline,
 )
 from app.services.consistency_audit import Conflict, audit_draft
@@ -113,6 +114,8 @@ from app.schemas import (
     LedgerPatch,
     LedgerPatchDiffRead,
     LedgerSyncWarningRead,
+    LocalEditRead,
+    LocalEditRequest,
     NodeContentRead,
     NodeCreate,
     NodeEndingUpdate,
@@ -1714,6 +1717,76 @@ def polish_node_content(
         session=session,
         direction=payload.direction,
         ledger_patch=payload.ledger_patch,
+    )
+
+
+@router.post("/nodes/{node_id}/content:local-edit", response_model=LocalEditRead)
+def local_edit_node_content(
+    node_id: str,
+    payload: LocalEditRequest,
+    session: Session = Depends(get_db),
+) -> LocalEditRead:
+    """选中一段，只改这一段（方案 §3.9）。
+
+    与整章润色的区别：选区外的字节必须原样保留。所以这里生成完先做确定性
+    校验，不通过就报 `LOCAL_EDIT_OUT_OF_SELECTION`，绝不返回一个「大概对」
+    的整篇稿；作者看不到自己哪句被悄悄改了。
+
+    `preview=true`（默认）只回建议稿；保存发生在作者点「采纳」之后，用
+    `base_content_hash` 走乐观锁，避免覆盖这期间的手改。
+    """
+    node = _get_node_or_404(session, node_id)
+    project = _get_project_or_404(session, node.project_id)
+    active_path = compute_active_path(session, node.project_id)
+    _ensure_node_on_active_path(node, active_path)
+
+    with ai_cancel.track(payload.request_id):
+        result = local_edit.run_local_edit(
+            session=session,
+            project=project,
+            node=node,
+            selection_start=payload.selection_start,
+            selection_end=payload.selection_end,
+            intent=payload.intent,
+            instruction=payload.instruction,
+        )
+
+    if payload.preview:
+        return LocalEditRead(
+            content=result.text,
+            suggestion=result.suggestion,
+            selection_start=result.selection_start,
+            selection_end=result.selection_end,
+            base_content_hash=result.base_content_hash,
+            meta=result.meta,
+            echoed_context=result.echoed_context,
+        )
+
+    # 采纳：复用共享保存服务，保证修订、台账同步与乐观锁口径一致。
+    try:
+        content_save.save_content(
+            session,
+            content_save.ContentSaveCommand(
+                node_id=node.id,
+                data={"content": result.text},
+                ledger_sync_mode="background",
+                base_content_hash=result.base_content_hash,
+                commit=True,
+            ),
+        )
+    except Exception:
+        session.rollback()
+        raise
+    session.refresh(node)
+    return LocalEditRead(
+        content=result.text,
+        suggestion=result.suggestion,
+        selection_start=result.selection_start,
+        selection_end=result.selection_end,
+        base_content_hash=result.base_content_hash,
+        meta=result.meta,
+        echoed_context=result.echoed_context,
+        node=node_to_read(node),
     )
 
 
