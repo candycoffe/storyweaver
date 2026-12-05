@@ -39,7 +39,7 @@ from app.models import (
 )
 from app.path_service import compute_path_to_node
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / f"{PROMPT_VERSION}.md"
 ALLOWED_TOOL_NAMES = (
     "get_project_snapshot",
@@ -530,6 +530,9 @@ def run_agent(
             if decision.kind == "final":
                 run.status = "completed"
                 run.waiting_reason = None
+                # 必须保存答复正文：`final` 的语义是「直接回答用户」，不产生
+                # 工具步骤也没有提案，如果只改状态，用户界面上什么都看不到。
+                run.final_answer = decision.message
                 run.finished_at = utc_now_iso()
                 _touch_run(run)
                 session.commit()

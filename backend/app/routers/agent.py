@@ -302,13 +302,16 @@ def create_turn(
             },
             ensure_ascii=False,
         ),
-        prompt_version="v1",
+        prompt_version="v2",
         prompt_hash=prompt_hash,
         model="configured",
-        max_tool_calls=10,
-        max_agent_decisions=8,
+        max_tool_calls=16,
+        # 与 AgentRun 的默认值保持一致：14 轮 / 12 万 token 是真实纵切
+        # 校准的结果（见 models.AgentRun 的注释）。这里必须显式写，
+        # 因为创建 Run 时不会读模型列的 default。
+        max_agent_decisions=14,
         max_provider_calls=20,
-        max_tokens=45000,
+        max_tokens=120000,
     )
     conversation = _conversation(session, project_id, conversation_id)
     conversation.updated_at = utc_now_iso()

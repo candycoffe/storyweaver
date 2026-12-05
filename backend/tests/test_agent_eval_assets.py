@@ -18,6 +18,7 @@ from scripts.eval_agent_cases import (
     MIN_STANDARD_CASES,
     REQUIRED_CASE_FAMILIES,
     REQUIRED_SEARCH_AREAS,
+    validate_case_fixture_binding,
     validate_cases,
     validate_search_cases,
 )
@@ -136,3 +137,95 @@ def test_validate_search_cases_rejects_negative_with_expected_node() -> None:
         assert "负样本" in str(exc)
     else:  # pragma: no cover
         raise AssertionError("负样本声明 expected_node 时校验应当失败")
+
+
+# --- 任务案例与故事 fixture 的绑定 ------------------------------------------
+#
+# 这一组守的是一个真实发生过的事故：`cases.jsonl` 为「雾港钟楼」而写
+# （铜铃/雨夜/来客/旧信），却拿去跑「向阳之诗」，六个关键词一个都不在
+# 故事里，目标节点又被解析成「第十六章 长椅上的告别」。20 例里 7 例
+# 以反问收场并被判通过——错配不报错，只安静地产出一个假成功率。
+
+
+def _fixture_blob(name: str) -> str:
+    data = json.loads((EVAL_DIR / name).read_text(encoding="utf-8"))
+    return "\n".join(str(node.get("content") or "") for node in data["nodes"])
+
+
+def test_each_case_set_declares_its_own_story() -> None:
+    """两份案例文件各自声明 story，且与文件名对应。"""
+    assert {item["story"] for item in _read_jsonl("cases.jsonl")} == {"protocol"}
+    assert {item["story"] for item in _read_jsonl("cases_xiangyang.jsonl")} == {
+        "xiangyang"
+    }
+
+
+def test_xiangyang_cases_match_xiangyang_fixture() -> None:
+    """向阳案例集的每个锚点都必须真实出现在向阳之诗原文里。
+
+    `ambiguity-01` 曾把锚点写成「白发」，原文实际是「白头」——这条断言
+    就是当场把它抓出来的那道检查。
+    """
+    cases = _read_jsonl("cases_xiangyang.jsonl")
+    validate_case_fixture_binding(
+        cases,
+        EVAL_DIR / "story_fixture_xiangyang.json",
+        story_id="xiangyang",
+    )
+
+
+def test_protocol_cases_match_protocol_fixture() -> None:
+    cases = _read_jsonl("cases.jsonl")
+    validate_case_fixture_binding(
+        cases,
+        EVAL_DIR / "story_fixture.json",
+        story_id="protocol",
+    )
+
+
+def test_binding_validation_rejects_wrong_story() -> None:
+    """把雾港案例拿去跑向阳之诗，必须在开跑前失败。"""
+    cases = _read_jsonl("cases.jsonl")
+    try:
+        validate_case_fixture_binding(
+            cases,
+            EVAL_DIR / "story_fixture_xiangyang.json",
+            story_id="xiangyang",
+        )
+    except ValueError as exc:
+        assert "story" in str(exc)
+    else:  # pragma: no cover - 校验失效时才会走到
+        raise AssertionError("案例与故事错配时校验应当失败")
+
+
+def test_binding_validation_rejects_forged_story_field() -> None:
+    """只改 story 字段而不改内容，锚点校验必须拦住。
+
+    这是第二道防线：第一道（story 字段）是显式声明，容易被「复制文件改
+    一个字段」绕过；锚点查证的是故事原文里的事实，改字段改不掉它。
+    """
+    cases = [dict(item) for item in _read_jsonl("cases.jsonl")]
+    for item in cases:
+        item["story"] = "xiangyang"
+    try:
+        validate_case_fixture_binding(
+            cases,
+            EVAL_DIR / "story_fixture_xiangyang.json",
+            story_id="xiangyang",
+        )
+    except ValueError as exc:
+        assert "锚点" in str(exc)
+    else:  # pragma: no cover
+        raise AssertionError("伪造 story 字段时锚点校验应当失败")
+
+
+def test_xiangyang_case_anchors_exist_in_fixture() -> None:
+    """锚点必须逐字出现在原文里，否则就是案例写错了故事细节。"""
+    blob = _fixture_blob("story_fixture_xiangyang.json")
+    missing = [
+        f"{item['id']}:{anchor}"
+        for item in _read_jsonl("cases_xiangyang.jsonl")
+        for anchor in item.get("anchors") or []
+        if anchor not in blob
+    ]
+    assert not missing, f"锚点在向阳之诗原文里找不到：{missing}"

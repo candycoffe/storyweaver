@@ -470,9 +470,21 @@ export function AgentPanel({
             ))}
             {visibleRun.status === 'completed' &&
             visibleRun.proposals.length === 0 ? (
-              <p className="rounded-lg border bg-muted/20 p-3 text-xs leading-relaxed text-muted-foreground">
-                本轮已完成，没有待确认的正文提案。你可以继续提出新任务。
-              </p>
+              visibleRun.final_answer ? (
+                // `final` 结束：Agent 直接回答了问题，没有产生正文提案。
+                // 这段文本必须显示——否则用户点完发送只看到一个空状态，
+                // 会以为任务什么都没做。
+                <div className="space-y-1 rounded-lg border bg-muted/20 p-3">
+                  <p className="text-xs font-medium text-muted-foreground">回答</p>
+                  <p className="whitespace-pre-wrap text-xs leading-relaxed">
+                    {visibleRun.final_answer}
+                  </p>
+                </div>
+              ) : (
+                <p className="rounded-lg border bg-muted/20 p-3 text-xs leading-relaxed text-muted-foreground">
+                  本轮已完成，没有待确认的正文提案。你可以继续提出新任务。
+                </p>
+              )
             ) : null}
             {visibleRun.error_message ? (
               <p className="rounded-lg border border-destructive/25 bg-destructive/5 p-3 text-xs leading-relaxed text-destructive">

@@ -131,10 +131,17 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
   - **修掉真实缺陷**：`node_revisions.created_at` 只到秒，同秒内「新的在前」靠随机 UUID 排序会错序 → 新增 `seq` 写入序号 + 旧库补列。
   - 后端 **535 passed**；前端 build 通过、lint 0 error / 11 既有 warning；评测 dry-run Recall@5 / 难例 / 负样本均 100%。
 
+- **真实 DeepSeek 20 例评测：20/20（2026-12-05）**。价值不在通过率，而在**先把「假通过率」拆穿**：
+  - **评测失效**：20 条任务原本全按「雾港钟楼」写成（铜铃/雨夜/来客/旧信），跑在《向阳之诗》上这些词出现 0 次，Agent 反问「铜铃是什么」被记成通过。新增 `cases_xiangyang.jsonl` + **案例-故事绑定校验**（`story` 显式声明 + `anchors` 逐词查证原文），写用例时当场抓出把「白头」误写成「白发」。两版启发式（覆盖率、区别性词）已证明不可靠并删除。
+  - **根因不是预算，是提示词缺停止条件**：调高到 14 轮/12 万 token 后失败只是转移到 `AGENT_TOOL_BUDGET`（工具数停在 10）。`v1.md` 只写「有 error 冲突时不能建提案」，没写「没有 error 时就该建提案」，Agent 无限清理 warning，甚至重生成草稿绕过修订上限。补进 `v2.md` 后同一 case：10 工具/11 决策/75k token/`partial` → 6 工具/7 决策/32k/`completed`+提案。`v1.md` 逐字保留（`prompt_hash` 要对得上）。
+  - **修掉两个真实功能缺陷**：①`final` 答复完全不落库（`waiting_reason` 写成 None），用户点完发送只看到「本轮已完成」→ 新增 `AgentRun.final_answer` + schema v2 迁移 + 前端渲染；②`LLM_INVALID_JSON` 不含原文，无法判断截断与跑偏 → 错误消息带原文尾部，`LLMResult` 增 `finish_reason`。
+  - **两处判据写错（不是 Agent 错）**：`retrieve-detail-01` 是检索问答，正确收尾是 `final` 而非 `create_proposal`；`ambiguity-01` 原写「确认白头男人关系」，但原文三句已说清是伯父、无歧义，改为「用她的名字呼唤她」——正典明确她**没有名字**，Agent 正确反问并给三个选项。
+  - 预算校准为 `max_tool_calls=16` / `max_agent_decisions=14` / `max_tokens=120000`（四处默认值同步）；实测最大 52,648 token，旧上限 45,000 会砍掉 3 例。后端 **587 passed**。
+
 ## 协作规则
 
-- 版本号（2026-12-01 起）：当前 **v1.3.0**（三处已同步；已 commit / 打 tag）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
-- 版本轨迹：v1.1.0（分镜提示词/辅助建卡）→ v1.2.0（上下文契约统一 + Agent 快照 + 检索抽取 + 版本恢复）→ **v1.3.0**（方案续做 8 项：WAL、ContextPolicy、确定性检索、标注集扩容、快照保留、共享差异组件、草稿自动恢复、schema_version 迁移）。
+- 版本号（2026-12-01 起）：当前 **v1.4.0**（三处已同步；已 commit / 打 tag）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
+- 版本轨迹：v1.1.0（分镜提示词/辅助建卡）→ v1.2.0（上下文契约统一 + Agent 快照 + 检索抽取 + 版本恢复）→ v1.3.0（方案续做 8 项：WAL、ContextPolicy、确定性检索、标注集扩容、快照保留、共享差异组件、草稿自动恢复、schema_version 迁移）→ **v1.4.0**（真实评测修复 + 留出法盲评素材：案例绑定校验、prompt v2 停止条件、`final_answer` 落库、预算校准、向阳 fixture/案例集、留出 fixture 与生成脚本）。
 - 用户确认后才 commit；未确认的改动留在工作区。
 - 动手前先读设计说明；先给计划，确认后再改代码。
 - 不自行扩大范围；要加功能先问。

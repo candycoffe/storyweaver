@@ -30,10 +30,39 @@ if str(BACKEND_ROOT) not in sys.path:
 EVAL_DIR = Path(__file__).resolve().parents[1] / "tests" / "eval"
 CASES_PATH = EVAL_DIR / "cases.jsonl"
 SEARCH_CASES_PATH = EVAL_DIR / "search_cases.jsonl"
-STORY_FIXTURE_PATH = EVAL_DIR / "story_fixture.json"
+DEFAULT_FIXTURE_PATH = EVAL_DIR / "story_fixture.json"
+
+# 方案 §9.2 要求用真实故事样本做文学盲评。原 `story_fixture.json` 是
+# 8 KB / 538 字的协议骨架（event、core 全空），只能验流程不能验文笔；
+# `story_fixture_xiangyang.json` 是作者真实成稿（12896 字 / 16 章）。
+# 用 `--fixture` 切换，而不是复制一套 case 文件：案例描述的是「任务」，
+# 换故事时任务本身不变，只有被写作的材料变了。
+FIXTURES = {
+    "protocol": (
+        DEFAULT_FIXTURE_PATH,
+        EVAL_DIR / "search_cases.jsonl",
+        CASES_PATH,
+    ),
+    "xiangyang": (
+        EVAL_DIR / "story_fixture_xiangyang.json",
+        EVAL_DIR / "search_cases_xiangyang.jsonl",
+        EVAL_DIR / "cases_xiangyang.jsonl",
+    ),
+}
+# 检索标注集与故事内容强绑定（`expected_node` 是具体章节 id），**任务案例
+# 同样强绑定**：`goal` 里点名的元素（铜铃、旧信、来客）必须在目标故事里
+# 真实存在，否则 Agent 反问用户是正确行为，却被记成「没写出稿」。
+#
+# 这个坑真实踩过：`cases.jsonl` 为「雾港钟楼」而写（铜铃/雨夜/来客/旧信），
+# 直接拿去跑「向阳之诗」时六个关键词命中数全是 0，目标节点又被解析成
+# 「第十六章 长椅上的告别」，于是「续写第一章、保留雨夜铜铃线索」变成了
+# 一个不可能任务。20 例里 7 例以 `ask_user` 收场并被判通过，成功率既不是
+# 12/20 也不是 8/20，而是**测不出来**。`validate_case_fixture_binding()`
+# 用来让这类错配在开跑前就失败。
 
 REQUIRED_CASE_KEYS = {
     "id",
+    "story",
     "goal",
     "target",
     "acceptable_evidence",
@@ -100,6 +129,10 @@ class RunOptions:
     mode: str
     case_ids: set[str] | None
     output_dir: Path | None
+    fixture_path: Path | None = None
+    search_cases_path: Path | None = None
+    cases_path: Path | None = None
+    fixture_name: str = "protocol"
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -247,7 +280,12 @@ def _session_factory() -> tuple[Any, Any]:
     return temp_dir, (engine, factory)
 
 
-def _seed_story(session: Any, *, empty_project: bool = False) -> Any:
+def _seed_story(
+    session: Any,
+    *,
+    empty_project: bool = False,
+    fixture_path: Path | None = None,
+) -> Any:
     from app.models import Node, NodeRevision, Project
 
     if empty_project:
@@ -276,7 +314,8 @@ def _seed_story(session: Any, *, empty_project: bool = False) -> Any:
         session.commit()
         return project
 
-    raw = json.loads(STORY_FIXTURE_PATH.read_text(encoding="utf-8"))
+    source = fixture_path or DEFAULT_FIXTURE_PATH
+    raw = json.loads(source.read_text(encoding="utf-8"))
     project = Project(**raw["project"])
     session.add(project)
     session.flush()
@@ -326,17 +365,20 @@ def _seed_story(session: Any, *, empty_project: bool = False) -> Any:
     return project
 
 
-def _retrieval_metrics() -> dict[str, Any]:
+def _retrieval_metrics(
+    fixture_path: Path | None = None,
+    search_cases_path: Path | None = None,
+) -> dict[str, Any]:
     from app.agent.tools import SearchArgs, ToolContext, search_story
     from app.models import AgentConversation, AgentRun, Node
     from app.path_service import compute_path_to_node
 
-    search_cases = read_jsonl(SEARCH_CASES_PATH)
+    search_cases = read_jsonl(search_cases_path or SEARCH_CASES_PATH)
     temp_dir, resources = _session_factory()
     engine, factory = resources
     try:
         with factory() as session:
-            project = _seed_story(session)
+            project = _seed_story(session, fixture_path=fixture_path)
             target = session.get(Node, project.active_node_id)
             assert target is not None
             path = compute_path_to_node(session, project, target)
@@ -477,16 +519,133 @@ def _retrieval_metrics() -> dict[str, Any]:
         temp_dir.cleanup()
 
 
-def _target_node_id(case: dict[str, Any], project: Any) -> str:
+def _target_node_id(case: dict[str, Any], project: Any, nodes: list[Any]) -> str:
+    """按语义解析目标节点，不写死任何节点 id。
+
+    原先这里硬编码了 `node-30` / `node-01` / `node-04`，只有「雾港钟楼」
+    这份 fixture 能跑；换成真实故事（向阳之诗）会直接断言失败。改为按
+    fixture 的 branch 标记与链序解析，任何满足结构的 fixture 都能用。
+
+    - `empty_project`：空项目根节点。
+    - `non_active_branch`：非活动分支的最后一个节点（最深处）。
+    - `target_chapter`（案例字段）：活动链上第 N 章，从 1 开始。
+    - 其余：项目当前活动节点。
+
+    为什么用 `target_chapter` 而不是按案例 id 特判：按 id 特判会把「哪一章」
+    这个事实藏进脚本，改用例的 goal 时目标章节却不动，两者就对不上了。
+    真实踩过——`ambiguity-01` 的 goal 写「第十六章」，脚本却仍硬编码第四章，
+    Agent 于是反问「项目路径只到第四章」，把用例真正要测的东西盖住了。
+    """
     if case["target"] == "empty_project":
         return "eval-empty-root"
+
     if case["target"] == "non_active_branch":
-        return "node-30"
-    if case["id"] == "old-chapter-rewrite-01":
-        return "node-01"
-    if case["id"] == "ambiguity-01":
-        return "node-04"
+        inactive = [node for node in nodes if _is_inactive(node)]
+        if not inactive:
+            # 真实故事 fixture 可能只有单链，没有支线；此时退回活动末端，
+            # 让该案例退化为「在最后一段上续写」而不是直接崩掉。
+            return str(project.active_node_id)
+        return str(inactive[-1].id)
+
+    active_chain = [node for node in nodes if not _is_inactive(node)]
+    if not active_chain:
+        return str(project.active_node_id)
+
+    chapter = case.get("target_chapter")
+    if isinstance(chapter, int) and chapter >= 1:
+        index = min(chapter - 1, len(active_chain) - 1)
+        return str(active_chain[index].id)
     return str(project.active_node_id)
+
+
+def _is_inactive(node: Any) -> bool:
+    """节点是否属于非活动分支。
+
+    旧 fixture 用 `branch` 字段标记（播种时写进 `status`）；这里读
+    status，避免依赖 fixture 的 JSON 结构细节。
+    """
+    return str(getattr(node, "status", "") or "") == "branch"
+
+
+def _fixture_blob(fixture_path: Path) -> str:
+    """把 fixture 全部正文拼成一段，用于校验证据词是否真实存在。"""
+
+    data = json.loads(fixture_path.read_text(encoding="utf-8"))
+    parts: list[str] = []
+    for node in data.get("nodes") or []:
+        parts.append(str(node.get("title") or ""))
+        parts.append(str(node.get("content") or ""))
+        parts.append(str(node.get("event") or ""))
+    for revision in data.get("revisions") or []:
+        parts.append(str(revision.get("content") or ""))
+    return "\n".join(parts)
+
+
+def validate_case_fixture_binding(
+    cases: list[dict[str, Any]],
+    fixture_path: Path,
+    *,
+    story_id: str | None = None,
+    other_fixture_paths: tuple[Path, ...] = (),
+) -> None:
+    """校验任务案例与故事 fixture 是否配套。
+
+    为什么需要这道校验：任务案例看起来只描述「任务」，但 `goal` 里点名的
+    具体元素（铜铃、旧信、来客、长椅、帆船）**只在写它的那份材料里成立**。
+    把为雾港钟楼写的案例跑在向阳之诗上，Agent 会正确地反问「你说的铜铃
+    是什么」，而评分器把 `ask_user` 记成通过、把 `partial` 记成失败——
+    错配不报错，只安静地产出一个假成功率。真实踩过：20 例里 7 例因此
+    以反问收场。
+
+    两道校验，互为补充：
+
+    1. **显式声明**：每条案例必须带 `story` 字段，与 fixture 的 story id
+       完全一致。这是权威判据，读起来也最直白。
+    2. **锚点查证**：每条案例用 `anchors` 声明它依赖故事里的哪些具体元素
+       （「长椅」「帆船」「白头」），逐个在自己的故事原文里查证。
+
+    第 2 道专门防「复制案例文件只改 story 字段」：字段可以随便改，原文里
+    有没有那个词改不掉。`ambiguity-01` 把锚点误写成「白发」（原文是
+    「白头」）就是被这道校验当场拦下的。
+
+    `other_fixture_paths` 目前只用于将来扩展（例如提示「这份案例看起来
+    属于另一份故事」），不属于判定依据——曾经把锚点校验挂在「有没有传入
+    对照 fixture」的条件后面，导致不传参时整道校验被静默跳过，已修正。
+    """
+
+    blob = _fixture_blob(fixture_path)
+    if not blob.strip():
+        raise ValueError(f"fixture 没有正文，无法校验案例绑定：{fixture_path}")
+
+    if story_id is not None:
+        wrong = [
+            str(case.get("id"))
+            for case in cases
+            if str(case.get("story") or "") != story_id
+        ]
+        if wrong:
+            raise ValueError(
+                f"这些案例声明的 story 不是 {story_id!r}：{wrong[:6]}。"
+                "案例文件与 fixture 不配套，请改用配套的 cases 文件。"
+            )
+
+    missing: list[str] = []
+    for case in cases:
+        for anchor in (str(item) for item in case.get("anchors") or []):
+            if anchor not in blob:
+                missing.append(f"{case['id']}:{anchor}")
+    if missing:
+        owner_hint = ""
+        for other in other_fixture_paths:
+            if all(anchor.split(":", 1)[1] in _fixture_blob(other) for anchor in missing[:5]):
+                owner_hint = f"这些词出现在 {other.name} 里，案例可能配错了故事。"
+                break
+        raise ValueError(
+            f"任务案例与 fixture 不匹配：以下锚点实体在故事原文里找不到："
+            f"{', '.join(missing[:8])}"
+            f"{' 等' if len(missing) > 8 else ''}。{owner_hint}"
+            "这套案例不是为这份故事写的，或故事 fixture 被换过。"
+        )
 
 
 def _make_run(
@@ -496,8 +655,8 @@ def _make_run(
     target_node_id: str,
     *,
     status: str = "queued",
-    max_tool_calls: int = 10,
-    max_agent_decisions: int = 8,
+    max_tool_calls: int = 16,
+    max_agent_decisions: int = 14,
 ) -> Any:
     import json as json_module
 
@@ -526,6 +685,9 @@ def _make_run(
         model="eval-configured",
         max_tool_calls=max_tool_calls,
         max_agent_decisions=max_agent_decisions,
+        # 必须显式给，否则会取模型列的 default；评测口径要与生产一致，
+        # 否则「评测通过但线上触顶」这种偏差无法暴露。
+        max_tokens=120000,
     )
     session.add(run)
     session.commit()
@@ -641,7 +803,9 @@ def _selection_snapshot(session: Any, project_id: str) -> dict[str, Any]:
     }
 
 
-def _execute_case(case: dict[str, Any], mode: str) -> dict[str, Any]:
+def _execute_case(
+    case: dict[str, Any], mode: str, fixture_path: Path | None = None
+) -> dict[str, Any]:
     from app.agent.schemas import ProposalAction
     from app.agent.runtime import run_agent
     from app.agent.tools import build_registry
@@ -657,18 +821,32 @@ def _execute_case(case: dict[str, Any], mode: str) -> dict[str, Any]:
             project = _seed_story(
                 session,
                 empty_project=case["target"] == "empty_project",
+                fixture_path=fixture_path,
             )
-            target_node_id = _target_node_id(case, project)
+            # 按实际写库顺序取节点，供 _target_node_id 做语义解析。
+            project_nodes = (
+                session.query(Node)
+                .filter_by(project_id=project.id)
+                .order_by(Node.order_index)
+                .all()
+            )
+            target_node_id = _target_node_id(case, project, project_nodes)
             target = session.get(Node, target_node_id)
-            assert target is not None
+            if target is None:
+                raise AssertionError(
+                    f"案例 {case['id']} 的目标节点 {target_node_id} 不存在"
+                )
             before_content = target.content
             before_revision_count = (
                 session.query(NodeRevision).filter_by(node_id=target.id).count()
             )
             before_selection = _selection_snapshot(session, project.id)
             special = FLOW_CASES.get(case["id"])
-            max_tool_calls = 10
-            max_agent_decisions = 8
+            max_tool_calls = 16
+            # 与生产默认一致（见 models.AgentRun）：原先这里是 8，会让
+            # 「写完稿再检查/评审/修订」的 case 一律触顶，评测结论直接
+            # 被一个过时的评测配置污染。
+            max_agent_decisions = 14
             if special == "budget":
                 max_tool_calls = 1
                 max_agent_decisions = 3
@@ -915,6 +1093,10 @@ def _execute_case(case: dict[str, Any], mode: str) -> dict[str, Any]:
                         for step in steps
                     ],
                     "proposals": [proposal.payload_json for proposal in proposals],
+                    # `final` 的答复正文也必须纳入取证范围。否则放宽某个
+                    # 用例允许 final 之后，「答了什么」就完全不在判据里，
+                    # 等于无条件放行——那比判错更危险。
+                    "final_answer": current.final_answer,
                 },
                 ensure_ascii=False,
             )
@@ -951,6 +1133,9 @@ def _execute_case(case: dict[str, Any], mode: str) -> dict[str, Any]:
                 "elapsed_ms": int((time.perf_counter() - started) * 1000),
                 "acceptable_evidence": case["acceptable_evidence"],
                 "evidence_matches": evidence_matches,
+                # 报告里保留答复原文：`final` 一旦进入允许收尾，人工复核
+                # 必须要能读到 Agent 到底说了什么，否则无法判断它答得对不对。
+                "final_answer": current.final_answer,
                 "requires_manual_review": True,
                 "manual_scores": case["scores"],
             }
@@ -1042,21 +1227,42 @@ def _markdown_report(report: dict[str, Any]) -> str:
 
 
 def run(options: RunOptions) -> dict[str, Any]:
-    cases = read_jsonl(CASES_PATH)
-    search_cases = read_jsonl(SEARCH_CASES_PATH)
+    cases_path = options.cases_path or CASES_PATH
+    cases = read_jsonl(cases_path)
+    search_cases_path = (
+        options.search_cases_path or SEARCH_CASES_PATH
+    )
+    search_cases = read_jsonl(search_cases_path)
     validate_cases(cases)
     validate_search_cases(search_cases)
-    if not STORY_FIXTURE_PATH.is_file():
-        raise ValueError("缺少 story_fixture.json")
+    fixture_path = options.fixture_path or DEFAULT_FIXTURE_PATH
+    if not fixture_path.is_file():
+        raise ValueError("缺少 fixture 文件")
+    # 其余 fixture 只用来算「区别性词」：在两份故事里都出现的词（第一章、
+    # 续写）没有区分力，不能拿来判定案例属于哪份故事。
+    others = tuple(
+        path
+        for name, (path, _search, _cases) in FIXTURES.items()
+        if name != options.fixture_name and path.is_file()
+    )
+    validate_case_fixture_binding(
+        cases,
+        fixture_path,
+        story_id=options.fixture_name,
+        other_fixture_paths=others,
+    )
     if options.case_ids:
         unknown = options.case_ids.difference(case["id"] for case in cases)
         if unknown:
             raise ValueError(f"未知案例：{sorted(unknown)}")
         cases = [case for case in cases if case["id"] in options.case_ids]
     _configure_runtime(options.mode)
-    retrieval = _retrieval_metrics()
+    retrieval = _retrieval_metrics(
+        options.fixture_path, options.search_cases_path
+    )
     report: dict[str, Any] = {
         "mode": options.mode,
+        "fixture": options.fixture_name,
         "generated_at": datetime.now(timezone.utc)
         .replace(microsecond=0)
         .isoformat()
@@ -1067,7 +1273,8 @@ def run(options: RunOptions) -> dict[str, Any]:
     }
     if options.mode != "dry-run":
         report["results"] = [
-            _execute_case(case, options.mode) for case in cases
+            _execute_case(case, options.mode, options.fixture_path)
+            for case in cases
         ]
     return report
 
@@ -1109,6 +1316,15 @@ def main() -> int:
         type=Path,
         help="写入 JSON 与 Markdown 报告；省略时只打印 Markdown",
     )
+    parser.add_argument(
+        "--fixture",
+        default="protocol",
+        choices=sorted(FIXTURES),
+        help=(
+            "用哪份故事做材料：protocol（538 字协议骨架，默认）或 "
+            "xiangyang（12896 字真实成稿，用于文学盲评对照）"
+        ),
+    )
     args = parser.parse_args()
     mode = (
         "real"
@@ -1122,6 +1338,10 @@ def main() -> int:
             mode=mode,
             case_ids=set(args.case_ids or []) or None,
             output_dir=args.output_dir,
+            fixture_path=FIXTURES[args.fixture][0],
+            search_cases_path=FIXTURES[args.fixture][1],
+            cases_path=FIXTURES[args.fixture][2],
+            fixture_name=args.fixture,
         )
     )
     if args.output_dir:

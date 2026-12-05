@@ -1,0 +1,110 @@
+{"id": "xy-search-01", "query": "生日快乐", "expected_node": "xy-01", "critical": true, "area": "exact", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-02", "query": "咖啡豆", "expected_node": "xy-03", "critical": true, "area": "exact", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-03", "query": "镜子", "expected_node": "xy-03", "critical": true, "area": "exact", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-04", "query": "解冻", "expected_node": "xy-04", "critical": true, "area": "exact", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-05", "query": "牙刷", "expected_node": "xy-06", "critical": true, "area": "exact", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-06", "query": "邮筒", "expected_node": "xy-10", "critical": true, "area": "exact", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-07", "query": "牙印", "expected_node": "xy-07", "critical": true, "area": "exact", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-08", "query": "害羞", "expected_node": "xy-07", "critical": true, "area": "exact", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-09", "query": "难为情", "expected_node": "xy-07", "critical": true, "area": "exact", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-10", "query": "飞蛾", "expected_node": "xy-08", "critical": true, "area": "exact", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-11", "query": "西洋棋", "expected_node": "xy-08", "critical": true, "area": "exact", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-12", "query": "唱机", "expected_node": "xy-08", "critical": true, "area": "exact", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-13", "query": "纱窗", "expected_node": "xy-08", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-14", "query": "路灯", "expected_node": "xy-09", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-15", "query": "悬崖", "expected_node": "xy-11", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-16", "query": "篮子", "expected_node": "xy-11", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-17", "query": "雷声", "expected_node": "xy-11", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-18", "query": "岩石", "expected_node": "xy-11", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-19", "query": "竹竿", "expected_node": "xy-16", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-20", "query": "自动门", "expected_node": "xy-06", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-21", "query": "冰箱", "expected_node": "xy-04", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-22", "query": "电炉", "expected_node": "xy-04", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-23", "query": "面包", "expected_node": "xy-10", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-24", "query": "砂糖", "expected_node": "xy-03", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-25", "query": "树枝", "expected_node": "xy-05", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-26", "query": "眼泪", "expected_node": "xy-15", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-27", "query": "排水沟", "expected_node": "xy-08", "critical": true, "area": "alias", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-two-01", "query": "生日", "expected_node": "xy-01", "critical": false, "area": "two-char", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-two-02", "query": "咖啡", "expected_node": "xy-03", "critical": false, "area": "two-char", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-two-03", "query": "镜子", "expected_node": "xy-03", "critical": false, "area": "two-char", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-two-04", "query": "解冻", "expected_node": "xy-04", "critical": false, "area": "two-char", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-two-05", "query": "牙刷", "expected_node": "xy-06", "critical": false, "area": "two-char", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-two-06", "query": "邮筒", "expected_node": "xy-10", "critical": false, "area": "two-char", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-one-01", "query": "生", "expected_node": "xy-01", "critical": false, "area": "one-char", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-one-02", "query": "咖", "expected_node": "xy-03", "critical": false, "area": "one-char", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-one-03", "query": "镜", "expected_node": "xy-03", "critical": false, "area": "one-char", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-sub-01", "query": "日快", "expected_node": "xy-01", "critical": false, "area": "substring", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-sub-02", "query": "啡豆", "expected_node": "xy-03", "critical": false, "area": "substring", "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-01", "query": "白色", "expected_node": "xy-01", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-02", "query": "声音", "expected_node": "xy-03", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-03", "query": "庭院", "expected_node": "xy-05", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-04", "query": "窗户", "expected_node": "xy-03", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-05", "query": "仓库", "expected_node": "xy-06", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-06", "query": "水", "expected_node": "xy-03", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-07", "query": "衣服", "expected_node": "xy-01", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-08", "query": "门", "expected_node": "xy-02", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-09", "query": "咖啡", "expected_node": "xy-03", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-10", "query": "光", "expected_node": "xy-01", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-11", "query": "花", "expected_node": "xy-01", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-12", "query": "森林", "expected_node": "xy-02", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-13", "query": "兔子", "expected_node": "xy-07", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-14", "query": "井", "expected_node": "xy-03", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-15", "query": "鸟", "expected_node": "xy-02", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-16", "query": "蔬菜", "expected_node": "xy-04", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-17", "query": "山丘", "expected_node": "xy-02", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-18", "query": "天空", "expected_node": "xy-02", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-19", "query": "音乐", "expected_node": "xy-08", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-20", "query": "灯", "expected_node": "xy-08", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-21", "query": "厨房", "expected_node": "xy-03", "critical": true, "area": "hard-highfreq", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-22", "query": "血", "expected_node": "xy-01", "critical": true, "area": "hard-ambiguous", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-23", "query": "桌子", "expected_node": "xy-03", "critical": true, "area": "hard-substring", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-24", "query": "太阳", "expected_node": "xy-02", "critical": true, "area": "hard-substring", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-25", "query": "草地", "expected_node": "xy-05", "critical": true, "area": "hard-substring", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-26", "query": "食物", "expected_node": "xy-04", "critical": true, "area": "hard-substring", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-27", "query": "蝴蝶", "expected_node": "xy-05", "critical": true, "area": "hard-substring", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-28", "query": "楼梯", "expected_node": "xy-02", "critical": true, "area": "hard-substring", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-hard-29", "query": "石头", "expected_node": "xy-06", "critical": true, "area": "hard-substring", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-01", "query": "白色", "expected_node": "xy-01", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-02", "query": "声音", "expected_node": "xy-03", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-03", "query": "窗户", "expected_node": "xy-03", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-04", "query": "水", "expected_node": "xy-03", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-05", "query": "衣服", "expected_node": "xy-01", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-06", "query": "门", "expected_node": "xy-02", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-07", "query": "咖啡", "expected_node": "xy-03", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-08", "query": "光", "expected_node": "xy-01", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-09", "query": "花", "expected_node": "xy-01", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-10", "query": "森林", "expected_node": "xy-02", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-11", "query": "井", "expected_node": "xy-03", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-12", "query": "鸟", "expected_node": "xy-02", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-13", "query": "蔬菜", "expected_node": "xy-04", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-cross-14", "query": "山丘", "expected_node": "xy-02", "critical": true, "area": "hard-branch-isolation", "hard": true, "branch": "active", "context_node": "xy-16", "expected_source_kind": "current"}
+{"id": "xy-search-old-01", "query": "完整", "expected_node": "xy-15", "critical": false, "area": "old-version", "branch": "active", "context_node": "xy-16", "expected_source_kind": "historical_revision"}
+{"id": "xy-hard-old-01", "query": "完整", "expected_node": "xy-15", "critical": false, "area": "hard-old-version", "branch": "active", "hard": true, "context_node": "xy-16", "expected_source_kind": "historical_revision"}
+{"id": "xy-search-old-02", "query": "完整", "expected_node": "xy-15", "critical": false, "area": "old-version", "branch": "active", "context_node": "xy-16", "expected_source_kind": "historical_revision"}
+{"id": "xy-hard-old-02", "query": "完整", "expected_node": "xy-15", "critical": false, "area": "hard-old-version", "branch": "active", "hard": true, "context_node": "xy-16", "expected_source_kind": "historical_revision"}
+{"id": "xy-empty-01", "query": "铜铃", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-02", "query": "旧信", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-03", "query": "雾港", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-04", "query": "钟楼", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-05", "query": "林默", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-06", "query": "货轮", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-07", "query": "灯塔", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-08", "query": "码头", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-09", "query": "账簿", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-10", "query": "黄铜", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-11", "query": "海事", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-12", "query": "暗号", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-13", "query": "密码本", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-14", "query": "电报", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-15", "query": "蒸汽船", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-16", "query": "望远镜", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-17", "query": "稿纸", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-18", "query": "墨水", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-19", "query": "砚台", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-20", "query": "船票", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-21", "query": "派出所", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-22", "query": "公安", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-23", "query": "警棍", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-24", "query": "探照灯", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}
+{"id": "xy-empty-25", "query": "档案袋", "expected_empty": true, "critical": false, "area": "negative", "branch": "active", "context_node": "xy-16"}

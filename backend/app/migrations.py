@@ -41,7 +41,8 @@ APPLIED_TABLE = "applied_migrations"
 
 # 当前 schema 版本。新增迁移时 +1，并在 MIGRATIONS 末尾追加一条。
 # 版本 1 是「引入迁移机制时的基线」：已有库和新建库都算 1，不做任何改动。
-CURRENT_SCHEMA_VERSION = 1
+# 版本 2：AgentRun 增加 final_answer（`final` 结束方式的答复正文）。
+CURRENT_SCHEMA_VERSION = 2
 
 
 @dataclass(frozen=True)
@@ -148,8 +149,34 @@ def _baseline(_connection: Connection) -> None:
     """
 
 
+def _v2_agent_run_final_answer(connection: Connection) -> None:
+    """AgentRun 增列 final_answer：`final` 结束方式的答复正文。
+
+    为什么需要迁移而不是只改模型：`create_all` 不会给**已存在**的表补列，
+    已有库启动后 ORM 会按新模型 SELECT 这一列，直接报 no such column。
+    SQLite 的 ADD COLUMN 不能带非常量默认值，但这一列可空且无默认，够用。
+    """
+    columns = {
+        row[1]
+        for row in connection.execute(
+            text("PRAGMA table_info(agent_runs)")
+        ).all()
+    }
+    if not columns:
+        # 表还不存在（全新库由 create_all 建表时已含该列），无需补。
+        return
+    if "final_answer" in columns:
+        return
+    connection.execute(text("ALTER TABLE agent_runs ADD COLUMN final_answer TEXT"))
+
+
 MIGRATIONS: list[Migration] = [
     Migration(version=1, name="baseline", apply=_baseline),
+    Migration(
+        version=2,
+        name="agent_run_final_answer",
+        apply=_v2_agent_run_final_answer,
+    ),
 ]
 
 

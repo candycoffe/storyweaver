@@ -3055,6 +3055,8 @@ export interface components {
             cancel_requested: boolean;
             /** Waiting Reason */
             waiting_reason: string | null;
+            /** Final Answer */
+            final_answer?: string | null;
             /** Error Code */
             error_code: string | null;
             /** Error Message */
@@ -3092,12 +3094,12 @@ export interface components {
             completion_tokens: number;
             /**
              * Max Tool Calls
-             * @default 10
+             * @default 16
              */
             max_tool_calls: number;
             /**
              * Max Agent Decisions
-             * @default 8
+             * @default 14
              */
             max_agent_decisions: number;
             /**
@@ -3107,7 +3109,7 @@ export interface components {
             max_provider_calls: number;
             /**
              * Max Tokens
-             * @default 45000
+             * @default 120000
              */
             max_tokens: number;
             /** Cost Estimate */

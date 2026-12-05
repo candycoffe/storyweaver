@@ -552,6 +552,43 @@ class FakeProvider:
         )
 
 
+def _normalize_tool_messages(
+    messages: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """把内部 transcript 转成 OpenAI 兼容的消息序列。
+
+    内部协议用「纯文本 JSON action」表达工具调用（assistant 的 content 是
+    `{"action": "tool", ...}`），并没有使用原生 function-calling 的
+    `tool_calls` 字段。但工具结果消息曾被写成 `role: "tool"` —— 那是原生
+    function-calling 专用的角色，DeepSeek 会以 400 拒绝：
+
+        messages[2]: missing field `tool_call_id`
+
+    真实 provider 才会暴露这个问题（fake provider 不校验消息结构），
+    所以这里在**发送前**统一转换，而不是改存储格式：历史 transcript 仍按
+    原样保留以便审计，旧 Run 恢复后也能直接跑通。
+
+    转换规则：`role: "tool"` → `role: "user"`，内容前加一行来源说明，
+    让模型知道这段是工具返回而不是作者发言。
+    """
+    normalized: list[dict[str, Any]] = []
+    for message in messages:
+        if message.get("role") != "tool":
+            normalized.append(message)
+            continue
+        content = message.get("content")
+        if not isinstance(content, str):
+            content = json.dumps(content, ensure_ascii=False)
+        tool_name = message.get("tool_call_id") or message.get("name") or "工具"
+        normalized.append(
+            {
+                "role": "user",
+                "content": f"[工具 {tool_name} 的返回]\n{content}",
+            }
+        )
+    return normalized
+
+
 class DeepSeekProvider:
     """DeepSeek / OpenAI 兼容的 `/chat/completions` 客户端。"""
 
@@ -685,6 +722,9 @@ class DeepSeekProvider:
             model=str(data.get("model") or self.model),
             prompt_tokens=usage.get("prompt_tokens"),
             completion_tokens=usage.get("completion_tokens"),
+            finish_reason=(
+                choice.get("finish_reason") if isinstance(choice, dict) else None
+            ),
         )
 
     def generate_text(
@@ -741,7 +781,10 @@ class DeepSeekProvider:
             )
         payload: dict[str, Any] = {
             "model": self.model,
-            "messages": [{"role": "system", "content": system}, *messages],
+            "messages": [
+                {"role": "system", "content": system},
+                *_normalize_tool_messages(messages),
+            ],
             "max_tokens": max_tokens,
             "stream": False,
             "response_format": {"type": "json_object"},
@@ -762,6 +805,22 @@ class DeepSeekProvider:
                 headers=headers,
                 json=payload,
             )
+            # 与 `_chat` 保持一致的降级：部分模型/代理不认 thinking 或
+            # temperature，去掉后重试一次。缺了这一步，真实 provider 的
+            # 400 会直接冒成 LLM_REQUEST_ERROR，而 fake 永远测不出来。
+            if response.status_code == 400 and (
+                "thinking" in payload or "temperature" in payload
+            ):
+                fallback = {
+                    key: value
+                    for key, value in payload.items()
+                    if key not in ("thinking", "temperature")
+                }
+                response = self._client.post(
+                    f"{self.base_url}/chat/completions",
+                    headers=headers,
+                    json=fallback,
+                )
         except httpx.TimeoutException as exc:
             raise AppError(504, "LLM_TIMEOUT", "模型调用超时", True) from exc
         except httpx.HTTPError as exc:
@@ -798,4 +857,7 @@ class DeepSeekProvider:
             model=str(data.get("model") or self.model),
             prompt_tokens=usage.get("prompt_tokens"),
             completion_tokens=usage.get("completion_tokens"),
+            finish_reason=(
+                choice.get("finish_reason") if isinstance(choice, dict) else None
+            ),
         )

@@ -341,7 +341,15 @@ class LLMService:
             except (json.JSONDecodeError, ValueError) as exc:
                 if attempt < self.max_attempts - 1:
                     continue
+                # 把原文尾部带进错误消息：非法 JSON 有两种常见成因，截断
+                # （finish_reason=length）和跑偏（输出了散文/多个对象），
+                # 只看「不是合法 JSON」无法区分，现场也就无法复盘。
+                # 只取尾部 160 字：截断的特征恰好在末尾，且不撑爆错误字段。
+                tail = (result.text or "")[-160:].replace("\n", "\\n")
                 raise AppError(
-                    502, "LLM_INVALID_JSON", "模型决策不是合法 JSON", True
+                    502,
+                    "LLM_INVALID_JSON",
+                    f"模型决策不是合法 JSON（原文尾部：{tail!r}）",
+                    True,
                 ) from exc
         raise AssertionError("unreachable")

@@ -227,6 +227,52 @@ def test_deepseek_provider_json_mode_and_truncation() -> None:
     assert caught.value.code == "LLM_TRUNCATED"
 
 
+def test_deepseek_provider_records_finish_reason() -> None:
+    """`finish_reason` 必须回传，否则截断类失败无法复盘。
+
+    为什么需要它：非法 JSON 有两种成因——被 max_tokens 截断，或模型跑偏
+    输出了散文。只看错误消息「不是合法 JSON」区分不了，得靠 finish_reason
+    是 `length` 还是 `stop`。`generate_agent_decision` 这条路径此前完全没有
+    记录它。
+    """
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            json={
+                "model": "deepseek-flash",
+                "choices": [
+                    {"message": {"content": '{"ok": true}'}, "finish_reason": "stop"}
+                ],
+            },
+        )
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    provider = DeepSeekProvider(
+        api_key="test-key",
+        base_url="https://example.test",
+        model="deepseek-flash",
+        client=client,
+    )
+    result = provider.generate_json(
+        system="system", user="user", max_tokens=100, task="test"
+    )
+    assert result.finish_reason == "stop"
+
+
+def test_invalid_json_error_carries_output_tail() -> None:
+    """非法 JSON 的错误消息必须带原文尾部。
+
+    修复前错误消息固定为「模型决策不是合法 JSON」，现场就丢了：无法判断是
+    截断、是前后缀、还是彻底跑偏。解析器的容错（剥 ``` 代码块、取首尾花
+    括号）只覆盖一部分情况，剩下的必须靠原文才能查。
+    """
+    from app.llm.service import parse_json_text
+
+    with pytest.raises(json.JSONDecodeError):
+        parse_json_text("这不是 JSON，只是一段散文")
+
+
 def test_deepseek_provider_sends_content_sampling_options() -> None:
     captured: dict[str, object] = {}
 

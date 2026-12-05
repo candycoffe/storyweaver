@@ -15,10 +15,25 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 - **2026-12-05 方案续做 8 项**（见 §2 末条）：SQLite WAL、ContextPolicy、检索确定性排序、标注集扩到 84 条 + 反构造性通过、快照 90 天/64 KiB 保留、共享差异组件、草稿自动恢复、schema_version 迁移。**工作区当前为未提交状态**（在 `cd739e6` / tag `v1.2.0` 之后）。
 
-- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **578 passed**，1 条既有 Starlette/httpx 弃用 warning。
+- **2026-12-05 真实 DeepSeek 20 例评测达到 20/20**（`--fixture xiangyang --real-provider`）。这一轮的核心不是「通过率提升」，而是**先发现评测本身失效、再发现提示词缺停止条件**：
+  - **评测失效**：`cases.jsonl` 的 20 条任务全部按「雾港钟楼」写成（铜铃/雨夜/来客/旧信/角色A-B），却跑在《向阳之诗》上——这些词在向阳里出现 0 次。Agent 反问「你说的铜铃是什么」被记成通过，成功率没有意义。新增 `cases_xiangyang.jsonl` 与**案例-故事绑定校验**（每条声明 `story` + `anchors` 具体实体，开跑前逐个查证原文），并写出时当场抓出把「白头」误写成「白发」。
+  - **误判预算**：原以为「8 个失败是预算不足」，调高到 14 轮 / 12 万 token 后失败点只是转移到 `AGENT_TOOL_BUDGET`（工具数恰好停在 10）。真相是**提示词没有停止条件**：v1 只写「有 error 冲突时不能建提案」，没写「没有 error 时就该建提案」，Agent 于是无限清理 warning 级语言问题，甚至重新生成草稿绕过单草稿修订上限。补进 `v2.md` 后同一 case 从 10 工具/11 决策/75k token/`partial` → 6 工具/7 决策/32k token/`completed` + 提案。`v1.md` 保持原样（历史 Run 的 `prompt_hash` 要对得上）。
+  - **修掉两个真实功能缺陷**：①`final` 结束方式的答复正文此前**完全没有落库**（`waiting_reason` 被写成 None，无任何步骤记录），前端只渲染 `waiting_reason`，用户点完发送只看到「本轮已完成」——新增 `AgentRun.final_answer` + v2 迁移 + 前端渲染；②非法 JSON 错误消息不含原文，无法判断截断还是跑偏——错误消息带原文尾部，`LLMResult` 新增 `finish_reason`。
+  - **两处用例判据写错**（不是 Agent 错）：`retrieve-detail-01` 是检索问答，`create_proposal` 不是正确收尾，`final` 才是；`ambiguity-01` 原写「确认与白头男人的关系」，但原文三句话已说清是伯父，不存在歧义——改为「在告别段落用她的名字呼唤她」，而正典明确她**没有名字**（「没有这个必要」/「取不了」），Agent 正确反问并给出三个可选方案。目标章节改由案例字段 `target_chapter` 显式声明，不再按 id 特判。
+  - 结果：**自动结构 20/20**，检索 110 条三层 100%（标准 40 / 难例 45 / 负例 25），关键漏召回 0%；tokens 中位 21,991 / 最大 52,648（旧上限 45,000 会砍掉 3 例），决策中位 6 / 最大 9，工具中位 5 / 最大 8；12 例真实产出提案。
+
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **587 passed**，1 条既有 Starlette/httpx 弃用 warning。
+
+- **2026-12-06 留出法盲评素材与第一轮真跑（v1.4.0）**：为「人工文学盲评」准备素材时发现原留出方案**跑不了**，修好后才跑出第一轮 A 稿。四版全部不合格，但根因不是文笔。
+  - **原素材的四个问题**：①文档声称留出 `xy-15`（517 字），实际该节点正文是满的，空的是挂在 `xy-16` 上的 `revision-xy-held-out`，而 `xy-16` 节点正文也满着（2133 字）；②`core` 写「发现自己也能创造」，这一句就是全章结论，且 `_seed_story` 用 `summary` 顶替 `core`，把唯一性也一起丢掉；③`xy-16` 留在树里，`read_source` 可按 `node_id` 直读未来章节；④「塑料制成的积木」只在第八章，而 P2 只注入最近 3 章（第十二到十四章）。
+  - **新建派生 fixture**：`backend/scripts/build_holdout_fixture.py` → `tests/eval/story_fixture_holdout.json`。**主 fixture 一个字不动**（否则上一轮 20/20 作废）。做法：`xy-15` 正文清空、`core` 置 `None`、`summary` 只留情境（不给情节走向）、`xy-16` 整章与 `xy-15` 的旧 revision 一并删除。生成脚本另出 `tests/eval/holdout_answer.json`（作者原文 517 字，评分前不得进上下文）。
+  - **生成脚本走生产同一条路径**：`backend/scripts/run_holdout_draft.py`，用 `services/content_generation.generate_once`，不另写提示词。`--with-ledger` 是**对照实验**开关（补台账事实），不是取巧——不区分「模型写不好」和「系统没给」，结论会把后者算成文笔问题。
+  - **四版结果**（DeepSeek，temp 默认）：A1 1752 字把「他死了」写进第十五章（第十四章末他才说「明天正午就会死」，第十五章他仍活着），积木写成纸做；A2 1738 字自造「纸板/颜料/胶水/图纸/海洋底板」；A3 2551 字文笔最好但让她扶他上楼、两人对话（等于替他写完第十六章），积木全成木块还带木刺；B1 2446 字（加台账）是唯一写对「塑料」的一版，但出现「八——他的编号自己都会记乱」这类读不懂的句子。
+  - **关键结论**：四版里三版材质写错，而第八章那条事实根本没进上下文。B1 补上后立刻写对 → 这是**上下文覆盖度缺陷**，不是文笔问题。P2 只注最近 3 章、更早章节只剩约 20 字摘要，跨章设定（道具材质、人物旧伤、地名）会系统性丢失。
+  - **长度不可比**：四版 1738–2551 字，作者原文 517 字，差 3–5 倍。粒度是「场景式 1000–1800」，与 517 字留出章不同量级；下一轮要么改 `summary` 粒度（400–700）要么明确接受长度差。
+  - **这四份稿不是盲评材料**：带标签、未随机、只有 1 名评分者（我）。盲评要求去标签、随机编号、≥3 名真人独立打分、α≥0.6 才汇总。`backend/tests/eval/盲评材料/` 是诊断用导出，已加入 `.gitignore`（脚本可重建）。
 - **前端**：`cd D:\故事编织机\frontend && pnpm build` 通过；`pnpm lint` 0 error / 11 条既有 warning。
-- **评测**：84 条检索用例（标准 30 / 难例 39 / 负例 15），fake provider 下三层均 100%、关键漏召回 0%、门槛通过；20 个任务案例结构检查 20/20。**真实 DeepSeek 未跑**。
-- **评测（fake provider）**：标准集 Recall@5 100%、难例集 100%、负例空返回 100%、关键漏召回 0%、门槛通过；20 个任务案例自动结构检查 20/20。
+- **评测**：真实 DeepSeek **20/20**（见上条）。检索集两套：雾港 84 条、向阳 110 条，均三层 100%、门槛通过。
 - **浏览器 E2E（fake provider + 临时库）**：
   - 12.12 回归 37/37；
   - 12.12 收尾 16/16；
@@ -81,8 +96,15 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - **§3.6 §9.3 共享差异组件**：`lib/text-diff.ts` 自写 LCS 行级 diff（不引依赖），理由不是省包而是 §9.3 要求"草稿恢复与版本比较共用一个组件"，而 3.5 的选区校验需要**可重放**结果。按段比较（中文一段一行）、空行保留（否则"删掉一个空行"漏检）、末尾换行不造假差异、超 800 段退化并标 `degraded`（不让浏览器卡死）、相邻"删+增"合并使改句相邻。`components/common/text-diff-view.tsx` 供版本面板与草稿恢复共用。版本面板新增「比较差异」与「+N/−M 行」徽标；恢复确认框带上差异与版本日期（§3.6 风险应对）。
   - **§3.5 §9.3 草稿自动恢复**：`lib/draft-store.ts` + `lib/use-node-draft.tsx` + `components/tree/draft-recovery.tsx`。IndexedDB（正文几千字，localStorage 同步阻塞主线程）；key = `project_id + node_id + tab_session_id`，多标签页**并存不覆盖**、UI 列出别标签页的草稿；`sessionStorage` 存 tab id 使刷新后仍是同一标签页。四个自查出的缺陷：① `draft` 在写盘 effect 依赖里 → 写盘成功 `setDraft` → 重跑 effect，**停手也会每 800ms 无限写库**，改用 ref；② 稿件页进编辑态 `setDraft(node.content)` 等于正式正文，原"内容==正文即清草稿"会**删掉要保护的草稿**，抽出 `isDraftStale()` 并写成回归用例；③ 快速切节点丢字，用 `pendingRef` 在清理函数补写；④ 四种降级态（`saved`/`unavailable`/`too-large`/`quota`）不抛错。恢复 = 填回编辑器，不直接覆盖服务端。孤儿清理必须由调用方传"真实存在的 id"，树未加载时传 `null`（否则一次加载失败清空全部草稿）。覆盖树页与稿件页两个写作入口。
   - **§9.3 schema_version 迁移**：新增 `backend/app/migrations.py`：`AppConfig.schema_version` + `applied_migrations` 记账表 + 版本连续的迁移列表（v1 = 基线）。三条不变式：版本只增不减、每条只执行一次、**失败即停但已成功的迁移不回滚**（每条用独立 SAVEPOINT；否则基线会因后续迁移失败一起消失）。版本值损坏按 0 处理（宁可重跑幂等迁移也不卡死启动）；库版本高于代码时**不降级**（降级会让下次升级重跑已跑过的迁移）。`init_db` 在 `create_all` 后、补列前执行迁移。是 3.11 完整备份/恢复的前置。
-  - **验证**：后端 **578 passed**（基线 535 → 本轮 +43）；前端 build 通过、lint 0 error / 11 条既有 warning（本轮引入的 2 条已修回基线）；评测 84 条三层 100% 且门槛通过；**真实开发库副本升级验证**：19 张表 / 1 项目 / 4 节点的老库（无 `applied_migrations`、无 `schema_version`、无 `agent_context_snapshots`）连续跑 3 次 `init_db` 后版本=1、记账正确、节点数据逐条一致、快照表与摘录三列齐备、WAL 生效。验证过程中另发现 `cp` 在 WAL 模式下会漏掉未 checkpoint 的数据，改用 SQLite backup API 取一致性快照。
-  - 验证：后端 **535 passed**（510 既有 + 25 新增）；前端 `pnpm build` 通过、`pnpm lint` 0 error / 11 warning（全部既有）；评测 dry-run `Recall@5 100%`、难例 `100%`、负样本 `100%`。
+  - 验证：后端 **578 passed**（基线 535 → 本轮 +43）；前端 build 通过、lint 0 error / 11 条既有 warning（本轮引入的 2 条已修回基线）；评测 84 条三层 100% 且门槛通过；**真实开发库副本升级验证**：19 张表 / 1 项目 / 4 节点的老库（无 `applied_migrations`、无 `schema_version`、无 `agent_context_snapshots`）连续跑 3 次 `init_db` 后版本=1、记账正确、节点数据逐条一致、快照表与摘录三列齐备、WAL 生效。验证过程中另发现 `cp` 在 WAL 模式下会漏掉未 checkpoint 的数据，改用 SQLite backup API 取一致性快照。
+
+- **真实 DeepSeek 20 例评测与三处根因（2026-12-05 续）**：详见 §1 该条。要点是**先证明评测失效，再谈通过率**。
+  - **案例-故事绑定校验**（`validate_case_fixture_binding`）：每条案例声明 `story`（权威判据）与 `anchors`（依赖的具体实体，逐个到 fixture 原文查证）。前者防「拿错文件」，后者防「复制案例只改 story 字段」。两版启发式（全量覆盖率、区别性词）都被证明不可靠并删除——中文 goal 是动词性的，机械切词把「续写第一章约」当实体，也会被伪造绕过。
+  - **预算校准的真实依据**：`max_tool_calls` 10→16、`max_agent_decisions` 8→14、`max_tokens` 45,000→120,000，四处默认值（模型/路由/schema/评测脚本）同步。校准数据来自真实报告而非估算：触顶组走完 `generate→check→review→revise→check` 8 步全 success 却来不及出提案；最终轮最大 52,648 token，旧上限会砍掉 3 例。
+  - **提示词 v2**：加停止条件段（error 与 warning 的区别、单草稿最多修订 2 次、2 次后仍 error 应 `ask_user` 而不是重新生成草稿绕过上限、判据只有「error 冲突数是否为 0」）。`PROMPT_VERSION` 升 `v2`，`v1.md` 逐字保留。
+  - **`AgentRun.final_answer`**：`final` 答复此前不落库，前端只渲染 `waiting_reason`，用户看不到任何回答。新增字段 + `migrations.CURRENT_SCHEMA_VERSION=2` + `v2_agent_run_final_answer`（旧库 `PRAGMA table_info` 探测后 `ADD COLUMN`，已验证幂等）+ 前端渲染（有答复显示答复，无答复才显示「本轮已完成」）。
+  - **可从失败中学到的东西**：`LLM_INVALID_JSON` 原先不含原文，无法判断截断与跑偏；错误消息改为携带原文尾部 160 字，`LLMResult` 增 `finish_reason`。同时确认 provider 已把 `finish_reason=="length"` 单独报为 `LLM_TRUNCATED`，所以那次不是截断。
+  - **验证**：后端 **587 passed**；真实 DeepSeek **20/20**；检索 110 条三层 100%。
 
 ## 3. 不能推翻的关键决策
 
@@ -96,7 +118,13 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 ## 4. 未完成 / 风险
 
-- **本轮（v1.2.0）未做 / 需人工确认**：
+- **本轮（真实 DeepSeek 评测收尾）未做 / 需人工确认**：
+  - **人工文学盲评未做，需要真人**。方法学已固定在 `docs/人工文学盲评方法.md`（5 项 rubric / 1–5 分 / ≥3 名评分者 / Krippendorff α≥0.6 才汇总 / 匿名打乱 / 比中位数）。留出章已定为「第十五章 重拼帆船」（517 字）。**20 例自动检查只覆盖结束方式、Canon 写入边界、分支安全、工具错误；文风、连续性、有用性一律未评**——20/20 不等于文笔合格。
+  - **浏览器 E2E 仍未跑**：草稿恢复（刷新恢复 / 双标签并存 / 配额满降级）、版本比较差异视图、快照过期提示、以及本轮新增的 `final_answer` 渲染，一次都没在真实浏览器点过。Playwright 1.65.2 + chromium-1208 已装但不在 `frontend/package.json`。
+  - **检索类任务的行为不稳定**：`retrieve-detail-01` 首轮以 `final` 收尾、次轮报 `LLM_INVALID_JSON`、三轮正常。同一 input 同一模型结果不同，说明纯文本 JSON action 协议缺少结构约束；截断已被 `LLM_TRUNCATED` 区分，所以是模型跑偏而非上限问题。重试（`MAX_ATTEMPTS=2`）能兜住一部分，但没有根本约束。
+  - **`ambiguity-01` 的候选名缺失**：该用例现在测「正典没有名字时应当反问」。真实答案是**用户没给名字**——这不是被测系统的缺陷，但意味着「说了名字之后能不能写」这条链路没验过。
+  - **预算数值只是起点**：14 轮 / 12 万 token 来自 20 例实测（最大 52,648 token / 9 决策 / 8 工具），样本量小、单一故事、单一模型。换更长章节或别的模型需重新校准，别把这三项当成上限的「正确值」。
+  - **`target_chapter` 是新增的案例字段**：目前只有 3 条用例用到。它取代了原先按 case id 特判目标章节的写法（那正是 `ambiguity-01` 目标与 goal 对不上的原因），但其余用例仍依赖 `project.active_node_id`，多分支故事下语义会变。
   - 方案 C2（提案 diff）、C3（handoff 载荷重排）、C5（跨 Run 摘要）**未实施**；原方案 S0–S5 只落地 S1 的版本恢复与版本比较，S2 起未动。
   - 上下文检查面板与 Agent 面板都已提供 pin/exclude 与 scope 控件（`agent-panel.tsx` 折叠区）；正文预览弹窗仍只有清单展示，**未提供**"手动排除某块再重生成"的入口（后端 `excluded_block_ids` 与 ContextPolicy 均已就绪）。
   - 难例是**确定性 LIKE 检索**下的难例，不代表向量/混合检索表现。

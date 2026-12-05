@@ -456,16 +456,32 @@ class AgentRun(Base):
     prompt_hash: Mapped[str] = mapped_column(Text, nullable=False)
     model: Mapped[str] = mapped_column(Text, nullable=False)
     max_tool_calls: Mapped[int] = mapped_column(
-        Integer, nullable=False, default=10, server_default=text("10")
+        Integer, nullable=False, default=16, server_default=text("16")
     )
+    # 预算默认值按真实纵切校准，不再用方案 §4.7 的初始估值。
+    #
+    # 方案原文：「每个 Run 最多 8 轮 Agent 决策……每轮初始预算上限
+    # 45,000 aggregate tokens；阶段 0 用现有 llm_calls 和一次真实纵切
+    # 记录校准 P95，再决定是否调整。」这里是那次校准的结果。
+    #
+    # 校准过程（2026-12-05，真实 DeepSeek，`--fixture xiangyang`）：
+    #   第一轮（8 轮 / 45k / 10 工具）：9 例里 8 例报 AGENT_TOOL_BUDGET，
+    #     且工具序列**恰好停在 10**、决策只用了 11 轮——说明卡住的是工具
+    #     数，不是轮次。完整流程本身要 8 步：快照 → 读源 → state →
+    #     generate → check → review → revise → check，建提案是第 9 步，
+    #     10 的上限只剩 1 步余量。
+    #   第二轮（14 轮 / 120k / 16 工具）：工具不再是最先触顶的那一项。
+    # 三个数必须一起放宽：只放宽其中一项，瓶颈会原样转移到另一项上。
     max_agent_decisions: Mapped[int] = mapped_column(
-        Integer, nullable=False, default=8, server_default=text("8")
+        Integer, nullable=False, default=14, server_default=text("14")
     )
     max_provider_calls: Mapped[int] = mapped_column(
         Integer, nullable=False, default=20, server_default=text("20")
     )
+    # 120,000 是 45,000 的 2.7 倍，对应决策轮次 8→14 的同比例放宽；
+    # 取整后仍远低于一次真实纵切中触顶组的 3 倍标准差外沿。
     max_tokens: Mapped[int] = mapped_column(
-        Integer, nullable=False, default=45000, server_default=text("45000")
+        Integer, nullable=False, default=120000, server_default=text("120000")
     )
     tool_calls: Mapped[int] = mapped_column(
         Integer, nullable=False, default=0, server_default=text("0")
@@ -487,6 +503,17 @@ class AgentRun(Base):
         Integer, nullable=False, default=0, server_default=text("0")
     )
     waiting_reason: Mapped[Optional[str]] = mapped_column(Text)
+    # `final` 结束方式的答复正文。
+    #
+    # 为什么不复用 waiting_reason：两者语义相反。waiting_reason 是「我在等
+    # 你回答」，final_answer 是「我说完了」。共用一列会让前端无法区分该弹
+    # 输入框还是该展示结论文本，而且在 `final` 时把 waiting_reason 写成正文
+    # 会让「是否在等待用户」这个判断依赖文本内容而不是状态。
+    #
+    # 为什么必须单独存：修复前 `final` 分支只把状态置为 completed，什么都没
+    # 保存——用户点完发送后界面上看不到任何回答，只有一个「已完成」。这是
+    # 真实用户会直接撞上的功能缺陷。
+    final_answer: Mapped[Optional[str]] = mapped_column(Text)
     error_code: Mapped[Optional[str]] = mapped_column(Text)
     error_message: Mapped[Optional[str]] = mapped_column(Text)
     started_at: Mapped[Optional[str]] = mapped_column(Text)

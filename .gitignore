@@ -38,3 +38,6 @@ Thumbs.db
 
 # 调研原始材料：只在本机保留，不进存档
 research/
+
+# 盲评材料的纯文本导出（脚本可重建，仅用于人工对读）
+backend/tests/eval/盲评材料/

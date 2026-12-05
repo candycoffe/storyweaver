@@ -104,6 +104,8 @@ class RunRead(BaseModel):
     current_step: int
     cancel_requested: bool
     waiting_reason: str | None
+    # `final` 结束时的答复正文；与 waiting_reason 互斥，见 AgentRun 的注释。
+    final_answer: str | None = None
     error_code: str | None
     error_message: str | None
     plan: list[str] = Field(default_factory=list)
@@ -114,10 +116,10 @@ class RunRead(BaseModel):
     provider_calls: int = 0
     prompt_tokens: int = 0
     completion_tokens: int = 0
-    max_tool_calls: int = 10
-    max_agent_decisions: int = 8
+    max_tool_calls: int = 16
+    max_agent_decisions: int = 14
     max_provider_calls: int = 20
-    max_tokens: int = 45000
+    max_tokens: int = 120000
     cost_estimate: None = None
     started_at: str | None = None
     finished_at: str | None = None
@@ -293,6 +295,7 @@ def run_to_read(
         current_step=run.current_step,
         cancel_requested=bool(run.cancel_requested),
         waiting_reason=run.waiting_reason,
+        final_answer=run.final_answer,
         error_code=run.error_code,
         error_message=run.error_message,
         plan=[str(item) for item in plan] if isinstance(plan, list) else [],

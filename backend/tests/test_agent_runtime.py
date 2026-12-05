@@ -167,6 +167,7 @@ def test_agent_dynamic_tools_creates_proposal_without_writing_canon(
         assert result.run.status == "completed", result.run.error_message
         assert len(result.proposals) == 1
         assert result.run.provider_calls >= 2
+
         target = session.get(__import__("app.models", fromlist=["Node"]).Node, node["id"])
         assert target is not None and target.content == "旧正文。"
 
@@ -177,6 +178,44 @@ def test_agent_dynamic_tools_creates_proposal_without_writing_canon(
     assert detail["proposals"][0]["summary"] == "续写草稿"
     assert detail["cost_estimate"] is None
     assert len(detail["steps"]) >= 7
+
+
+def test_agent_final_answer_is_persisted_and_exposed(
+    client: TestClient, session_factory
+) -> None:
+    """`final` 的答复必须留存，否则用户界面上什么都看不到。
+
+    修复前的行为：`final` 分支只把状态置为 completed，`waiting_reason` 被
+    显式写成 None，答复文本既没进数据库也没进任何步骤记录。前端只渲染
+    `waiting_reason`，于是用户点完发送只会看到一句「本轮已完成」。
+
+    这个缺陷此前躲过了全部测试，因为既有用例都传了 `message`，却没有一条
+    断言它被保存下来。所以这里除了断言正文，还要断言它与 waiting_reason
+    互斥——否则「是否在等用户」会变成靠文本判断而不是靠状态。
+    """
+    project_id = _create_project(client)
+    node = _create_node(client, project_id, "旧正文。")
+    run = _make_run(client, session_factory, project_id, node["id"])
+    answer = "他告知死期是在第九章，当时还剩一个星期。"
+    provider = _scripted([{"kind": "final", "message": answer}])
+
+    with session_factory() as session:
+        result = run_agent(
+            session,
+            run.id,
+            provider_override=provider,
+            tool_registry=build_registry(),
+        )
+        assert result.run.status == "completed"
+        assert result.run.final_answer == answer
+        assert result.run.waiting_reason is None
+
+    detail = client.get(f"/api/v1/projects/{project_id}/agent/runs/{run.id}")
+    assert detail.status_code == 200, detail.text
+    payload = detail.json()
+    assert payload["status"] == "completed"
+    assert payload["final_answer"] == answer
+    assert payload["waiting_reason"] is None
 
 
 def test_agent_turn_api_runs_fake_flow_through_check_and_proposal(

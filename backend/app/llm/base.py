@@ -18,6 +18,10 @@ class LLMResult:
     model: str
     prompt_tokens: int | None = None
     completion_tokens: int | None = None
+    # provider 返回的结束原因（如 stop / length）。`length` 意味着输出被
+    # max_tokens 截断——这是 JSON 解析失败的常见成因，不记录它就只能
+    # 看到「不是合法 JSON」而无法判断该调大上限还是该改提示词。
+    finish_reason: str | None = None
 
 
 class LLMProvider(Protocol):
