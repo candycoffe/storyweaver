@@ -267,3 +267,46 @@ def test_init_db_keeps_wal_and_busy_timeout(tmp_path) -> None:
             assert connection.execute(text("PRAGMA busy_timeout")).scalar() == 5000
     finally:
         engine.dispose()
+
+def test_v3_creates_batch_replace_and_pin_tables(tmp_path) -> None:
+    """从 v2 的库升级后必须能建出 3.7 的两张新表。
+
+    这是「迁移只按列名探测」做不到的场景：新表不是加列，`create_all` 也不会
+    给已存在的库补表（它在 `init_db` 里先于迁移执行，且只在表不存在时创建）。
+    """
+    import sqlite3
+
+    db_path = tmp_path / "legacy-v2.db"
+    # 造一个只跑到 v2 的库：建出主体表，但不建两张新表，版本记为 2。
+    engine = _engine(tmp_path, name="legacy-v2.db")
+    try:
+        init_db(engine)
+        with engine.begin() as connection:
+            # 模拟"升级前"：删掉新表并把版本退回 2。
+            connection.execute(text("DROP TABLE IF EXISTS batch_replace_items"))
+            connection.execute(text("DROP TABLE IF EXISTS revision_pins"))
+            connection.execute(
+                text(
+                    "DELETE FROM applied_migrations WHERE version = 3"
+                )
+            )
+            connection.execute(
+                text(
+                    "UPDATE app_config SET value = '2' "
+                    "WHERE key = 'schema_version'"
+                )
+            )
+            assert current_version(connection) == 2
+            assert migrate(connection) == CURRENT_SCHEMA_VERSION
+        # 用独立连接读，确保表的创建已提交。
+        with sqlite3.connect(db_path) as raw:
+            names = {
+                row[0]
+                for row in raw.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                )
+            }
+        assert "batch_replace_items" in names
+        assert "revision_pins" in names
+    finally:
+        engine.dispose()

@@ -178,6 +178,17 @@
 - **风险与应对：** 导入部分成功造成项目损坏；采用临时 SQLite 文件完成迁移与分阶段校验，校验通过后原子切换，失败删除临时文件并保留原库；版本不兼容时禁止静默忽略字段，附件路径做安全校验。
 - **验收：** Manifest 表级行数/checksum 往返一致；损坏/未知 schema 备份不改原库；默认另存为新项目并 remap 全部 ID/FK；交接包与完整备份有清楚区分。
 
+- **实施状态（v1.5.0）：备份恢复已落地，TXT/Markdown 导入未做。**
+  - 归档格式 `archive_version = "1.0"`：`manifest.json` + `data/<table>.jsonl` + `attachments/<相对路径>`。manifest 记 `format`（与交接包的 `storyweaver-handoff` 不同）、`schema_version`、`app_version`、`exported_at`、逐表 `rows`/`checksum`/`columns`、`omitted_tables`、附件统计。**表清单冻结在 `PROJECT_TABLES`（21 张）**，不随 `Base.metadata` 自动扩大——新表必须显式加进去，否则备份会静默漏数据；顺序断言等于 `Base.metadata.sorted_tables`。全局表 `app_config` / `applied_migrations` 记入 `GLOBAL_TABLES` 并写明省略理由。
+  - **checksum 在 ID remap 之前校验**：恢复会把所有主键换新，remap 之后 hash 必然不同，所以比对只能发生在写入前。
+  - **恢复流程**：解析 → 版本/列校验（只接受加列式演进）→ 附件完整性 → 灌进临时 SQLite 并 `PRAGMA foreign_key_check` → 通过后才动真实库。临时库故意 `foreign_keys = OFF` 再统一检查：开着外键插入时第一行坏数据就抛 `FOREIGN KEY constraint failed`，没有行级信息；关掉后能给出 `by_table` 分布和前 10 条 violations。
+  - **插入顺序而非延迟外键**：`PRAGMA defer_foreign_keys` 在 pysqlite 的惰性事务下不可靠。改成按 BFS 父先子后插入；`nodes.parent_id` **不能**先留空再回填（`ux_nodes_one_root` 是 `(project_id) WHERE parent_id IS NULL` 的部分唯一索引），只有 `selected_child_id` 这类向下的自引用先写 NULL 再 UPDATE。
+  - **ID remap 覆盖隐式外键**：`projects.active_node_id`、`narrative_facts.subject_id`、`llm_calls.run_id/step_id`、`ledger_sync_jobs.revision_id`、`batch_replace_items.*`、`agent_proposals.base_revision_id`、`revision_pins.ref_id`（多态，按 `reason` 判断指向），以及 JSON 内嵌 ID（`reference_images_json`、`character_ids_json`、`reference_bindings_json`、`source_refs_json`、`payload_json.draft_id`）和附件磁盘路径。漏掉任何一个，恢复出来的项目都会指向已不存在的行。
+  - **§9.3 两条硬要求**：①覆盖式恢复**先自动备份**当前状态到 `backups/<project_id>/auto-<stamp>.zip`，备份成功才写入；②`ledger_sync_jobs`/`shot_plan_jobs`/`agent_runs` 的 pending|running|queued 等运行态**不恢复**，一律标为 cancelled 并写明 `LEDGER_SYNC_NOT_RESTORED` / `AGENT_RUN_NOT_RESTORED`，响应里的 `queue_resets` 如实回报条数并在界面提示。理由：旧 job 指向的执行上下文（进程、token 计数、重试计数）不随归档走，把它们标成 running 会让前端永远转圈。
+  - 交接包与完整备份**不共用代码路径**：`load_archive()` 遇到交接包直接返回 `BACKUP_FORMAT_MISMATCH` 并说明「交接包是给人读的，不能恢复」。两者在导出页并列展示并附对照表，避免用户拿错。
+  - 未做：TXT/Markdown 导入（方案后半段 P2，归入 S5）。当前 3.11 交付范围是备份与恢复。
+  - 测试：`backend/tests/test_project_archive.py` 33 条（manifest 往返、checksum 稳定性、导出确定性、损坏/篡改/坏外键/未知字段均不改原库、remap 全量覆盖、附件路径重写、zip slip 拒绝、覆盖前自动备份内容为覆盖前状态、执行队列不恢复运行态、冻结清单与 `sorted_tables` 一致）；浏览器 E2E 32 项。
+
 ### 3.12 P2 增值：目标、朗读、模板克隆与看板
 
 - **优先级/依赖/估算：** P2；依赖保存、项目统计 API 稳定；5–9 PD。

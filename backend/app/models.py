@@ -910,3 +910,92 @@ class NarrativeEvent(Base):
     updated_at: Mapped[str] = mapped_column(
         Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
     )
+
+
+# --- 3.7 作者批量替换（方案 §3.7） ---
+#
+# 为什么需要单独的表：方案要求「逐节点保存 + batch_id + 显式部分成功报告 +
+# 一键撤销」。只靠 NodeRevision 无法表达「这一次替换涉及哪几章、每章替换
+# 了几处、哪几章失败了、是否已撤销」——这些是**批次**的状态，不是单章的状态。
+#
+# 撤销不删历史，而是再写一次正文（走同一条 content_save），因此撤销本身也
+# 会生成新 revision，可以再被撤销。表中 `reverted_at` 只用来防止重复撤销。
+
+
+class BatchReplaceItem(Base):
+    __tablename__ = "batch_replace_items"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('succeeded','failed','skipped')",
+            name="ck_batch_items_status",
+        ),
+        Index("ix_batch_items_batch", "batch_id"),
+        Index("ix_batch_items_node", "node_id"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    batch_id: Mapped[str] = mapped_column(Text, nullable=False)
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    node_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="CASCADE"), nullable=False
+    )
+    node_title: Mapped[str] = mapped_column(Text, nullable=False)
+    # 这一章替换了几处；0 表示"匹配数为 0，跳过"。
+    replaced_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=text("0")
+    )
+    # 替换前的正文 hash，用于撤销时校验"这章之后没被别人改过"。
+    before_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    after_hash: Mapped[Optional[str]] = mapped_column(Text)
+    before_content: Mapped[str] = mapped_column(Text, nullable=False)
+    after_content: Mapped[Optional[str]] = mapped_column(Text)
+    # 保存后产生的 revision id：界面靠它跳转到版本历史。
+    revision_id: Mapped[Optional[str]] = mapped_column(Text)
+    ledger_job_id: Mapped[Optional[str]] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="succeeded", server_default=text("'succeeded'")
+    )
+    error_code: Mapped[Optional[str]] = mapped_column(Text)
+    error_message: Mapped[Optional[str]] = mapped_column(Text)
+    # 撤销时写下的新 revision（撤销也是"再写一次"，不是删除）。
+    revert_revision_id: Mapped[Optional[str]] = mapped_column(Text)
+    reverted_at: Mapped[Optional[str]] = mapped_column(Text)
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+
+
+class RevisionPin(Base):
+    """被引用的正文版本，禁止滚动清理（评审 B1 的另一半）。
+
+    `MAX_REVISIONS=10` 的裁剪原本只按时间删最旧的。问题在于：提案的
+    `base_revision_id`、批次替换的 `revision_id`、快照引用的版本，都可能
+    恰好被删掉，于是「提案 diff 对不上」「撤销点不到」这类问题在几天后
+    才出现，且无法复现。
+
+    做法不是提高上限（治不了根），而是**显式登记引用**：谁引用了某个
+    revision 就写一行，裁剪时跳过有引用的行。引用释放（如提案被拒绝）
+    时删掉对应行，让版本重新可被回收。
+
+    `reason` 用短码而不是外键：引用方可能来自不同表（提案、批次、快照），
+    统一外键会让删表顺序变成难题；短码 + `ref_id` 足够定位，且不阻塞
+    业务表删除。
+    """
+
+    __tablename__ = "revision_pins"
+    __table_args__ = (
+        Index("ix_revision_pins_revision", "revision_id"),
+        Index("ix_revision_pins_ref", "reason", "ref_id"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    revision_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("node_revisions.id", ondelete="CASCADE"), nullable=False
+    )
+    node_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="CASCADE"), nullable=False
+    )
+    # proposal / batch_replace / snapshot / manual
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    ref_id: Mapped[Optional[str]] = mapped_column(Text)
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)

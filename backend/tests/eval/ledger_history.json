@@ -1,0 +1,2323 @@
+{
+  "note": "按产品真实抽取链路逐章累积的台账；供留出脚本在「真实历史」上重跑。由 scripts/build_ledger_history.py 从数据库导出（不是抽取原文），所以 valid_from_node / valid_to_node / status 都带着。不要手改。",
+  "chapters": 14,
+  "source_fixture": "story_fixture_xiangyang.json",
+  "per_chapter": [
+    {
+      "node": "xy-01",
+      "title": "第一章 诞生",
+      "counts": {
+        "facts": {
+          "created": 7,
+          "superseded": 0,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 1,
+          "superseded": 0,
+          "skipped": 0
+        },
+        "events": {
+          "created": 2,
+          "updated": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-02",
+      "title": "第二章 山丘与坟墓",
+      "counts": {
+        "facts": {
+          "created": 6,
+          "superseded": 0,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 1,
+          "superseded": 1,
+          "skipped": 0
+        },
+        "events": {
+          "created": 3,
+          "updated": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-03",
+      "title": "第三章 老屋与咖啡",
+      "counts": {
+        "facts": {
+          "created": 7,
+          "superseded": 1,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 1,
+          "superseded": 1,
+          "skipped": 0
+        },
+        "events": {
+          "created": 1,
+          "updated": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-04",
+      "title": "第四章 不在任何地方",
+      "counts": {
+        "facts": {
+          "created": 8,
+          "superseded": 1,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 1,
+          "superseded": 0,
+          "skipped": 0
+        },
+        "events": {
+          "created": 3,
+          "updated": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-05",
+      "title": "第五章 学习死亡",
+      "counts": {
+        "facts": {
+          "created": 11,
+          "superseded": 5,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 1,
+          "superseded": 1,
+          "skipped": 0
+        },
+        "events": {
+          "created": 3,
+          "updated": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-06",
+      "title": "第六章 井与废墟",
+      "counts": {
+        "facts": {
+          "created": 9,
+          "superseded": 3,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 1,
+          "superseded": 1,
+          "skipped": 0
+        },
+        "events": {
+          "created": 2,
+          "updated": 1,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-07",
+      "title": "第七章 兔子的牙印",
+      "counts": {
+        "facts": {
+          "created": 10,
+          "superseded": 7,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 1,
+          "superseded": 1,
+          "skipped": 0
+        },
+        "events": {
+          "created": 4,
+          "updated": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-08",
+      "title": "第八章 积木帆船与风铃",
+      "counts": {
+        "facts": {
+          "created": 13,
+          "superseded": 6,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 1,
+          "superseded": 1,
+          "skipped": 0
+        },
+        "events": {
+          "created": 2,
+          "updated": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-09",
+      "title": "第九章 还有一个星期",
+      "counts": {
+        "facts": {
+          "created": 10,
+          "superseded": 5,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 0
+        },
+        "events": {
+          "created": 2,
+          "updated": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-10",
+      "title": "第十章 搬下一楼",
+      "counts": {
+        "facts": {
+          "created": 13,
+          "superseded": 9,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 1,
+          "superseded": 1,
+          "skipped": 0
+        },
+        "events": {
+          "created": 2,
+          "updated": 3,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-11",
+      "title": "第十一章 悬崖上的兔子",
+      "counts": {
+        "facts": {
+          "created": 10,
+          "superseded": 8,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 0
+        },
+        "events": {
+          "created": 3,
+          "updated": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-12",
+      "title": "第十二章 我恨你",
+      "counts": {
+        "facts": {
+          "created": 5,
+          "superseded": 3,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 1,
+          "superseded": 1,
+          "skipped": 0
+        },
+        "events": {
+          "created": 1,
+          "updated": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-13",
+      "title": "第十三章 地下仓库的修复",
+      "counts": {
+        "facts": {
+          "created": 8,
+          "superseded": 7,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 1,
+          "superseded": 1,
+          "skipped": 0
+        },
+        "events": {
+          "created": 3,
+          "updated": 0,
+          "skipped": 0
+        }
+      }
+    },
+    {
+      "node": "xy-14",
+      "title": "第十四章 埋葬兔子",
+      "counts": {
+        "facts": {
+          "created": 10,
+          "superseded": 9,
+          "skipped": 0
+        },
+        "relations": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 0
+        },
+        "events": {
+          "created": 5,
+          "updated": 0,
+          "skipped": 0
+        }
+      }
+    }
+  ],
+  "facts": [
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "identity",
+      "value": "制造主角的男人，自称“我是制造你的人”",
+      "confidence": "fact",
+      "evidence": "我是制造你的人",
+      "valid_from_node": "xy-01",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "appearance",
+      "value": "面色苍白，黑发，穿白色医生大褂",
+      "confidence": "fact",
+      "evidence": "他有着一张没什么血色的脸，黑色的头发",
+      "valid_from_node": "xy-01",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "手术室",
+      "predicate": "state",
+      "value": "宽敞房间，地面散落工具材料，有厚书设计图",
+      "confidence": "fact",
+      "evidence": "在房间地上工具和材料散落一地。在他的脚边有一本厚书",
+      "valid_from_node": "xy-01",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "设计图",
+      "predicate": "location",
+      "value": "制造者脚边的厚书内",
+      "confidence": "fact",
+      "evidence": "在他的脚边有一本厚书。我识别出这是设计图",
+      "valid_from_node": "xy-01",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "白色连衣裙",
+      "predicate": "owner",
+      "value": "制造者交给主角穿",
+      "confidence": "fact",
+      "evidence": "让我穿上。是和他身上穿的一样颜色的白色连衣裙",
+      "valid_from_node": "xy-01",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "world",
+      "subject_name": "地下设施",
+      "predicate": "location",
+      "value": "主角诞生的地方位于地下，出口在山丘顶部",
+      "confidence": "fact",
+      "evidence": "了解到我诞生的地方是在地下",
+      "valid_from_node": "xy-02",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "山丘",
+      "predicate": "state",
+      "value": "被青草覆盖的斜面，延伸至远方，疑似人工制造且与周围地形不相称",
+      "confidence": "fact",
+      "evidence": "这绿色的斜面一直延伸到远方",
+      "valid_from_node": "xy-02",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "地下出口",
+      "predicate": "state",
+      "value": "山丘顶上的混凝土长方体，仅以平面围成无顶，平面长草并有鸟巢",
+      "confidence": "fact",
+      "evidence": "在只有我身高那么高的混凝土做成的长方体上安了个门",
+      "valid_from_node": "xy-02",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "制造者的家",
+      "predicate": "location",
+      "value": "山丘下方森林中，树林间露出尖尖的房顶",
+      "confidence": "fact",
+      "evidence": "在那个森林中的就是家了",
+      "valid_from_node": "xy-02",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "白色十字架",
+      "predicate": "nature",
+      "value": "森林不远处由白色木头做成，被制造者称为坟墓",
+      "confidence": "fact",
+      "evidence": "那是坟墓",
+      "valid_from_node": "xy-02",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "主角的房间",
+      "predicate": "location",
+      "value": "一楼厨房旁边的狭小房间，只有床和窗户",
+      "confidence": "fact",
+      "evidence": "我的房间在一楼的厨房旁边。是个只有床和窗户的狭小房间。",
+      "valid_from_node": "xy-03",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "金属装饰品",
+      "predicate": "location",
+      "value": "厨房窗户上，长短不一的棒状金属管随风相撞发声",
+      "confidence": "fact",
+      "evidence": "坐在厨房的窗户上的金属制的装饰品下面。长短不一的棒状金属管随着风相互碰撞发出声音",
+      "valid_from_node": "xy-03",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "镜子",
+      "predicate": "location",
+      "value": "墙壁上镶嵌，主角第一次在镜中看见自己",
+      "confidence": "fact",
+      "evidence": "墙壁上镶嵌着一块镜子。在镜子的正面站着，我第一次看见自己的样子。",
+      "valid_from_node": "xy-03",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "appearance",
+      "value": "镜中为人类女性脸孔，白皮肤下可见青色血管但仅为印刷，毛发植入，凹凸与粉红为装饰，体温仿人类",
+      "confidence": "fact",
+      "evidence": "透过白色的皮肤可以看到下面青色的血管。但是这些血管只是被印刷在皮肤上面而已。",
+      "valid_from_node": "xy-03",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "world",
+      "subject_name": "人类",
+      "predicate": "status",
+      "value": "因空中突然出现的细菌感染，两个月内几乎全部灭亡",
+      "confidence": "fact",
+      "evidence": "被突然覆盖在空中的细菌感染的人类在两个月内全部丧命",
+      "valid_from_node": "xy-04",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "age",
+      "value": "将近五十岁，但外表约二十岁，因做过处理",
+      "confidence": "fact",
+      "evidence": "他已经将近五十岁了",
+      "valid_from_node": "xy-04",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "world",
+      "subject_name": "人类寿命",
+      "predicate": "state",
+      "value": "经手术可活到一百二十岁",
+      "confidence": "inferred",
+      "evidence": "只要做了手术人类可以活到一百二十岁的样子",
+      "valid_from_node": "xy-04",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "伯父",
+      "predicate": "status",
+      "value": "因病原菌死亡，尸体埋在白色十字架处",
+      "confidence": "fact",
+      "evidence": "他的伯父也是因为病原菌而死的。尸体被他埋在了刚刚他们经过的地方",
+      "valid_from_node": "xy-04",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "古老相片",
+      "predicate": "location",
+      "value": "餐具柜里，内容为制造者与白发男性在家前的合照",
+      "confidence": "fact",
+      "evidence": "我发现餐具柜里有张古老的相片。是以这个家为背景所照的二人合照",
+      "valid_from_node": "xy-04",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "厨房",
+      "predicate": "state",
+      "value": "有冰箱蔬菜调味料、解冻即食食物、电炉及未洗平底锅",
+      "confidence": "fact",
+      "evidence": "冰箱里的蔬菜和调味料。还有只要解冻了就可以吃的食物。电炉上还放着没洗的平底锅",
+      "valid_from_node": "xy-04",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "attitude",
+      "value": "认为主角没必要取名",
+      "confidence": "fact",
+      "evidence": "没有这个必要不是么？",
+      "valid_from_node": "xy-05",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "死鸟",
+      "predicate": "location",
+      "value": "被主角投向森林深处",
+      "confidence": "fact",
+      "evidence": "我把鸟的尸体向森林的方向投了过去。",
+      "valid_from_node": "xy-05",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "井",
+      "predicate": "location",
+      "value": "庭院角落，周围开着小花，从家门到井边铺有石头小路",
+      "confidence": "fact",
+      "evidence": "井的位置位于庭院的角落……从家门到井边铺有用石头做的小路",
+      "valid_from_node": "xy-06",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "world",
+      "subject_name": "地下仓库",
+      "predicate": "location",
+      "value": "在主角出生房间的隔壁，打开走廊自动门后有一间大得出奇的房间，存放几十年吃不完的食物及牙刷等消耗品",
+      "confidence": "fact",
+      "evidence": "放在我出生的那个房间的隔壁，打开走廊的自动门就有大的出奇的房间，放着几十年都吃不完的事物",
+      "valid_from_node": "xy-06",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "古老相片",
+      "predicate": "content",
+      "value": "另一张照片中有个与主角同样脸孔和发型的女人，制造者说‘你当时非常普及’",
+      "confidence": "fact",
+      "evidence": "在另外一张相片中有个女人，有着和我一样的脸和发型。‘你当时非常普及。’",
+      "valid_from_node": "xy-06",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "下山的路",
+      "predicate": "state",
+      "value": "从家通向山下山丘方向，但布满杂草似无人使用，在门口中断，尽头就是这家",
+      "confidence": "fact",
+      "evidence": "在山丘的方向有着一条通向山下的路……在家的门口就中断了",
+      "valid_from_node": "xy-06",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "废墟",
+      "predicate": "state",
+      "value": "沿路下山可达，是无人居住的建筑物，上面长满植物，从庭院树间可清楚看见山脚",
+      "confidence": "fact",
+      "evidence": "是废墟……是没有人居住的建筑物，在建筑物的上面长满了植物",
+      "valid_from_node": "xy-06",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "铲子",
+      "predicate": "location",
+      "value": "山丘上的地下仓库",
+      "confidence": "fact",
+      "evidence": "我确认了在山丘上的地下仓库里有铲子",
+      "valid_from_node": "xy-07",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "二楼空房间",
+      "predicate": "state",
+      "value": "没有书架、桌子、花瓶的房间，地板上有给小孩玩的塑料积木，窗户可射入夕阳",
+      "confidence": "fact",
+      "evidence": "是个连书架，桌子，花瓶都没有的杀风景的房间。要说室内有什么的话，就只有在地板上的积木了。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "积木",
+      "predicate": "nature",
+      "value": "塑料制的小孩积木，原先被组成巨大的帆船，后被弄坏散成积木山",
+      "confidence": "fact",
+      "evidence": "积木被组成了帆船的样子。是个非常大的船。但是船的前端变成了小小的部分。崩溃了，掉了满地。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "world",
+      "subject_name": "排水沟",
+      "predicate": "location",
+      "value": "与山脚下的河流相连",
+      "confidence": "fact",
+      "evidence": "排水沟和山脚下的小河相连。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "金属风铃",
+      "predicate": "location",
+      "value": "厨房窗户下面，晚风吹入时发出清澈音色",
+      "confidence": "fact",
+      "evidence": "当晚风吹进屋里就可以听到在厨房窗户下面的金属风铃所发出的声音。有着清澈的音色。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "habit",
+      "value": "不再踩踏草地走最短距离到井边，改走石头小路并小心不踩花草",
+      "confidence": "fact",
+      "evidence": "不知道何时开始我不再踩踏草地走最近的距离到井边打水。而是走铺着石头的小路。",
+      "valid_from_node": "xy-09",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "ability",
+      "value": "通过正确的检查可以知道死期",
+      "confidence": "fact",
+      "evidence": "好像是因为正确的检查可以知道死期。",
+      "valid_from_node": "xy-09",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "城市废墟",
+      "predicate": "state",
+      "value": "夜里从树间可见，没有一点点光亮，只有黑暗",
+      "confidence": "fact",
+      "evidence": "在树间可以看见城市的废墟。没有一点点光亮。在那里只有黑暗。",
+      "valid_from_node": "xy-09",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "location",
+      "value": "搬到一楼主角原先的卧室，因身体虚弱上下楼梯费力",
+      "confidence": "fact",
+      "evidence": "他搬到了我一楼的卧室",
+      "valid_from_node": "xy-10",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "location",
+      "value": "搬到二楼制造者原先的房间",
+      "confidence": "fact",
+      "evidence": "然后我住到了他二楼的房间",
+      "valid_from_node": "xy-10",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "past",
+      "value": "曾与伯父开卡车在废墟中前进、捡取可用之物，并花几周探索已成废墟的城市",
+      "confidence": "fact",
+      "evidence": "他和伯父一起开着卡车在废墟中前进的事",
+      "valid_from_node": "xy-10",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "卡车",
+      "predicate": "status",
+      "value": "停在庭院，因没有燃料而不能动",
+      "confidence": "fact",
+      "evidence": "放在庭院里的卡车好像是因为没有燃料而不能动了",
+      "valid_from_node": "xy-10",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "goal",
+      "value": "曾想变成人类，尤其在听到风铃声音时",
+      "confidence": "fact",
+      "evidence": "当听到风铃的声音时我就会想要是我是人类该有多好啊",
+      "valid_from_node": "xy-10",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "limitation",
+      "value": "只能用诗一样的话语表现或说谎，所能创造的极为有限",
+      "confidence": "fact",
+      "evidence": "我所能创造的也只有这么一点点而已",
+      "valid_from_node": "xy-10",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "belief",
+      "value": "认为死是可怕的东西",
+      "confidence": "fact",
+      "evidence": "可怕的东西",
+      "valid_from_node": "xy-10",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "庭院",
+      "predicate": "state",
+      "value": "光线流泻，有坏掉的邮筒、生锈卡车旁菜地、田上飞蝶，兔子藏在叶影下",
+      "confidence": "fact",
+      "evidence": "在并列的田地上飞舞着小小的蝴蝶",
+      "valid_from_node": "xy-10",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "habit",
+      "value": "主张吃自己种的或自然植物，而非仓库食物",
+      "confidence": "fact",
+      "evidence": "吃自己种的或是自然的植物会比较好是他的主张",
+      "valid_from_node": "xy-11",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "悬崖",
+      "predicate": "location",
+      "value": "森林中步行一段后可达，崖边野菜多，可望见对面山景",
+      "confidence": "fact",
+      "evidence": "在森林里走一会就会看到悬崖",
+      "valid_from_node": "xy-11",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "goal",
+      "value": "告诫主角不要靠近悬崖，以免坠落的危险",
+      "confidence": "fact",
+      "evidence": "如果掉下去会有危险，所以不要靠近",
+      "valid_from_node": "xy-11",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "preference",
+      "value": "喜欢从悬崖看到的景色",
+      "confidence": "fact",
+      "evidence": "我还很喜欢从悬崖上看到的景色",
+      "valid_from_node": "xy-11",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "悬崖下方",
+      "predicate": "state",
+      "value": "约三十米下有河流，河上方二十米处有桌面宽长草岩石突起",
+      "confidence": "fact",
+      "evidence": "大概下面三十米处有一个横着的细线",
+      "valid_from_node": "xy-11",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "world",
+      "subject_name": "兔子",
+      "predicate": "status",
+      "value": "被主角救起后身体变冷死亡，白毛上沾有血",
+      "confidence": "fact",
+      "evidence": "兔子的身体慢慢的变冷了",
+      "valid_from_node": "xy-11",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "action",
+      "value": "答应带主角去地下仓库修理，摇头表示兔子治不好",
+      "confidence": "fact",
+      "evidence": "好的，我们去地下仓库。",
+      "valid_from_node": "xy-12",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "state",
+      "value": "身体在手术台上接受应急处理，需三天才能完全恢复",
+      "confidence": "fact",
+      "evidence": "想要完全的恢复的话需要三天的时间",
+      "valid_from_node": "xy-13",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "state",
+      "value": "身体已到极限，修到一半必须坐下休息",
+      "confidence": "fact",
+      "evidence": "他的身体已经到极限了",
+      "valid_from_node": "xy-13",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "ability",
+      "value": "了解自身体内结构，认为能照设计图自行完成剩余修复",
+      "confidence": "fact",
+      "evidence": "只要看着设计图来做的话，应该能做的到",
+      "valid_from_node": "xy-13",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "attitude",
+      "value": "说恨制造者，怨恨他给了自己心",
+      "confidence": "fact",
+      "evidence": "我憎恨给我心的你",
+      "valid_from_node": "xy-13",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "地下仓库",
+      "predicate": "state",
+      "value": "用作手术室，设有手术台与桌椅",
+      "confidence": "inferred",
+      "evidence": "我在地下做应急处理的时候，兔子一直都睡在旁边的桌上",
+      "valid_from_node": "xy-13",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "status",
+      "value": "已做应急处理可正常行走，但未完全修复，不能剧烈运动",
+      "confidence": "fact",
+      "evidence": "做了应急处理的我可以正常的走路了。但是并没有完全修复。",
+      "valid_from_node": "xy-14",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "action",
+      "value": "早上在青草地上小鸟聚集处用铲子挖洞埋葬兔子",
+      "confidence": "fact",
+      "evidence": "早上我埋葬了兔子。埋在了青色的草地上有很多小鸟聚集的地方。",
+      "valid_from_node": "xy-14",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "status",
+      "value": "自埋葬兔子那天早上起一直睡在一楼床上没有起来，只坐起看窗外",
+      "confidence": "fact",
+      "evidence": "在那天早上之后，他就一直睡在一楼的床上没有起来。",
+      "valid_from_node": "xy-14",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "feeling",
+      "value": "再也笑不出来，在制造者身边感到痛苦",
+      "confidence": "fact",
+      "evidence": "我再也笑不出来，在他的身边很痛苦。",
+      "valid_from_node": "xy-14",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "belief",
+      "value": "理解制造者总眺望窗外是因为和她一样喜欢这世界，想趁死前把景色映在眼里",
+      "confidence": "fact",
+      "evidence": "他也和我一样喜欢着这个世界。",
+      "valid_from_node": "xy-14",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "庭院路灯",
+      "predicate": "state",
+      "value": "微弱一闪一闪后灭掉",
+      "confidence": "fact",
+      "evidence": "庭院里有盏灯在微弱的一闪一闪。……却没料到一下就灭了。",
+      "valid_from_node": "xy-14",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "天气",
+      "predicate": "state",
+      "value": "自下雨那天起一直多云，无风，风铃沉默",
+      "confidence": "fact",
+      "evidence": "从下雨的那天以来，一直都是多云。风也没有，所以风铃也沉默了。",
+      "valid_from_node": "xy-14",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "制造者的家",
+      "predicate": "state",
+      "value": "安静得只有主角走路时地板发出的声音",
+      "confidence": "fact",
+      "evidence": "家里静静的。只有我走路时地板发出的声音。",
+      "valid_from_node": "xy-14",
+      "valid_to_node": null,
+      "status": "active",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "status",
+      "value": "刚苏醒的机器人，由手术台上醒来",
+      "confidence": "fact",
+      "evidence": "睁开双眼，发现我睡在一个手术台上",
+      "valid_from_node": "xy-01",
+      "valid_to_node": "xy-05",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "appearance",
+      "value": "赤身裸体，穿上白色连衣裙",
+      "confidence": "fact",
+      "evidence": "我这才注意到自己什么都没穿",
+      "valid_from_node": "xy-01",
+      "valid_to_node": "xy-03",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "goal",
+      "value": "要主角在那个家中照顾他的生活",
+      "confidence": "fact",
+      "evidence": "你将要在那个家照顾我的生活",
+      "valid_from_node": "xy-02",
+      "valid_to_node": "xy-05",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "制造者的家",
+      "predicate": "state",
+      "value": "很大但老旧，植物覆盖墙壁瓦片，正面有田地、井和生锈卡车，白木门油漆斑驳，内部有木地板嘎嘎声，一楼二楼及地下室",
+      "confidence": "fact",
+      "evidence": "近看这个家很大但是很老。从房脚到墙壁有着植物生长着。",
+      "valid_from_node": "xy-03",
+      "valid_to_node": "xy-06",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "ability",
+      "value": "能饮用咖啡并从中吸收营养成分，但讨厌咖啡味道",
+      "confidence": "fact",
+      "evidence": "初次察觉到这是流向体内的营养成分。我的腹部正在正常的吸收着这些液体。",
+      "valid_from_node": "xy-03",
+      "valid_to_node": "xy-05",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "state",
+      "value": "泡咖啡后显得很累，坐在椅子上闭眼听金属管声",
+      "confidence": "fact",
+      "evidence": "他把咖啡放在桌子上好像很累似的坐在椅子上。",
+      "valid_from_node": "xy-03",
+      "valid_to_node": "xy-10",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "status",
+      "value": "已感染病原菌，自认也将死亡",
+      "confidence": "fact",
+      "evidence": "昨天我做了检查，知道我也感染了细菌",
+      "valid_from_node": "xy-04",
+      "valid_to_node": "xy-04",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "status",
+      "value": "长期独自生活",
+      "confidence": "fact",
+      "evidence": "那之后他就一直一个人生活着",
+      "valid_from_node": "xy-04",
+      "valid_to_node": "xy-09",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "goal",
+      "value": "向制造者请求取名",
+      "confidence": "fact",
+      "evidence": "请给我取个名字吧。",
+      "valid_from_node": "xy-05",
+      "valid_to_node": "xy-10",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "goal",
+      "value": "要主角在他死后把他埋在白色十字架旁",
+      "confidence": "fact",
+      "evidence": "如果我死了我希望你能够把我埋葬。就在刚刚那个十字架旁边挖个洞把我埋了就可以了。",
+      "valid_from_node": "xy-05",
+      "valid_to_node": "xy-05",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "goal",
+      "value": "制造主角的理由是让她做家事并埋葬自己",
+      "confidence": "fact",
+      "evidence": "这就是我为什么制造你的理由。",
+      "valid_from_node": "xy-05",
+      "valid_to_node": "xy-05",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "status",
+      "value": "开始从事扫除等家事",
+      "confidence": "fact",
+      "evidence": "我先开始扫除。",
+      "valid_from_node": "xy-05",
+      "valid_to_node": "xy-07",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "habit",
+      "value": "坐在窗边椅子上向外看",
+      "confidence": "fact",
+      "evidence": "他坐在窗边的椅子上向外看着。",
+      "valid_from_node": "xy-05",
+      "valid_to_node": "xy-07",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "ability",
+      "value": "肌肉力量与成年女性没有区别，能将鸟尸投得很远",
+      "confidence": "fact",
+      "evidence": "我的肌肉和成年女性没有什么区别。",
+      "valid_from_node": "xy-05",
+      "valid_to_node": "xy-06",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "belief",
+      "value": "认为尸体经过分解会变成肥料",
+      "confidence": "fact",
+      "evidence": "经过分解会变成肥料。",
+      "valid_from_node": "xy-05",
+      "valid_to_node": "xy-08",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "goal",
+      "value": "让主角学习死是什么，以便正确埋葬他",
+      "confidence": "fact",
+      "evidence": "为了让你正确的埋葬我，我想要让你学习‘死’是怎么一回事。",
+      "valid_from_node": "xy-05",
+      "valid_to_node": "xy-10",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "state",
+      "value": "对制造者的话感到困惑",
+      "confidence": "fact",
+      "evidence": "我困惑了。",
+      "valid_from_node": "xy-05",
+      "valid_to_node": "xy-07",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "制造者的家",
+      "predicate": "state",
+      "value": "地下有小型发电设备，电源无忧但无抽水设备，用水需从庭院角落的井打取",
+      "confidence": "fact",
+      "evidence": "地下有小型发电设备……没有把水从井里吸出来的设备。井的位置位于庭院的角落",
+      "valid_from_node": "xy-06",
+      "valid_to_node": "xy-14",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "habit",
+      "value": "每天无视石头小路，走门到井的直线最短距离，踏烂井边花草",
+      "confidence": "fact",
+      "evidence": "我每天都无视这条路而走从门到井的最短距离",
+      "valid_from_node": "xy-06",
+      "valid_to_node": "xy-07",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "ability",
+      "value": "能在早晨从井中打水、取庭院蔬菜做早餐等日常家务",
+      "confidence": "fact",
+      "evidence": "打完水后，就去取适量的种在庭院里的蔬菜，然后用平底锅做早餐",
+      "valid_from_node": "xy-06",
+      "valid_to_node": "xy-07",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "prop",
+      "subject_name": "古老相片",
+      "predicate": "content",
+      "value": "褪色旧照，显示有许多人生活的城市、高楼间的人与车，其中一张有制造者，背景像他以前工作过的设施",
+      "confidence": "fact",
+      "evidence": "是有很多人生活着的城市的照片……他回答说是以前工作过的地方",
+      "valid_from_node": "xy-06",
+      "valid_to_node": "xy-06",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "ability",
+      "value": "体内有以秒计算的活动时间，手腕可听到马达声，马达停止即停止活动",
+      "confidence": "fact",
+      "evidence": "我将手腕放在耳边，清楚的听到小小的马达的声音",
+      "valid_from_node": "xy-07",
+      "valid_to_node": "xy-08",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "status",
+      "value": "活动时间被预先设定，能准确知道剩余秒数",
+      "confidence": "fact",
+      "evidence": "我停止活动的时间是被预先设定好了的",
+      "valid_from_node": "xy-07",
+      "valid_to_node": "xy-07",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "habit",
+      "value": "在地下仓库确认有铲子并练习挖洞，为埋葬制造者做准备",
+      "confidence": "fact",
+      "evidence": "我练习用铲子挖洞",
+      "valid_from_node": "xy-07",
+      "valid_to_node": "xy-07",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "habit",
+      "value": "白天常坐在窗边长椅望向窗外，被问需要什么时只说‘什么都不用做’并微笑",
+      "confidence": "fact",
+      "evidence": "他就会对我微笑着说“什么都不用做。",
+      "valid_from_node": "xy-07",
+      "valid_to_node": "xy-10",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "location",
+      "value": "有时在家找不到，站在草原的白色十字架旁身穿白衣",
+      "confidence": "fact",
+      "evidence": "站在旁边身穿白色的衣服的他",
+      "valid_from_node": "xy-07",
+      "valid_to_node": "xy-10",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "state",
+      "value": "被制造者笑后感到心底发痒、体温上升、挠头，认识到这是‘害羞’，并有点讨厌总是笑的他",
+      "confidence": "fact",
+      "evidence": "看来这个就是叫做“害羞”的感情了吧",
+      "valid_from_node": "xy-07",
+      "valid_to_node": "xy-08",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "status",
+      "value": "接替制造者管理庭院菜园",
+      "confidence": "fact",
+      "evidence": "然后由我继续管理菜园",
+      "valid_from_node": "xy-07",
+      "valid_to_node": "xy-08",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "habit",
+      "value": "躲树丛等兔子出现就蹦出来想抓，但追不上",
+      "confidence": "fact",
+      "evidence": "想要追到兔子是不可能的",
+      "valid_from_node": "xy-07",
+      "valid_to_node": "xy-08",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "world",
+      "subject_name": "兔子",
+      "predicate": "status",
+      "value": "会来吃庭院蔬菜并留下齿痕，被追时逃入森林",
+      "confidence": "fact",
+      "evidence": "兔子好像是嘲笑我一样。一下子就消失在了森林里",
+      "valid_from_node": "xy-07",
+      "valid_to_node": "xy-11",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "action",
+      "value": "弄坏了原先拼好的积木帆船",
+      "confidence": "fact",
+      "evidence": "“那是被我弄坏的。”",
+      "valid_from_node": "xy-08",
+      "valid_to_node": "xy-08",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "limitation",
+      "value": "无法自主创造，只能按设计图或预先输入的程序制作物品，音乐绘画等创造行为都做不来",
+      "confidence": "fact",
+      "evidence": "“对于你们来说，做东西好像难了点……”根据他的说法，我只能根据设计图或是以事先就被输入好的程序来制作某样东西。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": "xy-10",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "status",
+      "value": "被允许玩积木，但面对积木山什么都想不出，停下不玩",
+      "confidence": "fact",
+      "evidence": "我被允许可以玩积木。帆船被分解了，变成了一块一块的积木块堆成的山。但是怎么都想不出来。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": "xy-14",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "action",
+      "value": "代替主角把散落的积木重新拼成巨大的帆船，并从各角度欣赏",
+      "confidence": "fact",
+      "evidence": "他代替我坐在了积木山前。他将积木一个一个组合起来。再次被他组合成需要两只手抱在一起才能围起来的帆船。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": "xy-12",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "庭院",
+      "predicate": "state",
+      "value": "天黑后自动亮灯，井周围有灯，飞蛾围绕",
+      "confidence": "fact",
+      "evidence": "在变的暗的庭院里自动亮起了灯。在井的周围的灯总是被飞蛾围绕着。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": "xy-10",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "habit",
+      "value": "与制造者在井边刷牙、同去起居室听唱机音乐、下西洋棋到很晚",
+      "confidence": "fact",
+      "evidence": "我们为了刷牙站在了井的旁边。在起居室里听着从唱机里传出的音乐。我们都睡的很晚。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": "xy-09",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "ability",
+      "value": "头脑机能与普通人类几乎相同，西洋棋与制造者胜败参半",
+      "confidence": "fact",
+      "evidence": "战果往往是胜败参半。因为我的脑袋和普通人类所具有的机能几乎是一样的。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": "xy-11",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "belief",
+      "value": "最初只觉得风铃是没有规则的高音，如今能听懂其为风的音乐并喜欢这个声音",
+      "confidence": "fact",
+      "evidence": "“那个风铃的声音是风作的音乐呢。我喜欢，这个声音。”不知道什么时候，我觉得不仅仅如此而已了。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": "xy-09",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "state",
+      "value": "在家生活一个月，内心不经意间发生变化",
+      "confidence": "fact",
+      "evidence": "在这个家生活以来，已经过了一个月了。这期间，不经意间我的心发生了变化。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": "xy-09",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "state",
+      "value": "夜里独自在庭院散步，站在路灯下思考自己的变化",
+      "confidence": "fact",
+      "evidence": "那天夜里，在他回到寝室的之后。我一个人在外面散步。",
+      "valid_from_node": "xy-09",
+      "valid_to_node": "xy-12",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "belief",
+      "value": "对太阳的理解比初见时更深，认为那是连接到内心世界、只能用诗表现的东西",
+      "confidence": "fact",
+      "evidence": "但是现在我对于太阳的理解有着更深的意义。大概只能用诗的世界来表现吧，那是连接到内心世界的东西。",
+      "valid_from_node": "xy-09",
+      "valid_to_node": "xy-09",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "preference",
+      "value": "讨厌苦咖啡，但喜欢放很多糖的热咖啡",
+      "confidence": "fact",
+      "evidence": "虽然讨厌苦苦的咖啡，但是喜欢放了很多糖的咖啡。",
+      "valid_from_node": "xy-09",
+      "valid_to_node": "xy-11",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "belief",
+      "value": "觉得包括制造者在内的这里一切都可爱、都喜欢",
+      "confidence": "fact",
+      "evidence": "包括他，我喜欢这里的一切。",
+      "valid_from_node": "xy-09",
+      "valid_to_node": "xy-10",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "status",
+      "value": "自认还有一个星期就要死了",
+      "confidence": "fact",
+      "evidence": "“还有一个星期我就要死了。”第二天早上，他起来后对我说。",
+      "valid_from_node": "xy-09",
+      "valid_to_node": "xy-14",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "scene",
+      "subject_name": "庭院路灯",
+      "predicate": "state",
+      "value": "金属柱上装圆灯泡，夜里亮白光照倾泻，飞虫被玻璃灯罩弹回",
+      "confidence": "fact",
+      "evidence": "金属制的柱子上有着圆圆的灯泡。飞虫想要靠近光却又被玻璃灯罩弹了回来。",
+      "valid_from_node": "xy-09",
+      "valid_to_node": "xy-14",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "action",
+      "value": "面对制造者的死期宣告只回答‘我知道了’",
+      "confidence": "fact",
+      "evidence": "我还是不能够很完全的理解到“死”的意义。我知道了，这样回答着他。",
+      "valid_from_node": "xy-09",
+      "valid_to_node": "xy-10",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "state",
+      "value": "病原菌带来不痛苦的缓慢死亡，无发热无喊痛，右手会抽搐",
+      "confidence": "fact",
+      "evidence": "这个病原菌是不会带来痛苦的将人慢慢带向死亡的",
+      "valid_from_node": "xy-10",
+      "valid_to_node": "xy-11",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "habit",
+      "value": "坐在窗边椅子上时主角把饭端到旁边，坐地上时主角在脚边吃面包听他说伯父的事",
+      "confidence": "fact",
+      "evidence": "他如果坐在长椅子上的话我就把饭端到他旁边坐下",
+      "valid_from_node": "xy-10",
+      "valid_to_node": "xy-11",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "goal",
+      "value": "因深爱伯父而想被埋在伯父旁边，为此制造主角让她认识人类的死",
+      "confidence": "fact",
+      "evidence": "所以想要被埋在伯父的旁边。所以才做出了我",
+      "valid_from_node": "xy-10",
+      "valid_to_node": "xy-11",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "belief",
+      "value": "知道自己有一天也会死，但不觉得可怕，认为停止与恐怖之间漏掉了什么，是必须学习的东西",
+      "confidence": "fact",
+      "evidence": "我感觉到在停止和恐怖之间都什么东西被漏掉了",
+      "valid_from_node": "xy-10",
+      "valid_to_node": "xy-11",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "action",
+      "value": "见兔子便从窗户跳到外面去抓，判断抓兔子最优先",
+      "confidence": "fact",
+      "evidence": "从窗户跳到外面",
+      "valid_from_node": "xy-10",
+      "valid_to_node": "xy-13",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "state",
+      "value": "距死亡还有五天",
+      "confidence": "fact",
+      "evidence": "在他马上还有五天就要死了的这天",
+      "valid_from_node": "xy-11",
+      "valid_to_node": "xy-11",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "state",
+      "value": "手脚频繁抽搐，有时打翻咖啡弄脏衣服，但仍冷静对待失控的身体",
+      "confidence": "fact",
+      "evidence": "他的手脚时不时的抽经",
+      "valid_from_node": "xy-11",
+      "valid_to_node": "xy-13",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "ability",
+      "value": "半身损坏但不致命，断一脚、腹至胸有大裂口仍可自行行走回家",
+      "confidence": "fact",
+      "evidence": "虽然我身体的一半损坏了，但是并不是致命的",
+      "valid_from_node": "xy-11",
+      "valid_to_node": "xy-12",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "belief",
+      "value": "看到兔子被困就认为非得救它不可",
+      "confidence": "fact",
+      "evidence": "看到兔子被困在这里动弹不得我就想着非救他不可",
+      "valid_from_node": "xy-11",
+      "valid_to_node": "xy-13",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "state",
+      "value": "身体半毁，湿透，皮肤破烂，跪地",
+      "confidence": "fact",
+      "evidence": "皮肤变的破破烂烂的",
+      "valid_from_node": "xy-12",
+      "valid_to_node": "xy-13",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "ability",
+      "value": "有流泪的功能",
+      "confidence": "fact",
+      "evidence": "我有流泪的功能。",
+      "valid_from_node": "xy-12",
+      "valid_to_node": "xy-13",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "feeling",
+      "value": "胸口深处疼痛，认识到死是失去时的痛苦",
+      "confidence": "fact",
+      "evidence": "死就是失去什么时的痛苦",
+      "valid_from_node": "xy-12",
+      "valid_to_node": "xy-13",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "attitude",
+      "value": "喜欢那只兔子",
+      "confidence": "fact",
+      "evidence": "这孩子。我喜欢这孩子。",
+      "valid_from_node": "xy-12",
+      "valid_to_node": "xy-13",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "action",
+      "value": "坚持抱着兔子，不肯放下",
+      "confidence": "fact",
+      "evidence": "他叫我要放下兔子。但是我怎么都做不到",
+      "valid_from_node": "xy-13",
+      "valid_to_node": "xy-14",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "belief",
+      "value": "爱和死是同一件东西的表和里，爱得越深失去时越痛",
+      "confidence": "fact",
+      "evidence": "爱和死并不是两件不相同的东西，是同一件东西的表和里",
+      "valid_from_node": "xy-13",
+      "valid_to_node": "xy-14",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "feeling",
+      "value": "第一次对死感到恐怖，也为自己将死而悲伤",
+      "confidence": "fact",
+      "evidence": "对于死感到恐怖还是第一次",
+      "valid_from_node": "xy-13",
+      "valid_to_node": "xy-14",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "制造者",
+      "predicate": "status",
+      "value": "还剩四天可活，次日正午将死",
+      "confidence": "fact",
+      "evidence": "“还有四天”／“我明天正午就会死了。”",
+      "valid_from_node": "xy-14",
+      "valid_to_node": "xy-14",
+      "status": "superseded",
+      "source": "confirmed_text"
+    },
+    {
+      "subject_type": "character",
+      "subject_name": "主角",
+      "predicate": "feeling",
+      "value": "埋葬兔子时心像被人捏碎般痛苦，对将为制造者做同样的事没有忍受的自信",
+      "confidence": "fact",
+      "evidence": "我的心好像被人捏碎了似的。",
+      "valid_from_node": "xy-14",
+      "valid_to_node": "xy-14",
+      "status": "superseded",
+      "source": "confirmed_text"
+    }
+  ],
+  "relations": [
+    {
+      "a_name": "制造者",
+      "b_name": "伯父",
+      "surface": "伯父与侄子",
+      "true_relation": "制造者深爱伯父，希望被埋在伯父旁边，并因此制造主角",
+      "known_by_json": "{\"主角\": true, \"读者\": true}",
+      "facade": 0,
+      "evidence": "我知道他深爱着他的伯父。所以想要被埋在伯父的旁边",
+      "valid_from_node": "xy-10",
+      "valid_to_node": null,
+      "status": "active"
+    },
+    {
+      "a_name": "主角",
+      "b_name": "制造者",
+      "surface": "被制造者修复的造物",
+      "true_relation": "爱他但怨恨他给了自己心，宁愿不曾诞生",
+      "known_by_json": "{\"主角\": true, \"制造者\": true, \"读者\": true}",
+      "facade": 0,
+      "evidence": "我，喜欢你，但是即使这样。……我憎恨给我心的你",
+      "valid_from_node": "xy-13",
+      "valid_to_node": null,
+      "status": "active"
+    },
+    {
+      "a_name": "主角",
+      "b_name": "制造者",
+      "surface": "制造者与被制造者",
+      "true_relation": "创造者与被造物",
+      "known_by_json": "{\"主角\": true, \"读者\": true}",
+      "facade": 0,
+      "evidence": "我是制造你的人",
+      "valid_from_node": "xy-01",
+      "valid_to_node": "xy-02",
+      "status": "superseded"
+    },
+    {
+      "a_name": "主角",
+      "b_name": "制造者",
+      "surface": "被制造者要求照顾其生活的机器人",
+      "true_relation": "制造者欲让主角在其家中照料自己生活",
+      "known_by_json": "{\"主角\": true, \"制造者\": true, \"读者\": true}",
+      "facade": 0,
+      "evidence": "你将要在那个家照顾我的生活",
+      "valid_from_node": "xy-02",
+      "valid_to_node": "xy-03",
+      "status": "superseded"
+    },
+    {
+      "a_name": "主角",
+      "b_name": "制造者",
+      "surface": "制造者教主角泡咖啡并安排其房间，主角需照顾其生活",
+      "true_relation": "制造者设定主角讨厌咖啡味道、饮食吸收营养等身体与行为特征",
+      "known_by_json": "{\"主角\": true, \"制造者\": true, \"读者\": true}",
+      "facade": 0,
+      "evidence": "确实是这样设定的。",
+      "valid_from_node": "xy-03",
+      "valid_to_node": "xy-05",
+      "status": "superseded"
+    },
+    {
+      "a_name": "制造者",
+      "b_name": "伯父",
+      "surface": "伯父与侄子",
+      "true_relation": "伯父与制造者一同搬来，后因病原菌死亡，被制造者埋葬",
+      "known_by_json": "{\"主角\": true, \"读者\": true}",
+      "facade": 0,
+      "evidence": "在被感染之前他和伯父搬到了这里。但是伯父马上就死了",
+      "valid_from_node": "xy-04",
+      "valid_to_node": "xy-10",
+      "status": "superseded"
+    },
+    {
+      "a_name": "制造者",
+      "b_name": "主角",
+      "surface": "制造者与被他制造的家事劳力",
+      "true_relation": "制造者把主角当作做家事并埋葬自己的工具",
+      "known_by_json": "{\"主角\": true, \"制造者\": true, \"读者\": true}",
+      "facade": 0,
+      "evidence": "这就是我为什么制造你的理由。",
+      "valid_from_node": "xy-05",
+      "valid_to_node": "xy-06",
+      "status": "superseded"
+    },
+    {
+      "a_name": "主角",
+      "b_name": "制造者",
+      "surface": "共同生活的制造者与被制造者",
+      "true_relation": "主角负责打水、种菜、做饭等家务并照顾制造者日常",
+      "known_by_json": "{\"主角\": true, \"制造者\": true, \"读者\": true}",
+      "facade": 0,
+      "evidence": "我和他的生活开始了。早上，我一醒来，就拿着厨房的桶到井里去打水",
+      "valid_from_node": "xy-06",
+      "valid_to_node": "xy-07",
+      "status": "superseded"
+    },
+    {
+      "a_name": "主角",
+      "b_name": "制造者",
+      "surface": "被制造者嘲笑追不上兔子",
+      "true_relation": "主角因被笑而初次体验害羞并略生反感",
+      "known_by_json": "{\"主角\": true, \"制造者\": false, \"读者\": true}",
+      "facade": 0,
+      "evidence": "有点点讨厌总是笑着的他",
+      "valid_from_node": "xy-07",
+      "valid_to_node": "xy-08",
+      "status": "superseded"
+    },
+    {
+      "a_name": "主角",
+      "b_name": "制造者",
+      "surface": "制造者替无法创造的机器人主角拼好她弄散的帆船，并允许她玩积木",
+      "true_relation": "制造者以代劳的方式弥补主角缺乏创造力的缺陷，两人共同生活度过夜晚",
+      "known_by_json": "{\"主角\": true, \"制造者\": true, \"读者\": true}",
+      "facade": 0,
+      "evidence": "他代替我坐在了积木山前。他将积木一个一个组合起来。",
+      "valid_from_node": "xy-08",
+      "valid_to_node": "xy-12",
+      "status": "superseded"
+    },
+    {
+      "a_name": "主角",
+      "b_name": "制造者",
+      "surface": "被制造者与修理者",
+      "true_relation": "主角向制造者求救修好自己，并向他展示死兔求治",
+      "known_by_json": "{\"主角\": true, \"制造者\": true, \"读者\": true}",
+      "facade": 0,
+      "evidence": "请你把我修好。",
+      "valid_from_node": "xy-12",
+      "valid_to_node": "xy-13",
+      "status": "superseded"
+    }
+  ],
+  "events": [
+    {
+      "kind": "foreshadow",
+      "description": "房间里散落工具材料与设计图厚书，暗示制造过程与主角身体的秘密",
+      "keywords_json": "[\"设计图\", \"厚书\", \"工具\", \"材料\"]",
+      "related_json": "[\"设计图\", \"手术室\"]",
+      "state": "planted",
+      "planted_node": "xy-01",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "森林不远处立着白色木十字架，制造者称其为坟墓并注视一段时间",
+      "keywords_json": "[\"坟墓\", \"十字架\", \"白色木头\"]",
+      "related_json": "[\"制造者\", \"白色十字架\"]",
+      "state": "planted",
+      "planted_node": "xy-02",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "山丘地形与周围极不相称，主角推测这片土地为人工制造",
+      "keywords_json": "[\"人工制造\", \"地形\", \"山丘\"]",
+      "related_json": "[\"山丘\", \"主角\"]",
+      "state": "planted",
+      "planted_node": "xy-02",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "制造者要求主角学习‘死’是什么，以便正确埋葬他",
+      "keywords_json": "[\"学习死\", \"埋葬\", \"死亡教育\"]",
+      "related_json": "[\"制造者\", \"主角\"]",
+      "state": "planted",
+      "planted_node": "xy-05",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "主角处理死鸟的方式与对分解成肥料的解释，引出她对死的初步理解",
+      "keywords_json": "[\"死鸟\", \"分解\", \"肥料\", \"死\"]",
+      "related_json": "[\"主角\", \"死鸟\"]",
+      "state": "planted",
+      "planted_node": "xy-05",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "照片中出现与主角同样脸孔和发型的女人，制造者称‘你当时非常普及’，暗示主角外貌的原型与量产背景",
+      "keywords_json": "[\"同样的脸\", \"非常普及\", \"女人\", \"照片\"]",
+      "related_json": "[\"主角\", \"制造者\", \"古老相片\"]",
+      "state": "planted",
+      "planted_node": "xy-06",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "家附近有一条通向山下的杂草路，尽头是无人居住的废墟，暗示山下旧城与过去世界",
+      "keywords_json": "[\"小路\", \"邮筒\", \"废墟\"]",
+      "related_json": "[\"主角\", \"制造者\"]",
+      "state": "planted",
+      "planted_node": "xy-06",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "主角体内的马达声以秒计算剩余活动时间，预示其活动与死亡可被精确预知",
+      "keywords_json": "[\"马达声\", \"剩余时间\", \"停止活动\"]",
+      "related_json": "[\"主角\"]",
+      "state": "planted",
+      "planted_node": "xy-07",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "制造者独自站在白色十字架旁，主角推测与伯父遗体化成养分有关",
+      "keywords_json": "[\"白色十字架\", \"伯父\", \"养分\"]",
+      "related_json": "[\"制造者\", \"伯父\"]",
+      "state": "planted",
+      "planted_node": "xy-07",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "主角练习用铲子挖洞却始终不明白死亡是什么，呼应学习死的主题",
+      "keywords_json": "[\"铲子\", \"挖洞\", \"死\"]",
+      "related_json": "[\"主角\", \"制造者\"]",
+      "state": "planted",
+      "planted_node": "xy-07",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "兔子吃菜留下齿痕，制造者午饭时质问自己碗里全是兔咬蔬菜而主角的没有",
+      "keywords_json": "[\"兔子\", \"齿痕\", \"沙拉\"]",
+      "related_json": "[\"主角\", \"制造者\"]",
+      "state": "planted",
+      "planted_node": "xy-07",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "制造者说主角这类存在无法自主创造，只能依设计图或预设程序制作，暗示主角是缺乏创造力的被造物",
+      "keywords_json": "[\"创造\", \"设计图\", \"程序\", \"积木\"]",
+      "related_json": "[\"主角\", \"制造者\", \"积木\"]",
+      "state": "planted",
+      "planted_node": "xy-08",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "twist",
+      "description": "制造者宣告自己通过检查得知死期，只剩一个星期",
+      "keywords_json": "[\"一个星期\", \"死期\", \"检查\"]",
+      "related_json": "[\"制造者\", \"主角\"]",
+      "state": "planted",
+      "planted_node": "xy-09",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "制造者右手抽搐却冷静注视，问主角是否知道死，暗示其病情恶化与死期临近",
+      "keywords_json": "[\"抽搐\", \"死\", \"右手\"]",
+      "related_json": "[\"制造者\", \"主角\"]",
+      "state": "planted",
+      "planted_node": "xy-10",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "白色十字架旁埋葬死兔，暗示兔子之死与主角学习死的主题",
+      "keywords_json": "[\"兔子\", \"死亡\", \"学习死\"]",
+      "related_json": "[\"主角\", \"兔子\"]",
+      "state": "planted",
+      "planted_node": "xy-11",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "主角身体从裂缝中掉落东西，可能被制造者发现或需修理",
+      "keywords_json": "[\"裂口\", \"掉出东西\", \"修复\"]",
+      "related_json": "[\"主角\", \"制造者\"]",
+      "state": "planted",
+      "planted_node": "xy-11",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "主角表示能照设计图自行完成剩余修复，暗示她将独自处理自身修复",
+      "keywords_json": "[\"设计图\", \"修复\", \"自行\"]",
+      "related_json": "[\"主角\", \"设计图\"]",
+      "state": "planted",
+      "planted_node": "xy-13",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "twist",
+      "description": "制造者宣告死期精确到次日正午",
+      "keywords_json": "[\"死期\", \"正午\", \"路灯熄灭\"]",
+      "related_json": "[\"制造者\", \"主角\"]",
+      "state": "planted",
+      "planted_node": "xy-14",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "主角预见自己将为制造者做同样的埋葬，并对此缺乏忍受的自信",
+      "keywords_json": "[\"埋葬\", \"铲子\", \"自信\", \"同一样事\"]",
+      "related_json": "[\"主角\", \"制造者\"]",
+      "state": "planted",
+      "planted_node": "xy-14",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "foreshadow",
+      "description": "庭院路灯熄灭被制造者当作自己死期将至的征兆",
+      "keywords_json": "[\"路灯\", \"熄灭\", \"死期\", \"正午\"]",
+      "related_json": "[\"庭院路灯\", \"制造者\"]",
+      "state": "planted",
+      "planted_node": "xy-14",
+      "planned_reveal_node": null,
+      "recovered_node": null
+    },
+    {
+      "kind": "reveal",
+      "description": "主角在手术台上苏醒，得知自己是机器人，由面前的男人制造",
+      "keywords_json": "[\"手术台\", \"机器人\", \"制造者\", \"生日快乐\"]",
+      "related_json": "[\"主角\", \"制造者\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-01"
+    },
+    {
+      "kind": "reveal",
+      "description": "主角得知自己诞生的地方在地下，并首次来到地面看见太阳与山丘",
+      "keywords_json": "[\"地下\", \"太阳\", \"地面\", \"诞生\"]",
+      "related_json": "[\"主角\", \"制造者\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-02"
+    },
+    {
+      "kind": "reveal",
+      "description": "主角首次在镜中看见自己，确认外观为人类女性但血管、毛发、肤色与体温均为仿制装饰",
+      "keywords_json": "[\"镜子\", \"青色血管\", \"仿制\", \"人类女性\"]",
+      "related_json": "[\"主角\", \"镜子\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-03"
+    },
+    {
+      "kind": "reveal",
+      "description": "揭示人类因空中病原菌几乎灭亡，制造者本人也已感染",
+      "keywords_json": "[\"病原菌\", \"灭亡\", \"感染\", \"两个月\"]",
+      "related_json": "[\"制造者\", \"人类\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-04"
+    },
+    {
+      "kind": "payoff",
+      "description": "森林不远处立着白色木十字架，制造者称其为坟墓并注视一段时间",
+      "keywords_json": "[\"白色十字架\", \"坟墓\", \"伯父\"]",
+      "related_json": "[\"白色十字架\", \"伯父\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-04"
+    },
+    {
+      "kind": "foreshadow",
+      "description": "餐具柜里的古老相片显示制造者与一名白发男性的合照",
+      "keywords_json": "[\"相片\", \"白发男性\"]",
+      "related_json": "[\"制造者\", \"伯父\"]",
+      "state": "recovered",
+      "planted_node": "xy-04",
+      "planned_reveal_node": null,
+      "recovered_node": "xy-06"
+    },
+    {
+      "kind": "reveal",
+      "description": "制造者说明制造主角的理由：让她在家中做家事，并在自己死后埋葬他",
+      "keywords_json": "[\"制造理由\", \"家事\", \"埋葬\"]",
+      "related_json": "[\"制造者\", \"主角\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-05"
+    },
+    {
+      "kind": "reveal",
+      "description": "主角从最初只听见无规则高音，到如今听懂厨房窗下风铃是风的音乐并喜欢上它，显示其内心一个月来发生变化",
+      "keywords_json": "[\"风铃\", \"风的音乐\", \"心变化\", \"一个月\"]",
+      "related_json": "[\"主角\", \"金属风铃\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-08"
+    },
+    {
+      "kind": "reveal",
+      "description": "主角察觉自己不再踩踏花草、绕路走石头小路，意识到自己内心在变化",
+      "keywords_json": "[\"不踩花草\", \"绕路\", \"变化\"]",
+      "related_json": "[\"主角\", \"井\", \"石头小路\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-09"
+    },
+    {
+      "kind": "reveal",
+      "description": "制造者因深爱伯父而造出主角，目的是让她认识人类的死、以便自己死后被埋在伯父旁边",
+      "keywords_json": "[\"伯父\", \"埋葬\", \"制造理由\"]",
+      "related_json": "[\"制造者\", \"主角\", \"伯父\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-10"
+    },
+    {
+      "kind": "twist",
+      "description": "主角为救兔子下崖时岩石崩塌，主角损坏而兔子死亡",
+      "keywords_json": "[\"悬崖\", \"崩塌\", \"兔子死\", \"损坏\"]",
+      "related_json": "[\"主角\", \"兔子\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-11"
+    },
+    {
+      "kind": "reveal",
+      "description": "主角首次感到胸口疼痛并流泪，理解死就是失去什么时的痛苦",
+      "keywords_json": "[\"流泪\", \"胸口疼痛\", \"死就是失去\", \"兔子\"]",
+      "related_json": "[\"主角\", \"死兔\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-12"
+    },
+    {
+      "kind": "reveal",
+      "description": "主角首次对死感到恐怖，理解死是与一切分别、爱与死是同一件东西的表里",
+      "keywords_json": "[\"死\", \"恐怖\", \"爱与死\"]",
+      "related_json": "[\"主角\", \"兔子\", \"制造者\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-13"
+    },
+    {
+      "kind": "twist",
+      "description": "主角在手术台上哭着说恨制造者，说他不该给她心",
+      "keywords_json": "[\"恨\", \"心\", \"手术台\"]",
+      "related_json": "[\"主角\", \"制造者\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-13"
+    },
+    {
+      "kind": "payoff",
+      "description": "白色十字架旁埋葬死兔，暗示兔子之死与主角学习死的主题",
+      "keywords_json": "[\"兔子\", \"埋葬\", \"十字架\", \"死\"]",
+      "related_json": "[\"主角\", \"兔子\", \"白色十字架\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-14"
+    },
+    {
+      "kind": "reveal",
+      "description": "主角理解制造者长期眺望窗外是因为喜爱这个世界，想死前多看景色",
+      "keywords_json": "[\"窗外\", \"景色\", \"世界\", \"死\"]",
+      "related_json": "[\"制造者\", \"主角\"]",
+      "state": "recovered",
+      "planted_node": null,
+      "planned_reveal_node": null,
+      "recovered_node": "xy-14"
+    }
+  ]
+}

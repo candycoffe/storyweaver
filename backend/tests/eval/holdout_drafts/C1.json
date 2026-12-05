@@ -1,0 +1,104 @@
+{
+  "label": "C1",
+  "generated_at": "2026-12-05T16:33:21.406093+00:00",
+  "elapsed_seconds": 6.2,
+  "fixture": "story_fixture_holdout.json",
+  "holdout_node_id": "xy-15",
+  "holdout_title": "第十五章 重拼帆船",
+  "instruction": "续写这一章。",
+  "with_ledger": false,
+  "ledger_history": "ledger_history.json",
+  "ledger_counts": {
+    "facts": 127,
+    "relations": 11,
+    "events": 20
+  },
+  "model": "deepseek-flash",
+  "temperature": 1.2,
+  "prompt_tokens": 5223,
+  "completion_tokens": 755,
+  "chars": 1197,
+  "content": "他的呼吸浅下去之后，家里安静得能听见灰尘落地的声音。\n\n我坐在一楼床边的小凳上等了一会儿。天已经黑了，窗外的庭院藏着那盏熄掉的灯，只剩月光在草地上摊开一层薄薄的蓝。他的胸口起伏得很慢，很轻，像风铃在无风的天气里独自犹豫要不要发出声音。等那起伏变成一种几乎看不见的节奏，我站起来，脚尖先落地，脚跟再放下，一步一步退出门去。\n\n木头楼梯我数过，十一级。第九级踩下去会响，所以我跨过它，直接踩到第十级。很久没有上过楼了。我按住墙，停了一下，让身体缓过来——做应急处理的时候他把我胸侧那条裂口又往里嵌了一遍，现在抬腿太多会有东西在体内错位的感觉，像抽屉没合严。不要紧。能走。\n\n二楼那间房的门是开着的。以前就是开着的。\n\n月光从那间房唯一的窗户照进来，把地板劈成两半，一半亮，一半黑。亮的那一半上，积木散着。不是散——是塌了，一座静止了很久的、被人忘记的废墟。很久以前它是一艘帆船，真的很大的帆船，船头那个小小的尖端是他手指搭上去，才没有倒下来的部分。后来某一天，我醒来的时候满地都是，他站在窗边一句也没说。我今天第一次看清这片松散的颜色，红的黄的蓝的，有棱有角的小方块，没什么用，风也不吹动它们。\n\n我跪下去，膝盖有点涩。塑料的触感比土、比菜叶、比兔子身上的毛都要硬。我拿起一块红色的，它和另外几块在手上发出轻轻一声“嗒”。我问自己这算不算制作。他说过我所能创造的只有这么一点点，只是照着已有的事物仿造，仅此而已。但是设计图也是印刷出来的，房屋是砌的，这些东西难道是从空中掉下来的吗。我对着积木低下头，把它们一块占脑袋、一块做底座，像在记忆里把那张图从一面镜子背后翻过来看。\n\n我做不到。拼起来的积木和帆船没有任何关系。\n\n我把它们推倒，重新来。推倒，重新来。手一直发抖，我没有让它停。我想起桌子设计图上那些细线。做我的时候他是从一堆碎零件开始的吗。他把一只手臂安上去的时候也会不知道下一块在哪儿吗。地下室那张手术台上还留着我拆下又拼回去的零件。我能看着图修好我自己，却拼不出一艘从前见过的船。\n\n拼错的那一只手瘫在眼前，我开始明白。\n\n原来这样的东西，才是我唯一真正造过的。制造者有颗什么都要安排好再放下去的脑筋，而我该是那艘船。我在世界上所有能做的事里，最糟糕的一件没有失败过，就是什么都不足的时候去当一艘坏掉的船。\n\n我把最后一块蓝色放回它原来的位置时，天边已经有光在乌云的缝里渗出来了。不是能叫做日出的时间，只是夜变薄了一些。拼好的船小了很多，与记忆里的不能比。没有那截断下来的船头，也没剩船舱。但它站起来自己不倒了。\n\n这时听见楼下几乎听不到的一声咳嗽，又没了。他在睡着吧。\n\n我把船抱在手里，站起来。然后我做了拼积木这件事教我突然想到的那件没用的事。我数了数船上的零件。大约是总共的一半。不够的部分在第一次摔碎的时候，压在了我记不起来的别的地方。\n\n也行。\n\n我抱着少的这一半，下楼去了。",
+  "context_blocks": [
+    {
+      "id": "story_facts",
+      "label": "故事事实",
+      "priority": 0,
+      "included": true,
+      "chars": 15,
+      "source": "story_bible"
+    },
+    {
+      "id": "path_facts",
+      "label": "当前路径摘要",
+      "priority": 0,
+      "included": true,
+      "chars": 460,
+      "source": "nodes"
+    },
+    {
+      "id": "ledger_facts",
+      "label": "有效事实",
+      "priority": 0,
+      "included": true,
+      "chars": 4282,
+      "source": "narrative_facts"
+    },
+    {
+      "id": "ledger_relations",
+      "label": "人物关系",
+      "priority": 0,
+      "included": true,
+      "chars": 138,
+      "source": "character_relations"
+    },
+    {
+      "id": "open_events",
+      "label": "未回收伏笔与转折",
+      "priority": 1,
+      "included": true,
+      "chars": 1530,
+      "source": "narrative_events"
+    },
+    {
+      "id": "style_contract",
+      "label": "文风合同",
+      "priority": 1,
+      "included": true,
+      "chars": 64,
+      "source": "writing_style"
+    },
+    {
+      "id": "current_node",
+      "label": "当前节点",
+      "priority": 0,
+      "included": true,
+      "chars": 44,
+      "source": "nodes"
+    },
+    {
+      "id": "intent",
+      "label": "本次意图/方向/禁令",
+      "priority": 0,
+      "included": true,
+      "chars": 6,
+      "source": "request"
+    },
+    {
+      "id": "adjacent_chapters",
+      "label": "前 3 章全文",
+      "priority": 2,
+      "included": true,
+      "chars": 1878,
+      "source": "nodes"
+    },
+    {
+      "id": "generation_settings",
+      "label": "本次参考与边界",
+      "priority": 3,
+      "included": true,
+      "chars": 0,
+      "source": "generation_settings"
+    }
+  ]
+}

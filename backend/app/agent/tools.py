@@ -44,6 +44,7 @@ from app.models import (
     SettingItem,
 )
 from app.path_service import compute_path_to_node
+from app.revisions import pin_revision
 from app.services import content_generation, content_review, ledger
 from app.services.ledger_sync import content_hash
 from app.services.retrieval import search_paths
@@ -686,12 +687,26 @@ def create_content_proposal(args: ProposalArgs, context: ToolContext) -> dict[st
             "warnings": [],
             "error": None,
         }
+    # `base_revision_id` 此前声明了却从未赋值，导致「提案 diff 用哪一版做
+    # 基线」只能靠 `base_content_hash` 反查——而 hash 相同的版本可能有多条
+    # （作者改回原文再改走），反查到的未必是 Agent 当时看过的那一版。
+    #
+    # 取当前最新的一条版本，并在 `revision_pins` 登记：`MAX_REVISIONS=10`
+    # 的滚动清理会跳过有引用的行，否则几天后这条基线被删，提案 diff 就
+    # 没了可比对象（评审 B1 的另一半）。
+    base_revision = context.session.scalars(
+        select(NodeRevision)
+        .where(NodeRevision.node_id == node.id)
+        .order_by(NodeRevision.seq.desc(), NodeRevision.created_at.desc())
+        .limit(1)
+    ).first()
     proposal = AgentProposal(
         run_id=context.run.id,
         project_id=context.project.id,
         target_type="node_content",
         target_id=node.id,
         action="replace_content",
+        base_revision_id=base_revision.id if base_revision is not None else None,
         base_content_hash=draft.base_content_hash,
         context_fingerprint=stored_fingerprint
         or hashlib.sha256(
@@ -706,6 +721,15 @@ def create_content_proposal(args: ProposalArgs, context: ToolContext) -> dict[st
         idempotency_key=f"{context.run.id}:{draft.id}",
     )
     context.session.add(proposal)
+    context.session.flush()
+    if base_revision is not None:
+        pin_revision(
+            context.session,
+            revision_id=base_revision.id,
+            node_id=node.id,
+            reason="proposal",
+            ref_id=proposal.id,
+        )
     context.session.commit()
     return {
         "status": "success",

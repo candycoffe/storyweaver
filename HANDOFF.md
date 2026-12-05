@@ -22,7 +22,17 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - **两处用例判据写错**（不是 Agent 错）：`retrieve-detail-01` 是检索问答，`create_proposal` 不是正确收尾，`final` 才是；`ambiguity-01` 原写「确认与白头男人的关系」，但原文三句话已说清是伯父，不存在歧义——改为「在告别段落用她的名字呼唤她」，而正典明确她**没有名字**（「没有这个必要」/「取不了」），Agent 正确反问并给出三个可选方案。目标章节改由案例字段 `target_chapter` 显式声明，不再按 id 特判。
   - 结果：**自动结构 20/20**，检索 110 条三层 100%（标准 40 / 难例 45 / 负例 25），关键漏召回 0%；tokens 中位 21,991 / 最大 52,648（旧上限 45,000 会砍掉 3 例），决策中位 6 / 最大 9，工具中位 5 / 最大 8；12 例真实产出提案。
 
-- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **587 passed**，1 条既有 Starlette/httpx 弃用 warning。
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **639 passed**，1 条既有 Starlette/httpx 弃用 warning。
+- **2026-12-06 3.11 完整备份与恢复（v1.5.0）**：从导出页可以下载一个能真正恢复的归档，也能把它恢复回来；与「交接包」明确分成两件事。
+  - **归档格式**：`manifest.json` + `data/<table>.jsonl` + `attachments/<相对路径>`，`archive_version = "1.0"`。manifest 带 `format` / `schema_version` / `app_version` / `exported_at` / 逐表 `rows`+`checksum`+`columns` / `omitted_tables` / 附件统计。表清单**冻结**在 `PROJECT_TABLES`（21 张），不随 `Base.metadata` 自动扩大（有测试断言顺序等于 `sorted_tables`），新表必须显式登记，否则备份会静默漏数据。
+  - **校验顺序**：checksum 在 ID remap **之前**比对。恢复会把所有主键换新，remap 后 hash 必然不同，比对只能发生在写入前。
+  - **恢复不碰坏数据**：先把归档灌进临时 SQLite 跑 `PRAGMA foreign_key_check`，通过后才动真实库；任何一步失败都只回滚，原项目保持原样（损坏包、篡改 checksum、未知 schema、未知字段、坏外键、zip slip、缺附件都验证过）。
+  - **两个坑值得记住**：①`PRAGMA defer_foreign_keys` 在 pysqlite 惰性事务下不可靠 → 改成按 BFS 父先子后插入；`nodes.parent_id` 不能先留空再回填（`ux_nodes_one_root` 是 `(project_id) WHERE parent_id IS NULL`），只有 `selected_child_id` 这类向下自引用才先写 NULL 再 UPDATE。②开着外键插入时第一行坏数据就抛 `FOREIGN KEY constraint failed`，没有行级信息 → 改关外键灌完再统一检查，能给出 `by_table` 分布与前 10 条 violations。
+  - **remap 要覆盖隐式外键**：`projects.active_node_id`、`narrative_facts.subject_id`、`llm_calls.run_id/step_id`、`ledger_sync_jobs.revision_id`、`batch_replace_items.*`、`agent_proposals.base_revision_id`、`revision_pins.ref_id`（多态，按 `reason` 判断），以及 JSON 内嵌 ID 和附件磁盘路径。漏一个，恢复出来的项目就指向不存在的行。
+  - **§9.3 两条硬要求已落地**：覆盖式恢复**先自动备份**当前状态到 `backups/<project_id>/auto-<stamp>.zip`（备份成功才写入，E2E 验过备份内容是覆盖前状态）；`ledger_sync_jobs`/`shot_plan_jobs`/`agent_runs` 的运行态**不恢复**，一律标 cancelled 并写 `LEDGER_SYNC_NOT_RESTORED` / `AGENT_RUN_NOT_RESTORED`，响应 `queue_resets` 如实回报并在界面提示。理由：旧 job 的执行上下文（进程、token 计数、重试次数）不随归档走，标成 running 会让前端永远转圈。
+  - **交接包与完整备份不共用代码路径**：`load_archive()` 遇到交接包直接返回 `BACKUP_FORMAT_MISMATCH` 并说明「交接包是给人读的，不能恢复」。界面并列展示并附对照表。
+  - **未做**：TXT/Markdown 导入（方案 3.11 后半段，P2，归入 S5）。
+- **前端**：`cd D:\故事编织机\frontend && pnpm build` 通过；`pnpm lint` 0 error / 11 条既有 warning（基线持平）。
 
 - **2026-12-06 留出法盲评素材与第一轮真跑（v1.4.0）**：为「人工文学盲评」准备素材时发现原留出方案**跑不了**，修好后才跑出第一轮 A 稿。四版全部不合格，但根因不是文笔。
   - **原素材的四个问题**：①文档声称留出 `xy-15`（517 字），实际该节点正文是满的，空的是挂在 `xy-16` 上的 `revision-xy-held-out`，而 `xy-16` 节点正文也满着（2133 字）；②`core` 写「发现自己也能创造」，这一句就是全章结论，且 `_seed_story` 用 `summary` 顶替 `core`，把唯一性也一起丢掉；③`xy-16` 留在树里，`read_source` 可按 `node_id` 直读未来章节；④「塑料制成的积木」只在第八章，而 P2 只注入最近 3 章（第十二到十四章）。
@@ -32,7 +42,6 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - **关键结论**：四版里三版材质写错，而第八章那条事实根本没进上下文。B1 补上后立刻写对 → 这是**上下文覆盖度缺陷**，不是文笔问题。P2 只注最近 3 章、更早章节只剩约 20 字摘要，跨章设定（道具材质、人物旧伤、地名）会系统性丢失。
   - **长度不可比**：四版 1738–2551 字，作者原文 517 字，差 3–5 倍。粒度是「场景式 1000–1800」，与 517 字留出章不同量级；下一轮要么改 `summary` 粒度（400–700）要么明确接受长度差。
   - **这四份稿不是盲评材料**：带标签、未随机、只有 1 名评分者（我）。盲评要求去标签、随机编号、≥3 名真人独立打分、α≥0.6 才汇总。`backend/tests/eval/盲评材料/` 是诊断用导出，已加入 `.gitignore`（脚本可重建）。
-- **前端**：`cd D:\故事编织机\frontend && pnpm build` 通过；`pnpm lint` 0 error / 11 条既有 warning。
 - **评测**：真实 DeepSeek **20/20**（见上条）。检索集两套：雾港 84 条、向阳 110 条，均三层 100%、门槛通过。
 - **浏览器 E2E（fake provider + 临时库）**：
   - 12.12 回归 37/37；
@@ -41,6 +50,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - 12.13 retcon UI E2E 32/32（fake provider + 临时库；取消不发 PATCH、不写库）；
   - 12.14 大纲 30/30（fake provider + 临时库；脚本 `D:\tmp\storyweaver-e2e\outline-e2e.cjs`）；
   - 12.15 故事事实预览重新生成 14/14 + 同步正文 12/12 + 失败注入 7/7（脚本 `regen-e2e.cjs` / `regen-sync-e2e.cjs` / `regen-error-e2e.cjs`，端口 8015）；
+  - **12.17 完整备份与恢复 32/32**（fake provider + 临时库；脚本 `D:\tmp\storyweaver-e2e\backup-e2e.cjs`，端口 8034。含下载→预览→另存副本→项目树/路径/参考图路径重写→损坏包不改库→覆盖二次确认文案与禁用态→真覆盖后标题回到备份值 + 自动备份路径回显）；
   - 非预期 console 错误 0、非预期失败请求 0。
 - **真实 DeepSeek**：12.12 gate 保存冒烟通过（1 次调用，7 事实 + 1 关系 + 2 伏笔）；12.13 的 sync / audit **已跑真实 DeepSeek 冒烟**（deepseek-flash，2 次调用 / 4156 tokens，均 success 无重试；限制见 §4）；12.14 大纲 **已跑真实冒烟**（deepseek-flash，真实库副本的「怪物」项目，2 次调用 / 6978 tokens：15 条大纲 + 带大纲候选 3 条；限制见 §4）。
 - **真实模型小矩阵（AI 文本生成加固后，2026-11-29）**：10 次调用、0 失败；prompt 22,641 / completion 5,249 tokens。短章起草 PASS（548 字 / 4.41s / 1 warning / 0 冲突）；长文润色修复前 7579→3519 字（46.4%），修复后 7579→7552 字（99.6%）；6a/6b 方向各 5 条 PASS；输出净化 PASS；无变化台账任务 succeeded，但样本仍提取出事实，`no_changes=true` 未被真实样本覆盖。限制见 §4。
@@ -130,7 +140,8 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - 难例是**确定性 LIKE 检索**下的难例，不代表向量/混合检索表现。
   - 版本列表仍是 `MAX_REVISIONS=10`（评审 B1 的"被快照/提案引用的 revision 钉住"未做，仍可能删掉提案引用的版本）；版本比较未跑浏览器 E2E。
   - `agent_context_snapshots` 与 `AgentProposal` 未建立外键关联，只能靠 `context_fingerprint` 对齐。
-  - **3.5 / 3.6 / 3.11 / 9.3 的一部分仍未做**：3.7 全文搜索与安全替换、3.11 完整备份/恢复（`schema_version` 机制已就绪，是其前置）、S2/S3 全部。
+  - **3.5 / 3.6 / 9.3 的一部分仍未做**：全文搜索与安全替换已做 3.7（见 `text_search.py` / `batch_replace.py`），3.11 完整备份/恢复已落地（TXT/Markdown 导入未做），S2/S3 全部未动。
+- **备份恢复已知边界**：①归档是**整项目粒度**，不能只导出某条分支或某个章节；②`archive_version` 只认 `1.0`，将来格式演进必须同时提供旧版读取分支，否则老备份会读不了；③覆盖式恢复会重写全部 ID，其他标签页/浏览器里开着同一项目的会话会因 ID 失配而报错，需要刷新；④附件按 `uploads/<project_id>/` 整棵目录备份（含数据库未引用的孤儿文件），所以归档体积可能大于实际引用量；⑤自动备份只增不减，需要用户自己清 `backups/`，没有轮转策略。
 
 - **叙述粒度/候选（2026-11-30）**：默认正文可能超过 1800 软上限（真实观察到 3001 字）；候选 prompt 注入前两章全文，超长章节的 prompt 体积未压测；粒度开关与候选卡未跑浏览器 E2E。
 - **AI 加固未修/未验（2026-11-29）**：B 组按用户决定未修——默认 fake provider 仍静默返回假内容、方向预检/合同冲突检测在错误时仍 fail-open；M2（AI 写作设置透传）与 QG-6（预览手改后重写从已保存正文开始）暂缓；新前端流程未跑浏览器 E2E；429/超时/坏 JSON/截断的真实故障注入未做（仅单测）；执行器/信号量/取消注册表为进程内机制，多进程部署需换 DB 锁；长文样本为 30 段合成文本，压缩比例可能被放大。

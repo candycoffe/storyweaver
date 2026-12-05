@@ -8,6 +8,7 @@ import { ManuscriptPage } from '@/pages/manuscript-page'
 import { NotFoundPage } from '@/pages/not-found-page'
 import { OutlinePage } from '@/pages/outline-page'
 import { ProjectListPage } from '@/pages/project-list-page'
+import { SearchPage } from '@/pages/search-page'
 import { SetupPage } from '@/pages/setup-page'
 import { ShotsPage } from '@/pages/shots-page'
 import { TreePage } from '@/pages/tree-page'
@@ -27,6 +28,7 @@ export const router = createBrowserRouter(
         { path: 'tree', element: <TreePage /> },
         { path: 'manuscript', element: <ManuscriptPage /> },
         { path: 'ledger', element: <LedgerPage /> },
+        { path: 'search', element: <SearchPage /> },
         { path: 'bible', element: <BiblePage /> },
         { path: 'shots', element: <ShotsPage /> },
         { path: 'export', element: <ExportPage /> },

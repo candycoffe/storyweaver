@@ -1478,6 +1478,202 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Text
+         * @description 全文搜索。
+         *
+         *     `scope=path`（默认）只搜当前路径；`all` 搜所有分支；`history` 等价于
+         *     `all` + 查历史版本。`include_history` 可单独开，用于"只搜当前路径的历史"。
+         */
+        get: operations["search_text_api_v1_projects__project_id__search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/search/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Replace
+         * @description 替换预览：只读，不写库（方案「替换必须预览」）。
+         */
+        post: operations["preview_replace_api_v1_projects__project_id__search_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/search/replace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Replace
+         * @description 应用替换：逐章保存，任一失败即停下并返回部分成功报告。
+         */
+        post: operations["apply_replace_api_v1_projects__project_id__search_replace_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/search/batches/{batch_id}:revert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Revert Batch
+         * @description 一键撤销：写回替换前正文，创建新 revision，不删历史。
+         */
+        post: operations["revert_batch_api_v1_projects__project_id__search_batches__batch_id__revert_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/search/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Batches */
+        get: operations["list_batches_api_v1_projects__project_id__search_batches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/backup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download Backup
+         * @description 下载完整备份。
+         *
+         *     与 `GET /projects/{id}/export?format=zip` 的区别：那个是交接包（给人读），
+         *     这个是能原样恢复的数据包。两件事共用 `zip` 后缀会让人混用，所以路径也
+         *     分开（`/export` vs `/backup`）。
+         */
+        get: operations["download_backup_api_v1_projects__project_id__backup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/archive:inspect": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inspect Archive
+         * @description 预览备份包：验 checksum、版本与附件映射，**不改任何数据**。
+         *
+         *     用完即弃的 `session` 只是为了让依赖形态与其它端点一致；本函数不写库。
+         */
+        post: operations["inspect_archive_api_v1_archive_inspect_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/backup:restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Restore Backup
+         * @description 恢复备份。
+         *
+         *     `mode="copy"`（默认）另存为新项目，`project_id` 只是权限锚点——
+         *     它保证「我从 A 项目页点恢复」，但不覆盖 A。
+         *     `mode="replace"` 才覆盖 A，且必须由前端二次确认。
+         *
+         *     既然默认是 copy，`project_id` 只是为了校验调用者确实停在一个真实项目上；
+         *     真正决定写哪个项目的是 `mode` + `project_id` 的组合。
+         */
+        post: operations["restore_backup_api_v1_projects__project_id__backup_restore_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/backup/hint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Backup Hint
+         * @description 两种包的区别，给前端文案用（避免文案散落在组件里）。
+         *
+         *     返回结构固定为 `{"export": ..., "backup": ...}`：前者能人读、不能恢复，
+         *     后者能恢复、不适合直接交给外部合作者。
+         */
+        get: operations["backup_hint_api_v1_projects__project_id__backup_hint_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1588,6 +1784,127 @@ export interface components {
             /** Entity */
             entity: string;
         };
+        /** ArchiveAttachmentStatsRead */
+        ArchiveAttachmentStatsRead: {
+            /** Count */
+            count: number;
+            /** Bytes */
+            bytes: number;
+        };
+        /**
+         * ArchiveAutoBackupRead
+         * @description 覆盖式恢复前自动写下的备份（方案 §9.3 要求「先自动备份」）。
+         */
+        ArchiveAutoBackupRead: {
+            /** Path */
+            path: string;
+            /** Bytes */
+            bytes: number;
+            /** Note */
+            note: string;
+        };
+        /**
+         * ArchiveInspectRead
+         * @description 备份包预览：不改库，只回答「这是什么、能不能恢复、会补什么」。
+         */
+        ArchiveInspectRead: {
+            /** Format */
+            format: string | null;
+            /** Archive Version */
+            archive_version: string | null;
+            /** Schema Version */
+            schema_version: number | null;
+            /** Current Schema Version */
+            current_schema_version: number;
+            /** App Version */
+            app_version: string | null;
+            /** Exported At */
+            exported_at: string | null;
+            /** Project Title */
+            project_title: string | null;
+            /** Project Id */
+            project_id: string | null;
+            /** Compatible */
+            compatible: boolean;
+            /** Tables */
+            tables: components["schemas"]["ArchiveTableRead"][];
+            /** Omitted Tables */
+            omitted_tables?: {
+                [key: string]: string;
+            };
+            attachments: components["schemas"]["ArchiveAttachmentStatsRead"];
+            /** Issues */
+            issues?: components["schemas"]["ArchiveIssueRead"][];
+        };
+        /** ArchiveIssueRead */
+        ArchiveIssueRead: {
+            /** Level */
+            level: string;
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Detail */
+            detail?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * ArchiveQueueResetRead
+         * @description 一条「执行队列没有恢复运行态」的记录（方案 §9.3）。
+         *
+         *     字段名用 `from_status` / `to_status` 而不是 `from` / `to`：后者是
+         *     Python 关键字，加别名只会让前后端两边各记一套名字。
+         */
+        ArchiveQueueResetRead: {
+            /** Table */
+            table: string;
+            /** Id */
+            id?: string | null;
+            /** From Status */
+            from_status: string;
+            /** To Status */
+            to_status: string;
+        };
+        /** ArchiveRestoreAttachmentRead */
+        ArchiveRestoreAttachmentRead: {
+            /** Restored */
+            restored: number;
+            /** Declared */
+            declared: number;
+        };
+        /** ArchiveRestoreRead */
+        ArchiveRestoreRead: {
+            /** Project Id */
+            project_id: string;
+            /** Mode */
+            mode: string;
+            /** Title */
+            title: string;
+            /** Tables */
+            tables: {
+                [key: string]: number;
+            };
+            /** Total Rows */
+            total_rows: number;
+            attachments: components["schemas"]["ArchiveRestoreAttachmentRead"];
+            /** Exported At */
+            exported_at: string | null;
+            /** Source Schema Version */
+            source_schema_version: number | null;
+            /** Warnings */
+            warnings?: components["schemas"]["ArchiveIssueRead"][];
+            /** Queue Resets */
+            queue_resets?: components["schemas"]["ArchiveQueueResetRead"][];
+            auto_backup?: components["schemas"]["ArchiveAutoBackupRead"] | null;
+        };
+        /** ArchiveTableRead */
+        ArchiveTableRead: {
+            /** Name */
+            name: string;
+            /** Rows */
+            rows: number;
+        };
         /**
          * AuditIssueRead
          * @description 一条生成后体检问题；start/end 是原文坐标，聚合问题用 0/0。
@@ -1610,6 +1927,23 @@ export interface components {
             excerpt: string;
             /** Suggestion */
             suggestion: string;
+        };
+        /** Body_inspect_archive_api_v1_archive_inspect_post */
+        Body_inspect_archive_api_v1_archive_inspect_post: {
+            /** File */
+            file: string;
+        };
+        /** Body_restore_backup_api_v1_projects__project_id__backup_restore_post */
+        Body_restore_backup_api_v1_projects__project_id__backup_restore_post: {
+            /** File */
+            file: string;
+            /**
+             * Mode
+             * @default copy
+             */
+            mode: string;
+            /** Title */
+            title?: string | null;
         };
         /** Body_upload_reference_image_api_v1_setting_items__item_id__references_post */
         Body_upload_reference_image_api_v1_setting_items__item_id__references_post: {
@@ -3027,6 +3361,133 @@ export interface components {
             /** Uploaded At */
             uploaded_at: string;
         };
+        /** ReplaceApplyRead */
+        ReplaceApplyRead: {
+            /** Batch Id */
+            batch_id: string;
+            /** Items */
+            items: components["schemas"]["ReplaceItemResult"][];
+            /** Stopped At */
+            stopped_at?: string | null;
+            /**
+             * Reverted
+             * @default false
+             */
+            reverted: boolean;
+        };
+        /** ReplaceApplyRequest */
+        ReplaceApplyRequest: {
+            /** Find */
+            find: string;
+            /** Replace */
+            replace: string;
+            /** Items */
+            items: components["schemas"]["ReplaceItemRequest"][];
+        };
+        /** ReplaceBatchItemRead */
+        ReplaceBatchItemRead: {
+            /** Node Id */
+            node_id: string;
+            /** Node Title */
+            node_title: string;
+            /** Replaced */
+            replaced: number;
+            /** Status */
+            status: string;
+            /** Revision Id */
+            revision_id?: string | null;
+            /** Error Code */
+            error_code?: string | null;
+            /** Error Message */
+            error_message?: string | null;
+            /** Reverted At */
+            reverted_at?: string | null;
+        };
+        /** ReplaceBatchRead */
+        ReplaceBatchRead: {
+            /** Batch Id */
+            batch_id: string;
+            /** Created At */
+            created_at: string;
+            /** Items */
+            items: components["schemas"]["ReplaceBatchItemRead"][];
+            /** Succeeded */
+            succeeded: number;
+            /** Failed */
+            failed: number;
+            /** Reverted */
+            reverted: number;
+        };
+        /**
+         * ReplaceItemRequest
+         * @description 应用时逐项带回预览得到的 hash 与命中数，用于检测"预览后又被改"。
+         */
+        ReplaceItemRequest: {
+            /** Node Id */
+            node_id: string;
+            /** Before Hash */
+            before_hash?: string | null;
+            /** Expected Hits */
+            expected_hits?: number | null;
+        };
+        /** ReplaceItemResult */
+        ReplaceItemResult: {
+            /** Node Id */
+            node_id: string;
+            /** Node Title */
+            node_title: string;
+            /** Replaced */
+            replaced: number;
+            /** Status */
+            status: string;
+            /** Revision Id */
+            revision_id?: string | null;
+            /** Ledger Job Id */
+            ledger_job_id?: string | null;
+            /** Error Code */
+            error_code?: string | null;
+            /** Error Message */
+            error_message?: string | null;
+        };
+        /** ReplacePreviewItem */
+        ReplacePreviewItem: {
+            /** Node Id */
+            node_id: string;
+            /** Node Title */
+            node_title: string;
+            /** Hits */
+            hits: number;
+            /** Before Hash */
+            before_hash: string;
+            /** Sample Before */
+            sample_before: string;
+            /** Sample After */
+            sample_after: string;
+            /** Content Before */
+            content_before: string;
+            /** Content After */
+            content_after: string;
+        };
+        /** ReplacePreviewRead */
+        ReplacePreviewRead: {
+            /** Find */
+            find: string;
+            /** Replace */
+            replace: string;
+            /** Items */
+            items: components["schemas"]["ReplacePreviewItem"][];
+            /** Total Hits */
+            total_hits: number;
+        };
+        /** ReplacePreviewRequest */
+        ReplacePreviewRequest: {
+            /** Find */
+            find: string;
+            /** Replace */
+            replace: string;
+            /** Node Ids */
+            node_ids: string[];
+        };
         /**
          * RevisionRestore
          * @description 恢复历史版本的请求体；幂等键避免重复点击产生多条同内容版本。
@@ -4234,6 +4695,50 @@ export interface components {
             counts: {
                 [key: string]: number;
             };
+        };
+        /**
+         * TextSearchHit
+         * @description 一处命中的可点击信息。
+         *
+         *     `start/end` 是正文内偏移（用于高亮）；标题命中时为 -1，`source_kind`
+         *     为 `title`。
+         */
+        TextSearchHit: {
+            /** Node Id */
+            node_id: string;
+            /** Node Title */
+            node_title: string;
+            /** Revision Id */
+            revision_id?: string | null;
+            /** Source Kind */
+            source_kind: string;
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Matched */
+            matched: string;
+            /** Excerpt */
+            excerpt: string;
+            /** Order Index */
+            order_index: number;
+        };
+        /** TextSearchRead */
+        TextSearchRead: {
+            /** Query */
+            query: string;
+            /** Terms */
+            terms: string[];
+            /** Scope */
+            scope: string;
+            /** Hits */
+            hits: components["schemas"]["TextSearchHit"][];
+            /** Total */
+            total: number;
+            /** Truncated */
+            truncated: boolean;
+            /** Scanned Nodes */
+            scanned_nodes: number;
         };
         /** TurnCreate */
         TurnCreate: {
@@ -7061,6 +7566,311 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProposalRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_text_api_v1_projects__project_id__search_get: {
+        parameters: {
+            query: {
+                /** @description 关键词 */
+                q: string;
+                scope?: string;
+                include_history?: boolean;
+                case_sensitive?: boolean;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TextSearchRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_replace_api_v1_projects__project_id__search_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplacePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplacePreviewRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_replace_api_v1_projects__project_id__search_replace_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceApplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplaceApplyRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revert_batch_api_v1_projects__project_id__search_batches__batch_id__revert_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplaceApplyRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_batches_api_v1_projects__project_id__search_batches_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReplaceBatchRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_backup_api_v1_projects__project_id__backup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inspect_archive_api_v1_archive_inspect_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_inspect_archive_api_v1_archive_inspect_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveInspectRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_backup_api_v1_projects__project_id__backup_restore_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_restore_backup_api_v1_projects__project_id__backup_restore_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ArchiveRestoreRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    backup_hint_api_v1_projects__project_id__backup_hint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
             /** @description Validation Error */

@@ -42,7 +42,8 @@ APPLIED_TABLE = "applied_migrations"
 # 当前 schema 版本。新增迁移时 +1，并在 MIGRATIONS 末尾追加一条。
 # 版本 1 是「引入迁移机制时的基线」：已有库和新建库都算 1，不做任何改动。
 # 版本 2：AgentRun 增加 final_answer（`final` 结束方式的答复正文）。
-CURRENT_SCHEMA_VERSION = 2
+# 版本 3：3.7 批量替换表 + 版本钉住表（评审 B1）。
+CURRENT_SCHEMA_VERSION = 3
 
 
 @dataclass(frozen=True)
@@ -170,12 +171,88 @@ def _v2_agent_run_final_answer(connection: Connection) -> None:
     connection.execute(text("ALTER TABLE agent_runs ADD COLUMN final_answer TEXT"))
 
 
+def _v3_batch_replace_and_pins(connection: Connection) -> None:
+    """3.7：批量替换记录表 + 版本钉住表（评审 B1）。
+
+    两张都是**新表**，`create_all` 会给全新库建好；这里只负责已有库。
+    用 `CREATE TABLE IF NOT EXISTS` 而不是先探测，是因为表结构简单、
+    没有需要搬的数据；幂等由 IF NOT EXISTS 保证。
+    """
+    connection.execute(
+        text(
+            "CREATE TABLE IF NOT EXISTS batch_replace_items ("
+            "id TEXT PRIMARY KEY, "
+            "batch_id TEXT NOT NULL, "
+            "project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, "
+            "node_id TEXT NOT NULL REFERENCES nodes(id) ON DELETE CASCADE, "
+            "node_title TEXT NOT NULL, "
+            "replaced_count INTEGER NOT NULL DEFAULT 0, "
+            "before_hash TEXT NOT NULL, "
+            "after_hash TEXT, "
+            "before_content TEXT NOT NULL, "
+            "after_content TEXT, "
+            "revision_id TEXT, "
+            "ledger_job_id TEXT, "
+            "status TEXT NOT NULL DEFAULT 'succeeded' "
+            "CHECK (status IN ('succeeded','failed','skipped')), "
+            "error_code TEXT, "
+            "error_message TEXT, "
+            "revert_revision_id TEXT, "
+            "reverted_at TEXT, "
+            "created_at TEXT NOT NULL"
+            ")"
+        )
+    )
+    connection.execute(
+        text(
+            "CREATE INDEX IF NOT EXISTS ix_batch_items_batch "
+            "ON batch_replace_items(batch_id)"
+        )
+    )
+    connection.execute(
+        text(
+            "CREATE INDEX IF NOT EXISTS ix_batch_items_node "
+            "ON batch_replace_items(node_id)"
+        )
+    )
+    connection.execute(
+        text(
+            "CREATE TABLE IF NOT EXISTS revision_pins ("
+            "id TEXT PRIMARY KEY, "
+            "revision_id TEXT NOT NULL "
+            "REFERENCES node_revisions(id) ON DELETE CASCADE, "
+            "node_id TEXT NOT NULL REFERENCES nodes(id) ON DELETE CASCADE, "
+            "reason TEXT NOT NULL, "
+            "ref_id TEXT, "
+            "created_at TEXT NOT NULL"
+            ")"
+        )
+    )
+    connection.execute(
+        text(
+            "CREATE INDEX IF NOT EXISTS ix_revision_pins_revision "
+            "ON revision_pins(revision_id)"
+        )
+    )
+    connection.execute(
+        text(
+            "CREATE INDEX IF NOT EXISTS ix_revision_pins_ref "
+            "ON revision_pins(reason, ref_id)"
+        )
+    )
+
+
 MIGRATIONS: list[Migration] = [
     Migration(version=1, name="baseline", apply=_baseline),
     Migration(
         version=2,
         name="agent_run_final_answer",
         apply=_v2_agent_run_final_answer,
+    ),
+    Migration(
+        version=3,
+        name="batch_replace_and_revision_pins",
+        apply=_v3_batch_replace_and_pins,
     ),
 ]
 

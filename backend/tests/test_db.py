@@ -55,6 +55,10 @@ EXPECTED_TABLES = {
     "agent_context_snapshots",
     # §9.3：有版本、幂等的迁移记账表
     "applied_migrations",
+    # 3.7：批量替换批次与逐项结果
+    "batch_replace_items",
+    # 评审 B1：被引用的版本禁止滚动清理
+    "revision_pins",
 }
 
 

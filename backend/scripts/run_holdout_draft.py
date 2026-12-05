@@ -164,6 +164,85 @@ def _seed_ledger(session, project_id: str, facts: list[dict]) -> int:
     return count
 
 
+def _seed_ledger_from_history(session, project_id: str, history_path: Path) -> dict[str, int]:
+    """把「真实历史台账」灌进临时库。
+
+    与 `_seed_ledger`（手写三条事实）的区别很重要：
+
+    - `_seed_ledger` 是**对照实验**，代表「如果台账写得更规范会怎样」；
+    - 本函数代表**真实产品状态**——每章保存后都会跑一次抽取，作者写到第十章时
+      台账里就有前九章的全部条目。
+
+    第一轮 A 组跑在**空台账**上，那不是真实使用状态。要判断「产品够不够用」，
+    必须在这份台账上跑。
+
+    台账来自 `scripts/build_ledger_history.py`，字段从数据库导出（含
+    `valid_from_node`），所以 `collect_valid` 能按当前节点正确裁剪。
+    """
+    from app.models import CharacterRelation, NarrativeEvent, NarrativeFact
+
+    raw = json.loads(history_path.read_text(encoding="utf-8"))
+    counts = {"facts": 0, "relations": 0, "events": 0}
+
+    for item in raw.get("facts") or []:
+        session.add(
+            NarrativeFact(
+                project_id=project_id,
+                subject_type=item["subject_type"],
+                subject_name=item["subject_name"],
+                predicate=item["predicate"],
+                value=item["value"],
+                confidence=item.get("confidence") or "fact",
+                evidence=item.get("evidence"),
+                valid_from_node=item.get("valid_from_node"),
+                valid_to_node=item.get("valid_to_node"),
+                status=item.get("status") or "active",
+                source=item.get("source") or "confirmed_text",
+            )
+        )
+        counts["facts"] += 1
+
+    for item in raw.get("relations") or []:
+        session.add(
+            CharacterRelation(
+                project_id=project_id,
+                a_name=item["a_name"],
+                b_name=item["b_name"],
+                surface=item.get("surface"),
+                true_relation=item.get("true_relation"),
+                known_by_json=item.get("known_by_json"),
+                facade=int(item.get("facade") or 0),
+                evidence=item.get("evidence"),
+                valid_from_node=item.get("valid_from_node"),
+                valid_to_node=item.get("valid_to_node"),
+                status=item.get("status") or "active",
+            )
+        )
+        counts["relations"] += 1
+
+    for item in raw.get("events") or []:
+        # 只灌「还没回收」的事件：已回收的不该再进上下文，灌进去反而会让
+        # 模型以为伏笔还没兑现。
+        if (item.get("state") or "planned") == "recovered":
+            continue
+        session.add(
+            NarrativeEvent(
+                project_id=project_id,
+                kind=item["kind"],
+                description=item["description"],
+                keywords_json=item.get("keywords_json"),
+                related_json=item.get("related_json"),
+                state=item.get("state") or "planned",
+                planted_node=item.get("planted_node"),
+                planned_reveal_node=item.get("planned_reveal_node"),
+            )
+        )
+        counts["events"] += 1
+
+    session.commit()
+    return counts
+
+
 def _block_summary(manifest: list[dict]) -> list[dict]:
     """只保留「装了什么」的摘要，用于报告上下文是否泄漏。"""
     rows = []
@@ -191,8 +270,17 @@ def main() -> int:
         "--with-ledger",
         action="store_true",
         help=(
-            "对照实验：补一条「积木是塑料制的」事实进台账再写。"
-            "用于区分「模型写不好」与「上下文没给」。"
+            "对照实验：补三条手写的「积木是塑料制」类事实再写。"
+            "注意这不是真实产品状态，真实状态请用 --ledger-history。"
+        ),
+    )
+    parser.add_argument(
+        "--ledger-history",
+        type=Path,
+        default=None,
+        help=(
+            "真实历史台账（scripts/build_ledger_history.py 生成）。"
+            "指定后按「作者逐章保存过」的状态灌库——这才是真实的写作用法。"
         ),
     )
     parser.add_argument(
@@ -233,9 +321,20 @@ def main() -> int:
     try:
         with factory() as session:
             project = _seed(session, args.fixture)
+            ledger_info: dict[str, int] | None = None
             if args.with_ledger:
                 seeded = _seed_ledger(session, project.id, LEDGER_FACTS)
+                ledger_info = {"handwritten": seeded}
                 print(f"台账对照实验：补入 {seeded} 条事实")
+            if args.ledger_history is not None:
+                ledger_info = _seed_ledger_from_history(
+                    session, project.id, args.ledger_history
+                )
+                print(
+                    "真实历史台账："
+                    f"事实 {ledger_info['facts']}｜关系 {ledger_info['relations']}"
+                    f"｜未回收事件 {ledger_info['events']}"
+                )
             node = session.get(Node, target_id)
             assert node is not None, "留出章节点不存在"
             active_path = compute_path_to_node(session, project, node)
@@ -311,6 +410,10 @@ def main() -> int:
                 "holdout_title": node.title,
                 "instruction": args.instruction,
                 "with_ledger": bool(args.with_ledger),
+                "ledger_history": (
+                    args.ledger_history.name if args.ledger_history else None
+                ),
+                "ledger_counts": ledger_info,
                 "model": generated.meta.model,
                 "temperature": generated.meta.temperature,
                 "prompt_tokens": generated.meta.prompt_tokens,

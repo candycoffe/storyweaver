@@ -1709,3 +1709,193 @@ def ledger_sync_job_to_read(
         finished_at=job.finished_at,
         result=raw_result if isinstance(raw_result, dict) else None,
     )
+
+# --- 3.7 作者全文搜索与安全替换（方案 §3.7） ---
+
+
+class TextSearchHit(BaseModel):
+    """一处命中的可点击信息。
+
+    `start/end` 是正文内偏移（用于高亮）；标题命中时为 -1，`source_kind`
+    为 `title`。
+    """
+
+    node_id: str
+    node_title: str
+    revision_id: str | None = None
+    source_kind: str
+    start: int
+    end: int
+    matched: str
+    excerpt: str
+    order_index: int
+
+
+class TextSearchRead(BaseModel):
+    query: str
+    terms: list[str]
+    scope: str
+    hits: list[TextSearchHit]
+    total: int
+    truncated: bool
+    scanned_nodes: int
+
+
+class ReplacePreviewItem(BaseModel):
+    node_id: str
+    node_title: str
+    hits: int
+    before_hash: str
+    sample_before: str
+    sample_after: str
+    content_before: str
+    content_after: str
+
+
+class ReplacePreviewRead(BaseModel):
+    find: str
+    replace: str
+    items: list[ReplacePreviewItem]
+    total_hits: int
+
+
+class ReplacePreviewRequest(BaseModel):
+    find: str
+    replace: str
+    node_ids: list[str]
+
+
+class ReplaceItemRequest(BaseModel):
+    """应用时逐项带回预览得到的 hash 与命中数，用于检测"预览后又被改"。"""
+
+    node_id: str
+    before_hash: str | None = None
+    expected_hits: int | None = None
+
+
+class ReplaceApplyRequest(BaseModel):
+    find: str
+    replace: str
+    items: list[ReplaceItemRequest]
+
+
+class ReplaceItemResult(BaseModel):
+    node_id: str
+    node_title: str
+    replaced: int
+    status: str
+    revision_id: str | None = None
+    ledger_job_id: str | None = None
+    error_code: str | None = None
+    error_message: str | None = None
+
+
+class ReplaceApplyRead(BaseModel):
+    batch_id: str
+    items: list[ReplaceItemResult]
+    stopped_at: str | None = None
+    reverted: bool = False
+
+
+class ReplaceBatchItemRead(BaseModel):
+    node_id: str
+    node_title: str
+    replaced: int
+    status: str
+    revision_id: str | None = None
+    error_code: str | None = None
+    error_message: str | None = None
+    reverted_at: str | None = None
+
+
+class ReplaceBatchRead(BaseModel):
+    batch_id: str
+    created_at: str
+    items: list[ReplaceBatchItemRead]
+    succeeded: int
+    failed: int
+    reverted: int
+
+
+# --- 3.11 完整项目备份与恢复（方案 §3.11） ---
+#
+# 与「交接包」不同：交接包是给人读的交付文档，这里是能原样恢复的数据包。
+# 两个接口因此分成两类字段：`compatible` 决定能不能恢复，
+# `issues` 决定「为什么不能」或「恢复后会补什么」。
+
+
+class ArchiveIssueRead(BaseModel):
+    level: str
+    code: str
+    message: str
+    detail: dict[str, Any] = Field(default_factory=dict)
+
+
+class ArchiveTableRead(BaseModel):
+    name: str
+    rows: int
+
+
+class ArchiveAttachmentStatsRead(BaseModel):
+    count: int
+    bytes: int
+
+
+class ArchiveInspectRead(BaseModel):
+    """备份包预览：不改库，只回答「这是什么、能不能恢复、会补什么」。"""
+
+    format: str | None
+    archive_version: str | None
+    schema_version: int | None
+    current_schema_version: int
+    app_version: str | None
+    exported_at: str | None
+    project_title: str | None
+    project_id: str | None
+    compatible: bool
+    tables: list[ArchiveTableRead]
+    omitted_tables: dict[str, str] = Field(default_factory=dict)
+    attachments: ArchiveAttachmentStatsRead
+    issues: list[ArchiveIssueRead] = Field(default_factory=list)
+
+
+class ArchiveRestoreAttachmentRead(BaseModel):
+    restored: int
+    declared: int
+
+
+class ArchiveQueueResetRead(BaseModel):
+    """一条「执行队列没有恢复运行态」的记录（方案 §9.3）。
+
+    字段名用 `from_status` / `to_status` 而不是 `from` / `to`：后者是
+    Python 关键字，加别名只会让前后端两边各记一套名字。
+    """
+
+    table: str
+    id: str | None = None
+    from_status: str
+    to_status: str
+
+
+class ArchiveAutoBackupRead(BaseModel):
+    """覆盖式恢复前自动写下的备份（方案 §9.3 要求「先自动备份」）。"""
+
+    path: str
+    bytes: int
+    note: str
+
+
+class ArchiveRestoreRead(BaseModel):
+    project_id: str
+    mode: str
+    title: str
+    tables: dict[str, int]
+    total_rows: int
+    attachments: ArchiveRestoreAttachmentRead
+    exported_at: str | None
+    source_schema_version: int | None
+    warnings: list[ArchiveIssueRead] = Field(default_factory=list)
+    # 执行队列（台账同步、拆镜、Agent Run）导入后不恢复运行态，这里如实列出
+    # 被改成终态的那些行，避免用户以为「恢复后任务还在跑」。
+    queue_resets: list[ArchiveQueueResetRead] = Field(default_factory=list)
+    auto_backup: ArchiveAutoBackupRead | None = None

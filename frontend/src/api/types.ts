@@ -112,3 +112,14 @@ export interface UnappliedPatchEvent {
 }
 
 export type PatchNotAppliedAction = 'register' | 'discard' | 'cancel'
+
+
+// --- 3.7 作者全文搜索与安全替换 ---
+
+export type TextSearchHit = components['schemas']['TextSearchHit']
+export type TextSearchResult = components['schemas']['TextSearchRead']
+export type ReplacePreviewResult = components['schemas']['ReplacePreviewRead']
+export type ReplacePreviewItem = components['schemas']['ReplacePreviewItem']
+export type ReplaceApplyResult = components['schemas']['ReplaceApplyRead']
+export type ReplaceItemResult = components['schemas']['ReplaceItemResult']
+export type ReplaceBatch = components['schemas']['ReplaceBatchRead']

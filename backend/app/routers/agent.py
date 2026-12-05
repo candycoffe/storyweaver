@@ -56,6 +56,7 @@ from app.models import (
     Project,
     utc_now_iso,
 )
+from app.revisions import unpin_revision
 from app.llm.context_manifest import SCOPE_TARGET_PATH, ContextPolicy
 from app.path_service import compute_path_to_node
 from app.services.agent_save import ProposalApplication, apply_content_proposal
@@ -576,6 +577,10 @@ def apply_proposal(
         proposal = _proposal(session, project_id, proposal_id)
         proposal.status = "applied"
         proposal.applied_at = utc_now_iso()
+        # 提案已落地：`base_revision_id` 不再是"要保留的基线"，
+        # 该版本可以重新参与滚动清理，否则每个被采纳的提案都会永久
+        # 占住一条版本名额（上限 10 条会被慢慢吃满）。
+        unpin_revision(session, reason="proposal", ref_id=proposal.id)
         session.commit()
         job = ledger_sync.find_job_by_idempotency(
             session, node.id, payload.idempotency_key
@@ -614,6 +619,8 @@ def reject_proposal(
     if proposal.status != "proposed":
         raise AppError(409, "AGENT_PROPOSAL_NOT_REJECTABLE", "提案当前不可拒绝")
     proposal.status = "rejected"
+    # 拒绝后没有任何东西再引用那一版，释放钉住。
+    unpin_revision(session, reason="proposal", ref_id=proposal.id)
     session.commit()
     return proposal_to_read(proposal)
 

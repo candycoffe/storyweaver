@@ -8,6 +8,8 @@ import {
   useExportPreview,
   type ExportFormat,
 } from '@/api/export'
+import { useProject } from '@/api/projects'
+import { BackupCard } from '@/components/export/backup-card'
 import { HelpButton } from '@/components/help/help-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -37,6 +39,7 @@ export function ExportPage() {
   const { projectId = '' } = useParams()
   const check = useExportCheck(projectId)
   const preview = useExportPreview(projectId)
+  const project = useProject(projectId)
   const [format, setFormat] = useState<ExportFormat>('md')
 
   if (check.isPending) {
@@ -183,6 +186,9 @@ export function ExportPage() {
           </Button>
         </CardContent>
       </Card>
+
+      {/* 项目名没加载完时传空串：覆盖确认需要一个真实的名字，不能拿占位文案顶替。 */}
+      <BackupCard projectId={projectId} projectTitle={project.data?.title} />
 
       <Card>
         <CardHeader>

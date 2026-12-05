@@ -6,6 +6,10 @@ backend/.ruff_cache/
 backend/*.egg-info/
 backend/data/*.db
 backend/data/*.db-*
+# 运行时资产：上传的参考图、覆盖式恢复前的自动备份。
+# 都是本机数据，体积大且不可重建，不进仓库。
+backend/data/uploads/
+backend/data/backups/
 *.py[cod]
 
 # Node / Vite
@@ -41,3 +45,10 @@ research/
 
 # 盲评材料的纯文本导出（脚本可重建，仅用于人工对读）
 backend/tests/eval/盲评材料/
+
+# 台账覆盖率诊断产物（scripts/probe_ledger_coverage.py 重建）
+backend/tests/eval/ledger_probe.json
+
+# 注意：tests/eval/holdout_drafts/ 与 ledger_history.json 故意入库。
+# 前者是真实模型采样稿，同一模型重跑不会得到同样的字；后者是留出实验的
+# 输入台账，丢了就没法解释当时的结论。

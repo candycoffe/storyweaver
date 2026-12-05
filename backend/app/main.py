@@ -22,10 +22,12 @@ from app.errors import (
 )
 from app.routers import (
     agent,
+    backup,
     export,
     ledger,
     outline,
     projects,
+    search,
     settings,
     shots,
     style_options,
@@ -111,6 +113,8 @@ api.include_router(shots.router)
 api.include_router(export.router)
 api.include_router(ledger.router)
 api.include_router(agent.router)
+api.include_router(search.router)
+api.include_router(backup.router)
 
 _upload_dir = Path(get_settings().upload_dir)
 _upload_dir.mkdir(parents=True, exist_ok=True)
