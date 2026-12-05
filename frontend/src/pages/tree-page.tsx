@@ -39,6 +39,7 @@ import { Button } from '@/components/ui/button'
 import { Callout, EmptyState } from '@/components/ui/callout'
 import { Dialog } from '@/components/ui/dialog'
 import { readableError } from '@/lib/errors'
+import { useDraftPrune } from '@/lib/use-node-draft'
 import { cn } from '@/lib/utils'
 
 interface InspectorPrefs {
@@ -130,6 +131,15 @@ export function TreePage() {
   const activePath = treeQuery.data?.active_path ?? []
   const activeNodeId = treeQuery.data?.active_node_id ?? null
   const nodeCount = treeQuery.data?.node_count ?? 0
+
+  // 方案 §9.3：节点/项目删除时清理孤儿草稿。传 null 表示"还没加载到"，
+  // 此时不能清——否则一次加载失败就会把作者所有本地草稿清空。
+  useDraftPrune(
+    treeQuery.isSuccess && projectId ? [projectId] : null,
+    treeQuery.isSuccess
+      ? nodes.map((item) => item.id)
+      : null,
+  )
 
   // 没有主动选中（或选中的节点已被删）时，详情面板回落到当前路径末端。
   const selectedNode =

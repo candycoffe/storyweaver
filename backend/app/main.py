@@ -32,7 +32,7 @@ from app.routers import (
     tree,
 )
 from app.seed import seed_defaults
-from app.services import ledger_sync, shot_plan_job
+from app.services import ledger_sync, shot_plan_job, snapshot_retention
 from app.version import get_version
 
 
@@ -44,6 +44,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         seed_defaults(session)
         pending_jobs = ledger_sync.recover_interrupted_jobs(session)
         ledger_sync.cleanup_old_jobs(session)
+        # 方案 §4.6 / §9.2：快照摘录超过 90 天降为 hash-only。
+        # 只清原文副本，保留 manifest 里的 hash 与 reason 骨架。
+        snapshot_retention.cleanup_snapshots(session)
         # 12.15：拆镜任务也要补跑。中断时已落库的批次不重做，
         # 从 completed_batches 之后继续，避免生成重复镜头。
         pending_plans = shot_plan_job.recover_interrupted_jobs(session)

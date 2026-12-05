@@ -18,6 +18,13 @@ from app.agent.context import (
     encode_manifest,
     fingerprint_from_manifest,
 )
+from app.llm.context_manifest import (
+    EXCERPT_LIMIT_BYTES,
+    SOURCE_NODE_CONTENT,
+    ContextBlock,
+    ContextPolicy,
+    build_excerpts,
+)
 from app.llm.context_pack import (
     build_content_context,
     fit_context_user,
@@ -174,6 +181,32 @@ def _context_path(context: ToolContext, node: Node) -> list[Node]:
     return compute_path_to_node(context.session, context.project, node)
 
 
+def run_policy(context: ToolContext, node: Node | None = None) -> ContextPolicy:
+    """取出本次 Run 固定的策略。
+
+    Run 启动时把策略写进 `write_scope_json.context_policy`；这里只读不写。
+    找不到（旧 Run）时按 target_path 构造等价默认值，保证恢复旧 Run 仍能
+    工作，但不会因此放宽范围。
+    """
+    scope: dict[str, Any] = {}
+    try:
+        loaded = json.loads(context.run.write_scope_json or "{}")
+        if isinstance(loaded, dict):
+            scope = loaded
+    except ValueError:
+        scope = {}
+    stored = ContextPolicy.from_dict(scope.get("context_policy"))
+    if stored is not None:
+        return stored
+    path = context.path
+    target = node or context.target
+    return ContextPolicy(
+        project_id=context.project.id,
+        target_node_id=target.id if target is not None else None,
+        path_ids=[item.id for item in path],
+    )
+
+
 def _record_context_snapshot(
     context: ToolContext,
     node: Node,
@@ -181,13 +214,23 @@ def _record_context_snapshot(
     manifest_json: str,
     *,
     trigger: str = "generate_content_draft",
+    blocks: list[ContextBlock] | None = None,
 ) -> AgentContextSnapshot:
     """落一条上下文快照；只追加，绝不改写既有快照。
 
     快照与草稿共用同一份 `manifest_json`，因此两者的 `content_hash` 与
     `reason` 可以直接对齐，不存在"草稿说删了、快照说没删"的漂移。
+
+    来源摘录单独存 `excerpt_json`（方案 §4.6 / §9.2，每快照累计 ≤64 KiB）：
+    manifest 是装配依据，摘录是当时的原文副本，两者保留期不同，所以不能
+    压在同一个字段里。
     """
     manifest = decode_manifest(manifest_json) or {}
+    excerpts = (
+        build_excerpts(blocks) if blocks else {"items": {}, "incomplete": False,
+                                               "truncated_blocks": 0, "bytes": 0,
+                                               "limit": EXCERPT_LIMIT_BYTES}
+    )
     snapshot = AgentContextSnapshot(
         run_id=context.run.id,
         project_id=context.project.id,
@@ -201,9 +244,17 @@ def _record_context_snapshot(
                 "estimator": manifest.get("estimator"),
                 "policy": manifest.get("policy"),
                 "totals": manifest.get("totals"),
+                # 摘录是否完整也要留痕：超过 64 KiB 被截断时，回看者必须
+                # 知道"这份副本不是全文"，而不是以为来源本来就写到那里。
+                "excerpt_bytes": excerpts["bytes"],
+                "excerpt_limit": excerpts["limit"],
+                "excerpt_incomplete": excerpts["incomplete"],
+                "excerpt_truncated_blocks": excerpts["truncated_blocks"],
             },
             ensure_ascii=False,
         ),
+        excerpt_json=json.dumps(excerpts["items"], ensure_ascii=False),
+        excerpt_state="incomplete" if excerpts["incomplete"] else "full",
         trigger=trigger,
     )
     context.session.add(snapshot)
@@ -253,10 +304,19 @@ def get_project_snapshot(args: SnapshotArgs, context: ToolContext) -> dict[str, 
 
 def search_story(args: SearchArgs, context: ToolContext) -> dict[str, Any]:
     """在目标分支内检索正文；检索逻辑全在 `services.retrieval.search_paths`。"""
+    policy = run_policy(context)
     path = context.path
+    cross_scope = False
     if args.node_id:
         scope_node = _context_node(context, args.node_id)
         path = _context_path(context, scope_node)
+        # 模型显式指定了另一个节点作检索范围：这是一次单次、可见的越界，
+        # 不是悄悄扩大范围。策略只约束默认范围，这里把它记进 warnings 并
+        # 保留在结果里，作者能从来源看到读了哪条分支。
+        target_path = set(policy.all_path_ids())
+        cross_scope = bool(target_path) and not {
+            item.id for item in path
+        }.issubset(target_path)
     if not path:
         return {
             "status": "success",
@@ -266,13 +326,31 @@ def search_story(args: SearchArgs, context: ToolContext) -> dict[str, Any]:
             "warnings": [],
             "error": None,
         }
+    if not policy.source_allowed(SOURCE_NODE_CONTENT):
+        return {
+            "status": "success",
+            "summary": "本次范围不允许检索正文",
+            "data": {"query": args.query, "matches": []},
+            "source_refs": [],
+            "warnings": ["检索来源已被本次上下文策略排除"],
+            "error": None,
+        }
+    # 显式越界时不做 path 交集过滤，否则 node_id 会静默失效；其余情况一律
+    # 按策略收窄。
     result = search_paths(
         context.session,
         project_id=context.project.id,
         path_ids=[item.id for item in path],
         query=args.query,
-        limit=args.limit,
+        limit=min(args.limit, policy.top_k),
+        policy=None if cross_scope else policy,
+        context_node_id=args.node_id or (context.target.id if context.target else None),
     )
+    warnings = list(result.warnings)
+    if cross_scope:
+        warnings.append(
+            "本次检索指定了目标路径之外的章节；结果仅作参考，引用前需确认分支"
+        )
     return {
         "status": "success",
         "summary": f"在目标分支找到 {len(result.matches)} 条匹配",
@@ -281,7 +359,7 @@ def search_story(args: SearchArgs, context: ToolContext) -> dict[str, Any]:
             "matches": [item.as_dict() for item in result.matches],
         },
         "source_refs": result.source_refs,
-        "warnings": result.warnings,
+        "warnings": warnings,
         "error": None,
     }
 
@@ -365,6 +443,9 @@ def list_setting_items(args: SettingArgs, context: ToolContext) -> dict[str, Any
 def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str, Any]:
     node = _context_node(context, args.node_id)
     path = _context_path(context, node)
+    # 方案 C1/C4：装配前先取本次 Run 固定的策略；pin/exclude 在硬过滤之后
+    # 才生效，跨分支范围未授权时不会因子句而放宽。
+    policy = run_policy(context, node)
     _begin_provider_call(context)
     content_context = build_content_context(
         session=context.session,
@@ -373,6 +454,7 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str
         active_path=path,
         mode="generate",
         instruction=args.instruction or context.run.user_goal,
+        policy=policy,
     )
     fingerprint = context_fingerprint(
         context.session,
@@ -397,11 +479,15 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str
     manifest_json = encode_manifest(
         content_context.manifest(),
         fingerprint,
-        # 预算与模式写进清单，快照回看时才知道「当时按什么规则裁剪」。
+        # 预算、模式与策略一起写进清单，快照回看时才知道「当时按什么规则
+        # 裁剪、谁被固定或排除」。
         policy={
             "mode": "generate",
             "removable_budget": content_context.removable_budget,
             "degraded": content_context.degraded,
+            "context_policy": policy.as_dict(),
+            "author_pins": list(policy.author_pins),
+            "author_excludes": list(policy.author_excludes),
         },
     )
     draft = AgentDraft(
@@ -416,7 +502,13 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str
     )
     context.session.add(draft)
     # 快照与草稿同事务落库：草稿一旦存在，就必须有可回看的上下文依据。
-    _record_context_snapshot(context, node, fingerprint, manifest_json)
+    _record_context_snapshot(
+        context,
+        node,
+        fingerprint,
+        manifest_json,
+        blocks=content_context.blocks,
+    )
     context.session.commit()
     return {
         "status": "success",

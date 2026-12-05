@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     ledger_sync_watchdog_interval_seconds: int = 60
     ledger_sync_max_concurrency: int = 2
     ledger_sync_retention_days: int = 30
+    # 方案 §4.6 / §9.2：快照摘录副本保留 90 天，超期降为 hash-only。
+    # 只清摘录、不删快照本体（见 services/snapshot_retention.py）。
+    snapshot_retention_days: int = 90
     # 测试/特殊场景同步执行后台任务；生产默认走独立执行器。
     ledger_sync_inline: bool = False
     # AI 调用：全局并发上限与单次请求总时限（秒）。

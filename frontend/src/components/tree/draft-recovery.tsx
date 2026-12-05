@@ -1,0 +1,206 @@
+import { useEffect, useRef, useState } from 'react'
+import { AlertTriangle, Clock, HardDriveDownload } from 'lucide-react'
+
+import { TextDiffView } from '@/components/common/text-diff-view'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { clearDraft, draftDiffersFrom, type DraftRecord } from '@/lib/draft-store'
+import { cn } from '@/lib/utils'
+
+interface DraftRecoveryProps {
+  projectId: string
+  nodeId: string
+  /** 服务端当前正式正文；用于判断草稿是否还值得恢复。 */
+  officialContent: string | null | undefined
+  /** 本标签页草稿，由调用方提供的 hook 刷新。 */
+  draft: DraftRecord | null
+  /** 其他标签页的草稿；多标签隔离要求都保留给作者选。 */
+  otherTabs?: DraftRecord[]
+  /** 作者选择恢复：把草稿写回编辑器（不直接覆盖服务端）。 */
+  onRecover: (content: string) => void
+  /** 丢弃后通知上层刷新。 */
+  onDiscarded?: () => void
+  /** 本地暂存不可用时的提示（配额满/隐私模式）。 */
+  storageNotice?: string | null
+  className?: string
+}
+
+function formatTime(value: number): string {
+  return new Date(value).toLocaleString('zh-CN', { hour12: false })
+}
+
+/**
+ * 正文草稿恢复提示（方案 §3.5 / §9.3）。
+ *
+ * 设计要点是「恢复 = 填回编辑器，不是直接覆盖服务端」：
+ *
+ * - 恢复后作者还能看着差异再决定是否保存，避免把半句话直接写成正式版本；
+ * - 因此这里从不调用保存接口，只 `onRecover(content)`，让上层走它自己的
+ *   保存通道（含 base_content_hash 乐观锁）。
+ *
+ * 多标签页草稿并存时都列出来：方案要求"冲突时都保留供作者选择"，
+ * 所以不做自动合并，也不按时间"取最新"——那等于替作者丢稿。
+ */
+export function DraftRecovery({
+  projectId,
+  nodeId,
+  officialContent,
+  draft,
+  otherTabs = [],
+  onRecover,
+  onDiscarded,
+  storageNotice,
+  className,
+}: DraftRecoveryProps) {
+  const [showDiff, setShowDiff] = useState(false)
+  const [busy, setBusy] = useState(false)
+  // 记住「已经为哪个草稿自动展开过」，避免每次输入都重置作者的手动选择。
+  const autoOpenedFor = useRef<string | null>(null)
+
+  const differs = draft ? draftDiffersFrom(draft, officialContent) : false
+  const draftKeyId = draft?.key ?? null
+
+  useEffect(() => {
+    // 草稿内容与正式正文不同时自动展开一次，让作者一眼看到丢了什么；
+    // 作者手动收起后不再强制打开。
+    if (differs && draftKeyId && autoOpenedFor.current !== draftKeyId) {
+      autoOpenedFor.current = draftKeyId
+      setShowDiff(true)
+    }
+  }, [differs, draftKeyId])
+
+  if (!draft && otherTabs.length === 0 && !storageNotice) return null
+
+  async function handleDiscard() {
+    if (
+      !window.confirm(
+        '丢弃本地草稿？\n草稿不在服务端留存，丢弃后无法找回。正式正文不受影响。',
+      )
+    ) {
+      return
+    }
+    setBusy(true)
+    await clearDraft(projectId, nodeId)
+    setBusy(false)
+    onDiscarded?.()
+  }
+
+  const delta = draft
+    ? draft.content.trim().length - (officialContent ?? '').trim().length
+    : 0
+
+  return (
+    <div
+      className={cn(
+        'space-y-2 rounded-md border border-warning/35 bg-warning-soft/40 px-2.5 py-2 text-xs',
+        className,
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <HardDriveDownload
+          aria-hidden="true"
+          className="size-3.5 text-warning-foreground"
+        />
+        <span className="font-medium text-warning-foreground">发现本地草稿</span>
+        {draft ? (
+          <>
+            <span className="text-muted-foreground">
+              保存于 {formatTime(draft.updatedAt)}
+            </span>
+            <Badge variant="outline" className="font-normal">
+              {draft.content.trim().length} 字
+              {delta > 0 ? ` · 比正式正文多 ${delta}` : delta < 0 ? ` · 少 ${-delta}` : ''}
+            </Badge>
+          </>
+        ) : null}
+      </div>
+
+      {storageNotice ? (
+        <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-warning-foreground">
+          <AlertTriangle aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
+          {storageNotice}
+        </p>
+      ) : null}
+
+      {draft && differs ? (
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          这份草稿与正式正文不同。恢复只会填回编辑器，不会直接覆盖；确认后再
+          保存即可。
+        </p>
+      ) : null}
+
+      {draft && !differs ? (
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          草稿内容与正式正文一致，可以直接丢弃。
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          size="sm"
+          className="h-6 px-2 text-[11px]"
+          disabled={!draft || !differs || busy}
+          onClick={() => {
+            if (!draft) return
+            onRecover(draft.content)
+          }}
+        >
+          恢复草稿
+        </Button>
+        {draft && differs ? (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            className="h-6 px-2 text-[11px]"
+            onClick={() => setShowDiff((value) => !value)}
+          >
+            {showDiff ? '收起差异' : '比较差异'}
+          </Button>
+        ) : null}
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          className="h-6 px-2 text-[11px]"
+          disabled={!draft || busy}
+          onClick={() => void handleDiscard()}
+        >
+          {busy ? '处理中…' : '丢弃草稿'}
+        </Button>
+      </div>
+
+      {showDiff && draft ? (
+        <TextDiffView
+          before={officialContent}
+          after={draft.content}
+          beforeLabel="正式正文"
+          afterLabel="本地草稿"
+        />
+      ) : null}
+
+      {otherTabs.length > 0 ? (
+        <div className="space-y-1 border-t pt-1.5">
+          <p className="flex items-center gap-1.5 text-[11px] font-medium">
+            <Clock aria-hidden="true" className="size-3" />
+            另一个标签页也在这章留下了草稿（{otherTabs.length} 份）
+          </p>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            互不覆盖，都还在本地。可以复制需要的段落过来，或在该标签页里恢复。
+          </p>
+          <ul className="space-y-1">
+            {otherTabs.map((item) => (
+              <li
+                key={item.key}
+                className="rounded border bg-card px-2 py-1 text-[11px] text-muted-foreground"
+              >
+                {formatTime(item.updatedAt)} · {item.content.trim().length} 字
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </div>
+  )
+}

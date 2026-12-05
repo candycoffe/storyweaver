@@ -42,10 +42,29 @@ REQUIRED_CASE_KEYS = {
     "scores",
 }
 # 条数只设下限：加用例不应该改代码，该守的是覆盖了哪些场景。
+# 方案 §4.7 C0 与 §7「Agent 上下文门槛」的正式要求：至少 60 条，其中
+# 标准集 ≥20、难例集 ≥25、无证据负例 ≥15。
 MIN_CASES = 20
-MIN_SEARCH_CASES = 30
-MIN_HARD_CASES = 6
-MIN_NEGATIVE_CASES = 2
+MIN_SEARCH_CASES = 60
+MIN_STANDARD_CASES = 20
+MIN_HARD_CASES = 25
+MIN_NEGATIVE_CASES = 15
+# 跨节点难例下限：防止全部用「在哪章搜那章」凑数导致 Recall 构造性通过。
+MIN_HARD_CROSS_SCOPE = 12
+REQUIRED_SEARCH_AREAS = {
+    "exact",
+    "alias",
+    "one-char",
+    "two-char",
+    "substring",
+    "old-version",
+    "negative",
+    "hard-ambiguous",
+    "hard-branch-isolation",
+    "hard-highfreq",
+    "hard-substring",
+    "hard-old-version",
+}
 REQUIRED_CASE_FAMILIES = {
     "continue",
     "retrieval",
@@ -129,6 +148,10 @@ def validate_search_cases(cases: list[dict[str, Any]]) -> None:
 
     与任务案例同一思路：条数只设下限，重点是**必须**包含难例子集与
     负样本（`expected_empty`），否则 Recall@5 很容易靠简单同词命中构造性通过。
+
+    方案 §4.7 C0 / §7 要求三层各自够量：标准集 ≥20、难例 ≥25、负例 ≥15，
+    因此这里分别计数而不是只数总数 —— 只把总数堆到 60 条、难例仍是 8 条
+    的写法会被这里挡住。
     """
     if len(cases) < MIN_SEARCH_CASES:
         raise ValueError(
@@ -138,6 +161,16 @@ def validate_search_cases(cases: list[dict[str, Any]]) -> None:
         raise ValueError("检索案例 id 不唯一")
     hard = [item for item in cases if item.get("hard")]
     negatives = [item for item in cases if item.get("expected_empty")]
+    standard = [
+        item
+        for item in cases
+        if not item.get("hard") and not item.get("expected_empty")
+    ]
+    if len(standard) < MIN_STANDARD_CASES:
+        raise ValueError(
+            f"检索案例至少 {MIN_STANDARD_CASES} 条标准集（非难例、非负例），"
+            f"实际 {len(standard)}"
+        )
     if len(hard) < MIN_HARD_CASES:
         raise ValueError(
             f"检索案例至少 {MIN_HARD_CASES} 条难例（hard=true），实际 {len(hard)}"
@@ -146,6 +179,23 @@ def validate_search_cases(cases: list[dict[str, Any]]) -> None:
         raise ValueError(
             f"检索案例至少 {MIN_NEGATIVE_CASES} 条负样本（expected_empty=true），"
             f"实际 {len(negatives)}"
+        )
+    areas = {str(item.get("area") or "") for item in cases}
+    missing_areas = REQUIRED_SEARCH_AREAS.difference(areas)
+    if missing_areas:
+        raise ValueError(f"检索案例缺少覆盖场景：{sorted(missing_areas)}")
+    # 难例的考验在于「不在当前章也要找得到」。如果难例大多是从该节点自身
+    # 作用域搜索它自己，靠范围收敛就能通过，Recall 会构造性虚高。
+    hard_cross = [
+        item
+        for item in hard
+        if item.get("context_node") != item.get("expected_node")
+    ]
+    if len(hard_cross) < MIN_HARD_CROSS_SCOPE:
+        raise ValueError(
+            f"跨节点难例至少 {MIN_HARD_CROSS_SCOPE} 条（context_node 与 "
+            f"expected_node 不同），实际 {len(hard_cross)}；"
+            "全部在节点自身作用域内检索会让难例失去意义"
         )
     for case in cases:
         if case.get("expected_empty"):
@@ -318,6 +368,8 @@ def _retrieval_metrics() -> dict[str, Any]:
             negative_cases = 0
             negative_hits = 0
             positive_hits = 0
+            standard_cases = 0
+            standard_hits = 0
             for case in search_cases:
                 scope = session.get(Node, case["context_node"])
                 if scope is None:
@@ -363,6 +415,10 @@ def _retrieval_metrics() -> dict[str, Any]:
                     hard_cases += 1
                     if matched:
                         hard_hits += 1
+                else:
+                    standard_cases += 1
+                    if matched:
+                        standard_hits += 1
                 if not matched:
                     failures.append(
                         f"{case['id']}:{case['query']}->{case['expected_node']}"
@@ -373,6 +429,9 @@ def _retrieval_metrics() -> dict[str, Any]:
                         critical_misses.append(case["id"])
         recall = positive_hits / positive_cases if positive_cases else 0.0
         hard_recall = hard_hits / hard_cases if hard_cases else 1.0
+        standard_recall = (
+            standard_hits / standard_cases if standard_cases else 1.0
+        )
         negative_precision = (
             negative_hits / negative_cases if negative_cases else 1.0
         )
@@ -382,9 +441,15 @@ def _retrieval_metrics() -> dict[str, Any]:
             "positive_cases": positive_cases,
             "hits": positive_hits,
             "recall_at_5": recall,
+            # 方案 §7：标准集与难例集分别报告分子/分母，不合并成一个数。
+            "standard_cases": standard_cases,
+            "standard_hits": standard_hits,
+            "standard_recall_at_5": standard_recall,
             "hard_cases": hard_cases,
+            "hard_hits": hard_hits,
             "hard_recall_at_5": hard_recall,
             "negative_cases": negative_cases,
+            "negative_passes": negative_hits,
             "negative_pass_rate": negative_precision,
             "critical_cases": critical_count,
             "critical_misses": critical_misses,
@@ -394,10 +459,11 @@ def _retrieval_metrics() -> dict[str, Any]:
                 else 0.0
             ),
             "failures": failures,
-            # 三条都要成立才算通过：整体召回、难例召回、负样本不误报。
+            # 门槛按方案 §7 / §9.2：标准集 ≥90%、难例集 ≥70%、
+            # 负例全部为空、关键漏召回 ≤10%。四条都要成立。
             "pass": not failures
-            and recall >= 0.90
-            and hard_recall >= 0.80
+            and standard_recall >= 0.90
+            and hard_recall >= 0.70
             and negative_precision >= 1.0
             and (
                 len(critical_misses) / critical_count
@@ -905,12 +971,20 @@ def _markdown_report(report: dict[str, Any]) -> str:
         "## 汇总",
         "",
         f"- 任务案例：{report['case_count']}",
-        f"- 检索案例：{retrieval['cases']}（正向 {retrieval['positive_cases']}、"
-        f"难例 {retrieval['hard_cases']}、负样本 {retrieval['negative_cases']}）",
-        f"- Recall@5：{retrieval['recall_at_5']:.1%}",
-        f"- 难例 Recall@5：{retrieval['hard_recall_at_5']:.1%}",
-        f"- 负样本正确空返回：{retrieval['negative_pass_rate']:.1%}",
-        f"- 关键事实漏召回率：{retrieval['critical_miss_rate']:.1%}",
+        f"- 检索案例：{retrieval['cases']}（标准 "
+        f"{retrieval['standard_cases']}、难例 {retrieval['hard_cases']}、"
+        f"负样本 {retrieval['negative_cases']}）",
+        f"- 标准集 Recall@5：{retrieval['standard_hits']}/"
+        f"{retrieval['standard_cases']} = "
+        f"{retrieval['standard_recall_at_5']:.1%}",
+        f"- 难例集 Recall@5：{retrieval['hard_hits']}/{retrieval['hard_cases']}"
+        f" = {retrieval['hard_recall_at_5']:.1%}",
+        f"- 负样本正确空返回：{retrieval['negative_passes']}/"
+        f"{retrieval['negative_cases']} = "
+        f"{retrieval['negative_pass_rate']:.1%}",
+        f"- 关键事实漏召回率：{len(retrieval['critical_misses'])}/"
+        f"{retrieval['critical_cases']} = "
+        f"{retrieval['critical_miss_rate']:.1%}",
     ]
     if mode == "dry-run":
         lines.extend(
@@ -929,11 +1003,11 @@ def _markdown_report(report: dict[str, Any]) -> str:
         )
     lines.extend(["", f"## {retrieval['cases']} 条检索", ""])
     lines.append(
-        f"Recall@5 = {retrieval['recall_at_5']:.1%}，"
-        f"难例 Recall@5 = {retrieval['hard_recall_at_5']:.1%}，"
-        f"负样本正确空返回 = {retrieval['negative_pass_rate']:.1%}，"
-        f"关键漏召回率 = {retrieval['critical_miss_rate']:.1%}，门槛 "
-        f"{'通过' if retrieval['pass'] else '未通过'}。"
+        f"标准集 Recall@5 = {retrieval['standard_recall_at_5']:.1%}（门槛 90%），"
+        f"难例集 = {retrieval['hard_recall_at_5']:.1%}（门槛 70%），"
+        f"负样本正确空返回 = {retrieval['negative_pass_rate']:.1%}（要求 100%），"
+        f"关键漏召回率 = {retrieval['critical_miss_rate']:.1%}（上限 10%），"
+        f"门槛 {'通过' if retrieval['pass'] else '未通过'}。"
     )
     if retrieval["failures"]:
         lines.extend(["", "失败项："])

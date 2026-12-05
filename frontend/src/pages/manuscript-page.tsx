@@ -19,6 +19,7 @@ import type {
 import { HelpButton } from '@/components/help/help-button'
 import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
 import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
+import { DraftRecovery } from '@/components/tree/draft-recovery'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout, EmptyState } from '@/components/ui/callout'
@@ -28,6 +29,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { Toast } from '@/components/ui/toast'
 import { readableError } from '@/lib/errors'
 import { UNSYNCED_LABELS, findNodeJob } from '@/lib/ledger-sync'
+import { useNodeDraft } from '@/lib/use-node-draft'
 import { countCharacters } from '@/lib/word-count'
 import { cn } from '@/lib/utils'
 
@@ -90,6 +92,18 @@ export function ManuscriptPage() {
   const editingNode = editingId ? nodeMap.get(editingId) : undefined
   const dirty = Boolean(editingNode) && draft !== (editingNode?.content ?? '')
   const aiNode = aiNodeId ? (nodeMap.get(aiNodeId) ?? null) : null
+
+  // 方案 §3.5 / §9.3：长篇写作主入口同样要能恢复未保存的正文。
+  // 只在进入编辑态时启用，避免把每个节点的空 draft 都写成草稿。
+  const draftState = useNodeDraft({
+    projectId,
+    nodeId: editingId,
+    content: draft,
+    officialContent: editingNode?.content ?? null,
+    officialHash: editingNode?.content_hash ?? null,
+    enabled: Boolean(editingId && editingNode) && !updateNode.isPending,
+  })
+  const clearDraft = draftState.clear
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
@@ -281,6 +295,8 @@ export function ManuscriptPage() {
       setAiDraftNodeId(null)
       setSaveKey(null)
       setPatchNotApplied(null)
+      // 已落服务端，本地草稿使命完成。
+      void clearDraft()
       await queryClient.invalidateQueries({ queryKey: treeQueryKey(projectId) })
       const suffix = options.patchAction === 'discard' ? '（补丁未登记）' : ''
       setToastMessage(
@@ -603,6 +619,20 @@ export function ManuscriptPage() {
                               setSaveKey(null)
                             }}
                             className="min-h-[260px] font-serif text-[1.0625rem] leading-[2]"
+                          />
+                          <DraftRecovery
+                            projectId={projectId}
+                            nodeId={node.id}
+                            officialContent={node.content ?? null}
+                            draft={draftState.draft}
+                            otherTabs={draftState.otherTabs}
+                            storageNotice={draftState.storageNotice}
+                            onRecover={(content) => {
+                              setDraft(content)
+                              setEditingError(null)
+                              setSaveKey(null)
+                            }}
+                            onDiscarded={() => draftState.refresh()}
                           />
                           {editingError ? (
                             <p className="text-sm text-destructive">{editingError}</p>

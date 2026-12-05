@@ -11,10 +11,14 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 ## 1. 当前状态（2026-12-05）
 
-- **2026-12-05 Agent MVP 纵切收尾**：项目级 Agent 面板、动态工具运行时、持久化 Run/步骤/提案、提案确认与拒绝、取消/恢复、来源深链已实现。补充了上下文指纹、粗细分离写入授权、provider 预算预扣、turn 幂等载荷绑定和 proposal 刷新/错误反馈。fake 自检任务案例自动结构 `20/20`、检索 `41/41`（Recall@5 `100%`）；真实 DeepSeek 20-case 与人工文学盲评仍未执行。实施状态与遗留项见 `docs/Agent化实施状态.md`。
+- **2026-12-05 Agent MVP 纵切收尾**：项目级 Agent 面板、动态工具运行时、持久化 Run/步骤/提案、提案确认与拒绝、取消/恢复、来源深链已实现。补充了上下文指纹、粗细分离写入授权、provider 预算预扣、turn 幂等载荷绑定和 proposal 刷新/错误反馈。实施状态与遗留项见 `docs/Agent化实施状态.md`。
 
-- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **535 passed**，1 条既有 Starlette/httpx 弃用 warning。
-- **前端**：`cd D:\故事编织机\frontend && pnpm build` 通过；`pnpm lint` 通过，仅有既有 warning。
+- **2026-12-05 方案续做 8 项**（见 §2 末条）：SQLite WAL、ContextPolicy、检索确定性排序、标注集扩到 84 条 + 反构造性通过、快照 90 天/64 KiB 保留、共享差异组件、草稿自动恢复、schema_version 迁移。**工作区当前为未提交状态**（在 `cd739e6` / tag `v1.2.0` 之后）。
+
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **578 passed**，1 条既有 Starlette/httpx 弃用 warning。
+- **前端**：`cd D:\故事编织机\frontend && pnpm build` 通过；`pnpm lint` 0 error / 11 条既有 warning。
+- **评测**：84 条检索用例（标准 30 / 难例 39 / 负例 15），fake provider 下三层均 100%、关键漏召回 0%、门槛通过；20 个任务案例结构检查 20/20。**真实 DeepSeek 未跑**。
+- **评测（fake provider）**：标准集 Recall@5 100%、难例集 100%、负例空返回 100%、关键漏召回 0%、门槛通过；20 个任务案例自动结构检查 20/20。
 - **浏览器 E2E（fake provider + 临时库）**：
   - 12.12 回归 37/37；
   - 12.12 收尾 16/16；
@@ -67,6 +71,17 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - **S1 版本恢复**：`POST /nodes/{id}/revisions/{revision_id}:restore`，走同一条 `content_save` 路径（台账同步/版本/门禁语义与手动保存一致）；恢复是"再写一次"，被恢复的旧版本保持不变，当前正文成为新版本，因此恢复可再撤销。只回退正文，标题/摘要/核心保持当前值。前端 `RevisionHistory` 面板（展开全文、标出"与当前正文相同"、恢复后回填表单）。
   - **顺带修掉的真实缺陷**：`node_revisions.created_at` 只精确到秒，同一秒内连续保存的"新的在前"靠随机 UUID 排序，**实测会错序**（单跑通过、全量失败暴露）。新增 `seq` 写入序号（`record_revision` 取 `max(seq)+1`），读取/裁剪统一走 `revision_order()`；`db.py` 给旧库补列，旧数据 `seq=0` 回退到 `created_at`。
   - **歧义处理记录**：方案要求"新建 `ContextManifest`"，按评审 B2 改为**扩展现有 `ContextBlock`**（不新建并行结构），避免两套装配路径；统一用 `context_fingerprint`，不引入 `context_hash`；`agent/context.py` 降级为"指纹计算 + 统一编码入口"。
+
+- **方案续做：WAL / ContextPolicy / 检索排序 / 标注集 / 快照保留 / 差异组件 / 草稿恢复 / schema 迁移（2026-12-05 续）**：按依赖顺序补齐方案中最关键、且与已完成链路同源的 8 项。
+  - **§4.6 §9.3 SQLite WAL**：`create_engine_for` 的连接事件统一设 `foreign_keys=ON`、`journal_mode=WAL`、`busy_timeout=5000`、`synchronous=NORMAL`。后台任务（台账同步、摘要、索引）与正文保存并发的前提。
+  - **§4.3 §9.2 ContextPolicy**：`context_manifest.py` 新增 `ContextPolicy`（`scope`/`included_sources`/`excluded_sources`/`author_pins`/`author_excludes`/`top_k`/`scope_authorized_by`）+ 实体→来源类别的映射 `source_class()`（`node`→`node_content`、`narrative_fact`→`canon`……未知类型**默认拒绝**而非放行）。`apply_policy()` 的顺序不可调换：**来源硬过滤 → 作者排除 → pin 恢复预算丢弃项**，让"pin 绕过项目/分支/时点过滤"在实现上不可能。策略随 Run 固化进 `write_scope_json`，快照 `policy_json` 同步留痕。
+  - **§4.5 §9.2 检索排序**：修掉一个真缺陷——LIKE 检索无排序，`LIMIT` 在排序前截断会让高频词目标永不进前 5（评测里 `一`/`章`/`线` 三条失败即此）。改为候选池（`limit*8`，至少 50）+ 确定性 `_relevance()` 排序（标题命中 > 词更长 > 出现次数 > 当前优先于历史 > 是否检索范围所有者）后截断；新增 `expand_terms()` 别名一次性展开、`_dedupe()` 窗口重叠合并（`DEDUPE_GAP=120`）。Recall@5 94.5% → 100%。
+  - **§9.2 标注集与评测诚实性**：检索集 41 → **84 条**（标准 30 / 难例 39 / 负例 15），门槛从"总数"改为**三层各自下限 + 跨节点下限 + area 覆盖度**。发现并修掉"构造性通过"：原 84% 难例是「在哪章搜那章」，兜底规则即可满足，故新增 `MIN_HARD_CROSS_SCOPE=12` 强制难例中 `context_node != expected_node` 的数量，并补 14 条「后章回查前章线索」真实场景。校验脚本另抓出 4 条前提不成立的用例（标题不含目标词、自身节点含目标词）与 4 条链结构误判（支线链挂 root 下、祖先不含 node-01），逐条改用真实不命中词或换节点。
+  - **§4.6 §9.2 §9.3 快照保留**：原先 `build_manifest(excerpt_budget>0)` 按**字符**算 64 KiB——一个汉字 3 字节，实际会写出 3 倍于方案上限的副本；改为按 UTF-8 字节并新增 `_fit_bytes()` 保证不切断多字节字符。摘录**不写进 `manifest_json`** 而另立 `excerpt_json` 列，保住「快照与草稿共用同一份清单」这条审计不变式（两者保留期不同）。新增 `services/snapshot_retention.py`：90 天后只清摘录、置 `excerpt_state=purged`、记 `excerpt_purged_at`，manifest 一行不动（hash/来源/reason 是审计骨架）；清理幂等且不刷新首次过期时间。摘录只存**真正注入**的块。
+  - **§3.6 §9.3 共享差异组件**：`lib/text-diff.ts` 自写 LCS 行级 diff（不引依赖），理由不是省包而是 §9.3 要求"草稿恢复与版本比较共用一个组件"，而 3.5 的选区校验需要**可重放**结果。按段比较（中文一段一行）、空行保留（否则"删掉一个空行"漏检）、末尾换行不造假差异、超 800 段退化并标 `degraded`（不让浏览器卡死）、相邻"删+增"合并使改句相邻。`components/common/text-diff-view.tsx` 供版本面板与草稿恢复共用。版本面板新增「比较差异」与「+N/−M 行」徽标；恢复确认框带上差异与版本日期（§3.6 风险应对）。
+  - **§3.5 §9.3 草稿自动恢复**：`lib/draft-store.ts` + `lib/use-node-draft.tsx` + `components/tree/draft-recovery.tsx`。IndexedDB（正文几千字，localStorage 同步阻塞主线程）；key = `project_id + node_id + tab_session_id`，多标签页**并存不覆盖**、UI 列出别标签页的草稿；`sessionStorage` 存 tab id 使刷新后仍是同一标签页。四个自查出的缺陷：① `draft` 在写盘 effect 依赖里 → 写盘成功 `setDraft` → 重跑 effect，**停手也会每 800ms 无限写库**，改用 ref；② 稿件页进编辑态 `setDraft(node.content)` 等于正式正文，原"内容==正文即清草稿"会**删掉要保护的草稿**，抽出 `isDraftStale()` 并写成回归用例；③ 快速切节点丢字，用 `pendingRef` 在清理函数补写；④ 四种降级态（`saved`/`unavailable`/`too-large`/`quota`）不抛错。恢复 = 填回编辑器，不直接覆盖服务端。孤儿清理必须由调用方传"真实存在的 id"，树未加载时传 `null`（否则一次加载失败清空全部草稿）。覆盖树页与稿件页两个写作入口。
+  - **§9.3 schema_version 迁移**：新增 `backend/app/migrations.py`：`AppConfig.schema_version` + `applied_migrations` 记账表 + 版本连续的迁移列表（v1 = 基线）。三条不变式：版本只增不减、每条只执行一次、**失败即停但已成功的迁移不回滚**（每条用独立 SAVEPOINT；否则基线会因后续迁移失败一起消失）。版本值损坏按 0 处理（宁可重跑幂等迁移也不卡死启动）；库版本高于代码时**不降级**（降级会让下次升级重跑已跑过的迁移）。`init_db` 在 `create_all` 后、补列前执行迁移。是 3.11 完整备份/恢复的前置。
+  - **验证**：后端 **578 passed**（基线 535 → 本轮 +43）；前端 build 通过、lint 0 error / 11 条既有 warning（本轮引入的 2 条已修回基线）；评测 84 条三层 100% 且门槛通过；**真实开发库副本升级验证**：19 张表 / 1 项目 / 4 节点的老库（无 `applied_migrations`、无 `schema_version`、无 `agent_context_snapshots`）连续跑 3 次 `init_db` 后版本=1、记账正确、节点数据逐条一致、快照表与摘录三列齐备、WAL 生效。验证过程中另发现 `cp` 在 WAL 模式下会漏掉未 checkpoint 的数据，改用 SQLite backup API 取一致性快照。
   - 验证：后端 **535 passed**（510 既有 + 25 新增）；前端 `pnpm build` 通过、`pnpm lint` 0 error / 11 warning（全部既有）；评测 dry-run `Recall@5 100%`、难例 `100%`、负样本 `100%`。
 
 ## 3. 不能推翻的关键决策
@@ -82,12 +97,12 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 ## 4. 未完成 / 风险
 
 - **本轮（v1.2.0）未做 / 需人工确认**：
-  - 方案 C2（提案 diff）、C3（handoff 载荷重排）、C5（跨 Run 摘要）**未实施**；原方案 S0–S5 只落地 S1 的版本恢复，S2 起未动。
-  - 上下文检查面板只有 Agent 侧；正文预览弹窗复用同一清单组件但**未提供**"手动排除某块再重生成"的入口——后端 `excluded_block_ids` 已就绪，前端控件未做（方案 §4.3 的 pin/exclude 交互）。
-  - 快照保留策略未做清理：每条草稿写一条快照且不自动回收，长期会涨。方案 §9.2 的"每快照最多 64 KiB 摘录"目前只在 `build_manifest(excerpt_budget>0)` 提供能力，草稿路径**未启用**摘录（只存块元数据），因此单条快照很小，但条数无上限。
-  - 难例是**确定性 LIKE 检索**下的难例，不代表向量/混合检索表现；负样本只有 3 条，"范围内确实没有"的覆盖仍偏薄。
-  - 版本恢复未跑浏览器 E2E；版本列表仍是 `MAX_REVISIONS=10`（评审 B1 的"被快照/提案引用的 revision 钉住"未做，仍可能删掉提案引用的版本）。
+  - 方案 C2（提案 diff）、C3（handoff 载荷重排）、C5（跨 Run 摘要）**未实施**；原方案 S0–S5 只落地 S1 的版本恢复与版本比较，S2 起未动。
+  - 上下文检查面板与 Agent 面板都已提供 pin/exclude 与 scope 控件（`agent-panel.tsx` 折叠区）；正文预览弹窗仍只有清单展示，**未提供**"手动排除某块再重生成"的入口（后端 `excluded_block_ids` 与 ContextPolicy 均已就绪）。
+  - 难例是**确定性 LIKE 检索**下的难例，不代表向量/混合检索表现。
+  - 版本列表仍是 `MAX_REVISIONS=10`（评审 B1 的"被快照/提案引用的 revision 钉住"未做，仍可能删掉提案引用的版本）；版本比较未跑浏览器 E2E。
   - `agent_context_snapshots` 与 `AgentProposal` 未建立外键关联，只能靠 `context_fingerprint` 对齐。
+  - **3.5 / 3.6 / 3.11 / 9.3 的一部分仍未做**：3.7 全文搜索与安全替换、3.11 完整备份/恢复（`schema_version` 机制已就绪，是其前置）、S2/S3 全部。
 
 - **叙述粒度/候选（2026-11-30）**：默认正文可能超过 1800 软上限（真实观察到 3001 字）；候选 prompt 注入前两章全文，超长章节的 prompt 体积未压测；粒度开关与候选卡未跑浏览器 E2E。
 - **AI 加固未修/未验（2026-11-29）**：B 组按用户决定未修——默认 fake provider 仍静默返回假内容、方向预检/合同冲突检测在错误时仍 fail-open；M2（AI 写作设置透传）与 QG-6（预览手改后重写从已保存正文开始）暂缓；新前端流程未跑浏览器 E2E；429/超时/坏 JSON/截断的真实故障注入未做（仅单测）；执行器/信号量/取消注册表为进程内机制，多进程部署需换 DB 锁；长文样本为 30 段合成文本，压缩比例可能被放大。
@@ -153,16 +168,22 @@ cd D:\故事编织机\frontend && pnpm build && pnpm lint
 
 ## 7. 下一步（建议顺序）
 
-已完成（2026-11-29/30）：工作区确认、真实 DeepSeek sync / audit 冒烟、retcon UI E2E、AI 文本生成审计与 4 批加固 + 长文润色热修、故事事实 plan 非空、叙述粒度与候选分支、12.14 大纲第一版（后端 360 passed、E2E 30/30、真实冒烟通过）。当前顺序：
+已完成（2026-11-29/30）：工作区确认、真实 DeepSeek sync / audit 冒烟、retcon UI E2E、AI 文本生成审计与 4 批加固 + 长文润色热修、故事事实 plan 非空、叙述粒度与候选分支、12.14 大纲第一版。
+已完成（2026-12-05）：v1.2.0 提交与 tag（`cd739e6` / `v1.2.0`）、WAL、ContextPolicy、检索排序与标注集、快照保留、共享差异组件、草稿自动恢复、schema_version 迁移（后端 578 passed）。当前顺序：
 
-1. 大纲真实使用验证：用一个真实项目多写几章，观察当前条写完后候选是否 `advance`，再校准 `OUTLINE_STALL_NODE_COUNT`。
-2. 重开服务后验证粒度开关与候选卡（浏览器 E2E）。
-3. 决定是否给正文加 1800–2200 上限（默认 3001 为观察项）。
-4. 前端 E2E：保存锁、AI 取消、分镜替换/追加、设定卡合并、故事事实审计回退。
-5. B 组：fake provider 显式提示/拒绝、方向预检与合同冲突 fail-open 改 fail-closed 或明确警告。
-6. 真实故障注入：429/超时/坏 JSON/截断，验证失败回退。
-7. 大纲第二版（按需）：续写大纲、自动检查偏离、导出带大纲。
-8. 其余 medium/low 与 V1.2 推广（其余 10 个 AI 按钮、检索增强、4 套 profile）。
+1. **真实 DeepSeek 20-case 评测 + 人工文学盲评**：这是从 v1.2.0 起就一直挂着的验收项，fake provider 只能验结构不能验质量。
+2. **浏览器 E2E（本轮新增功能全未跑）**：版本比较、草稿恢复（含刷新后恢复、双标签页并存、配额满降级）、快照摘录与过期提示。本地已有 E2E 脚本可复用。
+3. **3.7 全文搜索与安全替换**：方案 §9.3 要求"10 万行级 fixture 的 P95：当前路径 <1 秒，全分支+历史 <3 秒"，以及局部 AI 编辑按 `selectionStart/selectionEnd` 锚定、选区外任何变化拒绝采纳——差异组件已就绪，可直接复用。
+4. **3.11 完整备份/恢复**：`schema_version` 机制已就绪，方案要求"写入临时 SQLite 文件 → 校验 → 原子替换"，默认另存为新项目、全量 remap ID/FK。
+5. **C2 提案 diff**：复用 `text-diff-view` 展示"提案正文 vs 当前正文"，是目前最容易见效的一项。
+6. `MAX_REVISIONS=10` 与"被引用的 revision 需钉住"（评审 B1 的另一半）；`AgentProposal.base_revision_id` 声明但从未赋值。
+7. 大纲真实使用验证：多写几章观察 `advance`，校准 `OUTLINE_STALL_NODE_COUNT=3`。
+8. 决定是否给正文加 1800–2200 上限（默认 3001 为观察项）。
+9. 前端 E2E：保存锁、AI 取消、分镜替换/追加、设定卡合并、故事事实审计回退。
+10. B 组：fake provider 显式提示/拒绝、方向预检与合同冲突 fail-open 改 fail-closed 或明确警告。
+11. 真实故障注入：429/超时/坏 JSON/截断，验证失败回退。
+12. 大纲第二版（按需）：续写大纲、自动检查偏离、导出带大纲。
+13. 其余 medium/low 与 V1.2 推广（其余 10 个 AI 按钮、检索增强、4 套 profile）。
 
 ## 8. 新会话开场白（复制即用）
 

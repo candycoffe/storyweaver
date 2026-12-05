@@ -657,6 +657,16 @@ class AgentContextSnapshot(Base):
     manifest_json: Mapped[str] = mapped_column(Text, nullable=False)
     # 装配策略：预算、模式、是否降级、excludes；排查"为什么这章被删"用。
     policy_json: Mapped[Optional[str]] = mapped_column(Text)
+    # 来源摘录副本（方案 §4.6 / §9.2）：快照独有，不写进 manifest_json。
+    # 放进独立列是为了保住「快照与草稿共用同一份清单」这条审计不变式：
+    # manifest 记录的是"当时按什么规则装配"，摘录是"当时看到了什么原文"，
+    # 两者的保留期不同（摘录 90 天后降为 hash-only，manifest 不删）。
+    excerpt_json: Mapped[Optional[str]] = mapped_column(Text)
+    # full / incomplete / purged：purged 表示已过保留窗口，只剩 hash 引用。
+    excerpt_state: Mapped[str] = mapped_column(
+        Text, nullable=False, default="full", server_default="full"
+    )
+    excerpt_purged_at: Mapped[Optional[str]] = mapped_column(Text)
     trigger: Mapped[str] = mapped_column(
         Text, nullable=False, default="generate_content_draft"
     )

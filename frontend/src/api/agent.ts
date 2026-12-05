@@ -117,6 +117,11 @@ export function useStartAgentTurn(projectId: string) {
       goal: string
       nodeId?: string
       idempotencyKey: string
+      /** 本次 Run 固定/排除的来源；只对本次生效（方案 §4.3 author_pins/excludes）。 */
+      authorPins?: string[]
+      authorExcludes?: string[]
+      /** 跨分支检索必须显式开启；默认只在目标路径内。 */
+      scope?: string
     }) =>
       apiFetch<AgentTurn>(
         `/projects/${projectId}/agent/conversations/${input.conversationId}/turns`,
@@ -126,6 +131,9 @@ export function useStartAgentTurn(projectId: string) {
             goal: input.goal,
             node_id: input.nodeId || null,
             idempotency_key: input.idempotencyKey,
+            author_pins: input.authorPins ?? [],
+            author_excludes: input.authorExcludes ?? [],
+            scope: input.scope ?? 'target_path',
           }),
         },
       ),

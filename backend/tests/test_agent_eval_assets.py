@@ -12,9 +12,12 @@ from pathlib import Path
 from scripts.eval_agent_cases import (
     MIN_CASES,
     MIN_HARD_CASES,
+    MIN_HARD_CROSS_SCOPE,
     MIN_NEGATIVE_CASES,
     MIN_SEARCH_CASES,
+    MIN_STANDARD_CASES,
     REQUIRED_CASE_FAMILIES,
+    REQUIRED_SEARCH_AREAS,
     validate_cases,
     validate_search_cases,
 )
@@ -56,10 +59,53 @@ def test_eval_assets_include_hard_and_negative_cases() -> None:
     searches = _read_jsonl("search_cases.jsonl")
     hard = [item for item in searches if item.get("hard")]
     negatives = [item for item in searches if item.get("expected_empty")]
+    standard = [
+        item
+        for item in searches
+        if not item.get("hard") and not item.get("expected_empty")
+    ]
+    assert len(standard) >= MIN_STANDARD_CASES
     assert len(hard) >= MIN_HARD_CASES
     assert len(negatives) >= MIN_NEGATIVE_CASES
     # 负样本不能同时声明期望节点，否则断言自相矛盾。
     assert all(not item.get("expected_node") for item in negatives)
+
+
+def test_hard_cases_are_not_all_self_scope() -> None:
+    """跨节点难例下限：防止用「在哪章搜那章」把 Recall 做成构造性通过。"""
+    searches = _read_jsonl("search_cases.jsonl")
+    hard = [item for item in searches if item.get("hard")]
+    cross = [
+        item
+        for item in hard
+        if item.get("context_node") != item.get("expected_node")
+    ]
+    assert len(cross) >= MIN_HARD_CROSS_SCOPE
+
+
+def test_eval_assets_cover_required_search_areas() -> None:
+    searches = _read_jsonl("search_cases.jsonl")
+    covered = {item.get("area") for item in searches}
+    assert REQUIRED_SEARCH_AREAS <= covered
+
+
+def test_validate_search_cases_rejects_self_scope_only_hard() -> None:
+    """把所有跨节点难例改成自作用域，校验必须拒绝。"""
+    cases = _read_jsonl("search_cases.jsonl")
+    broken = []
+    for item in cases:
+        copied = dict(item)
+        if copied.get("hard") and copied.get("context_node") != copied.get(
+            "expected_node"
+        ):
+            copied["context_node"] = copied["expected_node"]
+        broken.append(copied)
+    try:
+        validate_search_cases(broken)
+    except ValueError as exc:
+        assert "跨节点难例" in str(exc)
+    else:  # pragma: no cover
+        raise AssertionError("难例全在自作用域时校验应当失败")
 
 
 def test_validate_cases_rejects_missing_family() -> None:

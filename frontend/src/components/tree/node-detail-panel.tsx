@@ -22,6 +22,8 @@ import { AiContentPreviewDialog } from '@/components/generation/ai-content-previ
 import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
 import { NodeOutlineSelect } from '@/components/tree/node-outline-select'
 import { RevisionHistory } from '@/components/tree/revision-history'
+import { DraftRecovery } from '@/components/tree/draft-recovery'
+import { useNodeDraft } from '@/lib/use-node-draft'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
@@ -127,6 +129,16 @@ export function NodeDetailPanel({
   })
   const contentValue = useWatch({ control, name: 'content' })
   const nodeSyncJob = findNodeJob(syncJobsQuery.data?.jobs, node?.id)
+  // 方案 §3.5 / §9.3：正文写本地草稿，刷新/崩溃后可恢复。
+  const draftState = useNodeDraft({
+    projectId,
+    nodeId: node?.id,
+    content: contentValue ?? '',
+    officialContent: node?.content ?? null,
+    officialHash: latestHash?.nodeId === node?.id ? latestHash.hash : node?.content_hash,
+    enabled: Boolean(node) && !updateNode.isPending,
+  })
+  const clearDraft = draftState.clear
 
   useEffect(() => {
     if (!saveMessage) {
@@ -213,6 +225,8 @@ export function NodeDetailPanel({
       setSaveKey(null)
       setPatchNotApplied(null)
       reset(values)
+      // 已落服务端，本地草稿使命完成；不清会在下次打开时误报"有草稿"。
+      void clearDraft()
       const suffix = options.patchAction === 'discard' ? '（补丁未登记）' : ''
       setSaveMessage(
         options.syncMode === 'gate'
@@ -562,6 +576,23 @@ export function NodeDetailPanel({
             rows={6}
             disabled={updateNode.isPending}
             {...register('content')}
+          />
+          {/* 方案 §3.5 / §9.3：本地草稿自动恢复。放在编辑器下方——
+              作者刚发现正文没了时，视线就在这里。 */}
+          <DraftRecovery
+            projectId={projectId}
+            nodeId={node.id}
+            officialContent={node.content ?? null}
+            draft={draftState.draft}
+            otherTabs={draftState.otherTabs}
+            storageNotice={draftState.storageNotice}
+            onRecover={(content) => {
+              // 只回填编辑器，不写服务端：让作者看过差异再决定保存，
+              // 避免把半句话直接写成正式版本。
+              setValue('content', content, { shouldDirty: true, shouldValidate: true })
+              setSaveMessage('草稿已填回编辑器；确认后点「保存修改」写入')
+            }}
+            onDiscarded={() => draftState.refresh()}
           />
           {sampleMessage ? (
             <p className="text-xs text-success-foreground">{sampleMessage}</p>

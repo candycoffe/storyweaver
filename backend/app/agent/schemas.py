@@ -38,6 +38,12 @@ class TurnCreate(BaseModel):
     goal: str = Field(min_length=1, max_length=4000)
     node_id: str | None = None
     idempotency_key: str | None = Field(default=None, max_length=128)
+    # 作者在本次 Run 前固定/排除的来源（方案 §4.3 / C1「用户可在 Run 前
+    # 固定或排除来源」）。只对本次 Run 生效，不隐式跨 Run 延续。
+    author_pins: list[str] = Field(default_factory=list, max_length=64)
+    author_excludes: list[str] = Field(default_factory=list, max_length=64)
+    # 跨分支检索必须显式开启并记录授权；默认只在目标路径内。
+    scope: str = Field(default="target_path", max_length=32)
 
 
 class ContinueRun(BaseModel):
@@ -152,6 +158,11 @@ class ContextSnapshotRead(BaseModel):
     created_at: str
     # 快照是否仍与当前作品状态一致；None 表示无法判定（目标节点已删）。
     stale: bool | None = None
+    # 来源摘录的保留状态：full / incomplete / purged。
+    # purged 表示已过 90 天保留窗口，只剩 manifest 里的 hash 引用。
+    excerpt_state: str = "full"
+    excerpt_purged_at: str | None = None
+    excerpt_bytes: int = 0
 
 
 class ContextSnapshotList(BaseModel):
@@ -193,6 +204,31 @@ def proposal_to_read(value: AgentProposal) -> ProposalRead:
     )
 
 
+def _merge_excerpts(
+    blocks: list[dict[str, Any]], excerpt_json: str | None
+) -> list[dict[str, Any]]:
+    """把独立存储的来源摘录合并回块。
+
+    摘录单独存一列（便于按保留期清除），但读取时仍按块返回，前端不必
+    关心存储细节。已过保留窗口的块不带 `excerpt` 字段——让"原文没了"
+    表现为字段缺失，而不是一个看起来正常的空字符串。
+    """
+    try:
+        excerpts = json.loads(excerpt_json or "{}")
+    except ValueError:
+        excerpts = {}
+    if not isinstance(excerpts, dict) or not excerpts:
+        return blocks
+    merged: list[dict[str, Any]] = []
+    for block in blocks:
+        excerpt = excerpts.get(str(block.get("id")))
+        if isinstance(excerpt, str) and excerpt:
+            merged.append({**block, "excerpt": excerpt})
+        else:
+            merged.append(block)
+    return merged
+
+
 def snapshot_to_read(
     value: AgentContextSnapshot,
     *,
@@ -208,6 +244,16 @@ def snapshot_to_read(
     blocks = manifest.get("blocks")
     totals = manifest.get("totals")
     policy = manifest.get("policy")
+    raw_blocks = (
+        [item for item in blocks if isinstance(item, dict)]
+        if isinstance(blocks, list)
+        else []
+    )
+    merged_blocks = _merge_excerpts(raw_blocks, value.excerpt_json)
+    excerpt_bytes = sum(
+        len(str(item.get("excerpt") or "").encode("utf-8"))
+        for item in merged_blocks
+    )
     return ContextSnapshotRead(
         id=value.id,
         run_id=value.run_id,
@@ -218,12 +264,13 @@ def snapshot_to_read(
         estimator=manifest.get("estimator"),
         policy=policy if isinstance(policy, dict) else None,
         totals=totals if isinstance(totals, dict) else {},
-        blocks=[item for item in blocks if isinstance(item, dict)]
-        if isinstance(blocks, list)
-        else [],
+        blocks=merged_blocks,
         trigger=value.trigger,
         created_at=value.created_at,
         stale=stale,
+        excerpt_state=value.excerpt_state or "full",
+        excerpt_purged_at=value.excerpt_purged_at,
+        excerpt_bytes=excerpt_bytes,
     )
 
 

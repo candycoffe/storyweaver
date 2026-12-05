@@ -1881,6 +1881,18 @@ export interface components {
             created_at: string;
             /** Stale */
             stale?: boolean | null;
+            /**
+             * Excerpt State
+             * @default full
+             */
+            excerpt_state: string;
+            /** Excerpt Purged At */
+            excerpt_purged_at?: string | null;
+            /**
+             * Excerpt Bytes
+             * @default 0
+             */
+            excerpt_bytes: number;
         };
         /** ContinueRun */
         ContinueRun: {
@@ -4229,6 +4241,15 @@ export interface components {
             node_id?: string | null;
             /** Idempotency Key */
             idempotency_key?: string | null;
+            /** Author Pins */
+            author_pins?: string[];
+            /** Author Excludes */
+            author_excludes?: string[];
+            /**
+             * Scope
+             * @default target_path
+             */
+            scope: string;
         };
         /** TurnRead */
         TurnRead: {

@@ -71,6 +71,9 @@ export function ContextSnapshotPanel({
   const excludedCount = blocks.filter(
     (block) => block.reason === 'excluded_by_author',
   ).length
+  const excerptCount = blocks.filter((block) => block.excerpt).length
+  const purged = current.excerpt_state === 'purged'
+  const incomplete = current.excerpt_state === 'incomplete'
 
   return (
     <div className={cn('space-y-2', className)}>
@@ -90,8 +93,31 @@ export function ContextSnapshotPanel({
         {excludedCount > 0 ? (
           <Badge variant="warning">作者排除 {excludedCount} 块</Badge>
         ) : null}
+        {excerptCount > 0 ? (
+          <Badge variant="outline">
+            原文副本 {excerptCount} 块 ·{' '}
+            {(current.excerpt_bytes ?? 0).toLocaleString('zh-CN')} B
+          </Badge>
+        ) : null}
         <span className="text-muted-foreground">{formatTime(current.created_at)}</span>
       </div>
+
+      {purged ? (
+        <p className="rounded-md border border-dashed bg-muted/30 px-2.5 py-1.5 text-[11px] leading-relaxed text-muted-foreground">
+          原文副本已过保留窗口（90 天）并被清除，现在只剩内容 hash 与来源引用。
+          {current.excerpt_purged_at
+            ? `清理时间：${formatTime(current.excerpt_purged_at)}。`
+            : ''}
+          仍可核对当时注入了哪些来源、各自内容是否变过，但不能还原原文。
+        </p>
+      ) : null}
+
+      {incomplete ? (
+        <p className="rounded-md border border-warning/35 bg-warning-soft px-2.5 py-1.5 text-[11px] leading-relaxed text-warning-foreground">
+          摘录副本超出单个快照 64 KiB 上限，只保存了部分来源的原文；未保存的
+          块仍保留 hash 与来源，但看不到当时的具体文字。
+        </p>
+      ) : null}
 
       {items.length > 1 ? (
         <div className="flex flex-wrap gap-1">

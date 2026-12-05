@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "1.2.0"
+    "version": "1.3.0"
   },
   "paths": {
     "/api/v1/projects": {
@@ -5102,6 +5102,27 @@
               }
             ],
             "title": "Stale"
+          },
+          "excerpt_state": {
+            "type": "string",
+            "title": "Excerpt State",
+            "default": "full"
+          },
+          "excerpt_purged_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excerpt Purged At"
+          },
+          "excerpt_bytes": {
+            "type": "integer",
+            "title": "Excerpt Bytes",
+            "default": 0
           }
         },
         "type": "object",
@@ -12239,6 +12260,28 @@
               }
             ],
             "title": "Idempotency Key"
+          },
+          "author_pins": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Author Pins"
+          },
+          "author_excludes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Author Excludes"
+          },
+          "scope": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Scope",
+            "default": "target_path"
           }
         },
         "type": "object",

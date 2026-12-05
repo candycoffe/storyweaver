@@ -34,10 +34,13 @@ from app.llm.context_manifest import (
     KIND_SETTINGS,
     KIND_STYLE,
     KIND_TARGET,
+    REASON_AUTHOR_EXCLUDE,
     REASON_BUDGET,
     REASON_EMPTY,
     REASON_INCLUDED,
     ContextBlock,
+    ContextPolicy,
+    apply_policy,
     estimate_tokens,
     path_id_of,
 )
@@ -87,6 +90,8 @@ class ContentContext:
     # 装配时固定的路径标识与目标节点；快照据此判断"同一条分支"。
     path_id: str | None = None
     target_node_id: str | None = None
+    # 本次装配实际使用的策略；None 表示走旧调用路径（无来源硬过滤）。
+    policy: ContextPolicy | None = None
 
     @property
     def total_chars(self) -> int:
@@ -319,13 +324,17 @@ def build_content_context(
     budget_chars: int | None = None,
     overlay: LedgerOverlay | None = None,
     excluded_block_ids: list[str] | None = None,
+    policy: ContextPolicy | None = None,
 ) -> ContentContext:
     """装配正文生成的 P0–P3 上下文；超过预算时按优先级降级。
 
     `overlay` 是方向补丁的一次性台账基线；传入时事实/关系/事件按补丁版本
     注入，并额外生成 `temporary=true` 的补丁块；不传时行为与旧版一致。
-    `excluded_block_ids` 是作者在本次上下文里主动排除的来源（方案 §4.3
-    `excludes`）；排除只影响本次装配，不写库、不跨 Run 延续。
+
+    `policy` 是本次 Run 的上下文策略（方案 §4.3 / §9.2）：先按来源硬过滤，
+    再应用作者 pin/exclude，pin 不能把越界来源拉回来。不传时按
+    `excluded_block_ids` 构造一个只排除、不越界的默认策略，保持旧调用点
+    语义不变。
     """
     budget = budget_chars or get_settings().context_budget_chars
     resolved_settings = resolve_generation_settings(project, settings)
@@ -363,7 +372,6 @@ def build_content_context(
     chapter_nodes = render_adjacent_sources(active_path, node)
     settings_text = render_generation_settings(session, project, settings)
     path_id = path_id_of([item.id for item in active_path])
-    excluded = {item for item in (excluded_block_ids or []) if item}
 
     def build_user_for(
         keep: int, include_settings: bool, omit_source: bool = False
@@ -661,11 +669,16 @@ def build_content_context(
 
     # 作者排除：把对应块标成未注入并写明原因，而不是从清单里删掉——
     # 删掉会让"我排除了什么"在审计里消失。空块同理记 empty_source。
+    if policy is not None:
+        apply_policy(blocks, policy)
+    else:
+        legacy_excluded = {item for item in (excluded_block_ids or []) if item}
+        for block in blocks:
+            if block.id in legacy_excluded:
+                block.mark_dropped(REASON_AUTHOR_EXCLUDE)
+                block.text = ""
     for block in blocks:
-        if block.id in excluded:
-            block.mark_dropped(REASON_AUTHOR_EXCLUDE)
-            block.text = ""
-        elif not block.dropped and not (block.text or "").strip():
+        if not block.dropped and not (block.text or "").strip():
             block.reason = REASON_EMPTY
 
     return ContentContext(
@@ -679,6 +692,7 @@ def build_content_context(
         rebuild_user=build_user_for,
         path_id=path_id,
         target_node_id=node.id,
+        policy=policy,
     )
 
 

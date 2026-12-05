@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import get_settings
 from app.models import Base
+from app import migrations
 
 
 def _prepare_sqlite_path(url: str) -> None:
@@ -22,7 +23,7 @@ def _prepare_sqlite_path(url: str) -> None:
 
 
 def create_engine_for(url: str) -> Engine:
-    """按连接串创建引擎；SQLite 连接强制开启外键约束。"""
+    """按连接串创建引擎；SQLite 连接强制开启外键约束、WAL 与 busy_timeout。"""
     is_sqlite = url.startswith("sqlite")
     if is_sqlite:
         _prepare_sqlite_path(url)
@@ -33,10 +34,21 @@ def create_engine_for(url: str) -> Engine:
     if is_sqlite:
 
         @event.listens_for(engine, "connect")
-        def _set_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
+        def _set_sqlite_pragmas(dbapi_connection: Any, _record: Any) -> None:
             cursor = dbapi_connection.cursor()
-            cursor.execute("PRAGMA foreign_keys = ON")
-            cursor.close()
+            try:
+                cursor.execute("PRAGMA foreign_keys = ON")
+                # 方案 §4.6 / §9.3：后台任务（台账同步、摘要、索引重建）与
+                # 正文保存并发时，默认的回滚日志会让读阻塞写。WAL 允许读写
+                # 并行；busy_timeout 让偶发写冲突等待而不是立刻抛 database
+                # is locked。journal_mode 是库级持久设置，重复执行幂等；
+                # 内存库会返回 memory，不视为错误。
+                cursor.execute("PRAGMA journal_mode = WAL")
+                cursor.execute("PRAGMA busy_timeout = 5000")
+                # WAL 下 NORMAL 已足够：崩溃最多丢最后一个事务，不会损坏库。
+                cursor.execute("PRAGMA synchronous = NORMAL")
+            finally:
+                cursor.close()
 
     return engine
 
@@ -46,13 +58,23 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False
 
 
 def init_db(bind: Engine | None = None) -> None:
-    """建表（幂等），并给旧 SQLite 库补 W2 新列。"""
+    """建表（幂等），执行有版本迁移，并给旧 SQLite 库补历史新列。"""
     target = bind or engine
     # Before creating new tables, inspect legacy tables so new SQLAlchemy
     # ForeignKeys such as llm_calls.run_id do not require an Agent table first.
     inspector = inspect(target)
     tables = set(inspector.get_table_names())
     Base.metadata.create_all(target)
+
+    # 方案 §9.3：用 AppConfig.schema_version 执行有版本、幂等迁移。
+    # 放在 create_all 之后：app_config / applied_migrations 此时一定存在。
+    # 这条必须在下面"按列名探测"的补丁之前跑完——
+    # 迁移处理需要搬数据或改约束的变更，补丁只处理加列，两者职责不重叠。
+    #
+    # 用独立事务而不是复用下面的补丁事务：补丁失败时不能把已成功的迁移
+    # 一起回滚（否则版本号与数据两边都不一致）。
+    with target.begin() as connection:
+        migrations.migrate(connection)
 
     # create_all 不会给已存在的表加列；这里做一次最小的向前迁移。
     if target.dialect.name != "sqlite":
@@ -189,6 +211,24 @@ def init_db(bind: Engine | None = None) -> None:
                         "NOT NULL DEFAULT 0"
                     )
                 )
+        # 方案 §4.6 / §9.2：快照摘录副本与保留状态。
+        if "agent_context_snapshots" in tables:
+            snapshot_columns = {
+                column["name"]
+                for column in inspector.get_columns("agent_context_snapshots")
+            }
+            for name, ddl in (
+                ("excerpt_json", "TEXT"),
+                ("excerpt_state", "TEXT NOT NULL DEFAULT 'full'"),
+                ("excerpt_purged_at", "TEXT"),
+            ):
+                if name not in snapshot_columns:
+                    connection.execute(
+                        text(
+                            f"ALTER TABLE agent_context_snapshots "
+                            f"ADD COLUMN {name} {ddl}"
+                        )
+                    )
 
 
 def get_db() -> Iterator[Session]:

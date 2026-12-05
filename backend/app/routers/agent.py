@@ -56,6 +56,7 @@ from app.models import (
     Project,
     utc_now_iso,
 )
+from app.llm.context_manifest import SCOPE_TARGET_PATH, ContextPolicy
 from app.path_service import compute_path_to_node
 from app.services.agent_save import ProposalApplication, apply_content_proposal
 from app.services import ledger_sync
@@ -228,7 +229,7 @@ def create_turn(
     payload: TurnCreate,
     session: Session = Depends(get_db),
 ) -> TurnRead:
-    _project(session, project_id)
+    project = _project(session, project_id)
     _conversation(session, project_id, conversation_id)
     goal = payload.goal.strip()
     target_node_id = payload.node_id
@@ -261,6 +262,29 @@ def create_turn(
                 return TurnRead(run_id=existing.id, status=existing.status)
 
     prompt, prompt_hash = load_prompt()
+    # 方案 §4.3 / §9.2：策略在 Run 启动时固定，之后不再变；pin/exclude 只对
+    # 本次 Run 生效，不隐式延续。跨分支范围必须显式授权才允许。
+    target_path: list[Node] = []
+    if target_node_id:
+        node = session.get(Node, target_node_id)
+        if node is not None:
+            target_path = compute_path_to_node(session, project, node)
+    policy = ContextPolicy(
+        project_id=project_id,
+        target_node_id=target_node_id,
+        path_ids=[item.id for item in target_path],
+        scope=payload.scope,
+        author_pins=list(payload.author_pins),
+        author_excludes=list(payload.author_excludes),
+        scope_authorized_by=(
+            "author" if payload.scope != SCOPE_TARGET_PATH else None
+        ),
+    )
+    try:
+        policy.validate()
+    except ValueError as exc:
+        raise AppError(422, "AGENT_POLICY_INVALID", str(exc)) from exc
+
     run = AgentRun(
         conversation_id=conversation_id,
         project_id=project_id,
@@ -273,7 +297,10 @@ def create_turn(
                 "draft": True,
                 "proposal": "node_content",
                 "idempotency_key": payload.idempotency_key or "",
-            }
+                # 策略随 Run 一起持久化；工具与恢复都读同一份。
+                "context_policy": policy.as_dict(),
+            },
+            ensure_ascii=False,
         ),
         prompt_version="v1",
         prompt_hash=prompt_hash,

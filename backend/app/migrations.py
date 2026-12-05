@@ -1,0 +1,227 @@
+"""有版本、幂等的数据库迁移（方案 §9.3）。
+
+方案原文：「数据库用 AppConfig.schema_version 执行有版本、幂等迁移；归档
+记录格式版本和源 schema_version。」
+
+为什么在当前已有 `init_db()` 的补列逻辑之外再建一层：
+
+- `init_db()` 里的 `ALTER TABLE ... ADD COLUMN` 是「按列名探测」，只够应付
+  加列。一旦出现需要搬数据、改约束、建索引或换算字段的变更，就没法用
+  「列在不在」表达，也无法知道是否已经执行过。
+- 3.11 的完整备份/恢复要求归档能记录「源 schema_version」并在导入后升级到
+  当前版本。这需要一个**单调递增的版本号 + 一组带编号的迁移**，而不是
+  一堆条件判断。
+
+三条不变式：
+
+1. **版本号只增不减**。迁移只往前走，不写回滚脚本。
+2. **每个迁移只执行一次**。已记录在 `applied_migrations` 表里；重复调用
+   `migrate()` 不会重跑。
+3. **失败即停并保留现场**。某个迁移抛错时不推进版本号，下一次启动会从
+   同一个版本重试；不会出现"版本号跳过去了但数据没改完"。
+
+注意：`schema_version` 存在 `app_config` 里而不是单独的表，是因为方案明确
+要求用 `AppConfig.schema_version`，且 3.11 的归档要读它；用独立表会让
+「归档里怎么取版本」多一条路径。
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Callable
+from dataclasses import dataclass
+
+from sqlalchemy import text
+from sqlalchemy.engine import Connection
+
+logger = logging.getLogger(__name__)
+
+SCHEMA_VERSION_KEY = "schema_version"
+APPLIED_TABLE = "applied_migrations"
+
+# 当前 schema 版本。新增迁移时 +1，并在 MIGRATIONS 末尾追加一条。
+# 版本 1 是「引入迁移机制时的基线」：已有库和新建库都算 1，不做任何改动。
+CURRENT_SCHEMA_VERSION = 1
+
+
+@dataclass(frozen=True)
+class Migration:
+    """一条迁移。
+
+    `version` 必须与在列表中的位置一致（1 开始），这样"版本号 = 已应用的
+    迁移条数"，读日志时能直接对账。
+    """
+
+    version: int
+    name: str
+    # 接收连接而不是 Session：迁移是 DDL/DML 层面的，需要自己控制事务边界。
+    apply: Callable[[Connection], None]
+
+
+def _ensure_tables(connection: Connection) -> None:
+    """建迁移记账表与版本键的容器（幂等）。"""
+    connection.execute(
+        text(
+            f"CREATE TABLE IF NOT EXISTS {APPLIED_TABLE} ("
+            "version INTEGER PRIMARY KEY, "
+            "name TEXT NOT NULL, "
+            "applied_at TEXT NOT NULL"
+            ")"
+        )
+    )
+    connection.execute(
+        text(
+            "CREATE TABLE IF NOT EXISTS app_config ("
+            "key TEXT PRIMARY KEY, "
+            "value TEXT NOT NULL"
+            ")"
+        )
+    )
+
+
+def current_version(connection: Connection) -> int:
+    """读取当前 schema 版本；未初始化时返回 0。
+
+    0 与 1 的区别很重要：0 表示"这是一个从未跑过迁移的库"（全新库或
+    v1.2.0 之前的老库），需要在首次迁移时把版本写成 1。
+    """
+    row = connection.execute(
+        text("SELECT value FROM app_config WHERE key = :key"),
+        {"key": SCHEMA_VERSION_KEY},
+    ).first()
+    if row is None:
+        return 0
+    try:
+        return int(row[0])
+    except (TypeError, ValueError):
+        # 版本值损坏时按 0 处理：宁可重跑幂等迁移，也不要卡在无法启动。
+        logger.warning("schema_version 值无法解析：%r，按 0 处理", row[0])
+        return 0
+
+
+def applied_versions(connection: Connection) -> set[int]:
+    rows = connection.execute(text(f"SELECT version FROM {APPLIED_TABLE}")).all()
+    return {int(row[0]) for row in rows}
+
+
+def _set_version(connection: Connection, version: int) -> None:
+    connection.execute(
+        text(
+            "INSERT INTO app_config (key, value) VALUES (:key, :value) "
+            "ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+        ),
+        {"key": SCHEMA_VERSION_KEY, "value": str(version)},
+    )
+
+
+def _record(connection: Connection, migration: Migration, applied_at: str) -> None:
+    connection.execute(
+        text(
+            f"INSERT INTO {APPLIED_TABLE} (version, name, applied_at) "
+            "VALUES (:version, :name, :applied_at)"
+        ),
+        {
+            "version": migration.version,
+            "name": migration.name,
+            "applied_at": applied_at,
+        },
+    )
+
+
+# --- 迁移清单 --------------------------------------------------------------
+#
+# 版本 1 是基线，不含任何 schema 改动：已有的 v1.2.0 库由 init_db() 建好表，
+# 这里只是把它登记成「版本 1」，让后续迁移有起点。
+#
+# 新增迁移的写法：
+#   def _v2_xxx(connection: Connection) -> None:
+#       connection.execute(text("ALTER TABLE ..."))
+#
+#   MIGRATIONS.append(Migration(version=2, name="xxx", apply=_v2_xxx))
+# 并把 CURRENT_SCHEMA_VERSION 改成 2。
+
+def _baseline(_connection: Connection) -> None:
+    """版本 1：基线，不做改动。
+
+    保留一个空迁移而不是直接跳过，是为了让 `applied_migrations` 里有一条
+    v1 记录——否则"这个库到底跑过没跑过迁移"只能靠 schema_version 猜。
+    """
+
+
+MIGRATIONS: list[Migration] = [
+    Migration(version=1, name="baseline", apply=_baseline),
+]
+
+
+def migrate(connection: Connection) -> int:
+    """把库升级到 `CURRENT_SCHEMA_VERSION`，返回最终版本。
+
+    幂等：已应用的迁移不重跑；版本号已达到目标的库几乎无开销（只读两次）。
+
+    失败语义：某条迁移抛错时异常向上抛出，但**已成功的迁移不随之回滚**。
+    调用方通常在外层 `engine.begin()` 里调用本函数，若整体回滚会让"已经
+    改好的数据"和"记录下来的版本号"一起消失，下次启动重跑时基线又要重来。
+    因此这里对每条迁移使用独立保存点（SAVEPOINT）：成功的部分释放，
+    失败的那条回滚到自己的保存点后抛出。
+    """
+    from app.models import utc_now_iso
+
+    _ensure_tables(connection)
+    start = current_version(connection)
+    done = applied_versions(connection)
+    applied_now: list[int] = []
+    for migration in MIGRATIONS:
+        # 记账表是唯一权威：只要记录在，就绝不重跑。
+        # 不能用 `version <= start` 判断——版本值损坏会被读成 0，
+        # 那样所有迁移都会被当成"没跑过"而重复执行（撞主键）。
+        if migration.version in done:
+            continue
+        if migration.version <= start:
+            # 版本号越过它但没有记录：升级前的库或手工改过 version。
+            # 补记一次而不重跑，避免对已迁移的数据再来一遍。
+            _record(connection, migration, utc_now_iso())
+            continue
+        logger.info(
+            "应用迁移 v%s（%s）", migration.version, migration.name
+        )
+        savepoint = connection.begin_nested()
+        try:
+            migration.apply(connection)
+            _record(connection, migration, utc_now_iso())
+            # 每条成功后立刻推进版本号：万一后一条失败，版本号如实停在
+            # 已成功的那一条，而不是回落到 0 让人误以为整个库没迁移过。
+            _set_version(connection, migration.version)
+            savepoint.commit()
+        except Exception:
+            savepoint.rollback()
+            raise
+        applied_now.append(migration.version)
+
+    target = max(
+        [CURRENT_SCHEMA_VERSION] + [migration.version for migration in MIGRATIONS]
+    )
+    if current_version(connection) != target:
+        # 只在版本确实落后时推进；库比代码新（回滚过 App）时不动它，
+        # 降级会让下次升级重跑已跑过的迁移，是更危险的方向。
+        if current_version(connection) <= target:
+            _set_version(connection, target)
+        else:
+            logger.warning(
+                "库的 schema_version=%s 高于本版本代码的 %s，不做降级；"
+                "可能来自更新版本的 App。",
+                current_version(connection),
+                target,
+            )
+    if applied_now:
+        logger.info("迁移完成，已应用：%s", applied_now)
+    return target
+
+
+def ensure_schema_version(connection: Connection) -> int:
+    """只补版本号，不执行迁移。
+
+    给「只读打开旧库」的场景用：例如读取归档头部时不能改动它。缺失时返回
+    0，由调用方决定是否升级。
+    """
+    _ensure_tables(connection)
+    return current_version(connection)

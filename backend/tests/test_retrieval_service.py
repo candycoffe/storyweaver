@@ -5,8 +5,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from app.llm.context_manifest import ContextPolicy
 from app.models import Node, NodeRevision, Project
-from app.services.retrieval import EXCERPT_CHARS, search_paths
+from app.services.retrieval import EXCERPT_CHARS, expand_terms, search_paths
 
 
 EVAL_DIR = Path(__file__).resolve().parent / "eval"
@@ -197,3 +198,92 @@ def test_search_match_as_dict_keeps_optional_field_shape(
         ).matches[0].as_dict()
         assert historical["revision_id"] == "revision-node-29-v1"
         assert historical["revision_created_at"]
+
+def test_expand_terms_adds_aliases_once() -> None:
+    terms = expand_terms("铜铃", {"铜铃": ["铃铛", "铜铃", ""]})
+    assert terms == ["铜铃", "铃铛"]
+    # 不做递归展开：别名指向的键不会被再次展开。
+    assert expand_terms("铃铛", {"铜铃": ["铃铛"]}) == ["铃铛"]
+    assert expand_terms("  ", {}) == []
+
+
+def test_search_paths_finds_alias_hits_and_marks_terms(session_factory) -> None:
+    with session_factory() as session:
+        project = _seed(session)
+        result = search_paths(
+            session,
+            project_id=project.id,
+            path_ids=_active_ids(),
+            query="灯塔",
+            aliases={"灯塔": ["塔"]},
+        )
+        assert result.terms == ["灯塔", "塔"]
+        assert any(item.matched_terms for item in result.matches)
+        # 展开后必须明确告知作者：命中可能来自等价说法。
+        assert any("别名" in item for item in result.warnings)
+
+
+def test_search_paths_dedupes_overlapping_windows(session_factory) -> None:
+    with session_factory() as session:
+        project = _seed(session)
+        # 「门」与「门锁」在同一节点相邻位置，窗口必然重叠，应合并为一条。
+        result = search_paths(
+            session,
+            project_id=project.id,
+            path_ids=_active_ids(),
+            query="门",
+            aliases={"门": ["门锁"]},
+            limit=10,
+        )
+        keys = [
+            (item.node_id, item.revision_id, item.source_kind)
+            for item in result.matches
+        ]
+        assert len(keys) == len(set(keys))
+
+
+def test_search_paths_narrows_to_policy_paths(session_factory) -> None:
+    """策略路径是检索范围的硬上限，不能比策略更宽（§9.2）。"""
+    with session_factory() as session:
+        project = _seed(session)
+        policy = ContextPolicy(project_id=project.id, path_ids=["node-01"])
+        result = search_paths(
+            session,
+            project_id=project.id,
+            path_ids=_active_ids(),
+            query="铜铃",
+            policy=policy,
+        )
+        assert {item.node_id for item in result.matches} <= {"node-01"}
+
+
+def test_search_paths_respects_excluded_sources(session_factory) -> None:
+    with session_factory() as session:
+        project = _seed(session)
+        no_revisions = ContextPolicy(
+            project_id=project.id,
+            path_ids=_active_ids(),
+            excluded_sources=["revision"],
+        )
+        result = search_paths(
+            session,
+            project_id=project.id,
+            path_ids=_active_ids(),
+            query="柜底",
+            policy=no_revisions,
+        )
+        assert all(item.source_kind == "current" for item in result.matches)
+
+        no_content = ContextPolicy(
+            project_id=project.id,
+            path_ids=_active_ids(),
+            excluded_sources=["node_content"],
+        )
+        blocked = search_paths(
+            session,
+            project_id=project.id,
+            path_ids=_active_ids(),
+            query="铜铃",
+            policy=no_content,
+        )
+        assert blocked.matches == []

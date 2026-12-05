@@ -53,6 +53,8 @@ EXPECTED_TABLES = {
     "agent_drafts",
     # C1：每次草稿生成的上下文快照（只追加）
     "agent_context_snapshots",
+    # §9.3：有版本、幂等的迁移记账表
+    "applied_migrations",
 }
 
 
@@ -92,6 +94,12 @@ def test_all_tables_created(session: Session) -> None:
 
 def test_sqlite_foreign_keys_enabled(session: Session) -> None:
     assert session.execute(text("PRAGMA foreign_keys")).scalar_one() == 1
+
+
+def test_sqlite_wal_and_busy_timeout_enabled(session: Session) -> None:
+    """方案 §4.6 / §9.3：后台任务与正文保存并发需要 WAL 与写等待。"""
+    assert session.execute(text("PRAGMA journal_mode")).scalar_one() == "wal"
+    assert session.execute(text("PRAGMA busy_timeout")).scalar_one() == 5000
 
 
 def test_one_root_per_project(session: Session) -> None:
@@ -242,7 +250,11 @@ def test_seed_defaults_is_idempotent_and_keeps_existing(session: Session) -> Non
     seed_defaults(session)
 
     rows = {row.key: row.value for row in session.scalars(select(AppConfig)).all()}
-    assert rows == DEFAULT_APP_CONFIG
+    # schema_version 由迁移机制写入（§9.3），不属于 seed 的默认配置项；
+    # 这里只看 seed 负责的键，避免两套写入路径互相污染断言。
+    seeded = {key: value for key, value in rows.items() if key in DEFAULT_APP_CONFIG}
+    assert seeded == DEFAULT_APP_CONFIG
+    assert rows.get("schema_version") is not None
 
     config = session.get(AppConfig, "llm_provider")
     config.value = "deepseek"

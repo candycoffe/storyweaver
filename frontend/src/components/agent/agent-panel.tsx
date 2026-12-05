@@ -9,6 +9,7 @@ import {
   Plus,
   RefreshCw,
   Send,
+  SlidersHorizontal,
   X,
 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
@@ -53,6 +54,17 @@ function makeKey() {
   return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`
 }
 
+/**
+ * 可在启动前排除的来源块。`id` 必须与后端装配出的块 id 一致——这些值
+ * 会被当作 author_excludes 传给后端，匹配不上就等于没排除。
+ */
+const EXCLUDABLE_SOURCES = [
+  { id: 'adjacent_chapters', label: '前几章全文' },
+  { id: 'generation_settings', label: '生成设置' },
+  { id: 'outline', label: '本章大纲' },
+  { id: 'style_contract', label: '文风合同' },
+] as const
+
 const agentRunStorageKey = (projectId: string) => `storyweaver:agent-run:${projectId}`
 const agentConversationStorageKey = (projectId: string) =>
   `storyweaver:agent-conversation:${projectId}`
@@ -87,6 +99,9 @@ export function AgentPanel({
     window.localStorage.getItem(agentRunStorageKey(projectId)),
   )
   const [error, setError] = useState<string | null>(null)
+  // 本次 Run 的上下文策略：作者主动排除的来源与检索范围（方案 §4.3 / C1）。
+  const [excludedSources, setExcludedSources] = useState<string[]>([])
+  const [scope, setScope] = useState('target_path')
   const routeNodeId = searchParams.get('node') || tree.data?.active_node_id || ''
   const [targetNodeId, setTargetNodeId] = useState(routeNodeId)
   const selectableNodes = useMemo(
@@ -164,9 +179,14 @@ export function AgentPanel({
         goal: text,
         nodeId: effectiveTargetNodeId || undefined,
         idempotencyKey: makeKey(),
+        authorExcludes: excludedSources,
+        scope,
       })
       setRunId(turn.run_id)
       setGoal('')
+      // 排除只对本次生效，启动后清空，避免误以为会延续到下一轮。
+      setExcludedSources([])
+      setScope('target_path')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : '任务未能启动')
     }
@@ -323,6 +343,62 @@ export function AgentPanel({
               className="min-h-36"
               disabled={busy}
             />
+            <details className="rounded-md border bg-muted/20 px-3 py-2">
+              <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-medium">
+                <SlidersHorizontal className="size-3.5" />
+                本次读取范围
+                {excludedSources.length > 0 || scope !== 'target_path' ? (
+                  <Badge variant="secondary" className="font-normal">
+                    已调整
+                  </Badge>
+                ) : null}
+              </summary>
+              <div className="mt-2 space-y-2">
+                <div className="space-y-1">
+                  <p className="text-[11px] text-muted-foreground">
+                    排除来源（只影响本次，不跨任务延续）
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {EXCLUDABLE_SOURCES.map((item) => {
+                      const active = excludedSources.includes(item.id)
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            setExcludedSources((prev) =>
+                              active
+                                ? prev.filter((value) => value !== item.id)
+                                : [...prev, item.id],
+                            )
+                          }
+                          className={cn(
+                            'rounded-full border px-2.5 py-1 text-[11px] transition',
+                            active
+                              ? 'border-destructive/40 bg-destructive/10 text-destructive'
+                              : 'bg-card text-muted-foreground hover:text-foreground',
+                          )}
+                        >
+                          {active ? `已排除 ${item.label}` : item.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+                <label className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    checked={scope !== 'target_path'}
+                    disabled={busy}
+                    onChange={(event) =>
+                      setScope(event.target.checked ? 'project_search' : 'target_path')
+                    }
+                  />
+                  允许跨分支检索（默认只在当前路径内）
+                </label>
+              </div>
+            </details>
             <Button
               className="w-full"
               onClick={() => void submit()}
