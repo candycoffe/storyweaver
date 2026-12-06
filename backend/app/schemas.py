@@ -486,6 +486,30 @@ class OutlineList(BaseModel):
 
 
 
+# --- C2 章节状态摘要 ------------------------------------------------------
+
+class SummaryRead(BaseModel):
+    """一条章节摘要。status=stale 表示正文已变、这条只是上一版。"""
+
+    id: str
+    node_id: str
+    summary: str
+    status: str
+    source_hash: str
+    revision_id: str | None = None
+    source_refs: list[dict[str, Any]] = Field(default_factory=list)
+    created_at: str
+
+
+class SummaryGenerateRead(BaseModel):
+    """生成结果：摘要 + 是否复用了同 hash 的旧摘要（复用不调模型）。"""
+
+    summary: SummaryRead
+    reused: bool = False
+    warnings: list[str] = Field(default_factory=list)
+    meta: GenerationMeta | None = None
+
+
 # --- 3.11 外部稿件导入（TXT / Markdown）------------------------------------
 
 IMPORT_MAX_BYTES = 2 * 1024 * 1024

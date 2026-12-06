@@ -46,6 +46,8 @@ EXPECTED_TABLES = {
     "beat_cards",
     # 3.2 灵感花园
     "inspiration_cards",
+    # C2 章节摘要
+    "node_summaries",
     # 12.15 后台分批拆镜
     "shot_plan_jobs",
     # Agent runtime

@@ -20,7 +20,7 @@ from app.models import LedgerSyncJob, Node, Project, utc_now_iso
 from app.path_service import compute_active_path
 from app.revisions import record_revision
 from app.schemas import LedgerPatch
-from app.services import ledger, ledger_sync, outline
+from app.services import ledger, ledger_sync, outline, summaries
 from app.services.consistency_audit import audit_draft
 from app.services.ledger_patch import (
     LedgerOverlay,
@@ -272,6 +272,10 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
         node = _node_or_404(session, command.node_id)
         project = _project_or_404(session, node.project_id)
         revision = record_revision(session, node) if content_changed else None
+        if content_changed:
+            # C2：正文变了，旧摘要立刻过期。同一事务，避免出现「正文已更新、
+            # 摘要还标着 active」的窗口。
+            summaries.mark_stale(session, node.id)
         parsed = outcome.parsed
         dropped = 0
         if patch is not None:
@@ -332,6 +336,8 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
     if content_changed:
         ledger_sync.cancel_open_jobs(session, node.id)
         revision = record_revision(session, node)
+        # C2：同上——正文变化即让旧摘要过期。
+        summaries.mark_stale(session, node.id)
     for field, value in data.items():
         setattr(node, field, value)
     if patch is not None:

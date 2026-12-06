@@ -309,6 +309,13 @@ class FakeProvider:
                     for index in range(count)
                 ]
             }
+        elif task == "node_summary":
+            payload = {
+                "summary": (
+                    "假摘要：这一章里主角在现场确认了线索，局面从「不确定」变成「知道有人在隐瞒」，"
+                    "并留下一个尚未解释的细节。"
+                )
+            }
         elif task == "premise_draft":
             payload = {
                 "logline": "假草稿：主角想守住那间旧书店，但有人拿旧事要挟他。",

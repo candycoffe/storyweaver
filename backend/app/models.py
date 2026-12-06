@@ -293,6 +293,48 @@ class BeatCard(Base):
     )
 
 
+
+
+class NodeSummary(Base):
+    """章节状态摘要（方案 §4 C2）：用于检索导航的派生内容。
+
+    三条边界：
+
+    1. **它是派生的**——`source_hash` 记录基于哪一版正文；正文一变就标 `stale`，
+       不覆盖、不静默沿用。
+    2. **它不替代正文**：`source_type` 用 `summary`，检索里只作导航，不能当
+       Canon 证据（不能用来证明「事实成立」）。
+    3. **同 hash 复用**：同一份正文重复点生成不会重复调模型。
+    """
+
+    __tablename__ = "node_summaries"
+    __table_args__ = (
+        CheckConstraint("status IN ('active','stale')", name="ck_node_summaries_status"),
+        Index("ix_node_summaries_node", "node_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    node_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="CASCADE"), nullable=False
+    )
+    # 生成时对应的版本；版本被滚动清理后这里可能指向已删的行，故不加外键。
+    revision_id: Mapped[Optional[str]] = mapped_column(Text)
+    # 正文内容 hash：判断「同一份正文」与「正文已变」的唯一依据。
+    source_hash: Mapped[str] = mapped_column(Text, nullable=False)
+    summary: Mapped[str] = mapped_column(Text, nullable=False)
+    source_refs_json: Mapped[Optional[str]] = mapped_column(Text, default="[]")
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="active", server_default=text("'active'")
+    )
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+    updated_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
+    )
+
+
 class NodeRevision(Base):
     __tablename__ = "node_revisions"
     __table_args__ = (Index("ix_revisions_node", "node_id"),)

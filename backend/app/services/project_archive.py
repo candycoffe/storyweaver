@@ -103,6 +103,7 @@ PROJECT_TABLES: tuple[str, ...] = (
     "narrative_events",
     "narrative_facts",
     "node_revisions",
+    "node_summaries",
     "shots",
     "agent_context_snapshots",
     "agent_drafts",
