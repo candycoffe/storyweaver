@@ -185,7 +185,13 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
   - 顺手修掉一条新增 warning：新建弹窗原来用 `react-hook-form` 的 `watch()`，被 `react(incompatible-library)` 标记，改成 `useWatch({ control, name })`，告警回到基线 11 条。
 
 - **v1.8.0 收尾（2026-12-06）**：§9.3 附件治理——参考图删除入口、孤儿附件「先预览、再确认」清理、删除项目连带收掉 `uploads/<project_id>/`（不动备份目录）；§3.3 节拍卡——先补方案数据契约（挂在节点上的场景/节拍清单，只规划、不进正文 prompt），再做后端 4 端点 + 节点详情 UI；上下文策略证据——实测 pin/exclude/来源过滤只改清单不改 prompt，且清单标记会被 `fit_context_user` 覆盖，修掉一条恒真断言并用 4 条 `xfail(strict=True)` 记录期望语义；**用户已决定：本期 C1 只做清单级审计，不让 prompt 尊重策略，「固定来源」UI 暂不补**。
-
+- **v1.12.0–v1.17.0 · 方案剩余部分按计划推进（2026-12-06）**：五阶段计划的前四阶段已落地，每阶段提交 + 同名 tag。
+  - **v1.12.0**：§3.9 逐段采纳（16 个未提交文件收口）；**v1.13.0**：R8 越界读按用户选择 A 落地——`read_source` / `get_project_snapshot` / `get_story_state` 越界仍返回内容但必须记 `warnings` 与 `data.cross_scope=true`，原 `xfail` 转正。
+  - **v1.14.0**：§3.11 TXT/Markdown 导入（先预览章节映射再落库；不写版本、不排台账同步，并在响应与界面写明）。
+  - **v1.15.0 / v1.16.0**：C2 章节摘要。新表 `node_summaries`；同 hash 复用不重复调模型；正文变更在同一事务里标 stale；按长度分档 120–180 / 180–300 / 240–360；故事线三态徽标 + 节点详情生成入口 + 检索命中带摘要（有才带）。
+  - **v1.17.0**：C3。快照 `diff` 端点（块按 id 对齐，`content_hash` 判内容、`dropped`/`reason` 单独判；缺 hash 时状态是 `unknown` 而不是 `unchanged`）；`agent_runs.handoff_json` 存交接摘要，`POST :handoff` 只出草稿、`PUT` 保存、`GET` 读回并判失效；模型失败/额度不足/作者选择都退回确定性草稿（`fallback_reason` 写明），失败调用照样进 `llm_calls`。**新 Run 引用交接未做**——按 C1 的决策不碰 prompt 装配。
+  - 顺手修掉两个真实缺陷：全局 `staleTime: 30_000` 会让「改完正文再看交接」在 30 秒内仍显示「来源仍有效」（两个新查询改 `staleTime: 0`）；交接弹窗五个字段必然超过 88vh，操作行改 `sticky bottom-0`，按钮不再被推出滚动区。
+  - 验证：后端 **832 passed**（+20 条：diff 9 / handoff 11）；前端 build 通过、lint **11 warning**（基线持平）；E2E **16 spec / 474 断言**全绿（新增 `agent-handoff` 18 项）；截图核对两处界面（对比面板、交接保存/失效）。真实 Provider 的交接质量**未验证**（按用户决定不跑真实评测）。
 ## 协作规则
 
 - 版本号（2026-12-01 起）：当前 **v1.16.0**（三处已同步 + `openapi.json` 已重生成）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
