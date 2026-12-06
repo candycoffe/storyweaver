@@ -45,6 +45,26 @@ class TurnCreate(BaseModel):
     author_excludes: list[str] = Field(default_factory=list, max_length=64)
     # 跨分支检索必须显式开启并记录授权；默认只在目标路径内。
     scope: str = Field(default="target_path", max_length=32)
+    # 来源白/黑名单（方案 §4.3 ContextPolicy）。空表示不限制；
+    # 两者都传时「排除」优先，与 apply_policy 的口径一致。
+    included_sources: list[str] = Field(default_factory=list, max_length=64)
+    excluded_sources: list[str] = Field(default_factory=list, max_length=64)
+    # 引用哪一轮的交接单（方案 C3）。只接受本项目、已保存过的交接。
+    handoff_run_id: str | None = Field(default=None, max_length=64)
+
+
+class HandoffSummaryRead(BaseModel):
+    """可被新 Run 引用的交接单（只给列表用）。"""
+
+    run_id: str
+    goal: str
+    saved_at: str | None = None
+    # True=来源已变，False=仍有效，None=无法判定。
+    stale: bool | None = None
+
+
+class HandoffListRead(BaseModel):
+    items: list[HandoffSummaryRead] = Field(default_factory=list)
 
 
 class ContinueRun(BaseModel):

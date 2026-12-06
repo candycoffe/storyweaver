@@ -17,6 +17,8 @@ const KIND_LABELS: Record<string, string> = {
   chapter_text: '前文',
   settings: '设置',
   overlay: '临时补丁',
+  summary: '前情摘要',
+  handoff: '上一轮交接',
 }
 
 const PRIORITY_HINT: Record<number, string> = {

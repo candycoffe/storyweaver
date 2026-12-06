@@ -6,7 +6,7 @@ import json
 import threading
 
 from fastapi import APIRouter, Depends, Query, Response, status
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.agent.runtime import (
@@ -32,6 +32,8 @@ from app.agent.schemas import (
     ConversationListRead,
     ConversationRead,
     MessageRead,
+    HandoffListRead,
+    HandoffSummaryRead,
     ProposalAction,
     ProposalApplyRead,
     ProposalListRead,
@@ -59,12 +61,15 @@ from app.models import (
     utc_now_iso,
 )
 from app.revisions import unpin_revision
-from app.llm.context_manifest import SCOPE_TARGET_PATH, ContextPolicy
+from app.llm.context_manifest import ALL_SOURCES, SCOPE_TARGET_PATH, ContextPolicy
 from app.path_service import compute_path_to_node
 from app.services.agent_save import ProposalApplication, apply_content_proposal
-from app.services import ledger_sync, snapshot_diff
+from app.services import agent_handoff, ledger_sync, snapshot_diff
 
 router = APIRouter(tags=["agent"])
+
+# 交接进 prompt 的字数上限（方案 C3 的 2000 tokens 预留，按 1.5 token/字折算）。
+HANDOFF_INJECT_MAX_CHARS = 1300
 
 
 def _project(session: Session, project_id: str) -> Project:
@@ -277,6 +282,9 @@ def create_turn(
         target_node_id=target_node_id,
         path_ids=[item.id for item in target_path],
         scope=payload.scope,
+        # 不传 = 不限制（ALL_SOURCES）；传了就是硬过滤，装配与检索都会遵守。
+        included_sources=list(payload.included_sources) or list(ALL_SOURCES),
+        excluded_sources=list(payload.excluded_sources),
         author_pins=list(payload.author_pins),
         author_excludes=list(payload.author_excludes),
         scope_authorized_by=(
@@ -287,6 +295,35 @@ def create_turn(
         policy.validate()
     except ValueError as exc:
         raise AppError(422, "AGENT_POLICY_INVALID", str(exc)) from exc
+
+    # C3：本轮引用的上一轮交接。它在启动时固定进 write_scope，
+    # 之后别人改了交接单也不影响这一轮（保证可重放、可审计）。
+    handoff_payload: dict[str, object] | None = None
+    if payload.handoff_run_id:
+        source_run = session.get(AgentRun, payload.handoff_run_id)
+        if source_run is None or source_run.project_id != project_id:
+            raise AppError(
+                404, "AGENT_HANDOFF_NOT_FOUND", "用于交接的上一轮不存在"
+            )
+        stored = agent_handoff.decode(source_run)
+        if stored is None:
+            raise AppError(
+                422, "AGENT_HANDOFF_EMPTY", "这一轮还没有保存过交接单"
+            )
+        stale, _report = agent_handoff.stale_report(session, stored)
+        text = agent_handoff.to_markdown(stored, project_title=project.title)
+        if stale is True:
+            text = (
+                "（注意：这份交接引用的正文已经改过，下面的结论可能对不上"
+                "现在的稿子；涉及具体事实时以正文与台账为准。）\n\n" + text
+            )
+        elif stale is None:
+            text = "（注意：无法核对这份交接的来源是否仍然有效。）\n\n" + text
+        handoff_payload = {
+            "run_id": source_run.id,
+            "stale": stale,
+            "text": text[:HANDOFF_INJECT_MAX_CHARS],
+        }
 
     run = AgentRun(
         conversation_id=conversation_id,
@@ -302,6 +339,8 @@ def create_turn(
                 "idempotency_key": payload.idempotency_key or "",
                 # 策略随 Run 一起持久化；工具与恢复都读同一份。
                 "context_policy": policy.as_dict(),
+                # C3：本轮引用的交接（None 表示没引用）。
+                "handoff": handoff_payload,
             },
             ensure_ascii=False,
         ),
@@ -430,6 +469,49 @@ def continue_run(
     session.commit()
     _start(run.id, session)
     return _run_read(session, run)
+
+
+@router.get(
+    "/projects/{project_id}/agent/handoffs",
+    response_model=HandoffListRead,
+)
+def list_handoffs(
+    project_id: str,
+    limit: int = Query(20, ge=1, le=100),
+    session: Session = Depends(get_db),
+) -> HandoffListRead:
+    """可被新 Run 引用的交接单（按保存先后倒序）。
+
+    只列已保存的：草稿不算——引用一份没确认过的交接，等于把不确定的东西
+    固化成下一轮的已知信息。
+    """
+    _project(session, project_id)
+    statement = select(AgentRun).where(
+        AgentRun.project_id == project_id,
+        AgentRun.handoff_json.is_not(None),
+    )
+    if session.get_bind().dialect.name == "sqlite":
+        # 同一秒保存的两份交接按 uuid 排会乱序，用插入顺序才是「最新的」。
+        statement = statement.order_by(text("rowid DESC"))
+    else:
+        statement = statement.order_by(AgentRun.created_at.desc())
+    rows = session.scalars(statement.limit(limit)).all()
+
+    items: list[HandoffSummaryRead] = []
+    for row in rows:
+        payload = agent_handoff.decode(row)
+        if payload is None:
+            continue
+        stale, _report = agent_handoff.stale_report(session, payload)
+        items.append(
+            HandoffSummaryRead(
+                run_id=row.id,
+                goal=str(payload.get("goal") or ""),
+                saved_at=payload.get("saved_at"),
+                stale=stale,
+            )
+        )
+    return HandoffListRead(items=items)
 
 
 def _proposal_freshness(

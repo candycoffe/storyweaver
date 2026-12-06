@@ -16,6 +16,9 @@ os.environ["STORYWEAVER_DEEPSEEK_API_KEY"] = ""
 # 后台任务在测试中同步执行，避免线程与临时库/测试生命周期竞态。
 os.environ["STORYWEAVER_LEDGER_SYNC_INLINE"] = "true"
 os.environ["STORYWEAVER_AGENT_INLINE"] = "true"
+# C2 的后台摘要刷新默认开；测试里关掉——否则「正文一变就 stale」的断言
+# 会被同一次保存触发的后台刷新翻成 active，测不到 stale 这个状态。
+os.environ["STORYWEAVER_SUMMARY_REFRESH_ENABLED"] = "false"
 
 import pytest
 from fastapi.testclient import TestClient

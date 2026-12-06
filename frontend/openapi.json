@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "1.18.0"
+    "version": "1.19.0"
   },
   "paths": {
     "/api/v1/projects": {
@@ -5386,6 +5386,61 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/agent/handoffs": {
+      "get": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "List Handoffs",
+        "description": "可被新 Run 引用的交接单（按保存先后倒序）。\n\n只列已保存的：草稿不算——引用一份没确认过的交接，等于把不确定的东西\n固化成下一轮的已知信息。",
+        "operationId": "list_handoffs_api_v1_projects__project_id__agent_handoffs_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HandoffListRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/agent/proposals": {
       "get": {
         "tags": [
@@ -9138,6 +9193,19 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "HandoffListRead": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/HandoffSummaryRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "title": "HandoffListRead"
+      },
       "HandoffSourceRead": {
         "properties": {
           "node_id": {
@@ -9199,6 +9267,47 @@
         "type": "object",
         "title": "HandoffSourceRead",
         "description": "一条来源：当时读的是哪个章节的哪一版。\n\nstatus 只在读取已保存的交接时才有值：current / changed / deleted / unknown。\nunknown 是「记录里没有 hash，无从比对」，不能当成有效。"
+      },
+      "HandoffSummaryRead": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "goal": {
+            "type": "string",
+            "title": "Goal"
+          },
+          "saved_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved At"
+          },
+          "stale": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "run_id",
+          "goal"
+        ],
+        "title": "HandoffSummaryRead",
+        "description": "可被新 Run 引用的交接单（只给列表用）。"
       },
       "ImportApplyRead": {
         "properties": {
@@ -18131,6 +18240,34 @@
             "maxLength": 32,
             "title": "Scope",
             "default": "target_path"
+          },
+          "included_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Included Sources"
+          },
+          "excluded_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "Excluded Sources"
+          },
+          "handoff_run_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handoff Run Id"
           }
         },
         "type": "object",

@@ -225,6 +225,7 @@ def build_content_prompt(
     adjacent_block: str = "",
     omit_source: bool = False,
     granularity: str | None = None,
+    include_style_contract: bool = True,
 ) -> tuple[str, str]:
     """正文起草/润色提示词：合同在 system，事实/路径/方向/任务在 user，末尾复述。
 
@@ -257,11 +258,13 @@ def build_content_prompt(
     contract_block = (
         render_contract(active_contract, mode="content") if has_contract else ""
     )
+    # 策略可以整块排除文风合同（方案 C1）：排除时 system 里连带去掉复述，
+    # 否则「清单说排除了、system 里还有合同」就是另一种漂移。
     contract_part = (
         "本次写作必须服从下面的【文风合同】；它高于情节惯性、故事圣经的写法描述和旧稿。\n\n"
         + contract_block
         + "\n\n"
-        if has_contract
+        if has_contract and include_style_contract
         else ""
     )
     system = (
@@ -314,7 +317,7 @@ def build_content_prompt(
         summary_note = "（摘要人称混用；正文统一按第三人称写）"
     reminder = (
         f"\n\n{render_final_reminder(active_contract)}"
-        if active_contract.rules
+        if active_contract.rules and include_style_contract
         else ""
     )
     direction_block = ""

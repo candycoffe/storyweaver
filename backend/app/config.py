@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     snapshot_retention_days: int = 90
     # 测试/特殊场景同步执行后台任务；生产默认走独立执行器。
     ledger_sync_inline: bool = False
+    # C2：正文保存后是否后台刷新已有摘要（只刷新、不首建）。
+    # 默认开；测试关掉，避免后台生成把「刚变 stale」的断言翻成 active。
+    summary_refresh_enabled: bool = True
     # AI 调用：全局并发上限与单次请求总时限（秒）。
     ai_max_concurrency: int = 2
     ai_request_deadline_seconds: int = 300

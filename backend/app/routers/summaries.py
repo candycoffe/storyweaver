@@ -74,47 +74,14 @@ def generate_summary(
             reused=True,
         )
 
-    low, high = summaries.target_range(len(body))
-    system, user = summaries.build_prompt(node, low=low, high=high)
-    settings = get_settings()
-    provider = build_provider(settings)
-    try:
-        service = LLMService(
-            provider=provider,
-            session=session,
-            project_id=project.id,
-            max_output_tokens=min(settings.max_output_tokens, 1200),
-            deadline=time.monotonic() + settings.ai_request_deadline_seconds,
-        )
-        parsed, result = service.generate_json(
-            endpoint="node:summary",
-            system=system,
-            user=user,
-            task="node_summary",
-        )
-    finally:
-        close = getattr(provider, "close", None)
-        if callable(close):
-            close()
-
-    text, warnings = summaries.normalize(parsed, low=low, high=high)
-    revisions = list_revisions(session, node.id, limit=1)
-    revision_id = revisions[0].id if revisions else None
-    row = summaries.store(
-        session,
-        project,
-        node,
-        summary=text,
-        revision_id=revision_id,
+    # 生成逻辑在服务层：后台刷新与手动生成必须是同一条路径，
+    # 否则两边的同 hash 复用与 source_hash 会慢慢分叉。
+    row, warnings, meta = summaries.generate_for_node(
+        session, project, node
     )
-    session.commit()
     return SummaryGenerateRead(
         summary=SummaryRead(**summaries.as_read(row)),
         reused=False,
         warnings=warnings,
-        meta=GenerationMeta(
-            model=result.model,
-            prompt_tokens=result.prompt_tokens,
-            completion_tokens=result.completion_tokens,
-        ),
+        meta=meta,
     )

@@ -13,6 +13,7 @@ from typing import Any, Literal
 
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import session_factory_for
 from app.errors import AppError
 from app.llm.ledger_extraction import run_ledger_extraction
@@ -76,6 +77,21 @@ def _node_or_404(session: Session, node_id: str) -> Node:
     if node is None:
         raise AppError(404, "NODE_NOT_FOUND", "节点不存在")
     return node
+
+
+def _schedule_summary_refresh(session: Session, node: Node) -> None:
+    """正文保存后刷新该章已有的摘要（方案 C2 的后台部分）。
+
+    只刷新、不首建：没有摘要说明作者还没点过，后台不该替他花钱。
+    """
+    settings = get_settings()
+    if not settings.summary_refresh_enabled:
+        return
+    if not (node.content or "").strip():
+        return
+    if summaries.latest_summary(session, node.id) is None:
+        return
+    summaries.schedule_refresh(node.id, session_factory_for(session))
 
 
 def _schedule_background(
@@ -329,6 +345,7 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
             except Exception:
                 session.rollback()
                 raise
+            _schedule_summary_refresh(session, node)
         return ContentSaveResult(node=node, job=job)
 
     project = _project_or_404(session, node.project_id)
@@ -371,6 +388,8 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
         job=job,
         background_pending=bool(command.commit and job is not None),
     )
+    if command.commit:
+        _schedule_summary_refresh(session, node)
     return _schedule_background(session, result)
 
 

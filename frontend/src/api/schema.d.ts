@@ -1893,6 +1893,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/agent/handoffs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Handoffs
+         * @description 可被新 Run 引用的交接单（按保存先后倒序）。
+         *
+         *     只列已保存的：草稿不算——引用一份没确认过的交接，等于把不确定的东西
+         *     固化成下一轮的已知信息。
+         */
+        get: operations["list_handoffs_api_v1_projects__project_id__agent_handoffs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/agent/proposals": {
         parameters: {
             query?: never;
@@ -3318,6 +3341,11 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HandoffListRead */
+        HandoffListRead: {
+            /** Items */
+            items?: components["schemas"]["HandoffSummaryRead"][];
+        };
         /**
          * HandoffSourceRead
          * @description 一条来源：当时读的是哪个章节的哪一版。
@@ -3336,6 +3364,20 @@ export interface components {
             content_hash?: string | null;
             /** Status */
             status?: string | null;
+        };
+        /**
+         * HandoffSummaryRead
+         * @description 可被新 Run 引用的交接单（只给列表用）。
+         */
+        HandoffSummaryRead: {
+            /** Run Id */
+            run_id: string;
+            /** Goal */
+            goal: string;
+            /** Saved At */
+            saved_at?: string | null;
+            /** Stale */
+            stale?: boolean | null;
         };
         /** ImportApplyRead */
         ImportApplyRead: {
@@ -6501,6 +6543,12 @@ export interface components {
              * @default target_path
              */
             scope: string;
+            /** Included Sources */
+            included_sources?: string[];
+            /** Excluded Sources */
+            excluded_sources?: string[];
+            /** Handoff Run Id */
+            handoff_run_id?: string | null;
         };
         /** TurnRead */
         TurnRead: {
@@ -10038,6 +10086,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_handoffs_api_v1_projects__project_id__agent_handoffs_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HandoffListRead"];
                 };
             };
             /** @description Validation Error */

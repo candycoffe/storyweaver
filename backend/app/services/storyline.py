@@ -15,6 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import NodeSummary, Project
+from app.services import summaries
 from app.schemas import (
     StorylineCountsRead,
     StorylineEventRead,
@@ -61,9 +62,12 @@ def build_storyline(session: Session, project: Project) -> StorylineRead:
     summary_by_node: dict[str, tuple[str, str]] = {}
     if path_nodes:
         rows = session.scalars(
-            select(NodeSummary)
-            .where(NodeSummary.node_id.in_([node.id for node in path_nodes]))
-            .order_by(NodeSummary.created_at.desc(), NodeSummary.id.desc())
+            summaries.ordered_by_recency(
+                session,
+                select(NodeSummary).where(
+                    NodeSummary.node_id.in_([node.id for node in path_nodes])
+                ),
+            )
         ).all()
         for row in rows:
             summary_by_node.setdefault(row.node_id, (row.summary, row.status))

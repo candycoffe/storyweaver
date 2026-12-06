@@ -8,6 +8,7 @@ import type {
   AgentConversationDetail,
   AgentConversationList,
   AgentHandoff,
+  AgentHandoffList,
   AgentHandoffSave,
   AgentProposal,
   AgentProposalApply,
@@ -126,6 +127,8 @@ export function useStartAgentTurn(projectId: string) {
       authorExcludes?: string[]
       /** 跨分支检索必须显式开启；默认只在目标路径内。 */
       scope?: string
+      /** 引用哪一轮的交接单（方案 C3）。 */
+      handoffRunId?: string
     }) =>
       apiFetch<AgentTurn>(
         `/projects/${projectId}/agent/conversations/${input.conversationId}/turns`,
@@ -138,6 +141,7 @@ export function useStartAgentTurn(projectId: string) {
             author_pins: input.authorPins ?? [],
             author_excludes: input.authorExcludes ?? [],
             scope: input.scope ?? 'target_path',
+            handoff_run_id: input.handoffRunId ?? null,
           }),
         },
       ),
@@ -264,6 +268,18 @@ export function useRejectAgentProposal(projectId: string) {
         queryKey: ['projects', projectId, 'agent'],
       })
     },
+  })
+}
+
+/** 可被新 Run 引用的交接单（只列已保存的）。 */
+export function useProjectHandoffs(projectId: string) {
+  return useQuery({
+    queryKey: ['projects', projectId, 'agent', 'handoffs'] as const,
+    queryFn: () =>
+      apiFetch<AgentHandoffList>(`/projects/${projectId}/agent/handoffs`),
+    enabled: Boolean(projectId),
+    // 保存交接后要立刻出现在「引用上一轮交接」的下拉里。
+    staleTime: 0,
   })
 }
 
@@ -402,6 +418,10 @@ export function useSaveRunHandoff(projectId: string) {
         [ 'projects', projectId, 'agent', 'run', input.runId, 'handoff' ] as const,
         handoff,
       )
+      // 下拉里立刻能选到刚保存的这份。
+      void queryClient.invalidateQueries({
+        queryKey: ['projects', projectId, 'agent', 'handoffs'],
+      })
     },
   })
 }

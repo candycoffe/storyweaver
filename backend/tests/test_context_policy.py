@@ -309,10 +309,9 @@ def test_build_content_context_marks_excluded_block_in_manifest(
     这条覆盖「UI 传 id → 策略 → 装配」的整条链路；只测 apply_policy 会
     漏掉 id 与 source_id 不匹配的问题。
 
-    注意这条只保证**清单**层面：2026-12-06 实测，被排除的章节正文仍会进到
-    发给模型的 prompt 里，且发送前的 `fit_context_user` 会把这个块的
-    dropped 标记覆盖回「已注入」。prompt 层的期望语义由下面三条 xfail
-    测试守住（方案 §4 C1 是否要让 prompt 尊重策略，待用户决策）。
+    C1 落地后清单与 prompt 走同一个 allowed 判定：`fit_context_user` 不会
+    再把排除标记翻回「已注入」，下面的 prompt 层断言（原先的三条 xfail）
+    已转为正式用例。
     """
     measured = _measure_policy_prompt(
         session_factory, author_excludes=["adjacent_chapters"]
@@ -322,10 +321,6 @@ def test_build_content_context_marks_excluded_block_in_manifest(
     assert measured["before"]["chars"] == 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="方案 §4 C1 待决策：作者排除目前只改清单，不改 prompt（2026-12-06 实测）",
-)
 def test_excluded_block_is_absent_from_prompt(
     client, session_factory
 ) -> None:
@@ -341,10 +336,6 @@ def test_excluded_block_is_absent_from_prompt(
     assert measured["after"]["chapter_in_user"] is False
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="方案 §4 C1 待决策：作者固定救不回被预算丢掉的块（2026-12-06 实测）",
-)
 def test_pinned_block_survives_budget_fit(
     client, session_factory
 ) -> None:
@@ -358,10 +349,6 @@ def test_pinned_block_survives_budget_fit(
     assert measured["after"]["chapter_in_user"] is True
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="方案 §4 C1 待决策：来源硬过滤目前只改清单，不改 prompt（2026-12-06 实测）",
-)
 def test_source_filter_blocks_are_absent_from_prompt(
     client, session_factory
 ) -> None:

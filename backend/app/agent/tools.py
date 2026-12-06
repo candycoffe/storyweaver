@@ -474,6 +474,25 @@ def list_setting_items(args: SettingArgs, context: ToolContext) -> dict[str, Any
     }
 
 
+def run_handoff_text(context: ToolContext) -> str | None:
+    """本 Run 引用的交接单正文（方案 C3）。
+
+    交接在创建 Run 时固定进 write_scope_json：它属于「本轮开始时的已知信息」，
+    之后不会因为别人改了交接单而变化，重放 transcript 也不会漂。
+    """
+    try:
+        loaded = json.loads(context.run.write_scope_json or "{}")
+    except ValueError:
+        return None
+    if not isinstance(loaded, dict):
+        return None
+    handoff = loaded.get("handoff")
+    if not isinstance(handoff, dict):
+        return None
+    text = handoff.get("text")
+    return text if isinstance(text, str) and text.strip() else None
+
+
 def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str, Any]:
     node = _context_node(context, args.node_id)
     path = _context_path(context, node)
@@ -489,6 +508,7 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str
         mode="generate",
         instruction=args.instruction or context.run.user_goal,
         policy=policy,
+        handoff_text=run_handoff_text(context),
     )
     fingerprint = context_fingerprint(
         context.session,

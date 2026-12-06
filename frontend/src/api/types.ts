@@ -125,6 +125,15 @@ export type AgentSnapshotRef = components['schemas']['SnapshotRefRead']
 export type AgentHandoff = components['schemas']['AgentHandoffRead']
 export type AgentHandoffSource = components['schemas']['HandoffSourceRead']
 export type AgentHandoffSave = components['schemas']['AgentHandoffSave']
+/** 交接列表项：只给「引用上一轮交接」下拉用。 */
+export interface AgentHandoffSummary {
+  run_id: string
+  goal: string
+  saved_at?: string | null
+  /** true=来源已变，false=仍有效，null=无法判定。 */
+  stale?: boolean | null
+}
+export type AgentHandoffList = { items: AgentHandoffSummary[] }
 
 /** 12.11 收尾：补丁事件未落到正文时，后端返回的可读事件。 */
 export interface UnappliedPatchEvent {

@@ -28,6 +28,7 @@ from app.llm.context_manifest import (
     ContextPolicy,
 )
 from app.models import Node, NodeSummary, NodeRevision
+from app.services import summaries
 from app.services.ledger_sync import content_hash
 
 # 摘录窗口：命中位置前 100 字、后 500 字，够交代上下文又不至于塞满上下文。
@@ -221,9 +222,10 @@ def attach_summaries(session: Session, result: RetrievalResult) -> None:
     if not ids:
         return
     rows = session.scalars(
-        select(NodeSummary)
-        .where(NodeSummary.node_id.in_(ids))
-        .order_by(NodeSummary.created_at.desc(), NodeSummary.id.desc())
+        summaries.ordered_by_recency(
+            session,
+            select(NodeSummary).where(NodeSummary.node_id.in_(ids)),
+        )
     ).all()
     latest: dict[str, NodeSummary] = {}
     for row in rows:

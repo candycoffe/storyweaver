@@ -1,6 +1,6 @@
 [project]
 name = "storyweaver-backend"
-version = "1.18.0"
+version = "1.19.0"
 description = "故事编织机后端（FastAPI + SQLite）"
 readme = "README.md"
 requires-python = ">=3.12"

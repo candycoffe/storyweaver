@@ -24,6 +24,7 @@ import {
   useContinueAgentRun,
   useCreateAgentConversation,
   useEnsureAgentConversation,
+  useProjectHandoffs,
   useRejectAgentProposal,
   useResumeAgentRun,
   useStartAgentTurn,
@@ -105,7 +106,12 @@ export function AgentPanel({
   const [error, setError] = useState<string | null>(null)
   // 本次 Run 的上下文策略：作者主动排除的来源与检索范围（方案 §4.3 / C1）。
   const [excludedSources, setExcludedSources] = useState<string[]>([])
+  // C1：固定的来源在预算裁剪时保住内容（仍受来源硬过滤约束）。
+  const [pinnedSources, setPinnedSources] = useState<string[]>([])
   const [scope, setScope] = useState('target_path')
+  // C3：引用哪一轮的交接单（同一对话里通常就是上一轮）。
+  const [handoffRunId, setHandoffRunId] = useState('')
+  const handoffs = useProjectHandoffs(projectId)
   const routeNodeId = searchParams.get('node') || tree.data?.active_node_id || ''
   const [targetNodeId, setTargetNodeId] = useState(routeNodeId)
   const selectableNodes = useMemo(
@@ -184,13 +190,17 @@ export function AgentPanel({
         nodeId: effectiveTargetNodeId || undefined,
         idempotencyKey: makeKey(),
         authorExcludes: excludedSources,
+        authorPins: pinnedSources,
         scope,
+        handoffRunId: handoffRunId || undefined,
       })
       setRunId(turn.run_id)
       setGoal('')
-      // 排除只对本次生效，启动后清空，避免误以为会延续到下一轮。
+      // 排除与交接都只对本次生效，启动后清空，避免误以为会延续。
       setExcludedSources([])
+      setPinnedSources([])
       setScope('target_path')
+      setHandoffRunId('')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : '任务未能启动')
     }
@@ -347,6 +357,26 @@ export function AgentPanel({
               className="min-h-36"
               disabled={busy}
             />
+            {(handoffs.data?.items ?? []).length > 0 ? (
+              <label className="block space-y-1.5">
+                <span className="text-xs font-medium">引用上一轮交接（可选）</span>
+                <select
+                  aria-label="引用上一轮交接"
+                  value={handoffRunId}
+                  onChange={(event) => setHandoffRunId(event.target.value)}
+                  className="h-9 w-full rounded-md border bg-card px-2 text-xs"
+                  disabled={busy}
+                >
+                  <option value="">不引用</option>
+                  {(handoffs.data?.items ?? []).map((item) => (
+                    <option key={item.run_id} value={item.run_id}>
+                      {item.goal.slice(0, 24)}
+                      {item.stale ? '（来源已变）' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
             <details className="rounded-md border bg-muted/20 px-3 py-2">
               <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-medium">
                 <SlidersHorizontal className="size-3.5" />
@@ -369,6 +399,7 @@ export function AgentPanel({
                         <button
                           key={item.id}
                           type="button"
+                          aria-label={`排除 ${item.label}`}
                           disabled={busy}
                           onClick={() =>
                             setExcludedSources((prev) =>
@@ -385,6 +416,39 @@ export function AgentPanel({
                           )}
                         >
                           {active ? `已排除 ${item.label}` : item.label}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <p className="text-[11px] text-muted-foreground">
+                    固定来源（预算不足也保住内容；与排除互斥时排除优先）
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {EXCLUDABLE_SOURCES.map((item) => {
+                      const active = pinnedSources.includes(item.id)
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-label={`固定 ${item.label}`}
+                          disabled={busy}
+                          onClick={() =>
+                            setPinnedSources((prev) =>
+                              active
+                                ? prev.filter((value) => value !== item.id)
+                                : [...prev, item.id],
+                            )
+                          }
+                          className={cn(
+                            'rounded-full border px-2.5 py-1 text-[11px] transition',
+                            active
+                              ? 'border-primary/40 bg-primary/10 text-foreground'
+                              : 'bg-card text-muted-foreground hover:text-foreground',
+                          )}
+                        >
+                          {active ? `已固定 ${item.label}` : item.label}
                         </button>
                       )
                     })}

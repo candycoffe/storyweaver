@@ -12,13 +12,18 @@
 from __future__ import annotations
 
 import json
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.errors import AppError
-from app.models import Node, NodeSummary, Project
+from app.models import AppConfig, Node, NodeSummary, Project, utc_now_iso
+from app.revisions import list_revisions
+from app.schemas import GenerationMeta
 from app.services.ledger_sync import content_hash
 
 # 摘要长度分档（方案 §4.5）：按正文长度决定目标字数区间。
@@ -39,14 +44,24 @@ def target_range(chars: int) -> tuple[int, int]:
     return _LONG_MIN, _LONG_MAX
 
 
+def ordered_by_recency(session: Session, statement):
+    """按「真正的最新」排序。
+
+    created_at 只到秒；同一秒里「旧摘要」和「后台刷新出的新摘要」会并列，
+    再按 uuid 主键排就是随机——可能把旧的当成最新读出来（甚至把 stale
+    当成 active 返回）。SQLite 的 rowid 是插入顺序，才是先后关系的真相。
+    """
+    if session.get_bind().dialect.name == "sqlite":
+        return statement.order_by(text("rowid DESC"))
+    return statement.order_by(
+        NodeSummary.created_at.desc(), NodeSummary.id.desc()
+    )
+
+
 def latest_summary(session: Session, node_id: str) -> NodeSummary | None:
     """最近一条摘要（含 stale）：作者要能看到「已过期」这件事。"""
-    return session.scalars(
-        select(NodeSummary)
-        .where(NodeSummary.node_id == node_id)
-        .order_by(NodeSummary.created_at.desc(), NodeSummary.id.desc())
-        .limit(1)
-    ).first()
+    statement = select(NodeSummary).where(NodeSummary.node_id == node_id)
+    return session.scalars(ordered_by_recency(session, statement).limit(1)).first()
 
 
 def is_fresh(summary: NodeSummary, node: Node) -> bool:
@@ -153,3 +168,158 @@ def as_read(row: NodeSummary) -> dict[str, Any]:
         "source_refs": refs,
         "created_at": row.created_at,
     }
+
+
+
+# --- 后台刷新与每日额度（方案 C2 的后台部分） -------------------------------
+# 只刷新「已存在的摘要」，不自动首建：一本 40 章的书第一次保存就触发 40 次
+# 调用是不可接受的成本，首建仍由作者在节点详情点一次。这是与方案原文
+# 「停止编辑 5 分钟后排队」的已知偏差，写在 §3.9/C2 的实施状态里。
+DAILY_LIMIT_PER_PROJECT = 10
+_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="summary-refresh")
+_pending_lock = threading.Lock()
+_pending: set[str] = set()
+
+
+def quota_key(project_id: str, day: str | None = None) -> str:
+    """按「项目 + 日期」记额度；用 app_config 存，不新开表。"""
+    return f"summary_quota:{project_id}:{day or utc_now_iso()[:10]}"
+
+
+def remaining_quota(session: Session, project_id: str) -> int:
+    row = session.get(AppConfig, quota_key(project_id))
+    used = int(row.value) if row is not None and str(row.value).isdigit() else 0
+    return max(0, DAILY_LIMIT_PER_PROJECT - used)
+
+
+def _consume_quota(session: Session, project_id: str) -> bool:
+    key = quota_key(project_id)
+    row = session.get(AppConfig, key)
+    used = int(row.value) if row is not None and str(row.value).isdigit() else 0
+    if used >= DAILY_LIMIT_PER_PROJECT:
+        return False
+    if row is None:
+        row = AppConfig(key=key, value="0")
+        session.add(row)
+    row.value = str(used + 1)
+    session.commit()
+    return True
+
+
+def generate_for_node(
+    session: Session,
+    project: Project,
+    node: Node,
+    *,
+    provider_factory=None,
+) -> tuple[NodeSummary, list[str], GenerationMeta]:
+    """生成一条摘要并落库；调用方负责事务边界（这里是自提交）。
+
+    路由与后台任务共用这一份，避免「手动生成」和「后台刷新」两条路径
+    写出不同的 source_hash 或跳过同 hash 复用。
+    """
+    import time
+
+    from app.config import get_settings
+    from app.llm import LLMService, build_provider
+
+    body = (node.content or "").strip()
+    if len(body) < MIN_CONTENT_CHARS:
+        raise AppError(
+            422,
+            "SUMMARY_CONTENT_TOO_SHORT",
+            f"正文不足 {MIN_CONTENT_CHARS} 字，暂不需要摘要",
+            False,
+        )
+    low, high = target_range(len(body))
+    system, user = build_prompt(node, low=low, high=high)
+    settings = get_settings()
+    factory = provider_factory or build_provider
+    provider = factory(settings)
+    try:
+        service = LLMService(
+            provider=provider,
+            session=session,
+            project_id=project.id,
+            max_output_tokens=min(settings.max_output_tokens, 1200),
+            deadline=time.monotonic() + settings.ai_request_deadline_seconds,
+        )
+        parsed, result = service.generate_json(
+            endpoint="node:summary",
+            system=system,
+            user=user,
+            task="node_summary",
+        )
+    finally:
+        close = getattr(provider, "close", None)
+        if callable(close):
+            close()
+
+    text, warnings = normalize(parsed, low=low, high=high)
+    revisions = list_revisions(session, node.id, limit=1)
+    row = store(
+        session,
+        project,
+        node,
+        summary=text,
+        revision_id=revisions[0].id if revisions else None,
+    )
+    session.commit()
+    meta = GenerationMeta(
+        model=result.model,
+        prompt_tokens=result.prompt_tokens,
+        completion_tokens=result.completion_tokens,
+    )
+    return row, warnings, meta
+
+
+def _refresh_once(node_id: str, factory) -> None:
+    """一次后台刷新：正文变了才重算，且受每日额度约束。"""
+    with factory() as session:
+        node = session.get(Node, node_id)
+        if node is None:
+            return
+        project = session.get(Project, node.project_id)
+        if project is None:
+            return
+        existing = latest_summary(session, node_id)
+        if existing is None:
+            # 不首建：没有摘要说明作者还没点过，后台不该替他花钱。
+            return
+        if existing.status == "active" and existing.source_hash == content_hash(
+            node.content
+        ):
+            return
+        if len((node.content or "").strip()) < MIN_CONTENT_CHARS:
+            return
+        if not _consume_quota(session, project.id):
+            return
+        try:
+            generate_for_node(session, project, node)
+        except AppError:
+            # 后台失败不重试：没有面向用户的失败面，手动按钮是兜底。
+            session.rollback()
+
+
+def schedule_refresh(node_id: str, factory) -> None:
+    """正文保存后排队刷新该章摘要；同一节点同时只排一个任务。
+
+    worker 总是按**最新正文**生成，所以「保存了两次」只花一次调用。
+    """
+    with _pending_lock:
+        if node_id in _pending:
+            return
+        _pending.add(node_id)
+
+    def worker() -> None:
+        try:
+            _refresh_once(node_id, factory)
+        finally:
+            with _pending_lock:
+                _pending.discard(node_id)
+
+    if get_settings().ledger_sync_inline:
+        # 测试与本地内联模式：同步跑，避免线程与临时库生命周期竞态。
+        worker()
+    else:
+        _executor.submit(worker)

@@ -61,6 +61,12 @@ KIND_INTENT = "intent"
 KIND_CHAPTER_TEXT = "chapter_text"
 KIND_SETTINGS = "settings"
 KIND_OVERLAY = "overlay"
+# 派生摘要块（方案 C2）：章节状态摘要，用于导航与早期章节的覆盖率，
+# 不是正文证据；清单里单独一种 kind，界面与 LLM 都能一眼看出区别。
+KIND_SUMMARY = "summary"
+# 跨 Run 交接（方案 C3）：上一轮的目标/已确认/未决/下一步，带来源。
+# 它是「别人写给我的便条」，不是 Canon；单独 kind 便于界面与审计区分。
+KIND_HANDOFF = "handoff"
 
 
 def _is_cjk(code: int) -> bool:
