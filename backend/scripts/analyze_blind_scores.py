@@ -93,11 +93,25 @@ def _read_sheets(packet_dir: Path) -> list[RaterSheet]:
                 f"实际 {len(header)} 列"
             )
 
+        # 先判断「这份表交了没有」：五项里一格都没填 = 还没交，跳过。
+        # 必须先于解析判断——否则空表会在解析阶段就被当成「缺格」报错，
+        # 而「未交」与「交了但填坏」是两件事：前者跳过，后者报错。
+        data_rows = [
+            (line_no, row)
+            for line_no, row in enumerate(rows[1:], start=2)
+            if any(cell.strip() for cell in row)
+        ]
+        has_any_score = any(
+            (row[offset].strip() if offset < len(row) else "")
+            for _line_no, row in data_rows
+            for offset in range(1, len(RUBRIC_KEYS) + 1)
+        )
+        if not has_any_score:
+            continue
+
         scores: dict[str, dict[str, int]] = {}
         comments: dict[str, str] = {}
-        for line_no, row in enumerate(rows[1:], start=2):
-            if not any(cell.strip() for cell in row):
-                continue
+        for line_no, row in data_rows:
             code = row[0].strip()
             if not code:
                 raise SystemExit(f"{path} 第 {line_no} 行没有稿件编号")
@@ -218,6 +232,12 @@ def main() -> int:
     missing_raters = set(code_map) - set(rater_codes)
     if missing_raters:
         print(f"提示：{'、'.join(sorted(missing_raters))} 号还没交，按已交的算")
+    rater_count = len(rater_codes)
+    if rater_count < 2:
+        raise SystemExit(
+            f"只收到 {rater_count} 份评分，算不出 Krippendorff α（至少要 2 份）。"
+            "可以先把分数还原成来源看个大概，但结论不能当评测结果。"
+        )
 
     # units[rubric][draft_code] = [各评分者的分]
     per_code: dict[str, dict[str, list[int]]] = {}

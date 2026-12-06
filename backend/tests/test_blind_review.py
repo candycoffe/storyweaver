@@ -132,9 +132,26 @@ def test_rater_order_differs_between_raters(tmp_path: Path) -> None:
     assert orders[0] != orders[1]
 
 
-def test_reader_rejects_blank_scores(tmp_path: Path) -> None:
-    """空着不许当 0 分，也不许插补。"""
+def test_reader_skips_fully_blank_sheets(tmp_path: Path) -> None:
+    """一份都没填 = 还没交，跳过。
+
+    「未交」与「交了但缺格」必须分开：未交的跳过，已交却缺格的报错——
+    否则一份半成品会被当成完整评分混进统计。真实场景里 3 位评分者只交了
+    1 位时，脚本要能按已交的算，而不是被两份空表卡住。
+    """
     packet = _packet_dir(tmp_path)
+    assert _read_sheets(packet) == []
+
+
+def test_reader_rejects_partially_blank_scores(tmp_path: Path) -> None:
+    """填了一部分、剩下的空着 → 报错；空着不许当 0 分，也不许插补。"""
+    packet = _packet_dir(tmp_path)
+    sheet = packet / "评分者01" / "评分表.csv"
+    with sheet.open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.reader(handle))
+    rows[1][1] = "3"  # 只填了 R1
+    with sheet.open("w", encoding="utf-8-sig", newline="") as handle:
+        csv.writer(handle).writerows(rows)
     with pytest.raises(SystemExit) as excinfo:
         _read_sheets(packet)
     assert "空的" in str(excinfo.value)

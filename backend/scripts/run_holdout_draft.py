@@ -284,6 +284,28 @@ def main() -> int:
         ),
     )
     parser.add_argument(
+        "--style-profile",
+        type=Path,
+        default=None,
+        help=(
+            "文风卡 JSON（v2 profile 或旧版 writing_style 结构）。"
+            "盲评第一轮没给文风卡，合同只有 64 字——这一项用来补上。"
+        ),
+    )
+    parser.add_argument(
+        "--seed-summaries",
+        action="store_true",
+        help=(
+            "先给前文各章生成章节摘要（真实模型调用），再装配。"
+            "不指定时 chapter_summaries 块是空的——v1.19 的摘要进装配就吃不到。"
+        ),
+    )
+    parser.add_argument(
+        "--audit",
+        action="store_true",
+        help="生成后跑确定性体检与台账冲突检查，结果写进 JSON（不改稿）",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="只装配上下文并打印，不调用模型",
@@ -321,6 +343,16 @@ def main() -> int:
     try:
         with factory() as session:
             project = _seed(session, args.fixture)
+            if args.style_profile is not None:
+                # 盲评第一轮漏了文风卡：合同只有 64 字，文风必然漂。
+                style_payload = json.loads(
+                    args.style_profile.read_text(encoding="utf-8")
+                )
+                project.writing_style_json = json.dumps(
+                    style_payload, ensure_ascii=False
+                )
+                session.commit()
+                print(f"文风卡：已注入 {args.style_profile.name}")
             ledger_info: dict[str, int] | None = None
             if args.with_ledger:
                 seeded = _seed_ledger(session, project.id, LEDGER_FACTS)
@@ -338,6 +370,26 @@ def main() -> int:
             node = session.get(Node, target_id)
             assert node is not None, "留出章节点不存在"
             active_path = compute_path_to_node(session, project, node)
+
+            summary_info: dict[str, int] | None = None
+            if args.seed_summaries:
+                # 摘要必须在装配之前落库，否则 chapter_summaries 块是空的。
+                from app.services import summaries as summary_service
+
+                seeded = 0
+                for item in active_path:
+                    if item.id == node.id:
+                        continue
+                    if len((item.content or "").strip()) < (
+                        summary_service.MIN_CONTENT_CHARS
+                    ):
+                        continue
+                    if summary_service.latest_summary(session, item.id) is not None:
+                        continue
+                    summary_service.generate_for_node(session, project, item)
+                    seeded += 1
+                summary_info = {"chapters": seeded}
+                print(f"章节摘要：生成 {seeded} 条（装配时可用）")
 
             print(f"项目：{project.title}")
             print(f"目标：{node.title}（{len(node.content or '')} 字，应为 0）")
@@ -399,6 +451,33 @@ def main() -> int:
             )
             elapsed = (datetime.now(timezone.utc) - started).total_seconds()
 
+            audit_info = None
+            if args.audit:
+                # 只记录、不改稿：产品里的质量门禁会重写，评测里不能重写，
+                # 否则「模型第一版写错多少」就看不见了。
+                from app.services import content_review
+
+                check = content_review.check_once(
+                    session=session,
+                    project=project,
+                    node=node,
+                    active_path=active_path,
+                    text=generated.text,
+                    include_warnings=True,
+                )
+                audit_info = {
+                    "audit": check.audit,
+                    "conflicts": [
+                        {
+                            "code": getattr(item, "code", ""),
+                            "severity": getattr(item, "severity", ""),
+                            "message": getattr(item, "message", ""),
+                        }
+                        for item in check.conflicts
+                    ],
+                }
+                print(f"体检：{len(check.conflicts)} 条冲突（只记录，不改稿）")
+
             DRAFTS_DIR.mkdir(parents=True, exist_ok=True)
             out = DRAFTS_DIR / f"{args.label}.json"
             payload = {
@@ -421,6 +500,16 @@ def main() -> int:
                 "chars": len(generated.text),
                 "content": generated.text,
                 "context_blocks": blocks,
+                # 这一轮补的三样：文风卡、章节摘要、目标篇幅；下一轮报告要能
+                # 从 JSON 里直接看出「这次到底给了什么输入」。
+                "style_profile": (
+                    args.style_profile.name if args.style_profile else None
+                ),
+                "summaries": summary_info,
+                "length_target": (
+                    list(context.length_target) if context.length_target else None
+                ),
+                "audit": audit_info,
             }
             out.write_text(
                 json.dumps(payload, ensure_ascii=False, indent=2),
