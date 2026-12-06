@@ -5,6 +5,101 @@
 > 范围：基于当前代码、既有产品建议与 Agent 上下文 GitHub 调研，制定可分期验收的实施计划。  
 > 参考：[Agent 上下文管理 GitHub 调研](../research/agent上下文管理-GitHub调研-2026-12-05.md)、[Agent 化改造方案](Agent化改造方案.md)、[Agent 化实施状态](Agent化实施状态.md)。
 
+## 实施进展总览（图示）
+
+> 更新至 **v1.12.0**（2026-12-06，工作区另有 R8 改动未提交）。
+> **本节随进展更新**：发版或模块收口时改三处——进度条数字、两张 Mermaid 图的节点 `class`、文末「正在做 / 下一步」列表。
+> 判据：只有「已提交 + 验收逐条核过」才记**已完成**；做完但未提交的记**进行中**；部分验收未过的记**部分完成**。
+
+### 一句话进度
+
+```text
+产品模块（12）   ████████████░░░░░░   9 完成 · 2 部分 · 1 未开始
+上下文线（6）    ██████████░░░░░░░░   C0/C1/C4 部分完成 · C2/C3 未开始 · C5 门槛未触发
+发布节奏         v1.0 ─ v1.3(P0) ─ v1.4(C0) ─ v1.5(3.7/3.11) ─ v1.6(3.9) ─ v1.7(3.1/3.8/3.10)
+                 v1.8(3.3 模板) ─ v1.9(节拍卡) ─ v1.10(3.2 灵感花园) ─ v1.11(3.4 故事线) ─ v1.12(3.9 逐段采纳)
+```
+
+### 产品模块（方案 §3）
+
+```mermaid
+flowchart TB
+  classDef done fill:#d1f0d8,stroke:#2da44e,color:#0a3622
+  classDef partial fill:#fff4cc,stroke:#bf8700,color:#3d2b00
+  classDef todo fill:#f0f1f2,stroke:#8c959f,color:#2b2b2b
+
+  subgraph DONE["已完成 9 个（验收逐条核过 + 已提交）"]
+    M31["§3.1 起步入口<br/>v1.7.0"]:::done
+    M32["§3.2 灵感花园<br/>v1.10.0"]:::done
+    M33["§3.3 模板 + 节拍卡<br/>v1.8.0 / v1.9.0"]:::done
+    M34["§3.4 长篇故事线<br/>v1.11.0"]:::done
+    M35["§3.5 草稿恢复<br/>v1.3.0"]:::done
+    M36["§3.6 版本历史<br/>v1.3.0"]:::done
+    M37["§3.7 搜索替换<br/>v1.5.0"]:::done
+    M38["§3.8 专注 + 参考栏<br/>v1.7.0"]:::done
+    M310["§3.10 作品库<br/>v1.7.0"]:::done
+  end
+
+  subgraph PART["部分完成 2 个"]
+    M39["§3.9 局部编辑<br/>v1.6.0 基础 + v1.12.0 逐段采纳<br/>缺：Agent 提案打通、诊断模式"]:::partial
+    M311["§3.11 备份/恢复 + 附件治理<br/>v1.5.0 / v1.11 前后<br/>缺：TXT·Markdown 导入"]:::partial
+  end
+
+  subgraph TODO["未开始 1 个"]
+    M312["§3.12 P2：目标 / 朗读 / 模板克隆 / 看板"]:::todo
+  end
+```
+
+### Agent 上下文线（方案 §4）
+
+```mermaid
+flowchart LR
+  classDef partial fill:#fff4cc,stroke:#bf8700,color:#3d2b00
+  classDef todo fill:#f0f1f2,stroke:#8c959f,color:#2b2b2b
+  classDef skip fill:#ffffff,stroke:#8c959f,color:#5b5b5b
+
+  C0["C0 标注集与基线<br/>v1.4.0<br/>缺：真实 Provider / 盲评"]:::partial
+  C1["C1 统一契约 + 快照 + 面板<br/>v1.2.0 / v1.3.0<br/>pin 只改清单、不改 prompt"]:::partial
+  C4["C4 RetrievalService<br/>v1.3.0<br/>门槛已过（fake）"]:::partial
+  C2["C2 章节摘要<br/>未开始"]:::todo
+  C3["C3 快照 Diff + 交接<br/>未开始"]:::todo
+  C5["C5 向量召回<br/>门槛未触发，不启动"]:::skip
+
+  C0 --> C1
+  C1 --> C2
+  C1 --> C3
+  C1 --> C4
+  C2 --> C5
+```
+
+### 里程碑
+
+| 里程碑 | 内容 | 状态 | 依据 |
+|---|---|---|---|
+| M0 | 冻结验收集与数据语义 | 部分 | 两份检索集 + 两份任务集已入 pytest；真实 Provider 与盲评未做 |
+| M1 | 作品可找回 / 可搜索 / 可迁移 + 上下文可见 | 部分 | §3.5–3.7、§3.11 备份恢复、C0/C1/C4 已落地；C1 只做清单级审计 |
+| M2 | 从点子进入可编辑大纲 | 完成 | §3.1 入口 + §3.2 灵感花园 + §3.3 模板 |
+| M3 | 长篇上下文可见、可定位 | 完成 | §3.4 故事线 + §3.8 参考栏 + §3.9 局部编辑 |
+| M4 | 标签 / 归档 / 导入 / 目标 / 朗读 / 统计 | 部分 | §3.10 已做；§3.11 导入、§3.12 未做 |
+| M5 | 管理与习惯功能按需交付 | 部分 | 同 M4 |
+| M6 | 达到发布门槛 | 未开始 | 依赖真实评测与盲评，本期不跑 |
+
+### 正在做 / 下一步
+
+| 顺序 | 事项 | 状态 | 备注 |
+|---|---|---|---|
+| 1 | R8 越界读口径（`read_source` 等记 warning） | **工作区未提交** | 方案 A：允许越界读但必须留痕 |
+| 2 | §3.11 TXT / Markdown 导入 | 未开始 | 预览章节映射 → 应用；不新增表 |
+| 3 | C2 章节状态摘要 | 未开始 | 新表 `node_summaries`，正文变更后 stale |
+| 4 | C3 快照 Diff + 交接摘要 | 未开始 | 复用 `AgentContextSnapshot`，失败给确定性草稿 |
+| — | 真实 Provider 20-case 评测 / 真人盲评 | **本期不做** | 用户已决定，预算封顶 100 元/月 |
+
+### 怎么更新这一节
+
+1. 模块从「部分」变「完成」：把节点从 `PART` 移到 `DONE`，改 `class` 与标题里的版本号。
+2. 发版：改「一句话进度」的版本串与顶部标注；里程碑表只改状态列。
+3. 数字必须可与 `交接.md` §6 的验证基线对上，不写未实测的数字。
+
 ## 0. 执行摘要
 
 本方案按用户创作流程组织，不重建已有能力。现有故事事实、故事树、大纲、正文、台账、质量门禁、Agent Run/提案、ContextPack 和导出继续作为产品基础。
@@ -484,7 +579,7 @@ RAG 是 L1/L2 的取证机制，不是独立的故事记忆系统。检索只提
     - 测试现状修正：`test_context_policy.py` 原先那条断言（`assert "第一章正文" not in context.user or excluded.text == ""`）是恒真式——右操作数恒为 True，且标记串用错了章节（那章根本不在邻近章节里），等于没有断言。已改为清单级断言，并新增三条 `xfail(strict=True)` 记录期望语义（排除 / 固定 / 来源过滤应改变 prompt）；实现修好后它们会 XPASS(strict) 提醒摘标记。
     - **只有 Agent 草稿路径带策略**：`routers/tree.py`（正文生成 / 润色）与 `services/local_edit.py`（局部编辑）调用 `build_content_context` 时**不传 policy**，那条路径上连清单都不会被标记——只有 Agent 草稿这条路带着清单走。
     - **来源过滤目前是潜在缺口**：`included_sources` / `excluded_sources` 无法从 Agent Run 接口设置（只能设 `scope` / `author_pins` / `author_excludes`），默认放行全部来源；因此「来源硬过滤不影响 prompt」这条结论今天还打不到真实用户路径，但机制上的缺口是真的。
-    - **另一处越界读（执行级证据）**：Run 策略固定为 `scope=target_path`（`path_ids` 只含目标分支）时，Agent 工具 `read_source` 指定范围外分支的节点，**直接把那份正文读了出来，`warnings` 为空**；同一层级的 `search_story` 遇到同样的越界会记一条「显式越界」的 warning。两个工具口径不一致，审计里看不出这次读越了界；`get_project_snapshot` / `get_story_state` 同理（只校验节点属于本项目）。
+    - **越界读已收口（v1.13.0，用户选 A：允许但必须记 warning）**：`read_source` / `get_project_snapshot` / `get_story_state` 现在都按 `policy.all_path_ids()` 判定越界；越界时仍返回内容（硬拦会打断「去别的分支找线索」这类合理动作），但 `warnings` 里写明「读取了目标路径之外的章节「标题」（node_id=…）」，`data.cross_scope=true`，与 `search_story` 的「显式越界」口径一致。策略没有路径信息时（旧 Run）按不越界处理。
     - 后果：面板上已有的「排除来源」也是清单级——被排除的来源仍会进 prompt；此时补「固定来源」UI 只会再增加一个空操作。
     - **决策（2026-12-06，用户确认）**：本期**只做清单级审计**，不让 prompt 装配尊重策略；「固定来源」UI 因此暂不补（补了也是空操作）。要动装配（`build_user_for` / `fit_context_user` 按 policy 决定 `keep` 与 `include_settings`）是设计级改动，另行立项；届时上面 4 条 `xfail(strict=True)` 会转正，作为验收信号。
     - 要让策略真正生效，需要让 prompt 装配尊重策略（`build_user_for` / `fit_context_user` 按 policy 决定 `keep` 与 `include_settings`，并让清单与 user 同源）。这会改动正文生成、润色、局部编辑与 Agent 共用的核心路径，属于设计级变更，需先决策。
