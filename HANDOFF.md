@@ -26,8 +26,8 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - **两处用例判据写错**（不是 Agent 错）：`retrieve-detail-01` 是检索问答，`create_proposal` 不是正确收尾，`final` 才是；`ambiguity-01` 原写「确认与白头男人的关系」，但原文三句话已说清是伯父，不存在歧义——改为「在告别段落用她的名字呼唤她」，而正典明确她**没有名字**（「没有这个必要」/「取不了」），Agent 正确反问并给出三个可选方案。目标章节改由案例字段 `target_chapter` 显式声明，不再按 id 特判。
   - 结果：**自动结构 20/20**，检索 110 条三层 100%（标准 40 / 难例 45 / 负例 25），关键漏召回 0%；tokens 中位 21,991 / 最大 52,648（旧上限 45,000 会砍掉 3 例），决策中位 6 / 最大 9，工具中位 5 / 最大 8；12 例真实产出提案。
 
-- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **781 passed / 1 skipped / 4 xfailed**（本轮实测），1 条既有 Starlette/httpx 弃用 warning。
-- **浏览器 E2E**：`e2e/` 下 13 个 spec、404 项断言，本轮全量通过（fake provider + 临时库；`node e2e/run-all.cjs`，需先 `pnpm build`）。
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **786 passed / 1 skipped / 4 xfailed**（本轮实测），1 条既有 Starlette/httpx 弃用 warning。
+- **浏览器 E2E**：`e2e/` 下 13 个 spec、428 项断言，本轮**连跑两轮均全通过**（fake provider + 临时库；`node e2e/run-all.cjs`，需先 `pnpm build`）。
 - **2026-12-06 3.11 完整备份与恢复（v1.5.0）**：从导出页可以下载一个能真正恢复的归档，也能把它恢复回来；与「交接包」明确分成两件事。
   - **归档格式**：`manifest.json` + `data/<table>.jsonl` + `attachments/<相对路径>`，`archive_version = "1.0"`。manifest 带 `format` / `schema_version` / `app_version` / `exported_at` / 逐表 `rows`+`checksum`+`columns` / `omitted_tables` / 附件统计。表清单**冻结**在 `PROJECT_TABLES`（21 张），不随 `Base.metadata` 自动扩大（有测试断言顺序等于 `sorted_tables`），新表必须显式登记，否则备份会静默漏数据。
   - **校验顺序**：checksum 在 ID remap **之前**比对。恢复会把所有主键换新，remap 后 hash 必然不同，比对只能发生在写入前。
@@ -221,7 +221,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 - retcon 用 `NarrativeFact` 落地，subject 是「故事事实·字段标签」、predicate 是「设定」；这是实现偏差，后续可考虑独立表/字段。
 - 12.11 完整方向链路浏览器 E2E 未跑（收尾 E2E 已覆盖补丁未落地三选一）。
 - 跨请求延迟重试队列不做（本地单用户）；gate 进度不是服务端事件。
-- 工作区：最新 tag 为 **`v1.8.0`**（本轮四次拆分提交后打：`feat` 核心功能 → `feat(eval)` 盲评与评测 → `test(e2e)` 浏览器回归 → `docs(policy)` 策略证据与文档）；工作区已干净，版本号三处为 1.8.0、schema v5；`research/` 与早期循环脚本已移出存档（2026-12-02）；节点删除/启动清理孤儿 marker 暂无日志。
+- 工作区：最新 tag 为 **`v1.12.0`**（本轮四次拆分提交后打：`feat` 核心功能 → `feat(eval)` 盲评与评测 → `test(e2e)` 浏览器回归 → `docs(policy)` 策略证据与文档）；工作区已干净，版本号三处为 1.8.0、schema v5；`research/` 与早期循环脚本已移出存档（2026-12-02）；节点删除/启动清理孤儿 marker 暂无日志。
 - 正文保存时**不**检查故事事实（这是用户明确要求忽略的），不要自行加回。
 - **大纲（12.14，2026-11-30）**：真实模型只采样 1 次（2 次调用），候选 3 条全部 `stay`、未观察到 `advance`——「当前条写完是否自动进入下一条」需要多写几章后复测；防卡住提示的阈值 `OUTLINE_STALL_NODE_COUNT=3` 未校准；一个已写章节只能归属一条大纲（模型把一章分给两条时只保留第一条）；第二版未做：续写大纲、自动检查偏离、导出带大纲、每分支一份大纲；大纲页未做移动端与超长大纲（>30 条）的浏览器测试。
 
