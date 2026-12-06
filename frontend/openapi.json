@@ -15461,6 +15461,13 @@
             "type": "array",
             "title": "Keywords"
           },
+          "related": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Related"
+          },
           "planted_node": {
             "anyOf": [
               {
@@ -15700,6 +15707,13 @@
             },
             "type": "array",
             "title": "Path"
+          },
+          "characters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Characters"
           },
           "outline": {
             "items": {

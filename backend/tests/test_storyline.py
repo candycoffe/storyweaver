@@ -130,6 +130,8 @@ def test_storyline_does_not_leak_other_branch(
         item["subject_name"] for item in body["facts"] if item["on_path"]
     }
     assert "只在右分支的人" not in on_path_subjects
+    # 筛选维度也不能串线：岔路上的名字不该出现在角色清单里。
+    assert "只在右分支的人" not in body["characters"], body["characters"]
 
 
 def test_storyline_fact_carries_source_node(
@@ -202,6 +204,88 @@ def test_storyline_distinguishes_inferred_facts(
     fact = next(item for item in body["facts"] if item["subject_name"] == "苏眠")
     assert fact["confidence"] == "inferred"
     assert body["counts"]["inferred_facts"] == 1
+
+
+def test_storyline_lists_characters_for_filtering(
+    client: TestClient, session_factory
+) -> None:
+    """按角色筛选要有名字清单：来自事实主体与关系两端，去重保序。"""
+    project_id = _project(client)
+    node = _node(client, project_id, "第一章")
+
+    from app.models import Node, Project
+
+    with session_factory() as session:
+        project = session.get(Project, project_id)
+        node_row = session.get(Node, node["id"])
+        assert project is not None and node_row is not None
+        for name in ("林默", "苏眠"):
+            ledger.write_fact(
+                session,
+                project,
+                node_row,
+                {
+                    "subject_type": "character",
+                    "subject_name": name,
+                    "predicate": "status",
+                    "value": "在场",
+                },
+                source="author",
+            )
+        ledger.write_relation(
+            session,
+            project,
+            node_row,
+            {
+                "a_name": "林默",
+                "b_name": "守夜人",
+                "surface": "主顾",
+                "true_relation": "",
+                "known_by": {},
+                "facade": False,
+            },
+            source="author",
+        )
+        session.commit()
+
+    body = _storyline(client, project_id)
+    # 排序输出：同一秒创建的事实顺序由随机 uuid 决定，不排序会漂。
+    assert body["characters"] == sorted(["林默", "苏眠", "守夜人"]), body["characters"]
+    # 去重：林默同时出现在事实与关系里，只能算一个。
+    assert len(body["characters"]) == 3
+
+
+def test_storyline_event_carries_related_names(
+    client: TestClient, session_factory
+) -> None:
+    """伏笔要带关联人物名：关键词不一定写人名，按角色筛不到就漏了。"""
+    project_id = _project(client)
+    node = _node(client, project_id, "第一章")
+
+    from app.models import Node, Project
+
+    with session_factory() as session:
+        project = session.get(Project, project_id)
+        node_row = session.get(Node, node["id"])
+        assert project is not None and node_row is not None
+        ledger.write_event(
+            session,
+            project,
+            node_row,
+            {
+                "kind": "foreshadow",
+                "description": "断剑的来历",
+                "keywords": ["断剑"],
+                "related": ["林默"],
+                "state": "planted",
+            },
+        )
+        session.commit()
+
+    body = _storyline(client, project_id)
+    event = next(item for item in body["events"] if item["description"] == "断剑的来历")
+    assert event["related"] == ["林默"]
+    assert body["characters"] == []
 
 
 def test_storyline_outline_coverage(client: TestClient) -> None:

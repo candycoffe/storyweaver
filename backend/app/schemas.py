@@ -548,6 +548,8 @@ class StorylineEventRead(BaseModel):
     state: str
     description: str
     keywords: list[str] = Field(default_factory=list)
+    # 关联人物名：按角色筛选伏笔时用（关键词不一定写人名）。
+    related: list[str] = Field(default_factory=list)
     planted_node: str | None = None
     planted_index: int | None = None
     planned_reveal_node: str | None = None
@@ -580,6 +582,8 @@ class StorylineRead(BaseModel):
     """
 
     path: list[StorylineNodeRead] = Field(default_factory=list)
+    # 当前路径上出现过的角色名（事实主体 + 关系两端），供「按角色筛选」。
+    characters: list[str] = Field(default_factory=list)
     outline: list[StorylineOutlineRead] = Field(default_factory=list)
     facts: list[StorylineFactRead] = Field(default_factory=list)
     relations: list[StorylineRelationRead] = Field(default_factory=list)

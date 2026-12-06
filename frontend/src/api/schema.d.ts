@@ -5510,6 +5510,8 @@ export interface components {
             description: string;
             /** Keywords */
             keywords?: string[];
+            /** Related */
+            related?: string[];
             /** Planted Node */
             planted_node?: string | null;
             /** Planted Index */
@@ -5616,6 +5618,8 @@ export interface components {
         StorylineRead: {
             /** Path */
             path?: components["schemas"]["StorylineNodeRead"][];
+            /** Characters */
+            characters?: string[];
             /** Outline */
             outline?: components["schemas"]["StorylineOutlineRead"][];
             /** Facts */

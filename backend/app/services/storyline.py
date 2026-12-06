@@ -142,7 +142,16 @@ def build_storyline(session: Session, project: Project) -> StorylineRead:
                 kind=event.kind,
                 state=event.state,
                 description=event.description,
-                keywords=[str(item) for item in (load_json_value(event.keywords_json) or []) if str(item)],
+                keywords=[
+                    str(item)
+                    for item in (load_json_value(event.keywords_json) or [])
+                    if str(item)
+                ],
+                related=[
+                    str(item)
+                    for item in (load_json_value(event.related_json) or [])
+                    if str(item)
+                ],
                 planted_node=event.planted_node,
                 planted_index=(
                     indexes.get(event.planted_node) if event.planted_node else None
@@ -154,6 +163,27 @@ def build_storyline(session: Session, project: Project) -> StorylineRead:
                 on_path=_on_path(event.planted_node or event.planned_reveal_node, indexes),
             )
         )
+
+    # 按角色筛选的名字来源：事实主体 + 关系两端。
+    #
+    # 排序而不是「首次出现顺序」：`list_facts` 按 `created_at, id` 排，而
+    # `created_at` 只精确到秒——同一秒写入的几条顺序由随机 uuid 决定，
+    # 不排序的话界面上的人物 chips 每次刷新都会换位置。
+    #
+    # 只收 `on_path` 的条目：跨分支仍有效的旧事实不算「这个分支上的角色」，
+    # 否则筛选维度自己就把别的分支串进来了（默认视图藏了事实、却给出了
+    # 一个只为岔路存在的名字 chip）。
+    characters = sorted(
+        {
+            (name or "").strip()
+            for name in (
+                [fact.subject_name for fact in fact_read if fact.on_path]
+                + [relation.a_name for relation in relation_read if relation.on_path]
+                + [relation.b_name for relation in relation_read if relation.on_path]
+            )
+            if (name or "").strip()
+        }
+    )
 
     counts = StorylineCountsRead(
         nodes=len(path_read),
@@ -170,6 +200,7 @@ def build_storyline(session: Session, project: Project) -> StorylineRead:
     )
     return StorylineRead(
         path=path_read,
+        characters=characters,
         outline=outline_read,
         facts=fact_read,
         relations=relation_read,

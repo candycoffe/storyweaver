@@ -34,21 +34,41 @@ export function StorylinePage() {
   const storylineQuery = useStoryline(projectId)
   const [filter, setFilter] = useState<Filter>('all')
   const [showOffPath, setShowOffPath] = useState(false)
+  const [character, setCharacter] = useState<string | null>(null)
 
   const data = storylineQuery.data
   const counts = data?.counts
 
+  /** 按角色筛选：事实看主体，关系看两端，伏笔看关联人物或关键词。 */
+  const matchCharacter = (name: string | undefined, related: string[] = []) => {
+    if (!character) return true
+    return name === character || related.includes(character)
+  }
+
   const facts = useMemo(
-    () => (data?.facts ?? []).filter((item) => showOffPath || item.on_path),
-    [data, showOffPath],
+    () =>
+      (data?.facts ?? []).filter(
+        (item) => (showOffPath || item.on_path) && matchCharacter(item.subject_name),
+      ),
+    [data, showOffPath, character],
   )
   const relations = useMemo(
-    () => (data?.relations ?? []).filter((item) => showOffPath || item.on_path),
-    [data, showOffPath],
+    () =>
+      (data?.relations ?? []).filter(
+        (item) =>
+          (showOffPath || item.on_path) &&
+          matchCharacter(undefined, [item.a_name, item.b_name]),
+      ),
+    [data, showOffPath, character],
   )
   const events = useMemo(
-    () => (data?.events ?? []).filter((item) => showOffPath || item.on_path),
-    [data, showOffPath],
+    () =>
+      (data?.events ?? []).filter(
+        (item) =>
+          (showOffPath || item.on_path) &&
+          matchCharacter(undefined, [...item.related, ...item.keywords]),
+      ),
+    [data, showOffPath, character],
   )
 
   if (storylineQuery.isPending) {
@@ -145,6 +165,28 @@ export function StorylinePage() {
             {item.label}
           </button>
         ))}
+        {(data.characters ?? []).length > 0 ? (
+          <div className="flex w-full flex-wrap items-center gap-2">
+            <span className="text-xs text-muted-foreground">按角色</span>
+            {(data.characters ?? []).map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-label={`按角色筛选 ${name}`}
+                aria-pressed={character === name}
+                onClick={() => setCharacter(character === name ? null : name)}
+                className={cn(
+                  'rounded-md border px-2.5 py-1 text-xs transition-colors',
+                  character === name
+                    ? 'border-primary bg-primary/10'
+                    : 'hover:bg-accent/60',
+                )}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        ) : null}
         {(counts?.off_path_facts ?? 0) + (counts?.off_path_events ?? 0) > 0 ? (
           <label className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground">
             <input
@@ -230,7 +272,14 @@ export function StorylinePage() {
         {filter === 'all' || filter === 'facts' ? (
           <Card>
             <CardHeader>
-              <CardTitle>有效事实与关系（{facts.length + relations.length}）</CardTitle>
+              <CardTitle>
+                有效事实与关系（{facts.length + relations.length}）
+                {character ? (
+                  <span className="ml-1 text-xs font-normal text-muted-foreground">
+                    仅 {character}
+                  </span>
+                ) : null}
+              </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {facts.length + relations.length === 0 ? (
