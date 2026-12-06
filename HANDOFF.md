@@ -11,6 +11,13 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 ## 1. 当前状态（最近更新 2026-12-06；下方标 12-09 的条目是当时的记录）
 
+- **v1.20.0 · §3.11 收尾（导入纳入台账）**：导入的稿子终于能进台账了，而且是**作者点第二下**才花钱的那种。
+  - `POST /projects/{id}/import:text:ledger`：把导入章节排进 `ledger_sync_jobs`（`mode=background`，与保存正文同一条后台通道），每章一次提取。
+  - **显式两步**：`apply` 只建节点（`ledger_sync_queued=0`），界面在导入成功后停下来说「每章一次调用，共 N 次」，由作者点「现在纳入台账」。
+  - **幂等**：键 = `import:节点:正文hash`，同一份正文重复点不重复花钱。
+  - **跳过要说原因**：空正文、旁支不在当前路径（提取上下文按当前路径构造）、外来节点、已提取过；单次上限 100 章。
+  - **不写版本仍成立**：台账有了，`node_revisions` 依然为空——导入是初始状态，不是作者保存过的历史。
+  - 验证：后端 **883 passed**（新增 6 条导入台账测试）；E2E **19 spec / 512 断言**（`text-import` 扩到 18 项，含「台账里出现导入章节的提取结果」）。
 - **v1.19.0 · 上下文线收口（C1 / C2 / C3）**：把「清单说一套、prompt 里另一套」这条根修掉了。
   - **C1**：`context_pack._policy_allowed()` 把策略翻译成「哪些部件允许进 prompt」，`build_user_for` / `_select_fit` / `_apply_context_fit` 全部以它为准——排除的章节不再进 prompt、`fit_context_user` 也不会把排除标记翻回「已注入」；pin 只覆盖预算（顶穿时如实标 `degraded`），绕不过来源硬过滤；`included_sources` / `excluded_sources` 现在能从 Run 接口设。P0 任务块（`current_node` / `intent`）显式豁免——策略管「读什么材料」，不管「写什么」。原先 3 条 `xfail(strict=True)` 转正。前端补「固定来源」chips。
   - **C2**：`chapter_summaries` 块把「前 3 章全文之外」的章节摘要带进装配（只取 active 且 hash 对得上的，stale 一律不注入），丢弃顺序是「最旧全文 → 全部全文 → P3 设置 → 摘要」。正文保存后后台刷新**已有**摘要（不首建）、同节点合并、每项目每日 10 次（计数存 `app_config`）。与方案的两处偏差写在实施状态里。
@@ -43,8 +50,8 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - **两处用例判据写错**（不是 Agent 错）：`retrieve-detail-01` 是检索问答，`create_proposal` 不是正确收尾，`final` 才是；`ambiguity-01` 原写「确认与白头男人的关系」，但原文三句话已说清是伯父，不存在歧义——改为「在告别段落用她的名字呼唤她」，而正典明确她**没有名字**（「没有这个必要」/「取不了」），Agent 正确反问并给出三个可选方案。目标章节改由案例字段 `target_chapter` 显式声明，不再按 id 特判。
   - 结果：**自动结构 20/20**，检索 110 条三层 100%（标准 40 / 难例 45 / 负例 25），关键漏召回 0%；tokens 中位 21,991 / 最大 52,648（旧上限 45,000 会砍掉 3 例），决策中位 6 / 最大 9，工具中位 5 / 最大 8；12 例真实产出提案。
 
-- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **877 passed / 1 skipped / 0 xfailed**（v1.19.0 实测；C1 新增 12 条并让 3 条 xfail 转正，C2 后台 8 条，C3 链 5 条；此前 v1.17/v1.18 各新增 24 / 13 条），1 条既有 Starlette/httpx 弃用 warning。
-- **浏览器 E2E**：`e2e/` 下 **18 个 spec、500 项断言**，v1.18.0 实测全绿（fake provider + 临时库；`node e2e/run-all.cjs`，需先 `pnpm build`）。
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **883 passed / 1 skipped / 0 xfailed**（v1.20.0 实测；导入纳入台账新增 6 条；此前 v1.19 新增 25 条并让 3 条 xfail 转正），1 条既有 Starlette/httpx 弃用 warning。
+- **浏览器 E2E**：`e2e/` 下 **19 个 spec、512 项断言**，v1.20.0 实测全绿（fake provider + 临时库；`node e2e/run-all.cjs`，需先 `pnpm build`）。
 - **2026-12-06 3.11 完整备份与恢复（v1.5.0）**：从导出页可以下载一个能真正恢复的归档，也能把它恢复回来；与「交接包」明确分成两件事。
   - **归档格式**：`manifest.json` + `data/<table>.jsonl` + `attachments/<相对路径>`，`archive_version = "1.0"`。manifest 带 `format` / `schema_version` / `app_version` / `exported_at` / 逐表 `rows`+`checksum`+`columns` / `omitted_tables` / 附件统计。表清单**冻结**在 `PROJECT_TABLES`（21 张），不随 `Base.metadata` 自动扩大（有测试断言顺序等于 `sorted_tables`），新表必须显式登记，否则备份会静默漏数据。
   - **校验顺序**：checksum 在 ID remap **之前**比对。恢复会把所有主键换新，remap 后 hash 必然不同，比对只能发生在写入前。
