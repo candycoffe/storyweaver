@@ -423,6 +423,106 @@ def _check_dead_characters(
     return conflicts
 
 
+# 「卧床不起 / 不能动」这类状态：台账写明了，正文却让人物照常行动，
+# 是硬冲突。已有的 dead_character 规则只管「死人出场」，管不到「病人
+# 下床」——第一轮盲评里 C3b 就写了他站在窗前说话、脚步在地板上响，
+# 而台账明明记着「一直睡在一楼床上没有起来」。
+INCAPACITATED_PREDICATES = {"状态", "status", "处境", "境况", "状况"}
+INCAPACITATED_MARKERS = (
+    "没有起来",
+    "没起来",
+    "不起床",
+    "躺在床上",
+    "卧床",
+    "不能动",
+    "无法动弹",
+    "动不了",
+    "瘫痪",
+    "重伤",
+    "昏迷",
+    "无法起身",
+    "站不起来",
+)
+# 人物「照常行动」的信号：与上面的卧床状态直接冲突。
+ACTIVE_MOVEMENT = (
+    "站起来",
+    "站起",
+    "起身",
+    "下了床",
+    "走到",
+    "走进",
+    "走上",
+    "下楼",
+    "上楼",
+    "推开",
+    "拉开门",
+    "接过",
+    "递给",
+    "递给我",
+    "在厨房",
+    "在院子",
+    "在外面",
+    "回来时",
+)
+
+
+def _check_incapacitated(
+    sentences: list[tuple[int, int, str]],
+    entities: list[Entity],
+    valid_facts: list[NarrativeFact],
+) -> list[Conflict]:
+    """台账写明某人卧床不起，正文却让他照常行动 → 硬冲突。
+
+    只看 status 类事实；且事实里必须出现「卧床/不能动」这类明确措辞——
+    「他很虚弱」不算，「他起不来」才算。误报一次，作者就会不再信任这条规则。
+    """
+    restricted: dict[str, NarrativeFact] = {}
+    for fact in valid_facts:
+        if fact.predicate not in INCAPACITATED_PREDICATES:
+            continue
+        if not _has_any(fact.value, INCAPACITATED_MARKERS):
+            continue
+        restricted[fact.subject_name] = fact
+    if not restricted:
+        return []
+
+    forms = _entity_forms(entities)
+    conflicts: list[Conflict] = []
+    for start, end, sentence in sentences:
+        action_text = _strip_dialogue(sentence)
+        if not action_text.strip():
+            continue
+        if _has_any(action_text, FLASHBACK_MARKERS):
+            continue
+        hits = _entities_in(action_text, forms)
+        for name, fact in restricted.items():
+            # 只在**点到名**时判：中文里「他」到底指谁，无法确定性判定
+            # （她完全可能指另一个人）。代词情形交给语义体检的
+            # self_contradiction 规则——那条带前文原文对照，能真的判断。
+            if name not in hits:
+                continue
+            if not _has_any(action_text, ACTIVE_MOVEMENT):
+                continue
+            conflicts.append(
+                _conflict(
+                    rule_id="ledger.incapacitated_moves",
+                    label="状态矛盾（卧床不起却在行动）",
+                    severity="error",
+                    start=start,
+                    end=end,
+                    excerpt=sentence,
+                    ledger_entry=(
+                        f"{fact.subject_name}｜{fact.predicate}：{fact.value}"
+                    ),
+                    suggestion=(
+                        "按台账写：这个人物此时无法这样行动。"
+                        "若确实发生了变化，先在正文里交代转变的依据。"
+                    ),
+                    entity=fact.subject_name,
+                )
+            )
+    return conflicts
+
 def _check_knowledge(
     sentences: list[tuple[int, int, str]],
     entities: list[Entity],
@@ -749,6 +849,7 @@ def audit_draft(
 
     conflicts: list[Conflict] = []
     conflicts.extend(_check_dead_characters(sentences, entities, valid_facts))
+    conflicts.extend(_check_incapacitated(sentences, entities, valid_facts))
     conflicts.extend(_check_knowledge(sentences, entities, valid_relations))
     conflicts.extend(_check_events(sentences, all_events))
     conflicts.extend(_check_location(sentences, entities, valid_facts))

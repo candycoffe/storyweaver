@@ -99,6 +99,9 @@ export function GenerationBriefDialog({
       reference_text: referenceText.trim() || defaults?.reference_text || null,
       reference_node_ids: defaults?.reference_node_ids ?? [],
       granularity: defaults?.granularity ?? 'scene',
+      // 篇幅模式沿用默认值；界面上还没有单独入口，但类型上必填。
+      length_mode: defaults?.length_mode ?? 'auto',
+      target_chars: defaults?.target_chars ?? null,
     })
   }
 

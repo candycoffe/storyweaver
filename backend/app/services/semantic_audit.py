@@ -26,6 +26,9 @@ SEMANTIC_RULES = {
     "semantic.emotion_label": "情感直呼",
     "semantic.voice_homogenization": "声音趋同",
     "semantic.fact_loss": "事实丢失",
+    # v1.21：首轮盲评评语里的「读不懂」类问题此前无规则覆盖。
+    "semantic.unclear_reference": "指代不清",
+    "semantic.self_contradiction": "前后自相矛盾",
 }
 MAX_FINDINGS = 12
 # 常见长章也能覆盖；超过时明确标注 truncated，不再给出“通过”的虚假保证。
@@ -69,6 +72,27 @@ def _event_line(event: NarrativeEvent) -> str:
     )
 
 
+def _earlier_text_lines(active_path: list[Node], node: Node) -> list[str]:
+    """前 3 章正文摘要：语义体检的「与前文冲突」对照材料。
+
+    之前语义体检只对照台账（事实/关系/伏笔），**不对照前文原文**——所以
+    「把积木帆船写成真帆船」「凭空多出一个孩子」这类与前文冲突的改写
+    根本不在检查范围里。台账是压缩摘要，压缩过的东西最容易失真。
+    """
+    index = next(
+        (i for i, item in enumerate(active_path) if item.id == node.id),
+        len(active_path),
+    )
+    prior = [
+        item for item in active_path[:index] if (item.content or "").strip()
+    ][-3:]
+    lines: list[str] = []
+    for item in prior:
+        body = " ".join((item.content or "").split())
+        lines.append(f"- {item.title}：{body[:400]}")
+    return lines
+
+
 def build_semantic_prompt(
     *,
     project: Project,
@@ -78,6 +102,7 @@ def build_semantic_prompt(
     relations: list[CharacterRelation],
     events: list[NarrativeEvent],
     mode: str = "generate",
+    active_path: list[Node] | None = None,
 ) -> tuple[str, str]:
     system = (
         "你是中文小说编辑，只做语义体检，不重写正文。"
@@ -89,6 +114,11 @@ def build_semantic_prompt(
         "\n".join(_relation_line(item) for item in relations) or "（无）"
     )
     events_text = "\n".join(_event_line(item) for item in events) or "（无）"
+    earlier_text = (
+        "\n".join(_earlier_text_lines(active_path, node))
+        if active_path
+        else ""
+    )
     clipped = text.strip()
     if len(clipped) > MAX_TEXT_CHARS:
         clipped = clipped[:MAX_TEXT_CHARS] + "\n（正文已截断）"
@@ -99,6 +129,9 @@ def build_semantic_prompt(
 
 【正文】
 {clipped}
+
+【前文原文摘录｜只对照，不要重写】
+{earlier_text or "（本次没有可对照的前文）"}
 
 【注入事实｜只对照，不要求全部写进正文】
 {facts_text}
@@ -118,7 +151,11 @@ def build_semantic_prompt(
 - semantic.false_depth：用大词制造不存在的意义或命运感；
 - semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
 - semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
-- semantic.fact_loss：正文遗漏或写反了注入事实/关系中的关键事实。
+- semantic.fact_loss：正文遗漏或写反了注入事实/关系中的关键事实；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
 
 要求：
 - 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
@@ -179,6 +216,7 @@ def run_semantic_audit(
     relations: list[CharacterRelation],
     events: list[NarrativeEvent],
     mode: str = "generate",
+    active_path: list[Node] | None = None,
 ) -> dict[str, Any]:
     """调模型做语义体检；任何模型错误都降级为 error，不阻塞。"""
     system, user = build_semantic_prompt(
@@ -189,6 +227,7 @@ def run_semantic_audit(
         relations=relations,
         events=events,
         mode=mode,
+        active_path=active_path,
     )
 
     def with_coverage(result: dict[str, Any]) -> dict[str, Any]:

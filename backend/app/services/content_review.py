@@ -108,6 +108,7 @@ def review_once(
             relations=valid_relations,
             events=open_events,
             mode=mode,
+            active_path=active_path,
         )
     finally:
         close = getattr(provider, "close", None)

@@ -3347,6 +3347,14 @@ export interface components {
              * @enum {string}
              */
             granularity: "summary" | "scene" | "mixed";
+            /**
+             * Length Mode
+             * @default auto
+             * @enum {string}
+             */
+            length_mode: "auto" | "fixed";
+            /** Target Chars */
+            target_chars?: number | null;
         };
         /**
          * GenerationSettingsPreviewRead

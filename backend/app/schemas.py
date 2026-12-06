@@ -77,7 +77,11 @@ class GenerationSettings(BaseModel):
     # 正文已由故事事实 + 叙事台账双 P0 注入，再塞一份设定卡描述会形成第三份
     # 无同步的人物设定。旧项目 JSON 里残留该键时按 extra="ignore" 静默丢弃。
     # 正文叙述粒度：概述式短稿 / 场景式长稿 / 混合。默认场景式。
+    # v1.21 起它表示「相对前文体量的倍率」，不再是一组绝对字数。
     granularity: Literal["summary", "scene", "mixed"] = "scene"
+    # 目标字数：auto = 前几章中位数 × 倍率；fixed = 用 target_chars。
+    length_mode: Literal["auto", "fixed"] = "auto"
+    target_chars: int | None = Field(default=None, ge=200, le=20000)
 
 
 class GenerationSettingsPreviewRead(BaseModel):

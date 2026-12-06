@@ -7,6 +7,7 @@ import re
 from dataclasses import replace
 from typing import Any
 
+from app.llm.length_target import DEFAULT_RANGES
 from app.llm.style_contract import (
     audit_text,
     compile_style_contract,
@@ -212,6 +213,26 @@ def build_style_cards_prompt(
     return system, user
 
 
+# 模板里的固定字数；有 length_hint 时整段替换成按前文体量算出的区间。
+_LENGTH_PLACEHOLDERS = (
+    "目标 400–700 字",
+    "目标 800–1400 字",
+    "目标 1000–1800 字",
+)
+
+# 停手规则：字数只作参照，事件链写完就收。缺了这句，模型会为了达标注水。
+_LENGTH_STOP_RULE = (
+    "\n\n【篇幅】以「把本节点事件链写完」为准："
+    "写不到目标不要注水，超出目标只在必要时（多个节拍冲突）才允许。"
+)
+
+
+def _apply_length_target(task: str, length_text: str) -> str:
+    """把模板里的固定字数换成实际目标，并补上停手规则。"""
+    for placeholder in _LENGTH_PLACEHOLDERS:
+        task = task.replace(placeholder, length_text)
+    return task + _LENGTH_STOP_RULE
+
 def build_content_prompt(
     *,
     project: Project,
@@ -226,6 +247,7 @@ def build_content_prompt(
     omit_source: bool = False,
     granularity: str | None = None,
     include_style_contract: bool = True,
+    length_hint: tuple[int, int] | None = None,
 ) -> tuple[str, str]:
     """正文起草/润色提示词：合同在 system，事实/路径/方向/任务在 user，末尾复述。
 
@@ -310,6 +332,29 @@ def build_content_prompt(
 但不要为了长度补充洗漱、吃饭、通勤等无关过程；不要新增事件链之外的关键事件、
 人物或物件；不要自行收尾整条故事，除非当前节点已标记结尾。不要输出标题。"""
 
+    # core 为空时，任务里「结尾落在『结束时状态变化』上」这句硬要求也要改：
+    # 它要求落在一个不存在的落点上，模型只能自由发挥或原地打转。
+    if not (node.core or "").strip():
+        task = task.replace(
+            "结尾落在“结束时状态变化”上。",
+            "本节点未指定结束状态变化，请让局面在这一章自然改变。",
+        )
+        task = task.replace(
+            "不要新增“本节点事件链/结束时状态变化”",
+            "不要新增“本节点事件链”",
+        )
+    if mode != "polish":
+        default_low, default_high = DEFAULT_RANGES.get(
+            effective_granularity, DEFAULT_RANGES["scene"]
+        )
+        if length_hint is not None:
+            low, high = length_hint
+            length_text = f"目标约 {low}–{high} 字（与前几章体量相当）"
+        else:
+            low, high = default_low, default_high
+            length_text = f"目标 {low}–{high} 字"
+        task = _apply_length_target(task, length_text)
+
     summary_note = ""
     if "第三" in active_contract.narrative_voice and re.search(
         r"我(?:们)?", node.summary
@@ -341,6 +386,17 @@ def build_content_prompt(
         if part and part.strip()
     ]
     extra_section = ("\n\n".join(extra_parts) + "\n\n") if extra_parts else ""
+    # 「结束时状态变化」为空时不能硬要求模型落点——作者先写正文、后补核心
+    # 是常态，那句「结尾落在（未填写）上」会让模型自由发挥，甚至原地打转。
+    # 降级成「按事件链推进并让状态自然改变」，同时把任务里的硬要求改掉。
+    core_text = (node.core or "").strip()
+    if core_text:
+        state_line = f"结束时状态变化：{core_text}"
+    else:
+        state_line = (
+            "结束时状态变化：（作者未指定——请按事件链自然推进，"
+            "并让这一章结束时人物/局面的状态与开头不同）"
+        )
     user = f"""{direction_block}{exception_block}{task}
 
 {render_story_facts(project)}
@@ -350,7 +406,7 @@ def build_content_prompt(
 {extra_section}【当前节点】
 标题：{node.title}
 本节点事件链：{node.summary}{summary_note}
-结束时状态变化：{node.core or '（未填写）'}
+{state_line}
 
 附加指令：{instruction or '（无）'}{reminder}"""
     return system, user

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "1.20.0"
+    "version": "1.21.0"
   },
   "paths": {
     "/api/v1/projects": {
@@ -9205,6 +9205,28 @@
             ],
             "title": "Granularity",
             "default": "scene"
+          },
+          "length_mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "fixed"
+            ],
+            "title": "Length Mode",
+            "default": "auto"
+          },
+          "target_chars": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 20000.0,
+                "minimum": 200.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Chars"
           }
         },
         "type": "object",

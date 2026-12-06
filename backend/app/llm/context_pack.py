@@ -48,6 +48,7 @@ from app.llm.context_manifest import (
     estimate_tokens,
     path_id_of,
 )
+from app.llm.length_target import chapter_baseline, target_range
 from app.llm.generation_settings import (
     apply_generation_settings,
     render_generation_settings,
@@ -109,6 +110,8 @@ class ContentContext:
     policy_allowed: dict[str, bool] = field(default_factory=dict)
     # 作者固定的块 id：预算裁剪时让路（但仍受来源硬过滤约束）。
     pinned: set[str] = field(default_factory=set)
+    # 本次生成的目标字数区间（按前几章中位数算出来；没有前文时是档位默认值）。
+    length_target: tuple[int, int] | None = None
 
     @property
     def total_chars(self) -> int:
@@ -148,7 +151,13 @@ def render_fact_block(facts: list[NarrativeFact], path: list[Node]) -> str:
     if not facts:
         return ""
     lines = ["【叙事台账·事实｜当前节点有效】"]
-    lines.extend(_fact_line(fact, path) for fact in facts)
+    for fact in facts:
+        lines.append(_fact_line(fact, path))
+        # 证据原文：事实的 value 是压缩摘要，模型照抄摘要就会失真
+        # （「积木被组成了帆船的样子」压成「组成巨大的帆船」，模型就会写成
+        # 一艘真帆船）。附上原文让模型有据可依。
+        if fact.evidence:
+            lines.append(f"  原文证据：{fact.evidence[:120]}")
     return "\n".join(lines)
 
 
@@ -338,6 +347,7 @@ _POLICY_PARTS: tuple[tuple[str, str], ...] = (
     ("outline", "outline_item"),
     ("chapter_summaries", "summary"),
     ("conversation_handoff", "conversation_handoff"),
+    ("character_cards", "setting_item"),
     ("style_contract", "project"),
     ("current_node", "node"),
     ("intent", "request"),
@@ -347,6 +357,61 @@ _POLICY_PARTS: tuple[tuple[str, str], ...] = (
 
 
 _UNFILTERABLE_PARTS: frozenset[str] = frozenset({"current_node", "intent"})
+
+
+def render_character_cards(
+    session: Session, project: Project, node: Node
+) -> tuple[str, list[dict[str, Any]]]:
+    """P0：与本节点相关的人物设定（角色/描述/性格）。
+
+    为什么必须有这一块：盲评里「人物很一般」的原因是**正文 prompt 里
+    根本没有人物设定**——设定卡只在分镜侧用（llm/context.py 的 _setting_row）。
+    人物塑造只能靠文风合同（常为空）、台账关系和一句话节点，于是评分者
+    扣 R2 是必然的：模型没有依据。
+
+    只取人物卡（场景/道具属于分镜层，进正文会变成第三份不同步的设定），
+    且只取与本节点有关的：正文里出现过的人 + 目标节点的当事人。
+    """
+    from app.models import SettingItem
+
+    rows = session.scalars(
+        select(SettingItem).where(
+            SettingItem.project_id == project.id,
+            SettingItem.type == "character",
+        )
+    ).all()
+    if not rows:
+        return "", []
+
+    names = [item.name for item in rows]
+    text_hints = " ".join(
+        [node.title or "", node.summary or "", node.core or "", node.content or ""]
+    )
+    relevant = [
+        item
+        for item in rows
+        if item.name and item.name in text_hints
+    ]
+    # 目标节点没点名任何人时，给全部人物卡（通常只有一两个主角）。
+    chosen = relevant or rows[:3]
+    if not chosen:
+        return "", []
+
+    lines = ["【人物设定】"]
+    refs: list[dict[str, Any]] = []
+    for item in chosen:
+        detail = " ".join(
+            part
+            for part in (item.role or "", item.description or "")
+            if str(part).strip()
+        )
+        if not detail:
+            continue
+        lines.append(f"- {item.name}：{detail}")
+        refs.append({"type": "setting_item", "name": item.name})
+    if len(lines) == 1:
+        return "", []
+    return "\n".join(lines), refs
 
 
 def _policy_allowed(policy: ContextPolicy | None) -> dict[str, bool]:
@@ -550,9 +615,27 @@ def build_content_context(
     summaries_text, summary_refs = render_chapter_summaries(
         session, active_path, node
     )
+    # P0：人物设定（正文里此前完全没有人物信息来源）。
+    character_cards_text, character_cards_refs = render_character_cards(
+        session, project, node
+    )
     # C1：策略判定先算好，user 与 manifest 都以此为准；pin 只覆盖预算。
     allowed = _policy_allowed(policy)
     pinned = set(policy.author_pins) if policy is not None else set()
+    # 篇幅：按前几章的中位数给目标区间（盲评里固定 1000–1800 导致注水）。
+    target_index = next(
+        (i for i, item in enumerate(active_path) if item.id == node.id),
+        len(active_path),
+    )
+    baseline = chapter_baseline(
+        [(item.content or "") for item in active_path[:target_index]]
+    )
+    length_low, length_high = target_range(
+        granularity=resolved_settings.granularity,
+        length_mode=resolved_settings.length_mode,
+        fixed_chars=resolved_settings.target_chars,
+        baseline=baseline,
+    )
     path_id = path_id_of([item.id for item in active_path])
 
     def build_user_for(
@@ -579,6 +662,7 @@ def build_content_context(
                 ("ledger_overlay", overlay_text),
                 ("outline", outline_text),
                 ("conversation_handoff", handoff_text or ""),
+                ("character_cards", character_cards_text),
                 (
                     "chapter_summaries",
                     summaries_text if summaries_on else "",
@@ -604,6 +688,7 @@ def build_content_context(
             omit_source=omit_source,
             granularity=resolved_settings.granularity,
             include_style_contract=allowed.get("style_contract", True),
+            length_hint=(length_low, length_high),
         )
         if include_settings:
             assembled = apply_generation_settings(
@@ -651,6 +736,7 @@ def build_content_context(
         adjacent_block="",
         granularity=resolved_settings.granularity,
         include_style_contract=allowed.get("style_contract", True),
+        length_hint=(length_low, length_high),
     )[0]
 
     path_facts_text = render_path_facts(active_path, node.id)
@@ -800,6 +886,19 @@ def build_content_context(
             source_refs=[],
         ),
         ContextBlock(
+            id="character_cards",
+            priority=0,
+            label="人物设定",
+            text=character_cards_text,
+            source="setting_items",
+            kind=KIND_CANON,
+            source_type="setting_item",
+            path_id=path_id,
+            dropped=not character_cards_text,
+            reason=REASON_EMPTY if not character_cards_text else REASON_INCLUDED,
+            source_refs=character_cards_refs,
+        ),
+        ContextBlock(
             id="current_node",
             priority=0,
             label="当前节点",
@@ -877,6 +976,8 @@ def build_content_context(
         # 没有摘要就不留一个空块：空块的 reason 只能写 empty_source，
         # 那会把「还没生成」和「被预算丢掉」混成同一个样子。
         blocks = [block for block in blocks if block.id != "chapter_summaries"]
+    if not character_cards_text:
+        blocks = [block for block in blocks if block.id != "character_cards"]
     if not handoff_text:
         # 同理：没有交接就不注入一个空块。
         blocks = [block for block in blocks if block.id != "conversation_handoff"]
@@ -962,6 +1063,7 @@ def build_content_context(
         chapter_summaries_text=summaries_text,
         policy_allowed=allowed,
         pinned=pinned,
+        length_target=(length_low, length_high),
     )
 
 

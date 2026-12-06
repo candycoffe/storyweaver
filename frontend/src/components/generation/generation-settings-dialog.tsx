@@ -107,7 +107,11 @@ function GenerationSettingsForm({
   const { override, setOverride, clearOverride } = useGenerationSettingsActions()
   const initial: GenerationSettings =
     override ??
-    project.generation_settings ?? { granularity: 'scene' }
+    project.generation_settings ?? {
+      granularity: 'scene',
+      length_mode: 'auto',
+      target_chars: null,
+    }
 
   const [constraints, setConstraints] = useState(constraintText(initial))
   const [granularity, setGranularity] = useState<
@@ -141,6 +145,9 @@ function GenerationSettingsForm({
       reference_text: referenceText.trim() || null,
       reference_node_ids: nodeIds,
       granularity,
+      // 篇幅模式不在这个弹窗里编辑：沿用初始值，避免保存设置时被悄悄重置。
+      length_mode: initial.length_mode ?? 'auto',
+      target_chars: initial.target_chars ?? null,
     }
   }
 
@@ -260,12 +267,12 @@ function GenerationSettingsForm({
                 {
                   value: 'scene',
                   label: '场景式',
-                  hint: '约 1000–1800 字',
+                  hint: '约为前文的 0.8–1.2 倍'
                 },
                 {
                   value: 'mixed',
                   label: '混合',
-                  hint: '800–1400 字',
+                  hint: '约为前文的 0.7–1.0 倍'
                 },
               ] as const
             ).map((item) => (
@@ -284,10 +291,10 @@ function GenerationSettingsForm({
         </div>
         <p className="text-xs text-muted-foreground">
           {granularity === 'scene'
-            ? '场景式：一个完整场景，约 1000–1800 字，按 2–4 个节拍展开。'
+            ? '场景式：一个完整场景，篇幅约为前几章的 0.8–1.2 倍（没有前文时 1000–1800 字），按 2–4 个节拍展开。写完事件链就收，不按字数注水。'
             : granularity === 'mixed'
-              ? '混合：按节点需要混合概述与场景，约 800–1400 字。'
-              : '概述式：2–5 句短稿，约 400–700 字，只推进事件。'}
+              ? '混合：按节点需要混合概述与场景，篇幅约为前几章的 0.7–1.0 倍（没有前文时 800–1400 字）。'
+              : '概述式：2–5 句短稿，篇幅约为前几章的 0.5–0.7 倍（没有前文时 400–700 字），只推进事件。'}
         </p>
       </section>
 
