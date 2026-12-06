@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Bot,
   CircleStop,
+  FileText,
   History,
   Loader2,
   MessageSquareText,
@@ -35,8 +36,10 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 
+import { AgentHandoffDialog } from './agent-handoff-dialog'
 import { ConversationHistory } from './conversation-history'
 import { ContextSnapshotToggle } from './context-snapshot-panel'
+import { SnapshotDiffToggle } from './snapshot-diff-panel'
 import { ProposalCard } from './proposal-card'
 import { RunTimeline } from './run-timeline'
 
@@ -92,6 +95,7 @@ export function AgentPanel({
   const [goal, setGoal] = useState('')
   const [clarification, setClarification] = useState('')
   const [historyOpen, setHistoryOpen] = useState(false)
+  const [handoffOpen, setHandoffOpen] = useState(false)
   const [conversationId, setConversationId] = useState<string | null>(() =>
     window.localStorage.getItem(agentConversationStorageKey(projectId)),
   )
@@ -436,6 +440,8 @@ export function AgentPanel({
               projectId={projectId}
               runId={visibleRun.id}
             />
+            {/* 上下文变化：两次生成到底差在哪；只有一次快照时说明为什么比不了。 */}
+            <SnapshotDiffToggle projectId={projectId} runId={visibleRun.id} />
             {visibleRun.status === 'waiting_for_user' ? (
               <div className="space-y-2 rounded-lg border border-warning/35 bg-warning-soft/55 p-3">
                 <p className="text-xs font-medium text-warning-foreground">需要你确认一个创作方向</p>
@@ -514,6 +520,14 @@ export function AgentPanel({
                   继续运行
                 </Button>
               ) : null}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setHandoffOpen(true)}
+              >
+                <FileText />
+                交接单
+              </Button>
               {!active ? (
                 <Button
                   size="sm"
@@ -533,6 +547,12 @@ export function AgentPanel({
         )}
         {error ? <p className="text-xs text-destructive">{error}</p> : null}
       </div>
+      <AgentHandoffDialog
+        projectId={projectId}
+        runId={visibleRun?.id ?? null}
+        open={handoffOpen}
+        onOpenChange={setHandoffOpen}
+      />
     </aside>
   )
 }

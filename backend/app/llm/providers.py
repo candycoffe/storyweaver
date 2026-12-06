@@ -316,6 +316,19 @@ class FakeProvider:
                     "并留下一个尚未解释的细节。"
                 )
             }
+        elif task == "agent_handoff":
+            # 交接单：结构固定，内容只复述「做过什么、还没定什么」。
+            # fake 也要覆盖这条，否则 E2E 里交接对话框只能测到回退态。
+            payload = {
+                "goal": "假交接：接着上一轮把这一章写下去",
+                "confirmed": [
+                    "读取了目标章节与当前路径",
+                    "生成并检查过一份草稿",
+                ],
+                "open": ["草稿还在提案里，作者没有确认"],
+                "rejected": [],
+                "next_steps": ["先确认或拒绝提案，再决定这一章要不要重写"],
+            }
         elif task == "premise_draft":
             payload = {
                 "logline": "假草稿：主角想守住那间旧书店，但有人拿旧事要挟他。",

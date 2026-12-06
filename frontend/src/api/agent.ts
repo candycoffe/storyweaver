@@ -7,9 +7,12 @@ import type {
   AgentConversation,
   AgentConversationDetail,
   AgentConversationList,
+  AgentHandoff,
+  AgentHandoffSave,
   AgentProposal,
   AgentProposalApply,
   AgentRun,
+  AgentSnapshotDiff,
   AgentTurn,
 } from './types'
 
@@ -299,3 +302,83 @@ export function useContextSnapshot(
   })
 }
 
+
+/** C3：两次快照对比（块级新增 / 删除 / 变化）。默认比较本轮最后两次。 */
+export function useRunSnapshotDiff(
+  projectId: string,
+  runId: string | null,
+  against?: string | null,
+) {
+  return useQuery({
+    queryKey: [
+      'projects',
+      projectId,
+      'agent',
+      'run',
+      runId,
+      'diff',
+      against ?? 'auto',
+    ] as const,
+    queryFn: () =>
+      apiFetch<AgentSnapshotDiff>(
+        `/projects/${projectId}/agent/runs/${runId}/snapshots/diff` +
+          (against ? `?against=${encodeURIComponent(against)}` : ''),
+      ),
+    enabled: Boolean(projectId && runId),
+    // 快照数量随生成变化，且 409 是「快照不够两次」这种正常状态，
+    // 不能靠重试解决：每次展开都重新问一次。
+    staleTime: 0,
+    retry: false,
+  })
+}
+
+/** C3：已保存的交接；没有则返回 null（不是空对象）。 */
+export function useRunHandoff(projectId: string, runId: string | null) {
+  return useQuery({
+    queryKey: [ 'projects', projectId, 'agent', 'run', runId, 'handoff' ] as const,
+    queryFn: () =>
+      apiFetch<AgentHandoff | null>(
+        `/projects/${projectId}/agent/runs/${runId}/handoff`,
+      ),
+    enabled: Boolean(projectId && runId),
+    // 交接是否失效取决于「正文现在是什么」，不取决于时间：全局 30s 缓存
+    // 会让作者改完稿再打开仍显示「来源仍有效」，那是错的。
+    staleTime: 0,
+    retry: false,
+  })
+}
+
+/** 生成交接草稿：只返回内容，不落库（作者点保存才写）。 */
+export function useGenerateRunHandoff(projectId: string) {
+  return useMutation({
+    mutationFn: (input: { runId: string; useModel: boolean }) =>
+      apiFetch<AgentHandoff>(
+        `/projects/${projectId}/agent/runs/${input.runId}:handoff`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ use_model: input.useModel }),
+        },
+      ),
+  })
+}
+
+/** 保存作者改过的交接；来源 hash 由后端按当前正文重算。 */
+export function useSaveRunHandoff(projectId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: { runId: string; payload: AgentHandoffSave }) =>
+      apiFetch<AgentHandoff>(
+        `/projects/${projectId}/agent/runs/${input.runId}/handoff`,
+        {
+          method: 'PUT',
+          body: JSON.stringify(input.payload),
+        },
+      ),
+    onSuccess: (handoff, input) => {
+      queryClient.setQueryData(
+        [ 'projects', projectId, 'agent', 'run', input.runId, 'handoff' ] as const,
+        handoff,
+      )
+    },
+  })
+}

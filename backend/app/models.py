@@ -688,6 +688,12 @@ class AgentRun(Base):
     # 保存——用户点完发送后界面上看不到任何回答，只有一个「已完成」。这是
     # 真实用户会直接撞上的功能缺陷。
     final_answer: Mapped[Optional[str]] = mapped_column(Text)
+    # 跨 Run 交接摘要（方案 §4.4 第 10 步 / C3）。存 JSON：目标、已确认、
+    # 未决、已拒绝、下一步、来源 hash 与生成方式。
+    #
+    # 为什么存列而不是新表：一条 Run 只有一份「交接」，作者改完覆盖即可；
+    # 开表会多一套 CRUD，却换不来任何查询能力。旧库由 init_db 补列。
+    handoff_json: Mapped[Optional[str]] = mapped_column(Text)
     error_code: Mapped[Optional[str]] = mapped_column(Text)
     error_message: Mapped[Optional[str]] = mapped_column(Text)
     started_at: Mapped[Optional[str]] = mapped_column(Text)

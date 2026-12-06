@@ -3,23 +3,9 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 
 import type { ContextBlock } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
+// 文案单独放常量模块：组件文件只导出组件，热更新才不会整页刷新。
+import { REASON_LABELS } from '@/lib/context-reasons'
 import { cn } from '@/lib/utils'
-
-/**
- * 稳定 reason code → 中文说明。
- *
- * 后端只写代码（`dropped_by_budget` 等），中文留在这里：文案改动不需要
- * 迁移数据，也不会把展示语混进审计记录。未收录的代码原样显示，方便
- * 后端新增原因时前端不至于显示空白。
- */
-const REASON_LABELS: Record<string, string> = {
-  included: '已注入',
-  dropped_by_budget: '可删预算不足',
-  excluded_by_author: '作者排除',
-  out_of_policy_scope: '超出本次范围',
-  empty_source: '来源为空',
-  truncated_by_limit: '已截断',
-}
 
 const KIND_LABELS: Record<string, string> = {
   canon: '设定',

@@ -16,6 +16,7 @@ from app.models import (
     AgentRunStep,
     utc_now_iso,
 )
+from app.schemas import GenerationMeta
 
 
 class ConversationCreate(BaseModel):
@@ -334,4 +335,105 @@ def run_to_read(
         finished_at=run.finished_at,
         created_at=run.created_at,
     )
+
+
+# --- C3：跨 Run 交接摘要（方案 §4.4 第 10 步） -----------------------------
+
+
+class HandoffSourceRead(BaseModel):
+    """一条来源：当时读的是哪个章节的哪一版。
+
+    status 只在读取已保存的交接时才有值：current / changed / deleted / unknown。
+    unknown 是「记录里没有 hash，无从比对」，不能当成有效。
+    """
+
+    node_id: str | None = None
+    node_title: str | None = None
+    revision_id: str | None = None
+    content_hash: str | None = None
+    status: str | None = None
+
+
+class AgentHandoffRead(BaseModel):
+    version: str = "handoff-v1"
+    run_id: str | None = None
+    goal: str
+    confirmed: list[str] = Field(default_factory=list)
+    open: list[str] = Field(default_factory=list)
+    rejected: list[str] = Field(default_factory=list)
+    next_steps: list[str] = Field(default_factory=list)
+    # model / deterministic：内容是谁写的。deterministic 时 fallback_reason 说明原因。
+    generator: str = "deterministic"
+    fallback_reason: str | None = None
+    notes: list[str] = Field(default_factory=list)
+    sources: list[HandoffSourceRead] = Field(default_factory=list)
+    # saved=false 表示这是刚生成、还没保存的草稿（预览阶段）。
+    saved: bool = False
+    created_at: str | None = None
+    saved_at: str | None = None
+    # True 表示来源正文已变；None 表示无法判定（没有来源或无从比对）。
+    stale: bool | None = None
+    # 供「复制」按钮直接使用；排版只在服务端定义一份。
+    markdown: str | None = None
+    meta: GenerationMeta | None = None
+
+
+class AgentHandoffGenerate(BaseModel):
+    # 默认调模型：方案 §4.4 为交接预留了 1 次调用与 2000 tokens。
+    # 关掉是作者主动选择（省钱/不想联网），响应里会写明。
+    use_model: bool = True
+
+
+class AgentHandoffSave(BaseModel):
+    """作者改完的版本；来源与 hash 由服务端重算，作者不能手改。"""
+
+    goal: str = Field(min_length=1, max_length=500)
+    confirmed: list[str] = Field(default_factory=list, max_length=32)
+    open: list[str] = Field(default_factory=list, max_length=32)
+    rejected: list[str] = Field(default_factory=list, max_length=32)
+    next_steps: list[str] = Field(default_factory=list, max_length=32)
+    notes: list[str] = Field(default_factory=list, max_length=32)
+    generator: str = Field(default="model", max_length=32)
+    fallback_reason: str | None = Field(default=None, max_length=64)
+    created_at: str | None = Field(default=None, max_length=64)
+
+
+# --- C3：上下文快照对比（方案 §4.7） ---------------------------------------
+
+
+class SnapshotBlockDiffRead(BaseModel):
+    id: str
+    label: str
+    source_type: str | None = None
+    kind: str | None = None
+    priority: int | None = None
+    status: str
+    # content / reason / dropped / chars：变化发生在哪一层。
+    changed_fields: list[str] = Field(default_factory=list)
+    # 缺 content_hash 时只能按字数与注入状态判断，不能声称原文相同。
+    hash_available: bool = True
+    base: dict[str, Any] | None = None
+    target: dict[str, Any] | None = None
+
+
+class SnapshotRefRead(BaseModel):
+    id: str
+    run_id: str
+    node_id: str | None = None
+    created_at: str
+    context_fingerprint: str
+    trigger: str | None = None
+
+
+class SnapshotDiffRead(BaseModel):
+    run_id: str
+    # same_run / cross_run / explicit：这次到底拿哪两份在比。
+    scope: str
+    base: SnapshotRefRead
+    target: SnapshotRefRead
+    fingerprint_changed: bool = False
+    legacy: bool = False
+    totals: dict[str, int] = Field(default_factory=dict)
+    blocks: list[SnapshotBlockDiffRead] = Field(default_factory=list)
+    notes: list[str] = Field(default_factory=list)
 

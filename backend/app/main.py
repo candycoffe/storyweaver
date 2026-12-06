@@ -22,6 +22,7 @@ from app.errors import (
 )
 from app.routers import (
     agent,
+    agent_handoff,
     attachments,
     backup,
     beats,
@@ -125,6 +126,7 @@ api.include_router(shots.router)
 api.include_router(export.router)
 api.include_router(ledger.router)
 api.include_router(agent.router)
+api.include_router(agent_handoff.router)
 api.include_router(search.router)
 api.include_router(backup.router)
 

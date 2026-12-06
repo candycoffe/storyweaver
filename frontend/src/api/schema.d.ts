@@ -1906,6 +1906,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/agent/runs/{run_id}/snapshots/diff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Diff Run Snapshots
+         * @description 比较本轮相邻两次上下文快照差在哪。
+         *
+         *     默认拿本轮最后两次；本轮只有一次时和同一项目更早的一次比（通常是
+         *     上一轮 Run）——作者想知道的是「这次和上次到底差在哪」，不是「本轮只有
+         *     一份所以没法比」。用 `against` 可以指定基准快照。
+         */
+        get: operations["diff_run_snapshots_api_v1_projects__project_id__agent_runs__run_id__snapshots_diff_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/agent/proposals/{proposal_id}:apply": {
         parameters: {
             query?: never;
@@ -1934,6 +1958,50 @@ export interface paths {
         put?: never;
         /** Reject Proposal */
         post: operations["reject_proposal_api_v1_projects__project_id__agent_proposals__proposal_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/runs/{run_id}:handoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Handoff
+         * @description 生成交接草稿：默认用一次模型调用，失败或额度不足改确定性草稿。
+         */
+        post: operations["generate_handoff_api_v1_projects__project_id__agent_runs__run_id__handoff_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/runs/{run_id}/handoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Handoff
+         * @description 读已保存的交接；没有就返回 null（前端据此显示「还没生成」）。
+         */
+        get: operations["get_handoff_api_v1_projects__project_id__agent_runs__run_id__handoff_get"];
+        /**
+         * Save Handoff
+         * @description 保存作者改过的交接；来源与 hash 由服务端按当前正文重算。
+         */
+        put: operations["save_handoff_api_v1_projects__project_id__agent_runs__run_id__handoff_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2235,6 +2303,86 @@ export interface components {
              */
             confidence: "fact" | "inferred";
             evidence: components["schemas"]["PatchEvidence"];
+        };
+        /** AgentHandoffGenerate */
+        AgentHandoffGenerate: {
+            /**
+             * Use Model
+             * @default true
+             */
+            use_model: boolean;
+        };
+        /** AgentHandoffRead */
+        AgentHandoffRead: {
+            /**
+             * Version
+             * @default handoff-v1
+             */
+            version: string;
+            /** Run Id */
+            run_id?: string | null;
+            /** Goal */
+            goal: string;
+            /** Confirmed */
+            confirmed?: string[];
+            /** Open */
+            open?: string[];
+            /** Rejected */
+            rejected?: string[];
+            /** Next Steps */
+            next_steps?: string[];
+            /**
+             * Generator
+             * @default deterministic
+             */
+            generator: string;
+            /** Fallback Reason */
+            fallback_reason?: string | null;
+            /** Notes */
+            notes?: string[];
+            /** Sources */
+            sources?: components["schemas"]["HandoffSourceRead"][];
+            /**
+             * Saved
+             * @default false
+             */
+            saved: boolean;
+            /** Created At */
+            created_at?: string | null;
+            /** Saved At */
+            saved_at?: string | null;
+            /** Stale */
+            stale?: boolean | null;
+            /** Markdown */
+            markdown?: string | null;
+            meta?: components["schemas"]["GenerationMeta"] | null;
+        };
+        /**
+         * AgentHandoffSave
+         * @description 作者改完的版本；来源与 hash 由服务端重算，作者不能手改。
+         */
+        AgentHandoffSave: {
+            /** Goal */
+            goal: string;
+            /** Confirmed */
+            confirmed?: string[];
+            /** Open */
+            open?: string[];
+            /** Rejected */
+            rejected?: string[];
+            /** Next Steps */
+            next_steps?: string[];
+            /** Notes */
+            notes?: string[];
+            /**
+             * Generator
+             * @default model
+             */
+            generator: string;
+            /** Fallback Reason */
+            fallback_reason?: string | null;
+            /** Created At */
+            created_at?: string | null;
         };
         /**
          * AllowedConflict
@@ -3122,6 +3270,25 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * HandoffSourceRead
+         * @description 一条来源：当时读的是哪个章节的哪一版。
+         *
+         *     status 只在读取已保存的交接时才有值：current / changed / deleted / unknown。
+         *     unknown 是「记录里没有 hash，无从比对」，不能当成有效。
+         */
+        HandoffSourceRead: {
+            /** Node Id */
+            node_id?: string | null;
+            /** Node Title */
+            node_title?: string | null;
+            /** Revision Id */
+            revision_id?: string | null;
+            /** Content Hash */
+            content_hash?: string | null;
+            /** Status */
+            status?: string | null;
         };
         /** ImportApplyRead */
         ImportApplyRead: {
@@ -5427,6 +5594,78 @@ export interface components {
             start_state?: string | null;
             /** End State */
             end_state?: string | null;
+        };
+        /** SnapshotBlockDiffRead */
+        SnapshotBlockDiffRead: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Source Type */
+            source_type?: string | null;
+            /** Kind */
+            kind?: string | null;
+            /** Priority */
+            priority?: number | null;
+            /** Status */
+            status: string;
+            /** Changed Fields */
+            changed_fields?: string[];
+            /**
+             * Hash Available
+             * @default true
+             */
+            hash_available: boolean;
+            /** Base */
+            base?: {
+                [key: string]: unknown;
+            } | null;
+            /** Target */
+            target?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** SnapshotDiffRead */
+        SnapshotDiffRead: {
+            /** Run Id */
+            run_id: string;
+            /** Scope */
+            scope: string;
+            base: components["schemas"]["SnapshotRefRead"];
+            target: components["schemas"]["SnapshotRefRead"];
+            /**
+             * Fingerprint Changed
+             * @default false
+             */
+            fingerprint_changed: boolean;
+            /**
+             * Legacy
+             * @default false
+             */
+            legacy: boolean;
+            /** Totals */
+            totals?: {
+                [key: string]: number;
+            };
+            /** Blocks */
+            blocks?: components["schemas"]["SnapshotBlockDiffRead"][];
+            /** Notes */
+            notes?: string[];
+        };
+        /** SnapshotRefRead */
+        SnapshotRefRead: {
+            /** Id */
+            id: string;
+            /** Run Id */
+            run_id: string;
+            /** Node Id */
+            node_id?: string | null;
+            /** Created At */
+            created_at: string;
+            /** Context Fingerprint */
+            context_fingerprint: string;
+            /** Trigger */
+            trigger?: string | null;
         };
         /** StepRead */
         StepRead: {
@@ -9725,6 +9964,40 @@ export interface operations {
             };
         };
     };
+    diff_run_snapshots_api_v1_projects__project_id__agent_runs__run_id__snapshots_diff_get: {
+        parameters: {
+            query?: {
+                against?: string | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotDiffRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     apply_proposal_api_v1_projects__project_id__agent_proposals__proposal_id__apply_post: {
         parameters: {
             query?: never;
@@ -9784,6 +10057,110 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProposalRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_handoff_api_v1_projects__project_id__agent_runs__run_id__handoff_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentHandoffGenerate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentHandoffRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_handoff_api_v1_projects__project_id__agent_runs__run_id__handoff_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentHandoffRead"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_handoff_api_v1_projects__project_id__agent_runs__run_id__handoff_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AgentHandoffSave"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgentHandoffRead"];
                 };
             };
             /** @description Validation Error */

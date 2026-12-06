@@ -211,6 +211,15 @@ def init_db(bind: Engine | None = None) -> None:
                         "NOT NULL DEFAULT 0"
                     )
                 )
+        # C3：Run 交接摘要（方案 §4.4 第 10 步）。旧库的 agent_runs 没有这一列。
+        if "agent_runs" in tables:
+            run_columns = {
+                column["name"] for column in inspector.get_columns("agent_runs")
+            }
+            if "handoff_json" not in run_columns:
+                connection.execute(
+                    text("ALTER TABLE agent_runs ADD COLUMN handoff_json TEXT")
+                )
         # 方案 §4.6 / §9.2：快照摘录副本与保留状态。
         if "agent_context_snapshots" in tables:
             snapshot_columns = {

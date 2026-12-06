@@ -25,6 +25,7 @@ from app.agent.transcript import (
 from app.agent.schemas import (
     ContextSnapshotList,
     ContextSnapshotRead,
+    SnapshotDiffRead,
     ContinueRun,
     ConversationCreate,
     ConversationDetailRead,
@@ -60,7 +61,7 @@ from app.revisions import unpin_revision
 from app.llm.context_manifest import SCOPE_TARGET_PATH, ContextPolicy
 from app.path_service import compute_path_to_node
 from app.services.agent_save import ProposalApplication, apply_content_proposal
-from app.services import ledger_sync
+from app.services import ledger_sync, snapshot_diff
 
 router = APIRouter(tags=["agent"])
 
@@ -495,6 +496,27 @@ def get_context_snapshot(
     return snapshot_to_read(
         snapshot, stale=_snapshot_stale(session, snapshot, project)
     )
+
+
+@router.get(
+    "/projects/{project_id}/agent/runs/{run_id}/snapshots/diff",
+    response_model=SnapshotDiffRead,
+)
+def diff_run_snapshots(
+    project_id: str,
+    run_id: str,
+    against: str | None = None,
+    session: Session = Depends(get_db),
+) -> SnapshotDiffRead:
+    """比较本轮相邻两次上下文快照差在哪。
+
+    默认拿本轮最后两次；本轮只有一次时和同一项目更早的一次比（通常是
+    上一轮 Run）——作者想知道的是「这次和上次到底差在哪」，不是「本轮只有
+    一份所以没法比」。用 `against` 可以指定基准快照。
+    """
+    run = _run(session, project_id, run_id)
+    base, target, scope = snapshot_diff.resolve_pair(session, run, against)
+    return SnapshotDiffRead(**snapshot_diff.diff(base, target, scope=scope))
 
 
 @router.post(

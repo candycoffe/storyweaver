@@ -115,6 +115,14 @@ export type AgentTurn = components['schemas']['TurnRead']
 /** C1：一次草稿生成的上下文快照；blocks 与正文预览的清单同结构。 */
 export type AgentContextSnapshot = components['schemas']['ContextSnapshotRead']
 export type AgentContextSnapshotList = components['schemas']['ContextSnapshotList']
+/** C3：两次快照的块级差异（新增 / 删除 / 变化 / 未变 / 判不出）。 */
+export type AgentSnapshotDiff = components['schemas']['SnapshotDiffRead']
+export type AgentSnapshotBlockDiff = components['schemas']['SnapshotBlockDiffRead']
+export type AgentSnapshotRef = components['schemas']['SnapshotRefRead']
+/** C3：跨 Run 交接摘要；saved=false 是预览，stale 表示来源正文已变。 */
+export type AgentHandoff = components['schemas']['AgentHandoffRead']
+export type AgentHandoffSource = components['schemas']['HandoffSourceRead']
+export type AgentHandoffSave = components['schemas']['AgentHandoffSave']
 
 /** 12.11 收尾：补丁事件未落到正文时，后端返回的可读事件。 */
 export interface UnappliedPatchEvent {
