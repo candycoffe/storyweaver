@@ -1,0 +1,143 @@
+/**
+ * C3：Agent 的上下文快照对比与交接单。
+ *
+ * 验三件事，每件都是「只有界面上做一次才会暴露」的：
+ *   1. 只有一次快照时，界面说清楚为什么比不了，而不是给一份「没有变化」；
+ *   2. 有上一轮后，能看到块级的增 / 删 / 改；
+ *   3. 交接单生成 → 改 → 保存 → 改正文后立刻标「来源已变」。
+ *
+ * 全程 fake provider：要验的是「保存没保存、失效没失效」，不是文学质量。
+ */
+'use strict'
+
+const { runSpec, openPage } = require('../lib/harness.cjs')
+
+runSpec('agent-handoff', async ({ base, api, browser, checks }) => {
+  const { check } = checks
+
+  const project = await api.json('/projects', 'POST', { title: 'E2E 交接' })
+  if (project.status !== 201) throw new Error('建项目失败 ' + JSON.stringify(project))
+  const projectId = project.body.id
+
+  const node = await api.json('/projects/' + projectId + '/nodes', 'POST', {
+    title: '第一章',
+    summary: '开端',
+    core: '推进',
+    content: '雨从钟楼落下。'.repeat(80),
+  })
+  if (node.status !== 201) throw new Error('建节点失败 ' + JSON.stringify(node))
+  const nodeId = node.body.id
+
+  const { page, failedRequests, unexpectedConsole } = await openPage(browser)
+  const ui = page
+
+  await ui.goto(base + '/projects/' + projectId + '/tree', { waitUntil: 'networkidle' })
+  await ui.locator('.react-flow__node').first().waitFor({ timeout: 20000 })
+
+  // --- 第一轮 ---
+  await ui.getByRole('button', { name: '打开创作 Agent' }).click()
+  const goalInput = ui.getByPlaceholder(/例如：按当前大纲续写第一章/)
+  await goalInput.waitFor({ timeout: 15000 })
+  await goalInput.fill('续写第一章，保留铜铃线索')
+  await ui.getByRole('button', { name: '开始任务' }).click()
+  await ui.getByText('已完成', { exact: true }).first().waitFor({ timeout: 60000 })
+  check('第一轮任务完成', true)
+
+  // --- 只有一份快照：说明比不了，而不是假装没变化 ---
+  await ui.getByRole('button', { name: /上下文变化/ }).click()
+  await ui.getByText(/第一次上下文快照/).first().waitFor({ timeout: 20000 })
+  check('单次快照说明为什么不能比', true)
+
+  // --- 第二轮：与上一轮对比 ---
+  await ui.getByRole('button', { name: '新任务' }).click()
+  await goalInput.waitFor({ timeout: 15000 })
+  await goalInput.fill('再写一版，改成倒叙开头')
+  await ui.getByRole('button', { name: '开始任务' }).click()
+  await ui.getByText('已完成', { exact: true }).first().waitFor({ timeout: 60000 })
+  check('第二轮任务完成', true)
+
+  await ui.getByRole('button', { name: /上下文变化/ }).click()
+  await ui.getByText('与上一轮任务对比').waitFor({ timeout: 20000 })
+  check('有上一轮后给出对比', true)
+  const stats = await ui
+    .getByText(/新增 \d+ · 移除 \d+ · 变化 \d+ · 未变 \d+/)
+    .first()
+    .innerText()
+  check('显示块级增减统计', stats.includes('新增'), stats)
+
+  // --- 交接单：空态 → 不调模型生成 → 改 → 保存 ---
+  await ui.getByRole('button', { name: '交接单' }).click()
+  let dialog = ui.locator('dialog[open]')
+  await dialog.getByText('还没有交接单').waitFor({ timeout: 15000 })
+  check('未生成时显示空态', true)
+
+  await dialog.getByRole('button', { name: '不调模型，直接用执行记录' }).click()
+  await dialog.getByPlaceholder('这一轮要完成什么').waitFor({ timeout: 20000 })
+  check('草稿标为执行记录整理', (await dialog.getByText('执行记录整理').count()) >= 1)
+  const goalValue = await dialog.getByPlaceholder('这一轮要完成什么').inputValue()
+  check('草稿带回本轮目标', goalValue.includes('倒叙'), goalValue)
+
+  await dialog.getByPlaceholder('这一轮要完成什么').fill('交接：另一版开头')
+  await dialog.getByRole('button', { name: '保存' }).click()
+  await dialog
+    .getByText('已保存。下一轮任务可以照这份交接继续。')
+    .waitFor({ timeout: 20000 })
+  check('保存成功', true)
+  check('保存后来源仍有效', (await dialog.getByText('来源仍有效').count()) >= 1)
+
+  // --- 关掉再开：读到保存过的版本，而不是重新生成的 ---
+  await ui.keyboard.press('Escape')
+  await ui.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 15000 })
+  await ui.getByRole('button', { name: '交接单' }).click()
+  dialog = ui.locator('dialog[open]')
+  await dialog.getByPlaceholder('这一轮要完成什么').waitFor({ timeout: 20000 })
+  check(
+    '重新打开读到保存版本',
+    (await dialog.getByPlaceholder('这一轮要完成什么').inputValue()) === '交接：另一版开头',
+  )
+
+  // --- 改正文 → 来源已变 ---
+  const patched = await api.json('/nodes/' + nodeId, 'PATCH', {
+    content: '雨停了。'.repeat(60),
+  })
+  if (patched.status !== 200) throw new Error('改正文失败 ' + JSON.stringify(patched))
+
+  await ui.keyboard.press('Escape')
+  await ui.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 15000 })
+  await ui.getByRole('button', { name: '交接单' }).click()
+  dialog = ui.locator('dialog[open]')
+  await dialog.getByText('来源已变').waitFor({ timeout: 20000 })
+  check('改正文后标来源已变', true)
+
+  // --- 接口口径与界面一致 ---
+  const conversations = await api('/projects/' + projectId + '/agent/conversations')
+  const conversationId = conversations.body.items[0].id
+  const detail = await api(
+    '/projects/' + projectId + '/agent/conversations/' + conversationId,
+  )
+  const runs = detail.body.runs
+  check('两轮 Run 都在', runs.length >= 2, String(runs.length))
+
+  const latest =
+    runs.find((run) => String(run.user_goal).includes('倒叙')) || runs[runs.length - 1]
+  const handoff = await api(
+    '/projects/' + projectId + '/agent/runs/' + latest.id + '/handoff',
+  )
+  check(
+    '接口里交接已保存并判为失效',
+    Boolean(handoff.body) && handoff.body.saved === true && handoff.body.stale === true,
+    String(handoff.body && handoff.body.stale),
+  )
+
+  const diff = await api(
+    '/projects/' + projectId + '/agent/runs/' + latest.id + '/snapshots/diff',
+  )
+  check('接口里对比是跨轮', Boolean(diff.body) && diff.body.scope === 'cross_run', String(diff.body && diff.body.scope))
+  check(
+    '接口里对比包含块级结果',
+    Boolean(diff.body) && Array.isArray(diff.body.blocks) && diff.body.blocks.length > 0,
+  )
+
+  check('非预期 console 错误为 0', unexpectedConsole().length === 0, unexpectedConsole().join(' | '))
+  check('失败请求为 0', failedRequests.length === 0, failedRequests.join(' | '))
+})
