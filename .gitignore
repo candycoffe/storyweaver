@@ -57,7 +57,7 @@ backend/tests/eval/盲评材料/
 # 盲评包：含 _答案键.json（编号→来源映射）。一旦入库，任何人 clone 下来
 # 都能看到哪份是机器写的，盲评就废了。脚本可重建，且 rebuild 前必须 --force，
 # 不会误删已填的评分表而不提示。
-backend/tests/eval/盲评包/
+backend/tests/eval/盲评包*/
 
 # 台账覆盖率诊断产物（scripts/probe_ledger_coverage.py 重建）
 backend/tests/eval/ledger_probe.json
