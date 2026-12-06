@@ -122,14 +122,18 @@
   - **节拍卡数据契约（2026-12-06 补齐方案 S2 缺口）**：原方案只写「后续再为章节增加场景/节拍清单」，没有字段定义与验收标准——先补契约，再实现。
     - **实体**：`beat_cards`，挂在**节点**上（章节 = 节点）。一张卡 = 一行：**类型 + 一句话 + 可选补充 + 状态**。
     - **字段**：`id` / `project_id` / `node_id` / `order_index`（追加时排末尾）/ `kind`（scene 场景 / beat 节拍 / info 信息 / turn 转折 / conflict 冲突 / hook 钩子）/ `title`（≤60 字）/ `detail`（≤300 字）/ `status`（planned 计划 / done 已写 / skipped 略过）/ `source`（ai / human）/ `created_at` / `updated_at`。
-    - **边界**：①节拍卡**不进正文 prompt**，不参与冲突检测与质量门禁——它是作者自己的规划视图，**不把规划变成约束**；②节点删除 → 外键级联删卡，项目删除同理；③新表必须登记进备份的冻结表清单 `PROJECT_TABLES`，否则备份静默漏数据；④不改 `schema_version`（新表走 `create_all`，版本号只记迁移）。
+    - **边界**：①节拍卡**不进正文 prompt**，不参与冲突检测与质量门禁——它是作者自己的规划视图，**不把规划变成约束**；②节点删除 → 外键级联删卡，项目删除同理；③新表必须登记进备份的冻结表清单 `PROJECT_TABLES`，否则备份静默漏数据；④不改 `schema_version`：新表由 `init_db` 里的 `Base.metadata.create_all` 自动建出，版本号只记需要搬数据或改约束的迁移——旧库打开后 `beat_cards` 会直接出现，无需 ALTER。
     - **接口**：`GET/POST /projects/{id}/nodes/{node_id}/beats`、`PATCH/DELETE /projects/{id}/beats/{beat_id}`；跨项目的节点或卡片一律 404。
     - **验收**：①手写可增删改，刷新后仍在；②顺序按 `order_index`，追加在末尾；③标题留空或超长 → 422；④节点删除后卡一起没了；⑤卡出现在项目备份里（冻结表清单断言）；⑥**节拍卡不影响正文生成结果**（本期只规划，不进 prompt）。
-  - **实施状态（v1.8.0）：节拍卡手写链路已落地。**
-    - 后端：`models.BeatCard`、`schemas`（`BeatCardCreate/Update/Read`、`BeatList`）、`services/beats.py`、`routers/beats.py`（4 个端点）；新表登记进 `PROJECT_TABLES`（顺序与 `Base.metadata.sorted_tables` 一致）。
-    - 前端：`api/beats.ts` + `components/tree/beat-cards.tsx`；节点详情里紧跟「所属大纲」下方——加卡、改状态、删卡，空态有提示。
-    - 测试：`backend/tests/test_beats.py` 9 条；浏览器 E2E `e2e/specs/beats.cjs` 13 项。
-    - **未做**：AI 生成节拍卡（预览 → 勾选 → 应用）、节拍卡进交接包、`detail` 的界面编辑（后端已存字段）、跨章节移动节拍。
+  - **实施状态（v1.9.0）：节拍卡完整落地。** 手写链路随 v1.8.0 发布，其余（导出、`detail` 编辑、AI 生成、顺序调整、窄侧栏适配）在 v1.9.0 补齐。
+    - 后端：`models.BeatCard`、`schemas`（`BeatCardCreate/Update/Read`、`BeatList`、生成与应用契约）、`services/beats.py`、`routers/beats.py`（4 个作者端点 + 2 个 AI 端点）、`llm/beats.py`（提示词）；新表登记进 `PROJECT_TABLES`（顺序与 `Base.metadata.sorted_tables` 一致）。
+    - 前端：`api/beats.ts` + `components/tree/beat-cards.tsx` + `components/tree/beat-generate-dialog.tsx`；节点详情里紧跟「所属大纲」下方——加卡（含补充）、改状态、编辑标题与补充、删卡、AI 生成，空态有提示。
+    - **导出（方案 §3.3「支持导出」）**：Markdown 导出与 JSON 导出（`story.beats`）都带上节拍卡，交接包 `story.md` 同样带，`manifest.counts.beats` 记张数；口径与「只导当前路径」一致——不在当前路径上的节点，它的卡不进包。
+    - **AI 生成按「先预览、再应用」**：`beats:generate` 只返回预览，一条都不写库；`beats:apply` 落作者勾选的条目，**来源不由客户端决定**——单卡创建端点固定 `human`，应用端点固定 `ai`；注意应用端点收的是客户端提交的条目，它标的是「经 AI 生成流程落库」，不是内容来源的证明。模型返回的不合格条目（类型不认识、标题为空、超长）跳过并记进 `warnings`，不静默吞掉。
+    - **顺序可调（2026-12-06 补）**：`POST .../beats:reorder` 收**整份顺序**（必须恰好是该节点当前全部卡的 id）。传整份而不是「上移一位」：幂等、可重试，也不怕两端对当前顺序理解不一致。少传一个 id 会让那张卡掉到末尾、多传一个说明前端拿的是过期列表——两种都直接拒绝（409 `BEAT_ORDER_STALE`），重复 id 报 422 `BEAT_ORDER_INVALID`。落库后 `order_index` 归一化为 0..n-1，不留空洞；导出跟着新顺序走。界面每张卡有「上移 / 下移」，首末位按钮各自禁用。
+    - **窄侧栏适配（2026-12-06 走查发现）**：节点详情侧栏最窄 280px，节拍卡原来把「徽标 + 标题 + 状态 + 编辑 + 删除」挤在一行，标题被压成一个字、补充文字溢出 93px。改成两行结构（标题独占一行可换行、状态与操作另起一行 `flex-wrap`）；同一次走查还发现**正文字段那排按钮**（设为样例 / AI 起草 / 润色 / 改选中段）在 280px 下横向溢出 93px 且是既有缺陷，一并加 `flex-wrap` 修掉。E2E 固化了「280px 下无横向溢出 + 标题仍完整」两条断言。
+    - 测试：`backend/tests/test_beats.py` 9 条 + `test_beats_export.py` 5 条 + `test_beats_generate.py` 7 条 + `test_beats_reorder.py` 6 条 + `test_beats_legacy.py` 1 条（drop 表后实测 `init_db` 会补建）；浏览器 E2E `e2e/specs/beats.cjs` 29 项。
+    - **未做**：节拍卡进交接包的故事线视图、跨章节移动节拍、节拍卡与大纲条目的联动、AI 生成前的写作方向选择。
 
 ### 3.4 长篇故事线与连续性视图
 
