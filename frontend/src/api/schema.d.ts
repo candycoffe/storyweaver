@@ -549,6 +549,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/{node_id}/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Summary
+         * @description 读最近一条摘要；没有就返回 null（前端据此显示「未生成」）。
+         */
+        get: operations["get_summary_api_v1_nodes__node_id__summary_get"];
+        put?: never;
+        /**
+         * Generate Summary
+         * @description 生成章节摘要；同一份正文已生成过就直接复用（不调模型）。
+         */
+        post: operations["generate_summary_api_v1_nodes__node_id__summary_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/import:text:preview": {
         parameters: {
             query?: never;
@@ -5988,6 +6012,45 @@ export interface components {
             /** Check */
             check: string;
         };
+        /**
+         * SummaryGenerateRead
+         * @description 生成结果：摘要 + 是否复用了同 hash 的旧摘要（复用不调模型）。
+         */
+        SummaryGenerateRead: {
+            summary: components["schemas"]["SummaryRead"];
+            /**
+             * Reused
+             * @default false
+             */
+            reused: boolean;
+            /** Warnings */
+            warnings?: string[];
+            meta?: components["schemas"]["GenerationMeta"] | null;
+        };
+        /**
+         * SummaryRead
+         * @description 一条章节摘要。status=stale 表示正文已变、这条只是上一版。
+         */
+        SummaryRead: {
+            /** Id */
+            id: string;
+            /** Node Id */
+            node_id: string;
+            /** Summary */
+            summary: string;
+            /** Status */
+            status: string;
+            /** Source Hash */
+            source_hash: string;
+            /** Revision Id */
+            revision_id?: string | null;
+            /** Source Refs */
+            source_refs?: {
+                [key: string]: unknown;
+            }[];
+            /** Created At */
+            created_at: string;
+        };
         /** SupersedeFactOperation */
         SupersedeFactOperation: {
             /**
@@ -7178,6 +7241,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StorylineRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_summary_api_v1_nodes__node_id__summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryRead"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_summary_api_v1_nodes__node_id__summary_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryGenerateRead"];
                 };
             };
             /** @description Validation Error */

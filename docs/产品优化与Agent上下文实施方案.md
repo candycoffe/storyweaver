@@ -601,6 +601,16 @@ RAG 是 L1/L2 的取证机制，不是独立的故事记忆系统。检索只提
 - **依赖：** C1、已有版本 API。
 - **验收：** 正文变化后摘要变 stale；精确细节 trace 必须含 read_source 且 revision 正确；计入摘要生成/重试/维护成本后完整任务费用或 token 改善 ≥20%，盲评质量和事实一致性不退化。
 
+- **实施状态（v1.15.0）：后端已落地；前端入口与检索接入未做。**
+  - 表 `node_summaries`（`node_id` / `revision_id` / `source_hash` / `summary` / `source_refs_json` / `status`），登记进 `PROJECT_TABLES` 与建表清单；新表走 `create_all`，不动 `schema_version`。
+  - 端点：`GET /nodes/{id}/summary`（读最近一条，含 stale；没有返回 null）与 `POST /nodes/{id}/summary`（生成）。
+  - **同 hash 复用**：同一份正文重复点生成直接返回旧记录（`reused=true`、`meta=null`），不重复调模型——两次生成给不同摘要会让作者以为稿子改了。
+  - **正文一变立刻 stale**：`content_save` 的两条保存路径（gate / background）在 `record_revision` 之后同一事务里调 `summaries.mark_stale`，不出现「正文已更新、摘要还 active」的窗口；旧记录保留，作者能回看上一版。
+  - **长度分档**（方案 §4.5）：≤1500 字 120–180；1501–4000 字 180–300；更长 240–360。正文不足 200 字拒绝（`SUMMARY_CONTENT_TOO_SHORT`），摘要比正文长没有意义。
+  - **不冒充 Canon**：摘要是派生内容，不写正文、不写版本、不进台账；检索接入时用 `source_type=summary`（待做）。
+  - 测试：`backend/tests/test_summaries.py` 8 条（分档边界、短正文拒绝、同 hash 复用、正文变更转 stale 且旧记录保留、不动正文与版本、未生成返回 null、404、mark_stale 只碰 active）。
+  - **未做**：故事线页的摘要展示（生成 / 未生成 / 已过期）与检索接入；「后台队列 + 每项目每日 10 次限流」按本地单用户场景暂不做，手动触发即可。
+
 #### C3：Run 快照 Diff 与任务交接（4–6 PD，P1）
 
 - **输入：** AgentMessage、RunStep、context snapshots、source refs。
