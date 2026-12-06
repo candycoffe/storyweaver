@@ -136,6 +136,28 @@ runSpec('storyline', async ({ base, api, browser, checks }) => {
   check('岔路事实带「其他分支」标注', (await ui.getByText(/（其他分支）/).count()) >= 1)
   await offPathToggle.uncheck()
 
+  // 三组筛选 chips：切换后只留对应面板
+  const filterCount = await ui.getByRole('button', { name: /^(全部|按大纲|按人物事实|按伏笔)$/ }).count()
+  check('筛选 chips 齐全', filterCount === 4, `${filterCount} 个`)
+
+  await ui.getByRole('button', { name: '按大纲', exact: true }).click()
+  check('按大纲后隐藏事实面板', (await ui.getByText(/有效事实与关系/).count()) === 0)
+  check('按大纲后仍显示大纲覆盖', await ui.getByText('大纲覆盖').isVisible())
+
+  await ui.getByRole('button', { name: '按人物事实', exact: true }).click()
+  check('按人物事实后隐藏大纲面板', (await ui.getByText('大纲覆盖').count()) === 0)
+  check(
+    '按人物事实仍显示事实面板',
+    (await ui.getByText(/有效事实与关系/).count()) >= 1,
+  )
+
+  await ui.getByRole('button', { name: '按伏笔', exact: true }).click()
+  check('按伏笔后只留伏笔面板', (await ui.getByText(/未回收伏笔/).count()) >= 1)
+  check('按伏笔后隐藏事实面板', (await ui.getByText(/有效事实与关系/).count()) === 0)
+
+  await ui.getByRole('button', { name: '全部', exact: true }).click()
+  check('回到全部后四个面板都在', (await ui.getByText('大纲覆盖').count()) >= 1)
+
   // 按角色筛选：只留这个人的事实与关系
   const roleChip = ui.getByRole('button', { name: /按角色筛选/ }).first()
   const chipCount = await ui.getByRole('button', { name: /按角色筛选/ }).count()
