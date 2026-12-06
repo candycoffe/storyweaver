@@ -417,25 +417,21 @@ def _off_branch_context(client, session_factory):
     inside_row = session.get(Node, inside["id"])
     assert run is not None and project_row is not None and inside_row is not None
     path = compute_path_to_node(session, project_row, inside_row)
-    return session, project_row, run, path, outside["id"]
+    return session, project_row, run, path, outside["id"], inside["id"]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="方案 §4 C1 待决策：read_source 不校验策略路径，范围外分支正文照读不误（2026-12-06 实测）",
-)
-def test_read_source_refuses_node_outside_policy_path(
+def test_read_source_warns_when_node_outside_policy_path(
     client, session_factory
 ) -> None:
-    """期望语义：scope=target_path 时，读策略路径之外的节点应被拒绝或至少告警。
+    """R8（用户选 A）：越界读允许，但必须在 warnings 里看得见。
 
-    2026-12-06 实测：read_source 直接返回范围外分支的正文，warnings 为空；
-    而同一层级的 search_story 遇到越界会记一条「显式越界」的 warning——
-    两个工具口径不一致，审计里看不出这次读越了界。
+    与 `search_story` 同口径：越界是模型的主动行为，硬拦会打断「去别的
+    分支找线索」这类合理动作；但审计必须能查出这次读越了界——2026-12-06
+    实测时这里返回正文且 warnings 为空，与 search_story 口径不一致。
     """
     from app.agent.tools import ReadArgs, ToolContext, read_source
 
-    session, project_row, run, path, outside_id = _off_branch_context(
+    session, project_row, run, path, outside_id, _ = _off_branch_context(
         client, session_factory
     )
     try:
@@ -443,8 +439,61 @@ def test_read_source_refuses_node_outside_policy_path(
             ReadArgs(node_id=outside_id),
             ToolContext(session=session, project=project_row, run=run, path=path),
         )
-        assert result["status"] != "success" or result.get("warnings")
-        assert "范围外正文标记" not in (result.get("data") or {}).get("content", "")
+        # 允许读：内容照常返回。
+        assert result["status"] == "success"
+        assert "范围外正文标记" in result["data"]["content"]
+        # 但必须留痕，且结构与 search_story 一致（warnings 里能看到越界）。
+        assert result["warnings"], result["warnings"]
+        assert "路径之外" in result["warnings"][0]
+        assert result["data"]["cross_scope"] is True
+    finally:
+        session.close()
+
+
+def test_read_source_silent_inside_policy_path(client, session_factory) -> None:
+    """路径内的读不能出现越界告警：否则告警会变成噪音，等于没告警。"""
+    from app.agent.tools import ReadArgs, ToolContext, read_source
+
+    session, project_row, run, path, _, inside_id = _off_branch_context(
+        client, session_factory
+    )
+    try:
+        result = read_source(
+            ReadArgs(node_id=inside_id),
+            ToolContext(session=session, project=project_row, run=run, path=path),
+        )
+        assert result["status"] == "success"
+        assert result["warnings"] == []
+        assert result["data"]["cross_scope"] is False
+    finally:
+        session.close()
+
+
+def test_story_state_and_snapshot_warn_outside_path(
+    client, session_factory
+) -> None:
+    """两个只读工具同口径：越界也要留痕，不能只有 read_source 记。"""
+    from app.agent.tools import (
+        SnapshotArgs,
+        StateArgs,
+        ToolContext,
+        get_project_snapshot,
+        get_story_state,
+    )
+
+    session, project_row, run, path, outside_id, _ = _off_branch_context(
+        client, session_factory
+    )
+    try:
+        context = ToolContext(
+            session=session, project=project_row, run=run, path=path
+        )
+        state = get_story_state(StateArgs(node_id=outside_id), context)
+        assert state["warnings"], state["warnings"]
+        assert state["data"]["cross_scope"] is True
+
+        snapshot = get_project_snapshot(SnapshotArgs(node_id=outside_id), context)
+        assert snapshot["warnings"], snapshot["warnings"]
     finally:
         session.close()
 

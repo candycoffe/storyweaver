@@ -264,6 +264,8 @@ def _record_context_snapshot(
 
 def get_project_snapshot(args: SnapshotArgs, context: ToolContext) -> dict[str, Any]:
     node = _context_node(context, args.node_id)
+    policy = run_policy(context, node)
+    cross_scope = _outside_policy_path(node, policy)
     path = _context_path(context, node)
     facts, relations, events = ledger.collect_valid(
         context.session, context.project.id, path, node.id
@@ -298,9 +300,30 @@ def get_project_snapshot(args: SnapshotArgs, context: ToolContext) -> dict[str, 
             },
         },
         "source_refs": [_ref_node(node)],
-        "warnings": [],
+        "warnings": [_out_of_scope_warning(node)] if cross_scope else [],
         "error": None,
     }
+
+
+def _outside_policy_path(node: Node, policy: ContextPolicy) -> bool:
+    """节点是否在本次策略允许的路径之外。
+
+    与 `search_story` 的判定同源（`policy.all_path_ids()` 交集）：越界读是
+    模型主动行为，允许但必须让作者在 warnings 里看得见，否则审计里查不出
+    「这次读越了界」。
+    """
+    allowed = set(policy.all_path_ids())
+    if not allowed:
+        # 策略没有路径信息时无法判断越界，按不越界处理（旧 Run 兼容）。
+        return False
+    return node.id not in allowed
+
+
+def _out_of_scope_warning(node: Node) -> str:
+    return (
+        f"读取了目标路径之外的章节「{node.title}」（node_id={node.id}）；"
+        "内容仅作参考，引用前需确认所属分支"
+    )
 
 
 def search_story(args: SearchArgs, context: ToolContext) -> dict[str, Any]:
@@ -367,11 +390,17 @@ def search_story(args: SearchArgs, context: ToolContext) -> dict[str, Any]:
 
 def read_source(args: ReadArgs, context: ToolContext) -> dict[str, Any]:
     node = _context_node(context, args.node_id)
+    policy = run_policy(context, node)
+    cross_scope = _outside_policy_path(node, policy)
     text = node.content or ""
     chunk = text[args.start : args.start + args.limit]
     return {
         "status": "success",
-        "summary": f"读取「{node.title}」第 {args.start}-{args.start + len(chunk)} 字",
+        "summary": (
+            f"读取路径外「{node.title}」第 {args.start}-{args.start + len(chunk)} 字"
+            if cross_scope
+            else f"读取「{node.title}」第 {args.start}-{args.start + len(chunk)} 字"
+        ),
         "data": {
             "node_id": node.id,
             "title": node.title,
@@ -380,15 +409,18 @@ def read_source(args: ReadArgs, context: ToolContext) -> dict[str, Any]:
             "end": args.start + len(chunk),
             "total_chars": len(text),
             "content_hash": content_hash(text),
+            "cross_scope": cross_scope,
         },
         "source_refs": [_ref_node(node)],
-        "warnings": [],
+        "warnings": [_out_of_scope_warning(node)] if cross_scope else [],
         "error": None,
     }
 
 
 def get_story_state(args: StateArgs, context: ToolContext) -> dict[str, Any]:
     node = _context_node(context, args.node_id)
+    policy = run_policy(context, node)
+    cross_scope = _outside_policy_path(node, policy)
     path = _context_path(context, node)
     facts, relations, events = ledger.collect_valid(
         context.session, context.project.id, path, node.id
@@ -401,9 +433,10 @@ def get_story_state(args: StateArgs, context: ToolContext) -> dict[str, Any]:
             "facts": render_fact_block(facts, path),
             "relations": render_relation_block(relations, path, events=events, node=node),
             "events": render_event_block(events, path, node=node),
+            "cross_scope": cross_scope,
         },
         "source_refs": [_ref_node(node)],
-        "warnings": [],
+        "warnings": [_out_of_scope_warning(node)] if cross_scope else [],
         "error": None,
     }
 
