@@ -527,6 +527,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/storyline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Storyline
+         * @description 当前分支的长篇故事线：路径、大纲覆盖、有效事实/关系、未回收伏笔。
+         *
+         *     只读，且**不推断时间线**：每条事实与伏笔带着自己的来源节点，没有来源就空着。
+         */
+        get: operations["get_storyline_api_v1_projects__project_id__storyline_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/tree": {
         parameters: {
             query?: never;
@@ -5415,6 +5437,232 @@ export interface components {
             /** Opening Candidates */
             opening_candidates?: components["schemas"]["NodeRead"][];
         };
+        /** StorylineCountsRead */
+        StorylineCountsRead: {
+            /**
+             * Nodes
+             * @default 0
+             */
+            nodes: number;
+            /**
+             * Nodes Without Content
+             * @default 0
+             */
+            nodes_without_content: number;
+            /**
+             * Outline Items
+             * @default 0
+             */
+            outline_items: number;
+            /**
+             * Uncovered Outline Items
+             * @default 0
+             */
+            uncovered_outline_items: number;
+            /**
+             * Facts
+             * @default 0
+             */
+            facts: number;
+            /**
+             * Inferred Facts
+             * @default 0
+             */
+            inferred_facts: number;
+            /**
+             * Off Path Facts
+             * @default 0
+             */
+            off_path_facts: number;
+            /**
+             * Relations
+             * @default 0
+             */
+            relations: number;
+            /**
+             * Open Events
+             * @default 0
+             */
+            open_events: number;
+            /**
+             * Due Events
+             * @default 0
+             */
+            due_events: number;
+            /**
+             * Off Path Events
+             * @default 0
+             */
+            off_path_events: number;
+        };
+        /**
+         * StorylineEventRead
+         * @description 一条未回收伏笔。`state` 是 planned / planted，`due` 表示已到计划回收点。
+         */
+        StorylineEventRead: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** State */
+            state: string;
+            /** Description */
+            description: string;
+            /** Keywords */
+            keywords?: string[];
+            /** Planted Node */
+            planted_node?: string | null;
+            /** Planted Index */
+            planted_index?: number | null;
+            /** Planned Reveal Node */
+            planned_reveal_node?: string | null;
+            /** Planned Reveal Index */
+            planned_reveal_index?: number | null;
+            /**
+             * Review Count
+             * @default 0
+             */
+            review_count: number;
+            /**
+             * Due
+             * @default false
+             */
+            due: boolean;
+            /**
+             * On Path
+             * @default true
+             */
+            on_path: boolean;
+        };
+        /**
+         * StorylineFactRead
+         * @description 一条有效事实。`confidence` 区分已确认与推断——推断必须让作者看见。
+         */
+        StorylineFactRead: {
+            /** Id */
+            id: string;
+            /** Subject Name */
+            subject_name: string;
+            /** Predicate */
+            predicate: string;
+            /** Value */
+            value: string;
+            /** Confidence */
+            confidence: string;
+            /** Valid From Node */
+            valid_from_node?: string | null;
+            /** Valid From Index */
+            valid_from_index?: number | null;
+            /**
+             * Evidence
+             * @default
+             */
+            evidence: string;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+            /**
+             * On Path
+             * @default true
+             */
+            on_path: boolean;
+        };
+        /**
+         * StorylineNodeRead
+         * @description 路径上的一个节点：序号、是否有正文、归属哪条大纲。
+         */
+        StorylineNodeRead: {
+            /** Id */
+            id: string;
+            /** Index */
+            index: number;
+            /** Title */
+            title: string;
+            /** Summary */
+            summary: string;
+            /** Has Content */
+            has_content: boolean;
+            /** Outline Index */
+            outline_index?: number | null;
+            /** Outline Text */
+            outline_text?: string | null;
+        };
+        /**
+         * StorylineOutlineRead
+         * @description 一条大纲 + 覆盖了几个节点。`covered=False` 说明这一条还没写到。
+         */
+        StorylineOutlineRead: {
+            /** Id */
+            id: string;
+            /** Index */
+            index: number;
+            /** Text */
+            text: string;
+            /** Node Count */
+            node_count: number;
+            /** Covered */
+            covered: boolean;
+        };
+        /**
+         * StorylineRead
+         * @description 长篇故事线（方案 §3.4）：只读，全部来自现有大纲/树/台账。
+         *
+         *     这里**不推断任何时间轴**：每条事实与伏笔都带着它自己记录的来源节点；
+         *     没有来源的就不编，宁可空着。方案把「自动推断时间线造成错误确定性」
+         *     列为这一节的主要风险。
+         */
+        StorylineRead: {
+            /** Path */
+            path?: components["schemas"]["StorylineNodeRead"][];
+            /** Outline */
+            outline?: components["schemas"]["StorylineOutlineRead"][];
+            /** Facts */
+            facts?: components["schemas"]["StorylineFactRead"][];
+            /** Relations */
+            relations?: components["schemas"]["StorylineRelationRead"][];
+            /** Events */
+            events?: components["schemas"]["StorylineEventRead"][];
+            counts?: components["schemas"]["StorylineCountsRead"];
+        };
+        /** StorylineRelationRead */
+        StorylineRelationRead: {
+            /** Id */
+            id: string;
+            /** A Name */
+            a_name: string;
+            /** B Name */
+            b_name: string;
+            /**
+             * Surface
+             * @default
+             */
+            surface: string;
+            /**
+             * True Relation
+             * @default
+             */
+            true_relation: string;
+            /**
+             * Facade
+             * @default false
+             */
+            facade: boolean;
+            /** Known By */
+            known_by?: {
+                [key: string]: boolean;
+            };
+            /** Valid From Node */
+            valid_from_node?: string | null;
+            /** Valid From Index */
+            valid_from_index?: number | null;
+            /**
+             * On Path
+             * @default true
+             */
+            on_path: boolean;
+        };
         /** StyleAuditRead */
         StyleAuditRead: {
             /** Primary */
@@ -6751,6 +6999,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PremiseDraftRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_storyline_api_v1_projects__project_id__storyline_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorylineRead"];
                 };
             };
             /** @description Validation Error */

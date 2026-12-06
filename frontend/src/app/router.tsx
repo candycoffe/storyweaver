@@ -11,6 +11,7 @@ import { ProjectListPage } from '@/pages/project-list-page'
 import { SearchPage } from '@/pages/search-page'
 import { SetupPage } from '@/pages/setup-page'
 import { ShotsPage } from '@/pages/shots-page'
+import { StorylinePage } from '@/pages/storyline-page'
 import { TreePage } from '@/pages/tree-page'
 
 import { AppShell } from './app-shell'
@@ -29,6 +30,7 @@ export const router = createBrowserRouter(
         { path: 'manuscript', element: <ManuscriptPage /> },
         { path: 'ledger', element: <LedgerPage /> },
         { path: 'search', element: <SearchPage /> },
+        { path: 'storyline', element: <StorylinePage /> },
         { path: 'bible', element: <BiblePage /> },
         { path: 'shots', element: <ShotsPage /> },
         { path: 'export', element: <ExportPage /> },

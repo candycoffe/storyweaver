@@ -482,6 +482,111 @@ class OutlineList(BaseModel):
 
 
 
+
+
+# --- 3.4 长篇故事线（只读）------------------------------------------------
+
+
+class StorylineNodeRead(BaseModel):
+    """路径上的一个节点：序号、是否有正文、归属哪条大纲。"""
+
+    id: str
+    index: int
+    title: str
+    summary: str
+    has_content: bool
+    outline_index: int | None = None
+    outline_text: str | None = None
+
+
+class StorylineOutlineRead(BaseModel):
+    """一条大纲 + 覆盖了几个节点。`covered=False` 说明这一条还没写到。"""
+
+    id: str
+    index: int
+    text: str
+    node_count: int
+    covered: bool
+
+
+class StorylineFactRead(BaseModel):
+    """一条有效事实。`confidence` 区分已确认与推断——推断必须让作者看见。"""
+
+    id: str
+    subject_name: str
+    predicate: str
+    value: str
+    confidence: str
+    valid_from_node: str | None = None
+    valid_from_index: int | None = None
+    evidence: str = ""
+    source: str = ""
+    # 来源是否在当前路径上。为 False 时前端默认不显示——
+    # 但**不删除**：`ledger.valid_at_node` 故意让跨分支的旧事实继续有效，
+    # 视图要做的是标出来而不是替它判断失效。
+    on_path: bool = True
+
+
+class StorylineRelationRead(BaseModel):
+    id: str
+    a_name: str
+    b_name: str
+    surface: str = ""
+    true_relation: str = ""
+    facade: bool = False
+    known_by: dict[str, bool] = Field(default_factory=dict)
+    valid_from_node: str | None = None
+    valid_from_index: int | None = None
+    on_path: bool = True
+
+
+class StorylineEventRead(BaseModel):
+    """一条未回收伏笔。`state` 是 planned / planted，`due` 表示已到计划回收点。"""
+
+    id: str
+    kind: str
+    state: str
+    description: str
+    keywords: list[str] = Field(default_factory=list)
+    planted_node: str | None = None
+    planted_index: int | None = None
+    planned_reveal_node: str | None = None
+    planned_reveal_index: int | None = None
+    review_count: int = 0
+    due: bool = False
+    on_path: bool = True
+
+
+class StorylineCountsRead(BaseModel):
+    nodes: int = 0
+    nodes_without_content: int = 0
+    outline_items: int = 0
+    uncovered_outline_items: int = 0
+    facts: int = 0
+    inferred_facts: int = 0
+    off_path_facts: int = 0
+    relations: int = 0
+    open_events: int = 0
+    due_events: int = 0
+    off_path_events: int = 0
+
+
+class StorylineRead(BaseModel):
+    """长篇故事线（方案 §3.4）：只读，全部来自现有大纲/树/台账。
+
+    这里**不推断任何时间轴**：每条事实与伏笔都带着它自己记录的来源节点；
+    没有来源的就不编，宁可空着。方案把「自动推断时间线造成错误确定性」
+    列为这一节的主要风险。
+    """
+
+    path: list[StorylineNodeRead] = Field(default_factory=list)
+    outline: list[StorylineOutlineRead] = Field(default_factory=list)
+    facts: list[StorylineFactRead] = Field(default_factory=list)
+    relations: list[StorylineRelationRead] = Field(default_factory=list)
+    events: list[StorylineEventRead] = Field(default_factory=list)
+    counts: StorylineCountsRead = Field(default_factory=StorylineCountsRead)
+
+
 # --- 灵感花园（方案 §3.2）------------------------------------------------
 
 # 一张卡只放一个念头：短句、碎片都行，但别在里面写整段故事。

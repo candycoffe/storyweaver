@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "1.10.0"
+    "version": "1.11.0"
   },
   "paths": {
     "/api/v1/projects": {
@@ -1637,6 +1637,49 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PremiseDraftRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/storyline": {
+      "get": {
+        "tags": [
+          "storyline"
+        ],
+        "summary": "Get Storyline",
+        "description": "当前分支的长篇故事线：路径、大纲覆盖、有效事实/关系、未回收伏笔。\n\n只读，且**不推断时间线**：每条事实与伏笔带着自己的来源节点，没有来源就空着。",
+        "operationId": "get_storyline_api_v1_projects__project_id__storyline_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorylineRead"
                 }
               }
             }
@@ -15331,6 +15374,440 @@
         ],
         "title": "StoryTreeRead",
         "description": "整棵树 + 当前路径（设计说明 5.2 `GET /projects/{id}/tree`）。"
+      },
+      "StorylineCountsRead": {
+        "properties": {
+          "nodes": {
+            "type": "integer",
+            "title": "Nodes",
+            "default": 0
+          },
+          "nodes_without_content": {
+            "type": "integer",
+            "title": "Nodes Without Content",
+            "default": 0
+          },
+          "outline_items": {
+            "type": "integer",
+            "title": "Outline Items",
+            "default": 0
+          },
+          "uncovered_outline_items": {
+            "type": "integer",
+            "title": "Uncovered Outline Items",
+            "default": 0
+          },
+          "facts": {
+            "type": "integer",
+            "title": "Facts",
+            "default": 0
+          },
+          "inferred_facts": {
+            "type": "integer",
+            "title": "Inferred Facts",
+            "default": 0
+          },
+          "off_path_facts": {
+            "type": "integer",
+            "title": "Off Path Facts",
+            "default": 0
+          },
+          "relations": {
+            "type": "integer",
+            "title": "Relations",
+            "default": 0
+          },
+          "open_events": {
+            "type": "integer",
+            "title": "Open Events",
+            "default": 0
+          },
+          "due_events": {
+            "type": "integer",
+            "title": "Due Events",
+            "default": 0
+          },
+          "off_path_events": {
+            "type": "integer",
+            "title": "Off Path Events",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "StorylineCountsRead"
+      },
+      "StorylineEventRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keywords"
+          },
+          "planted_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planted Node"
+          },
+          "planted_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planted Index"
+          },
+          "planned_reveal_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Reveal Node"
+          },
+          "planned_reveal_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Planned Reveal Index"
+          },
+          "review_count": {
+            "type": "integer",
+            "title": "Review Count",
+            "default": 0
+          },
+          "due": {
+            "type": "boolean",
+            "title": "Due",
+            "default": false
+          },
+          "on_path": {
+            "type": "boolean",
+            "title": "On Path",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "description"
+        ],
+        "title": "StorylineEventRead",
+        "description": "一条未回收伏笔。`state` 是 planned / planted，`due` 表示已到计划回收点。"
+      },
+      "StorylineFactRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "subject_name": {
+            "type": "string",
+            "title": "Subject Name"
+          },
+          "predicate": {
+            "type": "string",
+            "title": "Predicate"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value"
+          },
+          "confidence": {
+            "type": "string",
+            "title": "Confidence"
+          },
+          "valid_from_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From Node"
+          },
+          "valid_from_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From Index"
+          },
+          "evidence": {
+            "type": "string",
+            "title": "Evidence",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "default": ""
+          },
+          "on_path": {
+            "type": "boolean",
+            "title": "On Path",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "subject_name",
+          "predicate",
+          "value",
+          "confidence"
+        ],
+        "title": "StorylineFactRead",
+        "description": "一条有效事实。`confidence` 区分已确认与推断——推断必须让作者看见。"
+      },
+      "StorylineNodeRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "has_content": {
+            "type": "boolean",
+            "title": "Has Content"
+          },
+          "outline_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outline Index"
+          },
+          "outline_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outline Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "index",
+          "title",
+          "summary",
+          "has_content"
+        ],
+        "title": "StorylineNodeRead",
+        "description": "路径上的一个节点：序号、是否有正文、归属哪条大纲。"
+      },
+      "StorylineOutlineRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "node_count": {
+            "type": "integer",
+            "title": "Node Count"
+          },
+          "covered": {
+            "type": "boolean",
+            "title": "Covered"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "index",
+          "text",
+          "node_count",
+          "covered"
+        ],
+        "title": "StorylineOutlineRead",
+        "description": "一条大纲 + 覆盖了几个节点。`covered=False` 说明这一条还没写到。"
+      },
+      "StorylineRead": {
+        "properties": {
+          "path": {
+            "items": {
+              "$ref": "#/components/schemas/StorylineNodeRead"
+            },
+            "type": "array",
+            "title": "Path"
+          },
+          "outline": {
+            "items": {
+              "$ref": "#/components/schemas/StorylineOutlineRead"
+            },
+            "type": "array",
+            "title": "Outline"
+          },
+          "facts": {
+            "items": {
+              "$ref": "#/components/schemas/StorylineFactRead"
+            },
+            "type": "array",
+            "title": "Facts"
+          },
+          "relations": {
+            "items": {
+              "$ref": "#/components/schemas/StorylineRelationRead"
+            },
+            "type": "array",
+            "title": "Relations"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/StorylineEventRead"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/StorylineCountsRead"
+          }
+        },
+        "type": "object",
+        "title": "StorylineRead",
+        "description": "长篇故事线（方案 §3.4）：只读，全部来自现有大纲/树/台账。\n\n这里**不推断任何时间轴**：每条事实与伏笔都带着它自己记录的来源节点；\n没有来源的就不编，宁可空着。方案把「自动推断时间线造成错误确定性」\n列为这一节的主要风险。"
+      },
+      "StorylineRelationRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "a_name": {
+            "type": "string",
+            "title": "A Name"
+          },
+          "b_name": {
+            "type": "string",
+            "title": "B Name"
+          },
+          "surface": {
+            "type": "string",
+            "title": "Surface",
+            "default": ""
+          },
+          "true_relation": {
+            "type": "string",
+            "title": "True Relation",
+            "default": ""
+          },
+          "facade": {
+            "type": "boolean",
+            "title": "Facade",
+            "default": false
+          },
+          "known_by": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "type": "object",
+            "title": "Known By"
+          },
+          "valid_from_node": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From Node"
+          },
+          "valid_from_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Valid From Index"
+          },
+          "on_path": {
+            "type": "boolean",
+            "title": "On Path",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "a_name",
+          "b_name"
+        ],
+        "title": "StorylineRelationRead"
       },
       "StyleAuditRead": {
         "properties": {

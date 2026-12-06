@@ -155,4 +155,13 @@ export type ComboResult = components['schemas']['ComboResult']
 export type PremiseDraft = components['schemas']['PremiseDraft']
 export type PremiseGenerateRead = components['schemas']['PremiseGenerateRead']
 export type PremiseDraftRead = components['schemas']['PremiseDraftRead']
+
+// --- 3.4 长篇故事线（只读） ---
+
+export type Storyline = components['schemas']['StorylineRead']
+export type StorylineNode = components['schemas']['StorylineNodeRead']
+export type StorylineOutline = components['schemas']['StorylineOutlineRead']
+export type StorylineFact = components['schemas']['StorylineFactRead']
+export type StorylineRelation = components['schemas']['StorylineRelationRead']
+export type StorylineEvent = components['schemas']['StorylineEventRead']
 export type BeatGenerateRead = components['schemas']['BeatGenerateRead']
