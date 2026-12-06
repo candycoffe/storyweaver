@@ -469,11 +469,11 @@ def list_run_context(
     """列出一个 Run 产生的全部上下文快照（新的在前）。"""
     _run(session, project_id, run_id)
     project = _project(session, project_id)
-    rows = session.scalars(
-        select(AgentContextSnapshot)
-        .where(AgentContextSnapshot.run_id == run_id)
-        .order_by(AgentContextSnapshot.created_at.desc(), AgentContextSnapshot.id)
-    ).all()
+    # 与对比端点共用同一个顺序：created_at 只到秒，同一秒的两次快照按 uuid
+    # 排会和「先后」相反，导致列表里的 #2 其实比 #1 更早。
+    rows = list(
+        reversed(snapshot_diff.ordered_snapshots(session, run_id=run_id))
+    )
     return ContextSnapshotList(
         items=[
             snapshot_to_read(row, stale=_snapshot_stale(session, row, project))

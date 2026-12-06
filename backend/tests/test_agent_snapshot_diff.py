@@ -95,6 +95,7 @@ def _snapshot(
     fingerprint: str = "fp-1",
     node_id: str | None = None,
     legacy: bool = False,
+    created_at: str | None = None,
 ) -> str:
     with session_factory() as session:
         run = session.get(AgentRun, run_id)
@@ -117,6 +118,9 @@ def _snapshot(
             policy_json="{}",
             trigger="test",
         )
+        if created_at:
+            # 显式写死时间：这条测的就是「同一秒内也分得出先后」。
+            row.created_at = created_at
         session.add(row)
         session.commit()
         return row.id
@@ -219,6 +223,43 @@ def test_diff_reason_only_change_counts_as_changed(
     assert block["base"]["content_hash"] == block["target"]["content_hash"]
     assert body["fingerprint_changed"] is False
     assert body["totals"]["changed"] == 1
+
+
+def test_context_list_orders_same_second_snapshots_by_insertion(
+    client: TestClient, session_factory
+) -> None:
+    """同一秒里的两次快照：列表与对比必须用同一个「先后」。
+
+    created_at 只到秒，按 uuid 主键排会和插入顺序相反；那样上下文检查里
+    编号 #2 的快照其实比 #1 更早，而对比区说「上一次 → 这一次」会换边。
+    """
+    project_id = _project(client)
+    node_id = _node(client, project_id)
+    run_id = _run(client, session_factory, project_id, node_id)
+    same_second = "2026-12-06T00:00:00Z"
+    first = _snapshot(
+        session_factory,
+        run_id,
+        project_id,
+        [_block("current_node", "第一次")],
+        created_at=same_second,
+    )
+    second = _snapshot(
+        session_factory,
+        run_id,
+        project_id,
+        [_block("current_node", "第二次")],
+        created_at=same_second,
+    )
+
+    listed = client.get(
+        f"/api/v1/projects/{project_id}/agent/runs/{run_id}/context"
+    ).json()
+    assert [item["id"] for item in listed["items"]] == [second, first]
+
+    diff = _diff(client, project_id, run_id).json()
+    assert diff["base"]["id"] == first
+    assert diff["target"]["id"] == second
 
 
 def test_diff_needs_two_snapshots(client: TestClient, session_factory) -> None:

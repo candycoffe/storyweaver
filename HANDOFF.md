@@ -15,7 +15,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - **C2（v1.15.0 / v1.16.0）**：`node_summaries` 表 + 生成/读取端点；同 hash 复用不重复调模型；正文保存的两条路径都在同一事务里标 stale；故事线三态徽标、节点详情生成入口、检索命中带 `summary`/`summary_status`（有才带）。
   - **C3（v1.17.0）**：快照 `diff` 端点按块给新增/删除/变化/未变，缺 hash 的旧清单是 `unknown`（不写 `unchanged`）；配对默认本轮最后两次，只有一次时和**上一轮 Run** 比，都没有就 409 而不是假装没变化；顺序用 SQLite rowid（`utc_now_iso` 只到秒，同秒两条会随机翻转）。`agent_runs.handoff_json` 存交接摘要，生成只出草稿、保存走 PUT、读取判失效（`current`/`changed`/`deleted`/`unknown`）；模型失败/额度不足/作者选择都退回确定性草稿并写 `fallback_reason`。**新 Run 引用交接未做**（按 C1 决策不碰 prompt 装配）。
   - **顺手修的两个真实缺陷**：全局 `staleTime: 30_000` 让「改完正文再打开交接」30 秒内仍显示「来源仍有效」→ 两个新查询改 `staleTime: 0`；交接弹窗五个字段必然超过 88vh → 操作行 `sticky bottom-0`，按钮不再被推出滚动区。
-  - 验证（实测）：后端 **832 passed**；前端 build 通过、lint 11 warning（基线持平）；E2E **16 spec / 474 断言**全绿。真实 Provider 的交接质量未验证（用户决定不跑真实评测）。
+  - 验证（实测）：后端 **833 passed**；前端 build 通过、lint 11 warning（基线持平）；E2E **16 spec / 474 断言**全绿。真实 Provider 的交接质量未验证（用户决定不跑真实评测）。
 - **2026-12-09 盲评材料 + 大纲模板（v1.8.0，方案 §9.2 前置 / 3.3 模板部分）**：盲评从「方法已定义、素材能跑」推进到「材料可发、收分能算」——脚本生成 3 份带独立编号的评分包，收到分数后算 Krippendorff α 并出判读；**没有一个分数是我打的**。大纲加四个可选模板（短篇/三幕/悬疑/连载），已有大纲只追加不覆盖。详见下方两条条目。**已提交（v1.8.0 tag）。**
 
 - **2026-12-09 起步入口 + 作品库 + 专注模式（v1.7.0，方案 3.1 / 3.10 / 3.8）**：一轮把方案里三个 P1 前端纵切做完——新建项目时可跳过地选「短篇/长篇」与「带我走一遍/直接开始」，作品库能筛能找能归档，正文页能专注、能开只读参考栏。schema 从 v3 走到 **v5**。详见下方三条条目。
@@ -31,7 +31,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - **两处用例判据写错**（不是 Agent 错）：`retrieve-detail-01` 是检索问答，`create_proposal` 不是正确收尾，`final` 才是；`ambiguity-01` 原写「确认与白头男人的关系」，但原文三句话已说清是伯父，不存在歧义——改为「在告别段落用她的名字呼唤她」，而正典明确她**没有名字**（「没有这个必要」/「取不了」），Agent 正确反问并给出三个可选方案。目标章节改由案例字段 `target_chapter` 显式声明，不再按 id 特判。
   - 结果：**自动结构 20/20**，检索 110 条三层 100%（标准 40 / 难例 45 / 负例 25），关键漏召回 0%；tokens 中位 21,991 / 最大 52,648（旧上限 45,000 会砍掉 3 例），决策中位 6 / 最大 9，工具中位 5 / 最大 8；12 例真实产出提案。
 
-- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **832 passed / 1 skipped / 3 xfailed**（v1.17.0 实测；C3 新增 20 条 = 快照 diff 9 + 交接摘要 11），1 条既有 Starlette/httpx 弃用 warning。
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **833 passed / 1 skipped / 3 xfailed**（v1.17.0 实测；C3 新增 21 条 = 快照 diff 10 + 交接摘要 11），1 条既有 Starlette/httpx 弃用 warning。
 - **浏览器 E2E**：`e2e/` 下 **16 个 spec、474 项断言**，v1.17.0 实测全绿（fake provider + 临时库；`node e2e/run-all.cjs`，需先 `pnpm build`）。
 - **2026-12-06 3.11 完整备份与恢复（v1.5.0）**：从导出页可以下载一个能真正恢复的归档，也能把它恢复回来；与「交接包」明确分成两件事。
   - **归档格式**：`manifest.json` + `data/<table>.jsonl` + `attachments/<相对路径>`，`archive_version = "1.0"`。manifest 带 `format` / `schema_version` / `app_version` / `exported_at` / 逐表 `rows`+`checksum`+`columns` / `omitted_tables` / 附件统计。表清单**冻结**在 `PROJECT_TABLES`（21 张），不随 `Base.metadata` 自动扩大（有测试断言顺序等于 `sorted_tables`），新表必须显式登记，否则备份会静默漏数据。

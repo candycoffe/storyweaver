@@ -43,7 +43,7 @@ STATUS_UNCHANGED = "unchanged"
 STATUS_UNKNOWN = "unknown"
 
 
-def _ordered(
+def ordered_snapshots(
     session: Session,
     *,
     run_id: str | None = None,
@@ -93,7 +93,7 @@ def resolve_pair(
     else:
         base = None
 
-    mine = _ordered(session, run_id=run.id)
+    mine = ordered_snapshots(session, run_id=run.id)
     if not mine:
         raise AppError(
             409,
@@ -117,7 +117,7 @@ def resolve_pair(
     if len(mine) >= 2:
         return mine[-2], target, SCOPE_SAME_RUN
 
-    everything = _ordered(session, project_id=run.project_id)
+    everything = ordered_snapshots(session, project_id=run.project_id)
     position = next(
         (index for index, item in enumerate(everything) if item.id == target.id),
         -1,
