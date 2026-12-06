@@ -601,15 +601,17 @@ RAG 是 L1/L2 的取证机制，不是独立的故事记忆系统。检索只提
 - **依赖：** C1、已有版本 API。
 - **验收：** 正文变化后摘要变 stale；精确细节 trace 必须含 read_source 且 revision 正确；计入摘要生成/重试/维护成本后完整任务费用或 token 改善 ≥20%，盲评质量和事实一致性不退化。
 
-- **实施状态（v1.15.0）：后端已落地；前端入口与检索接入未做。**
+- **实施状态（v1.15.0 后端 / v1.16.0 前端与检索接入）：已落地。**
   - 表 `node_summaries`（`node_id` / `revision_id` / `source_hash` / `summary` / `source_refs_json` / `status`），登记进 `PROJECT_TABLES` 与建表清单；新表走 `create_all`，不动 `schema_version`。
   - 端点：`GET /nodes/{id}/summary`（读最近一条，含 stale；没有返回 null）与 `POST /nodes/{id}/summary`（生成）。
   - **同 hash 复用**：同一份正文重复点生成直接返回旧记录（`reused=true`、`meta=null`），不重复调模型——两次生成给不同摘要会让作者以为稿子改了。
   - **正文一变立刻 stale**：`content_save` 的两条保存路径（gate / background）在 `record_revision` 之后同一事务里调 `summaries.mark_stale`，不出现「正文已更新、摘要还 active」的窗口；旧记录保留，作者能回看上一版。
   - **长度分档**（方案 §4.5）：≤1500 字 120–180；1501–4000 字 180–300；更长 240–360。正文不足 200 字拒绝（`SUMMARY_CONTENT_TOO_SHORT`），摘要比正文长没有意义。
-  - **不冒充 Canon**：摘要是派生内容，不写正文、不写版本、不进台账；检索接入时用 `source_type=summary`（待做）。
-  - 测试：`backend/tests/test_summaries.py` 8 条（分档边界、短正文拒绝、同 hash 复用、正文变更转 stale 且旧记录保留、不动正文与版本、未生成返回 null、404、mark_stale 只碰 active）。
-  - **未做**：故事线页的摘要展示（生成 / 未生成 / 已过期）与检索接入；「后台队列 + 每项目每日 10 次限流」按本地单用户场景暂不做，手动触发即可。
+  - **不冒充 Canon**：摘要是派生内容，不写正文、不写版本、不进台账。检索接入时命中带 `summary` 与 `summary_status`，但 `source_kind` 仍表示命中的是正文还是历史版本——摘要是导航，不是证据。
+  - 测试：`backend/tests/test_summaries.py` 10 条（分档边界、短正文拒绝、同 hash 复用、正文变更转 stale 且旧记录保留、不动正文与版本、未生成返回 null、404、mark_stale 只碰 active、检索带摘要、无摘要时不带字段）；`test_storyline.py` 另加 2 条（三态徽标数据、改正文后 stale）；浏览器 E2E `e2e/specs/summary.cjs` 13 项（未生成 → 生成 → 复用提示 → 故事线徽标 → 改正文变已过期）。
+  - **前端**：故事线页「当前分支」每个节点带徽标——`摘要`（绿）/ `摘要已过期`（黄）/ `未生成摘要`（灰），可用时在标题下带摘要正文；故事线本身仍是只读视图，不提供生成入口。生成放在节点详情（**章节摘要**区：状态徽标 + 「生成摘要 / 重新生成」），同正文复用时提示「正文没变，复用了已有摘要」。
+  - **检索接入**：`search_paths` 在命中确定后一次性批量补摘要（避免逐条查询），`RetrievalMatch.as_dict()` 仅在**有摘要时**带 `summary` / `summary_status`——没有摘要的命中不带这两个字段，免得下游把「没有」当成「空摘要」。不影响命中集合、排序与 §7 的检索门槛。
+  - **未做**：「后台队列 + 每项目每日 10 次限流」按本地单用户场景暂不做，手动触发即可；摘要暂不参与 ContextPack 装配（只做检索导航与界面展示）。
 
 #### C3：Run 快照 Diff 与任务交接（4–6 PD，P1）
 
