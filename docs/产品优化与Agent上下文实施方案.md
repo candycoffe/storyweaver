@@ -142,7 +142,7 @@ flowchart LR
 | 检索 | Agent 有限定路径的关键词检索，含历史版本 | 作者可用的全文检索/安全替换（**v1.5.0 已落地**）；上下文检索评测（**C4 已落地，长篇集已实测**） |
 | 质量 | 已有冲突、lint、语义体检、AI 预览 | 按编辑目标组织检查与局部修改（**v1.6.0 / v1.12.0 已落地**：局部编辑 + 逐段采纳）；Agent 提案打通与诊断模式未做 |
 | Agent | 正文续写纵切、Run/步骤/提案/来源已实现；当前 ContextPack 与 Agent context 有两条装配路径 | 统一 ContextBlock/Assembler，快照和来源可见（**C1 已落地**；「固定来源」UI 未做），按评测扩展检索 |
-| 导出 | Markdown、JSON、交接 ZIP，面向当前路径 | 新增完整项目归档与导入恢复（**备份恢复 v1.5.0 已落地**；TXT/Markdown 导入未做），不与交接包混淆 |
+| 导出 | Markdown、JSON、交接 ZIP，面向当前路径 | 新增完整项目归档与导入恢复（**备份恢复 v1.5.0、TXT/Markdown 导入 v1.14.0 均已落地**），不与交接包混淆 |
 | 项目列表 | 新建、打开、删除，显示节点/镜头数和更新时间 | 状态、标签、筛选、继续上次创作（**v1.7.0 已落地**） |
 
 本期不做：账号/云同步/协作编辑、多 Agent、全面替换 Agent Runtime、强制叙事公式、AI 自动写入正式设定、独立图库/Redis/Postgres。四周约束下只交付选定纵切，不承诺本路线全部完成。
@@ -405,7 +405,7 @@ flowchart LR
 - **风险与应对：** 导入部分成功造成项目损坏；采用临时 SQLite 文件完成迁移与分阶段校验，校验通过后原子切换，失败删除临时文件并保留原库；版本不兼容时禁止静默忽略字段，附件路径做安全校验。
 - **验收：** Manifest 表级行数/checksum 往返一致；损坏/未知 schema 备份不改原库；默认另存为新项目并 remap 全部 ID/FK；交接包与完整备份有清楚区分。
 
-- **实施状态（v1.5.0）：备份恢复已落地，TXT/Markdown 导入未做。**
+- **实施状态（v1.5.0 备份恢复 / v1.14.0 导入）：两半都已落地。**
   - 归档格式 `archive_version = "1.0"`：`manifest.json` + `data/<table>.jsonl` + `attachments/<相对路径>`。manifest 记 `format`（与交接包的 `storyweaver-handoff` 不同）、`schema_version`、`app_version`、`exported_at`、逐表 `rows`/`checksum`/`columns`、`omitted_tables`、附件统计。**表清单冻结在 `PROJECT_TABLES`（21 张）**，不随 `Base.metadata` 自动扩大——新表必须显式加进去，否则备份会静默漏数据；顺序断言等于 `Base.metadata.sorted_tables`。全局表 `app_config` / `applied_migrations` 记入 `GLOBAL_TABLES` 并写明省略理由。
   - **checksum 在 ID remap 之前校验**：恢复会把所有主键换新，remap 之后 hash 必然不同，所以比对只能发生在写入前。
   - **恢复流程**：解析 → 版本/列校验（只接受加列式演进）→ 附件完整性 → 灌进临时 SQLite 并 `PRAGMA foreign_key_check` → 通过后才动真实库。临时库故意 `foreign_keys = OFF` 再统一检查：开着外键插入时第一行坏数据就抛 `FOREIGN KEY constraint failed`，没有行级信息；关掉后能给出 `by_table` 分布和前 10 条 violations。
@@ -413,7 +413,15 @@ flowchart LR
   - **ID remap 覆盖隐式外键**：`projects.active_node_id`、`narrative_facts.subject_id`、`llm_calls.run_id/step_id`、`ledger_sync_jobs.revision_id`、`batch_replace_items.*`、`agent_proposals.base_revision_id`、`revision_pins.ref_id`（多态，按 `reason` 判断指向），以及 JSON 内嵌 ID（`reference_images_json`、`character_ids_json`、`reference_bindings_json`、`source_refs_json`、`payload_json.draft_id`）和附件磁盘路径。漏掉任何一个，恢复出来的项目都会指向已不存在的行。
   - **§9.3 两条硬要求**：①覆盖式恢复**先自动备份**当前状态到 `backups/<project_id>/auto-<stamp>.zip`，备份成功才写入；②`ledger_sync_jobs`/`shot_plan_jobs`/`agent_runs` 的 pending|running|queued 等运行态**不恢复**，一律标为 cancelled 并写明 `LEDGER_SYNC_NOT_RESTORED` / `AGENT_RUN_NOT_RESTORED`，响应里的 `queue_resets` 如实回报条数并在界面提示。理由：旧 job 指向的执行上下文（进程、token 计数、重试计数）不随归档走，把它们标成 running 会让前端永远转圈。
   - 交接包与完整备份**不共用代码路径**：`load_archive()` 遇到交接包直接返回 `BACKUP_FORMAT_MISMATCH` 并说明「交接包是给人读的，不能恢复」。两者在导出页并列展示并附对照表，避免用户拿错。
-  - 未做：TXT/Markdown 导入（方案后半段 P2，归入 S5）。当前 3.11 交付范围是备份与恢复。
+  - **TXT/Markdown 导入已落地（v1.14.0）**：
+    - 两个端点：`POST /projects/{id}/import:text:preview`（上传 → 章节预览，**只解析不写库**）与 `POST .../import:text:apply`（作者确认后的章节整批一个事务）。
+    - 切章规则：Markdown 按 `#{1,3}` 标题；TXT 按 `第N章/节/回` 或 `Chapter N`；都没有时按空行 + 800–1200 字切，并在 `warnings` 明说「请确认章节边界」。单章 20000 字截断、单次最多 100 章，超出都留警告。
+    - **不覆盖现有作品**：只追加——`mode=append` 接到当前路径末端并切过去，`mode=branch` 建成旁支（`status=branch`）且活动路径不变。
+    - **不冒充「保存过」**：导入不写 `node_revisions`，也不排台账同步；响应里 `revisions_created=0` / `ledger_sync_queued=0`，界面明确提示「需要时在正文页手动保存一次」。
+    - 为什么先预览再落库：切章规则对排版很敏感，猜错一次要删一堆节点。
+    - 编码：UTF-8（含 BOM）优先，失败退回 GB18030；都不行给 422 `IMPORT_ENCODING` 而不是猜。
+    - 测试：`backend/tests/test_text_import.py` 11 条；浏览器 E2E `e2e/specs/text-import.cjs` 15 项。
+  - 未做：导入不写版本与台账是设计选择，V2 若要「导入即纳入台账」需要一次显式确认与成本提示。
   - **§9.3 两项附件治理已做（2026-12-06）**：
     - 参考图删除入口：`DELETE /setting-items/{id}/references/{filename}`（`routers/settings.py`）。三道护栏：被镜头引用时默认 409 `REFERENCE_IN_USE` 并列出镜头，`?force=true` 才连绑定一起解除（并把 `order` 补齐）；已锁定（`approved_at`）的镜头即使 `force` 也拒绝；**先提交数据库、再删磁盘**——反过来一旦回滚就会留下指向已删文件的引用。
     - 孤儿附件「先预览、再确认」：`GET /projects/{id}/attachments:orphans`（只读）与 `POST /projects/{id}/attachments:orphans:cleanup`（必须 `confirm=true`，且只删请求里列出的路径）。执行时**重算一次引用集**，预览之后被重新引用的文件跳过并报 `NOW_REFERENCED`；路径穿越、绝对路径、符号链接一律拒绝；删完收掉空目录（不动上传根目录）。
