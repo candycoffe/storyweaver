@@ -156,6 +156,12 @@ export type PremiseDraft = components['schemas']['PremiseDraft']
 export type PremiseGenerateRead = components['schemas']['PremiseGenerateRead']
 export type PremiseDraftRead = components['schemas']['PremiseDraftRead']
 
+// --- 3.11 外部稿件导入 ---
+
+export type ImportChapter = components['schemas']['ImportChapterRead']
+export type ImportPreview = components['schemas']['ImportPreviewRead']
+export type ImportApplyResult = components['schemas']['ImportApplyRead']
+
 // --- 3.4 长篇故事线（只读） ---
 
 export type Storyline = components['schemas']['StorylineRead']

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "1.13.0"
+    "version": "1.14.0"
   },
   "paths": {
     "/api/v1/projects": {
@@ -1680,6 +1680,123 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StorylineRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/import:text:preview": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "summary": "Preview Text Import",
+        "description": "解析上传的稿件并返回章节预览；**不写库**。",
+        "operationId": "preview_text_import_api_v1_projects__project_id__import_text_preview_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(auto|txt|md)$",
+              "default": "auto",
+              "title": "Format"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_preview_text_import_api_v1_projects__project_id__import_text_preview_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreviewRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/import:text:apply": {
+      "post": {
+        "tags": [
+          "import"
+        ],
+        "summary": "Apply Text Import",
+        "description": "把作者确认后的章节整批落成节点链；**一个事务，要么全成要么全不成**。",
+        "operationId": "apply_text_import_api_v1_projects__project_id__import_text_apply_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportApplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportApplyRead"
                 }
               }
             }
@@ -6968,6 +7085,20 @@
         ],
         "title": "Body_inspect_archive_api_v1_archive_inspect_post"
       },
+      "Body_preview_text_import_api_v1_projects__project_id__import_text_preview_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_preview_text_import_api_v1_projects__project_id__import_text_preview_post"
+      },
       "Body_restore_backup_api_v1_projects__project_id__backup_restore_post": {
         "properties": {
           "file": {
@@ -8286,6 +8417,163 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "ImportApplyRead": {
+        "properties": {
+          "node_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Node Ids"
+          },
+          "active_path": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Active Path"
+          },
+          "mode": {
+            "type": "string",
+            "title": "Mode",
+            "default": "append"
+          },
+          "revisions_created": {
+            "type": "integer",
+            "title": "Revisions Created",
+            "default": 0
+          },
+          "ledger_sync_queued": {
+            "type": "integer",
+            "title": "Ledger Sync Queued",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "ImportApplyRead"
+      },
+      "ImportApplyRequest": {
+        "properties": {
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ImportChapterInput"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Chapters"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "append",
+              "branch"
+            ],
+            "title": "Mode",
+            "default": "append"
+          }
+        },
+        "type": "object",
+        "required": [
+          "chapters"
+        ],
+        "title": "ImportApplyRequest",
+        "description": "作者确认后的章节与挂载方式。`mode=append` 接当前路径，`branch` 另起旁支。"
+      },
+      "ImportChapterInput": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 20000,
+            "minLength": 1,
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "content"
+        ],
+        "title": "ImportChapterInput"
+      },
+      "ImportChapterRead": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "chars": {
+            "type": "integer",
+            "title": "Chars"
+          },
+          "preview": {
+            "type": "string",
+            "title": "Preview"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "title",
+          "chars",
+          "preview",
+          "content"
+        ],
+        "title": "ImportChapterRead",
+        "description": "解析出来的一章：预览用，未落库。\n\n带完整 `content`：`apply` 接收的是作者确认后的 `{title, content}`，\n而前端不保存原始文件——不带全文就没法提交。`preview` 只是给人看的摘要。\n文件本身有 2 MB 上限，所以响应体积可控。"
+      },
+      "ImportPreviewRead": {
+        "properties": {
+          "chapters": {
+            "items": {
+              "$ref": "#/components/schemas/ImportChapterRead"
+            },
+            "type": "array",
+            "title": "Chapters"
+          },
+          "detected": {
+            "type": "string",
+            "title": "Detected"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "total_chars": {
+            "type": "integer",
+            "title": "Total Chars",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "detected"
+        ],
+        "title": "ImportPreviewRead",
+        "description": "预览结果。`detected` 说明用哪条规则切出来的，作者据此判断映射对不对。"
       },
       "InspirationBatchRequest": {
         "properties": {

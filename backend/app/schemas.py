@@ -484,6 +484,68 @@ class OutlineList(BaseModel):
 
 
 
+
+
+# --- 3.11 外部稿件导入（TXT / Markdown）------------------------------------
+
+IMPORT_MAX_BYTES = 2 * 1024 * 1024
+
+
+class ImportChapterRead(BaseModel):
+    """解析出来的一章：预览用，未落库。
+
+    带完整 `content`：`apply` 接收的是作者确认后的 `{title, content}`，
+    而前端不保存原始文件——不带全文就没法提交。`preview` 只是给人看的摘要。
+    文件本身有 2 MB 上限，所以响应体积可控。
+    """
+
+    index: int
+    title: str
+    chars: int
+    preview: str
+    content: str
+    truncated: bool = False
+
+
+class ImportPreviewRead(BaseModel):
+    """预览结果。`detected` 说明用哪条规则切出来的，作者据此判断映射对不对。"""
+
+    chapters: list[ImportChapterRead] = Field(default_factory=list)
+    detected: str
+    warnings: list[str] = Field(default_factory=list)
+    total_chars: int = 0
+
+
+class ImportChapterInput(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    content: str = Field(min_length=1, max_length=20000)
+
+    @field_validator("title")
+    @classmethod
+    def _title_not_blank(cls, value: str) -> str:
+        # 空白标题在界面上看起来「有一条」，实际树上读不出是哪一章。
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("章节标题不能为空")
+        return cleaned
+
+
+class ImportApplyRequest(BaseModel):
+    """作者确认后的章节与挂载方式。`mode=append` 接当前路径，`branch` 另起旁支。"""
+
+    chapters: list[ImportChapterInput] = Field(min_length=1, max_length=100)
+    mode: Literal["append", "branch"] = "append"
+
+
+class ImportApplyRead(BaseModel):
+    node_ids: list[str] = Field(default_factory=list)
+    active_path: list[str] = Field(default_factory=list)
+    mode: str = "append"
+    # 导入不写版本、不排台账同步：这两句必须回给作者，别以为已经「保存过」。
+    revisions_created: int = 0
+    ledger_sync_queued: int = 0
+
+
 # --- 3.4 长篇故事线（只读）------------------------------------------------
 
 

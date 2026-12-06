@@ -10,6 +10,7 @@ import {
 } from '@/api/export'
 import { useProject } from '@/api/projects'
 import { BackupCard } from '@/components/export/backup-card'
+import { TextImportCard } from '@/components/export/text-import-card'
 import { HelpButton } from '@/components/help/help-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -189,6 +190,10 @@ export function ExportPage() {
 
       {/* 项目名没加载完时传空串：覆盖确认需要一个真实的名字，不能拿占位文案顶替。 */}
       <BackupCard projectId={projectId} projectTitle={project.data?.title} />
+
+      {/* §3.11 后半段：外部稿件导入。与备份恢复分开摆——一个是「把作品搬回来」，
+          一个是「把外面的稿子接进来」，混在一起最容易拿错。 */}
+      <TextImportCard projectId={projectId} />
 
       <Card>
         <CardHeader>

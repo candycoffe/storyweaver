@@ -549,6 +549,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/import:text:preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview Text Import
+         * @description 解析上传的稿件并返回章节预览；**不写库**。
+         */
+        post: operations["preview_text_import_api_v1_projects__project_id__import_text_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/import:text:apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Text Import
+         * @description 把作者确认后的章节整批落成节点链；**一个事务，要么全成要么全不成**。
+         */
+        post: operations["apply_text_import_api_v1_projects__project_id__import_text_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/tree": {
         parameters: {
             query?: never;
@@ -2554,6 +2594,11 @@ export interface components {
             /** File */
             file: string;
         };
+        /** Body_preview_text_import_api_v1_projects__project_id__import_text_preview_post */
+        Body_preview_text_import_api_v1_projects__project_id__import_text_preview_post: {
+            /** File */
+            file: string;
+        };
         /** Body_restore_backup_api_v1_projects__project_id__backup_restore_post */
         Body_restore_backup_api_v1_projects__project_id__backup_restore_post: {
             /** File */
@@ -3053,6 +3098,91 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ImportApplyRead */
+        ImportApplyRead: {
+            /** Node Ids */
+            node_ids?: string[];
+            /** Active Path */
+            active_path?: string[];
+            /**
+             * Mode
+             * @default append
+             */
+            mode: string;
+            /**
+             * Revisions Created
+             * @default 0
+             */
+            revisions_created: number;
+            /**
+             * Ledger Sync Queued
+             * @default 0
+             */
+            ledger_sync_queued: number;
+        };
+        /**
+         * ImportApplyRequest
+         * @description 作者确认后的章节与挂载方式。`mode=append` 接当前路径，`branch` 另起旁支。
+         */
+        ImportApplyRequest: {
+            /** Chapters */
+            chapters: components["schemas"]["ImportChapterInput"][];
+            /**
+             * Mode
+             * @default append
+             * @enum {string}
+             */
+            mode: "append" | "branch";
+        };
+        /** ImportChapterInput */
+        ImportChapterInput: {
+            /** Title */
+            title: string;
+            /** Content */
+            content: string;
+        };
+        /**
+         * ImportChapterRead
+         * @description 解析出来的一章：预览用，未落库。
+         *
+         *     带完整 `content`：`apply` 接收的是作者确认后的 `{title, content}`，
+         *     而前端不保存原始文件——不带全文就没法提交。`preview` 只是给人看的摘要。
+         *     文件本身有 2 MB 上限，所以响应体积可控。
+         */
+        ImportChapterRead: {
+            /** Index */
+            index: number;
+            /** Title */
+            title: string;
+            /** Chars */
+            chars: number;
+            /** Preview */
+            preview: string;
+            /** Content */
+            content: string;
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated: boolean;
+        };
+        /**
+         * ImportPreviewRead
+         * @description 预览结果。`detected` 说明用哪条规则切出来的，作者据此判断映射对不对。
+         */
+        ImportPreviewRead: {
+            /** Chapters */
+            chapters?: components["schemas"]["ImportChapterRead"][];
+            /** Detected */
+            detected: string;
+            /** Warnings */
+            warnings?: string[];
+            /**
+             * Total Chars
+             * @default 0
+             */
+            total_chars: number;
         };
         /**
          * InspirationBatchRequest
@@ -7048,6 +7178,78 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StorylineRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_text_import_api_v1_projects__project_id__import_text_preview_post: {
+        parameters: {
+            query?: {
+                format?: string;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_text_import_api_v1_projects__project_id__import_text_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreviewRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_text_import_api_v1_projects__project_id__import_text_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportApplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportApplyRead"];
                 };
             };
             /** @description Validation Error */
