@@ -640,7 +640,7 @@ RAG 是 L1/L2 的取证机制，不是独立的故事记忆系统。检索只提
   - **顺手修掉的真实缺陷**：全局 `staleTime: 30_000` 会让「改完正文再打开交接」在 30 秒内仍显示「来源仍有效」；`useRunHandoff` / `useRunSnapshotDiff` 改成 `staleTime: 0`（与 `summaries` 同理——是否失效取决于正文，不取决于时间）。
   - **未做**：新 Run 创建时显式引用交接（方案原文的「Run 创建时的交接来源链接」）。本期 C1 已决定不让 prompt 装配读策略，把交接塞进装配会绕开那条决定；现在只提供可见的复制/查看入口，引用链留待 C1 重新立项时一起做。
   - **两处容易错的地方**：①摘录副本不能顶替正文 hash——它是被 8 KiB 截过的副本，拿它的 hash 和正文 hash 比会让同文本判成「变了」，所以只有清单里的 `content_hash` 算数；②备份恢复要重写 `handoff_json.sources[].node_id/revision_id`（`project_archive._remap_embedded_json`），否则恢复出来的项目里每条来源都指向不存在的节点、一律显示「章节已删」；`content_hash` 不用改，正文是逐字复制的。
-  - **测试**：`test_agent_snapshot_diff.py` 11 条、`test_agent_handoff.py` 11 条、归档交接来源重映射 1 条；E2E `agent-handoff.cjs` 19 项（两轮 Run → 跨轮对比 → 模型生成 → 不调模型生成 → 保存/失效）。后端 **835 passed**；真实 Provider 下的交接质量未验（按用户决定不跑真实评测）。
+  - **测试**：`test_agent_snapshot_diff.py` 11 条、`test_agent_handoff.py` 11 条、归档 2 条（交接来源重映射 + 旧包缺列可恢复）；E2E `agent-handoff.cjs` 21 项（两轮 Run → 跨轮对比 → 模型生成 → 不调模型生成 → 保存/失效 → 滚到底后字段不被操作行压住）。后端 **836 passed**；真实 Provider 下的交接质量未验（按用户决定不跑真实评测）。
 
 #### C4：RetrievalService 与分层评测（4–7 PD，P0，纳入 M1）
 

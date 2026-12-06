@@ -121,6 +121,26 @@ runSpec('agent-handoff', async ({ base, api, browser, checks }) => {
   await dialog.getByText('来源已变').waitFor({ timeout: 20000 })
   check('改正文后标来源已变', true)
 
+  // 弹窗比视口高，操作行贴底：滚到底后最后一个字段必须完整可见、且不被
+  // 操作行压住。只断言「按钮在」不够——被压住一半也算在。
+  await dialog.evaluate((element) => {
+    element.scrollTop = element.scrollHeight
+  })
+  const lastField = await dialog
+    .getByPlaceholder('一行一条：下一轮的建议做法')
+    .boundingBox()
+  const footer = await dialog.getByRole('button', { name: '保存' }).boundingBox()
+  check(
+    '滚到底后最后一个字段完整可见',
+    Boolean(lastField) && lastField.height > 30,
+    JSON.stringify(lastField),
+  )
+  check(
+    '最后一个字段没有被操作行压住',
+    Boolean(lastField) && Boolean(footer) && lastField.y + lastField.height <= footer.y + 1,
+    lastField && footer ? String(lastField.y + lastField.height) + ' vs ' + String(footer.y) : 'missing',
+  )
+
   // --- 接口口径与界面一致 ---
   const conversations = await api('/projects/' + projectId + '/agent/conversations')
   const conversationId = conversations.body.items[0].id

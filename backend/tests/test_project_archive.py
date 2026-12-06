@@ -1107,3 +1107,80 @@ def test_backup_remaps_handoff_sources(client, session_factory):
         source_node = payload["sources"][0]["node_id"]
         assert source_node != node_id
         assert source_node in new_nodes
+
+def _drop_column(blob: bytes, table_name: str, column: str) -> bytes:
+    """模拟「旧版本导出的包」：某表少一列，并重算 checksum。
+
+    不是随手改字节：checksum 不跟着改，恢复会以 BACKUP_CHECKSUM_MISMATCH
+    拒绝，测不到「旧包能不能恢复」这件事。
+    """
+    import zipfile
+
+    with zipfile.ZipFile(io.BytesIO(blob)) as source:
+        manifest = json.loads(source.read("manifest.json"))
+        body = source.read(f"data/{table_name}.jsonl").decode("utf-8")
+        rows = [json.loads(line) for line in body.splitlines() if line.strip()]
+        for row in rows:
+            row.pop(column, None)
+        entry = manifest["tables"][table_name]
+        entry["columns"] = [name for name in entry["columns"] if name != column]
+        entry["checksum"] = project_archive.table_checksum(rows)
+        entry["rows"] = len(rows)
+        new_body = "".join(
+            project_archive.canonical_json(row) + "\n" for row in rows
+        ).encode("utf-8")
+
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", compression=zipfile.ZIP_DEFLATED) as target:
+            for item in source.infolist():
+                if item.filename == "manifest.json":
+                    target.writestr(
+                        item, json.dumps(manifest, ensure_ascii=False, indent=2)
+                    )
+                elif item.filename == f"data/{table_name}.jsonl":
+                    target.writestr(item, new_body)
+                else:
+                    target.writestr(item, source.read(item.filename))
+    return buffer.getvalue()
+
+
+def test_restore_accepts_archive_without_handoff_column(client, session_factory):
+    """v1.17.0 之前的包没有 agent_runs.handoff_json，仍要能恢复。
+
+    _check_columns 只对「缺失且非空、又没默认值」的列报错；handoff_json 可空，
+    所以旧包应当照常恢复，只是那一列为 NULL。
+    """
+    project_id = _project(client, "旧包")
+    _node(client, project_id, title="第一章", content="正文。")
+    with session_factory() as session:
+        conversation = AgentConversation(project_id=project_id, title="旧包")
+        session.add(conversation)
+        session.flush()
+        session.add(
+            AgentRun(
+                conversation_id=conversation.id,
+                project_id=project_id,
+                user_goal="写第一章",
+                status="completed",
+                prompt_version="v2",
+                prompt_hash="0" * 64,
+                model="test",
+            )
+        )
+        session.commit()
+
+    blob = _download_backup(client, project_id)
+    old_style = _drop_column(blob, "agent_runs", "handoff_json")
+    response = client.post(
+        f"{PROJECTS_URL}/{project_id}/backup:restore",
+        files={"file": ("old.zip", old_style, "application/zip")},
+    )
+    assert response.status_code == 200, response.text
+    new_project_id = response.json()["project_id"]
+
+    with session_factory() as session:
+        restored = session.scalars(
+            select(AgentRun).where(AgentRun.project_id == new_project_id)
+        ).one()
+        assert restored.user_goal == "写第一章"
+        assert restored.handoff_json is None
