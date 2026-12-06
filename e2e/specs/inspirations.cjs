@@ -151,6 +151,25 @@ runSpec('inspirations', async ({ base, api, browser, checks }) => {
     unchanged.body.inspiration,
   )
 
+  // 局部重生成：只换第 2 条，第 1 条必须原样留着
+  const firstBefore = await premiseButtons.first().innerText()
+  await ui.getByRole('button', { name: /换掉第 2 条前提/ }).click()
+  const replaced = await ui
+    .getByText(/假替换前提/)
+    .first()
+    .waitFor({ timeout: 30000 })
+    .then(() => true, () => false)
+  check('换掉的那条变成了新前提', replaced)
+  check(
+    '原来那条已经不在了',
+    (await ui.getByText(/^假前提 2：/).count()) === 0,
+  )
+  check(
+    '其余候选没有被动过',
+    (await premiseButtons.first().innerText()) === firstBefore,
+  )
+  check('换一条不新增卡', (await cards()).total === beforeCombo + 1)
+
   // 前提 → 故事事实六字段预览：复用现有逐字段勾选流程
   // 先展开故事事实并填一句话梗概：预览的左列（旧值）必须能读到它——
   // 读 getValues() 的话这里会是空的，那是陈旧读取的典型症状。
