@@ -480,6 +480,143 @@ class OutlineList(BaseModel):
 
 
 
+
+
+# --- 灵感花园（方案 §3.2）------------------------------------------------
+
+# 一张卡只放一个念头：短句、碎片都行，但别在里面写整段故事。
+INSPIRATION_MAX_CHARS = 300
+INSPIRATION_NOTE_MAX_CHARS = 200
+INSPIRATION_KINDS = ("seed", "what_if", "combo")
+InspirationKind = Literal["seed", "what_if", "combo"]
+InspirationStatus = Literal["active", "archived"]
+InspirationSource = Literal["ai", "human"]
+
+
+class InspirationCreate(BaseModel):
+    """新建一张灵感卡。只写原文，不做任何改写。"""
+
+    kind: InspirationKind = "seed"
+    content: str = Field(min_length=1, max_length=INSPIRATION_MAX_CHARS)
+    note: str = Field(default="", max_length=INSPIRATION_NOTE_MAX_CHARS)
+
+    @field_validator("content")
+    @classmethod
+    def _content_not_blank(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("灵感内容不能为空")
+        return cleaned
+
+    @field_validator("note")
+    @classmethod
+    def _strip_note(cls, value: str) -> str:
+        return value.strip()
+
+
+# 一次最多存 10 条：向导一轮 5–7 个问题，留一点余量。
+INSPIRATION_BATCH_MAX = 10
+
+
+class InspirationBatchRequest(BaseModel):
+    """一次存多条（向导问答用）：要么全成，要么全不成。"""
+
+    items: list[InspirationCreate] = Field(
+        min_length=1, max_length=INSPIRATION_BATCH_MAX
+    )
+
+
+class InspirationUpdate(BaseModel):
+    """改一张卡；只传要改的字段。`source` 不能改。"""
+
+    kind: InspirationKind | None = None
+    content: str | None = Field(default=None, max_length=INSPIRATION_MAX_CHARS)
+    note: str | None = Field(default=None, max_length=INSPIRATION_NOTE_MAX_CHARS)
+    status: InspirationStatus | None = None
+
+    @field_validator("content", "note")
+    @classmethod
+    def _strip(cls, value: str | None) -> str | None:
+        return value.strip() if value is not None else None
+
+
+class InspirationRead(BaseModel):
+    id: str
+    project_id: str
+    kind: InspirationKind
+    content: str
+    note: str
+    derived_from: list[str] = Field(default_factory=list)
+    source: InspirationSource
+    status: InspirationStatus
+    created_at: str
+    updated_at: str
+
+
+class InspirationList(BaseModel):
+    items: list[InspirationRead]
+    total: int
+    archived: int = 0
+
+
+class ComboResult(BaseModel):
+    """随机组合出来的提示：只展示，不落库——要不要留下由作者决定。"""
+
+    content: str
+    derived_from: list[str] = Field(default_factory=list)
+    titles: list[str] = Field(default_factory=list)
+
+
+class PremiseDraft(BaseModel):
+    """AI 给的一个故事前提方向：只做候选，进故事事实要作者另行确认。"""
+
+    premise: str
+    goal: str = ""
+    obstacle: str = ""
+    cost: str = ""
+    uses: list[str] = Field(default_factory=list)
+
+
+class PremiseGenerateRequest(BaseModel):
+    instruction: str | None = Field(default=None, max_length=500)
+    request_id: str | None = Field(default=None, max_length=64)
+
+
+class PremiseGenerateRead(BaseModel):
+    items: list[PremiseDraft]
+    warnings: list[str] = Field(default_factory=list)
+    meta: GenerationMeta
+
+
+class PremiseDraftRequest(BaseModel):
+    """把作者选中的一条前提展开成六字段草稿；只返回草稿，不写库。"""
+
+    premise: str = Field(min_length=1, max_length=500)
+
+    @field_validator("premise", "goal", "obstacle", "cost")
+    @classmethod
+    def _strip(cls, value: str) -> str:
+        return value.strip()
+
+    @field_validator("premise")
+    @classmethod
+    def _premise_not_blank(cls, value: str) -> str:
+        if not value:
+            raise ValueError("前提不能为空")
+        return value
+    goal: str = Field(default="", max_length=300)
+    obstacle: str = Field(default="", max_length=300)
+    cost: str = Field(default="", max_length=300)
+    request_id: str | None = Field(default=None, max_length=64)
+
+
+class PremiseDraftRead(BaseModel):
+    """六字段草稿：结构与故事事实一致，直接喂现有的逐字段预览。"""
+
+    draft: dict[str, str]
+    meta: GenerationMeta
+
+
 # --- 节拍卡（方案 §3.3）---------------------------------------------------
 
 # 一张卡只写「这一段要发生什么」：标题短、补充更短，别把它当正文写。

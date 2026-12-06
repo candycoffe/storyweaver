@@ -25,6 +25,7 @@ from app.routers import (
     attachments,
     backup,
     beats,
+    inspirations,
     export,
     ledger,
     outline,
@@ -110,6 +111,7 @@ api.include_router(projects.router)
 api.include_router(style_options.router)
 api.include_router(outline.router)
 api.include_router(beats.router)
+api.include_router(inspirations.router)
 api.include_router(tree.router)
 api.include_router(settings.router)
 api.include_router(attachments.router)

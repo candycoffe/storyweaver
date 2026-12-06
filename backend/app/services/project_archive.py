@@ -89,6 +89,7 @@ MAX_BACKUP_BYTES = 256 * 1024 * 1024
 PROJECT_TABLES: tuple[str, ...] = (
     "projects",
     "agent_conversations",
+    "inspiration_cards",
     "llm_calls",
     "outline_items",
     "setting_items",

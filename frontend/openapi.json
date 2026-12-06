@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "1.9.0"
+    "version": "1.10.0"
   },
   "paths": {
     "/api/v1/projects": {
@@ -1208,6 +1208,435 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/BeatList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/inspirations": {
+      "get": {
+        "tags": [
+          "inspirations"
+        ],
+        "summary": "List Inspirations",
+        "description": "灵感卡列表；归档默认不出现，但总数照报。",
+        "operationId": "list_inspirations_api_v1_projects__project_id__inspirations_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Archived"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspirationList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "inspirations"
+        ],
+        "summary": "Create Inspiration",
+        "description": "新建一张灵感卡。保存即落库——「中断后灵感仍保存」就是这条。",
+        "operationId": "create_inspiration_api_v1_projects__project_id__inspirations_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspirationCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspirationRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/inspirations:batch": {
+      "post": {
+        "tags": [
+          "inspirations"
+        ],
+        "summary": "Batch Create Inspirations",
+        "description": "一次存多条灵感卡（向导问答用）：同一事务，要么全成要么全不成。",
+        "operationId": "batch_create_inspirations_api_v1_projects__project_id__inspirations_batch_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspirationBatchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspirationList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/inspirations/{card_id}": {
+      "patch": {
+        "tags": [
+          "inspirations"
+        ],
+        "summary": "Update Inspiration",
+        "description": "改一张灵感卡；归档 / 恢复也走这里（`status`）。",
+        "operationId": "update_inspiration_api_v1_projects__project_id__inspirations__card_id__patch",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InspirationUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InspirationRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "inspirations"
+        ],
+        "summary": "Delete Inspiration",
+        "description": "彻底删掉一张卡。界面默认给的是「归档」，这条留给确实写错了的碎片。",
+        "operationId": "delete_inspiration_api_v1_projects__project_id__inspirations__card_id__delete",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/inspirations:combo": {
+      "post": {
+        "tags": [
+          "inspirations"
+        ],
+        "summary": "Combine Inspirations",
+        "description": "随机把两张卡并置成「如果……会怎样」；不调模型、不写库。\n\n`seed` 只给测试用：同一个种子得到同一组卡。",
+        "operationId": "combine_inspirations_api_v1_projects__project_id__inspirations_combo_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Seed"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComboResult"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/inspirations:premises": {
+      "post": {
+        "tags": [
+          "inspirations",
+          "generation"
+        ],
+        "summary": "Generate Premises",
+        "description": "基于灵感卡给出 2–4 个方向不同的故事前提；**只返回候选，不写库**。",
+        "operationId": "generate_premises_api_v1_projects__project_id__inspirations_premises_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PremiseGenerateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PremiseGenerateRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/inspirations:premise:draft": {
+      "post": {
+        "tags": [
+          "inspirations",
+          "generation"
+        ],
+        "summary": "Draft From Premise",
+        "description": "把选中的前提展开成故事事实六字段草稿；**只返回草稿，不写库**。\n\n返回的结构与 `story_bible` 一致，前端直接塞进现有的逐字段预览——\n这样「从任一候选进入现有预览/应用/保存流程」走的是同一条路，\n不需要为灵感花园另造一套确认界面。",
+        "operationId": "draft_from_premise_api_v1_projects__project_id__inspirations_premise_draft_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PremiseDraftRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PremiseDraftRead"
                 }
               }
             }
@@ -6615,6 +7044,34 @@
         "title": "CandidateListRead",
         "description": "候选生成结果；候选已落库为 `candidate` 节点，可直接编辑/选中。"
       },
+      "ComboResult": {
+        "properties": {
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "derived_from": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Derived From"
+          },
+          "titles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Titles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "ComboResult",
+        "description": "随机组合出来的提示：只展示，不落库——要不要留下由作者决定。"
+      },
       "ConflictRead": {
         "properties": {
           "rule_id": {
@@ -7786,6 +8243,218 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "InspirationBatchRequest": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InspirationCreate"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "InspirationBatchRequest",
+        "description": "一次存多条（向导问答用）：要么全成，要么全不成。"
+      },
+      "InspirationCreate": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "seed",
+              "what_if",
+              "combo"
+            ],
+            "title": "Kind",
+            "default": "seed"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Content"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Note",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "content"
+        ],
+        "title": "InspirationCreate",
+        "description": "新建一张灵感卡。只写原文，不做任何改写。"
+      },
+      "InspirationList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InspirationRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "archived": {
+            "type": "integer",
+            "title": "Archived",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "InspirationList"
+      },
+      "InspirationRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "seed",
+              "what_if",
+              "combo"
+            ],
+            "title": "Kind"
+          },
+          "content": {
+            "type": "string",
+            "title": "Content"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
+          },
+          "derived_from": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Derived From"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "human"
+            ],
+            "title": "Source"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "kind",
+          "content",
+          "note",
+          "source",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "InspirationRead"
+      },
+      "InspirationUpdate": {
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "seed",
+                  "what_if",
+                  "combo"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "archived"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "title": "InspirationUpdate",
+        "description": "改一张卡；只传要改的字段。`source` 不能改。"
       },
       "LedgerEventRead": {
         "properties": {
@@ -10169,6 +10838,166 @@
         ],
         "title": "PatchEvidence",
         "description": "一条操作的理由证据：方向原文 + 台账条目。"
+      },
+      "PremiseDraft": {
+        "properties": {
+          "premise": {
+            "type": "string",
+            "title": "Premise"
+          },
+          "goal": {
+            "type": "string",
+            "title": "Goal",
+            "default": ""
+          },
+          "obstacle": {
+            "type": "string",
+            "title": "Obstacle",
+            "default": ""
+          },
+          "cost": {
+            "type": "string",
+            "title": "Cost",
+            "default": ""
+          },
+          "uses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Uses"
+          }
+        },
+        "type": "object",
+        "required": [
+          "premise"
+        ],
+        "title": "PremiseDraft",
+        "description": "AI 给的一个故事前提方向：只做候选，进故事事实要作者另行确认。"
+      },
+      "PremiseDraftRead": {
+        "properties": {
+          "draft": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Draft"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/GenerationMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "draft",
+          "meta"
+        ],
+        "title": "PremiseDraftRead",
+        "description": "六字段草稿：结构与故事事实一致，直接喂现有的逐字段预览。"
+      },
+      "PremiseDraftRequest": {
+        "properties": {
+          "premise": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Premise"
+          },
+          "goal": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Goal",
+            "default": ""
+          },
+          "obstacle": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Obstacle",
+            "default": ""
+          },
+          "cost": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Cost",
+            "default": ""
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "premise"
+        ],
+        "title": "PremiseDraftRequest",
+        "description": "把作者选中的一条前提展开成六字段草稿；只返回草稿，不写库。"
+      },
+      "PremiseGenerateRead": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PremiseDraft"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/GenerationMeta"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "meta"
+        ],
+        "title": "PremiseGenerateRead"
+      },
+      "PremiseGenerateRequest": {
+        "properties": {
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "type": "object",
+        "title": "PremiseGenerateRequest"
       },
       "ProjectCreate": {
         "properties": {

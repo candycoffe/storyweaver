@@ -191,6 +191,58 @@ class Node(Base):
 
 
 
+class InspirationCard(Base):
+    """灵感卡（方案 §3.2）：作者的原始素材，AI 只读不写。
+
+    三个硬规则：
+
+    1. **原文不动**——`content` 存作者写下的原句，任何 AI 改写都另起候选，
+       不覆盖这张卡。方案把「AI 覆盖原始点子」列为这一节的首要风险。
+    2. **归档而不删除**——灵感的价值在于「当时想到过」；归档后不再出现在
+       默认列表与随机组合里，但数据留着，能随时恢复。
+    3. **只有作者的选择才进故事事实**——这里不写 projects.inspiration、
+       不写故事事实；填进设置页仍需作者点保存。
+    """
+
+    __tablename__ = "inspiration_cards"
+    __table_args__ = (
+        CheckConstraint("source IN ('ai','human')", name="ck_inspiration_cards_source"),
+        CheckConstraint(
+            "status IN ('active','archived')", name="ck_inspiration_cards_status"
+        ),
+        CheckConstraint(
+            "kind IN ('seed','what_if','combo')",
+            name="ck_inspiration_cards_kind",
+        ),
+        Index("ix_inspiration_cards_project", "project_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    # seed = 一句话灵感/碎片；what_if = 「如果……会怎样」；combo = 随机组合出来的提示。
+    kind: Mapped[str] = mapped_column(
+        Text, nullable=False, default="seed", server_default=text("'seed'")
+    )
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    note: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=text("''")
+    )
+    # 组合卡记下用的是哪几张卡；其余类型为空数组。
+    derived_from_json: Mapped[Optional[str]] = mapped_column(Text, default="[]")
+    source: Mapped[str] = mapped_column(
+        Text, nullable=False, default="human", server_default=HUMAN_SOURCE_SQL
+    )
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="active", server_default=text("'active'")
+    )
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+    updated_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
+    )
+
+
 class BeatCard(Base):
     """节拍卡（方案 §3.3）：挂在节点上的轻量场景/节拍清单。
 

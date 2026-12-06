@@ -44,6 +44,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PageHeader } from '@/components/ui/page-header'
+import { InspirationGarden } from '@/components/setup/inspiration-garden'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
 import { useGenerationSettingsOverride } from '@/lib/generation-settings'
@@ -86,6 +87,12 @@ const BIBLE_FORM_KEYS = {
   rules: 'bibleRules',
   ending_direction: 'bibleEndingDirection',
 } as const satisfies Record<StoryBibleFieldKey, keyof SetupFormValues>
+
+// 订阅用：顺序与 STORY_BIBLE_FIELD_KEYS 一致，useWatch 返回同序数组。
+// 放模块级是为了让引用稳定——每次渲染新建数组会让 useWatch 的 name 变来变去。
+const BIBLE_WATCH_NAMES = STORY_BIBLE_FIELD_KEYS.map(
+  (field) => BIBLE_FORM_KEYS[field],
+)
 
 function bibleFromProject(project: Project): Record<string, string> {
   const bible = project.story_bible ?? {}
@@ -319,6 +326,19 @@ function SetupForm({ project }: { project: Project }) {
   const inspiration = useWatch({ control, name: 'inspiration' }) ?? ''
   const workType = useWatch({ control, name: 'workType' }) ?? ''
   const guidance = useWatch({ control, name: 'guidance' }) ?? ''
+  // 故事事实六字段：getValues() 不订阅变化，直接读会拿到旧值——
+  // 而灵感花园的「展开成故事事实」要拿它当预览的左列（旧值）。
+  const watchedBible = useWatch({ control, name: BIBLE_WATCH_NAMES })
+  const currentBible = useMemo(
+    () =>
+      Object.fromEntries(
+        STORY_BIBLE_FIELD_KEYS.map((field, index) => [
+          field,
+          String(watchedBible?.[index] ?? ''),
+        ]),
+      ),
+    [watchedBible],
+  )
   const selectedWorkType = workTypeMeta(workType)
 
   const pathNodes = useMemo(() => {
@@ -739,6 +759,24 @@ function SetupForm({ project }: { project: Project }) {
                 {errors.inspiration.message}
               </p>
             ) : null}
+          </div>
+
+          {/* 3.2 灵感花园：先记零散点子，再谈结构。
+              「设为灵感」只回填上面的输入框，仍要作者点保存——
+              方案明确要求「未经作者选择不写入正式故事事实」。 */}
+          <div className="space-y-1.5">
+            <Label>灵感花园</Label>
+            <InspirationGarden
+              projectId={project.id}
+              currentInspiration={inspiration}
+              currentBible={currentBible}
+              workType={workType}
+              onUseAsInspiration={(text) =>
+                setValue('inspiration', text, { shouldDirty: true })
+              }
+              // 与「生成故事事实」走同一个写回函数：两套语义迟早会不一致。
+              onApplyBible={applyBibleSelection}
+            />
           </div>
 
           {/*

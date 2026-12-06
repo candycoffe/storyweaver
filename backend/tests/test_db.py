@@ -44,6 +44,8 @@ EXPECTED_TABLES = {
     "outline_items",
     # 3.3 节拍卡
     "beat_cards",
+    # 3.2 灵感花园
+    "inspiration_cards",
     # 12.15 后台分批拆镜
     "shot_plan_jobs",
     # Agent runtime

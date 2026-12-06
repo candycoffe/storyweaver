@@ -309,6 +309,29 @@ class FakeProvider:
                     for index in range(count)
                 ]
             }
+        elif task == "premise_draft":
+            payload = {
+                "logline": "假草稿：主角想守住那间旧书店，但有人拿旧事要挟他。",
+                "characters": "主角：守店的人；对手：知情者。",
+                "world": "雨夜的老城，钟楼停在午夜。",
+                "tone": "克制、潮湿。",
+                "rules": "钟楼不响时，镇上的人不会提起那一年。",
+                "ending_direction": "朝「承认旧事」收束。",
+            }
+        elif task == "premises":
+            numbers = [int(value) for value in re.findall(r"^(\d+)\. \[", user, re.M)]
+            payload = {
+                "premises": [
+                    {
+                        "premise": f"假前提 {index + 1}：主角想守住一处旧地方，却被人拿旧事要挟。",
+                        "goal": "守住那间店",
+                        "obstacle": "有人拿旧事要挟",
+                        "cost": "承认当年那件事",
+                        "uses": numbers[:1],
+                    }
+                    for index in range(3)
+                ]
+            }
         elif task == "beats":
             count_match = re.search(r"节拍条数[：:]\s*(\d+)", user)
             count = int(count_match.group(1)) if count_match else 4

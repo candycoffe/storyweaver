@@ -145,4 +145,14 @@ export type BeatList = components['schemas']['BeatList']
 export type BeatKind = 'scene' | 'beat' | 'info' | 'turn' | 'conflict' | 'hook'
 export type BeatStatus = 'planned' | 'done' | 'skipped'
 export type BeatGeneratedItem = components['schemas']['BeatGeneratedItem']
+
+// --- 3.2 灵感花园 ---
+
+export type InspirationCard = components['schemas']['InspirationRead']
+export type InspirationList = components['schemas']['InspirationList']
+export type InspirationKind = 'seed' | 'what_if' | 'combo'
+export type ComboResult = components['schemas']['ComboResult']
+export type PremiseDraft = components['schemas']['PremiseDraft']
+export type PremiseGenerateRead = components['schemas']['PremiseGenerateRead']
+export type PremiseDraftRead = components['schemas']['PremiseDraftRead']
 export type BeatGenerateRead = components['schemas']['BeatGenerateRead']

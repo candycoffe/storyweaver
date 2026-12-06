@@ -393,6 +393,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/inspirations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Inspirations
+         * @description 灵感卡列表；归档默认不出现，但总数照报。
+         */
+        get: operations["list_inspirations_api_v1_projects__project_id__inspirations_get"];
+        put?: never;
+        /**
+         * Create Inspiration
+         * @description 新建一张灵感卡。保存即落库——「中断后灵感仍保存」就是这条。
+         */
+        post: operations["create_inspiration_api_v1_projects__project_id__inspirations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/inspirations:batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Batch Create Inspirations
+         * @description 一次存多条灵感卡（向导问答用）：同一事务，要么全成要么全不成。
+         */
+        post: operations["batch_create_inspirations_api_v1_projects__project_id__inspirations_batch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/inspirations/{card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Inspiration
+         * @description 彻底删掉一张卡。界面默认给的是「归档」，这条留给确实写错了的碎片。
+         */
+        delete: operations["delete_inspiration_api_v1_projects__project_id__inspirations__card_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Inspiration
+         * @description 改一张灵感卡；归档 / 恢复也走这里（`status`）。
+         */
+        patch: operations["update_inspiration_api_v1_projects__project_id__inspirations__card_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/inspirations:combo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Combine Inspirations
+         * @description 随机把两张卡并置成「如果……会怎样」；不调模型、不写库。
+         *
+         *     `seed` 只给测试用：同一个种子得到同一组卡。
+         */
+        post: operations["combine_inspirations_api_v1_projects__project_id__inspirations_combo_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/inspirations:premises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Premises
+         * @description 基于灵感卡给出 2–4 个方向不同的故事前提；**只返回候选，不写库**。
+         */
+        post: operations["generate_premises_api_v1_projects__project_id__inspirations_premises_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/inspirations:premise:draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft From Premise
+         * @description 把选中的前提展开成故事事实六字段草稿；**只返回草稿，不写库**。
+         *
+         *     返回的结构与 `story_bible` 一致，前端直接塞进现有的逐字段预览——
+         *     这样「从任一候选进入现有预览/应用/保存流程」走的是同一条路，
+         *     不需要为灵感花园另造一套确认界面。
+         */
+        post: operations["draft_from_premise_api_v1_projects__project_id__inspirations_premise_draft_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/tree": {
         parameters: {
             query?: never;
@@ -2455,6 +2589,18 @@ export interface components {
             warnings?: string[];
         };
         /**
+         * ComboResult
+         * @description 随机组合出来的提示：只展示，不落库——要不要留下由作者决定。
+         */
+        ComboResult: {
+            /** Content */
+            content: string;
+            /** Derived From */
+            derived_from?: string[];
+            /** Titles */
+            titles?: string[];
+        };
+        /**
          * ConflictRead
          * @description 草稿与台账的一条冲突；`excerpt` 是草稿句子，`ledger_entry` 是台账证据。
          */
@@ -2885,6 +3031,91 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /**
+         * InspirationBatchRequest
+         * @description 一次存多条（向导问答用）：要么全成，要么全不成。
+         */
+        InspirationBatchRequest: {
+            /** Items */
+            items: components["schemas"]["InspirationCreate"][];
+        };
+        /**
+         * InspirationCreate
+         * @description 新建一张灵感卡。只写原文，不做任何改写。
+         */
+        InspirationCreate: {
+            /**
+             * Kind
+             * @default seed
+             * @enum {string}
+             */
+            kind: "seed" | "what_if" | "combo";
+            /** Content */
+            content: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** InspirationList */
+        InspirationList: {
+            /** Items */
+            items: components["schemas"]["InspirationRead"][];
+            /** Total */
+            total: number;
+            /**
+             * Archived
+             * @default 0
+             */
+            archived: number;
+        };
+        /** InspirationRead */
+        InspirationRead: {
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "seed" | "what_if" | "combo";
+            /** Content */
+            content: string;
+            /** Note */
+            note: string;
+            /** Derived From */
+            derived_from?: string[];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "ai" | "human";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "archived";
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /**
+         * InspirationUpdate
+         * @description 改一张卡；只传要改的字段。`source` 不能改。
+         */
+        InspirationUpdate: {
+            /** Kind */
+            kind?: ("seed" | "what_if" | "combo") | null;
+            /** Content */
+            content?: string | null;
+            /** Note */
+            note?: string | null;
+            /** Status */
+            status?: ("active" | "archived") | null;
         };
         /** LedgerEventRead */
         LedgerEventRead: {
@@ -3635,6 +3866,82 @@ export interface components {
             direction_quote: string;
             /** Ledger Entry */
             ledger_entry: string;
+        };
+        /**
+         * PremiseDraft
+         * @description AI 给的一个故事前提方向：只做候选，进故事事实要作者另行确认。
+         */
+        PremiseDraft: {
+            /** Premise */
+            premise: string;
+            /**
+             * Goal
+             * @default
+             */
+            goal: string;
+            /**
+             * Obstacle
+             * @default
+             */
+            obstacle: string;
+            /**
+             * Cost
+             * @default
+             */
+            cost: string;
+            /** Uses */
+            uses?: string[];
+        };
+        /**
+         * PremiseDraftRead
+         * @description 六字段草稿：结构与故事事实一致，直接喂现有的逐字段预览。
+         */
+        PremiseDraftRead: {
+            /** Draft */
+            draft: {
+                [key: string]: string;
+            };
+            meta: components["schemas"]["GenerationMeta"];
+        };
+        /**
+         * PremiseDraftRequest
+         * @description 把作者选中的一条前提展开成六字段草稿；只返回草稿，不写库。
+         */
+        PremiseDraftRequest: {
+            /** Premise */
+            premise: string;
+            /**
+             * Goal
+             * @default
+             */
+            goal: string;
+            /**
+             * Obstacle
+             * @default
+             */
+            obstacle: string;
+            /**
+             * Cost
+             * @default
+             */
+            cost: string;
+            /** Request Id */
+            request_id?: string | null;
+        };
+        /** PremiseGenerateRead */
+        PremiseGenerateRead: {
+            /** Items */
+            items: components["schemas"]["PremiseDraft"][];
+            /** Warnings */
+            warnings?: string[];
+            meta: components["schemas"]["GenerationMeta"];
+        };
+        /** PremiseGenerateRequest */
+        PremiseGenerateRequest: {
+            /** Instruction */
+            instruction?: string | null;
+            /** Request Id */
+            request_id?: string | null;
         };
         /** ProjectCreate */
         ProjectCreate: {
@@ -6170,6 +6477,278 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BeatList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_inspirations_api_v1_projects__project_id__inspirations_get: {
+        parameters: {
+            query?: {
+                include_archived?: boolean;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_inspiration_api_v1_projects__project_id__inspirations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspirationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    batch_create_inspirations_api_v1_projects__project_id__inspirations_batch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspirationBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_inspiration_api_v1_projects__project_id__inspirations__card_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_inspiration_api_v1_projects__project_id__inspirations__card_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                card_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspirationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspirationRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    combine_inspirations_api_v1_projects__project_id__inspirations_combo_post: {
+        parameters: {
+            query?: {
+                seed?: number | null;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ComboResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_premises_api_v1_projects__project_id__inspirations_premises_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PremiseGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PremiseGenerateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    draft_from_premise_api_v1_projects__project_id__inspirations_premise_draft_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PremiseDraftRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PremiseDraftRead"];
                 };
             };
             /** @description Validation Error */
