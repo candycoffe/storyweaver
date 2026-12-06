@@ -96,6 +96,7 @@ def _snapshot(
     node_id: str | None = None,
     legacy: bool = False,
     created_at: str | None = None,
+    excerpts: dict[str, str] | None = None,
 ) -> str:
     with session_factory() as session:
         run = session.get(AgentRun, run_id)
@@ -121,6 +122,8 @@ def _snapshot(
         if created_at:
             # 显式写死时间：这条测的就是「同一秒内也分得出先后」。
             row.created_at = created_at
+        if excerpts:
+            row.excerpt_json = json.dumps(excerpts, ensure_ascii=False)
         session.add(row)
         session.commit()
         return row.id
@@ -260,6 +263,42 @@ def test_context_list_orders_same_second_snapshots_by_insertion(
     diff = _diff(client, project_id, run_id).json()
     assert diff["base"]["id"] == first
     assert diff["target"]["id"] == second
+
+
+def test_diff_mixed_formats_reports_unknown_not_changed(
+    client: TestClient, session_factory
+) -> None:
+    """旧清单没有 hash、新清单有：同文本也必须判成 unknown。
+
+    早先的实现拿「摘录副本的 hash」去顶替正文 hash，而摘录是被 8 KiB 截过的
+    副本——长块的摘录 hash 永远不等于正文 hash，于是同文本被判成「变了」。
+    """
+    project_id = _project(client)
+    node_id = _node(client, project_id)
+    run_id = _run(client, session_factory, project_id, node_id)
+    text = "同一段正文。"
+
+    _snapshot(
+        session_factory,
+        run_id,
+        project_id,
+        [_block("current_node", text)],
+        legacy=True,
+        excerpts={"current_node": text[:2]},
+    )
+    _snapshot(
+        session_factory,
+        run_id,
+        project_id,
+        [_block("current_node", text)],
+    )
+
+    body = _diff(client, project_id, run_id).json()
+    block = body["blocks"][0]
+    assert body["legacy"] is True
+    assert block["hash_available"] is False
+    assert block["status"] == "unknown"
+    assert block["changed_fields"] == []
 
 
 def test_diff_needs_two_snapshots(client: TestClient, session_factory) -> None:

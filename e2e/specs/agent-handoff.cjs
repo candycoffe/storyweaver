@@ -71,8 +71,20 @@ runSpec('agent-handoff', async ({ base, api, browser, checks }) => {
   await dialog.getByText('还没有交接单').waitFor({ timeout: 15000 })
   check('未生成时显示空态', true)
 
+  // 默认路径也要走一次：E2E 只点「不调模型」的话，模型那条分支在浏览器里
+  // 从未被执行过（后端单测覆盖不到「按钮点了没反应」这类问题）。
+  await dialog.getByRole('button', { name: '用模型整理' }).click()
+  await dialog
+    .getByText('已用一次模型调用整理出草稿；改完再保存。')
+    .waitFor({ timeout: 20000 })
+  check('默认路径可用（模型整理）', (await dialog.getByText('模型整理').count()) >= 1)
+
   await dialog.getByRole('button', { name: '不调模型，直接用执行记录' }).click()
-  await dialog.getByPlaceholder('这一轮要完成什么').waitFor({ timeout: 20000 })
+  // 等「这次的」提示出现：占位符在模型草稿阶段就已经存在，等它等于没等，
+  // 断言会跑在重新生成完成之前。
+  await dialog
+    .getByText('已用执行记录整理出草稿（没有调用模型）；改完再保存。')
+    .waitFor({ timeout: 20000 })
   check('草稿标为执行记录整理', (await dialog.getByText('执行记录整理').count()) >= 1)
   const goalValue = await dialog.getByPlaceholder('这一轮要完成什么').inputValue()
   check('草稿带回本轮目标', goalValue.includes('倒叙'), goalValue)

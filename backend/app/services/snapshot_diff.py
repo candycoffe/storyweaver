@@ -14,7 +14,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from typing import Any
 
@@ -172,19 +171,16 @@ def _block_states(snapshot: AgentContextSnapshot) -> tuple[dict[str, dict[str, A
             "dropped": bool(block.get("dropped")),
             "reason": block.get("reason"),
             "content_hash": raw_hash if isinstance(raw_hash, str) and raw_hash else None,
-            # 旧清单没有 content_hash 时，摘录副本是唯一能比的内容凭据。
-            "excerpt_hash": _sha(excerpt) if excerpt else None,
+            # 摘录只用于展示，不参与判定：它是被 8 KiB 截过的副本，拿它的 hash
+            # 和正文 hash 比会得出「变了」这个假结论（长块尤其明显）。
             "excerpt": excerpt,
         }
     return states, version if isinstance(version, str) else None
 
 
-def _sha(text_value: str) -> str:
-    return hashlib.sha256(text_value.encode("utf-8")).hexdigest()
-
-
 def _fingerprint(state: dict[str, Any]) -> str | None:
-    return state.get("content_hash") or state.get("excerpt_hash")
+    """只有清单里的 content_hash 算数；没有就是「判不出」。"""
+    return state.get("content_hash")
 
 
 def _changed_fields(base: dict[str, Any], target: dict[str, Any]) -> list[str]:

@@ -1038,3 +1038,72 @@ def test_restore_does_not_revive_agent_runs(client, session_factory):
         ).one()
         assert run.status == "cancelled"
         assert run.error_code == "AGENT_RUN_NOT_RESTORED"
+
+def test_backup_remaps_handoff_sources(client, session_factory):
+    """恢复后交接里的来源必须指到新项目的节点，否则一律显示「章节已删」。"""
+    project_id = _project(client, "交接备份")
+    node_id = _node(client, project_id, title="第一章", content="铜铃响了一声。")
+    with session_factory() as session:
+        conversation = AgentConversation(project_id=project_id, title="交接")
+        session.add(conversation)
+        session.flush()
+        handoff = {
+            "version": "handoff-v1",
+            "run_id": "run-x",
+            "goal": "接着写第一章",
+            "confirmed": ["读过第一章"],
+            "open": [],
+            "rejected": [],
+            "next_steps": ["确认提案"],
+            "generator": "deterministic",
+            "fallback_reason": "author_choice",
+            "notes": [],
+            "sources": [
+                {
+                    "node_id": node_id,
+                    "node_title": "第一章",
+                    "revision_id": None,
+                    "content_hash": "h",
+                }
+            ],
+            "created_at": "2026-12-06T00:00:00Z",
+            "saved_at": "2026-12-06T00:00:01Z",
+        }
+        run = AgentRun(
+            conversation_id=conversation.id,
+            project_id=project_id,
+            user_goal="接着写第一章",
+            target_node_id=node_id,
+            status="completed",
+            prompt_version="v2",
+            prompt_hash="0" * 64,
+            model="test",
+            handoff_json=json.dumps(handoff, ensure_ascii=False),
+        )
+        session.add(run)
+        session.commit()
+
+    blob = _download_backup(client, project_id)
+    response = client.post(
+        f"{PROJECTS_URL}/{project_id}/backup:restore",
+        files={"file": ("b.zip", blob, "application/zip")},
+    )
+    assert response.status_code == 200, response.text
+    new_project_id = response.json()["project_id"]
+
+    with session_factory() as session:
+        restored = session.scalars(
+            select(AgentRun).where(AgentRun.project_id == new_project_id)
+        ).one()
+        assert restored.handoff_json is not None
+        payload = json.loads(restored.handoff_json)
+        assert payload["goal"] == "接着写第一章"
+        new_nodes = {
+            node.id
+            for node in session.scalars(
+                select(Node).where(Node.project_id == new_project_id)
+            )
+        }
+        source_node = payload["sources"][0]["node_id"]
+        assert source_node != node_id
+        assert source_node in new_nodes

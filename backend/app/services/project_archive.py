@@ -1102,6 +1102,33 @@ def _remap_embedded_json(
                         payload, ensure_ascii=False
                     )
 
+    elif table_name == "agent_runs":
+        # 交接摘要里的来源指向节点与版本；不翻译的话，恢复出来的项目里
+        # 每条来源都指向不存在的 node_id，界面上一律显示「章节已删」。
+        # content_hash 不用改：正文是逐字复制的，hash 仍然成立。
+        payload = _loads_dict(row.get("handoff_json"))
+        if payload is not None:
+            sources = payload.get("sources")
+            changed = False
+            if isinstance(sources, list):
+                for source in sources:
+                    if not isinstance(source, dict):
+                        continue
+                    node_id = source.get("node_id")
+                    mapped_node = mapping.get("nodes", {}).get(str(node_id or ""))
+                    if mapped_node:
+                        source["node_id"] = mapped_node
+                        changed = True
+                    revision_id = source.get("revision_id")
+                    mapped_revision = mapping.get("node_revisions", {}).get(
+                        str(revision_id or "")
+                    )
+                    if mapped_revision:
+                        source["revision_id"] = mapped_revision
+                        changed = True
+            if changed:
+                row["handoff_json"] = json.dumps(payload, ensure_ascii=False)
+
     elif table_name == "revision_pins":
         reason = str(row.get("reason") or "")
         target = _PIN_TARGETS.get(reason)
