@@ -11,6 +11,12 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 ## 1. 当前状态（最近更新 2026-12-06；下方标 12-09 的条目是当时的记录）
 
+- **v1.19.0 · 上下文线收口（C1 / C2 / C3）**：把「清单说一套、prompt 里另一套」这条根修掉了。
+  - **C1**：`context_pack._policy_allowed()` 把策略翻译成「哪些部件允许进 prompt」，`build_user_for` / `_select_fit` / `_apply_context_fit` 全部以它为准——排除的章节不再进 prompt、`fit_context_user` 也不会把排除标记翻回「已注入」；pin 只覆盖预算（顶穿时如实标 `degraded`），绕不过来源硬过滤；`included_sources` / `excluded_sources` 现在能从 Run 接口设。P0 任务块（`current_node` / `intent`）显式豁免——策略管「读什么材料」，不管「写什么」。原先 3 条 `xfail(strict=True)` 转正。前端补「固定来源」chips。
+  - **C2**：`chapter_summaries` 块把「前 3 章全文之外」的章节摘要带进装配（只取 active 且 hash 对得上的，stale 一律不注入），丢弃顺序是「最旧全文 → 全部全文 → P3 设置 → 摘要」。正文保存后后台刷新**已有**摘要（不首建）、同节点合并、每项目每日 10 次（计数存 `app_config`）。与方案的两处偏差写在实施状态里。
+  - **C3**：`POST .../turns` 新增 `handoff_run_id`，创建 Run 时把交接正文固定进 `write_scope_json.handoff`（≤1300 字），草稿工具带进装配成为 `conversation_handoff` 块（P1，不占可删预算）；来源失效时注入文本前加一句提示。新端点 `GET /projects/{id}/agent/handoffs` + 面板「引用上一轮交接」下拉。
+  - **顺手修掉的真缺陷**：`latest_summary` 按 `created_at desc, id desc` 取最新，而时间只到秒——同一秒里旧摘要与后台刷新的新摘要会并排，可能把 stale 当 active 返回。改为按 SQLite rowid 取最新（检索、故事线共用）。
+  - 验证（实测）：后端 **877 passed / 0 xfailed**（C1 新增 12 条 + 报告 3 条 xfail 转正；C2 后台 8 条；C3 链 5 条）；E2E **19 spec / 509 断言**（新增 `context-policy` 7 项，`agent-handoff` 扩到 23 项）。真实 Provider 下的成本与质量仍未验证。
 - **v1.18.0 · §3.9 补齐（2026-12-06，已提交）**：补完诊断模式与 Agent 提案打通，§3.9 的验收项这才逐条对上。
   - **诊断模式** `POST /nodes/{id}/content:diagnose`：只给意见、不改稿。没塞进 local-edit 的 mode 参数——那条 `preview=false` 会保存正文，诊断永远不该保存。
   - **意见必须指回原文**：`quote` 先精确匹配选中片段、再按去空白归一匹配（模型常吃掉换行）；仍对不上就保留并标 `quote_matched=false`（作者据此判断可信度），**一条都对不上就报 502**，不返回一个「没什么问题」的假结论。最多 6 条，同一句+同一说法合并。
@@ -37,7 +43,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - **两处用例判据写错**（不是 Agent 错）：`retrieve-detail-01` 是检索问答，`create_proposal` 不是正确收尾，`final` 才是；`ambiguity-01` 原写「确认与白头男人的关系」，但原文三句话已说清是伯父，不存在歧义——改为「在告别段落用她的名字呼唤她」，而正典明确她**没有名字**（「没有这个必要」/「取不了」），Agent 正确反问并给出三个可选方案。目标章节改由案例字段 `target_chapter` 显式声明，不再按 id 特判。
   - 结果：**自动结构 20/20**，检索 110 条三层 100%（标准 40 / 难例 45 / 负例 25），关键漏召回 0%；tokens 中位 21,991 / 最大 52,648（旧上限 45,000 会砍掉 3 例），决策中位 6 / 最大 9，工具中位 5 / 最大 8；12 例真实产出提案。
 
-- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **849 passed / 1 skipped / 3 xfailed**（v1.18.0 实测；C3 新增 24 条 = 快照 diff 11 + 交接摘要 11 + 归档 2；§3.9 补齐新增 13 条 = 诊断 9 + 提案列表 4），1 条既有 Starlette/httpx 弃用 warning。
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **877 passed / 1 skipped / 0 xfailed**（v1.19.0 实测；C1 新增 12 条并让 3 条 xfail 转正，C2 后台 8 条，C3 链 5 条；此前 v1.17/v1.18 各新增 24 / 13 条），1 条既有 Starlette/httpx 弃用 warning。
 - **浏览器 E2E**：`e2e/` 下 **18 个 spec、500 项断言**，v1.18.0 实测全绿（fake provider + 临时库；`node e2e/run-all.cjs`，需先 `pnpm build`）。
 - **2026-12-06 3.11 完整备份与恢复（v1.5.0）**：从导出页可以下载一个能真正恢复的归档，也能把它恢复回来；与「交接包」明确分成两件事。
   - **归档格式**：`manifest.json` + `data/<table>.jsonl` + `attachments/<相对路径>`，`archive_version = "1.0"`。manifest 带 `format` / `schema_version` / `app_version` / `exported_at` / 逐表 `rows`+`checksum`+`columns` / `omitted_tables` / 附件统计。表清单**冻结**在 `PROJECT_TABLES`（21 张），不随 `Base.metadata` 自动扩大（有测试断言顺序等于 `sorted_tables`），新表必须显式登记，否则备份会静默漏数据。
