@@ -12,7 +12,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Project, SettingItem, Shot, utc_now_iso
+from app.models import BeatCard, Project, SettingItem, Shot, utc_now_iso
 from app.path_service import compute_active_path
 from app.schemas import (
     load_json,
@@ -20,6 +20,8 @@ from app.schemas import (
     setting_item_to_read,
     shot_to_read,
 )
+from app.services.beats import KIND_LABELS, STATUS_LABELS
+from app.services.beats import to_read as beat_to_read
 
 TYPE_LABELS = {"character": "人物", "scene": "场景", "prop": "道具"}
 
@@ -39,6 +41,15 @@ def collect_export_data(session: Session, project: Project) -> dict[str, Any]:
     ).all()
 
     node_dicts = [node_to_read(node).model_dump() for node in path_nodes]
+    # 3.3 节拍卡：只导当前路径上挂着的卡，与「只导当前路径」的口径一致。
+    beat_dicts: list[dict[str, Any]] = []
+    for node in path_nodes:
+        rows = session.scalars(
+            select(BeatCard)
+            .where(BeatCard.node_id == node.id)
+            .order_by(BeatCard.order_index, BeatCard.created_at, BeatCard.id)
+        ).all()
+        beat_dicts.extend(beat_to_read(item).model_dump() for item in rows)
     setting_dicts = [setting_item_to_read(item).model_dump() for item in settings]
     shot_dicts = [shot_to_read(shot).model_dump() for shot in shots]
     missing = [
@@ -69,6 +80,7 @@ def collect_export_data(session: Session, project: Project) -> dict[str, Any]:
         "story": {
             "active_path": [node.id for node in path_nodes],
             "nodes": node_dicts,
+            "beats": beat_dicts,
         },
         "shots": shot_dicts,
         "meta": {
@@ -241,6 +253,7 @@ def render_markdown(data: dict[str, Any]) -> str:
     styles = data["style_cards"]
     settings = data["setting_items"]
     nodes = data["story"]["nodes"]
+    beats = data["story"].get("beats") or []
     shots = data["shots"]
     missing_ids = {item["id"] for item in data["meta"]["missing_content_nodes"]}
 
@@ -302,6 +315,18 @@ def render_markdown(data: dict[str, Any]) -> str:
     lines += ["## 4. 故事全文（当前路径）", ""]
     for index, node in enumerate(nodes, start=1):
         lines += [f"### 节点 {index} · {node['title']}", ""]
+        # 3.3 节拍卡：作者的规划清单，跟着章节一起交出去。
+        node_beats = [item for item in beats if item["node_id"] == node["id"]]
+        if node_beats:
+            lines += ["**节拍卡**", ""]
+            for beat in node_beats:
+                kind = KIND_LABELS.get(beat["kind"], beat["kind"])
+                status = STATUS_LABELS.get(beat["status"], beat["status"])
+                line = f"- [{kind}] {beat['title']}（{status}）"
+                if beat.get("detail"):
+                    line += f"：{beat['detail']}"
+                lines.append(line)
+            lines.append("")
         if node["id"] in missing_ids:
             lines += ["> ⚠️ 缺正文，以下为摘要。", "", node["summary"], ""]
         else:

@@ -309,6 +309,20 @@ class FakeProvider:
                     for index in range(count)
                 ]
             }
+        elif task == "beats":
+            count_match = re.search(r"节拍条数[：:]\s*(\d+)", user)
+            count = int(count_match.group(1)) if count_match else 4
+            kinds = ["scene", "beat", "turn", "hook"]
+            payload = {
+                "items": [
+                    {
+                        "kind": kinds[index % len(kinds)],
+                        "title": f"假节拍 {index + 1}",
+                        "detail": f"假模型补充 {index + 1}",
+                    }
+                    for index in range(count)
+                ]
+            }
         elif task == "content_directions":
             payload = {
                 "directions": [

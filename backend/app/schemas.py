@@ -547,6 +547,60 @@ class BeatList(BaseModel):
     total: int
 
 
+# 一次最多落多少张节拍卡：8 张已经超过「一章规划清单」的合理密度。
+BEAT_ITEMS_MAX_COUNT = 8
+# 节拍的类型取值；模型返回别的类型时按「节拍」处理并记一条提示。
+BEAT_KINDS = ("scene", "beat", "info", "turn", "conflict", "hook")
+
+
+class BeatGenerateRequest(BaseModel):
+    instruction: str | None = Field(default=None, max_length=500)
+    # 前端生成请求 id；取消时调用 /ai-cancel/{request_id}。
+    request_id: str | None = Field(default=None, max_length=64)
+
+
+class BeatGeneratedItem(BaseModel):
+    """AI 生成的一张节拍卡：只做预览，不落库。"""
+
+    kind: BeatKind
+    title: str
+    detail: str = ""
+
+
+class BeatGenerateRead(BaseModel):
+    """节拍生成结果只作为预览返回，由前端勾选后应用。"""
+
+    items: list[BeatGeneratedItem]
+    warnings: list[str] = Field(default_factory=list)
+    meta: GenerationMeta
+
+
+class BeatApplyItem(BaseModel):
+    kind: BeatKind = "beat"
+    title: str = Field(min_length=1, max_length=BEAT_TITLE_MAX_CHARS)
+    detail: str = Field(default="", max_length=BEAT_DETAIL_MAX_CHARS)
+
+
+class BeatApplyRequest(BaseModel):
+    """把预览里勾选的条目落库；来源由服务端写死为 ai。"""
+
+    items: list[BeatApplyItem] = Field(min_length=1, max_length=BEAT_ITEMS_MAX_COUNT)
+
+
+class BeatReorderRequest(BaseModel):
+    """整份重排：必须恰好是这个节点当前的全部卡 id，一个不多一个不少。
+
+    传「整份顺序」而不是「把第 N 条上移」：前者幂等、可重试，也不怕
+    两端对当前顺序的理解不一致——后端只认这一份，最终状态由它决定。
+
+    **刻意不设上限**：单卡创建端点没有「每个节点最多几张」的限制，这里若
+    写死一个数，超过它之后重排会永远 422——而那个数本身没有产品依据。
+    正确性由「集合必须与库中一致」这条校验保证，不靠长度上限。
+    """
+
+    ids: list[str] = Field(min_length=1)
+
+
 class StyleCardContext(BaseModel):
     """用户正在编辑、尚未保存的风格卡；生成时作为主要依据。"""
 

@@ -25,6 +25,7 @@ from typing import Any
 
 from app.config import get_settings
 from app.llm.prompt_assembler import BLOCK_LABELS, BLOCK_ORDER
+from app.services.beats import KIND_LABELS, STATUS_LABELS
 from app.services.reference_binding import describe_bindings
 
 MANIFEST_VERSION = "2.0"
@@ -87,6 +88,8 @@ def build_manifest(data: dict[str, Any], *, files: list[str]) -> dict[str, Any]:
             "shots": meta.get("shot_count", 0),
             "settings": len(data["setting_items"]),
             "locked_shots": sum(1 for shot in shots if shot.get("approved_at")),
+            # 3.3 节拍卡：交接方能看到作者原本的章节规划。
+            "beats": len(data["story"].get("beats") or []),
         },
         "path_covered": meta.get("path_covered", 0),
         "path_total": meta.get("path_total", 0),
@@ -111,6 +114,7 @@ def render_readme(data: dict[str, Any], manifest: dict[str, Any]) -> str:
         f"- 场次：{total} 个（已覆盖 {covered} 个）",
         f"- 镜头：{counts['shots']} 个（已锁定 {counts['locked_shots']} 个）",
         f"- 视觉设定：{counts['settings']} 张卡",
+        f"- 节拍卡：{counts.get('beats', 0)} 张（作者的章节规划）",
         "",
     ]
 
@@ -175,10 +179,23 @@ def render_readme(data: dict[str, Any], manifest: dict[str, Any]) -> str:
 
 def render_story(data: dict[str, Any]) -> str:
     nodes = data["story"]["nodes"]
+    beats = data["story"].get("beats") or []
     missing_ids = {item["id"] for item in data["meta"]["missing_content_nodes"]}
     lines: list[str] = [f"# {data['project']['title']}", ""]
     for index, node in enumerate(nodes, start=1):
         lines += [f"## {index}. {node['title']}", ""]
+        # 3.3 节拍卡：作者的规划清单，跟着章节一起交出去。
+        node_beats = [item for item in beats if item["node_id"] == node["id"]]
+        if node_beats:
+            lines += ["**节拍卡**", ""]
+            for beat in node_beats:
+                kind = KIND_LABELS.get(beat["kind"], beat["kind"])
+                status = STATUS_LABELS.get(beat["status"], beat["status"])
+                line = f"- [{kind}] {beat['title']}（{status}）"
+                if beat.get("detail"):
+                    line += f"：{beat['detail']}"
+                lines.append(line)
+            lines.append("")
         if node["id"] in missing_ids:
             lines += ["> 缺正文，以下为摘要。", "", node.get("summary") or "", ""]
         else:

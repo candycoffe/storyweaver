@@ -563,7 +563,9 @@ export function NodeDetailPanel({
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Label htmlFor="node-content">正文（可选）</Label>
-            <div className="flex items-center gap-1">
+            {/* 侧栏最窄 280px 时这排按钮（样例/起草/润色/改选中段）合计会超出
+                可用宽度；不换行就会把整块容器撑出横向滚动条。 */}
+            <div className="flex flex-wrap items-center gap-1">
               <Button
                 type="button"
                 size="sm"

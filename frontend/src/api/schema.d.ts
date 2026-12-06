@@ -325,6 +325,74 @@ export interface paths {
         patch: operations["update_beat_api_v1_projects__project_id__beats__beat_id__patch"];
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/nodes/{node_id}/beats:reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reorder Beats
+         * @description 按给定顺序重排该节点的全部节拍卡（必须传全量 id）。
+         */
+        post: operations["reorder_beats_api_v1_projects__project_id__nodes__node_id__beats_reorder_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/nodes/{node_id}/beats:generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate Beats
+         * @description AI 生成这一章的节拍清单；**只预览，一条都不写库**。
+         *
+         *     读故事事实、项目设定、当前节点与本章已有的节拍卡；有效条目不足时
+         *     直接报 502 `BEATS_TOO_FEW`，由作者重试。
+         */
+        post: operations["generate_beats_api_v1_projects__project_id__nodes__node_id__beats_generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/nodes/{node_id}/beats:apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply Beats
+         * @description 把预览里作者勾选的条目落库。
+         *
+         *     来源不由客户端决定：单卡创建端点固定 human，这里固定 ai。
+         *     但要清楚这条端点收的是**客户端提交的条目**——它标的是「经 AI 生成
+         *     流程落库」，不是内容来源的证明。真要证明来源，得由服务端记住上一次
+         *     生成的结果并只接受它的子集；本期不做。
+         */
+        post: operations["apply_beats_api_v1_projects__project_id__nodes__node_id__beats_apply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/tree": {
         parameters: {
             query?: never;
@@ -2170,6 +2238,30 @@ export interface components {
             /** Suggestion */
             suggestion: string;
         };
+        /** BeatApplyItem */
+        BeatApplyItem: {
+            /**
+             * Kind
+             * @default beat
+             * @enum {string}
+             */
+            kind: "scene" | "beat" | "info" | "turn" | "conflict" | "hook";
+            /** Title */
+            title: string;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+        };
+        /**
+         * BeatApplyRequest
+         * @description 把预览里勾选的条目落库；来源由服务端写死为 ai。
+         */
+        BeatApplyRequest: {
+            /** Items */
+            items: components["schemas"]["BeatApplyItem"][];
+        };
         /**
          * BeatCardCreate
          * @description 新建一张节拍卡。`kind` / `status` 有默认值，作者只写标题就能建。
@@ -2243,12 +2335,63 @@ export interface components {
             /** Status */
             status?: ("planned" | "done" | "skipped") | null;
         };
+        /**
+         * BeatGenerateRead
+         * @description 节拍生成结果只作为预览返回，由前端勾选后应用。
+         */
+        BeatGenerateRead: {
+            /** Items */
+            items: components["schemas"]["BeatGeneratedItem"][];
+            /** Warnings */
+            warnings?: string[];
+            meta: components["schemas"]["GenerationMeta"];
+        };
+        /** BeatGenerateRequest */
+        BeatGenerateRequest: {
+            /** Instruction */
+            instruction?: string | null;
+            /** Request Id */
+            request_id?: string | null;
+        };
+        /**
+         * BeatGeneratedItem
+         * @description AI 生成的一张节拍卡：只做预览，不落库。
+         */
+        BeatGeneratedItem: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "scene" | "beat" | "info" | "turn" | "conflict" | "hook";
+            /** Title */
+            title: string;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+        };
         /** BeatList */
         BeatList: {
             /** Items */
             items: components["schemas"]["BeatCardRead"][];
             /** Total */
             total: number;
+        };
+        /**
+         * BeatReorderRequest
+         * @description 整份重排：必须恰好是这个节点当前的全部卡 id，一个不多一个不少。
+         *
+         *     传「整份顺序」而不是「把第 N 条上移」：前者幂等、可重试，也不怕
+         *     两端对当前顺序的理解不一致——后端只认这一份，最终状态由它决定。
+         *
+         *     **刻意不设上限**：单卡创建端点没有「每个节点最多几张」的限制，这里若
+         *     写死一个数，超过它之后重排会永远 422——而那个数本身没有产品依据。
+         *     正确性由「集合必须与库中一致」这条校验保证，不靠长度上限。
+         */
+        BeatReorderRequest: {
+            /** Ids */
+            ids: string[];
         };
         /** Body_inspect_archive_api_v1_archive_inspect_post */
         Body_inspect_archive_api_v1_archive_inspect_post: {
@@ -5919,6 +6062,114 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BeatCardRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reorder_beats_api_v1_projects__project_id__nodes__node_id__beats_reorder_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BeatReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeatList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    generate_beats_api_v1_projects__project_id__nodes__node_id__beats_generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BeatGenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeatGenerateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_beats_api_v1_projects__project_id__nodes__node_id__beats_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BeatApplyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeatList"];
                 };
             };
             /** @description Validation Error */

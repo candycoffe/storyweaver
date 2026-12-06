@@ -144,3 +144,5 @@ export type BeatCard = components['schemas']['BeatCardRead']
 export type BeatList = components['schemas']['BeatList']
 export type BeatKind = 'scene' | 'beat' | 'info' | 'turn' | 'conflict' | 'hook'
 export type BeatStatus = 'planned' | 'done' | 'skipped'
+export type BeatGeneratedItem = components['schemas']['BeatGeneratedItem']
+export type BeatGenerateRead = components['schemas']['BeatGenerateRead']
