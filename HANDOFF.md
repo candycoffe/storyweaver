@@ -26,8 +26,8 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - **两处用例判据写错**（不是 Agent 错）：`retrieve-detail-01` 是检索问答，`create_proposal` 不是正确收尾，`final` 才是；`ambiguity-01` 原写「确认与白头男人的关系」，但原文三句话已说清是伯父，不存在歧义——改为「在告别段落用她的名字呼唤她」，而正典明确她**没有名字**（「没有这个必要」/「取不了」），Agent 正确反问并给出三个可选方案。目标章节改由案例字段 `target_chapter` 显式声明，不再按 id 特判。
   - 结果：**自动结构 20/20**，检索 110 条三层 100%（标准 40 / 难例 45 / 负例 25），关键漏召回 0%；tokens 中位 21,991 / 最大 52,648（旧上限 45,000 会砍掉 3 例），决策中位 6 / 最大 9，工具中位 5 / 最大 8；12 例真实产出提案。
 
-- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **751 passed / 1 skipped / 4 xfailed**（本轮实测），1 条既有 Starlette/httpx 弃用 warning。
-- **浏览器 E2E**：`e2e/` 下 11 个 spec、340 项断言，本轮全量通过（fake provider + 临时库；`node e2e/run-all.cjs`，需先 `pnpm build`）。
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **768 passed / 1 skipped / 4 xfailed**（本轮实测），1 条既有 Starlette/httpx 弃用 warning。
+- **浏览器 E2E**：`e2e/` 下 12 个 spec、371 项断言，本轮全量通过（fake provider + 临时库；`node e2e/run-all.cjs`，需先 `pnpm build`）。
 - **2026-12-06 3.11 完整备份与恢复（v1.5.0）**：从导出页可以下载一个能真正恢复的归档，也能把它恢复回来；与「交接包」明确分成两件事。
   - **归档格式**：`manifest.json` + `data/<table>.jsonl` + `attachments/<相对路径>`，`archive_version = "1.0"`。manifest 带 `format` / `schema_version` / `app_version` / `exported_at` / 逐表 `rows`+`checksum`+`columns` / `omitted_tables` / 附件统计。表清单**冻结**在 `PROJECT_TABLES`（21 张），不随 `Base.metadata` 自动扩大（有测试断言顺序等于 `sorted_tables`），新表必须显式登记，否则备份会静默漏数据。
   - **校验顺序**：checksum 在 ID remap **之前**比对。恢复会把所有主键换新，remap 后 hash 必然不同，比对只能发生在写入前。
