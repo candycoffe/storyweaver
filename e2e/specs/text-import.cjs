@@ -57,7 +57,11 @@ runSpec('text-import', async ({ base, api, browser, checks }) => {
   await ui.getByText(/已导入 2 章/).waitFor({ timeout: 30000 })
   check(
     '导入后提示未写版本与台账',
-    (await ui.getByText(/未写历史版本、未排队台账同步/).count()) >= 1,
+    (await ui.getByText(/没有写历史版本，也没有纳入台账/).count()) >= 1,
+  )
+  check(
+    '导入后停在「要不要纳入台账」',
+    (await ui.getByRole('button', { name: /现在纳入台账/ }).count()) === 1,
   )
 
   const tree = await api(`/projects/${projectId}/tree`)
@@ -75,6 +79,18 @@ runSpec('text-import', async ({ base, api, browser, checks }) => {
     '活动路径切到新链末端',
     tree.body.active_path[tree.body.active_path.length - 1] === second.id,
     tree.body.active_path.join(','),
+  )
+
+  // --- §3.11 最后一块：把导入的章节纳入台账 --------------------------------
+  await ui.getByRole('button', { name: /现在纳入台账/ }).click()
+  await ui.getByText(/已排入 2 章/).waitFor({ timeout: 30000 })
+  check('排队后给出章数与调用数', true)
+
+  const ledger = await api('/projects/' + projectId + '/ledger')
+  check(
+    '台账里出现导入章节的提取结果',
+    ledger.status === 200 && JSON.stringify(ledger.body).includes('假模型提取'),
+    String(ledger.status),
   )
 
   // 空文件给明确错误
