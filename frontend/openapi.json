@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "1.15.0"
+    "version": "1.16.0"
   },
   "paths": {
     "/api/v1/projects": {
@@ -16063,6 +16063,22 @@
               }
             ],
             "title": "Outline Text"
+          },
+          "summary_status": {
+            "type": "string",
+            "title": "Summary Status",
+            "default": "none"
+          },
+          "chapter_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chapter Summary"
           }
         },
         "type": "object",

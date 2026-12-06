@@ -25,10 +25,12 @@ def _project(client: TestClient) -> str:
     return response.json()["id"]
 
 
-def _node(client: TestClient, project_id: str, content: str = BODY) -> dict:
+def _node(
+    client: TestClient, project_id: str, title: str = "第一章", content: str = BODY
+) -> dict:
     response = client.post(
         PROJECTS_URL + "/" + project_id + "/nodes",
-        json={"title": "第一章", "summary": "开端", "core": "推进", "content": content},
+        json={"title": title, "summary": "开端", "core": "推进", "content": content},
     )
     assert response.status_code == 201, response.text
     return response.json()
@@ -121,6 +123,70 @@ def test_summary_without_one_returns_null(client: TestClient) -> None:
     assert response.status_code == 200, response.text
     assert response.json() is None
 
+
+def test_retrieval_attaches_summary(client: TestClient, session_factory) -> None:
+    """检索命中要带摘要与状态；没摘要的节点不带这两个字段。"""
+    project_id = _project(client)
+    # 根节点本身就是活动路径，不用再 select；也避免多节点撞「每项目唯一根」。
+    first = _node(client, project_id, "第一章")
+    body = "断剑的来历。" * 40
+    client.patch("/api/v1/nodes/" + first["id"], json={"content": body})
+
+    from app.models import Node, Project
+    from app.services import summaries
+
+    with session_factory() as session:
+        project = session.get(Project, project_id)
+        row = session.get(Node, first["id"])
+        assert project is not None and row is not None
+        summaries.store(
+            session, project, row,
+            summary="第一章：主角发现了断剑。",
+            revision_id=None,
+        )
+        session.commit()
+
+    from app.services.retrieval import search_paths
+
+    with session_factory() as session:
+        result = search_paths(
+            session,
+            project_id=project_id,
+            path_ids=[first["id"]],
+            query="断剑",
+            limit=5,
+        )
+    hit = next(item for item in result.matches if item.node_id == first["id"])
+    assert hit.summary == "第一章：主角发现了断剑。"
+    assert hit.summary_status == "active"
+    payload = hit.as_dict()
+    assert payload["summary_status"] == "active"
+
+
+def test_retrieval_without_summary_omits_fields(
+    client: TestClient, session_factory
+) -> None:
+    """没有摘要的命中不带 summary 字段——避免下游当成「空摘要」。"""
+    project_id = _project(client)
+    first = _node(client, project_id, "第一章")
+    client.patch(
+        "/api/v1/nodes/" + first["id"],
+        json={"content": "铜铃响了一声。" * 40},
+    )
+
+    from app.services.retrieval import search_paths
+
+    with session_factory() as session:
+        result = search_paths(
+            session,
+            project_id=project_id,
+            path_ids=[first["id"]],
+            query="铜铃",
+            limit=5,
+        )
+    hit = result.matches[0]
+    assert hit.summary is None
+    assert "summary" not in hit.as_dict()
 
 def test_unknown_node_is_404(client: TestClient) -> None:
     response = _generate(client, "nope")

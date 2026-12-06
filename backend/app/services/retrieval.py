@@ -27,7 +27,7 @@ from app.llm.context_manifest import (
     SOURCE_REVISION,
     ContextPolicy,
 )
-from app.models import Node, NodeRevision
+from app.models import Node, NodeSummary, NodeRevision
 from app.services.ledger_sync import content_hash
 
 # 摘录窗口：命中位置前 100 字、后 500 字，够交代上下文又不至于塞满上下文。
@@ -61,6 +61,10 @@ class RetrievalMatch:
     revision_created_at: str | None = None
     # 命中的是哪个查询词（别名展开时一条命中可能对应多个词）。
     matched_terms: list[str] = field(default_factory=list)
+    # C2：命中章节的摘要，只作导航用——`source_kind` 仍表示命中的是正文还是
+    # 历史版本，摘要另用 `summary_status` 标明是否已过期。
+    summary: str | None = None
+    summary_status: str | None = None
 
     def as_dict(self) -> dict[str, Any]:
         payload: dict[str, Any] = {
@@ -77,6 +81,9 @@ class RetrievalMatch:
             payload["revision_created_at"] = self.revision_created_at
         if self.matched_terms:
             payload["matched_terms"] = list(self.matched_terms)
+        if self.summary is not None:
+            payload["summary"] = self.summary
+            payload["summary_status"] = self.summary_status
         return payload
 
     @property
@@ -201,6 +208,32 @@ def _relevance(
     )
     # 用负号让"更好"排在前面（Python 的 sort 是升序）。
     return (title_hit, -longest, -occurrences, historical, is_scope_owner)
+
+
+def attach_summaries(session: Session, result: RetrievalResult) -> None:
+    """给命中补上章节摘要与状态（一次批量查，避免逐条查询）。
+
+    摘要只作导航：命中本身仍由正文/历史版本构成，摘要另用 `summary_status`
+    标明是否已过期（`stale` 表示正文已变、这条摘要只是上一版）。
+    没有摘要的节点不带这两个字段——避免下游把它当成「空摘要」。
+    """
+    ids = {item.node_id for item in result.matches}
+    if not ids:
+        return
+    rows = session.scalars(
+        select(NodeSummary)
+        .where(NodeSummary.node_id.in_(ids))
+        .order_by(NodeSummary.created_at.desc(), NodeSummary.id.desc())
+    ).all()
+    latest: dict[str, NodeSummary] = {}
+    for row in rows:
+        latest.setdefault(row.node_id, row)
+    for match in result.matches:
+        row = latest.get(match.node_id)
+        if row is None:
+            continue
+        match.summary = row.summary
+        match.summary_status = row.status
 
 
 def search_paths(
@@ -374,6 +407,8 @@ def search_paths(
         result.warnings.append(
             f"已展开别名：{'、'.join(terms[1:])}；命中可能来自等价说法"
         )
+    # C2：命中确定后再补摘要（只影响展示与导航，不改变命中集合与排序）。
+    attach_summaries(session, result)
     return result
 
 

@@ -5758,6 +5758,13 @@ export interface components {
             outline_index?: number | null;
             /** Outline Text */
             outline_text?: string | null;
+            /**
+             * Summary Status
+             * @default none
+             */
+            summary_status: string;
+            /** Chapter Summary */
+            chapter_summary?: string | null;
         };
         /**
          * StorylineOutlineRead

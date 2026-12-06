@@ -583,6 +583,10 @@ class StorylineNodeRead(BaseModel):
     has_content: bool
     outline_index: int | None = None
     outline_text: str | None = None
+    # C2：章节摘要状态。none=未生成，active=可用，stale=正文已变需重生成。
+    # 注意与上面的 `summary`（节点的一句话事件）区分：那是作者写的，这是 AI 派生。
+    summary_status: str = "none"
+    chapter_summary: str | None = None
 
 
 class StorylineOutlineRead(BaseModel):

@@ -30,6 +30,7 @@ import type {
 import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
 import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
 import { NodeOutlineSelect } from '@/components/tree/node-outline-select'
+import { NodeSummarySection } from '@/components/tree/node-summary-section'
 import { BeatCards } from '@/components/tree/beat-cards'
 import { RevisionHistory } from '@/components/tree/revision-history'
 import { DraftRecovery } from '@/components/tree/draft-recovery'
@@ -568,6 +569,9 @@ export function NodeDetailPanel({
 
         {/* 3.3：节拍卡只规划、不驱动生成。 */}
         <BeatCards projectId={projectId} nodeId={node.id} />
+
+        {/* C2：章节摘要（派生内容，正文一变即过期）。 */}
+        <NodeSummarySection projectId={projectId} nodeId={node.id} />
 
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">

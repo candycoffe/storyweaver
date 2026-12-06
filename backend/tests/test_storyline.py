@@ -348,6 +348,55 @@ def test_storyline_event_marks_due(client: TestClient, session_factory) -> None:
     assert body["counts"]["due_events"] == 1
 
 
+def test_storyline_exposes_summary_status(client: TestClient) -> None:
+    """故事线要能看出每个节点的摘要状态：未生成 / 可用 / 已过期。"""
+    project_id = _project(client)
+    node = _node(client, project_id, "第一章")
+    _select(client, node["id"])
+
+    body = _storyline(client, project_id)
+    assert body["path"][0]["summary_status"] == "none"
+    assert body["path"][0]["chapter_summary"] is None
+
+    # 正文太短不生成摘要：这也是「未生成」的一种，不该报错整页。
+    short = _storyline(client, project_id)
+    assert short["path"][0]["summary_status"] == "none"
+
+
+def test_storyline_summary_status_turns_stale_after_edit(
+    client: TestClient, session_factory
+) -> None:
+    """正文一变，故事线里的摘要标成 stale。"""
+    project_id = _project(client)
+    node = _node(client, project_id, "第一章")
+    _select(client, node["id"])
+    long_body = "雨从钟楼落下。" * 40
+    client.patch("/api/v1/nodes/" + node["id"], json={"content": long_body})
+
+    from app.models import Node, Project
+    from app.services import summaries
+
+    with session_factory() as session:
+        project = session.get(Project, project_id)
+        node_row = session.get(Node, node["id"])
+        assert project is not None and node_row is not None
+        summaries.store(
+            session,
+            project,
+            node_row,
+            summary="这一章里主角确认了线索。",
+            revision_id=None,
+        )
+        session.commit()
+
+    fresh = _storyline(client, project_id)
+    assert fresh["path"][0]["summary_status"] == "active"
+    assert fresh["path"][0]["chapter_summary"] == "这一章里主角确认了线索。"
+
+    client.patch("/api/v1/nodes/" + node["id"], json={"content": long_body + "又一句。"})
+    stale = _storyline(client, project_id)
+    assert stale["path"][0]["summary_status"] == "stale"
+
 def test_storyline_of_empty_project_is_empty(client: TestClient) -> None:
     """空项目不报错：所有集合为空，计数为零。"""
     project_id = _project(client)

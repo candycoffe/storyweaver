@@ -156,6 +156,10 @@ export type PremiseDraft = components['schemas']['PremiseDraft']
 export type PremiseGenerateRead = components['schemas']['PremiseGenerateRead']
 export type PremiseDraftRead = components['schemas']['PremiseDraftRead']
 
+// --- C2 章节摘要 ---
+
+export type NodeSummary = components['schemas']['SummaryRead']
+
 // --- 3.11 外部稿件导入 ---
 
 export type ImportChapter = components['schemas']['ImportChapterRead']

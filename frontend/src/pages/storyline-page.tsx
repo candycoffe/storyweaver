@@ -271,7 +271,20 @@ export function StorylinePage() {
                           （第 {node.outline_index} 条大纲）
                         </span>
                       ) : null}
+                      {/* C2：摘要是派生内容，只在这里标状态；生成入口在节点详情。 */}
+                      {node.chapter_summary && node.summary_status === 'active' ? (
+                        <span className="mt-0.5 block text-xs text-muted-foreground">
+                          {node.chapter_summary}
+                        </span>
+                      ) : null}
                     </span>
+                    {node.summary_status === 'active' ? (
+                      <Badge variant="success">摘要</Badge>
+                    ) : node.summary_status === 'stale' ? (
+                      <Badge variant="warning">摘要已过期</Badge>
+                    ) : (
+                      <Badge variant="outline">未生成摘要</Badge>
+                    )}
                     {node.has_content ? null : (
                       <Badge variant="warning">缺正文</Badge>
                     )}

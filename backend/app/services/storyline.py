@@ -11,9 +11,10 @@
 
 from __future__ import annotations
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Project
+from app.models import NodeSummary, Project
 from app.schemas import (
     StorylineCountsRead,
     StorylineEventRead,
@@ -56,9 +57,23 @@ def build_storyline(session: Session, project: Project) -> StorylineRead:
     item_order = {item.id: index for index, item in enumerate(items, start=1)}
     item_text = {item.id: item.text for item in items}
 
+    # C2：一次批量取每个节点的最新摘要（含 stale），避免逐节点查询。
+    summary_by_node: dict[str, tuple[str, str]] = {}
+    if path_nodes:
+        rows = session.scalars(
+            select(NodeSummary)
+            .where(NodeSummary.node_id.in_([node.id for node in path_nodes]))
+            .order_by(NodeSummary.created_at.desc(), NodeSummary.id.desc())
+        ).all()
+        for row in rows:
+            summary_by_node.setdefault(row.node_id, (row.summary, row.status))
+
     path_read: list[StorylineNodeRead] = []
     for index, node in enumerate(path_nodes, start=1):
         item_id = node.outline_item_id
+        summary_text, summary_state = summary_by_node.get(
+            node.id, (None, "none")
+        )
         path_read.append(
             StorylineNodeRead(
                 id=node.id,
@@ -68,6 +83,8 @@ def build_storyline(session: Session, project: Project) -> StorylineRead:
                 has_content=bool((node.content or "").strip()),
                 outline_index=item_order.get(item_id) if item_id else None,
                 outline_text=item_text.get(item_id) if item_id else None,
+                summary_status=summary_state,
+                chapter_summary=summary_text,
             )
         )
 
