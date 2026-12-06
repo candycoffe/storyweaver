@@ -46,6 +46,19 @@ runSpec('storyline', async ({ base, api, browser, checks }) => {
   })
   await api.json(`/nodes/${second.body.id}/select`, 'POST', {})
 
+  // 主线（第一章）上写一条事实：给「按角色筛选」提供名字
+  const mainFact = await api.json(`/projects/${projectId}/ledger:update`, 'POST', {
+    kind: 'fact',
+    node_id: nodeId,
+    data: {
+      subject_type: 'character',
+      subject_name: '林默',
+      predicate: 'status',
+      value: '右手受伤',
+    },
+  })
+  check('能在主线上写事实', mainFact.status === 200, String(mainFact.status))
+
   // 另一个分支：在它上面写一条事实，用来验「默认视图不显示其他分支的条目」
   const stray = await api.json(`/projects/${projectId}/nodes`, 'POST', {
     title: '另一条分支',
@@ -111,6 +124,10 @@ runSpec('storyline', async ({ base, api, browser, checks }) => {
   await ui.reload({ waitUntil: 'networkidle' })
   await ui.getByText('写到哪儿了').waitFor({ timeout: 20000 })
   check('默认不显示岔路事实', (await ui.getByText('只在岔路的人').count()) === 0)
+  check(
+    '角色筛选里也没有岔路的人',
+    (await ui.getByRole('button', { name: '按角色筛选 只在岔路的人' }).count()) === 0,
+  )
   const offPathToggle = ui.getByLabel(/显示其他分支的条目/)
   check('提供「显示其他分支」开关', await offPathToggle.isVisible())
   await offPathToggle.check()
@@ -118,6 +135,27 @@ runSpec('storyline', async ({ base, api, browser, checks }) => {
   check('勾选后能看见岔路事实', true)
   check('岔路事实带「其他分支」标注', (await ui.getByText(/（其他分支）/).count()) >= 1)
   await offPathToggle.uncheck()
+
+  // 按角色筛选：只留这个人的事实与关系
+  const roleChip = ui.getByRole('button', { name: /按角色筛选/ }).first()
+  const chipCount = await ui.getByRole('button', { name: /按角色筛选/ }).count()
+  check('有角色筛选 chips', chipCount >= 1, `${chipCount} 个`)
+  const name = (await roleChip.getAttribute('aria-label')) || ''
+  const person = name.replace('按角色筛选 ', '')
+  await roleChip.click()
+  check('选中后 chips 变按下态', (await roleChip.getAttribute('aria-pressed')) === 'true')
+  check(
+    '事实区标注了「仅某人」',
+    (await ui.getByText(`仅 ${person}`).count()) >= 1,
+    person,
+  )
+  // 只属于岔路的那个人不该被筛出来
+  check(
+    '筛选后岔路的人仍不显示',
+    (await ui.getByText('只在岔路的人').count()) === 0,
+  )
+  await roleChip.click()
+  check('再点一次取消筛选', (await roleChip.getAttribute('aria-pressed')) === 'false')
 
   // 跳到来源
   const chapterLink = ui.getByRole('link', { name: '第一章' }).first()
