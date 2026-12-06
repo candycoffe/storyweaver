@@ -40,11 +40,11 @@ runSpec('outline', async ({ base, api, browser, checks }) => {
   // 1. 空态 → AI 生成大纲（Brief → 预览 → 应用 → 保存）
   await ui.goto(`${base}/projects/${projectId}/outline`, { waitUntil: 'networkidle' })
   await ui.getByText('还没有大纲').first().waitFor({ timeout: 20000 })
-  // 步骤条是「编号 + label」两个相邻文本节点，没有点号；9 步而非旧文案里的 8 步。
+  // 步骤条是「编号 + label」两个相邻文本节点，没有点号；v1.11.0 起为 10 步（新增故事线）。
   check('步骤条显示大纲步骤', await ui.getByRole('link', { name: /大纲/ }).first().isVisible())
   check(
-    '步骤条共有 9 步',
-    (await ui.locator('nav[aria-label="项目步骤"] a').count()) === 9,
+    '步骤条共有 10 步',
+    (await ui.locator('nav[aria-label="项目步骤"] a').count()) === 10,
   )
 
   await ui.getByRole('button', { name: 'AI 生成大纲' }).first().click()
