@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import threading
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -34,6 +34,7 @@ from app.agent.schemas import (
     MessageRead,
     ProposalAction,
     ProposalApplyRead,
+    ProposalListRead,
     ProposalRead,
     RunRead,
     TurnCreate,
@@ -431,6 +432,82 @@ def continue_run(
     return _run_read(session, run)
 
 
+def _proposal_freshness(
+    session: Session, proposal: AgentProposal, project: Project
+) -> tuple[str, str]:
+    """提案的生成依据现在还算不算数。
+
+    返回 (状态, 一句说明)，状态是 fresh / unverifiable / unusable / changed。
+    应用与列表共用这一份判定：两边各写一套，就会出现「列表说有效、应用说
+    过期」的分裂。
+    """
+    if not proposal.context_fingerprint:
+        return "unverifiable", "提案没有可校验的生成上下文"
+    try:
+        raw = json.loads(proposal.payload_json or "{}")
+    except ValueError:
+        raw = {}
+    draft_id = raw.get("draft_id") if isinstance(raw, dict) else None
+    if not isinstance(draft_id, str):
+        return "unverifiable", "提案缺少可校验的生成上下文"
+    draft = session.get(AgentDraft, draft_id)
+    node = session.get(Node, proposal.target_id)
+    if (
+        draft is None
+        or draft.run_id != proposal.run_id
+        or draft.node_id != proposal.target_id
+        or node is None
+        or node.project_id != project.id
+    ):
+        return "unusable", "提案生成依据已不可用"
+    path = compute_path_to_node(session, project, node)
+    if context_fingerprint(session, project, node, path) != proposal.context_fingerprint:
+        return "changed", "生成依据已经变化"
+    return "fresh", ""
+
+
+@router.get(
+    "/projects/{project_id}/agent/proposals",
+    response_model=ProposalListRead,
+)
+def list_proposals(
+    project_id: str,
+    node_id: str | None = None,
+    status_filter: str = Query("proposed", alias="status", max_length=16),
+    limit: int = Query(50, ge=1, le=200),
+    session: Session = Depends(get_db),
+) -> ProposalListRead:
+    """列出待确认（或指定状态）的正文提案。
+
+    作者在节点详情里写东西时最需要看到「这一章有没有等我确认的提案」；
+    只看 Agent 面板的话，得先想起是哪个 Run 产出的。status=all 表示不筛状态。
+    """
+    project = _project(session, project_id)
+    statement = select(AgentProposal).where(
+        AgentProposal.project_id == project_id
+    )
+    if node_id:
+        statement = statement.where(AgentProposal.target_id == node_id)
+    if status_filter and status_filter != "all":
+        statement = statement.where(AgentProposal.status == status_filter)
+    rows = session.scalars(
+        statement.order_by(
+            AgentProposal.created_at.desc(), AgentProposal.id.desc()
+        ).limit(limit)
+    ).all()
+
+    items: list[ProposalRead] = []
+    for row in rows:
+        state, _message = _proposal_freshness(session, row, project)
+        stale = {
+            "fresh": False,
+            "changed": True,
+            "unusable": True,
+        }.get(state)
+        items.append(proposal_to_read(row, stale=stale))
+    return ProposalListRead(items=items)
+
+
 def _snapshot_stale(
     session: Session, snapshot: AgentContextSnapshot, project: Project
 ) -> bool | None:
@@ -546,43 +623,20 @@ def apply_proposal(
     if not isinstance(content, str):
         raise AppError(422, "AGENT_PROPOSAL_INVALID", "提案缺少正文")
     try:
-        draft_id = raw.get("draft_id") if isinstance(raw, dict) else None
         if proposal.context_fingerprint:
-            if not isinstance(draft_id, str):
-                raise AppError(
-                    409,
-                    "AGENT_PROPOSAL_STALE",
-                    "提案缺少可校验的生成上下文，请重新生成",
-                    False,
-                )
-            draft = session.get(AgentDraft, draft_id)
-            project = _project(session, project_id)
-            node = session.get(Node, proposal.target_id)
-            if (
-                draft is None
-                or draft.run_id != proposal.run_id
-                or draft.node_id != proposal.target_id
-                or node is None
-                or node.project_id != project_id
-            ):
-                raise AppError(
-                    409,
-                    "AGENT_PROPOSAL_STALE",
-                    "提案生成依据已不可用，请重新生成",
-                    False,
-                )
-            path = compute_path_to_node(session, project, node)
-            current_fingerprint = context_fingerprint(
-                session,
-                project,
-                node,
-                path,
+            state, _message = _proposal_freshness(
+                session, proposal, _project(session, project_id)
             )
-            if current_fingerprint != proposal.context_fingerprint:
+            if state != "fresh":
+                messages = {
+                    "unverifiable": "提案缺少可校验的生成上下文，请重新生成",
+                    "unusable": "提案生成依据已不可用，请重新生成",
+                    "changed": "生成依据已经变化，提案已过期；请重新检查后再生成",
+                }
                 raise AppError(
                     409,
                     "AGENT_PROPOSAL_STALE",
-                    "生成依据已经变化，提案已过期；请重新检查后再生成",
+                    messages.get(state, "提案已过期，请重新生成"),
                     False,
                 )
         node, duplicate = apply_content_proposal(

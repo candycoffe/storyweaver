@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "1.17.0"
+    "version": "1.18.0"
   },
   "paths": {
     "/api/v1/projects": {
@@ -2382,6 +2382,59 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NodeContentRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/content:diagnose": {
+      "post": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Diagnose Node Content",
+        "description": "诊断选中的一段：只给意见，不改正文（方案 §3.9）。\n\n为什么不给 local-edit 加一个 mode 参数：那个端点 preview=false 时会保存\n正文，诊断永远不该保存；分成两条路径后，各自的分支都只有一种含义，\n也不用在保存前再判断「这次到底是不是诊断」。",
+        "operationId": "diagnose_node_content_api_v1_nodes__node_id__content_diagnose_post",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocalDiagnoseRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalDiagnoseRead"
                 }
               }
             }
@@ -5316,6 +5369,88 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RunRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/agent/proposals": {
+      "get": {
+        "tags": [
+          "agent"
+        ],
+        "summary": "List Proposals",
+        "description": "列出待确认（或指定状态）的正文提案。\n\n作者在节点详情里写东西时最需要看到「这一章有没有等我确认的提案」；\n只看 Agent 面板的话，得先想起是哪个 Run 产出的。status=all 表示不筛状态。",
+        "operationId": "list_proposals_api_v1_projects__project_id__agent_proposals_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "node_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 16,
+              "default": "proposed",
+              "title": "Status"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalListRead"
                 }
               }
             }
@@ -10424,6 +10559,135 @@
         ],
         "title": "LedgerUpdateRequest"
       },
+      "LocalDiagnoseIssueRead": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          },
+          "comment": {
+            "type": "string",
+            "title": "Comment"
+          },
+          "fix": {
+            "type": "string",
+            "title": "Fix",
+            "default": ""
+          },
+          "quote_matched": {
+            "type": "boolean",
+            "title": "Quote Matched",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "quote",
+          "comment"
+        ],
+        "title": "LocalDiagnoseIssueRead",
+        "description": "一条诊断意见；quote 是它指回的原文。"
+      },
+      "LocalDiagnoseRead": {
+        "properties": {
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/LocalDiagnoseIssueRead"
+            },
+            "type": "array",
+            "title": "Issues"
+          },
+          "selection_start": {
+            "type": "integer",
+            "title": "Selection Start"
+          },
+          "selection_end": {
+            "type": "integer",
+            "title": "Selection End"
+          },
+          "base_content_hash": {
+            "type": "string",
+            "title": "Base Content Hash"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/GenerationMeta"
+          },
+          "dropped_issues": {
+            "type": "integer",
+            "title": "Dropped Issues",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "summary",
+          "selection_start",
+          "selection_end",
+          "base_content_hash",
+          "meta"
+        ],
+        "title": "LocalDiagnoseRead"
+      },
+      "LocalDiagnoseRequest": {
+        "properties": {
+          "selection_start": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Selection Start"
+          },
+          "selection_end": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Selection End"
+          },
+          "intent": {
+            "type": "string",
+            "maxLength": 32,
+            "title": "Intent",
+            "default": "polish"
+          },
+          "instruction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "selection_start",
+          "selection_end"
+        ],
+        "title": "LocalDiagnoseRequest",
+        "description": "诊断一段正文（方案 §3.9「先让作者选诊断/改写」）。\n\n与 LocalEditRequest 同一套选区语义，但不接受 preview：诊断永远不写正文。"
+      },
       "LocalEditRead": {
         "properties": {
           "content": {
@@ -12683,6 +12947,19 @@
         ],
         "title": "ProposalApplyRead"
       },
+      "ProposalListRead": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalRead"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "title": "ProposalListRead"
+      },
       "ProposalRead": {
         "properties": {
           "id": {
@@ -12744,6 +13021,17 @@
               }
             ],
             "title": "Applied At"
+          },
+          "stale": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stale"
           }
         },
         "type": "object",

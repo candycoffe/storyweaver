@@ -316,6 +316,29 @@ class FakeProvider:
                     "并留下一个尚未解释的细节。"
                 )
             }
+        elif task == "local_diagnose":
+            # 诊断意见必须指回原文；fake 从提示词里抠出选中片段的首句当 quote，
+            # 这样校验路径（引用对不上会被标出来）在本地也是真跑的。
+            match = re.search(r"【选中片段】\n(.+?)(?:\n\n【下文|$)", user, re.S)
+            picked = match.group(1).strip() if match else ""
+            quote = re.split(r"[。！？!?\n]", picked)[0][:40].strip() or picked[:40]
+            payload = {
+                "summary": "假诊断：这一段信息清楚，节奏偏慢，有两处可以压短。",
+                "issues": [
+                    {
+                        "kind": "节奏",
+                        "quote": quote,
+                        "comment": "假意见：这一句偏长，读起来会拖。",
+                        "fix": "拆成两句。",
+                    },
+                    {
+                        "kind": "用词",
+                        "quote": quote,
+                        "comment": "假意见：同一个动词连用了两次。",
+                        "fix": "换掉后一个。",
+                    },
+                ],
+            }
         elif task == "agent_handoff":
             # 交接单：结构固定，内容只复述「做过什么、还没定什么」。
             # fake 也要覆盖这条，否则 E2E 里交接对话框只能测到回退态。

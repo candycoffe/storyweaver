@@ -829,6 +829,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/{node_id}/content:diagnose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Diagnose Node Content
+         * @description 诊断选中的一段：只给意见，不改正文（方案 §3.9）。
+         *
+         *     为什么不给 local-edit 加一个 mode 参数：那个端点 preview=false 时会保存
+         *     正文，诊断永远不该保存；分成两条路径后，各自的分支都只有一种含义，
+         *     也不用在保存前再判断「这次到底是不是诊断」。
+         */
+        post: operations["diagnose_node_content_api_v1_nodes__node_id__content_diagnose_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{node_id}/content:local-edit": {
         parameters: {
             query?: never;
@@ -1863,6 +1887,29 @@ export interface paths {
          * @description 用户澄清作为当前 Run 的新输入，不另起无关任务。
          */
         post: operations["continue_run_api_v1_projects__project_id__agent_runs__run_id__continue_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/agent/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Proposals
+         * @description 列出待确认（或指定状态）的正文提案。
+         *
+         *     作者在节点详情里写东西时最需要看到「这一章有没有等我确认的提案」；
+         *     只看 Agent 面板的话，得先想起是哪个 Run 产出的。status=all 表示不筛状态。
+         */
+        get: operations["list_proposals_api_v1_projects__project_id__agent_proposals_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3777,6 +3824,68 @@ export interface components {
             };
         };
         /**
+         * LocalDiagnoseIssueRead
+         * @description 一条诊断意见；quote 是它指回的原文。
+         */
+        LocalDiagnoseIssueRead: {
+            /** Kind */
+            kind: string;
+            /** Quote */
+            quote: string;
+            /** Comment */
+            comment: string;
+            /**
+             * Fix
+             * @default
+             */
+            fix: string;
+            /**
+             * Quote Matched
+             * @default true
+             */
+            quote_matched: boolean;
+        };
+        /** LocalDiagnoseRead */
+        LocalDiagnoseRead: {
+            /** Summary */
+            summary: string;
+            /** Issues */
+            issues?: components["schemas"]["LocalDiagnoseIssueRead"][];
+            /** Selection Start */
+            selection_start: number;
+            /** Selection End */
+            selection_end: number;
+            /** Base Content Hash */
+            base_content_hash: string;
+            meta: components["schemas"]["GenerationMeta"];
+            /**
+             * Dropped Issues
+             * @default 0
+             */
+            dropped_issues: number;
+        };
+        /**
+         * LocalDiagnoseRequest
+         * @description 诊断一段正文（方案 §3.9「先让作者选诊断/改写」）。
+         *
+         *     与 LocalEditRequest 同一套选区语义，但不接受 preview：诊断永远不写正文。
+         */
+        LocalDiagnoseRequest: {
+            /** Selection Start */
+            selection_start: number;
+            /** Selection End */
+            selection_end: number;
+            /**
+             * Intent
+             * @default polish
+             */
+            intent: string;
+            /** Instruction */
+            instruction?: string | null;
+            /** Request Id */
+            request_id?: string | null;
+        };
+        /**
          * LocalEditRead
          * @description 局部改写结果。
          *
@@ -4500,6 +4609,11 @@ export interface components {
             /** Applied */
             applied: boolean;
         };
+        /** ProposalListRead */
+        ProposalListRead: {
+            /** Items */
+            items?: components["schemas"]["ProposalRead"][];
+        };
         /** ProposalRead */
         ProposalRead: {
             /** Id */
@@ -4530,6 +4644,8 @@ export interface components {
             created_at: string;
             /** Applied At */
             applied_at?: string | null;
+            /** Stale */
+            stale?: boolean | null;
         };
         /**
          * QualityReportRead
@@ -7970,6 +8086,41 @@ export interface operations {
             };
         };
     };
+    diagnose_node_content_api_v1_nodes__node_id__content_diagnose_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocalDiagnoseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalDiagnoseRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     local_edit_node_content_api_v1_nodes__node_id__content_local_edit_post: {
         parameters: {
             query?: never;
@@ -9887,6 +10038,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_proposals_api_v1_projects__project_id__agent_proposals_get: {
+        parameters: {
+            query?: {
+                node_id?: string | null;
+                status?: string;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalListRead"];
                 };
             };
             /** @description Validation Error */

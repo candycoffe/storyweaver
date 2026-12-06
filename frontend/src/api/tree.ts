@@ -279,12 +279,19 @@ export function usePreviewNodeContent() {
 /** 局部 AI 编辑（方案 §3.9）：选中一段，只改这一段。 */
 export type LocalEditIntent = 'polish' | 'tighten' | 'expand' | 'dialogue' | 'rhythm'
 
-export const LOCAL_EDIT_INTENTS: { value: LocalEditIntent; label: string; hint: string }[] = [
-  { value: 'polish', label: '润色', hint: '改善语言与节奏，不动情节' },
-  { value: 'tighten', label: '精简', hint: '删重复与赘词，保留信息' },
-  { value: 'expand', label: '展开', hint: '把概述写成具体场景' },
-  { value: 'dialogue', label: '对白', hint: '让人物说话更像本人' },
-  { value: 'rhythm', label: '节奏', hint: '调整句长与段落切分' },
+export const LOCAL_EDIT_INTENTS: {
+  value: LocalEditIntent
+  label: string
+  /** 改写模式下的意图说明。 */
+  hint: string
+  /** 诊断模式下的「看什么」：同一组意图，另一种用法。 */
+  hintDiagnose: string
+}[] = [
+  { value: 'polish', label: '润色', hint: '改善语言与节奏，不动情节', hintDiagnose: '挑拖沓的句子、别扭的语序' },
+  { value: 'tighten', label: '精简', hint: '删重复与赘词，保留信息', hintDiagnose: '找重复、赘词与说了两遍的信息' },
+  { value: 'expand', label: '展开', hint: '把概述写成具体场景', hintDiagnose: '指出只剩概述、缺细节的地方' },
+  { value: 'dialogue', label: '对白', hint: '让人物说话更像本人', hintDiagnose: '挑不像人物本人说的话' },
+  { value: 'rhythm', label: '节奏', hint: '调整句长与段落切分', hintDiagnose: '看句长分布与段落切分' },
 ]
 
 /** 后端字段是 snake_case；在这里一次转好，组件只认 camelCase。 */
@@ -359,6 +366,101 @@ export function useLocalEdit() {
       }
     },
   })
+}
+
+/** 诊断模式（方案 §3.9）：只给意见，不改正文。 */
+export interface LocalDiagnoseIssue {
+  kind: string
+  quote: string
+  comment: string
+  fix: string
+  /** false 表示引用的句子没在原文里找到（模型改写过的引用）。 */
+  quoteMatched: boolean
+}
+
+export interface LocalDiagnoseResult {
+  summary: string
+  issues: LocalDiagnoseIssue[]
+  selectionStart: number
+  selectionEnd: number
+  baseContentHash: string
+  /** 引用对不上原文而被丢弃的意见条数。 */
+  droppedIssues: number
+}
+
+interface DiagnoseVariables {
+  nodeId: string
+  selectionStart: number
+  selectionEnd: number
+  intent: LocalEditIntent
+  instruction?: string
+  signal?: AbortSignal
+}
+
+/**
+ * 诊断选中的一段。
+ *
+ * 与改写分开成两个端点：那条能在 preview=false 时保存正文，诊断永远不写库。
+ * 这里只负责取意见，采纳/保存都不经过它。
+ */
+export function useDiagnose() {
+  return useMutation({
+    mutationFn: async ({
+      nodeId,
+      selectionStart,
+      selectionEnd,
+      intent,
+      instruction,
+      signal,
+    }: DiagnoseVariables): Promise<LocalDiagnoseResult> => {
+      const raw = await apiFetch<LocalDiagnoseResultRaw>(
+        `/nodes/${nodeId}/content:diagnose`,
+        {
+          method: "POST",
+          body: JSON.stringify({
+            selection_start: selectionStart,
+            selection_end: selectionEnd,
+            intent,
+            instruction: instruction?.trim() || null,
+          }),
+          signal,
+        },
+      )
+      return {
+        summary: raw.summary,
+        // 后端是 snake_case，组件只认 camelCase：这里逐个字段转，别整体强转。
+        // 漏掉 quote_matched 会让每条意见都被标成「引用没对上原文」。
+        issues: (raw.issues ?? []).map((item) => ({
+          kind: item.kind,
+          quote: item.quote,
+          comment: item.comment,
+          fix: item.fix ?? '',
+          quoteMatched: item.quote_matched !== false,
+        })),
+        selectionStart: raw.selection_start,
+        selectionEnd: raw.selection_end,
+        baseContentHash: raw.base_content_hash,
+        droppedIssues: raw.dropped_issues ?? 0,
+      }
+    },
+  })
+}
+
+interface LocalDiagnoseIssueRaw {
+  kind: string
+  quote: string
+  comment: string
+  fix?: string
+  quote_matched?: boolean
+}
+
+type LocalDiagnoseResultRaw = {
+  summary: string
+  issues?: LocalDiagnoseIssueRaw[]
+  selection_start: number
+  selection_end: number
+  base_content_hash: string
+  dropped_issues?: number
 }
 
 type LocalEditResultRaw = {

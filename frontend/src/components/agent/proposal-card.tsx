@@ -39,12 +39,19 @@ export function ProposalCard({
             <FileText className="size-4 text-primary" />
             正文提案
           </CardTitle>
-          <Badge
-            variant={proposal.status === 'applied' ? 'success' : 'secondary'}
-            className="font-normal"
-          >
-            {statusLabel[proposal.status] ?? proposal.status}
-          </Badge>
+          <div className="flex items-center gap-1.5">
+            {proposal.stale === true ? (
+              <Badge variant="warning" className="font-normal">
+                依据已变化
+              </Badge>
+            ) : null}
+            <Badge
+              variant={proposal.status === 'applied' ? 'success' : 'secondary'}
+              className="font-normal"
+            >
+              {statusLabel[proposal.status] ?? proposal.status}
+            </Badge>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-3 py-3">

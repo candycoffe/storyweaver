@@ -11,6 +11,7 @@ import type {
   AgentHandoffSave,
   AgentProposal,
   AgentProposalApply,
+  AgentProposalList,
   AgentRun,
   AgentSnapshotDiff,
   AgentTurn,
@@ -225,6 +226,10 @@ export function useApplyAgentProposal(projectId: string) {
       void queryClient.invalidateQueries({
         queryKey: ['projects', projectId, 'agent', 'run'],
       })
+      // 节点详情里的待确认提案用的是另一个 key，不一起失效就会「应用完了还挂着」。
+      void queryClient.invalidateQueries({
+        queryKey: ['projects', projectId, 'agent', 'proposals'],
+      })
       void queryClient.invalidateQueries({
         queryKey: ['projects', projectId, 'tree'],
       })
@@ -259,6 +264,24 @@ export function useRejectAgentProposal(projectId: string) {
         queryKey: ['projects', projectId, 'agent'],
       })
     },
+  })
+}
+
+/** 某个节点上待确认（或指定状态）的正文提案；节点详情直接可应用。 */
+export function useNodeProposals(projectId: string, nodeId: string | null) {
+  const queryKey = nodeId
+    ? (['projects', projectId, 'agent', 'proposals', nodeId] as const)
+    : (['projects', projectId, 'agent', 'proposals'] as const)
+  return useQuery({
+    queryKey,
+    queryFn: () =>
+      apiFetch<AgentProposalList>(
+        `/projects/${projectId}/agent/proposals?status=proposed&node_id=${nodeId}`,
+      ),
+    enabled: Boolean(projectId && nodeId),
+    // 提案是否过期取决于正文现在是什么，不取决于时间。
+    staleTime: 0,
+    retry: false,
   })
 }
 

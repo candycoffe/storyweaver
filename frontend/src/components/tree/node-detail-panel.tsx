@@ -30,6 +30,7 @@ import type {
 import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
 import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
 import { NodeOutlineSelect } from '@/components/tree/node-outline-select'
+import { NodeProposalsSection } from '@/components/tree/node-proposals-section'
 import { NodeSummarySection } from '@/components/tree/node-summary-section'
 import { BeatCards } from '@/components/tree/beat-cards'
 import { RevisionHistory } from '@/components/tree/revision-history'
@@ -177,6 +178,25 @@ export function NodeDetailPanel({
     enabled: Boolean(node) && !updateNode.isPending,
   })
   const clearDraft = draftState.clear
+
+  // 正文可能被别处改掉（在节点详情里应用 Agent 提案、另一处保存）：
+  // 表单干净时跟着同步，否则作者会对着旧文本继续写、一保存又把刚应用的稿
+  // 覆盖回去。有未保存修改时不覆盖——作者的字优先，冲突交给保存时的乐观锁。
+  const syncedNodeRef = useRef('')
+  useEffect(() => {
+    if (!node) {
+      return
+    }
+    const signature = JSON.stringify(toFormValues(node))
+    if (syncedNodeRef.current === signature) {
+      return
+    }
+    syncedNodeRef.current = signature
+    if (isDirty) {
+      return
+    }
+    reset(toFormValues(node))
+  }, [node, isDirty, reset])
 
   useEffect(() => {
     if (!saveMessage) {
@@ -572,6 +592,9 @@ export function NodeDetailPanel({
 
         {/* C2：章节摘要（派生内容，正文一变即过期）。 */}
         <NodeSummarySection projectId={projectId} nodeId={node.id} />
+
+        {/* §3.9：待确认的 Agent 提案（没有就不渲染）。 */}
+        <NodeProposalsSection projectId={projectId} nodeId={node.id} />
 
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">

@@ -319,3 +319,237 @@ def build_edit_context_note(session: Session, project: Project, node: Node) -> s
         mode="polish",
     )
     return f"{len(context.blocks)} 个上下文块"
+
+# --- 诊断模式（方案 §3.9「先让作者选诊断/改写」） ---------------------------
+
+# 诊断只给意见、不改稿：不返回 suggestion、不拼正文、不写库。它的价值在
+# 「指出哪一句有问题」，所以每条意见必须能指回原文——指不回去的意见，
+# 作者无从核对，等于让模型空口断言。
+DIAGNOSE_MAX_ISSUES = 6
+DIAGNOSE_MIN_ISSUES = 2
+DIAGNOSE_QUOTE_MAX = 120
+DIAGNOSE_COMMENT_MAX = 200
+
+# 「改法」在诊断模式下变成「看什么」：同一组意图，两种用法。
+DIAGNOSE_FOCUS: dict[str, str] = {
+    "polish": "语言与节奏：句子是否拖沓、语序是否别扭、有没有该停不停",
+    "tighten": "冗余：重复、赘词、说了两遍的信息、可删的过渡",
+    "expand": "信息密度：该有细节的地方是不是只剩概述",
+    "dialogue": "对白：人物说话是否符合身份与当下情绪、有没有解释性台词",
+    "rhythm": "节奏：段落切分与句长分布，紧张处是否被长句拖慢",
+}
+
+
+@dataclass(frozen=True)
+class DiagnoseIssue:
+    """一条能指回原文的意见。"""
+
+    kind: str
+    quote: str
+    comment: str
+    fix: str
+    # quote 是否真在原文里（精确或空白归一后）。指不回去也不丢，
+    # 但要标出来——作者一眼就知道这条别当真。
+    quote_matched: bool
+
+
+@dataclass(frozen=True)
+class LocalDiagnoseResult:
+    summary: str
+    issues: list[DiagnoseIssue]
+    meta: GenerationMeta
+    selection_start: int
+    selection_end: int
+    base_content_hash: str
+    # 完全用不上、被丢掉的意见条数：让「模型给了 5 条」和「你能用 2 条」分开。
+    dropped: int = 0
+
+
+def _squash(text: str) -> str:
+    """去掉全部空白，用于「模型抄原文时多带了换行」这种比对。"""
+    return re.sub(r"\s+", "", text or "")
+
+
+def quote_matches(quote: str, selected: str) -> bool:
+    """意见是否指得回原文：先精确，再按去空白后的文本比。"""
+    if not quote.strip():
+        return False
+    if quote in selected:
+        return True
+    squashed = _squash(quote)
+    return bool(squashed) and squashed in _squash(selected)
+
+
+def build_diagnose_prompt(
+    *,
+    selected: str,
+    before: str,
+    after: str,
+    intent: str,
+    instruction: str | None = None,
+) -> tuple[str, str]:
+    """诊断提示词：只输出意见，不输出改后的正文。"""
+    focus = DIAGNOSE_FOCUS.get(intent, DIAGNOSE_FOCUS["polish"])
+    system = (
+        "你是中文小说编辑，任务是**审读**一段正文并给出具体修改意见。"
+        "你不改稿：不要输出改写后的段落，只指出问题在哪、为什么、怎么改。"
+        "只输出合法 JSON 对象。"
+    )
+    before_block = f"【上文｜仅供理解语境】\n…{before}\n\n" if before else ""
+    after_block = f"\n\n【下文｜仅供理解语境】\n{after}…" if after else ""
+    lines = [
+        f"{before_block}【选中片段】\n{selected}{after_block}",
+        "",
+        f"本次关注：{focus}",
+        "",
+        "请输出 JSON：",
+        '{"summary": "一句话总评", "issues": [{"kind": "问题类型", '
+        '"quote": "原文中的一句（逐字复制）", "comment": "问题是什么、为什么是问题", '
+        '"fix": "怎么改（一句话）"}]}',
+        "",
+        "要求：",
+        f"- 给 {DIAGNOSE_MIN_ISSUES}–{DIAGNOSE_MAX_ISSUES} 条，按重要程度排序；",
+        "- quote 必须从上面「选中片段」里**逐字复制**一句（不改标点、不改字），"
+        "让人能一眼在原文里找到；",
+        "- kind 用一个短标签（如：节奏 / 对白 / 用词 / 视角 / 重复）；",
+        f"- comment 不超过 {DIAGNOSE_COMMENT_MAX // 2} 字，fix 不超过 60 字；",
+        "- 只针对这一段的文字问题，不评价情节走向，不编造原文没有的内容；",
+        "- 真的没问题就给空数组 issues，不要为了凑数硬挑。",
+    ]
+    if instruction:
+        lines += ["", f"【作者补充】\n{instruction[:500]}"]
+    return system, "\n".join(lines)
+
+
+def normalize_diagnoses(
+    parsed: Any, selected: str
+) -> tuple[str, list[DiagnoseIssue], int]:
+    """整理模型输出。
+
+    三件事，缺一不可：
+    1. **不信任条数**：最多 6 条，重复的（同一句 + 同一说法）合并；
+    2. **不信任引用**：quote 指不回原文时保留，但标 quote_matched=False，
+       让作者一眼看出哪条别当真；
+    3. **不许空手而归**：一条都对不上原文时报错，而不是回一个「没什么问题」
+       的假结论——那会让作者以为这段没问题。
+    """
+    if not isinstance(parsed, dict):
+        raise AppError(
+            502, "LOCAL_DIAGNOSE_EMPTY", "模型没有返回可用的诊断结果，请重试", True
+        )
+    summary = str(parsed.get("summary") or "").strip()[:DIAGNOSE_COMMENT_MAX]
+    raw_issues = parsed.get("issues")
+    if not isinstance(raw_issues, list):
+        raw_issues = []
+
+    issues: list[DiagnoseIssue] = []
+    seen: set[tuple[str, str]] = set()
+    dropped = 0
+    for item in raw_issues:
+        if not isinstance(item, dict):
+            dropped += 1
+            continue
+        quote = " ".join(str(item.get("quote") or "").split())[:DIAGNOSE_QUOTE_MAX]
+        comment = " ".join(str(item.get("comment") or "").split())
+        if not quote or not comment:
+            dropped += 1
+            continue
+        key = (quote, comment[:80])
+        if key in seen:
+            continue
+        seen.add(key)
+        issues.append(
+            DiagnoseIssue(
+                kind=" ".join(str(item.get("kind") or "其他").split())[:16] or "其他",
+                quote=quote,
+                comment=comment[:DIAGNOSE_COMMENT_MAX],
+                fix=" ".join(str(item.get("fix") or "").split())[:120],
+                quote_matched=quote_matches(quote, selected),
+            )
+        )
+
+    usable = [item for item in issues if item.quote_matched]
+    if not usable:
+        raise AppError(
+            502,
+            "LOCAL_DIAGNOSE_EMPTY",
+            "模型给的意见都没能对应到原文的句子，这次结果不可用；请重试",
+            True,
+        )
+    return summary, issues[:DIAGNOSE_MAX_ISSUES], dropped
+
+
+def run_local_diagnose(
+    *,
+    session: Session,
+    project: Project,
+    node: Node,
+    selection_start: int,
+    selection_end: int,
+    intent: str,
+    instruction: str | None = None,
+    provider_factory=None,
+) -> LocalDiagnoseResult:
+    """生成诊断意见；**不改正文、不写库**。"""
+    import time
+
+    from app.config import get_settings
+    from app.llm import LLMService, build_provider
+    from app.services import agent_save
+
+    content = node.content or ""
+    if not content.strip():
+        raise AppError(422, "CONTENT_REQUIRED", "正文为空，先写一段再来诊断", False)
+
+    start, end = _normalize_range(content, selection_start, selection_end)
+    selected = content[start:end]
+    if not selected.strip():
+        raise AppError(
+            422, "LOCAL_EDIT_SELECTION_EMPTY", "选中的是空白，换个范围再试", False
+        )
+    before = content[max(0, start - 300) : start]
+    after = content[end : end + 200]
+    system, user = build_diagnose_prompt(
+        selected=selected,
+        before=before,
+        after=after,
+        intent=intent,
+        instruction=instruction,
+    )
+
+    settings = get_settings()
+    factory = provider_factory or build_provider
+    provider = factory(settings)
+    try:
+        service = LLMService(
+            provider=provider,
+            session=session,
+            project_id=project.id,
+            max_output_tokens=min(settings.max_output_tokens, 1200),
+            deadline=time.monotonic() + settings.ai_request_deadline_seconds,
+        )
+        parsed, result = service.generate_json(
+            endpoint="nodes:content:diagnose",
+            system=system,
+            user=user,
+            task="local_diagnose",
+        )
+    finally:
+        close = getattr(provider, "close", None)
+        if callable(close):
+            close()
+
+    summary, issues, dropped = normalize_diagnoses(parsed, selected)
+    return LocalDiagnoseResult(
+        summary=summary,
+        issues=issues,
+        meta=GenerationMeta(
+            model=result.model,
+            prompt_tokens=result.prompt_tokens,
+            completion_tokens=result.completion_tokens,
+        ),
+        selection_start=start,
+        selection_end=end,
+        base_content_hash=agent_save.content_hash(content),
+        dropped=dropped,
+    )

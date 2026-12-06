@@ -93,6 +93,13 @@ class ProposalRead(BaseModel):
     payload: dict[str, Any] = Field(default_factory=dict)
     created_at: str
     applied_at: str | None = None
+    # 生成依据是否已变化：True=过期，False=仍有效，None=无法判定。
+    # 只有列表接口会算它（应用接口自己会拒），免得每处都算一遍。
+    stale: bool | None = None
+
+
+class ProposalListRead(BaseModel):
+    items: list[ProposalRead] = Field(default_factory=list)
 
 
 class RunRead(BaseModel):
@@ -182,7 +189,9 @@ def conversation_to_read(value: AgentConversation) -> ConversationRead:
     )
 
 
-def proposal_to_read(value: AgentProposal) -> ProposalRead:
+def proposal_to_read(
+    value: AgentProposal, *, stale: bool | None = None
+) -> ProposalRead:
     try:
         payload = json.loads(value.payload_json)
     except ValueError:
@@ -204,6 +213,7 @@ def proposal_to_read(value: AgentProposal) -> ProposalRead:
         payload=payload if isinstance(payload, dict) else {},
         created_at=value.created_at,
         applied_at=value.applied_at,
+        stale=stale,
     )
 
 

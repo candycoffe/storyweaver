@@ -114,6 +114,9 @@ from app.schemas import (
     LedgerPatch,
     LedgerPatchDiffRead,
     LedgerSyncWarningRead,
+    LocalDiagnoseIssueRead,
+    LocalDiagnoseRead,
+    LocalDiagnoseRequest,
     LocalEditRead,
     LocalEditRequest,
     NodeContentRead,
@@ -1717,6 +1720,54 @@ def polish_node_content(
         session=session,
         direction=payload.direction,
         ledger_patch=payload.ledger_patch,
+    )
+
+
+@router.post("/nodes/{node_id}/content:diagnose", response_model=LocalDiagnoseRead)
+def diagnose_node_content(
+    node_id: str,
+    payload: LocalDiagnoseRequest,
+    session: Session = Depends(get_db),
+) -> LocalDiagnoseRead:
+    """诊断选中的一段：只给意见，不改正文（方案 §3.9）。
+
+    为什么不给 local-edit 加一个 mode 参数：那个端点 preview=false 时会保存
+    正文，诊断永远不该保存；分成两条路径后，各自的分支都只有一种含义，
+    也不用在保存前再判断「这次到底是不是诊断」。
+    """
+    node = _get_node_or_404(session, node_id)
+    project = _get_project_or_404(session, node.project_id)
+    active_path = compute_active_path(session, node.project_id)
+    _ensure_node_on_active_path(node, active_path)
+
+    with ai_cancel.track(payload.request_id):
+        result = local_edit.run_local_diagnose(
+            session=session,
+            project=project,
+            node=node,
+            selection_start=payload.selection_start,
+            selection_end=payload.selection_end,
+            intent=payload.intent,
+            instruction=payload.instruction,
+        )
+
+    return LocalDiagnoseRead(
+        summary=result.summary,
+        issues=[
+            LocalDiagnoseIssueRead(
+                kind=item.kind,
+                quote=item.quote,
+                comment=item.comment,
+                fix=item.fix,
+                quote_matched=item.quote_matched,
+            )
+            for item in result.issues
+        ],
+        selection_start=result.selection_start,
+        selection_end=result.selection_end,
+        base_content_hash=result.base_content_hash,
+        meta=result.meta,
+        dropped_issues=result.dropped,
     )
 
 

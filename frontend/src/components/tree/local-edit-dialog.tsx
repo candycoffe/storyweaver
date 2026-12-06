@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
-import { Loader2, RefreshCw, Scissors, Sparkles } from 'lucide-react'
+import { ClipboardCheck, Loader2, RefreshCw, Scissors, Sparkles } from 'lucide-react'
 
 import {
   LOCAL_EDIT_INTENTS,
+  useDiagnose,
   useLocalEdit,
+  type LocalDiagnoseResult,
   type LocalEditIntent,
   type LocalEditResult,
 } from '@/api/tree'
@@ -15,6 +17,7 @@ import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { readableError } from '@/lib/errors'
+import { cn } from '@/lib/utils'
 
 interface LocalEditDialogProps {
   open: boolean
@@ -60,8 +63,19 @@ function LocalEditDialogInner({
 }: LocalEditDialogProps) {
   const [intent, setIntent] = useState<LocalEditIntent>('polish')
   const [instruction, setInstruction] = useState('')
+  const [mode, setMode] = useState<'rewrite' | 'diagnose'>('rewrite')
   const [result, setResult] = useState<LocalEditResult | null>(null)
+  const [diagnosis, setDiagnosis] = useState<LocalDiagnoseResult | null>(null)
   const edit = useLocalEdit()
+  const diagnose = useDiagnose()
+
+  /** 切换模式必须清空旧结果：两种模式的产物不能混着显示。 */
+  const switchMode = (next: 'rewrite' | 'diagnose') => {
+    setMode(next)
+    setResult(null)
+    setDiagnosis(null)
+    setRejected([])
+  }
 
   const selected = content.slice(selectionStart, selectionEnd)
 
@@ -88,7 +102,16 @@ function LocalEditDialogInner({
     [result, composed, selected],
   )
 
+  const busy = edit.isPending || diagnose.isPending
+
   const run = () => {
+    if (mode === 'diagnose') {
+      diagnose.mutate(
+        { nodeId, selectionStart, selectionEnd, intent, instruction },
+        { onSuccess: (data) => setDiagnosis(data) },
+      )
+      return
+    }
     edit.mutate(
       {
         nodeId,
@@ -110,7 +133,9 @@ function LocalEditDialogInner({
 
   const errorText = edit.isError
     ? readableError(edit.error, '局部改写失败，请稍后重试')
-    : null
+    : diagnose.isError
+      ? readableError(diagnose.error, '诊断失败，请稍后重试')
+      : null
 
   return (
     <Dialog
@@ -121,8 +146,32 @@ function LocalEditDialogInner({
       className="max-w-3xl"
     >
       <div className="space-y-4">
+        {/* 先选「诊断 / 改写」（方案 §3.9 的第一步）。诊断不改稿，
+            所以它不需要选区外的任何保证——两种语义各走各的端点。 */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button
+            type="button"
+            size="sm"
+            variant={mode === 'rewrite' ? 'default' : 'outline'}
+            onClick={() => switchMode('rewrite')}
+          >
+            改写
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={mode === 'diagnose' ? 'default' : 'outline'}
+            onClick={() => switchMode('diagnose')}
+          >
+            诊断
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            {mode === 'rewrite' ? '改这一段，回填编辑器' : '只给意见，不改正文'}
+          </span>
+        </div>
+
         <div className="space-y-2">
-          <Label>改法</Label>
+          <Label>{mode === 'rewrite' ? '改法' : '看什么'}</Label>
           <div className="flex flex-wrap gap-1.5">
             {LOCAL_EDIT_INTENTS.map((item) => (
               <Button
@@ -138,7 +187,10 @@ function LocalEditDialogInner({
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
-            {LOCAL_EDIT_INTENTS.find((item) => item.value === intent)?.hint}
+            {mode === 'rewrite'
+              ? LOCAL_EDIT_INTENTS.find((item) => item.value === intent)?.hint
+              : LOCAL_EDIT_INTENTS.find((item) => item.value === intent)
+                  ?.hintDiagnose}
           </p>
         </div>
 
@@ -154,32 +206,99 @@ function LocalEditDialogInner({
         </div>
 
         <div className="flex items-center gap-2">
-          <Button type="button" size="sm" onClick={run} disabled={edit.isPending}>
-            {edit.isPending ? (
+          <Button type="button" size="sm" onClick={run} disabled={busy}>
+            {busy ? (
               <Loader2 aria-hidden="true" className="animate-spin" />
+            ) : mode === 'diagnose' ? (
+              <ClipboardCheck aria-hidden="true" />
             ) : result ? (
               <RefreshCw aria-hidden="true" />
             ) : (
               <Sparkles aria-hidden="true" />
             )}
-            {result ? '换一个改法' : '生成建议'}
+            {mode === 'diagnose'
+              ? diagnosis
+                ? '重新诊断'
+                : '生成诊断'
+              : result
+                ? '换一个改法'
+                : '生成建议'}
           </Button>
           <span className="text-xs text-muted-foreground">
-            建议只回填编辑器，不会直接写入正文
+            {mode === 'diagnose'
+              ? '诊断只给意见，正文一个字都不会变'
+              : '建议只回填编辑器，不会直接写入正文'}
           </span>
         </div>
 
         {errorText ? (
           <Callout tone="danger">
             <p>{errorText}</p>
-            <p className="mt-1 text-xs">
-              局部编辑只在选区内改动。出现这个提示通常是模型多改了选区外、
-              或把上下文一起返回了——换个改法或缩小选区再试。
-            </p>
+            {mode === 'rewrite' ? (
+              <p className="mt-1 text-xs">
+                局部编辑只在选区内改动。出现这个提示通常是模型多改了选区外、
+                或把上下文一起返回了——换个改法或缩小选区再试。
+              </p>
+            ) : null}
           </Callout>
         ) : null}
 
-        {result ? (
+        {mode === 'diagnose' && diagnosis ? (
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="secondary" className="font-normal">
+                诊断意见 {diagnosis.issues.length} 条
+              </Badge>
+              <span className="text-xs text-muted-foreground">
+                选中 {selected.length} 字
+              </span>
+              {diagnosis.droppedIssues > 0 ? (
+                <span className="text-xs text-muted-foreground">
+                  · {diagnosis.droppedIssues} 条没有引用原文，已略过
+                </span>
+              ) : null}
+            </div>
+            {diagnosis.summary ? (
+              <p className="rounded-md border bg-muted/25 px-2.5 py-2 text-xs leading-relaxed">
+                {diagnosis.summary}
+              </p>
+            ) : null}
+            <ul className="max-h-80 space-y-1.5 overflow-y-auto pr-1">
+              {diagnosis.issues.map((issue, index) => (
+                <li
+                  key={issue.kind + '-' + String(index)}
+                  className={cn(
+                    'rounded-md border px-2.5 py-2 text-xs',
+                    issue.quoteMatched ? 'bg-card' : 'border-dashed bg-muted/25',
+                  )}
+                >
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Badge variant="outline" className="font-normal">
+                      {issue.kind}
+                    </Badge>
+                    {issue.quoteMatched ? null : (
+                      <Badge variant="warning">引用没对上原文</Badge>
+                    )}
+                  </div>
+                  <blockquote className="mt-1 border-l-2 pl-2 text-[11px] leading-relaxed text-muted-foreground">
+                    「{issue.quote}」
+                  </blockquote>
+                  <p className="mt-1 leading-relaxed">{issue.comment}</p>
+                  {issue.fix ? (
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      怎么改：{issue.fix}
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            <p className="text-[11px] text-muted-foreground">
+              诊断不改正文。想按意见改，切到「改写」再生成一次。
+            </p>
+          </div>
+        ) : null}
+
+        {mode === 'rewrite' && result ? (
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant={changed ? 'success' : 'secondary'} className="font-normal">
@@ -280,6 +399,7 @@ function LocalEditDialogInner({
           <Button type="button" variant="outline" size="sm" onClick={() => onOpenChange(false)}>
             取消
           </Button>
+          {mode === 'rewrite' ? (
           <Button
             type="button"
             size="sm"
@@ -304,6 +424,7 @@ function LocalEditDialogInner({
             <Scissors aria-hidden="true" />
             采纳并回到编辑器
           </Button>
+          ) : null}
         </div>
       </div>
     </Dialog>

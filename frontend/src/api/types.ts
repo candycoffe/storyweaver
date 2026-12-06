@@ -111,6 +111,8 @@ export type AgentRun = components['schemas']['RunRead']
 export type AgentStep = components['schemas']['StepRead']
 export type AgentProposal = components['schemas']['ProposalRead']
 export type AgentProposalApply = components['schemas']['ProposalApplyRead']
+/** 待确认提案列表：节点详情据此显示「这一章有没有等我确认的稿」。 */
+export type AgentProposalList = { items: AgentProposal[] }
 export type AgentTurn = components['schemas']['TurnRead']
 /** C1：一次草稿生成的上下文快照；blocks 与正文预览的清单同结构。 */
 export type AgentContextSnapshot = components['schemas']['ContextSnapshotRead']

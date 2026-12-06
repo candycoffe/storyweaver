@@ -1996,6 +1996,42 @@ class LocalEditRead(BaseModel):
     node: NodeRead | None = None
 
 
+class LocalDiagnoseRequest(BaseModel):
+    """诊断一段正文（方案 §3.9「先让作者选诊断/改写」）。
+
+    与 LocalEditRequest 同一套选区语义，但不接受 preview：诊断永远不写正文。
+    """
+
+    selection_start: int = Field(ge=0)
+    selection_end: int = Field(gt=0)
+    intent: str = Field(default="polish", max_length=32)
+    instruction: str | None = Field(default=None, max_length=500)
+    request_id: str | None = Field(default=None, max_length=64)
+
+
+class LocalDiagnoseIssueRead(BaseModel):
+    """一条诊断意见；quote 是它指回的原文。"""
+
+    kind: str
+    quote: str
+    comment: str
+    fix: str = ""
+    # False 表示引用的句子没在原文里找到（模型改写过的引用）。
+    # 这类意见保留但标出来，作者据此判断可信度。
+    quote_matched: bool = True
+
+
+class LocalDiagnoseRead(BaseModel):
+    summary: str
+    issues: list[LocalDiagnoseIssueRead] = Field(default_factory=list)
+    selection_start: int
+    selection_end: int
+    base_content_hash: str
+    meta: GenerationMeta
+    # 引用对不上原文而被丢弃的意见条数（全丢会直接报错，不会走到这里）。
+    dropped_issues: int = 0
+
+
 class NodeContentRead(BaseModel):
     """正文生成/润色结果；默认写回节点，`preview` 时节点保持不变。"""
 
