@@ -32,6 +32,24 @@ NodeSource = Literal["ai", "human"]
 SettingType = Literal["character", "scene", "prop"]
 ShotMode = Literal["prompt", "handoff", "api"]
 ShotGenerateMode = Literal["prompt", "handoff"]
+# 3.10：作品库状态。归档是「从主列表收起来」，不是删数据；
+# 永久删除仍走 DELETE。
+ProjectStatus = Literal["writing", "paused", "done", "archived"]
+ProjectSort = Literal["updated_desc", "created_desc", "title_asc", "words_desc"]
+PROJECT_STATUSES: tuple[str, ...] = ("writing", "paused", "done", "archived")
+# 标签规格：单条最长 24 字、最多 20 个。标签是辅助分类，不是数据模型，
+# 上限的存在只为避免「一行几百个标签」把卡片撑爆。
+# 3.1：起步入口的两个可选分流。
+#
+# `work_type` 决定首次进入提示什么（短篇：核心人物/核心冲突/变化或结尾；
+# 长篇：主线/阶段目标/支线），**不改变数据模型**——两者共用一套节点与大纲。
+# `guidance` 只决定「要不要走引导」，'direct' 就是「熟练作者直接开始」。
+# 空串是合法值，表示还没表态。
+WorkType = Literal["short", "long"]
+Guidance = Literal["guided", "direct"]
+
+MAX_TAG_LENGTH = 24
+MAX_TAGS = 20
 StoryBibleField = Literal[
     "logline",
     "characters",
@@ -134,6 +152,30 @@ class ProjectCreate(BaseModel):
     inspiration: str | None = None
     theme: str | None = None
     generation_settings: GenerationSettings | None = None
+    # 3.10：新建时可以直接给状态与标签；不给就走默认「写作中」+ 空标签。
+    status: ProjectStatus = "writing"
+    tags: list[str] = Field(default_factory=list)
+    # 3.1：作品类型与创作经验；都可跳过（`None` 或空串即未表态）。
+    work_type: str | None = None
+    guidance: str | None = None
+
+    @field_validator("work_type")
+    @classmethod
+    def _check_work_type(cls, value: str | None) -> str | None:
+        if value in (None, ""):
+            return value
+        if value not in ("short", "long"):
+            raise ValueError("作品类型只能是 short 或 long")
+        return value
+
+    @field_validator("guidance")
+    @classmethod
+    def _check_guidance(cls, value: str | None) -> str | None:
+        if value in (None, ""):
+            return value
+        if value not in ("guided", "direct"):
+            raise ValueError("创作经验只能是 guided 或 direct")
+        return value
 
     @field_validator("title")
     @classmethod
@@ -142,6 +184,11 @@ class ProjectCreate(BaseModel):
         if not value:
             raise ValueError("标题不能为空")
         return value
+
+    @field_validator("tags")
+    @classmethod
+    def _clean_tags(cls, value: list[str]) -> list[str]:
+        return normalize_tags(value)
 
 
 class StoryBibleMetaUpdate(BaseModel):
@@ -166,6 +213,34 @@ class ProjectUpdate(BaseModel):
     story_bible: dict[str, Any] | None = None
     story_bible_meta: StoryBibleMetaUpdate | None = None
     generation_settings: GenerationSettings | None = None
+    # 3.10：状态与标签。`None` 表示「不改」，空列表表示「清空标签」。
+    status: ProjectStatus | None = None
+    tags: list[str] | None = None
+    # 3.1：`None` = 不改；`''` = 清空（回到未表态）。
+    #
+    # 这里用 `str | None` 而不是 `WorkType | None`：Literal 会拒绝空串，
+    # 而「清空选择」是有意义的操作（用户选了短篇又想回到未表态）。
+    # 取值校验放在下面的 validator 里，合法集合仍是 WorkType 那三个。
+    work_type: str | None = None
+    guidance: str | None = None
+
+    @field_validator("work_type")
+    @classmethod
+    def _check_work_type(cls, value: str | None) -> str | None:
+        if value is None or value == "":
+            return value
+        if value not in ("short", "long"):
+            raise ValueError("作品类型只能是 short 或 long")
+        return value
+
+    @field_validator("guidance")
+    @classmethod
+    def _check_guidance(cls, value: str | None) -> str | None:
+        if value is None or value == "":
+            return value
+        if value not in ("guided", "direct"):
+            raise ValueError("创作经验只能是 guided 或 direct")
+        return value
 
     @field_validator("title")
     @classmethod
@@ -176,6 +251,11 @@ class ProjectUpdate(BaseModel):
         if not value:
             raise ValueError("标题不能为空")
         return value
+
+    @field_validator("tags")
+    @classmethod
+    def _clean_tags(cls, value: list[str] | None) -> list[str] | None:
+        return None if value is None else normalize_tags(value)
 
 
 class ProjectRead(BaseModel):
@@ -189,6 +269,14 @@ class ProjectRead(BaseModel):
     story_bible_meta: dict[str, Any] | None
     generation_settings: GenerationSettings | None
     active_node_id: str | None
+    # 3.10：老库迁移后一定非空（默认 writing）；这里仍给默认值，
+    # 好让「忘了补迁移」表现成「全是写作中」而不是启动报错。
+    status: ProjectStatus = "writing"
+    tags: list[str] = Field(default_factory=list)
+    # 3.1：空串表示「还没选」。用 str 而不是 `WorkType | None`，
+    # 是因为前端渲染时少一层 null 判断，且老库补出来的就是空串。
+    work_type: str = ""
+    guidance: str = ""
     created_at: str
     updated_at: str
 
@@ -196,11 +284,22 @@ class ProjectRead(BaseModel):
 class ProjectListItem(ProjectRead):
     node_count: int
     shot_count: int
+    # 3.10：作品库卡片要「继续上次创作」和「最近编辑章节」。
+    # `last_node_id` / `last_node_title` 是当前路径末端（正在写的那章），
+    # `word_count` 是当前路径正文总字数——三者一起构成「继续写作」的落点。
+    word_count: int = 0
+    last_node_id: str | None = None
+    last_node_title: str | None = None
 
 
 class ProjectList(BaseModel):
     items: list[ProjectListItem]
     total: int
+    # 3.10：筛选后的分状态计数。前端筛选条上的「全部 12 / 写作中 3」用它，
+    # 而不是在客户端对一页数据做统计——分页后客户端统计算不出来。
+    status_counts: dict[str, int] = Field(default_factory=dict)
+    # 全库出现过的标签，按出现次数降序；供筛选条选值。
+    tags: list[str] = Field(default_factory=list)
 
 
 class GenerationMeta(BaseModel):
@@ -377,6 +476,75 @@ class OutlineList(BaseModel):
     items: list[OutlineItemRead]
     total: int
     active_path: list[str] = Field(default_factory=list)
+
+
+
+
+# --- 节拍卡（方案 §3.3）---------------------------------------------------
+
+# 一张卡只写「这一段要发生什么」：标题短、补充更短，别把它当正文写。
+BEAT_TITLE_MAX_CHARS = 60
+BEAT_DETAIL_MAX_CHARS = 300
+BEAT_KINDS = ("scene", "beat", "info", "turn", "conflict", "hook")
+BEAT_STATUSES = ("planned", "done", "skipped")
+BeatKind = Literal["scene", "beat", "info", "turn", "conflict", "hook"]
+BeatStatus = Literal["planned", "done", "skipped"]
+BeatSource = Literal["ai", "human"]
+
+
+class BeatCardCreate(BaseModel):
+    """新建一张节拍卡。`kind` / `status` 有默认值，作者只写标题就能建。"""
+
+    kind: BeatKind = "beat"
+    title: str = Field(min_length=1, max_length=BEAT_TITLE_MAX_CHARS)
+    detail: str = Field(default="", max_length=BEAT_DETAIL_MAX_CHARS)
+    status: BeatStatus = "planned"
+
+    @field_validator("title")
+    @classmethod
+    def _title_not_blank(cls, value: str) -> str:
+        cleaned = value.strip()
+        if not cleaned:
+            raise ValueError("节拍标题不能为空")
+        return cleaned
+
+    @field_validator("detail")
+    @classmethod
+    def _strip_detail(cls, value: str) -> str:
+        return value.strip()
+
+
+class BeatCardUpdate(BaseModel):
+    """改一张节拍卡；只传要改的字段。"""
+
+    kind: BeatKind | None = None
+    title: str | None = Field(default=None, max_length=BEAT_TITLE_MAX_CHARS)
+    detail: str | None = Field(default=None, max_length=BEAT_DETAIL_MAX_CHARS)
+    status: BeatStatus | None = None
+
+    @field_validator("title", "detail")
+    @classmethod
+    def _strip(cls, value: str | None) -> str | None:
+        return value.strip() if value is not None else None
+
+
+class BeatCardRead(BaseModel):
+    id: str
+    project_id: str
+    node_id: str
+    order_index: int
+    kind: BeatKind
+    title: str
+    detail: str
+    status: BeatStatus
+    source: BeatSource
+    created_at: str
+    updated_at: str
+
+
+class BeatList(BaseModel):
+    items: list[BeatCardRead]
+    total: int
 
 
 class StyleCardContext(BaseModel):
@@ -578,6 +746,66 @@ class SettingItemRead(BaseModel):
 class SettingItemList(BaseModel):
     items: list[SettingItemRead]
     total: int
+
+
+class ReferenceShotRef(BaseModel):
+    """引用了这张参考图的镜头（用于「删图会动到哪些镜头」的提示）。"""
+
+    id: str
+    order_index: int
+
+
+class ReferenceDeleteRead(BaseModel):
+    """删掉一张参考图的结果。
+
+    `removed_file` 为假只有两种情况：这张图不是本站上传的（外部 URL），
+    或磁盘上本来就没有那个文件——两种都不该报错，数据库引用已经清掉了。
+    """
+
+    item: SettingItemRead
+    removed_file: bool
+    unbound_shots: list[ReferenceShotRef] = Field(default_factory=list)
+
+
+class AttachmentFileRead(BaseModel):
+    """一个项目内的附件文件；`path` 是相对 `uploads/<project_id>/` 的路径。"""
+
+    path: str
+    bytes: int
+    modified_at: str
+
+
+class AttachmentOrphanPreviewRead(BaseModel):
+    """孤儿附件预览（只读，不删任何东西）。
+
+    `missing` 是「数据库引用还在、磁盘文件没了」——那是数据缺口，不是
+    垃圾，清理流程不会碰它，但必须让人看见。
+    """
+
+    files: int
+    referenced: int
+    referenced_bytes: int
+    orphans: list[AttachmentFileRead] = Field(default_factory=list)
+    orphan_bytes: int = 0
+    missing: list[str] = Field(default_factory=list)
+
+
+class AttachmentCleanupRequest(BaseModel):
+    """确认清理入参：`confirm` 是「先预览、再确认执行」的硬门槛。"""
+
+    paths: list[str] = Field(default_factory=list, max_length=500)
+    confirm: bool = False
+
+
+class AttachmentCleanupSkipped(BaseModel):
+    path: str
+    reason: str
+
+
+class AttachmentCleanupRead(BaseModel):
+    deleted: list[str] = Field(default_factory=list)
+    skipped: list[AttachmentCleanupSkipped] = Field(default_factory=list)
+    freed_bytes: int = 0
 
 
 class SettingGenerateRequest(BaseModel):
@@ -960,6 +1188,46 @@ def load_json_value(raw: str | None) -> Any:
         return None
 
 
+def normalize_tags(raw: list[str] | None) -> list[str]:
+    """清洗用户标签：去空白、去空串、去重（保序）、截长度、限个数。
+
+    为什么去重但不排序：用户输入的先后顺序本身是信息（「先定的主标签」），
+    排序会让每次保存后卡片顺序跳变。
+
+    不做「非法字符」过滤——标签只进卡片与筛选条，渲染由 React 转义；
+    与其列一份黑名单，不如只限制长度与数量。
+    """
+    if not raw:
+        return []
+    seen: set[str] = set()
+    result: list[str] = []
+    for item in raw:
+        if not isinstance(item, str):
+            continue
+        tag = item.strip()
+        if not tag:
+            continue
+        if len(tag) > MAX_TAG_LENGTH:
+            tag = tag[:MAX_TAG_LENGTH]
+        # 大小写不敏感去重，但保留用户第一次写的大小写。
+        key = tag.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(tag)
+        if len(result) >= MAX_TAGS:
+            break
+    return result
+
+
+def project_tags(project: Project) -> list[str]:
+    """读取项目标签：脏数据/缺失都返回空数组，不让列表接口 500。"""
+    raw = load_json_value(project.tags_json)
+    if not isinstance(raw, list):
+        return []
+    return [item for item in raw if isinstance(item, str)]
+
+
 def dump_json_value(value: Any) -> str | None:
     """任意值序列化为 TEXT 列。"""
     if value is None:
@@ -979,17 +1247,32 @@ def project_to_read(project: Project) -> ProjectRead:
         story_bible_meta=load_json(project.story_bible_meta_json),
         generation_settings=load_json(project.generation_settings_json),
         active_node_id=project.active_node_id,
+        status=project.status or "writing",
+        tags=project_tags(project),
+        work_type=project.work_type or "",
+        guidance=project.guidance or "",
         created_at=project.created_at,
         updated_at=project.updated_at,
     )
 
 
 def project_to_list_item(
-    project: Project, node_count: int, shot_count: int
+    project: Project,
+    node_count: int,
+    shot_count: int,
+    *,
+    word_count: int = 0,
+    last_node_id: str | None = None,
+    last_node_title: str | None = None,
 ) -> ProjectListItem:
     base = project_to_read(project)
     return ProjectListItem(
-        **base.model_dump(), node_count=node_count, shot_count=shot_count
+        **base.model_dump(),
+        node_count=node_count,
+        shot_count=shot_count,
+        word_count=word_count,
+        last_node_id=last_node_id,
+        last_node_title=last_node_title,
     )
 
 

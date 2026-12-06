@@ -42,6 +42,8 @@ EXPECTED_TABLES = {
     "ledger_sync_jobs",
     # 12.14 大纲
     "outline_items",
+    # 3.3 节拍卡
+    "beat_cards",
     # 12.15 后台分批拆镜
     "shot_plan_jobs",
     # Agent runtime

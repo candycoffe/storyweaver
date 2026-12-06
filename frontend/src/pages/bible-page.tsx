@@ -9,22 +9,31 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  X,
 } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 
+import { ApiError } from '@/api/http'
 import {
   useBulkCreateSettingItems,
   useCreateSettingItem,
   useDeleteSettingItem,
+  useDeleteSettingReference,
   useGenerateSettingItem,
   useSettingCandidates,
   useSettingItems,
   useUpdateSettingItem,
   useUploadSettingReference,
 } from '@/api/settings'
-import type { SettingBulkItem, SettingCandidate, SettingItem } from '@/api/types'
+import type {
+  ReferenceImage,
+  SettingBulkItem,
+  SettingCandidate,
+  SettingItem,
+} from '@/api/types'
 import { withBase } from '@/lib/base-path'
 import { ImportCandidatesDialog } from '@/components/settings/import-candidates-dialog'
+import { OrphanAttachmentsDialog } from '@/components/settings/orphan-attachments-dialog'
 import { HelpButton } from '@/components/help/help-button'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -104,6 +113,7 @@ export function BiblePage() {
   const createItem = useCreateSettingItem(projectId)
   const updateItem = useUpdateSettingItem(projectId)
   const deleteItem = useDeleteSettingItem(projectId)
+  const deleteReference = useDeleteSettingReference(projectId)
   const generateItem = useGenerateSettingItem(projectId)
   const uploadReference = useUploadSettingReference(projectId)
   const bulkCreate = useBulkCreateSettingItems(projectId)
@@ -119,6 +129,7 @@ export function BiblePage() {
   const [createType, setCreateType] = useState<ItemType>('character')
   const [createName, setCreateName] = useState('')
   const [importOpen, setImportOpen] = useState(false)
+  const [cleanupOpen, setCleanupOpen] = useState(false)
   // 只在打开对话框时请求：候选是台账的投影，页面上没有常驻的必要。
   const candidatesQuery = useSettingCandidates(projectId, importOpen)
 
@@ -239,6 +250,53 @@ export function BiblePage() {
     }
   }
 
+  async function handleDeleteReference(image: ReferenceImage) {
+    if (!selected) return
+    const filename = image.path.split('/').pop() ?? ''
+    if (!filename) return
+    if (!window.confirm(`删除参考图「${image.name}」？该操作不能撤销。`)) return
+    setError(null)
+    setMessage(null)
+    try {
+      const result = await deleteReference.mutateAsync({
+        itemId: selected.id,
+        filename,
+      })
+      setDraft(toDraft(result.item))
+      setMessage(
+        result.unbound_shots.length > 0
+          ? `参考图已删除，已解除 ${result.unbound_shots.length} 个镜头的绑定`
+          : '参考图已删除',
+      )
+    } catch (caught) {
+      // 被镜头引用：分镜贴图顺序是交付内容，要连绑定一起解除必须让人点头。
+      if (caught instanceof ApiError && caught.code === 'REFERENCE_IN_USE') {
+        const shots = Array.isArray(caught.details.shots)
+          ? caught.details.shots
+          : []
+        const confirmed = window.confirm(
+          `这张图被 ${shots.length} 个镜头引用。继续删除会同时解除这些绑定。`,
+        )
+        if (!confirmed) return
+        try {
+          const result = await deleteReference.mutateAsync({
+            itemId: selected.id,
+            filename,
+            force: true,
+          })
+          setDraft(toDraft(result.item))
+          setMessage(
+            `参考图已删除，已解除 ${result.unbound_shots.length} 个镜头的绑定`,
+          )
+        } catch (retry) {
+          setError(retry instanceof Error ? retry.message : '删除失败')
+        }
+        return
+      }
+      setError(caught instanceof Error ? caught.message : '删除失败')
+    }
+  }
+
   async function handleDelete() {
     if (!selected) return
     if (!window.confirm(`删除「${selected.name}」？该操作不能撤销。`)) return
@@ -301,6 +359,10 @@ export function BiblePage() {
             <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
               <ListPlus aria-hidden="true" />
               从台账导入
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => setCleanupOpen(true)}>
+              <Trash2 aria-hidden="true" />
+              清理孤儿附件
             </Button>
           </>
         }
@@ -511,12 +573,22 @@ export function BiblePage() {
                   <Label>参考图</Label>
                   <div className="flex flex-wrap items-center gap-3">
                     {selected.reference_images.map((image) => (
-                      <img
-                        key={image.path}
-                        src={withBase(image.path)}
-                        alt={image.name}
-                        className="size-20 rounded-md border object-cover"
-                      />
+                      <div key={image.path} className="relative">
+                        <img
+                          src={withBase(image.path)}
+                          alt={image.name}
+                          className="size-20 rounded-md border object-cover"
+                        />
+                        <button
+                          type="button"
+                          aria-label={`删除参考图 ${image.name}`}
+                          disabled={deleteReference.isPending}
+                          onClick={() => void handleDeleteReference(image)}
+                          className="absolute -top-1.5 -right-1.5 rounded-full border bg-background p-1 text-muted-foreground shadow-sm transition-colors hover:text-destructive disabled:opacity-50"
+                        >
+                          <X className="size-3" aria-hidden="true" />
+                        </button>
+                      </div>
                     ))}
                     <label className="flex cursor-pointer items-center gap-1 rounded-md border border-dashed px-3 py-2 text-xs text-muted-foreground hover:bg-accent">
                       {uploadReference.isPending ? (
@@ -564,6 +636,12 @@ export function BiblePage() {
         onRetry={() => void candidatesQuery.refetch()}
         onSubmit={handleBulkCreate}
         submitting={bulkCreate.isPending}
+      />
+
+      <OrphanAttachmentsDialog
+        open={cleanupOpen}
+        onOpenChange={setCleanupOpen}
+        projectId={projectId}
       />
 
       <Dialog

@@ -3,6 +3,7 @@ import { useBlocker, Link, useParams } from 'react-router-dom'
 import {
   ArrowDown,
   ArrowUp,
+  LayoutTemplate,
   ListOrdered,
   Loader2,
   Plus,
@@ -18,6 +19,10 @@ import type { GenerationSettings, OutlineGeneratedItem, OutlineList } from '@/ap
 import { HelpButton } from '@/components/help/help-button'
 import { GenerationBriefDialog } from '@/components/generation/generation-brief-dialog'
 import { OutlinePreviewDialog } from '@/components/outline/outline-preview-dialog'
+import {
+  OutlineTemplateDialog,
+  TemplateNotice,
+} from '@/components/outline/outline-template-dialog'
 import { Badge } from '@/components/ui/badge'
 import { PageHeader } from '@/components/ui/page-header'
 import { Button } from '@/components/ui/button'
@@ -25,6 +30,7 @@ import { Callout, EmptyState } from '@/components/ui/callout'
 import { Toast } from '@/components/ui/toast'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
+import { findTemplate } from '@/lib/outline-templates'
 
 const OUTLINE_ITEM_MAX_CHARS = 200
 const OUTLINE_MAX_ITEMS = 60
@@ -121,6 +127,9 @@ function OutlineEditor({ projectId }: { projectId: string }) {
   const [actionError, setActionError] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [briefOpen, setBriefOpen] = useState(false)
+  const [templateOpen, setTemplateOpen] = useState(false)
+  /** 用过哪个模板（只用于显示提示条，不落库）。 */
+  const [templateUsed, setTemplateUsed] = useState<string | null>(null)
   const [preview, setPreview] = useState<{
     items: OutlineGeneratedItem[]
     warnings: string[]
@@ -243,6 +252,9 @@ function OutlineEditor({ projectId }: { projectId: string }) {
         })),
       )
       setRows(rowsFromServer(saved))
+      // 保存成功后提示条就没有意义了：它说的是「草稿里这些是模板填的」，
+      // 一旦落库，这段内容已经是作者确认过的大纲，不再是待处理的草稿。
+      setTemplateUsed(null)
       setToast(`大纲已保存（${saved.total} 条）`)
     } catch (error) {
       setActionError(readableError(error, '保存大纲失败，请重试'))
@@ -270,6 +282,30 @@ function OutlineEditor({ projectId }: { projectId: string }) {
     }
     setRows(rowsFromGenerated(selected))
     setPreview(null)
+    setActionError(null)
+  }
+
+  /**
+   * 应用模板：把条目填进草稿，不落库。
+   *
+   * `replace` 只在原本没有任何行时出现（见 `templateInsertMode`）。有内容时
+   * 一律追加——方案验收明确要求「已有大纲/节点归属不被覆盖」，与其在界面上
+   * 问「要不要覆盖」再让人误点，不如不提供这条路径。
+   */
+  function handleApplyTemplate(
+    texts: string[],
+    mode: 'replace' | 'append',
+    templateId: string,
+  ) {
+    const next: DraftRow[] = texts.map((text) => ({
+      key: crypto.randomUUID(),
+      id: null,
+      text,
+      nodes: [],
+    }))
+    setRows((current) => (mode === 'append' ? [...current, ...next] : next))
+    setTemplateOpen(false)
+    setTemplateUsed(templateId)
     setActionError(null)
   }
 
@@ -306,6 +342,15 @@ function OutlineEditor({ projectId }: { projectId: string }) {
               type="button"
               size="sm"
               variant="outline"
+              onClick={() => setTemplateOpen(true)}
+            >
+              <LayoutTemplate aria-hidden="true" />
+              用模板
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
               disabled={rows.length >= OUTLINE_MAX_ITEMS}
               onClick={addRow}
             >
@@ -333,11 +378,18 @@ function OutlineEditor({ projectId }: { projectId: string }) {
 
       {actionError ? <Callout tone="danger">{actionError}</Callout> : null}
 
+      {templateUsed && isDirty ? (
+        <TemplateNotice
+          label={findTemplate(templateUsed)?.label ?? '模板'}
+          onDismiss={() => setTemplateUsed(null)}
+        />
+      ) : null}
+
       {rows.length === 0 ? (
         <EmptyState
           icon={ListOrdered}
           title="还没有大纲"
-          description="让 AI 按故事事实排一遍，或自己写第一条。"
+          description="让 AI 按故事事实排一遍，选个模板起骨架，或自己写第一条。"
         >
           <Button
             type="button"
@@ -347,6 +399,15 @@ function OutlineEditor({ projectId }: { projectId: string }) {
           >
             <Sparkles aria-hidden="true" />
             AI 生成大纲
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => setTemplateOpen(true)}
+          >
+            <LayoutTemplate aria-hidden="true" />
+            用模板
           </Button>
           <Button type="button" size="sm" variant="outline" onClick={addRow}>
             <Plus aria-hidden="true" />
@@ -476,6 +537,19 @@ function OutlineEditor({ projectId }: { projectId: string }) {
         items={preview?.items ?? []}
         warnings={preview?.warnings ?? []}
         onApply={handleApply}
+      />
+
+      <OutlineTemplateDialog
+        open={templateOpen}
+        onOpenChange={setTemplateOpen}
+        projectTitle={projectQuery.data?.title ?? ''}
+        // 用已保存的条数判断追加还是替换：草稿里没保存的新行不算「已有大纲」，
+        // 否则删光之后想用模板会被当成「追加到 0 条」，看起来像没反应。
+        existingCount={serverRows.length}
+        workType={projectQuery.data?.work_type ?? ''}
+        onApply={(texts, mode, templateId) =>
+          handleApplyTemplate(texts, mode, templateId)
+        }
       />
 
       <Toast message={toast} />

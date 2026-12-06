@@ -240,15 +240,22 @@ export async function clearDraft(
 /**
  * 清理孤儿草稿（方案 §9.3：节点/项目删除时清理）。
  *
- * `liveNodeIds` 与 `liveProjectIds` 由调用方从服务端树读取后传入——这里不
- * 猜，避免把"暂时没加载到"误判成"已删除"从而删掉作者的草稿。
+ * `liveProjectIds` 与 `liveNodeIdsByProject` 由调用方从服务端读取后传入——
+ * 这里不猜，避免把"暂时没加载到"误判成"已删除"从而删掉作者的草稿。
+ *
+ * 节点清单**按项目分开给**，而不是一张全局表：调用方通常只知道当前项目的
+ * 节点。若把别的项目也按「节点不在清单里」判成孤儿，打开任意项目的树页都会
+ * 把其他项目的草稿删掉——那不是清理孤儿，是跨项目丢稿。没给清单的项目只按
+ * 「项目还在不在」判断。
  */
 export async function pruneOrphanDrafts(
   liveProjectIds: readonly string[],
-  liveNodeIds: readonly string[],
+  liveNodeIdsByProject: Readonly<Record<string, readonly string[]>>,
 ): Promise<number> {
   const projects = new Set(liveProjectIds)
-  const nodes = new Set(liveNodeIds)
+  const nodesByProject = new Map(
+    Object.entries(liveNodeIdsByProject).map(([id, ids]) => [id, new Set(ids)]),
+  )
   try {
     const db = await openDb()
     const rows = await new Promise<DraftRecord[]>((resolve, reject) => {
@@ -257,9 +264,13 @@ export async function pruneOrphanDrafts(
       request.onsuccess = () => resolve((request.result as DraftRecord[]) ?? [])
       request.onerror = () => reject(request.error ?? new Error('getAll failed'))
     })
-    const doomed = rows.filter(
-      (row) => !projects.has(row.projectId) || !nodes.has(row.nodeId),
-    )
+    const doomed = rows.filter((row) => {
+      // 项目已不存在：整个项目的草稿都是孤儿。
+      if (!projects.has(row.projectId)) return true
+      const nodes = nodesByProject.get(row.projectId)
+      // 给了清单才按节点判；没给就只按项目判，不猜。
+      return Boolean(nodes) && !nodes.has(row.nodeId)
+    })
     if (doomed.length === 0) {
       db.close()
       return 0

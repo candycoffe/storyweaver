@@ -13,7 +13,23 @@ export interface paths {
         };
         /**
          * List Projects
-         * @description 项目列表，附带节点数与镜头数。
+         * @description 项目列表，附带节点数、镜头数、字数与「继续上次创作」的落点。
+         *
+         *     筛选语义（3.10）：
+         *
+         *     - `status`：精确筛选单个状态。
+         *     - `include_archived`：默认 **不显示归档**。归档的用途就是「从列表里
+         *       收起来」；若默认显示，筛选条之外还得再点一次才能看到自己的作品库。
+         *       想看归档时由前端显式传 `status=archived` 或 `include_archived=true`。
+         *     - `tag`：单标签精确匹配（大小写不敏感），走 SQLite `json_each`。
+         *     - `q`：标题 / 灵感 / 主旨在内存里做包含匹配。**只有几十个项目，
+         *       走 SQL LIKE 反而会因中文大小写与转义细节引入不一致**；这里读出来
+         *       统一 casefold 后比对，行为与前端搜索框完全一致。
+         *     - `sort`：`updated_desc`（默认，最近编辑在前）/ `created_desc` /
+         *       `title_asc` / `words_desc`。
+         *
+         *     `status_counts` / `tags` 始终按**全库**统计（不受本次筛选影响），
+         *     否则「切到写作中之后，筛选条上的『已完成 3』会变成 0」。
          */
         get: operations["list_projects_api_v1_projects_get"];
         put?: never;
@@ -39,6 +55,14 @@ export interface paths {
         /**
          * Delete Project
          * @description 删除项目；节点、视觉设定、分镜由外键级联清理。
+         *
+         *     磁盘附件（`uploads/<project_id>/`）也一并收掉（方案 §9.3）：项目删了却
+         *     留下整棵附件目录，就是没人认领的孤儿。顺序是「先提交数据库、再删磁盘」
+         *     ——先删盘后提交失败，数据库里的引用会指向不存在的文件；先提交则最坏情况
+         *     是留一个孤儿目录，还有孤儿清理兜底。磁盘清理失败只记日志，仍返回 204：
+         *     项目在数据库里已经没了，卡住删除只会让人以为项目还在。
+         *
+         *     `backups/<project_id>/` 不动：自动备份是删掉项目后唯一的找回途径。
          */
         delete: operations["delete_project_api_v1_projects__project_id__delete"];
         options?: never;
@@ -251,6 +275,54 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/nodes/{node_id}/beats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Beats
+         * @description 某节点的节拍卡列表。
+         */
+        get: operations["list_beats_api_v1_projects__project_id__nodes__node_id__beats_get"];
+        put?: never;
+        /**
+         * Create Beat
+         * @description 新建一张节拍卡，追加到该节点卡列表末尾。
+         */
+        post: operations["create_beat_api_v1_projects__project_id__nodes__node_id__beats_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/beats/{beat_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Beat
+         * @description 删一张节拍卡。
+         */
+        delete: operations["delete_beat_api_v1_projects__project_id__beats__beat_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Beat
+         * @description 改一张节拍卡；只传要改的字段。
+         */
+        patch: operations["update_beat_api_v1_projects__project_id__beats__beat_id__patch"];
         trace?: never;
     };
     "/api/v1/projects/{project_id}/tree": {
@@ -759,6 +831,81 @@ export interface paths {
          * @description 上传参考图（jpg/png/webp，≤5MB，最多 3 张）。
          */
         post: operations["upload_reference_image_api_v1_setting_items__item_id__references_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/setting-items/{item_id}/references/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Reference Image
+         * @description 删掉设定卡上的一张参考图（数据库引用 + 磁盘文件）。
+         *
+         *     方案 §9.3「补参考图删除入口」。三道不能省的护栏：
+         *
+         *     1. **被镜头引用时默认拒绝**。分镜的贴图顺序是要交给别人的东西，
+         *        删图顺带解除绑定等于改交付内容，必须让人明确点头（`force=true`）。
+         *     2. **已锁定的镜头不参与**。锁定是「这镜我审过了，别再动」的承诺，
+         *        要删图先解锁，不给 `force` 开后门。
+         *     3. **先提交数据库、再删磁盘**。反过来一旦事务回滚，就会留下指向已删
+         *        文件的引用，交接包与导出会静默少一张图。
+         */
+        delete: operations["delete_reference_image_api_v1_setting_items__item_id__references__filename__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/attachments:orphans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview Orphan Attachments
+         * @description 列出孤儿附件（只读，不删任何东西）。
+         *
+         *     「孤儿」= 磁盘上有、数据库里没有任何引用。`missing` 反过来：数据库引用
+         *     还在、文件没了——那是数据缺口，清理流程不碰它，但要让人看见。
+         */
+        get: operations["preview_orphan_attachments_api_v1_projects__project_id__attachments_orphans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}/attachments:orphans:cleanup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cleanup Orphan Attachments
+         * @description 按预览结果清理孤儿附件；必须显式 `confirm=true`。
+         *
+         *     只删 `paths` 里列出的文件。没列到的孤儿不动——预览时用户可能只勾了
+         *     一部分，执行端点不能替他把剩下的也删了。
+         */
+        post: operations["cleanup_orphan_attachments_api_v1_projects__project_id__attachments_orphans_cleanup_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1932,6 +2079,74 @@ export interface components {
             /** Rows */
             rows: number;
         };
+        /** AttachmentCleanupRead */
+        AttachmentCleanupRead: {
+            /** Deleted */
+            deleted?: string[];
+            /** Skipped */
+            skipped?: components["schemas"]["AttachmentCleanupSkipped"][];
+            /**
+             * Freed Bytes
+             * @default 0
+             */
+            freed_bytes: number;
+        };
+        /**
+         * AttachmentCleanupRequest
+         * @description 确认清理入参：`confirm` 是「先预览、再确认执行」的硬门槛。
+         */
+        AttachmentCleanupRequest: {
+            /** Paths */
+            paths?: string[];
+            /**
+             * Confirm
+             * @default false
+             */
+            confirm: boolean;
+        };
+        /** AttachmentCleanupSkipped */
+        AttachmentCleanupSkipped: {
+            /** Path */
+            path: string;
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * AttachmentFileRead
+         * @description 一个项目内的附件文件；`path` 是相对 `uploads/<project_id>/` 的路径。
+         */
+        AttachmentFileRead: {
+            /** Path */
+            path: string;
+            /** Bytes */
+            bytes: number;
+            /** Modified At */
+            modified_at: string;
+        };
+        /**
+         * AttachmentOrphanPreviewRead
+         * @description 孤儿附件预览（只读，不删任何东西）。
+         *
+         *     `missing` 是「数据库引用还在、磁盘文件没了」——那是数据缺口，不是
+         *     垃圾，清理流程不会碰它，但必须让人看见。
+         */
+        AttachmentOrphanPreviewRead: {
+            /** Files */
+            files: number;
+            /** Referenced */
+            referenced: number;
+            /** Referenced Bytes */
+            referenced_bytes: number;
+            /** Orphans */
+            orphans?: components["schemas"]["AttachmentFileRead"][];
+            /**
+             * Orphan Bytes
+             * @default 0
+             */
+            orphan_bytes: number;
+            /** Missing */
+            missing?: string[];
+        };
         /**
          * AuditIssueRead
          * @description 一条生成后体检问题；start/end 是原文坐标，聚合问题用 0/0。
@@ -1954,6 +2169,86 @@ export interface components {
             excerpt: string;
             /** Suggestion */
             suggestion: string;
+        };
+        /**
+         * BeatCardCreate
+         * @description 新建一张节拍卡。`kind` / `status` 有默认值，作者只写标题就能建。
+         */
+        BeatCardCreate: {
+            /**
+             * Kind
+             * @default beat
+             * @enum {string}
+             */
+            kind: "scene" | "beat" | "info" | "turn" | "conflict" | "hook";
+            /** Title */
+            title: string;
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /**
+             * Status
+             * @default planned
+             * @enum {string}
+             */
+            status: "planned" | "done" | "skipped";
+        };
+        /** BeatCardRead */
+        BeatCardRead: {
+            /** Id */
+            id: string;
+            /** Project Id */
+            project_id: string;
+            /** Node Id */
+            node_id: string;
+            /** Order Index */
+            order_index: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "scene" | "beat" | "info" | "turn" | "conflict" | "hook";
+            /** Title */
+            title: string;
+            /** Detail */
+            detail: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "done" | "skipped";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "ai" | "human";
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /**
+         * BeatCardUpdate
+         * @description 改一张节拍卡；只传要改的字段。
+         */
+        BeatCardUpdate: {
+            /** Kind */
+            kind?: ("scene" | "beat" | "info" | "turn" | "conflict" | "hook") | null;
+            /** Title */
+            title?: string | null;
+            /** Detail */
+            detail?: string | null;
+            /** Status */
+            status?: ("planned" | "done" | "skipped") | null;
+        };
+        /** BeatList */
+        BeatList: {
+            /** Items */
+            items: components["schemas"]["BeatCardRead"][];
+            /** Total */
+            total: number;
         };
         /** Body_inspect_archive_api_v1_archive_inspect_post */
         Body_inspect_archive_api_v1_archive_inspect_post: {
@@ -3207,6 +3502,18 @@ export interface components {
             /** Theme */
             theme?: string | null;
             generation_settings?: components["schemas"]["GenerationSettings"] | null;
+            /**
+             * Status
+             * @default writing
+             * @enum {string}
+             */
+            status: "writing" | "paused" | "done" | "archived";
+            /** Tags */
+            tags?: string[];
+            /** Work Type */
+            work_type?: string | null;
+            /** Guidance */
+            guidance?: string | null;
         };
         /** ProjectList */
         ProjectList: {
@@ -3214,6 +3521,12 @@ export interface components {
             items: components["schemas"]["ProjectListItem"][];
             /** Total */
             total: number;
+            /** Status Counts */
+            status_counts?: {
+                [key: string]: number;
+            };
+            /** Tags */
+            tags?: string[];
         };
         /** ProjectListItem */
         ProjectListItem: {
@@ -3244,6 +3557,24 @@ export interface components {
             generation_settings: components["schemas"]["GenerationSettings"] | null;
             /** Active Node Id */
             active_node_id: string | null;
+            /**
+             * Status
+             * @default writing
+             * @enum {string}
+             */
+            status: "writing" | "paused" | "done" | "archived";
+            /** Tags */
+            tags?: string[];
+            /**
+             * Work Type
+             * @default
+             */
+            work_type: string;
+            /**
+             * Guidance
+             * @default
+             */
+            guidance: string;
             /** Created At */
             created_at: string;
             /** Updated At */
@@ -3252,6 +3583,15 @@ export interface components {
             node_count: number;
             /** Shot Count */
             shot_count: number;
+            /**
+             * Word Count
+             * @default 0
+             */
+            word_count: number;
+            /** Last Node Id */
+            last_node_id?: string | null;
+            /** Last Node Title */
+            last_node_title?: string | null;
         };
         /** ProjectRead */
         ProjectRead: {
@@ -3282,6 +3622,24 @@ export interface components {
             generation_settings: components["schemas"]["GenerationSettings"] | null;
             /** Active Node Id */
             active_node_id: string | null;
+            /**
+             * Status
+             * @default writing
+             * @enum {string}
+             */
+            status: "writing" | "paused" | "done" | "archived";
+            /** Tags */
+            tags?: string[];
+            /**
+             * Work Type
+             * @default
+             */
+            work_type: string;
+            /**
+             * Guidance
+             * @default
+             */
+            guidance: string;
             /** Created At */
             created_at: string;
             /** Updated At */
@@ -3309,6 +3667,14 @@ export interface components {
             } | null;
             story_bible_meta?: components["schemas"]["StoryBibleMetaUpdate"] | null;
             generation_settings?: components["schemas"]["GenerationSettings"] | null;
+            /** Status */
+            status?: ("writing" | "paused" | "done" | "archived") | null;
+            /** Tags */
+            tags?: string[] | null;
+            /** Work Type */
+            work_type?: string | null;
+            /** Guidance */
+            guidance?: string | null;
         };
         /** ProposalAction */
         ProposalAction: {
@@ -3433,6 +3799,20 @@ export interface components {
              */
             source: "derived" | "manual";
         };
+        /**
+         * ReferenceDeleteRead
+         * @description 删掉一张参考图的结果。
+         *
+         *     `removed_file` 为假只有两种情况：这张图不是本站上传的（外部 URL），
+         *     或磁盘上本来就没有那个文件——两种都不该报错，数据库引用已经清掉了。
+         */
+        ReferenceDeleteRead: {
+            item: components["schemas"]["SettingItemRead"];
+            /** Removed File */
+            removed_file: boolean;
+            /** Unbound Shots */
+            unbound_shots?: components["schemas"]["ReferenceShotRef"][];
+        };
         /** ReferenceImage */
         ReferenceImage: {
             /** Path */
@@ -3441,6 +3821,16 @@ export interface components {
             name: string;
             /** Uploaded At */
             uploaded_at: string;
+        };
+        /**
+         * ReferenceShotRef
+         * @description 引用了这张参考图的镜头（用于「删图会动到哪些镜头」的提示）。
+         */
+        ReferenceShotRef: {
+            /** Id */
+            id: string;
+            /** Order Index */
+            order_index: number;
         };
         /** ReplaceApplyRead */
         ReplaceApplyRead: {
@@ -4885,7 +5275,13 @@ export type $defs = Record<string, never>;
 export interface operations {
     list_projects_api_v1_projects_get: {
         parameters: {
-            query?: never;
+            query?: {
+                status?: ("writing" | "paused" | "done" | "archived") | null;
+                tag?: string | null;
+                q?: string | null;
+                sort?: "updated_desc" | "created_desc" | "title_asc" | "words_desc";
+                include_archived?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -4899,6 +5295,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProjectList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -5380,6 +5785,140 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OutlineGenerateRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_beats_api_v1_projects__project_id__nodes__node_id__beats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeatList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_beat_api_v1_projects__project_id__nodes__node_id__beats_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BeatCardCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeatCardRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_beat_api_v1_projects__project_id__beats__beat_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                beat_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_beat_api_v1_projects__project_id__beats__beat_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+                beat_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BeatCardUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeatCardRead"];
                 };
             };
             /** @description Validation Error */
@@ -6280,6 +6819,106 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SettingItemRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_reference_image_api_v1_setting_items__item_id__references__filename__delete: {
+        parameters: {
+            query?: {
+                force?: boolean;
+            };
+            header?: never;
+            path: {
+                item_id: string;
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReferenceDeleteRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_orphan_attachments_api_v1_projects__project_id__attachments_orphans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttachmentOrphanPreviewRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cleanup_orphan_attachments_api_v1_projects__project_id__attachments_orphans_cleanup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttachmentCleanupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttachmentCleanupRead"];
                 };
             };
             /** @description Validation Error */

@@ -96,6 +96,7 @@ PROJECT_TABLES: tuple[str, ...] = (
     "nodes",
     "agent_runs",
     "batch_replace_items",
+    "beat_cards",
     "character_relations",
     "ledger_sync_jobs",
     "narrative_events",

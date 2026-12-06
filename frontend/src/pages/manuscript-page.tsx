@@ -1,6 +1,16 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { FileText, Loader2, Pencil, RefreshCw, Save, Sparkles } from 'lucide-react'
+import {
+  FileText,
+  Loader2,
+  Maximize2,
+  Minimize2,
+  PanelRight,
+  Pencil,
+  RefreshCw,
+  Save,
+  Sparkles,
+} from 'lucide-react'
 import {
   Link,
   useBlocker,
@@ -10,6 +20,7 @@ import {
 
 import { ApiError } from '@/api/http'
 import { useLedgerSyncJobs } from '@/api/ledger'
+import { useProject } from '@/api/projects'
 import { treeQueryKey, useStoryTree, useUpdateNode } from '@/api/tree'
 import type {
   LedgerPatch,
@@ -20,6 +31,7 @@ import { HelpButton } from '@/components/help/help-button'
 import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
 import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
 import { DraftRecovery } from '@/components/tree/draft-recovery'
+import { ReferencePanel } from '@/components/manuscript/reference-panel'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout, EmptyState } from '@/components/ui/callout'
@@ -28,6 +40,12 @@ import { PageHeader } from '@/components/ui/page-header'
 import { Textarea } from '@/components/ui/textarea'
 import { Toast } from '@/components/ui/toast'
 import { readableError } from '@/lib/errors'
+import {
+  focusPrefsStorageKey,
+  loadFocusPrefs,
+  saveFocusPrefs,
+  type FocusPrefs,
+} from '@/lib/focus-prefs'
 import { UNSYNCED_LABELS, findNodeJob } from '@/lib/ledger-sync'
 import { useNodeDraft } from '@/lib/use-node-draft'
 import { countCharacters } from '@/lib/word-count'
@@ -88,6 +106,33 @@ export function ManuscriptPage() {
       .map((nodeId) => nodeMap.get(nodeId))
       .filter((node): node is StoryNode => Boolean(node))
   }, [nodeMap, treeQuery.data?.active_path])
+
+  // §3.8 专注模式与参考栏：偏好存本地，跨标签页同步。
+  const [focusPrefs, setFocusPrefs] = useState<FocusPrefs>(loadFocusPrefs)
+  // 专注状态条上的字数：纯派生值，不进 state（用 effect 同步 state 会多一次渲染）。
+  const draftWords = editingId ? countCharacters(draft) : 0
+  const projectQuery = useProject(projectId)
+
+  function updatePrefs(patch: Partial<FocusPrefs>) {
+    setFocusPrefs((previous) => {
+      const next = { ...previous, ...patch }
+      saveFocusPrefs(next)
+      return next
+    })
+  }
+
+  // 别的标签页改了布局：跟上，否则同一项目开两个窗口会各显示一套。
+  useEffect(() => {
+    const key = focusPrefsStorageKey()
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key !== key && event.key !== null) {
+        return
+      }
+      setFocusPrefs(loadFocusPrefs())
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
 
   const editingNode = editingId ? nodeMap.get(editingId) : undefined
   const dirty = Boolean(editingNode) && draft !== (editingNode?.content ?? '')
@@ -178,6 +223,82 @@ export function ManuscriptPage() {
     const timer = window.setTimeout(() => setToastMessage(null), 3200)
     return () => window.clearTimeout(timer)
   }, [toastMessage])
+
+  // §3.8 快捷键。方案验收要求「键盘可进入/退出」。
+  //
+  // 三个键的分工：
+  //   - Ctrl/Cmd+Shift+F 切换专注（F 是 focus；加 Shift 是为了不和浏览器
+  //     自带的 Ctrl+F 查找冲突）。
+  //   - Esc 退出专注。但编辑中也按 Esc 通常是「取消编辑」，所以当弹窗开着、
+  //     或有未保存修改要走确认流程时，让别处先处理，这里只负责「专注态」。
+  //   - Ctrl/Cmd+S 保存本章。必须 preventDefault，否则会弹浏览器的「保存网页」。
+  //
+  // 用 ref 拿最新的处理函数，避免每次都重新绑事件（重新绑会丢掉正在按下的键）。
+  // 在 effect 里写 ref 而不是渲染期直接赋值：渲染期改 ref 是副作用，React
+  // 严格模式下会被判为不安全；而键盘事件只会在渲染提交之后才可能触发。
+  const shortcutRef = useRef<{
+    focus: boolean
+    editing: boolean
+    dirty: boolean
+    saving: boolean
+    blocking: boolean
+    toggleFocus: () => void
+    save: () => void
+  } | null>(null)
+
+  useEffect(() => {
+    shortcutRef.current = {
+      focus: focusPrefs.focus,
+      editing: Boolean(editingId),
+      dirty,
+      saving: updateNode.isPending,
+      blocking:
+        pendingIntent !== null || patchNotApplied !== null || blocker.state === 'blocked',
+      toggleFocus: () => {
+        // 只切专注本身。参考栏是独立开关：普通布局里也有它，
+        // 退出专注时顺手关掉等于每次都要重新打开一次。
+        updatePrefs({ focus: !focusPrefs.focus })
+      },
+      save: () => {
+        if (editingId && dirty && !updateNode.isPending) {
+          void saveEditing()
+        }
+      },
+    }
+  })
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const state = shortcutRef.current
+      if (!state) {
+        return
+      }
+      const mod = event.metaKey || event.ctrlKey
+      if (mod && event.shiftKey && (event.key === 'f' || event.key === 'F')) {
+        event.preventDefault()
+        state.toggleFocus()
+        return
+      }
+      if (mod && !event.shiftKey && (event.key === 's' || event.key === 'S')) {
+        if (!state.editing) {
+          return
+        }
+        event.preventDefault()
+        state.save()
+        return
+      }
+      if (event.key === 'Escape' && state.focus && !state.blocking) {
+        // 有未保存修改时不在这里替他决定：交给已有的确认弹窗链路。
+        if (state.dirty && state.editing) {
+          return
+        }
+        event.preventDefault()
+        state.toggleFocus()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [])
 
   function scrollToChapter(nodeId: string) {
     document.getElementById(`chapter-${nodeId}`)?.scrollIntoView({
@@ -472,13 +593,120 @@ export function ManuscriptPage() {
 
   const isEmpty = pathNodes.length === 0
   const syncJobs = syncJobsQuery.data?.jobs ?? []
+  const focus = focusPrefs.focus
+  // 参考栏的落点：优先正在编辑的章；保存后编辑态会退出，此时退到
+  // 「当前视口所在的章」（activeChapterId），否则参考栏会在保存瞬间变空，
+  // 作者正看着设定，一保存就没了——比不显示更烦。
+  const referenceNode = editingNode ?? nodeMap.get(activeChapterId ?? '') ?? null
+  const showReference = focusPrefs.referenceOpen && !isEmpty
 
   return (
     <div className="space-y-4">
-      <PageHeader
-        title="正文"
-        help={<HelpButton section="manuscript" block="ai-rewrite" label="AI 重写" />}
-      />
+      {/*
+        §3.8：专注模式下收起页头与目录，只留正文与一条细状态条。
+        但**保存状态、字数、退出入口必须始终可见**——方案把「隐藏保存状态
+        让用户误以为已保存」列为主要风险，所以这里不是「全屏无 UI」，
+        而是「把 UI 压到一行」。
+      */}
+      {focus ? (
+        <div className="sticky top-14 z-10 -mx-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b bg-background/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
+          <Badge variant="outline" className="font-normal">
+            专注
+          </Badge>
+          <span className="min-w-0 truncate text-sm font-medium">
+            {referenceNode?.title ?? '正文'}
+          </span>
+          {referenceNode ? (
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {draftWords} 字
+            </span>
+          ) : null}
+          <span
+            className={cn(
+              'text-xs',
+              dirty ? 'font-medium text-warning-foreground' : 'text-muted-foreground',
+            )}
+          >
+            {editingId
+              ? dirty
+                ? '未保存的草稿'
+                : '已保存'
+              : '未进入编辑'}
+          </span>
+          <div className="ml-auto flex items-center gap-1.5">
+            {editingId ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7"
+                disabled={!dirty || updateNode.isPending}
+                onClick={() => void saveEditing()}
+              >
+                {updateNode.isPending ? (
+                  <Loader2 aria-hidden="true" className="animate-spin" />
+                ) : (
+                  <Save aria-hidden="true" />
+                )}
+                保存
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              size="sm"
+              variant={showReference ? 'secondary' : 'ghost'}
+              className="h-7"
+              aria-pressed={showReference}
+              aria-label={showReference ? '收起参考栏' : '打开参考栏'}
+              onClick={() => updatePrefs({ referenceOpen: !showReference })}
+            >
+              <PanelRight aria-hidden="true" />
+              <span className="hidden sm:inline">参考</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              className="h-7"
+              aria-label="退出专注模式"
+              title="退出专注模式（Esc）"
+              onClick={() => updatePrefs({ focus: false })}
+            >
+              <Minimize2 aria-hidden="true" />
+              <span className="hidden sm:inline">退出专注</span>
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <PageHeader
+          title="正文"
+          help={<HelpButton section="manuscript" block="ai-rewrite" label="AI 重写" />}
+          actions={
+            <>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                aria-pressed={focusPrefs.referenceOpen}
+                onClick={() => updatePrefs({ referenceOpen: !focusPrefs.referenceOpen })}
+              >
+                <PanelRight aria-hidden="true" />
+                参考栏
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                title="专注模式（Ctrl/Cmd+Shift+F）"
+                onClick={() => updatePrefs({ focus: true })}
+              >
+                <Maximize2 aria-hidden="true" />
+                专注
+              </Button>
+            </>
+          }
+        />
+      )}
 
       {isEmpty ? (
         <EmptyState
@@ -491,8 +719,24 @@ export function ManuscriptPage() {
           </Button>
         </EmptyState>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start">
-          <aside className="max-h-64 overflow-y-auto rounded-xl border bg-card p-2.5 lg:sticky lg:top-28 lg:max-h-[calc(100vh-9rem)]">
+        <div
+          className={cn(
+            'flex flex-col gap-6 lg:flex-row lg:items-start',
+            // 参考栏用 flex 而不是三列 grid：宽度是用户拖出来的像素值，
+            // grid 的 fr 单位反而要在模板串里拼变量，改起来更容易错。
+          )}
+        >
+          {/* 专注模式下目录让位：它的价值是「跳章」，而专注就是在一章里。
+              用 `hidden` 而不是不渲染——保留 DOM，避免滚动监听里的 id 查不到。 */}
+          <aside
+            className={cn(
+              'max-h-64 w-full overflow-y-auto rounded-xl border bg-card p-2.5',
+              focus ? 'hidden' : 'lg:sticky lg:top-28 lg:max-h-[calc(100vh-9rem)]',
+              // 普通模式下目录是固定窄栏；开了参考栏后仍保持这个宽度。
+              !showReference && 'lg:w-[260px] lg:shrink-0',
+              showReference && !focus && 'lg:w-[220px] lg:shrink-0',
+            )}
+          >
             <div className="px-2 py-1.5">
               <h3 className="text-xs font-medium tracking-wide text-muted-foreground">目录</h3>
             </div>
@@ -541,8 +785,14 @@ export function ManuscriptPage() {
             </ol>
           </aside>
 
-          <div className="min-w-0">
-            <div className="mx-auto max-w-[44rem] rounded-xl border bg-[var(--paper)] px-5 py-9 sm:px-11 sm:py-12">
+          <div className="min-w-0 flex-1">
+            <div
+              className={cn(
+                'mx-auto max-w-[44rem] rounded-xl border bg-[var(--paper)] px-5 py-9 sm:px-11 sm:py-12',
+                // 专注模式去掉纸张边框与内边距变化，让文字尽量靠中。
+                focus && 'border-transparent bg-transparent py-2 sm:py-4',
+              )}
+            >
               <div className="space-y-16">
                 {pathNodes.map((node, index) => {
                   const isEditing = editingId === node.id
@@ -624,6 +874,7 @@ export function ManuscriptPage() {
                             projectId={projectId}
                             nodeId={node.id}
                             officialContent={node.content ?? null}
+                            officialHash={node.content_hash ?? null}
                             draft={draftState.draft}
                             otherTabs={draftState.otherTabs}
                             storageNotice={draftState.storageNotice}
@@ -759,8 +1010,46 @@ export function ManuscriptPage() {
               </div>
             </div>
           </div>
+
+          {/* §3.8 参考栏：宽屏常驻、窄屏抽屉。
+              它严格只读——参考栏里一旦能编辑，就会变成第二份需要同步的
+              故事事实，而项目已明确「设定只有一份，在设置页」。 */}
+          {showReference ? (
+            <div className="hidden lg:block">
+              <div className="sticky top-28">
+                <ReferencePanel
+                  projectId={projectId}
+                  node={referenceNode}
+                  pathNodes={pathNodes}
+                  storyBible={projectQuery.data?.story_bible ?? null}
+                  width={focusPrefs.referenceWidth}
+                  onWidthChange={(next) => updatePrefs({ referenceWidth: next })}
+                  onClose={() => updatePrefs({ referenceOpen: false })}
+                  variant="sidebar"
+                  onFocusChapter={(nodeId) => requestIntent({ kind: 'scroll', nodeId })}
+                />
+              </div>
+            </div>
+          ) : null}
         </div>
       )}
+
+      {/* 窄屏参考栏走抽屉：方案验收要求「窄屏可切换为抽屉模式」。 */}
+      {showReference ? (
+        <div className="lg:hidden">
+          <ReferencePanel
+            projectId={projectId}
+            node={referenceNode}
+            pathNodes={pathNodes}
+            storyBible={projectQuery.data?.story_bible ?? null}
+            width={focusPrefs.referenceWidth}
+            onWidthChange={(next) => updatePrefs({ referenceWidth: next })}
+            onClose={() => updatePrefs({ referenceOpen: false })}
+            variant="drawer"
+            onFocusChapter={(nodeId) => requestIntent({ kind: 'scroll', nodeId })}
+          />
+        </div>
+      ) : null}
 
       <UnsavedDialog
         open={pendingIntent !== null}

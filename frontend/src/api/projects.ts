@@ -4,14 +4,47 @@ import { apiFetch } from './http'
 import type { Project, ProjectCreate, ProjectList, ProjectUpdate } from './types'
 
 // 用独立子键，避免失效项目列表时把 ['projects', id, ...] 的树/详情一起打中。
+// 3.10：筛选条件进 key，否则切换状态筛选不会触发请求（TanStack Query 会
+// 直接命中上一份缓存，界面看起来「点了没反应」）。
 export const projectListQueryKey = ['projects', 'list'] as const
+
+export function projectListFilteredQueryKey(filter: ProjectListFilter) {
+  return [...projectListQueryKey, filter] as const
+}
+
 export const projectQueryKey = (projectId: string) => ['projects', projectId] as const
 
-/** 项目列表，带节点数与镜头数统计。 */
-export function useProjectList() {
+/** 3.10：作品库筛选条件。全部可选，空对象就是「默认视图」。 */
+export interface ProjectListFilter {
+  /** 精确筛某个状态；不传表示「除归档外全部」。 */
+  status?: string
+  /** 单标签精确匹配（大小写不敏感）。 */
+  tag?: string
+  /** 标题 / 灵感 / 主旨关键词。 */
+  q?: string
+  sort?: string
+  /** 显式要求连归档一起看。 */
+  includeArchived?: boolean
+}
+
+function buildProjectListQuery(filter: ProjectListFilter): string {
+  const params = new URLSearchParams()
+  if (filter.status) params.set('status', filter.status)
+  if (filter.tag) params.set('tag', filter.tag)
+  if (filter.q?.trim()) params.set('q', filter.q.trim())
+  if (filter.sort) params.set('sort', filter.sort)
+  if (filter.includeArchived) params.set('include_archived', 'true')
+  const query = params.toString()
+  return query ? `/projects?${query}` : '/projects'
+}
+
+/** 项目列表，带节点数、镜头数、字数与筛选统计。 */
+export function useProjectList(filter: ProjectListFilter = {}) {
   return useQuery({
-    queryKey: projectListQueryKey,
-    queryFn: () => apiFetch<ProjectList>('/projects'),
+    queryKey: projectListFilteredQueryKey(filter),
+    queryFn: () => apiFetch<ProjectList>(buildProjectListQuery(filter)),
+    // 切换筛选时保留上一份数据，避免整页闪成骨架屏。
+    placeholderData: (previous) => previous,
   })
 }
 

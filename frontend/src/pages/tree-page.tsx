@@ -19,7 +19,7 @@ import {
 } from 'lucide-react'
 import { useParams, useSearchParams } from 'react-router-dom'
 
-import { useProject } from '@/api/projects'
+import { useProject, useProjectList } from '@/api/projects'
 import {
   useDeleteNode,
   useDiscardOpening,
@@ -134,10 +134,17 @@ export function TreePage() {
 
   // 方案 §9.3：节点/项目删除时清理孤儿草稿。传 null 表示"还没加载到"，
   // 此时不能清——否则一次加载失败就会把作者所有本地草稿清空。
+  //
+  // 项目清单必须给「全部项目」而不只是当前项目：只传当前项目的话，打开任意
+  // 项目的树页都会把其他项目的草稿当成孤儿删掉（方案 §3.5 验收要求多项目
+  // 草稿互不串用，删掉比串用更糟）。节点清单只给当前项目的。
+  const projectsQuery = useProjectList({ includeArchived: true })
   useDraftPrune(
-    treeQuery.isSuccess && projectId ? [projectId] : null,
-    treeQuery.isSuccess
-      ? nodes.map((item) => item.id)
+    projectsQuery.isSuccess
+      ? projectsQuery.data.items.map((item) => item.id)
+      : null,
+    treeQuery.isSuccess && projectId
+      ? { [projectId]: nodes.map((item) => item.id) }
       : null,
   )
 

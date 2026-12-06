@@ -25,6 +25,7 @@ import type {
 import { GenerationBriefDialog } from '@/components/generation/generation-brief-dialog'
 import { HelpButton } from '@/components/help/help-button'
 import { GenerationPreviewDialog } from '@/components/setup/generation-preview-dialog'
+import { StartGuide } from '@/components/setup/start-guide'
 import {
   StoryBibleConflictDialog,
   type StoryBibleConflictAction,
@@ -51,12 +52,16 @@ import {
   type StoryBibleFieldKey,
 } from '@/lib/story-bible'
 import { DEFAULT_PROHIBITIONS, conflictMessages } from '@/lib/style-profile'
+import { GUIDANCES, WORK_TYPES, workTypeMeta } from '@/lib/work-type'
 import { countCharacters } from '@/lib/word-count'
 
 const setupSchema = z.object({
   title: z.string().trim().min(1, '请输入项目标题').max(200, '标题最多 200 字'),
   inspiration: z.string().trim().min(1, '请输入灵感 / 一句话故事'),
   theme: z.string(),
+  // 3.1：起步方式。空串 = 未表态（可跳过），不是「默认短篇」。
+  workType: z.string(),
+  guidance: z.string(),
   bibleLogline: z.string(),
   bibleCharacters: z.string(),
   bibleWorld: z.string(),
@@ -171,6 +176,8 @@ function toFormValues(project: Project): SetupFormValues {
     title: project.title,
     inspiration: project.inspiration ?? '',
     theme: project.theme ?? '',
+    workType: project.work_type ?? '',
+    guidance: project.guidance ?? '',
     bibleLogline: textValue(bible.logline),
     bibleCharacters: textValue(bible.characters),
     bibleWorld: textValue(bible.world),
@@ -235,6 +242,10 @@ function buildUpdatePayload(
     title: values.title.trim(),
     inspiration: values.inspiration.trim() || null,
     theme: values.theme.trim() || null,
+    // 3.1：设置页也能随时改「作品类型」；空串表示回到未表态，
+    // 所以这里不做 `|| null`——那会被后端当成「不改」。
+    work_type: values.workType,
+    guidance: values.guidance,
     writing_style: buildWritingStyle(values),
     story_bible: buildStoryBible(project, values),
   }
@@ -306,6 +317,9 @@ function SetupForm({ project }: { project: Project }) {
     useWatch({ control, name: 'styleProhibitions' }) ?? []
   const title = useWatch({ control, name: 'title' }) ?? ''
   const inspiration = useWatch({ control, name: 'inspiration' }) ?? ''
+  const workType = useWatch({ control, name: 'workType' }) ?? ''
+  const guidance = useWatch({ control, name: 'guidance' }) ?? ''
+  const selectedWorkType = workTypeMeta(workType)
 
   const pathNodes = useMemo(() => {
     const tree = treeQuery.data
@@ -692,6 +706,9 @@ function SetupForm({ project }: { project: Project }) {
       {generationError ? <Callout tone="danger">{generationError}</Callout> : null}
       {generationMessage ? <Callout>{generationMessage}</Callout> : null}
 
+      {/* 3.1：只在明确选了「带我走一遍」时出现；有正文后自动退场。 */}
+      <StartGuide workType={workType} guidance={guidance} hasContent={hasContent} />
+
       <Card>
         <CardHeader>
           <CardTitle>故事</CardTitle>
@@ -722,6 +739,76 @@ function SetupForm({ project }: { project: Project }) {
                 {errors.inspiration.message}
               </p>
             ) : null}
+          </div>
+
+          {/*
+            3.1：作品类型与创作经验放在这里而不是新建弹窗里就算完。
+            方案要求「随时可跳过」，跳过之后又反悔是常事——没有地方改，
+            就等于把一次性选择变成了永久标签。
+          */}
+          <div className="space-y-3 rounded-lg border bg-muted/30 p-3.5">
+            <div className="space-y-2">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-xs font-medium">这是多长的故事？</p>
+                <span className="text-[11px] text-muted-foreground">可跳过</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="作品类型">
+                {WORK_TYPES.map((meta) => (
+                  <Button
+                    key={meta.value}
+                    type="button"
+                    size="sm"
+                    variant={workType === meta.value ? 'secondary' : 'outline'}
+                    aria-pressed={workType === meta.value}
+                    title={meta.hint}
+                    onClick={() =>
+                      setValue('workType', workType === meta.value ? '' : meta.value, {
+                        shouldDirty: true,
+                      })
+                    }
+                  >
+                    {meta.label}
+                  </Button>
+                ))}
+              </div>
+              {selectedWorkType ? (
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  {selectedWorkType.hint}
+                </p>
+              ) : null}
+            </div>
+
+            <div className="space-y-2">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-xs font-medium">需要我提示下一步吗？</p>
+                <span className="text-[11px] text-muted-foreground">可跳过</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="创作经验">
+                {GUIDANCES.map((meta) => (
+                  <Button
+                    key={meta.value}
+                    type="button"
+                    size="sm"
+                    variant={guidance === meta.value ? 'secondary' : 'outline'}
+                    aria-pressed={guidance === meta.value}
+                    title={meta.hint}
+                    onClick={() =>
+                      setValue(
+                        'guidance',
+                        guidance === meta.value ? '' : meta.value,
+                        { shouldDirty: true },
+                      )
+                    }
+                  >
+                    {meta.label}
+                  </Button>
+                ))}
+              </div>
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                {GUIDANCES.find((meta) => meta.value === guidance)?.hint ??
+                  '不选就不提示。改完记得保存。'}
+              </p>
+            </div>
           </div>
 
           <div className="rounded-lg border bg-muted/30 p-3.5">

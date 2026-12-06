@@ -22,7 +22,9 @@ from app.errors import (
 )
 from app.routers import (
     agent,
+    attachments,
     backup,
+    beats,
     export,
     ledger,
     outline,
@@ -107,8 +109,10 @@ api = APIRouter(prefix="/api/v1")
 api.include_router(projects.router)
 api.include_router(style_options.router)
 api.include_router(outline.router)
+api.include_router(beats.router)
 api.include_router(tree.router)
 api.include_router(settings.router)
+api.include_router(attachments.router)
 api.include_router(shots.router)
 api.include_router(export.router)
 api.include_router(ledger.router)

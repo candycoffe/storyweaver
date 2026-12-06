@@ -17,6 +17,51 @@ def _estimate_tokens(text: str) -> int:
     return max(1, len(text) // 4)
 
 
+# 局部改写提示词里的片段标记（见 services/local_edit.py）。
+_LOCAL_EDIT_MARKER = "【需要改写的片段】"
+
+
+def _extract_selected_segment(user: str) -> str | None:
+    """从局部改写提示词里取出待改片段；不是该任务时返回 None。
+
+    按标记切而不是按行号猜：提示词里同时有上文、下文和四条要求，
+    只有这一段是模型该输出的东西。
+    """
+    index = user.find(_LOCAL_EDIT_MARKER)
+    if index < 0:
+        return None
+    rest = user[index + len(_LOCAL_EDIT_MARKER) :]
+    # 片段后面紧跟「【下文｜...】」或「【要求】」，两者都可能是空的。
+    for stop in ("【下文", "【要求】"):
+        cut = rest.find(stop)
+        if cut >= 0:
+            rest = rest[:cut]
+    return rest.strip()
+
+
+def _fake_polish(text: str) -> str:
+    """确定性的「等长改写」，仅供 fake provider。
+
+    为什么不是原样返回：原样返回会让前端判定「没有改动」而禁用采纳按钮，
+    E2E 就走不到保存那一步；而返回随机文本又会让「选区外逐字不变」这条
+    断言的期望值无法预测。折中办法是做一次可预期的替换——
+    长度接近、内容明显不同、且包含一个能被断言的特征词。
+    """
+    polished = text
+    # 做几处常见的中文紧缩，让结果读起来像改写而非乱码。
+    for old, new in (
+        ("没有", "没"),
+        ("放着", "搁着"),
+        ("冷掉", "凉透"),
+        ("站着", "立着"),
+    ):
+        polished = polished.replace(old, new)
+    if polished == text:
+        # 没命中任何替换时加一个前缀，保证「有改动」成立且长度仍在窗口内。
+        polished = "忽然，" + text
+    return polished
+
+
 class FakeProvider:
     """不联网的确定性 provider；测试与本地演示默认使用。"""
 
@@ -34,6 +79,22 @@ class FakeProvider:
         temperature: float | None = None,
         thinking: bool | None = None,
     ) -> LLMResult:
+        # 局部改写（§3.9）单独处理：它是「给定片段、只回这一段」的任务，若也
+        # 走下面的 `【假模型】+ 前 240 字`，回显的是整段 prompt（含上文与
+        # 要求），长度可达原文十几倍，会被 `LOCAL_EDIT_OUT_OF_SELECTION`
+        # 的「超过 3 倍即疑似整章扩写」规则正确拒绝——于是 E2E 永远拿不到
+        # 可采纳的建议，看起来像功能坏了。这里按标记切出片段，做一次确定
+        # 性的等长改写，让测试能覆盖完整链路。
+        selected = _extract_selected_segment(user)
+        if selected is not None:
+            text = _fake_polish(selected)
+            return LLMResult(
+                text=text,
+                model=self.model,
+                prompt_tokens=_estimate_tokens(system + user),
+                completion_tokens=_estimate_tokens(text),
+            )
+
         text = f"【假模型】{user.strip()[:240]}"
         return LLMResult(
             text=text,

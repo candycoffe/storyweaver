@@ -12,6 +12,11 @@ interface DraftRecoveryProps {
   nodeId: string
   /** 服务端当前正式正文；用于判断草稿是否还值得恢复。 */
   officialContent: string | null | undefined
+  /**
+   * 服务端正式正文当前的 hash。草稿写入时记了 `baseContentHash`，两者不一致
+   * 说明正文在草稿之后被改过（另一个标签页或设备保存了）。
+   */
+  officialHash?: string | null
   /** 本标签页草稿，由调用方提供的 hook 刷新。 */
   draft: DraftRecord | null
   /** 其他标签页的草稿；多标签隔离要求都保留给作者选。 */
@@ -45,6 +50,7 @@ export function DraftRecovery({
   projectId,
   nodeId,
   officialContent,
+  officialHash,
   draft,
   otherTabs = [],
   onRecover,
@@ -59,6 +65,15 @@ export function DraftRecovery({
 
   const differs = draft ? draftDiffersFrom(draft, officialContent) : false
   const draftKeyId = draft?.key ?? null
+  // 草稿里的 `baseContentHash` 一直存着却没人用：正文在草稿之后被改过时，
+  // 恢复再保存会把较新的版本盖掉，而作者看到的只是「有草稿可恢复」。方案
+  // §3.5 验收「正文已变化时不覆盖」与 §7 不变量「草稿、恢复…不得覆盖较新
+  // 的作者版本」要求这种情况必须让作者明确知道，所以比一次 hash 并二次确认。
+  const basedOnOlderVersion = Boolean(
+    draft?.baseContentHash &&
+      officialHash &&
+      draft.baseContentHash !== officialHash,
+  )
 
   useEffect(() => {
     // 草稿内容与正式正文不同时自动展开一次，让作者一眼看到丢了什么；
@@ -83,6 +98,30 @@ export function DraftRecovery({
     await clearDraft(projectId, nodeId)
     setBusy(false)
     onDiscarded?.()
+  }
+
+  /**
+   * 恢复只填回编辑器，不删任何一份草稿。
+   *
+   * 「另一标签页的草稿」也必须能恢复：浏览器重启后 sessionStorage 清空，
+   * 旧标签页的草稿会落到那一栏——方案 §3.5 验收要求「重启后可恢复最后一次
+   * 落盘草稿」，只列出来不给恢复入口等于没恢复。
+   */
+  function handleRecover(record: DraftRecord) {
+    const stale = Boolean(
+      record.baseContentHash &&
+        officialHash &&
+        record.baseContentHash !== officialHash,
+    )
+    if (stale) {
+      const confirmed = window.confirm(
+        '正式正文在这份草稿之后被修改过。\n' +
+          '恢复并保存会覆盖之后的修改；被覆盖的版本仍保留在版本历史里。\n\n' +
+          '确定恢复吗？',
+      )
+      if (!confirmed) return
+    }
+    onRecover(record.content)
   }
 
   const delta = draft
@@ -129,6 +168,13 @@ export function DraftRecovery({
         </p>
       ) : null}
 
+      {draft && basedOnOlderVersion ? (
+        <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-warning-foreground">
+          <AlertTriangle aria-hidden="true" className="mt-0.5 size-3 shrink-0" />
+          正式正文在这份草稿之后被修改过。恢复后再保存会覆盖之后的修改；被覆盖的版本仍留在版本历史里。
+        </p>
+      ) : null}
+
       {draft && !differs ? (
         <p className="text-[11px] leading-relaxed text-muted-foreground">
           草稿内容与正式正文一致，可以直接丢弃。
@@ -143,7 +189,7 @@ export function DraftRecovery({
           disabled={!draft || !differs || busy}
           onClick={() => {
             if (!draft) return
-            onRecover(draft.content)
+            handleRecover(draft)
           }}
         >
           恢复草稿
@@ -187,15 +233,27 @@ export function DraftRecovery({
             另一个标签页也在这章留下了草稿（{otherTabs.length} 份）
           </p>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            互不覆盖，都还在本地。可以复制需要的段落过来，或在该标签页里恢复。
+            互不覆盖，都还在本地。浏览器重启后旧标签页的草稿也会落到这里；恢复只填回编辑器，不会删掉任何一份。
           </p>
           <ul className="space-y-1">
             {otherTabs.map((item) => (
               <li
                 key={item.key}
-                className="rounded border bg-card px-2 py-1 text-[11px] text-muted-foreground"
+                className="flex flex-wrap items-center gap-2 rounded border bg-card px-2 py-1 text-[11px] text-muted-foreground"
               >
-                {formatTime(item.updatedAt)} · {item.content.trim().length} 字
+                <span>
+                  {formatTime(item.updatedAt)} · {item.content.trim().length} 字
+                </span>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="ml-auto h-6 px-1.5 text-[11px]"
+                  disabled={busy}
+                  onClick={() => handleRecover(item)}
+                >
+                  恢复到编辑器
+                </Button>
               </li>
             ))}
           </ul>

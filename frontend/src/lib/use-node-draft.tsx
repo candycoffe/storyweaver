@@ -201,17 +201,20 @@ export function useNodeDraft({
  *
  * 只在树加载成功后调用，且必须传"当前真实存在的 id"；不传空数组，
  * 否则一次加载失败就会把作者所有草稿清空。
+ *
+ * `liveProjectIds` 要给**全部**项目，`liveNodeIdsByProject` 只需给当前项目的
+ * 节点清单——别的项目只按「项目还在不在」判断，详见 `pruneOrphanDrafts`。
  */
 export function useDraftPrune(
   liveProjectIds: readonly string[] | null,
-  liveNodeIds: readonly string[] | null,
+  liveNodeIdsByProject: Readonly<Record<string, readonly string[]>> | null,
 ): void {
   const done = useRef(false)
   useEffect(() => {
     if (done.current) return
-    if (!liveProjectIds || !liveNodeIds) return
+    if (!liveProjectIds || !liveNodeIdsByProject) return
     if (liveProjectIds.length === 0) return
     done.current = true
-    void pruneOrphanDrafts(liveProjectIds, liveNodeIds)
-  }, [liveProjectIds, liveNodeIds])
+    void pruneOrphanDrafts(liveProjectIds, liveNodeIdsByProject)
+  }, [liveProjectIds, liveNodeIdsByProject])
 }

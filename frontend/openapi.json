@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "1.6.0"
+    "version": "1.8.0"
   },
   "paths": {
     "/api/v1/projects": {
@@ -11,8 +11,90 @@
           "projects"
         ],
         "summary": "List Projects",
-        "description": "项目列表，附带节点数与镜头数。",
+        "description": "项目列表，附带节点数、镜头数、字数与「继续上次创作」的落点。\n\n筛选语义（3.10）：\n\n- `status`：精确筛选单个状态。\n- `include_archived`：默认 **不显示归档**。归档的用途就是「从列表里\n  收起来」；若默认显示，筛选条之外还得再点一次才能看到自己的作品库。\n  想看归档时由前端显式传 `status=archived` 或 `include_archived=true`。\n- `tag`：单标签精确匹配（大小写不敏感），走 SQLite `json_each`。\n- `q`：标题 / 灵感 / 主旨在内存里做包含匹配。**只有几十个项目，\n  走 SQL LIKE 反而会因中文大小写与转义细节引入不一致**；这里读出来\n  统一 casefold 后比对，行为与前端搜索框完全一致。\n- `sort`：`updated_desc`（默认，最近编辑在前）/ `created_desc` /\n  `title_asc` / `words_desc`。\n\n`status_counts` / `tags` 始终按**全库**统计（不受本次筛选影响），\n否则「切到写作中之后，筛选条上的『已完成 3』会变成 0」。",
         "operationId": "list_projects_api_v1_projects_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "writing",
+                    "paused",
+                    "done",
+                    "archived"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tag"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "updated_desc",
+                "created_desc",
+                "title_asc",
+                "words_desc"
+              ],
+              "type": "string",
+              "default": "updated_desc",
+              "title": "Sort"
+            }
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Archived"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -20,6 +102,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProjectList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
                 }
               }
             }
@@ -33,14 +125,14 @@
         "summary": "Create Project",
         "operationId": "create_project_api_v1_projects_post",
         "requestBody": {
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ProjectCreate"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -162,7 +254,7 @@
           "projects"
         ],
         "summary": "Delete Project",
-        "description": "删除项目；节点、视觉设定、分镜由外键级联清理。",
+        "description": "删除项目；节点、视觉设定、分镜由外键级联清理。\n\n磁盘附件（`uploads/<project_id>/`）也一并收掉（方案 §9.3）：项目删了却\n留下整棵附件目录，就是没人认领的孤儿。顺序是「先提交数据库、再删磁盘」\n——先删盘后提交失败，数据库里的引用会指向不存在的文件；先提交则最坏情况\n是留一个孤儿目录，还有孤儿清理兜底。磁盘清理失败只记日志，仍返回 204：\n项目在数据库里已经没了，卡住删除只会让人以为项目还在。\n\n`backups/<project_id>/` 不动：自动备份是删掉项目后唯一的找回途径。",
         "operationId": "delete_project_api_v1_projects__project_id__delete",
         "parameters": [
           {
@@ -715,6 +807,223 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/nodes/{node_id}/beats": {
+      "get": {
+        "tags": [
+          "beats"
+        ],
+        "summary": "List Beats",
+        "description": "某节点的节拍卡列表。",
+        "operationId": "list_beats_api_v1_projects__project_id__nodes__node_id__beats_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeatList"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "beats"
+        ],
+        "summary": "Create Beat",
+        "description": "新建一张节拍卡，追加到该节点卡列表末尾。",
+        "operationId": "create_beat_api_v1_projects__project_id__nodes__node_id__beats_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeatCardCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeatCardRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/beats/{beat_id}": {
+      "patch": {
+        "tags": [
+          "beats"
+        ],
+        "summary": "Update Beat",
+        "description": "改一张节拍卡；只传要改的字段。",
+        "operationId": "update_beat_api_v1_projects__project_id__beats__beat_id__patch",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "beat_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Beat Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BeatCardUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BeatCardRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "beats"
+        ],
+        "summary": "Delete Beat",
+        "description": "删一张节拍卡。",
+        "operationId": "delete_beat_api_v1_projects__project_id__beats__beat_id__delete",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "beat_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Beat Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -2035,6 +2344,164 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SettingItemRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/setting-items/{item_id}/references/{filename}": {
+      "delete": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Delete Reference Image",
+        "description": "删掉设定卡上的一张参考图（数据库引用 + 磁盘文件）。\n\n方案 §9.3「补参考图删除入口」。三道不能省的护栏：\n\n1. **被镜头引用时默认拒绝**。分镜的贴图顺序是要交给别人的东西，\n   删图顺带解除绑定等于改交付内容，必须让人明确点头（`force=true`）。\n2. **已锁定的镜头不参与**。锁定是「这镜我审过了，别再动」的承诺，\n   要删图先解锁，不给 `force` 开后门。\n3. **先提交数据库、再删磁盘**。反过来一旦事务回滚，就会留下指向已删\n   文件的引用，交接包与导出会静默少一张图。",
+        "operationId": "delete_reference_image_api_v1_setting_items__item_id__references__filename__delete",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "filename",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Filename"
+            }
+          },
+          {
+            "name": "force",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Force"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReferenceDeleteRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/attachments:orphans": {
+      "get": {
+        "tags": [
+          "attachments"
+        ],
+        "summary": "Preview Orphan Attachments",
+        "description": "列出孤儿附件（只读，不删任何东西）。\n\n「孤儿」= 磁盘上有、数据库里没有任何引用。`missing` 反过来：数据库引用\n还在、文件没了——那是数据缺口，清理流程不碰它，但要让人看见。",
+        "operationId": "preview_orphan_attachments_api_v1_projects__project_id__attachments_orphans_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentOrphanPreviewRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{project_id}/attachments:orphans:cleanup": {
+      "post": {
+        "tags": [
+          "attachments"
+        ],
+        "summary": "Cleanup Orphan Attachments",
+        "description": "按预览结果清理孤儿附件；必须显式 `confirm=true`。\n\n只删 `paths` 里列出的文件。没列到的孤儿不动——预览时用户可能只勾了\n一部分，执行端点不能替他把剩下的也删了。",
+        "operationId": "cleanup_orphan_attachments_api_v1_projects__project_id__attachments_orphans_cleanup_post",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentCleanupRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentCleanupRead"
                 }
               }
             }
@@ -5276,6 +5743,136 @@
         ],
         "title": "ArchiveTableRead"
       },
+      "AttachmentCleanupRead": {
+        "properties": {
+          "deleted": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Deleted"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/AttachmentCleanupSkipped"
+            },
+            "type": "array",
+            "title": "Skipped"
+          },
+          "freed_bytes": {
+            "type": "integer",
+            "title": "Freed Bytes",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "title": "AttachmentCleanupRead"
+      },
+      "AttachmentCleanupRequest": {
+        "properties": {
+          "paths": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Paths"
+          },
+          "confirm": {
+            "type": "boolean",
+            "title": "Confirm",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "AttachmentCleanupRequest",
+        "description": "确认清理入参：`confirm` 是「先预览、再确认执行」的硬门槛。"
+      },
+      "AttachmentCleanupSkipped": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "reason"
+        ],
+        "title": "AttachmentCleanupSkipped"
+      },
+      "AttachmentFileRead": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "bytes": {
+            "type": "integer",
+            "title": "Bytes"
+          },
+          "modified_at": {
+            "type": "string",
+            "title": "Modified At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "path",
+          "bytes",
+          "modified_at"
+        ],
+        "title": "AttachmentFileRead",
+        "description": "一个项目内的附件文件；`path` 是相对 `uploads/<project_id>/` 的路径。"
+      },
+      "AttachmentOrphanPreviewRead": {
+        "properties": {
+          "files": {
+            "type": "integer",
+            "title": "Files"
+          },
+          "referenced": {
+            "type": "integer",
+            "title": "Referenced"
+          },
+          "referenced_bytes": {
+            "type": "integer",
+            "title": "Referenced Bytes"
+          },
+          "orphans": {
+            "items": {
+              "$ref": "#/components/schemas/AttachmentFileRead"
+            },
+            "type": "array",
+            "title": "Orphans"
+          },
+          "orphan_bytes": {
+            "type": "integer",
+            "title": "Orphan Bytes",
+            "default": 0
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "files",
+          "referenced",
+          "referenced_bytes"
+        ],
+        "title": "AttachmentOrphanPreviewRead",
+        "description": "孤儿附件预览（只读，不删任何东西）。\n\n`missing` 是「数据库引用还在、磁盘文件没了」——那是数据缺口，不是\n垃圾，清理流程不会碰它，但必须让人看见。"
+      },
       "AuditIssueRead": {
         "properties": {
           "rule_id": {
@@ -5324,6 +5921,218 @@
         ],
         "title": "AuditIssueRead",
         "description": "一条生成后体检问题；start/end 是原文坐标，聚合问题用 0/0。"
+      },
+      "BeatCardCreate": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "scene",
+              "beat",
+              "info",
+              "turn",
+              "conflict",
+              "hook"
+            ],
+            "title": "Kind",
+            "default": "beat"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 300,
+            "title": "Detail",
+            "default": ""
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "done",
+              "skipped"
+            ],
+            "title": "Status",
+            "default": "planned"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "BeatCardCreate",
+        "description": "新建一张节拍卡。`kind` / `status` 有默认值，作者只写标题就能建。"
+      },
+      "BeatCardRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "title": "Project Id"
+          },
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "order_index": {
+            "type": "integer",
+            "title": "Order Index"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "scene",
+              "beat",
+              "info",
+              "turn",
+              "conflict",
+              "hook"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "done",
+              "skipped"
+            ],
+            "title": "Status"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "ai",
+              "human"
+            ],
+            "title": "Source"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "node_id",
+          "order_index",
+          "kind",
+          "title",
+          "detail",
+          "status",
+          "source",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "BeatCardRead"
+      },
+      "BeatCardUpdate": {
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "scene",
+                  "beat",
+                  "info",
+                  "turn",
+                  "conflict",
+                  "hook"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "planned",
+                  "done",
+                  "skipped"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "title": "BeatCardUpdate",
+        "description": "改一张节拍卡；只传要改的字段。"
+      },
+      "BeatList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BeatCardRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "BeatList"
       },
       "Body_inspect_archive_api_v1_archive_inspect_post": {
         "properties": {
@@ -9052,6 +9861,46 @@
                 "type": "null"
               }
             ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "writing",
+              "paused",
+              "done",
+              "archived"
+            ],
+            "title": "Status",
+            "default": "writing"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "work_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Type"
+          },
+          "guidance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidance"
           }
         },
         "type": "object",
@@ -9072,6 +9921,20 @@
           "total": {
             "type": "integer",
             "title": "Total"
+          },
+          "status_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Status Counts"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
           }
         },
         "type": "object",
@@ -9182,6 +10045,34 @@
             ],
             "title": "Active Node Id"
           },
+          "status": {
+            "type": "string",
+            "enum": [
+              "writing",
+              "paused",
+              "done",
+              "archived"
+            ],
+            "title": "Status",
+            "default": "writing"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "work_type": {
+            "type": "string",
+            "title": "Work Type",
+            "default": ""
+          },
+          "guidance": {
+            "type": "string",
+            "title": "Guidance",
+            "default": ""
+          },
           "created_at": {
             "type": "string",
             "title": "Created At"
@@ -9197,6 +10088,33 @@
           "shot_count": {
             "type": "integer",
             "title": "Shot Count"
+          },
+          "word_count": {
+            "type": "integer",
+            "title": "Word Count",
+            "default": 0
+          },
+          "last_node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Node Id"
+          },
+          "last_node_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Node Title"
           }
         },
         "type": "object",
@@ -9319,6 +10237,34 @@
             ],
             "title": "Active Node Id"
           },
+          "status": {
+            "type": "string",
+            "enum": [
+              "writing",
+              "paused",
+              "done",
+              "archived"
+            ],
+            "title": "Status",
+            "default": "writing"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          },
+          "work_type": {
+            "type": "string",
+            "title": "Work Type",
+            "default": ""
+          },
+          "guidance": {
+            "type": "string",
+            "title": "Guidance",
+            "default": ""
+          },
           "created_at": {
             "type": "string",
             "title": "Created At"
@@ -9436,6 +10382,59 @@
                 "type": "null"
               }
             ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "writing",
+                  "paused",
+                  "done",
+                  "archived"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          },
+          "work_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Type"
+          },
+          "guidance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guidance"
           }
         },
         "type": "object",
@@ -9706,6 +10705,31 @@
         "title": "ReferenceBinding",
         "description": "一镜对一张参考图的绑定：图和它负责控制什么。\n\n`source` 区分「按引用推导出来的」和「人工加上去的」：\n重装配时只覆盖 `derived` 的条目，`manual` 的保留——\n否则用户每调一次绑定，一装配就被悄悄改回去。"
       },
+      "ReferenceDeleteRead": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/SettingItemRead"
+          },
+          "removed_file": {
+            "type": "boolean",
+            "title": "Removed File"
+          },
+          "unbound_shots": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceShotRef"
+            },
+            "type": "array",
+            "title": "Unbound Shots"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "removed_file"
+        ],
+        "title": "ReferenceDeleteRead",
+        "description": "删掉一张参考图的结果。\n\n`removed_file` 为假只有两种情况：这张图不是本站上传的（外部 URL），\n或磁盘上本来就没有那个文件——两种都不该报错，数据库引用已经清掉了。"
+      },
       "ReferenceImage": {
         "properties": {
           "path": {
@@ -9728,6 +10752,25 @@
           "uploaded_at"
         ],
         "title": "ReferenceImage"
+      },
+      "ReferenceShotRef": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "order_index": {
+            "type": "integer",
+            "title": "Order Index"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "order_index"
+        ],
+        "title": "ReferenceShotRef",
+        "description": "引用了这张参考图的镜头（用于「删图会动到哪些镜头」的提示）。"
       },
       "ReplaceApplyRead": {
         "properties": {

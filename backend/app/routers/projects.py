@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import logging
+from collections import Counter
+from dataclasses import dataclass
 from typing import Any
 
 from fastapi import APIRouter, Depends, Response, status
@@ -30,12 +33,15 @@ from app.llm.style_match import build_style_match_prompt, validate_style_match
 from app.models import Node, Project, Shot, utc_now_iso
 from app.path_service import compute_active_path
 from app.schemas import (
+    PROJECT_STATUSES,
     GenerationMeta,
     GenerationSettings,
     GenerationSettingsPreviewRead,
     ProjectCreate,
     ProjectList,
     ProjectRead,
+    ProjectSort,
+    ProjectStatus,
     ProjectUpdate,
     StoryBibleAuditRead,
     StoryBibleAuditRequest,
@@ -51,13 +57,17 @@ from app.schemas import (
     StyleProfileMatchRead,
     StyleProfileMatchRequest,
     dump_json,
+    dump_json_value,
     load_json,
+    load_json_value,
     project_to_list_item,
     project_to_read,
 )
-from app.services import story_bible
+from app.services import attachments, story_bible
 
 router = APIRouter(prefix="/projects", tags=["projects"])
+
+logger = logging.getLogger(__name__)
 
 
 def _get_project_or_404(session: Session, project_id: str) -> Project:
@@ -108,8 +118,32 @@ def _generate_json(
 
 
 @router.get("", response_model=ProjectList)
-def list_projects(session: Session = Depends(get_db)) -> ProjectList:
-    """项目列表，附带节点数与镜头数。"""
+def list_projects(
+    status: ProjectStatus | None = None,
+    tag: str | None = None,
+    q: str | None = None,
+    sort: ProjectSort = "updated_desc",
+    include_archived: bool = False,
+    session: Session = Depends(get_db),
+) -> ProjectList:
+    """项目列表，附带节点数、镜头数、字数与「继续上次创作」的落点。
+
+    筛选语义（3.10）：
+
+    - `status`：精确筛选单个状态。
+    - `include_archived`：默认 **不显示归档**。归档的用途就是「从列表里
+      收起来」；若默认显示，筛选条之外还得再点一次才能看到自己的作品库。
+      想看归档时由前端显式传 `status=archived` 或 `include_archived=true`。
+    - `tag`：单标签精确匹配（大小写不敏感），走 SQLite `json_each`。
+    - `q`：标题 / 灵感 / 主旨在内存里做包含匹配。**只有几十个项目，
+      走 SQL LIKE 反而会因中文大小写与转义细节引入不一致**；这里读出来
+      统一 casefold 后比对，行为与前端搜索框完全一致。
+    - `sort`：`updated_desc`（默认，最近编辑在前）/ `created_desc` /
+      `title_asc` / `words_desc`。
+
+    `status_counts` / `tags` 始终按**全库**统计（不受本次筛选影响），
+    否则「切到写作中之后，筛选条上的『已完成 3』会变成 0」。
+    """
     placeholder_ids = select(Node.id).where(Node.is_placeholder == 1)
     opening_child_ids = select(Node.id).where(Node.parent_id.in_(placeholder_ids))
     node_counts = (
@@ -134,11 +168,164 @@ def list_projects(session: Session = Depends(get_db)) -> ProjectList:
         .order_by(Project.updated_at.desc(), Project.created_at.desc())
     ).all()
 
-    items = [
-        project_to_list_item(project, int(nodes), int(shots))
-        for project, nodes, shots in rows
+    # 当前路径的末端节点与正文总字数：一次批量查询，避免 N+1。
+    # 复用 path_service 的走链逻辑（`selected_child_id` 断链/成环时截断），
+    # 而不是另写一份 SQL 递归——两处实现对「哪条是当前路径」必须同源。
+    progress = _collect_progress(session, [project.id for project, _, _ in rows])
+
+    items: list[ProjectListItem] = []
+    for project, nodes, shots in rows:
+        stat = progress.get(project.id, _Progress())
+        items.append(
+            project_to_list_item(
+                project,
+                int(nodes),
+                int(shots),
+                word_count=stat.word_count,
+                last_node_id=stat.last_node_id,
+                last_node_title=stat.last_node_title,
+            )
+        )
+
+    status_counts = {name: 0 for name in PROJECT_STATUSES}
+    for item in items:
+        status_counts[item.status] = status_counts.get(item.status, 0) + 1
+
+    all_tags = _collect_tags(session)
+
+    filtered = items
+    if status is not None:
+        # 显式指定状态时以它为准：`status=archived` 就是「看归档」。
+        filtered = [item for item in filtered if item.status == status]
+    elif not include_archived:
+        filtered = [item for item in filtered if item.status != "archived"]
+
+    if tag:
+        wanted = tag.strip().casefold()
+        if wanted:
+            filtered = [
+                item
+                for item in filtered
+                if any(existing.casefold() == wanted for existing in item.tags)
+            ]
+
+    query = (q or "").strip().casefold()
+    if query:
+        filtered = [
+            item
+            for item in filtered
+            if query
+            in " ".join(
+                part for part in (item.title, item.inspiration, item.theme) if part
+            ).casefold()
+        ]
+
+    filtered = _sort_items(filtered, sort)
+    return ProjectList(
+        items=filtered,
+        total=len(filtered),
+        status_counts=status_counts,
+        tags=all_tags,
+    )
+
+
+@dataclass
+class _Progress:
+    """列表卡片上的进度信息（当前路径末端 + 正文字数）。"""
+
+    word_count: int = 0
+    last_node_id: str | None = None
+    last_node_title: str | None = None
+
+
+def _collect_progress(
+    session: Session, project_ids: list[str]
+) -> dict[str, _Progress]:
+    """批量算每个项目的当前路径末端与正文总字数。
+
+    一次性把全部节点读出来按 `project_id` 分组在内存里走链，而不是对每个
+    项目调 `compute_active_path`（那是 N 次查询 × 每层一次 `session.get`）。
+    """
+    if not project_ids:
+        return {}
+    by_project: dict[str, dict[str, Node]] = {}
+    roots: dict[str, Node] = {}
+    for node in session.scalars(
+        select(Node).where(Node.project_id.in_(project_ids))
+    ):
+        by_project.setdefault(node.project_id, {})[node.id] = node
+        if node.parent_id is None and not bool(node.is_placeholder):
+            roots[node.project_id] = node
+
+    result: dict[str, _Progress] = {}
+    for project_id in project_ids:
+        root = roots.get(project_id)
+        if root is None:
+            result[project_id] = _Progress()
+            continue
+        nodes = by_project.get(project_id, {})
+        seen: set[str] = set()
+        current: Node | None = root
+        word_count = 0
+        last: Node | None = None
+        while current is not None and current.id not in seen:
+            seen.add(current.id)
+            if not bool(current.is_placeholder):
+                word_count += len((current.content or "").strip())
+                last = current
+            child_id = current.selected_child_id
+            if not child_id:
+                break
+            child = nodes.get(child_id)
+            if child is None or child.parent_id != current.id:
+                break
+            current = child
+        result[project_id] = _Progress(
+            word_count=word_count,
+            last_node_id=last.id if last else None,
+            last_node_title=last.title if last else None,
+        )
+    return result
+
+
+def _collect_tags(session: Session) -> list[str]:
+    """全库标签，按出现次数降序、同次数按名称升序（结果稳定，不会抖动）。"""
+    counter: Counter[str] = Counter()
+    display: dict[str, str] = {}
+    for raw in session.scalars(select(Project.tags_json)):
+        value = load_json_value(raw)
+        if not isinstance(value, list):
+            continue
+        for item in value:
+            if not isinstance(item, str) or not item.strip():
+                continue
+            key = item.strip().casefold()
+            counter[key] += 1
+            display.setdefault(key, item.strip())
+    return [
+        display[key]
+        for key, _count in sorted(
+            counter.items(), key=lambda pair: (-pair[1], display[pair[0]])
+        )
     ]
-    return ProjectList(items=items, total=len(items))
+
+
+def _sort_items(items: list[ProjectListItem], sort: str) -> list[ProjectListItem]:
+    if sort == "created_desc":
+        return sorted(items, key=lambda item: item.created_at, reverse=True)
+    if sort == "title_asc":
+        # 中文标题按 unicode 码位排不符合拼音直觉，但**稳定且可预期**；
+        # 换成 locale 排序会让结果随运行环境变化。
+        return sorted(items, key=lambda item: item.title.casefold())
+    if sort == "words_desc":
+        return sorted(
+            items, key=lambda item: (item.word_count, item.updated_at), reverse=True
+        )
+    return sorted(
+        items,
+        key=lambda item: (item.updated_at, item.created_at),
+        reverse=True,
+    )
 
 
 @router.post("", response_model=ProjectRead, status_code=status.HTTP_201_CREATED)
@@ -149,6 +336,10 @@ def create_project(
         title=payload.title,
         inspiration=payload.inspiration,
         theme=payload.theme,
+        status=payload.status,
+        tags_json=dump_json_value(payload.tags) if payload.tags else "[]",
+        work_type=payload.work_type or "",
+        guidance=payload.guidance or "",
         generation_settings_json=dump_json(
             payload.generation_settings.model_dump()
             if payload.generation_settings
@@ -541,14 +732,46 @@ def update_project(
     if "generation_settings" in data:
         project.generation_settings_json = dump_json(data.pop("generation_settings"))
 
+    # 3.10：状态与标签。`exclude_unset` 保证「没传」与「传 null」可区分——
+    # status 不接受 null（它是四选一的枚举，没有「无状态」这个值），
+    # tags 传 null 与传 [] 都表示清空。
+    if "status" in data:
+        new_status = data.pop("status")
+        if new_status is None:
+            raise AppError(422, "VALIDATION_ERROR", "项目状态不能为空")
+        project.status = new_status
+    if "tags" in data:
+        tags = data.pop("tags")
+        project.tags_json = dump_json_value(tags or [])
+
+    # 3.1：作品类型与创作经验。`None` = 不改（已由 exclude_unset 排除），
+    # 传空串 = 清空（回到未表态），传枚举值 = 设置。
+    if "work_type" in data:
+        project.work_type = data.pop("work_type") or ""
+    if "guidance" in data:
+        project.guidance = data.pop("guidance") or ""
+
     session.commit()
     return project_to_read(project)
 
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_project(project_id: str, session: Session = Depends(get_db)) -> Response:
-    """删除项目；节点、视觉设定、分镜由外键级联清理。"""
+    """删除项目；节点、视觉设定、分镜由外键级联清理。
+
+    磁盘附件（`uploads/<project_id>/`）也一并收掉（方案 §9.3）：项目删了却
+    留下整棵附件目录，就是没人认领的孤儿。顺序是「先提交数据库、再删磁盘」
+    ——先删盘后提交失败，数据库里的引用会指向不存在的文件；先提交则最坏情况
+    是留一个孤儿目录，还有孤儿清理兜底。磁盘清理失败只记日志，仍返回 204：
+    项目在数据库里已经没了，卡住删除只会让人以为项目还在。
+
+    `backups/<project_id>/` 不动：自动备份是删掉项目后唯一的找回途径。
+    """
     project = _get_project_or_404(session, project_id)
     session.delete(project)
     session.commit()
+    if not attachments.remove_project_dir(project_id):
+        logger.info(
+            "项目 %s 的附件目录未清理（目录不存在或删除失败）", project_id
+        )
     return Response(status_code=status.HTTP_204_NO_CONTENT)

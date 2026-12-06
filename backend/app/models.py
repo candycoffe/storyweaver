@@ -63,6 +63,34 @@ class Project(Base):
     )
     shots_style_suffix: Mapped[Optional[str]] = mapped_column(Text)
     active_node_id: Mapped[Optional[str]] = mapped_column(Text)
+    # 3.10：作品库状态。归档 = status 变成 archived，而不是删数据；
+    # 永久删除仍是 DELETE。取值由 API 层 `ProjectStatus` 把关。
+    #
+    # 为什么不加 CheckConstraint：老库只能 `ALTER TABLE ADD COLUMN`，
+    # SQLite 不支持给已有列补约束，于是会出现「新库有约束、老库没有」的
+    # 假象——测试在新库上通过、线上老库不拦。要么两边都不加（依赖 API
+    # 层），要么写一次整表重建。这里选前者：状态是纯展示分类，不值得
+    # 为它冒搬数据的风险。
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="writing", server_default=text("'writing'")
+    )
+    # 3.10：用户自定义标签（JSON 数组）。默认空数组而不是 NULL，
+    # 让「有没有打过标签」只需判长度、不必判 NULL。
+    tags_json: Mapped[Optional[str]] = mapped_column(Text, default="[]")
+    # 3.1：起步入口的两个可选分流。
+    #
+    # `work_type` 是**引导**而不是约束：短篇只提示「核心人物/核心冲突/
+    # 变化或结尾」，长篇提示「主线/阶段目标/支线」，都不改变底层数据模型
+    # ——节点、大纲、分镜一套结构。空串表示「还没选」，列表与设置页都按
+    # 不限定处理，绝不因为它是空就拒绝生成。
+    work_type: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=text("''")
+    )
+    # `guidance` = 'guided' | 'direct'；空串表示未表态。
+    # 存它的唯一用途是「下次进来还按上次的方式」；不参与任何生成逻辑。
+    guidance: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=text("''")
+    )
     created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
     updated_at: Mapped[str] = mapped_column(
         Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
@@ -158,6 +186,58 @@ class Node(Base):
         back_populates="node",
         cascade="all, delete-orphan",
         passive_deletes=True,
+    )
+
+
+
+
+class BeatCard(Base):
+    """节拍卡（方案 §3.3）：挂在节点上的轻量场景/节拍清单。
+
+    一张卡 = 一行（类型 + 一句话 + 可选补充 + 状态），是**作者自己的规划视图**：
+    它不进正文 prompt、不参与冲突检测，也不阻断任何生成流程。写不写、
+    按不按节拍写，都是作者的事——把规划变成约束正是这个项目要避免的。
+
+    `kind` 只做展示分类（场景/节拍/信息/转折/冲突/钩子），不参与计算；
+    `status` 三态：planned（计划）/ done（已写）/ skipped（略过）。
+    `source` 区分作者手写与 AI 生成，界面据此标注来源。
+    """
+
+    __tablename__ = "beat_cards"
+    __table_args__ = (
+        CheckConstraint("source IN ('ai','human')", name="ck_beat_cards_source"),
+        CheckConstraint(
+            "status IN ('planned','done','skipped')", name="ck_beat_cards_status"
+        ),
+        Index("ix_beat_cards_node", "node_id", "order_index"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    project_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False
+    )
+    node_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("nodes.id", ondelete="CASCADE"), nullable=False
+    )
+    order_index: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default=ZERO_DEFAULT_SQL
+    )
+    kind: Mapped[str] = mapped_column(
+        Text, nullable=False, default="beat", server_default=text("'beat'")
+    )
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    detail: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=text("''")
+    )
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="planned", server_default=text("'planned'")
+    )
+    source: Mapped[str] = mapped_column(
+        Text, nullable=False, default="human", server_default=HUMAN_SOURCE_SQL
+    )
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+    updated_at: Mapped[str] = mapped_column(
+        Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
     )
 
 

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 from uuid import uuid4
 
@@ -16,9 +16,11 @@ from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.context import build_setting_prompt
 from app.llm.generation_settings import apply_generation_settings
-from app.models import Project, SettingItem, utc_now_iso
+from app.models import Project, SettingItem, Shot, utc_now_iso
 from app.schemas import (
     GenerationMeta,
+    ReferenceDeleteRead,
+    ReferenceShotRef,
     SettingBulkItem,
     SettingBulkRequest,
     SettingBulkResult,
@@ -35,6 +37,7 @@ from app.schemas import (
     load_json_value,
     setting_item_to_read,
 )
+from app.services import attachments
 from app.services.setting_derive import (
     derive_candidates,
     existing_index,
@@ -393,3 +396,134 @@ async def upload_reference_image(
     item.reference_images_json = dump_json_value(refs)
     session.commit()
     return setting_item_to_read(item)
+
+
+@router.delete(
+    "/setting-items/{item_id}/references/{filename}",
+    response_model=ReferenceDeleteRead,
+)
+def delete_reference_image(
+    item_id: str,
+    filename: str,
+    force: bool = Query(default=False),
+    session: Session = Depends(get_db),
+) -> ReferenceDeleteRead:
+    """删掉设定卡上的一张参考图（数据库引用 + 磁盘文件）。
+
+    方案 §9.3「补参考图删除入口」。三道不能省的护栏：
+
+    1. **被镜头引用时默认拒绝**。分镜的贴图顺序是要交给别人的东西，
+       删图顺带解除绑定等于改交付内容，必须让人明确点头（`force=true`）。
+    2. **已锁定的镜头不参与**。锁定是「这镜我审过了，别再动」的承诺，
+       要删图先解锁，不给 `force` 开后门。
+    3. **先提交数据库、再删磁盘**。反过来一旦事务回滚，就会留下指向已删
+       文件的引用，交接包与导出会静默少一张图。
+    """
+    item = _get_item_or_404(session, item_id)
+    if "/" in filename or "\\" in filename or filename in ("", ".", ".."):
+        raise AppError(422, "INVALID_FILENAME", "文件名不合法", False)
+
+    raw_refs = load_json_value(item.reference_images_json)
+    refs: list[dict[str, Any]] = (
+        [value for value in raw_refs if isinstance(value, dict)]
+        if isinstance(raw_refs, list)
+        else []
+    )
+    index = next(
+        (
+            position
+            for position, ref in enumerate(refs)
+            if PurePosixPath(str(ref.get("path") or "")).name == filename
+        ),
+        None,
+    )
+    if index is None:
+        raise AppError(
+            404, "REFERENCE_NOT_FOUND", "这张参考图不在该设定卡上", False
+        )
+
+    raw_path = str(refs[index].get("path") or "")
+    # 外部 URL 归一化不出来 → 只清引用，不碰磁盘。
+    relative = attachments.normalize_reference(raw_path)
+    # 只删「这张卡自己上传的」文件：路径必须落在本卡目录下。
+    # 否则卡上存着别的卡/别的项目的 `/uploads/...` 路径时（脏数据：手工 PATCH、
+    # 旧备份都可能留下），按后两段推出来的相对路径会指到本项目下同名的
+    # 另一个文件上去——删的是这张卡的引用，丢的是别人的图。
+    owns_file = raw_path.startswith(f"/uploads/{item.project_id}/{item.id}/")
+
+    referencing: list[tuple[Shot, list[dict[str, Any]]]] = []
+    if relative is not None:
+        shots = session.scalars(
+            select(Shot).where(Shot.project_id == item.project_id)
+        ).all()
+        for shot in shots:
+            raw_bindings = load_json_value(shot.reference_bindings_json)
+            bindings = (
+                [value for value in raw_bindings if isinstance(value, dict)]
+                if isinstance(raw_bindings, list)
+                else []
+            )
+            if any(
+                attachments.normalize_reference(str(binding.get("image") or ""))
+                == relative
+                for binding in bindings
+            ):
+                referencing.append((shot, bindings))
+
+    if referencing and not force:
+        raise AppError(
+            409,
+            "REFERENCE_IN_USE",
+            f"这张图被 {len(referencing)} 个镜头引用，删除会同时解除这些绑定",
+            False,
+            details={
+                "shots": [
+                    {"id": shot.id, "order_index": shot.order_index}
+                    for shot, _ in referencing
+                ]
+            },
+        )
+
+    locked = [shot for shot, _ in referencing if shot.approved_at]
+    if locked:
+        raise AppError(
+            409,
+            "SHOT_LOCKED",
+            f"有 {len(locked)} 个镜头已锁定，先解锁再删这张图",
+            False,
+            details={
+                "shots": [
+                    {"id": shot.id, "order_index": shot.order_index}
+                    for shot in locked
+                ]
+            },
+        )
+
+    unbound: list[ReferenceShotRef] = []
+    for shot, bindings in referencing:
+        remaining = [
+            binding
+            for binding in bindings
+            if attachments.normalize_reference(str(binding.get("image") or ""))
+            != relative
+        ]
+        # 贴图顺序要补齐：交接包里「按 1、2、3 贴」，留空洞就说不清了
+        # （与 `DELETE /shots/{id}/bindings/{index}` 同一套规则）。
+        for order, binding in enumerate(remaining, start=1):
+            binding["order"] = order
+        shot.reference_bindings_json = dump_json_value(remaining)
+        unbound.append(ReferenceShotRef(id=shot.id, order_index=shot.order_index))
+
+    refs.pop(index)
+    item.reference_images_json = dump_json_value(refs)
+    session.commit()
+
+    removed_file = False
+    if relative is not None and owns_file:
+        removed_file, _ = attachments.remove_file(item.project_id, relative)
+
+    return ReferenceDeleteRead(
+        item=setting_item_to_read(item),
+        removed_file=removed_file,
+        unbound_shots=unbound,
+    )

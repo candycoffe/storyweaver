@@ -1,10 +1,20 @@
-import type { components } from './schema'
+import type { components, operations } from './schema'
 
 export type Project = components['schemas']['ProjectRead']
 export type ProjectListItem = components['schemas']['ProjectListItem']
 export type ProjectList = components['schemas']['ProjectList']
 export type ProjectCreate = components['schemas']['ProjectCreate']
 export type ProjectUpdate = components['schemas']['ProjectUpdate']
+// 3.10：作品库状态。后端是 Literal，openapi-typescript 会展开成联合类型，
+// 这里取出来单独命名，好让前端的状态标签映射能对着它做穷尽检查。
+// 注意取 `ProjectRead['status']`（必填非空）而不是 `ProjectUpdate['status']`
+// （可选、可 null）——后者会把 null 混进联合类型，逼着每个 Switch 都处理它。
+export type ProjectStatus = NonNullable<components['schemas']['ProjectRead']['status']>
+export type ProjectSort = NonNullable<
+  NonNullable<
+    operations['list_projects_api_v1_projects_get']['parameters']['query']
+  >['sort']
+>
 export type GenerationSettings = components['schemas']['GenerationSettings']
 export type GenerationSettingsPreview = components['schemas']['GenerationSettingsPreviewRead']
 export type TextAudit = components['schemas']['TextAuditRead']
@@ -54,6 +64,10 @@ export type SettingCandidateStats = components['schemas']['SettingCandidateStats
 export type SettingBulkItem = components['schemas']['SettingBulkItem']
 export type SettingBulkResult = components['schemas']['SettingBulkResult']
 export type ReferenceImage = components['schemas']['ReferenceImage']
+export type ReferenceDeleteResult = components['schemas']['ReferenceDeleteRead']
+export type AttachmentFile = components['schemas']['AttachmentFileRead']
+export type AttachmentOrphanPreview = components['schemas']['AttachmentOrphanPreviewRead']
+export type AttachmentCleanupResult = components['schemas']['AttachmentCleanupRead']
 export type Shot = components['schemas']['ShotRead']
 export type ShotList = components['schemas']['ShotList']
 export type ShotCreate = components['schemas']['ShotCreate']
@@ -123,3 +137,10 @@ export type ReplacePreviewItem = components['schemas']['ReplacePreviewItem']
 export type ReplaceApplyResult = components['schemas']['ReplaceApplyRead']
 export type ReplaceItemResult = components['schemas']['ReplaceItemResult']
 export type ReplaceBatch = components['schemas']['ReplaceBatchRead']
+
+// --- 3.3 节拍卡 ---
+
+export type BeatCard = components['schemas']['BeatCardRead']
+export type BeatList = components['schemas']['BeatList']
+export type BeatKind = 'scene' | 'beat' | 'info' | 'turn' | 'conflict' | 'hook'
+export type BeatStatus = 'planned' | 'done' | 'skipped'

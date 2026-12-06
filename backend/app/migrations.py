@@ -43,7 +43,9 @@ APPLIED_TABLE = "applied_migrations"
 # 版本 1 是「引入迁移机制时的基线」：已有库和新建库都算 1，不做任何改动。
 # 版本 2：AgentRun 增加 final_answer（`final` 结束方式的答复正文）。
 # 版本 3：3.7 批量替换表 + 版本钉住表（评审 B1）。
-CURRENT_SCHEMA_VERSION = 3
+# 版本 4：3.10 项目状态 + 标签（作品库筛选）。
+# 版本 5：3.1 起步入口的作品类型与创作经验（可跳过，纯引导）。
+CURRENT_SCHEMA_VERSION = 5
 
 
 @dataclass(frozen=True)
@@ -242,6 +244,74 @@ def _v3_batch_replace_and_pins(connection: Connection) -> None:
     )
 
 
+def _v4_project_status_and_tags(connection: Connection) -> None:
+    """3.10：projects 增列 status + tags_json（作品库的状态与标签）。
+
+    为什么需要迁移而不是只改模型：`create_all` 不给已有表补列，老库启动后
+    ORM 按新模型 SELECT 会直接报 no such column。
+
+    默认值：`status='writing'`（「写作中」）。方案验收要求「原有项目可迁移
+    且默认状态明确」——所有历史项目一律落到 `writing`，不猜、「不因为你
+    三个月没动就自动归档」。SQLite 的 ADD COLUMN 带常量默认值是合法
+    （12.15 的 aspect_ratio 同理），所以能在一步里把已有行也填上。
+
+    tags_json 可空、不加默认：空标签与「没打过标签」语义相同，写 NULL 比
+    写 '[]' 少一次全表更新；API 层读出来统一成 `[]`。
+    """
+    columns = {
+        row[1]
+        for row in connection.execute(
+            text("PRAGMA table_info(projects)")
+        ).all()
+    }
+    if not columns:
+        # 表还不存在（全新库由 create_all 建表时已含两列），无需补。
+        return
+    if "status" not in columns:
+        connection.execute(
+            text(
+                "ALTER TABLE projects ADD COLUMN status TEXT "
+                "NOT NULL DEFAULT 'writing'"
+            )
+        )
+    if "tags_json" not in columns:
+        connection.execute(
+            text("ALTER TABLE projects ADD COLUMN tags_json TEXT")
+        )
+
+
+def _v5_project_work_type_and_guidance(connection: Connection) -> None:
+    """3.1：projects 增列 work_type + guidance（起步入口的两个分流）。
+
+    两列都是**纯引导标记**，默认空串表示「还没选」。三条设计约束：
+
+    - **不给默认值一个语义**（比如默认 ''long''）：方案要求「全部选项可
+      跳过」，若默认填成「长篇」，没表态的用户就被悄悄归了一次类，且
+      后续统计会把「默认」当成「用户选了」。
+    - **空串而不是 NULL**：两列都是 NOT NULL，读的时候不必到处判 None；
+      而 SQLite 的 `ADD COLUMN ... NOT NULL DEFAULT ''` 能把已有行一起填上。
+    - **不参与生成逻辑**：它只影响「首次进入提示什么」，不影响 prompt、
+      不改变数据模型。所以老项目补成空串完全安全。
+    """
+    columns = {
+        row[1]
+        for row in connection.execute(
+            text("PRAGMA table_info(projects)")
+        ).all()
+    }
+    if not columns:
+        # 表还不存在（全新库由 create_all 建表时已含两列），无需补。
+        return
+    for name in ("work_type", "guidance"):
+        if name not in columns:
+            connection.execute(
+                text(
+                    f"ALTER TABLE projects ADD COLUMN {name} TEXT "
+                    "NOT NULL DEFAULT ''"
+                )
+            )
+
+
 MIGRATIONS: list[Migration] = [
     Migration(version=1, name="baseline", apply=_baseline),
     Migration(
@@ -253,6 +323,16 @@ MIGRATIONS: list[Migration] = [
         version=3,
         name="batch_replace_and_revision_pins",
         apply=_v3_batch_replace_and_pins,
+    ),
+    Migration(
+        version=4,
+        name="project_status_and_tags",
+        apply=_v4_project_status_and_tags,
+    ),
+    Migration(
+        version=5,
+        name="project_work_type_and_guidance",
+        apply=_v5_project_work_type_and_guidance,
     ),
 ]
 

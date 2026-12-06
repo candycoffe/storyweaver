@@ -30,6 +30,7 @@ import type {
 import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
 import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
 import { NodeOutlineSelect } from '@/components/tree/node-outline-select'
+import { BeatCards } from '@/components/tree/beat-cards'
 import { RevisionHistory } from '@/components/tree/revision-history'
 import { DraftRecovery } from '@/components/tree/draft-recovery'
 import { LocalEditDialog } from '@/components/tree/local-edit-dialog'
@@ -556,6 +557,9 @@ export function NodeDetailPanel({
         {/* 12.14：所属大纲改完立刻保存，不经过下面的「保存修改」。 */}
         <NodeOutlineSelect projectId={projectId} node={node} />
 
+        {/* 3.3：节拍卡只规划、不驱动生成。 */}
+        <BeatCards projectId={projectId} nodeId={node.id} />
+
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Label htmlFor="node-content">正文（可选）</Label>
@@ -635,6 +639,9 @@ export function NodeDetailPanel({
             projectId={projectId}
             nodeId={node.id}
             officialContent={node.content ?? null}
+            officialHash={
+              latestHash?.nodeId === node.id ? latestHash.hash : node.content_hash
+            }
             draft={draftState.draft}
             otherTabs={draftState.otherTabs}
             storageNotice={draftState.storageNotice}

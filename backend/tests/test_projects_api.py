@@ -30,7 +30,18 @@ def test_list_projects_empty(client: TestClient) -> None:
     response = client.get(PROJECTS_URL)
 
     assert response.status_code == 200
-    assert response.json() == {"items": [], "total": 0}
+    assert response.json() == {
+        "items": [],
+        "total": 0,
+        # 3.10：空库也要给出四个状态的计数骨架，前端筛选条直接渲染。
+        "status_counts": {
+            "writing": 0,
+            "paused": 0,
+            "done": 0,
+            "archived": 0,
+        },
+        "tags": [],
+    }
 
 
 def test_create_project_returns_full_project(client: TestClient) -> None:
@@ -43,6 +54,9 @@ def test_create_project_returns_full_project(client: TestClient) -> None:
     assert body["visual_style"] is None
     assert body["story_bible"] is None
     assert body["active_node_id"] is None
+    # 3.10：不显式给状态时默认「写作中」，标签默认空数组（不是 None）。
+    assert body["status"] == "writing"
+    assert body["tags"] == []
     assert body["created_at"].endswith("Z")
     assert body["updated_at"].endswith("Z")
 

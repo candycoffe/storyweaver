@@ -3,7 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useGenerationSettingsOverride } from '@/lib/generation-settings'
 
 import { apiFetch } from './http'
+import { shotChecksQueryKey, shotsQueryKey } from './shots'
 import type {
+  ReferenceDeleteResult,
   SettingBulkItem,
   SettingBulkResult,
   SettingCandidateList,
@@ -70,6 +72,39 @@ export function useDeleteSettingItem(projectId: string) {
     mutationFn: (itemId: string) =>
       apiFetch<void>(`/setting-items/${itemId}`, { method: 'DELETE' }),
     onSuccess: invalidate,
+  })
+}
+
+interface DeleteReferenceVariables {
+  itemId: string
+  filename: string
+  /** 被镜头引用时由用户二次确认后带上；后端会同时解除这些绑定 */
+  force?: boolean
+}
+
+/** 删掉设定卡上的一张参考图（数据库引用 + 磁盘文件）。
+ *
+ * 文件名必须 `encodeURIComponent`：后端按路径段匹配，路径分隔符会让请求
+ * 落到别的路由上去。
+ */
+export function useDeleteSettingReference(projectId: string) {
+  const queryClient = useQueryClient()
+  const invalidate = useInvalidateSettings(projectId)
+  return useMutation({
+    mutationFn: ({ itemId, filename, force }: DeleteReferenceVariables) =>
+      apiFetch<ReferenceDeleteResult>(
+        `/setting-items/${itemId}/references/${encodeURIComponent(filename)}` +
+          (force ? '?force=true' : ''),
+        { method: 'DELETE' },
+      ),
+    onSuccess: () => {
+      invalidate()
+      // `force` 会解除镜头绑定：分镜页不能还显示一张已经不存在的图。
+      void queryClient.invalidateQueries({ queryKey: shotsQueryKey(projectId) })
+      void queryClient.invalidateQueries({
+        queryKey: shotChecksQueryKey(projectId),
+      })
+    },
   })
 }
 
