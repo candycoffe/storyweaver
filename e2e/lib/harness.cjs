@@ -126,6 +126,11 @@ async function startServer(options = {}) {
     // 后台任务在请求内同步执行，避免「等一下再看」这类不确定等待。
     STORYWEAVER_LEDGER_SYNC_INLINE: 'true',
     STORYWEAVER_AGENT_INLINE: 'true',
+    // C2 的后台摘要刷新：开着时，正文一保存就会在后台重算摘要，
+    // 「正文变了 → 显示已过期」这个状态在浏览器里根本停不住（内联模式下
+    // 甚至是同步完成的）。E2E 要验的是那个状态本身，所以关掉；自动刷新
+    // 由 backend/tests/test_summary_refresh.py 覆盖。
+    STORYWEAVER_SUMMARY_REFRESH_ENABLED: 'false',
   }
 
   // 不用 shell：`shell: true` 时 child.pid 是 cmd.exe 的，杀掉它不会带走

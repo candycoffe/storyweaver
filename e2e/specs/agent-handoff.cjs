@@ -141,6 +141,22 @@ runSpec('agent-handoff', async ({ base, api, browser, checks }) => {
     lastField && footer ? String(lastField.y + lastField.height) + ' vs ' + String(footer.y) : 'missing',
   )
 
+  // --- C3：新任务引用上一轮交接 -------------------------------------------
+  await ui.keyboard.press('Escape')
+  await ui.locator('dialog[open]').waitFor({ state: 'hidden', timeout: 15000 })
+  await ui.getByRole('button', { name: '新任务' }).click()
+  const handoffSelect = ui.getByLabel('引用上一轮交接', { exact: true })
+  await handoffSelect.waitFor({ timeout: 15000 })
+  const handoffOptions = await handoffSelect.locator('option').count()
+  check('新任务能选上一轮交接', handoffOptions >= 2, String(handoffOptions))
+  await handoffSelect.selectOption({ index: 1 })
+  await goalInput.fill('按交接继续写')
+  await ui.getByRole('button', { name: '开始任务' }).click()
+  await ui.getByText('已完成', { exact: true }).first().waitFor({ timeout: 60000 })
+  await ui.getByRole('button', { name: /上下文检查/ }).click()
+  await ui.getByText('上一轮交接').first().waitFor({ timeout: 20000 })
+  check('草稿清单里有上一轮交接块', true)
+
   // --- 接口口径与界面一致 ---
   const conversations = await api('/projects/' + projectId + '/agent/conversations')
   const conversationId = conversations.body.items[0].id
