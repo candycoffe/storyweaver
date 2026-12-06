@@ -180,3 +180,30 @@ def test_search_scope_does_not_follow_another_branch(session_factory) -> None:
             node.id: node.selected_child_id
             for node in session.query(Node).filter_by(project_id=project.id)
         } == before_selection
+
+
+def test_xiangyang_long_form_retrieval_meets_plan_gate() -> None:
+    """长篇（作者真实成稿）检索门槛：方案 §7 要求长篇样本也要有实测数据。
+
+    这里刻意复用评测脚本的 `_retrieval_metrics`，而不是在本文件再写一份
+    播种与计分：脚本那份要沿活动分支建立 `selected_child_id`，缺了它长篇
+    的路径过滤根本不成立；两处各写一份，门槛与播种迟早漂移。
+
+    方案 §7 / §9.2 的门槛是标准集 ≥90%、难例集 ≥70%、负例全部为空、
+    关键漏召回 ≤10%；数量下限（20/25/15）一并钉住，防止靠删难例把门槛
+    做成构造性通过。
+    """
+    from scripts.eval_agent_cases import _retrieval_metrics
+
+    metrics = _retrieval_metrics(
+        fixture_path=EVAL_DIR / "story_fixture_xiangyang.json",
+        search_cases_path=EVAL_DIR / "search_cases_xiangyang.jsonl",
+    )
+    assert not metrics["failures"], f"长篇检索失败项：{metrics['failures']}"
+    assert metrics["standard_recall_at_5"] >= 0.90
+    assert metrics["hard_recall_at_5"] >= 0.70
+    assert metrics["negative_pass_rate"] >= 1.0
+    assert metrics["critical_miss_rate"] <= 0.10
+    assert metrics["standard_cases"] >= 20
+    assert metrics["hard_cases"] >= 25
+    assert metrics["negative_cases"] >= 15

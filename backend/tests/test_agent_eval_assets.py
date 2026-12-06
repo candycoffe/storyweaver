@@ -229,3 +229,68 @@ def test_xiangyang_case_anchors_exist_in_fixture() -> None:
         if anchor not in blob
     ]
     assert not missing, f"锚点在向阳之诗原文里找不到：{missing}"
+
+
+# --- 检索案例与故事 fixture 的绑定 ------------------------------------------
+
+
+def test_xiangyang_search_cases_meet_plan_coverage() -> None:
+    """向阳长篇检索集同样要过方案 §9.2 的数量与覆盖度下限。
+
+    此前只有 protocol 集被 `validate_search_cases` 把关：向阳集被改坏、
+    或难例被顺手删掉，也不会有任何测试失败——而方案 §7 的长篇门槛恰恰
+    只靠这份集子撑着。
+    """
+    searches = _read_jsonl("search_cases_xiangyang.jsonl")
+    validate_search_cases(searches)
+    assert len({item["id"] for item in searches}) == len(searches)
+
+
+def _fixture_node_ids(name: str) -> set[str]:
+    data = json.loads((EVAL_DIR / name).read_text(encoding="utf-8"))
+    return {node["id"] for node in data["nodes"]}
+
+
+def test_search_cases_reference_nodes_in_their_own_fixture() -> None:
+    """检索案例的 context_node / expected_node 必须存在于它自己的故事里。
+
+    任务案例早就有一道「锚点必须在原文里」的绑定校验（见本文件上半部分
+    注释里那次错配事故）；检索案例一直没有，于是把雾港的 `node-29` 拿去
+    跑向阳之诗，只会在评测时安静地记成一条 `context_missing`，报告照样
+    是「门槛通过」。
+    """
+    pairs = [
+        ("search_cases.jsonl", "story_fixture.json"),
+        ("search_cases_xiangyang.jsonl", "story_fixture_xiangyang.json"),
+    ]
+    for cases_name, fixture_name in pairs:
+        node_ids = _fixture_node_ids(fixture_name)
+        missing = [
+            f"{item['id']}:{key}={item[key]}"
+            for item in _read_jsonl(cases_name)
+            for key in ("context_node", "expected_node")
+            if item.get(key) and item[key] not in node_ids
+        ]
+        assert not missing, f"{cases_name} 引用了不存在的节点：{missing}"
+
+
+def test_historical_search_cases_have_revisions() -> None:
+    """声明 `historical_revision` 的案例，其目标节点必须真的有历史版本。
+
+    否则这条用例期望的来源类型永远拿不到，Recall 会被算成漏召回——
+    看起来像检索退化，实际是资产写错了。
+    """
+    pairs = [
+        ("search_cases.jsonl", "story_fixture.json"),
+        ("search_cases_xiangyang.jsonl", "story_fixture_xiangyang.json"),
+    ]
+    for cases_name, fixture_name in pairs:
+        data = json.loads((EVAL_DIR / fixture_name).read_text(encoding="utf-8"))
+        revision_nodes = {item["node_id"] for item in data["revisions"]}
+        broken = [
+            f"{item['id']}->{item['expected_node']}"
+            for item in _read_jsonl(cases_name)
+            if item.get("expected_source_kind") == "historical_revision"
+            and item.get("expected_node") not in revision_nodes
+        ]
+        assert not broken, f"{cases_name} 期望历史版本却没有 revision：{broken}"

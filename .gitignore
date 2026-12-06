@@ -19,6 +19,14 @@ frontend/.vite/
 npm-debug.log*
 pnpm-debug.log*
 
+# E2E：脚本入库，依赖与运行产物不入库
+# e2e/README.md 里说明了「装一次依赖」的步骤；node_modules 体积大且可从
+# package.json 重建。截图与临时 zip 是排查过程产物，不该混进提交。
+e2e/node_modules/
+e2e/*.png
+e2e/*.zip
+e2e/*-result.json
+
 # Env & secrets
 .env
 .env.local
@@ -45,6 +53,11 @@ research/
 
 # 盲评材料的纯文本导出（脚本可重建，仅用于人工对读）
 backend/tests/eval/盲评材料/
+
+# 盲评包：含 _答案键.json（编号→来源映射）。一旦入库，任何人 clone 下来
+# 都能看到哪份是机器写的，盲评就废了。脚本可重建，且 rebuild 前必须 --force，
+# 不会误删已填的评分表而不提示。
+backend/tests/eval/盲评包/
 
 # 台账覆盖率诊断产物（scripts/probe_ledger_coverage.py 重建）
 backend/tests/eval/ledger_probe.json
