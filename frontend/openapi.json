@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "1.11.0"
+    "version": "1.12.0"
   },
   "paths": {
     "/api/v1/projects": {
@@ -9519,6 +9519,13 @@
             "title": "Echoed Context",
             "default": false
           },
+          "segments": {
+            "items": {
+              "$ref": "#/components/schemas/LocalEditSegmentRead"
+            },
+            "type": "array",
+            "title": "Segments"
+          },
           "node": {
             "anyOf": [
               {
@@ -9597,6 +9604,30 @@
         ],
         "title": "LocalEditRequest",
         "description": "局部 AI 编辑（方案 §3.9）。\n\n偏移量对应 textarea 的 `selectionStart` / `selectionEnd`，单位是字符\n而不是行号——行号在软换行和 CRLF 下会漂移。后端用它切出片段，并把\n「选区外一个字都不能变」作为采纳前提。"
+      },
+      "LocalEditSegmentRead": {
+        "properties": {
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          },
+          "original": {
+            "type": "string",
+            "title": "Original"
+          },
+          "suggestion": {
+            "type": "string",
+            "title": "Suggestion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "index",
+          "original",
+          "suggestion"
+        ],
+        "title": "LocalEditSegmentRead",
+        "description": "一段原文与它对应的建议；逐段采纳时按 `index` 取。"
       },
       "LockWord": {
         "properties": {

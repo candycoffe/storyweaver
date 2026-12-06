@@ -1877,6 +1877,14 @@ class LocalEditRequest(BaseModel):
     request_id: str | None = Field(default=None, max_length=64)
 
 
+class LocalEditSegmentRead(BaseModel):
+    """一段原文与它对应的建议；逐段采纳时按 `index` 取。"""
+
+    index: int
+    original: str
+    suggestion: str
+
+
 class LocalEditRead(BaseModel):
     """局部改写结果。
 
@@ -1892,6 +1900,9 @@ class LocalEditRead(BaseModel):
     meta: GenerationMeta
     # 模型把上下文一起返回了，已自动剥掉；界面提示一句免得作者以为被截断。
     echoed_context: bool = False
+    # 逐段采纳：原文与建议按空行分段且段数相同时给出配对；
+    # 空数组表示只能整段替换（段数不一致或原文空行结构不规则）。
+    segments: list[LocalEditSegmentRead] = Field(default_factory=list)
     node: NodeRead | None = None
 
 

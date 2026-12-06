@@ -15,7 +15,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import re
+from dataclasses import dataclass, field
 
 from sqlalchemy.orm import Session
 
@@ -54,6 +55,8 @@ class LocalEditResult:
     # 模型把上下文一起返回了，已剥掉。前端提示一句，作者才知道为什么
     # 建议稿比预期短。
     echoed_context: bool = False
+    # 逐段采纳用：段数对得上时给出配对，对不上就是空数组。
+    segments: list[dict[str, object]] = field(default_factory=list)
 
 
 def _normalize_range(content: str, start: int, end: int) -> tuple[int, int]:
@@ -118,6 +121,38 @@ def build_local_edit_prompt(
     )
     return system, user
 
+
+
+
+# 分段：按一个或多个空行切。逐段采纳只在「两侧段数相同」时提供——
+# 段数不同说明模型重排了结构，这时硬配对会把不相关的两段放在一起给人看。
+_SEGMENT_SPLIT = re.compile(r"\n\s*\n")
+
+
+def split_paragraphs(text: str) -> list[str]:
+    """按空行切段，去掉空段与首尾空白。"""
+    parts = [part.strip() for part in _SEGMENT_SPLIT.split((text or "").strip())]
+    return [part for part in parts if part]
+
+
+def build_segments(original: str, suggestion: str) -> list[dict[str, object]]:
+    """把原文与建议按段配对，供「逐段采纳」。
+
+    只在两种条件下提供：段数相同，且按 `\n\n` 重组的原文与原文本身一致。
+    后者保证「拼回去」不会悄悄改动原作者的空行结构——本模块的硬约束是
+    「选区外一个字都不能变」，选区内也不该因为分段而变形。
+    """
+    left = split_paragraphs(original)
+    right = split_paragraphs(suggestion)
+    # 至少两段才有「逐段」可言；一段时整段替换就是唯一选择，别多一步。
+    if len(left) < 2 or len(left) != len(right):
+        return []
+    if "\n\n".join(left) != (original or "").strip():
+        return []
+    return [
+        {"index": index, "original": a, "suggestion": b}
+        for index, (a, b) in enumerate(zip(left, right))
+    ]
 
 def splice_suggestion(content: str, start: int, end: int, suggestion: str) -> str:
     """把建议稿拼回原文，得到完整的新正文。"""
@@ -266,6 +301,7 @@ def run_local_edit(
         selection_end=end,
         base_content_hash=agent_save.content_hash(content),
         echoed_context=echoed,
+        segments=build_segments(content[start:end], suggestion),
     )
 
 

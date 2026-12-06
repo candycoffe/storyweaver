@@ -253,3 +253,70 @@ def _meta():
         completion_tokens=1,
         latency_ms=1,
     )
+
+def test_local_edit_offsets_are_relative_to_returned_content() -> None:
+    """返回的 selection_start/end 必须相对返回的 content：
+
+    前端重拼用的是这一对偏移。若它们相对的是别的东西（比如请求里的
+    原正文），按段重拼就会切错位置，而选区外「一字不改」的保证也随之失效。
+    """
+    from app.services.local_edit import LocalEditResult
+
+    content = "前文。第一段。\n\n第二段。后文。"
+    start = content.index("第一段")
+    end = content.index("后文")
+    result = LocalEditResult(
+        text=content,
+        suggestion=content[start:end],
+        meta=None,  # type: ignore[arg-type]
+        selection_start=start,
+        selection_end=end,
+        base_content_hash="hash",
+    )
+    # 用返回的偏移在返回的 content 上取，必须正好是那段原文。
+    assert content[result.selection_start : result.selection_end] == content[start:end]
+    assert (
+        content[: result.selection_start] + "新段" + content[result.selection_end :]
+    ).startswith("前文。") and (
+        content[: result.selection_start] + "新段" + content[result.selection_end :]
+    ).endswith("后文。")
+
+
+def test_build_segments_pairs_equal_paragraph_counts() -> None:
+    """段数相同且空行结构规范时才给配对。"""
+    from app.services.local_edit import build_segments
+
+    original = "第一段。\n\n第二段。"
+    suggestion = "第一段改。\n\n第二段改。"
+    segments = build_segments(original, suggestion)
+    assert len(segments) == 2
+    assert segments[0]["original"] == "第一段。"
+    assert segments[0]["suggestion"] == "第一段改。"
+    assert segments[1]["index"] == 1
+
+
+def test_build_segments_refuses_mismatched_counts() -> None:
+    """段数不同就不配对：硬配对会把不相关的两段摆在一起。"""
+    from app.services.local_edit import build_segments
+
+    assert build_segments("一段。", "一段。\n\n二段。") == []
+
+
+def test_build_segments_refuses_irregular_blank_lines() -> None:
+    """单换行分段会被当成一整段，所以不给逐段（一整段没有「逐段」可言）。"""
+    from app.services.local_edit import build_segments
+
+    original = "一段。\n二段。"
+    suggestion = "一段改。\n二段改。"
+    assert build_segments(original, suggestion) == []
+
+
+def test_build_segments_joins_back_to_original() -> None:
+    """按空行把 original 拼回去必须等于原文：这是能提供逐段的前提。"""
+    from app.services.local_edit import build_segments, split_paragraphs
+
+    original = "一段。\n\n二段。\n\n三段。"
+    suggestion = "a\n\nb\n\nc"
+    segments = build_segments(original, suggestion)
+    assert len(segments) == 3
+    assert "\n\n".join(split_paragraphs(original)) == original

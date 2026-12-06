@@ -3479,6 +3479,8 @@ export interface components {
              * @default false
              */
             echoed_context: boolean;
+            /** Segments */
+            segments?: components["schemas"]["LocalEditSegmentRead"][];
             node?: components["schemas"]["NodeRead"] | null;
         };
         /**
@@ -3508,6 +3510,18 @@ export interface components {
             preview: boolean;
             /** Request Id */
             request_id?: string | null;
+        };
+        /**
+         * LocalEditSegmentRead
+         * @description 一段原文与它对应的建议；逐段采纳时按 `index` 取。
+         */
+        LocalEditSegmentRead: {
+            /** Index */
+            index: number;
+            /** Original */
+            original: string;
+            /** Suggestion */
+            suggestion: string;
         };
         /**
          * LockWord

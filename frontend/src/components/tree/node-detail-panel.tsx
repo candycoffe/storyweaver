@@ -154,6 +154,15 @@ export function NodeDetailPanel({
       setSaveMessage('先在正文里选中要改的一段')
       return
     }
+    // 局部编辑基于**已保存**的正文：后端按库里的正文算偏移、也按它拼回整篇。
+    // 表单里若有未保存修改，偏移会错位，采纳后其它未保存的改动还会被静默
+    // 覆盖——所以要求先保存，而不是「先改了再说」。
+    if ((contentValue ?? '') !== (node?.content ?? '')) {
+      setSaveMessage(
+        '局部编辑基于已保存的正文：请先点「保存修改」，再重新选中这一段',
+      )
+      return
+    }
     setLocalEdit({ start: selectionStart, end: selectionEnd })
   }
   const nodeSyncJob = findNodeJob(syncJobsQuery.data?.jobs, node?.id)

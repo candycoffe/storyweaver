@@ -1760,6 +1760,7 @@ def local_edit_node_content(
             base_content_hash=result.base_content_hash,
             meta=result.meta,
             echoed_context=result.echoed_context,
+            segments=result.segments,
         )
 
     # 采纳：复用共享保存服务，保证修订、台账同步与乐观锁口径一致。
@@ -1786,6 +1787,7 @@ def local_edit_node_content(
         base_content_hash=result.base_content_hash,
         meta=result.meta,
         echoed_context=result.echoed_context,
+        segments=result.segments,
         node=node_to_read(node),
     )
 

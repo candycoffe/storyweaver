@@ -10,6 +10,20 @@ import { PageHeader } from '@/components/ui/page-header'
 import { readableError } from '@/lib/errors'
 import { cn } from '@/lib/utils'
 
+/** 按角色筛选：事实看主体，关系看两端，伏笔看关联人物或关键词。
+ *
+ * 放模块级而不是组件内：写在组件里每次渲染都是新函数，`useMemo` 的依赖
+ * 检查会要求把它列进去，结果是「依赖永远在变」——等于没有 memo。
+ */
+function matchesCharacter(
+  character: string | null,
+  name: string | undefined,
+  related: string[] = [],
+): boolean {
+  if (!character) return true
+  return name === character || related.includes(character)
+}
+
 type Filter = 'all' | 'outline' | 'facts' | 'events'
 
 const FILTERS: { value: Filter; label: string }[] = [
@@ -39,16 +53,13 @@ export function StorylinePage() {
   const data = storylineQuery.data
   const counts = data?.counts
 
-  /** 按角色筛选：事实看主体，关系看两端，伏笔看关联人物或关键词。 */
-  const matchCharacter = (name: string | undefined, related: string[] = []) => {
-    if (!character) return true
-    return name === character || related.includes(character)
-  }
 
   const facts = useMemo(
     () =>
       (data?.facts ?? []).filter(
-        (item) => (showOffPath || item.on_path) && matchCharacter(item.subject_name),
+        (item) =>
+          (showOffPath || item.on_path) &&
+          matchesCharacter(character, item.subject_name),
       ),
     [data, showOffPath, character],
   )
@@ -57,7 +68,7 @@ export function StorylinePage() {
       (data?.relations ?? []).filter(
         (item) =>
           (showOffPath || item.on_path) &&
-          matchCharacter(undefined, [item.a_name, item.b_name]),
+          matchesCharacter(character, undefined, [item.a_name, item.b_name]),
       ),
     [data, showOffPath, character],
   )
@@ -66,7 +77,10 @@ export function StorylinePage() {
       (data?.events ?? []).filter(
         (item) =>
           (showOffPath || item.on_path) &&
-          matchCharacter(undefined, [...item.related, ...item.keywords]),
+          matchesCharacter(character, undefined, [
+            ...item.related,
+            ...item.keywords,
+          ]),
       ),
     [data, showOffPath, character],
   )

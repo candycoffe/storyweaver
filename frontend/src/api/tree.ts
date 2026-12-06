@@ -288,6 +288,12 @@ export const LOCAL_EDIT_INTENTS: { value: LocalEditIntent; label: string; hint: 
 ]
 
 /** 后端字段是 snake_case；在这里一次转好，组件只认 camelCase。 */
+export interface LocalEditSegment {
+  index: number
+  original: string
+  suggestion: string
+}
+
 export interface LocalEditResult {
   content: string
   suggestion: string
@@ -295,6 +301,8 @@ export interface LocalEditResult {
   selectionEnd: number
   baseContentHash: string
   echoedContext: boolean
+  /** 逐段采纳用；空数组表示只能整段替换（段数不一致或原文空行不规范）。 */
+  segments: LocalEditSegment[]
 }
 
 interface LocalEditVariables {
@@ -347,6 +355,7 @@ export function useLocalEdit() {
         selectionEnd: raw.selection_end,
         baseContentHash: raw.base_content_hash,
         echoedContext: raw.echoed_context,
+        segments: raw.segments ?? [],
       }
     },
   })
@@ -359,6 +368,7 @@ type LocalEditResultRaw = {
   selection_end: number
   base_content_hash: string
   echoed_context: boolean
+  segments?: LocalEditSegment[]
 }
 
 interface DirectionPatchVariables {
