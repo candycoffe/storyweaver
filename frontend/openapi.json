@@ -10994,6 +10994,14 @@
               }
             ],
             "title": "Request Id"
+          },
+          "avoid": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Avoid"
           }
         },
         "type": "object",

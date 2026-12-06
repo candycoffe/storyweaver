@@ -3942,6 +3942,8 @@ export interface components {
             instruction?: string | null;
             /** Request Id */
             request_id?: string | null;
+            /** Avoid */
+            avoid?: string[];
         };
         /** ProjectCreate */
         ProjectCreate: {

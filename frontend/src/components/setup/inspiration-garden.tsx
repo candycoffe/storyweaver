@@ -192,6 +192,25 @@ export function InspirationGarden({
     }
   }
 
+  /** 只换第 index 条：把这条和其余候选一起传给模型当「已给过的方向」。 */
+  async function handleReplacePremise(index: number) {
+    setError(null)
+    setBusy(true)
+    try {
+      const avoid = premises.map((item) => item.premise)
+      const result = await generatePremises.mutateAsync({ avoid })
+      const next = result.items[0]
+      if (!next) return
+      setPremises((current) =>
+        current.map((item, position) => (position === index ? next : item)),
+      )
+    } catch (caught) {
+      setError(readableError(caught, '换这条失败，请重试'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function handlePremises() {
     setError(null)
     setBusy(true)
@@ -451,6 +470,17 @@ export function InspirationGarden({
                     onClick={() => void handleDraft(item, index)}
                   >
                     展开成故事事实
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-2"
+                    disabled={busy}
+                    aria-label={`换掉第 ${index + 1} 条前提`}
+                    onClick={() => void handleReplacePremise(index)}
+                  >
+                    换这条
                   </Button>
                 </div>
               </div>

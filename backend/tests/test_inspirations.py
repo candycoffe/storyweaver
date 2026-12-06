@@ -200,6 +200,33 @@ def test_premises_generation_writes_nothing(client: TestClient) -> None:
     assert refreshed["inspiration"] == "原来的灵感"
 
 
+def test_premises_replace_returns_single_new_option(client: TestClient) -> None:
+    """局部重生成：传 avoid 就只要 1 条，且不写库。"""
+    project_id = _project(client)
+    _card(client, project_id, "修表匠")
+    _card(client, project_id, "停在午夜的钟")
+
+    response = client.post(
+        PROJECTS_URL + "/" + project_id + "/inspirations:premises",
+        json={"avoid": ["假前提 1：旧的这一条"]},
+    )
+    assert response.status_code == 200, response.text
+    items = response.json()["items"]
+    assert len(items) == 1, items
+    assert "替换" in items[0]["premise"], items[0]["premise"]
+    assert _list(client, project_id)["total"] == 2
+
+
+def test_premises_without_avoid_returns_full_batch(client: TestClient) -> None:
+    """不传 avoid 时仍是整批：两条路径不能混。"""
+    project_id = _project(client)
+    _card(client, project_id, "修表匠")
+    response = client.post(
+        PROJECTS_URL + "/" + project_id + "/inspirations:premises", json={}
+    )
+    assert response.status_code == 200, response.text
+    assert len(response.json()["items"]) == 3
+
 def test_premises_without_cards_is_rejected(client: TestClient) -> None:
     project_id = _project(client)
     response = client.post(

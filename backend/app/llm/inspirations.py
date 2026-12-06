@@ -21,8 +21,16 @@ def build_premises_prompt(
     project: Project,
     cards: list[InspirationCard],
     instruction: str | None = None,
+    avoid: list[str] | None = None,
 ) -> tuple[str, str]:
-    """返回 (system, user)：基于灵感卡给出几个方向不同的故事前提。"""
+    """返回 (system, user)：基于灵感卡给出几个方向不同的故事前提。
+
+    `avoid` 是**已经给过的方向**（作者想换掉的那条 + 其余还留着的候选）。
+    传了它就只要 1 条——这是方案要求的「局部重生成」：换掉一条，其余不动，
+    而不是整批重来（整批重来会把作者已经满意的几条也冲掉）。
+    """
+    replacing = bool(avoid)
+    target = 1 if replacing else PREMISE_TARGET_COUNT
     system = (
         "你是中文故事的前提策划助手。把作者零散的灵感整理成**几个方向不同**的故事前提，"
         "每个前提说清主角想要什么、被什么挡住、要付什么代价。"
@@ -39,9 +47,16 @@ def build_premises_prompt(
     for index, card in enumerate(cards, start=1):
         label = {"seed": "灵感", "what_if": "如果", "combo": "组合"}.get(card.kind, "灵感")
         lines.append(f"{index}. [{label}] {card.content}")
+    if avoid:
+        lines += ["", "【已经给过、这次不要重复的方向】"]
+        lines += [f"- {item}" for item in avoid]
     lines += [
         "",
-        f"给 {PREMISE_TARGET_COUNT} 条方向不同的前提（2–4 条之间即可）。",
+        (
+            f"只给 1 条**新的**前提，方向不能与上面列出的重复。"
+            if replacing
+            else f"给 {target} 条方向不同的前提（2–4 条之间即可）。"
+        ),
         f"附加指令：{instruction or "（无）"}",
         "",
         '请输出 JSON：{"premises": [{"premise": "一句话前提", "goal": "主角想要什么", "obstacle": "什么挡住他", "cost": "要付什么代价", "uses": [1, 2]}]}',

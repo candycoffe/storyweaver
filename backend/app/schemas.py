@@ -580,6 +580,9 @@ class PremiseDraft(BaseModel):
 class PremiseGenerateRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
     request_id: str | None = Field(default=None, max_length=64)
+    # 局部重生成：传已给过的方向（要换掉的那条 + 其余候选），只要 1 条新的。
+    # 上限 10 条是防前端把整段正文塞进来。
+    avoid: list[str] = Field(default_factory=list, max_length=10)
 
 
 class PremiseGenerateRead(BaseModel):

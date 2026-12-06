@@ -117,10 +117,14 @@ export function useBatchCreateInspirations(projectId: string) {
   })
 }
 
-/** AI 给出几个方向不同的故事前提；只返回候选，不写库。 */
+/**
+ * AI 给出几个方向不同的故事前提；只返回候选，不写库。
+ *
+ * 传 `avoid` 就是「只换这一条」：后端只返回 1 条新的。
+ */
 export function useGeneratePremises(projectId: string) {
   return useMutation({
-    mutationFn: (payload: { instruction?: string } = {}) =>
+    mutationFn: (payload: { instruction?: string; avoid?: string[] } = {}) =>
       apiFetch<PremiseGenerateRead>(
         `/projects/${projectId}/inspirations:premises`,
         {

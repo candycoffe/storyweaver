@@ -183,8 +183,12 @@ def generate_premises(
             "先记几条灵感，再让 AI 提前提",
             False,
         )
+    avoid = [item.strip()[:200] for item in payload.avoid if item.strip()]
     system, user = build_premises_prompt(
-        project=project, cards=cards, instruction=payload.instruction
+        project=project,
+        cards=cards,
+        instruction=payload.instruction,
+        avoid=avoid or None,
     )
 
     settings = get_settings()

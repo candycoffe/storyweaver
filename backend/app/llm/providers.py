@@ -320,16 +320,23 @@ class FakeProvider:
             }
         elif task == "premises":
             numbers = [int(value) for value in re.findall(r"^(\d+)\. \[", user, re.M)]
+            # 局部重生成：prompt 会明确「只给 1 条」，这里照做并把内容标成「替换」。
+            replacing = "只给 1 条" in user
+            count = 1 if replacing else 3
             payload = {
                 "premises": [
                     {
-                        "premise": f"假前提 {index + 1}：主角想守住一处旧地方，却被人拿旧事要挟。",
+                        "premise": (
+                            "假替换前提：主角这次不守店，改成把那间店卖掉换回一段真相。"
+                            if replacing
+                            else f"假前提 {index + 1}：主角想守住一处旧地方，却被人拿旧事要挟。"
+                        ),
                         "goal": "守住那间店",
                         "obstacle": "有人拿旧事要挟",
                         "cost": "承认当年那件事",
                         "uses": numbers[:1],
                     }
-                    for index in range(3)
+                    for index in range(count)
                 ]
             }
         elif task == "beats":
