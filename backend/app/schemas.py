@@ -561,6 +561,29 @@ class ImportApplyRequest(BaseModel):
     mode: Literal["append", "branch"] = "append"
 
 
+class ImportLedgerRequest(BaseModel):
+    """把导入的章节纳入台账（方案 §3.11 的最后一块）。
+
+    必须显式触发：导入是初始状态，自动提取会在一本书第一次导入时花掉
+    几十次模型调用。
+    """
+
+    node_ids: list[str] = Field(min_length=1, max_length=200)
+
+
+class ImportLedgerSkippedRead(BaseModel):
+    node_id: str
+    title: str
+    reason: str
+
+
+class ImportLedgerRead(BaseModel):
+    queued: int = 0
+    # 预计的模型调用数（每章一次；实际含重试）
+    calls: int = 0
+    skipped: list[ImportLedgerSkippedRead] = Field(default_factory=list)
+
+
 class ImportApplyRead(BaseModel):
     node_ids: list[str] = Field(default_factory=list)
     active_path: list[str] = Field(default_factory=list)

@@ -126,6 +126,13 @@ export type AgentHandoff = components['schemas']['AgentHandoffRead']
 export type AgentHandoffSource = components['schemas']['HandoffSourceRead']
 export type AgentHandoffSave = components['schemas']['AgentHandoffSave']
 /** 交接列表项：只给「引用上一轮交接」下拉用。 */
+/** 导入纳入台账的排队结果：排了几章、预计几次调用、哪些没排及原因。 */
+export interface ImportLedgerResult {
+  queued: number
+  calls: number
+  skipped: { node_id: string; title: string; reason: string }[]
+}
+
 export interface AgentHandoffSummary {
   run_id: string
   goal: string

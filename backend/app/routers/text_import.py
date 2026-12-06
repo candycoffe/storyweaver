@@ -14,7 +14,7 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, File, Query, UploadFile, status
 from sqlalchemy.orm import Session
 
-from app.db import get_db
+from app.db import get_db, session_factory_for
 from app.errors import AppError
 from app.models import Project
 from app.path_service import compute_active_path
@@ -23,9 +23,12 @@ from app.schemas import (
     ImportApplyRead,
     ImportApplyRequest,
     ImportChapterRead,
+    ImportLedgerRead,
+    ImportLedgerRequest,
+    ImportLedgerSkippedRead,
     ImportPreviewRead,
 )
-from app.services import text_import
+from app.services import ledger_sync, text_import
 
 router = APIRouter(prefix="/projects", tags=["import"])
 
@@ -114,5 +117,36 @@ def apply_text_import(
         active_path=[node.id for node in path],
         mode=payload.mode,
         revisions_created=0,
+        # apply 本身不排队：纳入台账是单独一步，要先给作者看成本。
         ledger_sync_queued=0,
+    )
+
+
+@router.post(
+    "/{project_id}/import:text:ledger",
+    response_model=ImportLedgerRead,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+def queue_import_ledger(
+    project_id: str,
+    payload: ImportLedgerRequest,
+    session: Session = Depends(get_db),
+) -> ImportLedgerRead:
+    """把导入的章节排进台账提取队列（方案 §3.11「导入纳入台账」）。
+
+    与保存正文同一条后台通道：每章一次提取、幂等键绑定正文 hash、失败不
+    重试（手动重试在台账页）。响应如实回报排了几章、预计几次调用、哪些
+    没排以及为什么。
+    """
+    project = _project_or_404(session, project_id)
+    jobs, skipped = text_import.queue_ledger_sync(
+        session, project, payload.node_ids
+    )
+    session.commit()
+    for job in jobs:
+        ledger_sync.submit_job(job.id, session_factory_for(session))
+    return ImportLedgerRead(
+        queued=len(jobs),
+        calls=len(jobs),
+        skipped=[ImportLedgerSkippedRead(**item) for item in skipped],
     )

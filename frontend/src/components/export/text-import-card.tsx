@@ -1,8 +1,12 @@
 import { useRef, useState } from 'react'
 import { FileText, Loader2, Upload } from 'lucide-react'
 
-import { useApplyTextImport, usePreviewTextImport } from '@/api/text-import'
-import type { ImportChapter } from '@/api/types'
+import {
+  useApplyTextImport,
+  useImportLedgerSync,
+  usePreviewTextImport,
+} from '@/api/text-import'
+import type { ImportApplyResult, ImportChapter } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
@@ -31,12 +35,16 @@ export function TextImportCard({ projectId }: { projectId: string }) {
   const [mode, setMode] = useState<'append' | 'branch'>('append')
   const [fileName, setFileName] = useState('')
   const [error, setError] = useState<string | null>(null)
-  const [done, setDone] = useState<string | null>(null)
+  // 导入成功后停在「要不要纳入台账」这一步：这是方案要求的显式确认点。
+  const [applied, setApplied] = useState<ImportApplyResult | null>(null)
+  const [syncNote, setSyncNote] = useState<string | null>(null)
+  const ledgerSync = useImportLedgerSync(projectId)
 
   async function handleFile(file: File | undefined) {
     if (!file) return
     setError(null)
-    setDone(null)
+    setApplied(null)
+    setSyncNote(null)
     setFileName(file.name)
     const lower = file.name.toLowerCase()
     const format = lower.endsWith('.md') ? 'md' : lower.endsWith('.txt') ? 'txt' : 'auto'
@@ -63,14 +71,35 @@ export function TextImportCard({ projectId }: { projectId: string }) {
         })),
         mode,
       })
-      setDone(
-        `已导入 ${result.node_ids.length} 章；未写历史版本、未排队台账同步——需要时在正文页手动保存一次。`,
-      )
+      setApplied(result)
+      setSyncNote(null)
       setChapters([])
       setWarnings([])
       if (inputRef.current) inputRef.current.value = ''
     } catch (caught) {
       setError(readableError(caught, '导入失败；没有写入任何节点'))
+    }
+  }
+
+  async function handleLedgerSync() {
+    if (!applied) return
+    setError(null)
+    setSyncNote(null)
+    try {
+      const result = await ledgerSync.mutateAsync({
+        nodeIds: applied.node_ids,
+      })
+      const skipped = result.skipped
+      setSyncNote(
+        skipped.length === 0
+          ? `已排入 ${result.queued} 章，预计 ${result.calls} 次调用；后台会逐章提取事实与伏笔。`
+          : `已排入 ${result.queued} 章；` +
+              skipped
+                .map((item) => `${item.title || item.node_id}：${item.reason}`)
+                .join('；'),
+      )
+    } catch (caught) {
+      setError(readableError(caught, '排队失败；没有写入任何台账数据'))
     }
   }
 
@@ -215,7 +244,43 @@ export function TextImportCard({ projectId }: { projectId: string }) {
           </div>
         ) : null}
 
-        {done ? <p className="text-xs text-success-foreground">{done}</p> : null}
+        {applied ? (
+          <div className="space-y-2 rounded-md border border-warning/35 bg-warning-soft/40 px-2.5 py-2">
+            <p className="text-xs leading-relaxed">
+              已导入 {applied.node_ids.length} 章：
+              <strong>没有写历史版本，也没有纳入台账</strong>。
+            </p>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              纳入台账会逐章跑一次模型提取（事实 / 关系 / 伏笔），预计{' '}
+              {applied.node_ids.length} 次调用；稿子长时建议分批。
+              不纳入也能写，只是检索与 Agent 看不到这些章节的事实。
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                disabled={ledgerSync.isPending || Boolean(syncNote)}
+                onClick={() => void handleLedgerSync()}
+              >
+                {ledgerSync.isPending ? (
+                  <Loader2 aria-hidden="true" className="animate-spin" />
+                ) : null}
+                现在纳入台账（{applied.node_ids.length} 章）
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() => setApplied(null)}
+              >
+                稍后
+              </Button>
+            </div>
+            {syncNote ? (
+              <p className="text-xs leading-relaxed">{syncNote}</p>
+            ) : null}
+          </div>
+        ) : null}
         {error ? <p className="text-xs text-destructive">{error}</p> : null}
       </CardContent>
     </Card>

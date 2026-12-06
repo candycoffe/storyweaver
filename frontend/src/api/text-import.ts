@@ -2,7 +2,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { apiFetch } from './http'
 import { treeQueryKey } from './tree'
-import type { ImportApplyResult, ImportPreview } from './types'
+import type {
+  ImportApplyResult,
+  ImportLedgerResult,
+  ImportPreview,
+} from './types'
 
 /**
  * 外部稿件导入（方案 §3.11）：先预览章节映射，再由作者确认落库。
@@ -44,6 +48,22 @@ export function useApplyTextImport(projectId: string) {
       void queryClient.invalidateQueries({
         queryKey: ['projects', projectId, 'outline'],
       })
+    },
+  })
+}
+
+/** 把导入的章节纳入台账（逐章一次提取；显式触发，带成本提示）。 */
+export function useImportLedgerSync(projectId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (payload: { nodeIds: string[] }) =>
+      apiFetch<ImportLedgerResult>(
+        `/projects/${projectId}/import:text:ledger`,
+        { method: 'POST', body: JSON.stringify({ node_ids: payload.nodeIds }) },
+      ),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'ledger'] })
+      void queryClient.invalidateQueries({ queryKey: treeQueryKey(projectId) })
     },
   })
 }

@@ -613,6 +613,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/import:text:ledger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Queue Import Ledger
+         * @description 把导入的章节排进台账提取队列（方案 §3.11「导入纳入台账」）。
+         *
+         *     与保存正文同一条后台通道：每章一次提取、幂等键绑定正文 hash、失败不
+         *     重试（手动重试在台账页）。响应如实回报排了几章、预计几次调用、哪些
+         *     没排以及为什么。
+         */
+        post: operations["queue_import_ledger_api_v1_projects__project_id__import_text_ledger_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/projects/{project_id}/tree": {
         parameters: {
             query?: never;
@@ -3446,6 +3470,41 @@ export interface components {
              * @default false
              */
             truncated: boolean;
+        };
+        /** ImportLedgerRead */
+        ImportLedgerRead: {
+            /**
+             * Queued
+             * @default 0
+             */
+            queued: number;
+            /**
+             * Calls
+             * @default 0
+             */
+            calls: number;
+            /** Skipped */
+            skipped?: components["schemas"]["ImportLedgerSkippedRead"][];
+        };
+        /**
+         * ImportLedgerRequest
+         * @description 把导入的章节纳入台账（方案 §3.11 的最后一块）。
+         *
+         *     必须显式触发：导入是初始状态，自动提取会在一本书第一次导入时花掉
+         *     几十次模型调用。
+         */
+        ImportLedgerRequest: {
+            /** Node Ids */
+            node_ids: string[];
+        };
+        /** ImportLedgerSkippedRead */
+        ImportLedgerSkippedRead: {
+            /** Node Id */
+            node_id: string;
+            /** Title */
+            title: string;
+            /** Reason */
+            reason: string;
         };
         /**
          * ImportPreviewRead
@@ -7785,6 +7844,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportApplyRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    queue_import_ledger_api_v1_projects__project_id__import_text_ledger_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportLedgerRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportLedgerRead"];
                 };
             };
             /** @description Validation Error */

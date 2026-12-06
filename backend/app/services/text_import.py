@@ -23,6 +23,8 @@ from sqlalchemy.orm import Session
 from app.errors import AppError
 from app.models import Node, Project, new_id
 from app.path_service import compute_active_path, select_node
+from app.services import ledger_sync
+from app.services.ledger_sync import content_hash
 
 # 单章上限：与 `LedgerExtractRequest.text` 一致，超出截断并写进 warnings。
 CHAPTER_MAX_CHARS = 20000
@@ -263,3 +265,90 @@ def apply_chapters(
         raise
     return created
 
+
+
+# --- 导入纳入台账（方案 §3.11 的最后一块） ---------------------------------
+
+# 单次最多把多少章排进提取队列：一本书第一次导入就是几十次模型调用，
+# 这只是个上限，真正的成本提示在界面上。
+IMPORT_LEDGER_MAX_CHAPTERS = 100
+
+
+def queue_ledger_sync(
+    session: Session,
+    project: Project,
+    node_ids: list[str],
+) -> tuple[list[Any], list[dict[str, str]]]:
+    """把导入的章节排进台账提取队列。
+
+    为什么必须显式触发：导入是初始状态，不是「作者保存过的历史」。自动提取
+    会在一本书第一次导入时花掉几十次模型调用，作者得先知道这件事。
+
+    三种情况跳过并说明原因，绝不静默：
+    - 节点不属于本项目（越权或已删）；
+    - 旁支章节不在当前路径上（提取上下文按当前路径构造，拿错路径会写出错的
+      时点）；
+    - 同一份正文已经提取过（幂等键 = import:节点:正文 hash）。
+    """
+    path_ids = {node.id for node in compute_active_path(session, project.id)}
+    jobs: list[Any] = []
+    skipped: list[dict[str, str]] = []
+    for node_id in node_ids[:IMPORT_LEDGER_MAX_CHAPTERS]:
+        node = session.get(Node, node_id)
+        if node is None or node.project_id != project.id:
+            skipped.append(
+                {
+                    "node_id": node_id,
+                    "title": "",
+                    "reason": "节点不存在或不属于本项目",
+                }
+            )
+            continue
+        if not (node.content or "").strip():
+            # 先看内容再看路径：空正文是更具体、更可行动的原因。
+            skipped.append(
+                {
+                    "node_id": node.id,
+                    "title": node.title,
+                    "reason": "正文为空，没有可提取的内容",
+                }
+            )
+            continue
+        if node.id not in path_ids:
+            skipped.append(
+                {
+                    "node_id": node.id,
+                    "title": node.title,
+                    "reason": "旁支章节不在当前路径上：先切到这条路径再同步",
+                }
+            )
+            continue
+        key = f"import:{node.id}:{content_hash(node.content)}"
+        if ledger_sync.find_job_by_idempotency(session, node.id, key) is not None:
+            skipped.append(
+                {
+                    "node_id": node.id,
+                    "title": node.title,
+                    "reason": "这一版正文已经提取过",
+                }
+            )
+            continue
+        jobs.append(
+            ledger_sync.create_job(
+                session,
+                project_id=project.id,
+                node_id=node.id,
+                content_hash_value=content_hash(node.content),
+                mode="background",
+                idempotency_key=key,
+            )
+        )
+    if len(node_ids) > IMPORT_LEDGER_MAX_CHAPTERS:
+        skipped.append(
+            {
+                "node_id": "",
+                "title": "",
+                "reason": f"一次最多同步 {IMPORT_LEDGER_MAX_CHAPTERS} 章，其余请分批",
+            }
+        )
+    return jobs, skipped
