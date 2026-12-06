@@ -218,20 +218,28 @@ def test_run_fixes_policy_and_reports_it(client, session_factory) -> None:
         assert stored["target_node_id"] == node["id"]
         assert stored["path_ids"] == [node["id"]]
 
-def test_build_content_context_excludes_block_by_id(
-    client, session_factory
-) -> None:
-    """前端排除用的是块 id（如 adjacent_chapters），必须真的生效。
+def _measure_policy_prompt(
+    session_factory,
+    *,
+    budget_chars: int = 100000,
+    **policy_kwargs,
+) -> dict:
+    """装配一个两章项目下的策略上下文，量「清单」与「实际 prompt」两件事。
 
-    这条覆盖「UI 传 id → 策略 → 装配」的整条链路；只测 apply_policy 会
-    漏掉 id 与 source_id 不匹配的问题。
+    2026-12-06 实测用：装配末尾的 `apply_policy` 只动清单，而真正发给
+    模型的 user 是另一条路拼出来的（`build_user_for` → `fit_context_user`）。
+    只看清单会得出「策略生效了」的错误结论，所以这里两边都量。
+
+    返回 `{"before": ..., "after": ...}`：before 是装配刚结束的状态，
+    after 是 `fit_context_user`（每次发送前必调）之后的状态。
     """
-    from app.llm.context_pack import build_content_context
-    from app.models import Node, NodeRevision, Project
+    from app.llm.context_pack import build_content_context, fit_context_user
+    from app.models import Node, Project
     from app.path_service import compute_path_to_node
 
+    marker = "序章正文标记"
     with session_factory() as session:
-        project = Project(title="装配排除")
+        project = Project(title="策略装配")
         session.add(project)
         session.flush()
         root = Node(
@@ -239,7 +247,7 @@ def test_build_content_context_excludes_block_by_id(
             title="序章",
             summary="开端",
             core="目标",
-            content="序章正文。",
+            content=f"{marker}。",
             writing_mode="human",
             status="selected",
             source="human",
@@ -268,18 +276,177 @@ def test_build_content_context_excludes_block_by_id(
             active_path=path,
             mode="generate",
             instruction="续写",
+            budget_chars=budget_chars,
             policy=ContextPolicy(
                 project_id=project.id,
                 path_ids=[item.id for item in path],
-                author_excludes=["adjacent_chapters"],
+                **policy_kwargs,
             ),
         )
-        excluded = context.block("adjacent_chapters")
-        assert excluded is not None
-        assert excluded.dropped
-        assert excluded.reason == REASON_AUTHOR_EXCLUDE
-        # 排除后正文不再进入 prompt，但块仍留在清单里供审计。
-        assert "第一章正文" not in context.user or excluded.text == ""
+        block = context.block("adjacent_chapters")
+        assert block is not None
+        before = {
+            "dropped": block.dropped,
+            "reason": block.reason,
+            "chars": block.chars,
+            "chapter_in_user": marker in context.user,
+        }
+        fitted = fit_context_user(context, "")
+        after = {
+            "dropped": block.dropped,
+            "reason": block.reason,
+            "chars": block.chars,
+            "chapter_in_user": marker in fitted,
+        }
+    return {"before": before, "after": after}
+
+
+def test_build_content_context_marks_excluded_block_in_manifest(
+    client, session_factory
+) -> None:
+    """前端排除用的是块 id（如 adjacent_chapters），清单里必须真的标出来。
+
+    这条覆盖「UI 传 id → 策略 → 装配」的整条链路；只测 apply_policy 会
+    漏掉 id 与 source_id 不匹配的问题。
+
+    注意这条只保证**清单**层面：2026-12-06 实测，被排除的章节正文仍会进到
+    发给模型的 prompt 里，且发送前的 `fit_context_user` 会把这个块的
+    dropped 标记覆盖回「已注入」。prompt 层的期望语义由下面三条 xfail
+    测试守住（方案 §4 C1 是否要让 prompt 尊重策略，待用户决策）。
+    """
+    measured = _measure_policy_prompt(
+        session_factory, author_excludes=["adjacent_chapters"]
+    )
+    assert measured["before"]["dropped"] is True
+    assert measured["before"]["reason"] == REASON_AUTHOR_EXCLUDE
+    assert measured["before"]["chars"] == 0
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="方案 §4 C1 待决策：作者排除目前只改清单，不改 prompt（2026-12-06 实测）",
+)
+def test_excluded_block_is_absent_from_prompt(
+    client, session_factory
+) -> None:
+    """期望语义：被作者排除的章节不应出现在发给模型的 prompt 里。"""
+    measured = _measure_policy_prompt(
+        session_factory, author_excludes=["adjacent_chapters"]
+    )
+    # 清单层症状也要守住：排除标记不能被 fit 的预算重算翻回「已注入」。
+    assert measured["before"]["dropped"] is True
+    assert measured["after"]["dropped"] is True
+    # prompt 层：被排除的章节正文不该出现在发给模型的 user 里。
+    assert measured["before"]["chapter_in_user"] is False
+    assert measured["after"]["chapter_in_user"] is False
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="方案 §4 C1 待决策：作者固定救不回被预算丢掉的块（2026-12-06 实测）",
+)
+def test_pinned_block_survives_budget_fit(
+    client, session_factory
+) -> None:
+    """期望语义：作者固定的块，预算裁剪后仍应带着内容进 prompt。"""
+    measured = _measure_policy_prompt(
+        session_factory, budget_chars=1, author_pins=["adjacent_chapters"]
+    )
+    assert measured["before"]["dropped"] is False
+    assert measured["before"]["chars"] > 0
+    assert measured["after"]["dropped"] is False
+    assert measured["after"]["chapter_in_user"] is True
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="方案 §4 C1 待决策：来源硬过滤目前只改清单，不改 prompt（2026-12-06 实测）",
+)
+def test_source_filter_blocks_are_absent_from_prompt(
+    client, session_factory
+) -> None:
+    """期望语义：被策略排除的来源，正文/大纲/参考材料都不该进 prompt。"""
+    measured = _measure_policy_prompt(
+        session_factory, included_sources=["canon"]
+    )
+    assert measured["before"]["chapter_in_user"] is False
+    assert measured["after"]["chapter_in_user"] is False
+
+
+def _off_branch_context(client, session_factory):
+    """建「范围内 / 范围外」两条分支，并按范围内节点固定一份 target_path 策略。
+
+    返回 (session, project, run, path, outside_node_id)；调用方负责关 session。
+    """
+    from app.models import AgentRun, Node, Project
+    from app.path_service import compute_path_to_node
+
+    project = client.post("/api/v1/projects", json={"title": "越界读"}).json()
+
+    def _node(title: str, parent_id: str | None, content: str) -> dict:
+        response = client.post(
+            f"/api/v1/projects/{project['id']}/nodes",
+            json={
+                "title": title,
+                "summary": "摘要",
+                "core": "核心",
+                "content": content,
+                "parent_id": parent_id,
+                "writing_mode": "human",
+            },
+        )
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    root = _node("根", None, "根正文")
+    inside = _node("范围内", root["id"], "范围内正文")
+    outside = _node("范围外", root["id"], "范围外正文标记")
+    conversation = client.post(
+        f"/api/v1/projects/{project['id']}/agent/conversations", json={}
+    ).json()
+    turn = client.post(
+        f"/api/v1/projects/{project['id']}/agent/conversations/{conversation['id']}/turns",
+        json={"goal": "续写", "node_id": inside["id"], "scope": "target_path"},
+    )
+    assert turn.status_code == 202, turn.text
+    run_id = turn.json()["run_id"]
+
+    session = session_factory()
+    run = session.get(AgentRun, run_id)
+    project_row = session.get(Project, project["id"])
+    inside_row = session.get(Node, inside["id"])
+    assert run is not None and project_row is not None and inside_row is not None
+    path = compute_path_to_node(session, project_row, inside_row)
+    return session, project_row, run, path, outside["id"]
+
+
+@pytest.mark.xfail(
+    strict=True,
+    reason="方案 §4 C1 待决策：read_source 不校验策略路径，范围外分支正文照读不误（2026-12-06 实测）",
+)
+def test_read_source_refuses_node_outside_policy_path(
+    client, session_factory
+) -> None:
+    """期望语义：scope=target_path 时，读策略路径之外的节点应被拒绝或至少告警。
+
+    2026-12-06 实测：read_source 直接返回范围外分支的正文，warnings 为空；
+    而同一层级的 search_story 遇到越界会记一条「显式越界」的 warning——
+    两个工具口径不一致，审计里看不出这次读越了界。
+    """
+    from app.agent.tools import ReadArgs, ToolContext, read_source
+
+    session, project_row, run, path, outside_id = _off_branch_context(
+        client, session_factory
+    )
+    try:
+        result = read_source(
+            ReadArgs(node_id=outside_id),
+            ToolContext(session=session, project=project_row, run=run, path=path),
+        )
+        assert result["status"] != "success" or result.get("warnings")
+        assert "范围外正文标记" not in (result.get("data") or {}).get("content", "")
+    finally:
+        session.close()
 
 
 def test_policy_records_in_snapshot(client, session_factory) -> None:

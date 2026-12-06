@@ -40,15 +40,15 @@
 
 | 能力 | 当前状态 | 本方案的增量 |
 |---|---|---|
-| 项目设置与故事事实 | 已有灵感/主旨、故事事实、文风与生成设置 | 以创作类型与经验分流；把问答式构思做成可选路径 |
-| 大纲与故事树 | 已有 AI 大纲、节点归属、候选分支和路径切换 | 加可选模板；长篇节拍/故事线视图 |
-| 正文编辑 | 全篇阅读、单章编辑、手动保存和离开提醒 | 自动草稿恢复、专注与参考栏 |
-| 版本 | 最近 10 版数据与 API 已有 | 版本浏览、差异、复制和安全恢复界面 |
-| 检索 | Agent 有限定路径的关键词检索，含历史版本 | 作者可用的全文检索/安全替换；上下文检索评测 |
-| 质量 | 已有冲突、lint、语义体检、AI 预览 | 按编辑目标组织检查与局部修改 |
-| Agent | 正文续写纵切、Run/步骤/提案/来源已实现；当前 ContextPack 与 Agent context 有两条装配路径 | 统一 ContextBlock/Assembler，快照和来源可见，按评测扩展检索 |
-| 导出 | Markdown、JSON、交接 ZIP，面向当前路径 | 新增完整项目归档与导入恢复，不与交接包混淆 |
-| 项目列表 | 新建、打开、删除，显示节点/镜头数和更新时间 | 状态、标签、筛选、继续上次创作 |
+| 项目设置与故事事实 | 已有灵感/主旨、故事事实、文风与生成设置 | 以创作类型与经验分流（**v1.7.0 已落地**）；把问答式构思做成可选路径（§3.2 未做） |
+| 大纲与故事树 | 已有 AI 大纲、节点归属、候选分支和路径切换 | 加可选模板与节拍卡（**v1.8.0 已落地**）；长篇故事线视图（§3.4 未做） |
+| 正文编辑 | 全篇阅读、单章编辑、手动保存和离开提醒 | 自动草稿恢复（**v1.3.0 已落地**）、专注与参考栏（**v1.7.0 已落地**） |
+| 版本 | 最近 10 版数据与 API 已有 | 版本浏览、差异、复制和安全恢复界面（**v1.3.0 已落地**；「复制片段」未做） |
+| 检索 | Agent 有限定路径的关键词检索，含历史版本 | 作者可用的全文检索/安全替换（**v1.5.0 已落地**）；上下文检索评测（**C4 已落地，长篇集已实测**） |
+| 质量 | 已有冲突、lint、语义体检、AI 预览 | 按编辑目标组织检查与局部修改（**v1.6.0 已落地**；逐段采纳与 Agent 提案打通未做） |
+| Agent | 正文续写纵切、Run/步骤/提案/来源已实现；当前 ContextPack 与 Agent context 有两条装配路径 | 统一 ContextBlock/Assembler，快照和来源可见（**C1 已落地**；「固定来源」UI 未做），按评测扩展检索 |
+| 导出 | Markdown、JSON、交接 ZIP，面向当前路径 | 新增完整项目归档与导入恢复（**备份恢复 v1.5.0 已落地**；TXT/Markdown 导入未做），不与交接包混淆 |
+| 项目列表 | 新建、打开、删除，显示节点/镜头数和更新时间 | 状态、标签、筛选、继续上次创作（**v1.7.0 已落地**） |
 
 本期不做：账号/云同步/协作编辑、多 Agent、全面替换 Agent Runtime、强制叙事公式、AI 自动写入正式设定、独立图库/Redis/Postgres。四周约束下只交付选定纵切，不承诺本路线全部完成。
 
@@ -78,6 +78,19 @@
 - **风险与应对：** 用户被类型标签限制；全部选项可跳过，结构只作引导，不影响底层数据。
 - **验收：** 标准任务从首次进入到保存前提 ≤5 步、≤5 分钟；熟练作者可跳过向导；短篇用户可直接进入单节点/单稿并导出。
 
+- **实施状态（v1.7.0 落地，v1.8.0 补盲评材料）：已落地。**
+  - **两个字段，都可以是空串**：`projects.work_type`（`short` / `long` / `''`）+ `guidance`（`guided` / `direct` / `''`）。schema v5 迁移 `project_work_type_and_guidance`，`ALTER TABLE ADD COLUMN ... NOT NULL DEFAULT ''`——老项目一律落到「未表态」，**不推断**「没写大纲就是短篇」这类结论。
+  - **「未表态」不是「要引导」**：`shouldShowGuidance()` 只在 `guidance === 'guided'` 时为真。方案要求熟练作者能跳过，若把空串当默认引导，每个老项目一打开就被塞一张提示卡，等于拿「没表态」当「同意」。
+  - **取值用 `str | None` + 手工 validator，而不是 Literal**：`Literal` 会拒绝空串，而「选了短篇又想回到未表态」是有意义的操作。合法集合仍是那两个枚举值，非法值照样 422。
+  - **结构只作引导，不进生成**：`work_type` 不参与任何 prompt 拼装，也不改节点/大纲的创建规则。短篇建 1 个节点、长篇建 5 个节点都不被拒；把一条项目从短篇改成长篇，节点数一字不动——E2E 直接钉住这两条。
+  - **入口两处而非一处**：新建弹窗里选（可跳过），**项目设置页也能随时改**。跳过之后反悔是常事，没有地方改就等于把一次性选择变成永久标签。设置页的 `buildUpdatePayload` 对这两个字段直接透传空串而不是 `|| null`——`null` 会被后端当成「不改」，那样就永远清不掉。
+  - **首次进入提示（`StartGuide`）的显示条件有三个**：选了 `guided`、有作品类型、**没有正文**。有正文之后自动退场——那时作者已经在写了，再教「先想清核心人物」是打断。关闭只是本会话不再出现（`useState`，不落库）：它是提示，不是需要记住的偏好。
+  - **文案与方案原文逐字对齐**：短篇 = 核心人物 / 核心冲突 / 变化或结尾；长篇 = 主线 / 阶段目标 / 支线。E2E 直接断言这六个词各自出现，防止以后被顺手改成通用的「起承转合」。
+  - **短篇的下一步提示里给了捷径**：「可以直接写一章正文；也可以先在大纲里列三五行」。方案验收要求「短篇用户可直接进入单节点/单稿并导出」，而导出检查对单章、零分镜不阻断——这条也在 E2E 里验了。
+  - **测试**：`backend/tests/test_start_entry.py` 10 条（默认未表态、可跳过、设置/清空/非法值 422、类型不约束节点数、类型不进生成请求、老库补列）；浏览器 E2E `e2e/specs/start-entry.cjs` **36 项**（含「标准任务 ≤5 步」实测 5 步、「选了直接开始不出现提示」、「关闭提示不改项目设置」）。
+  - **未做**：§3.2 灵感花园（它依赖本节，但方案单列）、类型影响文风预设。（按类型预置大纲模板已在 v1.8.0 的 §3.3 补上。）
+  - **v1.8.0 补的盲评材料**（属 §9.2 验收前置，不是本节功能）：`scripts/build_blind_packet.py` 生成 `tests/eval/盲评包/`（每人独立编号、共用前情提要、空白评分表、答案键），`scripts/analyze_blind_scores.py` 读回分数算 Krippendorff α。**脚本不打分**，评测仍待真人。详见 `docs/人工文学盲评方法.md` §8。
+
 ### 3.2 灵感花园与故事事实向导
 
 - **优先级/依赖/估算：** P1；依赖 3.1 和现有故事事实预览/保存流程；6–9 PD。
@@ -97,6 +110,26 @@
 - **资源：** 全栈 4–7 PD；作者自审模板措辞，可邀请同伴定性反馈。
 - **风险与应对：** 模板被误认为成功公式；入口标注“参考骨架”，不自动判定违背模板为错误；允许自由大纲。
 - **验收：** 用户可不选模板；模板可增删重排；已有大纲/节点归属不被覆盖；短篇模板不强制扩成章节树。
+
+- **实施状态（v1.8.0）：已完成（模板部分）。**
+  - 四个模板在 `frontend/src/lib/outline-templates.ts`：短篇一条线（6 条，`chaptered: false`）、三幕结构（10 条）、悬疑/揭示（9 条）、连载阶段（9 条）。选择弹窗 `components/outline/outline-template-dialog.tsx`，条目在弹窗内可直接改、删，再填入草稿。
+  - **模板放前端而非后端**：它是固定文案与顺序，没有查询、权限或一致性要求；「选中即预览、可撤销」是纯前端行为。等模板需要按项目动态生成（读故事事实自动选模板）时再搬后端。
+  - **「不选模板」是默认路径**：模板只在大纲页 header 与空态各加一个入口，AI 生成与手写两条路一字未改。E2E 单独验证了空态三入口并存。
+  - **已有大纲只追加、不覆盖**：`templateInsertMode()` 在 `existingCount > 0` 时返回 `append`。不做成「问一下要不要覆盖」，是因为误点的代价不对称——覆盖会连带清掉节点归属（`node_assignments`），而这个损失在界面上看不出来。E2E 给第一条挂了真实节点，验证追加后归属仍在。
+  - **短篇模板不拆章**：`chaptered: false`，条目里不出现「第几章」；弹窗对 chaptered 模板才显示「按章节推进」的说明。
+  - **风险应对的落法**：弹窗标题是「用模板起个骨架」、描述写明「模板只是参考顺序，不是公式……不选也完全没问题」；填入后列表上方出现一次提示条，明说「不合用的直接删」。保存成功后提示条自动收起——落库后它已是作者确认过的大纲，不再需要这句提醒。
+  - **未做**：模板导出、按作品类型自动推荐（目前只做排序，把匹配项排前面）。E2E `e2e/specs/outline-template.cjs` **28 项**。
+  - **节拍卡数据契约（2026-12-06 补齐方案 S2 缺口）**：原方案只写「后续再为章节增加场景/节拍清单」，没有字段定义与验收标准——先补契约，再实现。
+    - **实体**：`beat_cards`，挂在**节点**上（章节 = 节点）。一张卡 = 一行：**类型 + 一句话 + 可选补充 + 状态**。
+    - **字段**：`id` / `project_id` / `node_id` / `order_index`（追加时排末尾）/ `kind`（scene 场景 / beat 节拍 / info 信息 / turn 转折 / conflict 冲突 / hook 钩子）/ `title`（≤60 字）/ `detail`（≤300 字）/ `status`（planned 计划 / done 已写 / skipped 略过）/ `source`（ai / human）/ `created_at` / `updated_at`。
+    - **边界**：①节拍卡**不进正文 prompt**，不参与冲突检测与质量门禁——它是作者自己的规划视图，**不把规划变成约束**；②节点删除 → 外键级联删卡，项目删除同理；③新表必须登记进备份的冻结表清单 `PROJECT_TABLES`，否则备份静默漏数据；④不改 `schema_version`（新表走 `create_all`，版本号只记迁移）。
+    - **接口**：`GET/POST /projects/{id}/nodes/{node_id}/beats`、`PATCH/DELETE /projects/{id}/beats/{beat_id}`；跨项目的节点或卡片一律 404。
+    - **验收**：①手写可增删改，刷新后仍在；②顺序按 `order_index`，追加在末尾；③标题留空或超长 → 422；④节点删除后卡一起没了；⑤卡出现在项目备份里（冻结表清单断言）；⑥**节拍卡不影响正文生成结果**（本期只规划，不进 prompt）。
+  - **实施状态（v1.8.0）：节拍卡手写链路已落地。**
+    - 后端：`models.BeatCard`、`schemas`（`BeatCardCreate/Update/Read`、`BeatList`）、`services/beats.py`、`routers/beats.py`（4 个端点）；新表登记进 `PROJECT_TABLES`（顺序与 `Base.metadata.sorted_tables` 一致）。
+    - 前端：`api/beats.ts` + `components/tree/beat-cards.tsx`；节点详情里紧跟「所属大纲」下方——加卡、改状态、删卡，空态有提示。
+    - 测试：`backend/tests/test_beats.py` 9 条；浏览器 E2E `e2e/specs/beats.cjs` 13 项。
+    - **未做**：AI 生成节拍卡（预览 → 勾选 → 应用）、节拍卡进交接包、`detail` 的界面编辑（后端已存字段）、跨章节移动节拍。
 
 ### 3.4 长篇故事线与连续性视图
 
@@ -118,6 +151,18 @@
 - **风险与应对：** 自动草稿绕过台账/版本事务；草稿只作临时恢复层，不写正式 Node.content；异步写入失败要显示状态。
 - **验收：** 重启后可恢复最后一次落盘草稿；正文已变化时不覆盖；多项目/多标签草稿互不串用；删除节点/项目后清理孤儿草稿。
 
+- **实施状态（v1.3.0）：已落地；浏览器级验收有缺口，见末条。**
+  - 存储：`frontend/src/lib/draft-store.ts`，IndexedDB，主键是 `project_id + node_id + tab_session_id` 的确定性拼接。`tab_session_id` 放进 key，是为了让同一节点在两个标签页各写一半时两边都留得住——方案要求「冲突时都保留供作者选择」，所以不做自动合并，也不按时间取最新（那等于替作者丢稿）。
+  - 草稿记录里存 `baseHash`（开始编辑时服务端正式正文的 hash），保存时作为 `base_content_hash` 交给共享保存服务；与正式正文完全一致时不写新草稿，草稿真正过时才清。
+  - **恢复 = 填回编辑器，不是覆盖服务端**：`components/tree/draft-recovery.tsx` 从不调用保存接口，只 `onRecover(content)`，由上层走自己的保存通道。恢复本身不写库——但「正文已变化时不覆盖」不能只靠这一条：落库时用的 `base_content_hash` 取自页面当前加载的正文，草稿若基于更早的版本，保存会**通过**乐观锁并盖掉较新的正文。这正是下面第 2 条要补的。
+  - 差异比较复用 §3.6 的共享 `TextDiffView`；丢弃要二次确认并说明「草稿不在服务端留存」。多标签草稿并列列出，不自动选边。
+  - 配额异常（`QuotaExceededError` / `NS_ERROR_DOM_QUOTA_REACHED`）降级为提示条而不是静默失败；节点/项目删除后由 `pruneOrphanDrafts()` 清理孤儿草稿（`pages/tree-page.tsx` 在路径变化时调用）。
+  - **2026-12-06 补 E2E 时发现并修掉的三处**（`e2e/specs/draft-recovery.cjs`，用持久化上下文做**真浏览器重启**）：
+    1. **跨项目丢稿**：孤儿清理原先只传「当前项目 id + 当前项目节点 id」，`pruneOrphanDrafts` 把「节点不在清单里」一律判成孤儿——打开任意项目的树页都会把**其他项目**的草稿删掉。现在节点清单按项目分开给（`liveNodeIdsByProject`），没给清单的项目只按「项目还在不在」判断；树页传全部项目 id + 当前项目的节点清单。
+    2. **基于旧版本无提示**：草稿里的 `baseContentHash` 一直存着却没人用。正文在草稿之后被改过时，恢复再保存会盖掉较新版本，而界面只显示「有草稿可恢复」。现在恢复组件比对 hash，出现「正式正文在这份草稿之后被修改过」提示，恢复要二次确认；被覆盖的版本仍在版本历史里。
+    3. **重启后没有恢复入口**：浏览器重启后 `sessionStorage` 清空，旧标签页的草稿落到「另一个标签页」栏，而那一栏原先只显示时间与字数、没有恢复按钮——验收「重启后可恢复最后一次落盘草稿」实际不成立。现在每条都带「恢复到编辑器」（只填编辑器，不删任何一份）。
+  - **未做**：无（本节四条验收均已有浏览器级断言）。
+
 ### 3.6 正文版本浏览、比较和恢复
 
 - **优先级/依赖/估算：** P0；依赖已有最近 10 版 API；3–5 PD。
@@ -127,6 +172,12 @@
 - **资源：** 前端工程师 3–5 PD。
 - **风险与应对：** “恢复”误删新稿；恢复永远产生新版本，不删除历史；恢复前显示差异和目标版本日期。
 - **验收：** 最多 10 版正确排序；版本内容与 API 一致；恢复会新增一版且原版仍可查看；空正文/长正文差异渲染稳定。
+
+- **实施状态（v1.3.0）：已落地。**
+  - 面板 `components/tree/revision-history.tsx`：最近 10 版按时间排序，每条显示版本号、时间、字数、首句预览与「相对当前正文」的增删行数；与当前正文相同的版本单独标出并禁用恢复，避免「看起来都能恢复」。
+  - 差异复用共享组件 `components/common/text-diff-view.tsx` + `lib/text-diff.ts`。确认框里的增删行数、列表徽标与差异视图用的是同一个 `diffLines`，不会出现「提示说改了 3 行、展开是 5 行」。只比「这一版 → 当前正文」，不做任意两版互比（10 个条目会有 90 种组合）。
+  - **恢复是「再写一次」**：`useRestoreRevision` → 共享 `content_save`，当前正文变成新版本，旧版本仍留在列表里，所以恢复本身可再撤销；恢复前先显示差异与目标版本日期。
+  - **未做**：方案里的「复制片段」入口（只做了恢复）；空正文/长正文的差异渲染没有专门用例。
 
 ### 3.7 作者全文搜索与安全替换
 
@@ -138,6 +189,14 @@
 - **风险与应对：** 子串误替换、误改非活动分支；默认只搜索当前路径；替换必须预览，避免跨版本静默改写；逐节点复用版本保存服务。
 - **验收：** 中文专名、标点和多命中正确；取消不写库；每项有 revision/hash/ledger 状态；一键撤销通过共享保存服务创建新 revision；10 万行级 fixture 下当前路径 P95 <1 秒、全分支+历史 <3 秒。
 
+- **实施状态（v1.5.0）：已落地。**
+  - 检索：`services/text_search.py` + `routers/search.py` + `pages/search-page.tsx`。范围三选一（当前路径 / 所有分支 / 全部含历史版本），**默认当前路径**——方案把「误改非活动分支」列为主要风险，默认值就是那道闸。
+  - 替换：`services/batch_replace.py` 先 `preview_replace` 出预览，再 `apply_replace` 逐节点保存并生成 `batch_id`；每项记前后 hash、revision 与 `ledger_job_id`，任一节点冲突即停止后续项并给出部分成功报告。
+  - 一键撤销 `revert_batch` 走同一条 `save_content` 写回 `before_content`、创建新 revision、不删历史；撤销前逐项校验 `after_hash` 仍是当前正文——作者在替换后又改过这一章时，该项标失败要求人工确认，不替他丢改动。
+  - 台账：纯字面替换用 `ledger_sync_mode="background"` 而不是 `gate`（gate 会为每一章阻塞等待，20 章的替换会像卡死）；`ledger_job_id` 落库，界面能显示每章同步状态并可重试。**跳过 gate 不等于「台账已验证」**，这一点写在模块头。
+  - 性能：`tests/test_search_perf.py` 用 10 万行 fixture 断言当前路径 P95 < 1 秒、全分支+历史 P95 < 3 秒；`tests/test_text_search.py` 覆盖中文专名、标点与多命中。
+  - **未做**：无（方案本节交付项均已落地）。
+
 ### 3.8 专注模式与参考栏
 
 - **优先级/依赖/估算：** P1；依赖正文草稿状态稳定；4–7 PD。
@@ -147,6 +206,19 @@
 - **资源：** 前端工程师 4–7 PD。
 - **风险与应对：** 隐藏保存状态使用户误以为已正式保存；始终保留明确的“草稿/已保存”状态和退出入口。
 - **验收：** 键盘可进入/退出；编辑/切章/保存行为不变；参考栏不能误改 Canon；窄屏可切换为抽屉模式。
+
+- **实施状态（v1.7.0）：桌面端已落地。**
+  - **专注模式不是「全屏无 UI」**：方案把「隐藏保存状态让用户误以为已保存」列为主要风险，所以专注态保留一条吸顶状态条——章节名、字数、「未保存的草稿 / 已保存」、保存按钮、退出入口都在。收起的只是页头、目录与纸张边框。
+  - **快捷键三键分工**：`Ctrl/Cmd+Shift+F` 切专注（加 Shift 避开浏览器自带 `Ctrl+F`）；`Ctrl/Cmd+S` 保存本章（必须 `preventDefault`，否则弹「保存网页」）；`Esc` 退专注——但**有未保存修改或有弹窗时不接管**，交给已有的确认弹窗链路，避免两个机制抢同一个键。
+  - **参考栏是硬只读**：没有输入框、没有保存按钮、没有「一键应用」。栏内一旦可编辑，它就成了第二份需要同步的故事事实，而项目已明确「设定只有一份，在设置页」。E2E 直接断言栏内 `input/textarea/select/contenteditable` 数为 0、无「保存」按钮，并比对接口读回的故事事实与写入时逐字节一致。
+  - **参考栏内容按写作时的查看频率排序**：①本章在大纲里的位置（当前条 + 前后各一条，标注「本章」与「已写到第几章」）；②故事事实六字段；③**前情标题**（只给本章之前的，最后 5 条）。第三条故意不给后续章节——参考栏不该剧透。
+  - **`referenceOpen` 与 `focus` 是两个独立开关**：早期实现里「退出专注」会顺手关掉参考栏，结果每次进出都要重新打开一次。现在互不影响。
+  - **保存后参考栏不空**：`saveEditing()` 成功会退出编辑态，若参考栏只认 `editingNode`，保存瞬间整栏会变空——作者正看着设定，一保存就没了。改为 `editingNode ?? activeChapterId 对应节点`兜底。
+  - **偏好存 localStorage**（`storyweaver.focus-prefs`）：专注开关、参考栏开关、参考栏宽度。存本地而不是后端，是因为这是「这个人希望屏幕长什么样」，不是项目数据；跨标签页用 `storage` 事件同步。读失败（隐私模式、写坏的 JSON）一律退回默认，不让正文页白屏。
+  - **宽度可拖拽**（260–460px，手柄支持 `←`/`→` 键）；**窄屏切成抽屉**（带遮罩的全屏侧栏），方案验收的这一条由 E2E 在 480px 视口验证。
+  - 布局从「固定两列 grid」改成 flex：参考栏宽度是用户拖出来的像素值，grid 的 fr 单位要在模板串里拼变量，flex 直接吃 `style.width`。
+  - **测试**：浏览器 E2E `e2e/specs/focus-mode.cjs` **32 项**（含「参考栏内没有可编辑控件」「故事事实未被参考栏改动」「参考栏不剧透后续章节」「窄屏切抽屉」）。无后端改动。
+  - **未做**：参考栏里不能过滤/搜索故事事实（只按六字段顺序列出）；不能自己选「参考哪几条大纲」；不做打字机模式与背景色；移动端软键盘弹出时抽屉高度未专门适配。
 
 ### 3.9 局部 AI 编辑与编辑任务
 
@@ -179,6 +251,18 @@
 - **风险与应对：** 标签/状态成为额外负担；字段可空、默认自动提供“继续写作”，不强制分类。
 - **验收：** 原有项目可迁移且默认状态明确；筛选组合稳定；归档项目可恢复；永久删除仍需二次确认。
 
+- **实施状态（v1.7.0）：已落地。**
+  - **数据**：`projects` 增 `status`（`writing` / `paused` / `done` / `archived`，默认 `writing`）+ `tags_json`（JSON 数组）；schema v4 迁移 `project_status_and_tags`。老库走 `ALTER TABLE ADD COLUMN` 带常量默认值，**已有项目一律落到 `writing`**——不猜、不因为三个月没动就自动归档。
+  - **没加 CheckConstraint**：SQLite 不支持给已有列补约束，加了会出现「新库有约束、老库没有」的假象——测试在新库通过、线上老库不拦。取值的把关放在 API 层（`ProjectStatus` Literal），状态是纯展示分类，不值得为它冒整表重建的风险。
+  - **筛选语义**：`status` 精确筛选；默认**不含归档**（归档的用途就是从列表收起），看归档需显式 `status=archived` 或 `include_archived=true`；`tag` 单标签精确匹配（大小写不敏感）；`q` 对标题/灵感/主旨做 casefold 包含匹配；`sort` 支持最近编辑/最近创建/字数最多/标题。
+  - **`status_counts` 与 `tags` 永远是全库口径**，不受当次筛选影响。否则「切到写作中之后，筛选条上的『已完成 3』变成 0」，用户再也跳不回去——这是筛选条最常见的实现错误。
+  - **关键词在内存里匹配而不是 SQL LIKE**：项目量级只有几十个，LIKE 在中文大小写与转义上会引入与前端搜索框不一致的行为；读出来统一 casefold 比对，两处语义完全同源。
+  - **「继续上次创作」的落点**：`last_node_id`/`last_node_title` 取**当前路径末端**（不是最近修改的节点），`word_count` 是当前路径正文总字数（不含分支与候选）。三个字段一次批量算完：把全部节点读出来按项目分组在内存走链，而不是对每个项目调 `compute_active_path`（那是 N 次查询 × 每层一次 `session.get`）。
+  - **归档 ≠ 软删除**：归档只改 status，数据一字未动，可一键恢复；DELETE 不看状态。若把归档做成软删除，DELETE 就变成「切成已删除」，用户想彻底清掉一个项目反而没路径，备份/恢复的「表清单冻结」语义也会跟着复杂。
+  - **永久删除要手输项目标题**：归档与删除在卡片上相邻，误点代价不对称，多一道闸。取消则什么都不发生。
+  - **测试**：`backend/tests/test_project_status_tags.py` 24 条（默认值与老库迁移、标签清洗、状态×标签×关键词筛选组合、字数与末章落点、归档恢复、删除不看状态）；浏览器 E2E `e2e/specs/project-library.cjs` **42 项**（含「切筛选后其他计数不变」「归档只改状态」「取消删除后项目仍在」）。
+  - **未做**：批量改状态/批量打标签、标签重命名与合并、按标签建视图（收藏夹）、跨项目的全局搜索。
+
 ### 3.11 完整项目备份、恢复和外部稿件导入
 
 - **优先级/依赖/估算：** 全项目备份恢复 P0（8–12 PD）；TXT/Markdown 导入 P2（另计 4–6 PD，纳入 S5）。
@@ -198,6 +282,17 @@
   - **§9.3 两条硬要求**：①覆盖式恢复**先自动备份**当前状态到 `backups/<project_id>/auto-<stamp>.zip`，备份成功才写入；②`ledger_sync_jobs`/`shot_plan_jobs`/`agent_runs` 的 pending|running|queued 等运行态**不恢复**，一律标为 cancelled 并写明 `LEDGER_SYNC_NOT_RESTORED` / `AGENT_RUN_NOT_RESTORED`，响应里的 `queue_resets` 如实回报条数并在界面提示。理由：旧 job 指向的执行上下文（进程、token 计数、重试计数）不随归档走，把它们标成 running 会让前端永远转圈。
   - 交接包与完整备份**不共用代码路径**：`load_archive()` 遇到交接包直接返回 `BACKUP_FORMAT_MISMATCH` 并说明「交接包是给人读的，不能恢复」。两者在导出页并列展示并附对照表，避免用户拿错。
   - 未做：TXT/Markdown 导入（方案后半段 P2，归入 S5）。当前 3.11 交付范围是备份与恢复。
+  - **§9.3 两项附件治理已做（2026-12-06）**：
+    - 参考图删除入口：`DELETE /setting-items/{id}/references/{filename}`（`routers/settings.py`）。三道护栏：被镜头引用时默认 409 `REFERENCE_IN_USE` 并列出镜头，`?force=true` 才连绑定一起解除（并把 `order` 补齐）；已锁定（`approved_at`）的镜头即使 `force` 也拒绝；**先提交数据库、再删磁盘**——反过来一旦回滚就会留下指向已删文件的引用。
+    - 孤儿附件「先预览、再确认」：`GET /projects/{id}/attachments:orphans`（只读）与 `POST /projects/{id}/attachments:orphans:cleanup`（必须 `confirm=true`，且只删请求里列出的路径）。执行时**重算一次引用集**，预览之后被重新引用的文件跳过并报 `NOW_REFERENCED`；路径穿越、绝对路径、符号链接一律拒绝；删完收掉空目录（不动上传根目录）。
+    - 「什么算被引用」只有一处实现（`services/attachments.py`），归一化规则与 `project_archive._referenced_attachment_paths` 一致并有交叉断言测试——备份按引用打包、清理按引用删除，两边漂移就会静默丢文件。
+    - 前端：设定集页每张参考图右上角删除按钮（被引用时二次确认）；页头「清理孤儿附件」弹窗（预览 → 勾选 → 确认删除两步）。
+    - 测试：`backend/tests/test_attachment_cleanup.py` 16 条；浏览器 E2E `e2e/specs/attachment-cleanup.cjs` 35 项。
+  - **§9.3 第三项「项目删除级联清理磁盘附件」已做（2026-12-06）**：
+    - `routers/projects.py` 的 `delete_project` 在数据库提交成功后收掉 `uploads/<project_id>/`（实现放在 `services/attachments.py` 的 `remove_project_dir`）。顺序是「先提交数据库、再删磁盘」——先删盘后提交失败，数据库里的引用会指向不存在的文件；反过来最坏只是留一个孤儿目录，还有孤儿清理兜底。
+    - 三道护栏：`project_id` 只能是单个目录名（含 `/`、`\`、`.`、`..` 一律拒绝）；resolve 之后目标必须是上传根目录的**直接子目录**（挡掉软链接与嵌套路径）；**不动** `uploads/../backups/<project_id>/`——自动备份是删掉项目后唯一的找回途径。
+    - 磁盘清理失败只记日志、仍返回 204：项目在数据库里已经没了，卡住删除只会让人以为项目还在。
+    - 测试：`backend/tests/test_attachment_cleanup.py` 新增 5 条（删除后目录消失、别的项目与备份不受影响、清理失败仍 204、越界/空 id 拒绝、软链接拒绝）。
   - 测试：`backend/tests/test_project_archive.py` 33 条（manifest 往返、checksum 稳定性、导出确定性、损坏/篡改/坏外键/未知字段均不改原库、remap 全量覆盖、附件路径重写、zip slip 拒绝、覆盖前自动备份内容为覆盖前状态、执行队列不恢复运行态、冻结清单与 `sorted_tables` 一致）；浏览器 E2E 32 项。
 
 ### 3.12 P2 增值：目标、朗读、模板克隆与看板
@@ -322,6 +417,13 @@ RAG 是 L1/L2 的取证机制，不是独立的故事记忆系统。检索只提
 - **交付物：** 固定测试 fixture、盲评表、质量与成本基线。
 - **验收：** 至少 60 条 case：标准 ≥20、难例 ≥25、负例 ≥15；每条标注允许/禁止来源和命中或空结果，放宽脚本固定数量校验。
 
+- **实施状态（v1.4.0 建集；2026-12-06 补长篇实测与绑定校验）：标注集、数量/覆盖度校验与 fake 报告已落地；真实 Provider 与人工盲评未做。**
+  - 资产：`tests/eval/search_cases.jsonl` 84 条（标准 30 / 难例 39 / 负例 15）、`search_cases_xiangyang.jsonl` 110 条（标准 40 / 难例 45 / 负例 25）、`cases.jsonl` 与 `cases_xiangyang.jsonl` 各 20 例、`story_fixture*.json`（向阳为作者真实成稿 12896 字 / 16 章）。
+  - 数量与覆盖度下限由 `scripts/eval_agent_cases.py` 的 `validate_search_cases` 把关（60 / 20 / 25 / 15 + 必覆盖场景），`tests/test_agent_eval_assets.py` 对**两份**检索集都调用。
+  - 另补两道绑定校验（2026-12-06）：检索案例的 `context_node`/`expected_node` 必须存在于它自己的 fixture；声明 `historical_revision` 的案例，其目标节点必须真有 revision。任务案例早就有「锚点必须在原文里」的绑定校验，检索案例此前没有——把雾港的 `node-29` 拿去跑向阳之诗，只会在评测时安静地记成一条 `context_missing`，报告照样写「门槛通过」。
+  - 报告：`tests/eval/reports/` 现有 2026-12-06 的两份 fake 报告（protocol 84 条、向阳 110 条）。此前两份 12-04 报告是 30 条的旧集，已过期，不要再当基线引用。
+  - **未做**：真实 Provider 评测（报告写明「真实 provider：未执行」）；人工文学盲评（材料与 α 统计脚本已备，见 `docs/人工文学盲评方法.md` §8，需真人评分，AI 不能代打）。
+
 #### C1：统一 ContextBlock、快照和检查面板（6–9 PD，P0，纳入 M1）
 
 - **输入：** 当前 ContextPack blocks、AgentDraft manifest、proposal fingerprint。
@@ -330,6 +432,25 @@ RAG 是 L1/L2 的取证机制，不是独立的故事记忆系统。检索只提
 - **交付物：** ContextPolicy、AgentContextSnapshot 表/API、上下文检查面板。
 - **依赖：** C0、现有 Agent Run/提案接口。
 - **验收：** 同一来源的 ID/hash 可回查；错误分支和过期事实无法被 pin 后绕过硬过滤；恢复 Run 使用相同 snapshot；P0/P1 块数量和 hash 在快照前后一致；P2 降级必须在 Manifest 写明 reason。
+
+- **实施状态（v1.2.0 / v1.3.0）：契约、快照与检查面板已落地；「固定来源」只做了一半。**
+  - 统一契约：`llm/context_manifest.py` 的 ContextBlock/Manifest（内容 hash、source refs、revision、分支/路径、included/dropped/truncated 与稳定 reason code）；`agent/schemas.py` 的 ContextPolicy（scope 默认 `target_path`、allowed_sources、`author_pins` / `author_excludes`）。
+  - 快照：`models.AgentContextSnapshot` + `services/snapshot_retention.py`——每快照来源摘录累计 ≤64 KiB，超限标 `excerpt_incomplete`；元数据保留 90 天后降为 hash-only（清空摘录、manifest 一行不动），被引用的 revision 被滚动清理后展示「原版本已过保留窗口」。
+  - 面板：`components/agent/context-snapshot-panel.tsx` 展示本次读取范围、来源版本、是否过期、被排除项，与草稿预览共用同一份清单渲染。
+  - **未做**：`author_pins` 全链路（schema → `routers/agent.py` → `context_manifest.py` → `api/agent.ts`）都在，但 `components/agent/agent-panel.tsx` 只传 `authorExcludes`——验收要求「固定**或**排除」，「固定」这一半用户够不着。另外 `agent/context.py` 仍是 `context_fingerprint` 的唯一实现，尚未降为纯兼容适配。
+  - **2026-12-06 实测（执行级证据）：pin/exclude 与来源硬过滤目前只改清单，不改发给模型的 prompt；连清单标记本身也会被覆盖。** 用探针同时量了「装配刚结束（before）」与「`fit_context_user` 之后（after）」两边：
+    - `author_excludes=["adjacent_chapters"]`：`before` 块被标成 `excluded_by_author`、文本清空；但**章节正文仍在 user 里**，`after` 块被重新标成「已注入」（`dropped=False`）、文本填回，reason 与 dropped 自相矛盾。
+    - `author_pins=["adjacent_chapters"]`（预算不足时）：`before` 块虽被 pin 恢复成「已注入」，但文本在装配阶段就已为空（预算裁剪先把内容丢了），`after` 又被标回 `dropped_by_budget`——**pin 救不回内容**。
+    - 来源硬过滤（`included_sources=["canon"]`）：邻近章节、大纲、参考材料在清单里都被标成 `out_of_policy_scope`，但三者的正文**全都还在 prompt 里**。
+    - 根因：`build_content_context` 的 `user` 由 `build_user_for(keep, include_settings)` 从 `ledger_block`（含大纲）/ `adjacent_block`（章节 + 事件）/ 设置文本直接拼装，`apply_policy` 只标注并清空 `blocks`；`fit_context_user` 之后 `_apply_context_fit` 又按预算把 `adjacent_chapters` 与 `generation_settings` 的 `dropped` 重新写回，与策略无关。
+    - **真正生效的只有检索层**：`services/retrieval.py` 与 `agent/tools.py` 的 `search` 按 `policy.all_path_ids()` / `policy.source_allowed()` 过滤，跨分支读正文走的是那里；`read_source` / `get_project_snapshot` / `get_story_state` 只校验节点属于本项目，不校验是否在策略允许的路径内（另一处待决策的越界读）。
+    - 测试现状修正：`test_context_policy.py` 原先那条断言（`assert "第一章正文" not in context.user or excluded.text == ""`）是恒真式——右操作数恒为 True，且标记串用错了章节（那章根本不在邻近章节里），等于没有断言。已改为清单级断言，并新增三条 `xfail(strict=True)` 记录期望语义（排除 / 固定 / 来源过滤应改变 prompt）；实现修好后它们会 XPASS(strict) 提醒摘标记。
+    - **只有 Agent 草稿路径带策略**：`routers/tree.py`（正文生成 / 润色）与 `services/local_edit.py`（局部编辑）调用 `build_content_context` 时**不传 policy**，那条路径上连清单都不会被标记——只有 Agent 草稿这条路带着清单走。
+    - **来源过滤目前是潜在缺口**：`included_sources` / `excluded_sources` 无法从 Agent Run 接口设置（只能设 `scope` / `author_pins` / `author_excludes`），默认放行全部来源；因此「来源硬过滤不影响 prompt」这条结论今天还打不到真实用户路径，但机制上的缺口是真的。
+    - **另一处越界读（执行级证据）**：Run 策略固定为 `scope=target_path`（`path_ids` 只含目标分支）时，Agent 工具 `read_source` 指定范围外分支的节点，**直接把那份正文读了出来，`warnings` 为空**；同一层级的 `search_story` 遇到同样的越界会记一条「显式越界」的 warning。两个工具口径不一致，审计里看不出这次读越了界；`get_project_snapshot` / `get_story_state` 同理（只校验节点属于本项目）。
+    - 后果：面板上已有的「排除来源」也是清单级——被排除的来源仍会进 prompt；此时补「固定来源」UI 只会再增加一个空操作。
+    - **决策（2026-12-06，用户确认）**：本期**只做清单级审计**，不让 prompt 装配尊重策略；「固定来源」UI 因此暂不补（补了也是空操作）。要动装配（`build_user_for` / `fit_context_user` 按 policy 决定 `keep` 与 `include_settings`）是设计级改动，另行立项；届时上面 4 条 `xfail(strict=True)` 会转正，作为验收信号。
+    - 要让策略真正生效，需要让 prompt 装配尊重策略（`build_user_for` / `fit_context_user` 按 policy 决定 `keep` 与 `include_settings`，并让清单与 user 同源）。这会改动正文生成、润色、局部编辑与 Agent 共用的核心路径，属于设计级变更，需先决策。
 
 #### C2：章节状态摘要与渐进披露（8–12 PD，P1，M3）
 
@@ -357,6 +478,12 @@ RAG 是 L1/L2 的取证机制，不是独立的故事记忆系统。检索只提
 - **交付物：** RetrievalService、检索报告、查询延迟与误召回面板。
 - **依赖：** C0/C1，和作者全文搜索模块共享服务但不共享 UI。
 - **验收：** 标准集 Recall@5 ≥90%、难例集 ≥70%、关键 positive 漏召回 ≤10%、负例全部 matches=[]；Agent 越出 Policy.allowed_sources 引用为 0。
+
+- **实施状态（v1.3.0）：RetrievalService 与分层门槛已落地并通过；长篇实测于 2026-12-06 补上。**
+  - `services/retrieval.py` + `agent/tools.py` 的 `search_story`：project / branch / time / source 过滤在服务端，UI 过滤不作安全边界；与作者全文搜索共用查询层，不另建一套。
+  - 门槛按方案 §7 / §9.2 分开报告分子分母（标准集、难例集、负例空返回、关键事实漏召回）。`tests/test_agent_retrieval_eval.py` 对 protocol 集断言，并新增 `test_xiangyang_long_form_retrieval_meets_plan_gate`——复用评测脚本的 `_retrieval_metrics` 钉住长篇门槛与数量下限，避免测试与脚本各写一份播种与计分而漂移。
+  - 实测（fake provider + 确定性检索层，不消耗额度）：protocol 84 条——标准 30/30、难例 39/39、负例 15/15、关键漏召回 0/35；向阳 110 条——标准 40/40、难例 45/45、负例 25/25、关键漏召回 0/70。**C5 向量门槛未触发**（难例远高于 70%）。
+  - **未做**：真实 Provider 评测（只评工具选择、`read_source`、引用范围、成本与延迟）；误召回面板。
 
 #### C5：向量语义召回（可选，8–12 PD，P2，门槛触发）
 
