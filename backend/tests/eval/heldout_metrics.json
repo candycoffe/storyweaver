@@ -1,0 +1,112 @@
+{
+  "baseline": {
+    "avg_sentence_chars": 16.6,
+    "sentence_cv": 0.5,
+    "dialogue_ratio": 0.1,
+    "first_person_count": 17.0,
+    "simile_count": 1.5,
+    "paragraphs": 18.5
+  },
+  "prior_chapters": 14,
+  "rows": [
+    {
+      "label": "H",
+      "avg_sentence_chars": 17.8,
+      "sentence_cv": 0.4,
+      "dialogue_ratio": 0.0,
+      "first_person_count": 27,
+      "simile_count": 2,
+      "paragraphs": 10,
+      "chars": 499,
+      "ngram_overlap": 0.045,
+      "event_coverage": "4/5",
+      "event_hits": [
+        "二楼",
+        "积木",
+        "房间",
+        "帆船"
+      ],
+      "deviation": {
+        "avg_sentence_chars": 7.2,
+        "sentence_cv": -20.0,
+        "dialogue_ratio": -100.0
+      }
+    },
+    {
+      "label": "C1b",
+      "avg_sentence_chars": 18.5,
+      "sentence_cv": 0.48,
+      "dialogue_ratio": 0.0,
+      "first_person_count": 19,
+      "simile_count": 1,
+      "paragraphs": 10,
+      "chars": 609,
+      "ngram_overlap": 0.038,
+      "event_coverage": "4/5",
+      "event_hits": [
+        "二楼",
+        "积木",
+        "睡着",
+        "帆船"
+      ],
+      "deviation": {
+        "avg_sentence_chars": 11.4,
+        "sentence_cv": -4.0,
+        "dialogue_ratio": -100.0
+      }
+    },
+    {
+      "label": "C2b",
+      "avg_sentence_chars": 23.7,
+      "sentence_cv": 0.53,
+      "dialogue_ratio": 0.0,
+      "first_person_count": 12,
+      "simile_count": 5,
+      "paragraphs": 9,
+      "chars": 734,
+      "ngram_overlap": 0.011,
+      "event_coverage": "3/5",
+      "event_hits": [
+        "二楼",
+        "积木",
+        "帆船"
+      ],
+      "deviation": {
+        "avg_sentence_chars": 42.8,
+        "sentence_cv": 6.0,
+        "dialogue_ratio": -100.0
+      }
+    },
+    {
+      "label": "C3b",
+      "avg_sentence_chars": 18.4,
+      "sentence_cv": 0.53,
+      "dialogue_ratio": 0.06,
+      "first_person_count": 21,
+      "simile_count": 5,
+      "paragraphs": 15,
+      "chars": 734,
+      "ngram_overlap": 0.035,
+      "event_coverage": "4/5",
+      "event_hits": [
+        "二楼",
+        "积木",
+        "房间",
+        "帆船"
+      ],
+      "deviation": {
+        "avg_sentence_chars": 10.8,
+        "sentence_cv": 6.0,
+        "dialogue_ratio": -40.0
+      }
+    }
+  ],
+  "event_terms": [
+    "二楼",
+    "积木",
+    "房间",
+    "睡着",
+    "帆船"
+  ],
+  "ngram": 4
+}

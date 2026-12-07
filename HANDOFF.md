@@ -11,6 +11,11 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 ## 1. 当前状态（最近更新 2026-12-07；下方标 12-09 的条目是当时的记录）
 
+- **盲评降级方案（2026-12-07）**：找不到 3 位独立评分者，改为三层替代证据——
+  A 自动代理指标（`scripts/eval_style_distance.py`：文风距离、4-gram 重合、事件覆盖；可复现）、
+  B LLM 评审（`scripts/llm_judge_holdout.py`：正逆序各 3 次采样；**同源偏好已实测**，它把作者原文排最后）、
+  C 作者盲选（`scripts/build_author_pick.py`：n=1，测可接受度）。
+  口径写进 `docs/人工文学盲评方法.md` §10：只能写探索性，不能写 α 或「人类评分」。
 - **真实 Provider 20-case 评测（2026-12-07，v1.22.0 上执行并留档）**：`eval_agent_cases.py --fixture xiangyang --real-provider`，报告 `backend/tests/eval/reports/agent-eval-20261207T070018Z.{md,json}`（`mode: real`）。
   - **自动结构 20/20**；检索 110 条三层 100%（标准 40 / 难例 45 / 负例 25），关键漏召回 0%。
   - 状态分布：13 completed / 5 waiting_for_user（按设计反问）/ 1 partial（预算用例）/ 1 cancelled（取消用例）。

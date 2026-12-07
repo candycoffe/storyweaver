@@ -71,6 +71,8 @@ backend/tests/eval/holdout_drafts/*b.json
 # 作者自己的实施进展页：用户明确要求不提交，也不动。
 docs/实施进展.html
 docs/实施进展.png
+# 作者盲选材料：含 _答案键.json（编号→来源），与盲评包同理。
+backend/tests/eval/作者盲选/
 
 # 注意：tests/eval/holdout_drafts/ 的第一轮采样稿（A1–A3 / B1 / C1–C3）与
 # ledger_history.json 故意入库。前者是真实模型采样稿，同一模型重跑不会
