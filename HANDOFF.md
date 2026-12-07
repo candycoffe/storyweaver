@@ -11,6 +11,12 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 ## 1. 当前状态（最近更新 2026-12-07；下方标 12-09 的条目是当时的记录）
 
+- **真实 Provider 20-case 评测（2026-12-07，v1.22.0 上执行并留档）**：`eval_agent_cases.py --fixture xiangyang --real-provider`，报告 `backend/tests/eval/reports/agent-eval-20261207T070018Z.{md,json}`（`mode: real`）。
+  - **自动结构 20/20**；检索 110 条三层 100%（标准 40 / 难例 45 / 负例 25），关键漏召回 0%。
+  - 状态分布：13 completed / 5 waiting_for_user（按设计反问）/ 1 partial（预算用例）/ 1 cancelled（取消用例）。
+  - tokens：**465,830**（prompt 444,467 + completion 21,363），单例最大 53,378；远低于 40–100 万预估上沿。
+  - 只覆盖结束方式、Canon 写入边界、分支安全与工具错误；**文风、连续性、有用性仍待人工盲评**。
+  - 2026-12-05 那条 20/20 记录当时没留报告（`reports/` 里只有 fake）；本轮复跑后有可验证证据。两轮数字接近（最大 52,648 vs 53,378），说明当时很可能真跑过，但以报告为准。
 - **v1.22.0 · F1 正文生成尊重上下文策略（2026-12-07，已提交并打 tag）**：C1 之前只接到 Agent 草稿，正文生成一直没传 `ContextPolicy`——作者在清单里点「排除」不会改 prompt。
   - `ContentGenerateRequest` 加可选 `included_sources` / `excluded_sources` / `author_excludes`；`_content_policy()` 默认全来源 + 当前路径，与旧请求等价；非法来源 422 `CONTEXT_POLICY_INVALID`，不静默丢块。
   - **顺手修掉一个被掩盖的 bug**：`_POLICY_PARTS` 有 `setting_item`，但 `_SOURCE_CLASS` 没映射，而 `source_allowed()` 对未知类型一律拒绝——**Agent 草稿路径早就在静默丢人物卡**。补 `"setting_item": SOURCE_CANON`，注释也改成与实现一致。

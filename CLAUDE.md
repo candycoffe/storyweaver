@@ -219,6 +219,7 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
   - 前端预览弹窗的上下文清单可逐块「排除 / 恢复」，重新生成时带 `author_excludes`；重新生成后由后端 reason 接管，显示「作者排除」而不是「下次生效」。
   - 删掉 `services/local_edit.py` 的 `build_edit_context_note` 死函数（全仓无调用者；局部编辑的 prompt 本来只用选区与前后文，不装配台账）。
   - 验证：后端 **914 passed**（+6：默认保留人物卡、摘要/邻近章节排除、included 收窄、422、API 清单落到 reason）；前端 build 通过、lint 11 warning（基线持平）；E2E **20 spec / 519 断言**（新增 `content-policy-preview` 7 项）。
+  - 同版本内跑完**真实 Provider 20-case 评测**：报告 `backend/tests/eval/reports/agent-eval-20261207T070018Z.md`（`mode: real`）。自动结构 **20/20**、检索 110 条三层 100%、**465,830 tokens**（输入 444,467 / 输出 21,363，单例最大 53,378）。状态：13 completed / 5 waiting_for_user / 1 partial / 1 cancelled。只覆盖协议与安全结构，文学质量仍待盲评；此前的 20/20 记录没有报告佐证，以本轮为准。
 ## 协作规则
 
 - 版本号（2026-12-01 起）：当前 **v1.22.0**（四处 1.22.0：`pyproject.toml` / `uv.lock` / `package.json` / `openapi.json`；已提交并打 tag）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
