@@ -69,7 +69,7 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 安装后跑 `npm ls` 看 peer 警告；React 19 下优先升级库，不要直接 `--force`。
 
-## 当前进度（更新至 2026-12-01）
+## 当前进度（更新至 2026-12-07）
 
 - 设计说明完成 v0.1。
 - **W1 完成**：项目列表 / 设置 / 故事树可点；SQLite 7 张表；项目、树、节点、候选 mock API 打通；设定集 / 分镜 / 导出为标注 W3 的占位页。
@@ -184,7 +184,7 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
   - 前端 build/lint 通过（11 条 warning，基线持平）；E2E 新增 `e2e/specs/outline-template.cjs` **28 项**，**8 个 spec 全绿**。
   - 顺手修掉一条新增 warning：新建弹窗原来用 `react-hook-form` 的 `watch()`，被 `react(incompatible-library)` 标记，改成 `useWatch({ control, name })`，告警回到基线 11 条。
 
-- **v1.8.0 收尾（2026-12-06）**：§9.3 附件治理——参考图删除入口、孤儿附件「先预览、再确认」清理、删除项目连带收掉 `uploads/<project_id>/`（不动备份目录）；§3.3 节拍卡——先补方案数据契约（挂在节点上的场景/节拍清单，只规划、不进正文 prompt），再做后端 4 端点 + 节点详情 UI；上下文策略证据——实测 pin/exclude/来源过滤只改清单不改 prompt，且清单标记会被 `fit_context_user` 覆盖，修掉一条恒真断言并用 4 条 `xfail(strict=True)` 记录期望语义；**用户已决定：本期 C1 只做清单级审计，不让 prompt 尊重策略，「固定来源」UI 暂不补**。
+- **v1.8.0 收尾（2026-12-06）**：§9.3 附件治理——参考图删除入口、孤儿附件「先预览、再确认」清理、删除项目连带收掉 `uploads/<project_id>/`（不动备份目录）；§3.3 节拍卡——先补方案数据契约（挂在节点上的场景/节拍清单，只规划、不进正文 prompt），再做后端 4 端点 + 节点详情 UI；上下文策略证据——实测 pin/exclude/来源过滤只改清单不改 prompt，且清单标记会被 `fit_context_user` 覆盖，修掉一条恒真断言并用 4 条 `xfail(strict=True)` 记录期望语义；**当时（v1.8.0）决定本期 C1 只做清单级审计、「固定来源」UI 暂不补——该决定已在 v1.19.0 推翻：装配尊重策略（`_policy_allowed` 贯穿装配与 prompt），前端补「固定来源」chips**。
 - **v1.12.0–v1.17.0 · 方案剩余部分按计划推进（2026-12-06）**：五阶段计划的前四阶段已落地，每阶段提交 + 同名 tag。
   - **v1.12.0**：§3.9 逐段采纳（16 个未提交文件收口）；**v1.13.0**：R8 越界读按用户选择 A 落地——`read_source` / `get_project_snapshot` / `get_story_state` 越界仍返回内容但必须记 `warnings` 与 `data.cross_scope=true`，原 `xfail` 转正。
   - **v1.14.0**：§3.11 TXT/Markdown 导入（先预览章节映射再落库；不写版本、不排台账同步，并在响应与界面写明）。
@@ -213,9 +213,15 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
   - 提示词：固定「目标 1000–1800 字」换成「目标约 X–Y 字（与前几章体量相当）」，并补停手规则「写不到目标不要注水，超出只允许多节拍冲突」。`GenerationSettings` 新增 `length_mode` / `target_chars`。
   - 评测脚本新增 `--style-profile`（注入文风卡）、`--seed-summaries`（先给前文生成摘要，v1.19 的摘要装配才吃得到）、`--audit`（记录冲突与 lint，不改稿），并把三样输入写进稿件 JSON；评分说明加「填分前核对每行编号」。
   - 验证：后端 **908 passed / 0 xfailed**（本轮 +24：篇幅自适应 10、人物卡 + core 降级 5、语义新规则 3、卧床状态冲突 6）；前端 build 通过、lint 11 warning（基线持平）；E2E **19 spec / 512 断言**全绿。**未做**：生成后的篇幅软提示（要穿过质量门禁）、指代密度的纯规则版检查。
+- **v1.22.0 · F1 正文生成尊重上下文策略**：C1 之前只接到 Agent 草稿——`routers/tree.py` 调 `build_content_context` 一直没传 policy，作者排除在正文生成里不生效。
+  - `ContentGenerateRequest` 新增可选 `included_sources` / `excluded_sources` / `author_excludes`；`_content_policy()` 默认全来源 + 当前路径（与旧请求等价），非法来源 422 `CONTEXT_POLICY_INVALID`，不静默丢块。
+  - **修一个被掩盖的 bug**：`_POLICY_PARTS` 有 `setting_item`，但 `_SOURCE_CLASS` 没映射，而 `source_allowed()` 对未知类型一律拒绝——**Agent 草稿路径早就在静默丢人物卡**。补 `"setting_item": SOURCE_CANON`，并把注释改成与实现一致（未登记即拒绝，不是「视为 Canon」）。
+  - 前端预览弹窗的上下文清单可逐块「排除 / 恢复」，重新生成时带 `author_excludes`；重新生成后由后端 reason 接管，显示「作者排除」而不是「下次生效」。
+  - 删掉 `services/local_edit.py` 的 `build_edit_context_note` 死函数（全仓无调用者；局部编辑的 prompt 本来只用选区与前后文，不装配台账）。
+  - 验证：后端 **914 passed**（+6：默认保留人物卡、摘要/邻近章节排除、included 收窄、422、API 清单落到 reason）；前端 build 通过、lint 11 warning（基线持平）；E2E **20 spec / 519 断言**（新增 `content-policy-preview` 7 项）。
 ## 协作规则
 
-- 版本号（2026-12-01 起）：当前 **v1.21.0**（三处已同步 + `openapi.json` 已重生成；已提交并打 tag）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
+- 版本号（2026-12-01 起）：当前 **v1.22.0**（四处 1.22.0：`pyproject.toml` / `uv.lock` / `package.json` / `openapi.json`；已提交并打 tag）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
 - 版本轨迹：v1.1.0（分镜提示词/辅助建卡）→ v1.2.0（上下文契约统一 + Agent 快照 + 检索抽取 + 版本恢复）→ v1.3.0（方案续做 8 项：WAL、ContextPolicy、确定性检索、标注集扩容、快照保留、共享差异组件、草稿自动恢复、schema_version 迁移）→ v1.4.0（真实评测修复 + 留出法盲评素材：案例绑定校验、prompt v2 停止条件、`final_answer` 落库、预算校准、向阳 fixture/案例集、留出 fixture 与生成脚本）→ v1.5.0（方案 3.7 全文搜索与安全替换、3.11 完整项目备份与恢复：归档格式 1.0、临时库校验、ID/FK 全量 remap、覆盖前自动备份、执行队列不恢复运行态）→ v1.6.0（方案 3.9 局部 AI 编辑：字符偏移锚定选区、按构造保证选区外不变、上下文回显剥离、建议稿比例校验、共享 diff 双栏对照、乐观锁保存）→ v1.7.0（方案 3.10 作品库状态与标签：schema v4 加 `projects.status`/`tags_json`、筛选排序与全库口径计数、归档≠软删除、继续写作直达末章、删除需手输标题；3.8 专注模式与参考栏：只读参考栏、快捷键、窄屏抽屉；3.1 起步入口：schema v5 加 `work_type`/`guidance`、可选可跳过、首次进入提示；E2E 脚本入库）→ v1.8.0（盲评材料打包与 α 统计：去标签随机编号、前情提要同源校验、序数度量 α 与优先级判读、空表拒收；3.3 可选大纲模板：四模板、可改可删、已有大纲只追加不覆盖、短篇不拆章）→ v1.9.0（3.3 节拍卡：`beat_cards` 表、4 个作者端点 + 生成/应用/重排三个 AI 与顺序端点、节点详情两行卡片、AI 生成先预览再应用、md/JSON/交接包三处导出、窄侧栏 280px 适配；顺带修掉正文字段按钮行的既有横向溢出）→ **v1.10.0**（3.2 灵感花园：`inspiration_cards` 表、灵感卡 CRUD/归档/行内编辑、随机组合不调模型不写库、向导问答短篇 5 问长篇 6 问可全跳过、AI 前提候选只预览、前提 → 故事事实六字段草稿复用既有逐字段预览、覆盖作者原文前先确认）→ **v1.11.0**（3.4 长篇故事线只读视图：一个端点复用大纲/路径/台账，不推断时间线，跨分支条目按 `on_path` 标注而非删除，状态分「已确认/推断」「真实关系/演戏中」「计划/已埋」，大纲覆盖面板与 32 条滚动、窄屏列表；步骤条 9 → 10）→ **v1.12.0**（3.9 逐段采纳：原文与建议按空行分段配对、逐段勾选、用后端返回的偏移重拼；有未保存修改时要求先保存——否则偏移错位且其它改动会被静默覆盖）→ **v1.13.0**（R8：三个只读工具按 `policy.all_path_ids()` 判定越界，越界读允许但 `warnings` 必须写明章节与 node_id，`data.cross_scope=true`，与 `search_story` 同口径）→ **v1.14.0**（3.11 外部稿件导入：TXT/Markdown 先预览章节映射再落库，切章规则/截断/编码都留痕；不写版本、不排台账同步）→ **v1.15.0**（C2 章节摘要后端：`node_summaries` 表、按正文 hash 复用、正文一变即 stale、长度分档）→ **v1.16.0**（C2 前端与检索接入：故事线三态徽标、节点详情生成区、检索命中带摘要与状态）。
 - 用户确认后才 commit；未确认的改动留在工作区。
 - 动手前先读设计说明；先给计划，确认后再改代码。

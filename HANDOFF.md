@@ -11,6 +11,12 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 ## 1. 当前状态（最近更新 2026-12-07；下方标 12-09 的条目是当时的记录）
 
+- **v1.22.0 · F1 正文生成尊重上下文策略（2026-12-07，已提交并打 tag）**：C1 之前只接到 Agent 草稿，正文生成一直没传 `ContextPolicy`——作者在清单里点「排除」不会改 prompt。
+  - `ContentGenerateRequest` 加可选 `included_sources` / `excluded_sources` / `author_excludes`；`_content_policy()` 默认全来源 + 当前路径，与旧请求等价；非法来源 422 `CONTEXT_POLICY_INVALID`，不静默丢块。
+  - **顺手修掉一个被掩盖的 bug**：`_POLICY_PARTS` 有 `setting_item`，但 `_SOURCE_CLASS` 没映射，而 `source_allowed()` 对未知类型一律拒绝——**Agent 草稿路径早就在静默丢人物卡**。补 `"setting_item": SOURCE_CANON`，注释也改成与实现一致。
+  - 前端预览弹窗的上下文清单可逐块「排除 / 恢复」，重新生成带 `author_excludes`；重新生成后由后端 reason 接管，显示「作者排除」而不是「下次生效」。
+  - 删掉 `local_edit.build_edit_context_note` 死函数（全仓无调用者；局部编辑本来只吃选区与前后文）。
+  - 验证：后端 **914 passed / 1 skipped**（+6）；前端 build 通过、lint 11 warning（基线持平）；E2E **20 spec / 519 断言**（新增 `content-policy-preview` 7 项）。
 - **v1.21.0 · 首轮盲评问题解决（2026-12-07，已提交并打 tag）**：诊断与方案见 `docs/首轮盲评问题解决报告.md`。
   - **起因**：首轮盲评只收到 1 份（n=1，算不出 α），但那一份暴露了三个**产品真缺位**（与评测材料无关，任何作者都会遇到）+ 一份**材料缺陷清单**。
   - **篇幅自适应**：`llm/length_target.py`——目标 = 最近 5 章字数**中位数** × 粒度倍率（概述 0.5–0.7 / 场景 0.8–1.2 / 混合 0.7–1.0），下限 250 字、上限 2×，无前文回退原档位；提示词里的固定「目标 1000–1800 字」换成「目标约 X–Y 字（与前几章体量相当）」+ 停手规则「写不到目标不要注水」。**起因**：首轮三份稿被要求 1000–1800 字，而作者前 3 章是 430/752/647 字（14 章中位数 666），稿子 1197/1519/2554 字，评分者判「啰嗦、无进展」——注水是命令逼出来的。
@@ -58,8 +64,8 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - **两处用例判据写错**（不是 Agent 错）：`retrieve-detail-01` 是检索问答，`create_proposal` 不是正确收尾，`final` 才是；`ambiguity-01` 原写「确认与白头男人的关系」，但原文三句话已说清是伯父，不存在歧义——改为「在告别段落用她的名字呼唤她」，而正典明确她**没有名字**（「没有这个必要」/「取不了」），Agent 正确反问并给出三个可选方案。目标章节改由案例字段 `target_chapter` 显式声明，不再按 id 特判。
   - 结果：**自动结构 20/20**，检索 110 条三层 100%（标准 40 / 难例 45 / 负例 25），关键漏召回 0%；tokens 中位 21,991 / 最大 52,648（旧上限 45,000 会砍掉 3 例），决策中位 6 / 最大 9，工具中位 5 / 最大 8；12 例真实产出提案。
 
-- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **908 passed / 1 skipped / 0 xfailed**（v1.21.0 实测；本轮新增 24 条：篇幅自适应 10、人物卡 + core 降级 5、语义新规则 3、卧床状态冲突 6），1 条既有 Starlette/httpx 弃用 warning。
-- **浏览器 E2E**：`e2e/` 下 **19 个 spec、512 项断言**，v1.21.0 实测全绿（fake provider + 临时库；`node e2e/run-all.cjs`，需先 `pnpm build`）。
+- **后端**：`cd D:\故事编织机\backend && uv run pytest -q` → **914 passed / 1 skipped / 0 xfailed**（v1.22.0 实测；本轮 +6：默认保留人物卡、摘要/邻近章节排除、included 收窄、422、API 清单落到 reason），1 条既有 Starlette/httpx 弃用 warning。
+- **浏览器 E2E**：`e2e/` 下 **20 个 spec、519 项断言**，v1.22.0 实测全绿（fake provider + 临时库；`node e2e/run-all.cjs`，需先 `pnpm build`）。
 - **2026-12-06 3.11 完整备份与恢复（v1.5.0）**：从导出页可以下载一个能真正恢复的归档，也能把它恢复回来；与「交接包」明确分成两件事。
   - **归档格式**：`manifest.json` + `data/<table>.jsonl` + `attachments/<相对路径>`，`archive_version = "1.0"`。manifest 带 `format` / `schema_version` / `app_version` / `exported_at` / 逐表 `rows`+`checksum`+`columns` / `omitted_tables` / 附件统计。表清单**冻结**在 `PROJECT_TABLES`（21 张），不随 `Base.metadata` 自动扩大（有测试断言顺序等于 `sorted_tables`），新表必须显式登记，否则备份会静默漏数据。
   - **校验顺序**：checksum 在 ID remap **之前**比对。恢复会把所有主键换新，remap 后 hash 必然不同，比对只能发生在写入前。
@@ -236,7 +242,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - **预算数值只是起点**：14 轮 / 12 万 token 来自 20 例实测（最大 52,648 token / 9 决策 / 8 工具），样本量小、单一故事、单一模型。换更长章节或别的模型需重新校准，别把这三项当成上限的「正确值」。
   - **`target_chapter` 是新增的案例字段**：目前只有 3 条用例用到。它取代了原先按 case id 特判目标章节的写法（那正是 `ambiguity-01` 目标与 goal 对不上的原因），但其余用例仍依赖 `project.active_node_id`，多分支故事下语义会变。
   - 方案 C2（提案 diff）、C3（handoff 载荷重排）、C5（跨 Run 摘要）**未实施**；原方案 S0–S5 只落地 S1 的版本恢复与版本比较，S2 起未动。
-  - 上下文检查面板与 Agent 面板都已提供 pin/exclude 与 scope 控件（`agent-panel.tsx` 折叠区）；正文预览弹窗仍只有清单展示，**未提供**"手动排除某块再重生成"的入口（后端 `excluded_block_ids` 与 ContextPolicy 均已就绪）。**2026-12-06 实测：pin/exclude 与来源硬过滤都只改清单、不改发给模型的 prompt，而且清单标记还会被 `fit_context_user` 覆盖回「已注入」**（探针实测 + 4 条 `xfail(strict=True)` 记录期望语义），详见 `交接.md` R1。**用户已决定：本期只做清单级审计，不让 prompt 尊重策略，「固定来源」UI 暂不补。**
+  - 上下文检查面板与 Agent 面板都已提供 pin/exclude 与 scope 控件（`agent-panel.tsx` 折叠区）；正文预览弹窗仍只有清单展示，**未提供**"手动排除某块再重生成"的入口（后端 `excluded_block_ids` 与 ContextPolicy 均已就绪）。**2026-12-06 实测：pin/exclude 与来源硬过滤都只改清单、不改发给模型的 prompt，而且清单标记还会被 `fit_context_user` 覆盖回「已注入」**（探针实测 + 4 条 `xfail(strict=True)` 记录期望语义），详见 `交接.md` R1。**（v1.19.0 已推翻）当时决定本期只做清单级审计、「固定来源」UI 暂不补；v1.19.0 已让装配尊重策略并补上「固定来源」chips**（见 `交接.md` R1）。
   - 难例是**确定性 LIKE 检索**下的难例，不代表向量/混合检索表现。
   - 版本列表仍是 `MAX_REVISIONS=10`（评审 B1 的"被快照/提案引用的 revision 钉住"未做，仍可能删掉提案引用的版本）；版本比较未跑浏览器 E2E。
   - `agent_context_snapshots` 与 `AgentProposal` 未建立外键关联，只能靠 `context_fingerprint` 对齐。
@@ -253,7 +259,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 - retcon 用 `NarrativeFact` 落地，subject 是「故事事实·字段标签」、predicate 是「设定」；这是实现偏差，后续可考虑独立表/字段。
 - 12.11 完整方向链路浏览器 E2E 未跑（收尾 E2E 已覆盖补丁未落地三选一）。
 - 跨请求延迟重试队列不做（本地单用户）；gate 进度不是服务端事件。
-- 工作区：最新 tag 为 **`v1.21.0`**（版本号三处 1.21.0、schema v5）。更早的历史记录：**`v1.12.0`**（四次拆分提交后打：`feat` 核心功能 → `feat(eval)` 盲评与评测 → `test(e2e)` 浏览器回归 → `docs(policy)` 策略证据与文档）。未入库的本机产物只有：第二轮候选稿（`holdout_drafts/C1b*.json`）、`style_profile_xiangyang.json`、`docs/实施进展.html` / `.png`。`research/` 与早期循环脚本已移出存档（2026-12-02）；节点删除/启动清理孤儿 marker 暂无日志。
+- 工作区：最新 tag 为 **`v1.22.0`**（版本号四处 1.22.0、schema v5）。更早的历史记录：**`v1.12.0`**（四次拆分提交后打：`feat` 核心功能 → `feat(eval)` 盲评与评测 → `test(e2e)` 浏览器回归 → `docs(policy)` 策略证据与文档）。未入库的本机产物只有：第二轮候选稿（`holdout_drafts/C1b*.json`）、`style_profile_xiangyang.json`、`docs/实施进展.html` / `.png`。`research/` 与早期循环脚本已移出存档（2026-12-02）；节点删除/启动清理孤儿 marker 暂无日志。
 - 正文保存时**不**检查故事事实（这是用户明确要求忽略的），不要自行加回。
 - **大纲（12.14，2026-11-30）**：真实模型只采样 1 次（2 次调用），候选 3 条全部 `stay`、未观察到 `advance`——「当前条写完是否自动进入下一条」需要多写几章后复测；防卡住提示的阈值 `OUTLINE_STALL_NODE_COUNT=3` 未校准；一个已写章节只能归属一条大纲（模型把一章分给两条时只保留第一条）；第二版未做：续写大纲、自动检查偏离、导出带大纲、每分支一份大纲；大纲页未做移动端与超长大纲（>30 条）的浏览器测试。
 
@@ -315,7 +321,7 @@ cd D:\故事编织机\frontend && pnpm build && pnpm lint
 已完成（2026-12-09，v1.7.0 **已提交**，并入 v1.8.0 tag）：方案 3.7 搜索替换、3.11 备份恢复、3.9 局部 AI 编辑、3.10 作品库状态标签、3.8 专注模式参考栏、3.1 起步入口；E2E 脚本入库并扩到 7 spec / 208 项。
 已完成（2026-12-06，v1.12.0–v1.17.0 **已提交并打 tag**）：§3.9 逐段采纳、R8 越界读（选 A：允许但记 warning）、§3.11 TXT/Markdown 导入、C2 章节摘要（后端 + 故事线/检索）、C3 快照 diff 与跨 Run 交接摘要；E2E 扩到 16 spec / 477 项。
 已完成（2026-12-09，v1.8.0 **已提交并打 tag**）：盲评材料打包与 α 统计（`build_blind_packet.py` / `analyze_blind_scores.py`，3 份评分包已生成在 `backend/tests/eval/盲评包/`）、3.3 大纲模板（四套，纯前端）；E2E 扩到 11 spec / 324 项；§9.3 附件治理（R6/R7）、§3.3 节拍卡手写链路、C1/R8 执行级证据。
-已完成（2026-12-06/07，v1.18.0–v1.21.0 **已提交并打 tag**）：§3.9 诊断模式与提案可见、C1/C2/C3 收口、导入纳入台账、篇幅自适应与人物卡进正文；E2E 到 19 spec / 512 项。当前顺序：
+已完成（2026-12-06/07，v1.18.0–v1.22.0 **已提交并打 tag**）：§3.9 诊断模式与提案可见、C1/C2/C3 收口、导入纳入台账、篇幅自适应与人物卡进正文、正文生成尊重上下文策略；E2E 到 20 spec / 519 项。当前顺序：
 
 1. ~~**确认后 commit + 打 tag**~~：**已完成（2026-12-06，用户确认）**——四次拆分提交并打 `v1.8.0` tag；三处版本号 1.8.0（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json`），`openapi.json` 已重生成。
 2. **把盲评发出去**：材料已备好（`backend/tests/eval/盲评包/`，3 份，各自独立编号），只差人。找 3 位朋友按 `评分者NN/评分说明.md` 打分，取回 `评分表.csv` 覆盖后跑 `uv run python scripts/analyze_blind_scores.py`。这是从 v1.2.0 起一直挂着的验收项，**我无法独立完成**（只有 1 名评分者就是自评）。
