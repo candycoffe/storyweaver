@@ -3,7 +3,7 @@
 > 版本：1.1（评审修订版）  
 > 日期：2026-12-05  
 > 范围：基于当前代码、既有产品建议与 Agent 上下文 GitHub 调研，制定可分期验收的实施计划。  
-> 参考：[Agent 上下文管理 GitHub 调研](../research/agent上下文管理-GitHub调研-2026-12-05.md)、[Agent 化改造方案](Agent化改造方案.md)、[Agent 化实施状态](Agent化实施状态.md)。
+> 参考：[Agent 上下文管理 GitHub 调研](../research/agent上下文管理-GitHub调研-2026-12-05.md)、[Agent 化改造方案](Agent化改造方案.md)、[Agent 化实施状态（2026-12-05 历史快照）](Agent化实施状态.md)；**当前进展以 [交接](../交接.md) 为准**。
 
 ## 实施进展总览（图示）
 
@@ -149,8 +149,8 @@ flowchart LR
 | 正文编辑 | 全篇阅读、单章编辑、手动保存和离开提醒 | 自动草稿恢复（**v1.3.0 已落地**）、专注与参考栏（**v1.7.0 已落地**） |
 | 版本 | 最近 10 版数据与 API 已有 | 版本浏览、差异、复制和安全恢复界面（**v1.3.0 已落地**；「复制片段」未做） |
 | 检索 | Agent 有限定路径的关键词检索，含历史版本 | 作者可用的全文检索/安全替换（**v1.5.0 已落地**）；上下文检索评测（**C4 已落地，长篇集已实测**） |
-| 质量 | 已有冲突、lint、语义体检、AI 预览 | 按编辑目标组织检查与局部修改（**v1.6.0 / v1.12.0 已落地**：局部编辑 + 逐段采纳）；Agent 提案打通与诊断模式未做 |
-| Agent | 正文续写纵切、Run/步骤/提案/来源已实现；当前 ContextPack 与 Agent context 有两条装配路径 | 统一 ContextBlock/Assembler，快照和来源可见（**C1 已落地**；「固定来源」UI 未做），按评测扩展检索 |
+| 质量 | 已有冲突、lint、语义体检、AI 预览 | 按编辑目标组织检查与局部修改（**v1.6.0 / v1.12.0 已落地**：局部编辑 + 逐段采纳；**v1.18.0 已落地**：诊断模式 + 节点详情提案区） |
+| Agent | 正文续写纵切、Run/步骤/提案/来源已实现；当前 ContextPack 与 Agent context 有两条装配路径 | 统一 ContextBlock/Assembler，快照和来源可见（**C1 已落地**；v1.19.0 起装配尊重策略，含「固定来源」chips），按评测扩展检索 |
 | 导出 | Markdown、JSON、交接 ZIP，面向当前路径 | 新增完整项目归档与导入恢复（**备份恢复 v1.5.0、TXT/Markdown 导入 v1.14.0 均已落地**），不与交接包混淆 |
 | 项目列表 | 新建、打开、删除，显示节点/镜头数和更新时间 | 状态、标签、筛选、继续上次创作（**v1.7.0 已落地**） |
 
@@ -596,12 +596,12 @@ RAG 是 L1/L2 的取证机制，不是独立的故事记忆系统。检索只提
 - **依赖：** C0、现有 Agent Run/提案接口。
 - **验收：** 同一来源的 ID/hash 可回查；错误分支和过期事实无法被 pin 后绕过硬过滤；恢复 Run 使用相同 snapshot；P0/P1 块数量和 hash 在快照前后一致；P2 降级必须在 Manifest 写明 reason。
 
-- **实施状态（v1.2.0 / v1.3.0）：契约、快照与检查面板已落地；「固定来源」只做了一半。**
+- **实施状态（v1.2.0 / v1.3.0 / v1.19.0）：契约、快照、检查面板与「固定来源」均已落地。**
   - 统一契约：`llm/context_manifest.py` 的 ContextBlock/Manifest（内容 hash、source refs、revision、分支/路径、included/dropped/truncated 与稳定 reason code）；`agent/schemas.py` 的 ContextPolicy（scope 默认 `target_path`、allowed_sources、`author_pins` / `author_excludes`）。
   - 快照：`models.AgentContextSnapshot` + `services/snapshot_retention.py`——每快照来源摘录累计 ≤64 KiB，超限标 `excerpt_incomplete`；元数据保留 90 天后降为 hash-only（清空摘录、manifest 一行不动），被引用的 revision 被滚动清理后展示「原版本已过保留窗口」。
   - 面板：`components/agent/context-snapshot-panel.tsx` 展示本次读取范围、来源版本、是否过期、被排除项，与草稿预览共用同一份清单渲染。
-  - **未做**：`author_pins` 全链路（schema → `routers/agent.py` → `context_manifest.py` → `api/agent.ts`）都在，但 `components/agent/agent-panel.tsx` 只传 `authorExcludes`——验收要求「固定**或**排除」，「固定」这一半用户够不着。另外 `agent/context.py` 仍是 `context_fingerprint` 的唯一实现，尚未降为纯兼容适配。
-  - **2026-12-06 实测（执行级证据）：pin/exclude 与来源硬过滤目前只改清单，不改发给模型的 prompt；连清单标记本身也会被覆盖。** 用探针同时量了「装配刚结束（before）」与「`fit_context_user` 之后（after）」两边：
+  - **v1.19.0 补齐（原文记为「未做」）**：`author_pins` 全链路（schema → `routers/agent.py` → `context_manifest.py` → `api/agent.ts`）之外，`components/agent/agent-panel.tsx` 已把 `authorPins` 传给 Run（第 193 行），「本次读取范围」里有「固定来源」chips——验收要求「固定**或**排除」两半都用户可达。仍未做：`agent/context.py` 仍是 `context_fingerprint` 的唯一实现，尚未降为纯兼容适配（见 D7）。
+  - **2026-12-06 实测（执行级证据；以下为 v1.19.0 之前的代码状态，保留备查）：pin/exclude 与来源硬过滤当时只改清单，不改发给模型的 prompt；连清单标记本身也会被覆盖。** 用探针同时量了「装配刚结束（before）」与「`fit_context_user` 之后（after）」两边：
     - `author_excludes=["adjacent_chapters"]`：`before` 块被标成 `excluded_by_author`、文本清空；但**章节正文仍在 user 里**，`after` 块被重新标成「已注入」（`dropped=False`）、文本填回，reason 与 dropped 自相矛盾。
     - `author_pins=["adjacent_chapters"]`（预算不足时）：`before` 块虽被 pin 恢复成「已注入」，但文本在装配阶段就已为空（预算裁剪先把内容丢了），`after` 又被标回 `dropped_by_budget`——**pin 救不回内容**。
     - 来源硬过滤（`included_sources=["canon"]`）：邻近章节、大纲、参考材料在清单里都被标成 `out_of_policy_scope`，但三者的正文**全都还在 prompt 里**。
@@ -616,7 +616,7 @@ RAG 是 L1/L2 的取证机制，不是独立的故事记忆系统。检索只提
     - **P0 任务块不受策略控制**：`current_node` / `intent` 是「写什么」，不是「读什么材料」，排除它们等于让模型不知道自己该做什么；`apply_policy` 之后会显式恢复它们，避免清单出现同样的漂移。
     - **pin 的语义**：只覆盖「预算不够」，绕不过来源硬过滤；顶穿预算时如实标 `degraded`。
     - 前端：「本次读取范围」里新增一排「固定来源」chips（与排除同一组 id，互斥时排除优先），两个按钮各有独立的 aria-label 便于测试与读屏。
-    - 要让策略真正生效，需要让 prompt 装配尊重策略（`build_user_for` / `fit_context_user` 按 policy 决定 `keep` 与 `include_settings`，并让清单与 user 同源）。这会改动正文生成、润色、局部编辑与 Agent 共用的核心路径，属于设计级变更，需先决策。
+    - **当时的结论**：要让策略真正生效，需要让 prompt 装配尊重策略（`build_user_for` / `fit_context_user` 按 policy 决定 `keep` 与 `include_settings`，并让清单与 user 同源）；这会改动正文生成、润色、局部编辑与 Agent 共用的核心路径，属于设计级变更，需先决策。**v1.19.0 已按此落地**（见上「决策修正」），本段保留为决策前的原始记录。
 
 #### C2：章节状态摘要与渐进披露（8–12 PD，P1，M3）
 
