@@ -21,7 +21,6 @@ from dataclasses import dataclass, field
 from sqlalchemy.orm import Session
 
 from app.errors import AppError
-from app.llm.context_pack import build_content_context
 from app.models import Node, Project
 from app.schemas import GenerationMeta
 from app.services.content_generation import generate_once
@@ -303,22 +302,6 @@ def run_local_edit(
         echoed_context=echoed,
         segments=build_segments(content[start:end], suggestion),
     )
-
-
-def build_edit_context_note(session: Session, project: Project, node: Node) -> str:
-    """给前端显示的上下文摘要（可选）。
-
-    局部编辑同样受台账/设定约束，但作者关心的是「这次改动有没有踩设定」，
-    不是完整清单；这里只回报块数量，供预览卡角标使用。
-    """
-    context = build_content_context(
-        session=session,
-        project=project,
-        node=node,
-        active_path=[node],
-        mode="polish",
-    )
-    return f"{len(context.blocks)} 个上下文块"
 
 # --- 诊断模式（方案 §3.9「先让作者选诊断/改写」） ---------------------------
 

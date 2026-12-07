@@ -3042,6 +3042,12 @@ export interface components {
             ledger_patch?: components["schemas"]["LedgerPatch"] | null;
             /** Request Id */
             request_id?: string | null;
+            /** Included Sources */
+            included_sources?: string[] | null;
+            /** Excluded Sources */
+            excluded_sources?: string[] | null;
+            /** Author Excludes */
+            author_excludes?: string[] | null;
         };
         /**
          * ContextBlockRead

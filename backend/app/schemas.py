@@ -332,6 +332,12 @@ class ContentGenerateRequest(BaseModel):
     ledger_patch: LedgerPatch | None = None
     # 3a：前端生成请求 id；取消时调用 /ai-cancel/{request_id}。
     request_id: str | None = Field(default=None, max_length=64)
+    # F1：本次生成可显式收窄上下文来源。不传 = 全来源，行为与旧版一致。
+    # 值必须是 context_manifest.ALL_SOURCES 里的类别；非法值会被策略校验拒绝。
+    included_sources: list[str] | None = None
+    excluded_sources: list[str] | None = None
+    # 按块 id 排除（如 "adjacent_chapters"）；排除优先于固定。
+    author_excludes: list[str] | None = None
 
 
 class ContentAuditRequest(BaseModel):

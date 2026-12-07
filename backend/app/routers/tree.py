@@ -26,6 +26,7 @@ from app.llm.context import (
     build_content_directions_prompt,
     build_opening_candidates_prompt,
 )
+from app.llm.context_manifest import ALL_SOURCES, ContextPolicy, SCOPE_TARGET_PATH
 from app.llm.context_pack import (
     ContentContext,
     build_content_context,
@@ -266,6 +267,38 @@ def _semantic_check(
     ).review
 
 
+def _content_policy(
+    project: Project,
+    node: Node,
+    active_path: list[Node],
+    payload: ContentGenerateRequest,
+) -> ContextPolicy:
+    """本次正文生成的上下文策略。
+
+    默认全来源 + 只读当前路径，与「没有策略」等价，所以旧请求行为不变。
+    只有作者显式传 included/excluded/author_excludes 时才收窄；非法值在这里
+    就报 422，而不是装配完静默丢块。
+    """
+    policy = ContextPolicy(
+        project_id=project.id,
+        target_node_id=node.id,
+        path_ids=[item.id for item in active_path],
+        scope=SCOPE_TARGET_PATH,
+        included_sources=(
+            list(payload.included_sources)
+            if payload.included_sources is not None
+            else list(ALL_SOURCES)
+        ),
+        excluded_sources=list(payload.excluded_sources or []),
+        author_excludes=list(payload.author_excludes or []),
+    )
+    try:
+        policy.validate()
+    except ValueError as exc:
+        raise AppError(422, "CONTEXT_POLICY_INVALID", str(exc)) from exc
+    return policy
+
+
 def _run_content_pipeline(
     *,
     project: Project,
@@ -312,6 +345,7 @@ def _run_content_pipeline(
         relaxed_rule_ids=payload.relaxed_rule_ids,
         settings=payload.settings,
         overlay=overlay,
+        policy=_content_policy(project, node, active_path, payload),
     )
     base_contract = compile_style_contract(project)
     contract = relax_contract(base_contract, payload.relaxed_rule_ids)

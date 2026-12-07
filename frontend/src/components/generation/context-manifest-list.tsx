@@ -82,7 +82,15 @@ interface ContextManifestListProps {
   /** 是否默认展开来源引用；快照页展开，预览弹窗收起。 */
   defaultShowRefs?: boolean
   className?: string
+  /** F1：作者排除/恢复某块；不传则不显示操作（快照页只读）。 */
+  onExclude?: (block: ContextBlock) => void
+  onRestore?: (blockId: string) => void
+  excludedIds?: string[]
 }
+
+// P0 任务块由后端强制注入（策略管「读什么材料」，不管「写什么」），
+// 给它们显示「排除」只会让人以为点了有用。
+const UNFILTERABLE_BLOCKS = new Set(['current_node', 'intent'])
 
 /**
  * 统一的上下文清单渲染：正文预览与 Agent 快照共用。
@@ -95,6 +103,9 @@ export function ContextManifestList({
   blocks,
   defaultShowRefs = false,
   className,
+  onExclude,
+  onRestore,
+  excludedIds = [],
 }: ContextManifestListProps) {
   const [showRefs, setShowRefs] = useState(defaultShowRefs)
   const [expanded, setExpanded] = useState<string | null>(null)
@@ -146,6 +157,8 @@ export function ContextManifestList({
       <ul className="space-y-1">
         {blocks.map((block) => {
           const tone = blockTone(block)
+          // 已勾选但还没重新生成：标「下次生效」；重新生成后由后端 reason 接管。
+          const pendingExclude = excludedIds.includes(block.id) && !block.dropped
           const isOpen = expanded === block.id
           const hasDetail =
             Boolean(block.source_refs?.length) ||
@@ -182,13 +195,19 @@ export function ContextManifestList({
                 <span className="font-mono text-[11px] text-muted-foreground">
                   P{block.priority}
                 </span>
-                <span className={cn(block.dropped && 'line-through decoration-1')}>
+                <span
+                  className={cn(
+                    (block.dropped || pendingExclude) && 'line-through decoration-1',
+                  )}
+                >
                   {block.label}
                 </span>
                 <Badge variant="outline" className="font-normal">
                   {kindLabel(block.kind)}
                 </Badge>
-                <Badge variant={TONE_BADGE[tone]}>{reasonLabel(block.reason)}</Badge>
+                <Badge variant={pendingExclude ? 'warning' : TONE_BADGE[tone]}>
+                  {pendingExclude ? '已排除 · 下次生效' : reasonLabel(block.reason)}
+                </Badge>
                 {block.temporary ? (
                   <Badge variant="warning">临时</Badge>
                 ) : null}
@@ -203,6 +222,23 @@ export function ContextManifestList({
                     </>
                   )}
                 </span>
+                {excludedIds.includes(block.id) ? (
+                  <button
+                    type="button"
+                    className="rounded px-1.5 py-0.5 text-[11px] text-primary underline-offset-2 hover:underline"
+                    onClick={() => onRestore?.(block.id)}
+                  >
+                    恢复
+                  </button>
+                ) : onExclude && !block.dropped && !UNFILTERABLE_BLOCKS.has(block.id) ? (
+                  <button
+                    type="button"
+                    className="rounded px-1.5 py-0.5 text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                    onClick={() => onExclude(block)}
+                  >
+                    排除
+                  </button>
+                ) : null}
               </div>
 
               {isOpen ? (

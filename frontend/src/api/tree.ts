@@ -217,6 +217,7 @@ function contentBody(
   relaxedRuleIds?: string[],
   ledgerPatch?: LedgerPatch | null,
   requestId?: string,
+  authorExcludes?: string[],
 ): string {
   return JSON.stringify({
     instruction: instruction?.trim() || null,
@@ -226,6 +227,8 @@ function contentBody(
     settings,
     ...(ledgerPatch ? { ledger_patch: ledgerPatch } : {}),
     ...(requestId ? { request_id: requestId } : {}),
+    // F1：作者在预览里排除的块；空数组不发，保持旧请求体不变。
+    ...(authorExcludes?.length ? { author_excludes: authorExcludes } : {}),
   })
 }
 
@@ -239,6 +242,8 @@ interface ContentPreviewVariables {
   relaxedRuleIds?: string[]
   ledgerPatch?: LedgerPatch | null
   requestId?: string
+  /** F1：本次预览要排除的上下文块 id；只在用户显式排除时传。 */
+  authorExcludes?: string[]
   signal?: AbortSignal
 }
 
@@ -258,6 +263,7 @@ export function usePreviewNodeContent() {
       relaxedRuleIds,
       ledgerPatch,
       requestId,
+      authorExcludes,
       signal,
     }: ContentPreviewVariables) =>
       apiFetch<NodeContent>(`/nodes/${nodeId}/content:${mode}`, {
@@ -270,6 +276,7 @@ export function usePreviewNodeContent() {
           relaxedRuleIds,
           ledgerPatch,
           requestId,
+          authorExcludes,
         ),
         signal,
       }),

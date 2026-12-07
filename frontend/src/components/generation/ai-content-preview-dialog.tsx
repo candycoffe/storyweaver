@@ -115,6 +115,8 @@ function PreviewSession({
   const [draft, setDraft] = useState('')
   const [lastBrief, setLastBrief] =
     useState<ContentDirectionConfirmPayload | null>(null)
+  // F1：作者在清单里排除的块；下一次生成才生效，所以不在点击时立刻重跑。
+  const [authorExcludes, setAuthorExcludes] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
   const requestRef = useRef<{
     id: string
@@ -193,6 +195,7 @@ function PreviewSession({
         relaxedRuleIds: payload.relaxedRuleIds,
         ledgerPatch: payload.ledgerPatch,
         requestId: request.id,
+        authorExcludes,
         signal: request.controller.signal,
       })
       if (request.controller.signal.aborted || seqRef.current !== request.seq) {
@@ -388,12 +391,75 @@ function PreviewSession({
           <SemanticAuditPanel quality={quality} />
 
           {result.contextManifest && result.contextManifest.length > 0 ? (
-            <details className="rounded-md border bg-muted/20 p-3">
+            <details
+              className="rounded-md border bg-muted/20 p-3"
+              open={authorExcludes.length > 0}
+            >
               <summary className="cursor-pointer text-sm font-medium">
                 上下文清单
+                {authorExcludes.length > 0
+                  ? ` · 已排除 ${authorExcludes.length} 块（下次生成生效）`
+                  : ''}
               </summary>
+              {authorExcludes.length > 0 ? (
+                <div className="mt-2 flex flex-wrap items-center gap-2 rounded border border-warning/35 bg-warning-soft/40 px-2 py-1.5 text-xs">
+                  <span className="min-w-0">
+                    已排除：
+                    {authorExcludes
+                      .map(
+                        (id) =>
+                          result.contextManifest?.find((block) => block.id === id)
+                            ?.label ?? id,
+                      )
+                      .join('、')}
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="ml-auto"
+                    disabled={preview.isPending}
+                    onClick={() =>
+                      void handleGenerate(
+                        lastBrief ?? {
+                          direction: '',
+                          relaxedRuleIds: [],
+                          ledgerPatch: null,
+                          patchHash: null,
+                        },
+                      )
+                    }
+                  >
+                    {preview.isPending ? (
+                      <Loader2 className="animate-spin" aria-hidden="true" />
+                    ) : (
+                      <RefreshCw aria-hidden="true" />
+                    )}
+                    按当前排除重新生成
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setAuthorExcludes([])}
+                  >
+                    清除
+                  </Button>
+                </div>
+              ) : null}
               <div className="mt-2">
-                <ContextManifestList blocks={result.contextManifest} />
+                <ContextManifestList
+                  blocks={result.contextManifest}
+                  excludedIds={authorExcludes}
+                  onExclude={(block) =>
+                    setAuthorExcludes((prev) =>
+                      prev.includes(block.id) ? prev : [...prev, block.id],
+                    )
+                  }
+                  onRestore={(blockId) =>
+                    setAuthorExcludes((prev) => prev.filter((id) => id !== blockId))
+                  }
+                />
               </div>
             </details>
           ) : null}

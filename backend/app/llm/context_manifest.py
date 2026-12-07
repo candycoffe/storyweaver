@@ -158,8 +158,8 @@ ALL_SOURCES: tuple[str, ...] = (
 )
 
 # 块的 `source_type` 是具体实体（node/project/narrative_fact…），策略声明的
-# 是来源类别。这里做一次显式归一化：没列出的实体类型视为 Canon，因为
-# 装配层只会产出这些已知实体；未知类型不会被默认放行。
+# 是来源类别。这里做一次显式归一化；没列出的实体类型返回 None，由
+# `source_allowed()` 一律拒绝——装配层新增块时必须在这里登记，否则默认被挡。
 _SOURCE_CLASS: dict[str, str] = {
     "project": SOURCE_CANON,
     "story_bible": SOURCE_CANON,
@@ -170,6 +170,8 @@ _SOURCE_CLASS: dict[str, str] = {
     "character_relation": SOURCE_CANON,
     "narrative_event": SOURCE_CANON,
     "ledger_patch": SOURCE_CANON,
+    # 人物/场景/道具设定卡：属于故事设定（canon），不是分镜层的视觉参数。
+    "setting_item": SOURCE_CANON,
     "outline_item": SOURCE_OUTLINE,
     "outline_items": SOURCE_OUTLINE,
     "generation_settings": SOURCE_SETTINGS,
