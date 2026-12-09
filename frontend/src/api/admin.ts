@@ -44,6 +44,37 @@ export interface AdminSite {
   guest_enabled: boolean
 }
 
+export interface AdminMetrics {
+  process: {
+    pid: number
+    started_at: string
+    uptime_seconds: number
+    requests_total: number
+    server_errors: number
+    sample_size: number
+    p50_ms: number | null
+    p95_ms: number | null
+  }
+  llm: {
+    window_hours: number
+    calls: number
+    succeeded: number
+    failed: number
+    prompt_tokens: number
+    completion_tokens: number
+    cost_estimate: number
+    latency_p50_ms: number | null
+    latency_p95_ms: number | null
+  }
+  ledger_jobs: {
+    pending: number
+    running: number
+    failed: number
+    partial: number
+    succeeded: number
+  }
+}
+
 const key = ['admin'] as const
 
 export function useAdminOverview() {
@@ -123,6 +154,14 @@ export function useAdminDeleteProject() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: key })
     },
+  })
+}
+
+export function useAdminMetrics() {
+  return useQuery({
+    queryKey: [...key, 'metrics'],
+    queryFn: () => apiFetch<AdminMetrics>('/admin/metrics'),
+    staleTime: 0,
   })
 }
 

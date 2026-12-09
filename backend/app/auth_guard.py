@@ -28,6 +28,11 @@ session_factory = SessionLocal
 
 _PUBLIC_PATHS = {
     "/api/v1/health",
+    "/api/v1/health/live",
+    "/api/v1/health/ready",
+    # Prometheus 抓取不带 Cookie，端点用静态 Bearer token 自己把关；
+    # 未配置 token 时返回 404。
+    "/api/v1/metrics",
     "/api/v1/config",
     "/api/v1/style-options",
     "/api/v1/openapi.json",

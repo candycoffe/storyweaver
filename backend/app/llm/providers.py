@@ -127,11 +127,16 @@ class FakeProvider:
             if selected is not None
             else f"【假模型】{user.strip()[:240]}"
         )
+        # 间隔可配：测试保持 4ms；压测拉到 25ms 模拟真实模型的吐字节奏。
+        from app.config import get_settings
+
+        delay_seconds = max(0, int(get_settings().fake_stream_chunk_delay_ms)) / 1000
         for start in range(0, len(text), 12):
             if should_stop is not None and should_stop():
                 raise AppError(499, "AI_CANCELLED", "生成已取消", False)
             on_delta(text[start : start + 12])
-            time.sleep(0.004)
+            if delay_seconds:
+                time.sleep(delay_seconds)
         return LLMResult(
             text=text,
             model=self.model,

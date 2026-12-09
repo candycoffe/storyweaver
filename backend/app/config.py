@@ -19,6 +19,11 @@ class Settings(BaseSettings):
     )
 
     database_url: str = f"sqlite:///{_DEFAULT_DB_PATH.as_posix()}"
+    # 连接池：SSE 长连接在整个生成期间占住一个连接，池上限小于并发数时
+    # 请求会在 QueuePool 上排队直到 30s 超时（压测里 20 并发就复现了）。
+    # 默认 10+20，单机小站够用；按需在 .env 调大。
+    db_pool_size: int = 10
+    db_pool_max_overflow: int = 20
 
     # W2：模型 provider。默认 fake，避免测试/本地误触发真实计费。
     llm_provider: str = "fake"
@@ -43,6 +48,8 @@ class Settings(BaseSettings):
     polish_chunk_overlap_chars: int = 200
     # 台账同步：卡死看门狗、并发上限、任务保留天数。
     ledger_sync_stale_seconds: int = 300
+    # 拆镜任务：单批 deadline 900s + 60s 宽限；启动恢复只重置超过它的任务。
+    shot_plan_stale_seconds: int = 960
     ledger_sync_watchdog_interval_seconds: int = 60
     ledger_sync_max_concurrency: int = 2
     ledger_sync_retention_days: int = 30
@@ -67,6 +74,13 @@ class Settings(BaseSettings):
     agent_transcript_max_chars: int = 60000
     agent_transcript_max_bytes: int = 240000
     upload_dir: str = str(_BACKEND_DIR / "data" / "uploads")
+    # 访问日志：每个请求一行 JSON（request id / 状态 / 耗时 / 项目）。
+    # 不记 query string 与请求体；本机调试嫌吵时可设 false。
+    access_log_enabled: bool = True
+    # fake provider 的流式块间隔。默认 4ms（测试够用且快）；压测时调大到
+    # 25ms 左右，模拟真实模型「一块一块往外吐」的节奏，否则几十毫秒就出完，
+    # 并发上限与排队时间根本测不出来。
+    fake_stream_chunk_delay_ms: int = 4
 
     # --- V2 多用户 ---
     # local：单用户本地模式（无登录，行为与 V1 完全一致，测试与
@@ -75,6 +89,12 @@ class Settings(BaseSettings):
     auth_mode: str = "local"
     # 会话有效期；每次请求命中时刷新 last_seen_at，过期行按需清理。
     session_ttl_days: int = 30
+    # Cookie 是否只走 HTTPS。公网（nginx + HTTPS）设 true；本地 http://
+    # 必须保持 false，否则浏览器不回传会话，登录会「成功但仍是游客」。
+    auth_cookie_secure: bool = False
+    # Prometheus 抓取端点 /api/v1/metrics 的静态 Bearer token。
+    # 不配就返回 404（端点等于不存在），避免公网泄露内部指标。
+    metrics_token: str | None = None
     # multi_user 首次启动、库里没有任何管理员时，用它创建管理员账号。
     # 服务器可以在 .env 里覆盖；默认值只用于本地验收。
     admin_username: str = "admin"

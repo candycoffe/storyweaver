@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "2.0.0"
+    "version": "2.1.0"
   },
   "paths": {
     "/api/v1/auth/site": {
@@ -181,6 +181,28 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/OverviewRead"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/metrics": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Metrics",
+        "description": "运行状态：本进程请求指标 + 最近 24 小时模型调用 + 台账任务队列。\n\n计算在 services/runtime_metrics 里；Prometheus 端点复用同一份，避免\n「24 小时窗口 / 分位算法」两处各写一遍后漂移。",
+        "operationId": "metrics_api_v1_admin_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsRead"
                 }
               }
             }
@@ -7205,7 +7227,7 @@
     "/api/v1/health": {
       "get": {
         "summary": "Health",
-        "description": "健康检查。",
+        "description": "存活检查（兼容旧路径）：进程能响应即 200，不碰数据库。",
         "operationId": "health_api_v1_health_get",
         "responses": {
           "200": {
@@ -7219,6 +7241,46 @@
                   "type": "object",
                   "title": "Response Health Api V1 Health Get"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/live": {
+      "get": {
+        "summary": "Health Live",
+        "description": "存活检查：只证明进程还能响应。",
+        "operationId": "health_live_api_v1_health_live_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Live Api V1 Health Live Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health/ready": {
+      "get": {
+        "summary": "Health Ready",
+        "description": "就绪检查：数据库、schema 版本、上传目录三项全过才 200。",
+        "operationId": "health_ready_api_v1_health_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           }
@@ -10698,6 +10760,106 @@
         "title": "InspirationUpdate",
         "description": "改一张卡；只传要改的字段。`source` 不能改。"
       },
+      "JobMetricsRead": {
+        "properties": {
+          "pending": {
+            "type": "integer",
+            "title": "Pending"
+          },
+          "running": {
+            "type": "integer",
+            "title": "Running"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "partial": {
+            "type": "integer",
+            "title": "Partial"
+          },
+          "succeeded": {
+            "type": "integer",
+            "title": "Succeeded"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pending",
+          "running",
+          "failed",
+          "partial",
+          "succeeded"
+        ],
+        "title": "JobMetricsRead"
+      },
+      "LLMMetricsRead": {
+        "properties": {
+          "window_hours": {
+            "type": "integer",
+            "title": "Window Hours"
+          },
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          },
+          "succeeded": {
+            "type": "integer",
+            "title": "Succeeded"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "prompt_tokens": {
+            "type": "integer",
+            "title": "Prompt Tokens"
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "title": "Completion Tokens"
+          },
+          "cost_estimate": {
+            "type": "number",
+            "title": "Cost Estimate"
+          },
+          "latency_p50_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency P50 Ms"
+          },
+          "latency_p95_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency P95 Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "window_hours",
+          "calls",
+          "succeeded",
+          "failed",
+          "prompt_tokens",
+          "completion_tokens",
+          "cost_estimate",
+          "latency_p50_ms",
+          "latency_p95_ms"
+        ],
+        "title": "LLMMetricsRead"
+      },
       "LedgerEventRead": {
         "properties": {
           "id": {
@@ -12089,6 +12251,27 @@
           "payload"
         ],
         "title": "MessageRead"
+      },
+      "MetricsRead": {
+        "properties": {
+          "process": {
+            "$ref": "#/components/schemas/ProcessMetricsRead"
+          },
+          "llm": {
+            "$ref": "#/components/schemas/LLMMetricsRead"
+          },
+          "ledger_jobs": {
+            "$ref": "#/components/schemas/JobMetricsRead"
+          }
+        },
+        "type": "object",
+        "required": [
+          "process",
+          "llm",
+          "ledger_jobs"
+        ],
+        "title": "MetricsRead",
+        "description": "管理页「运行状态」。进程内指标与模型调用分开看。"
       },
       "NarrationRewriteRequest": {
         "properties": {
@@ -13511,6 +13694,68 @@
         },
         "type": "object",
         "title": "PremiseGenerateRequest"
+      },
+      "ProcessMetricsRead": {
+        "properties": {
+          "pid": {
+            "type": "integer",
+            "title": "Pid"
+          },
+          "started_at": {
+            "type": "string",
+            "title": "Started At"
+          },
+          "uptime_seconds": {
+            "type": "integer",
+            "title": "Uptime Seconds"
+          },
+          "requests_total": {
+            "type": "integer",
+            "title": "Requests Total"
+          },
+          "server_errors": {
+            "type": "integer",
+            "title": "Server Errors"
+          },
+          "sample_size": {
+            "type": "integer",
+            "title": "Sample Size"
+          },
+          "p50_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P50 Ms"
+          },
+          "p95_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "P95 Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pid",
+          "started_at",
+          "uptime_seconds",
+          "requests_total",
+          "server_errors",
+          "sample_size",
+          "p50_ms",
+          "p95_ms"
+        ],
+        "title": "ProcessMetricsRead"
       },
       "ProjectCreate": {
         "properties": {

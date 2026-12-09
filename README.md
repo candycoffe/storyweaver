@@ -10,7 +10,7 @@ V2 补上两块：**多用户账号与管理员页**，以及**正文起草 / �
 
 线上演示：https://cuijincheng.cn/loom/ （`multi_user`，需要登录或游客进入）
 
-## 现在能做什么（v2.0.0）
+## 现在能做什么（v2.1.0）
 
 按一条真实工作流走，10 个工作流页面，加上登录与站点管理：
 
@@ -52,23 +52,33 @@ V2 补上两块：**多用户账号与管理员页**，以及**正文起草 / �
 
 | 项 | 结果 |
 |---|---|
-| 后端 | `cd backend && uv run pytest -q` → **929 passed / 1 skipped** |
-| 浏览器回归 | `e2e/` 下 **21 个 spec**（fake provider + 临时库）；本轮复核 `accounts` 19/19、`content-policy-preview` 8/8 |
+| 后端 | `cd backend && uv run pytest -q` → **953 passed / 1 skipped** |
+| 浏览器回归 | `e2e/` 下 **21 个 spec**（fake provider + 临时库）；本轮复核 `accounts` 21/21、`content-policy-preview` 8/8 |
+| 前端单测 | `cd frontend && pnpm test` → **23 passed**（SSE 跨 chunk 解析 / 行级 diff / 字数口径） |
+| 接口契约 | `pnpm gen:api` 连跑两次输出 hash 一致；CI 用 `git diff --exit-code` 卡住漂移 |
+| 并发压测 | 读 ~100–200 req/s；SSE 首字 p95 **5.0 s**（AI 上限 2）/ **1.1 s**（上限 8）；20 并发 0 错误；见 `docs/性能压测-2026-12-10.md` |
+| 监控 | `/api/v1/metrics`（Bearer token，未配置则 404）+ 5 条告警规则；见 `docs/监控告警.md` |
+| 检索对照 | 词法向量基线：标准 100% / 难例 95.6% / 负例 0%（tau=0）；见 `docs/检索对照实验.md` |
+| 多进程 | 2 个真实进程共享库：`ai_max=1` 时并发 3.46 s ≈ 2×单次；跨进程取消 0.57 s；见 `docs/多进程实测-2026-12-10.md` |
 | 前端 | `pnpm build` 通过；`pnpm lint` 0 error / 11 warning |
-| 数据库 | schema **v6**；项目表随归档冻结 |
+| 数据库 | schema **v8**；项目表随归档冻结 |
 | 线上 | `multi_user`；起草首段 0.50s、润色首段 0.49s（真实 DeepSeek + nginx） |
+
+CI 分两条：`.github/workflows/ci.yml`（push / PR：pytest、前端单测与 build、OpenAPI 漂移）；`.github/workflows/e2e.yml`（每天北京时间 03:00 + 手动触发，跑全套 21 个 spec，用 fake provider 与临时库）。
 
 **未完成（影响结论，不影响功能）**：真人文学盲评。其材料（3 份独立编号的评分包 + α 统计脚本）已备好，只差 3 位评分者打分。真实 Provider 20-case 已于 2026-12-07 执行并留档（`mode: real`，20/20，465,830 tokens），但它只证明协议与安全结构；文风、连续性、有用性仍未评。
 
 ## 已知限制
 
 - 单 worker + SQLite；进程内 AI 信号量、取消注册表与后台执行器都假设单进程。
+- SSE 长连接在整个生成期间占住一个数据库连接（池默认 10+20）；并发超过池上限会排队而不是报错，但延迟会显著变长。
 - 线上演示使用平台共享 DeepSeek Key，未做按用户配额；请自行控制访问范围。
-- 图片级权限未做：`/uploads/<project_id>/` 仍是公开静态缓存。
+- `auth_mode=local` 下 `/uploads/` 是公开静态目录；`multi_user` 已由归属守卫按项目拦截（越权 404）。
 - 长文分段润色只显示状态，不逐段输出；Agent Run 仍是后台执行 + 轮询，未流式。
-- 前端是单包（约 1.2 MB），没有按路由拆包；10+ 节点时画布初始取景需要平移。
+- 首屏 JS 约 327 kB（gzip 101 kB）；树页（React Flow）按需加载约 296 kB。10+ 节点时画布初始取景仍需平移。
 - 导入不写历史版本（导入是初始状态，不是「作者保存过的历史」）；导出预览是纯文本。
 - 没有邮箱验证 / 找回密码；管理员重置密码是唯一找回路径。
+- 观测是**单进程**口径：进程内请求计数与延迟分位只统计本进程；跨进程的模型延迟与成本看 `llm_calls`（管理页「运行状态」的 24 小时窗口）。
 
 ## 技术栈
 
@@ -76,7 +86,7 @@ V2 补上两块：**多用户账号与管理员页**，以及**正文起草 / �
 - 后端：FastAPI + SQLite（SQLAlchemy）· 统一错误码 · pytest
 - 模型：DeepSeek（provider 可换；测试默认 `fake`，不联网、不花钱）
 - 流式：SSE（`text/event-stream`）+ fetch ReadableStream
-- 回归：Playwright（浏览器 spec 自己起临时后端 + 临时库）
+- 回归：Playwright（浏览器 spec 自己起临时后端 + 临时库）· vitest（纯逻辑单测，node 环境）
 
 ## 快速开始
 
@@ -114,6 +124,9 @@ pnpm dev
 
 ```ini
 STORYWEAVER_AUTH_MODE=multi_user
+STORYWEAVER_AUTH_COOKIE_SECURE=true
+# 可选：配置后 /api/v1/metrics 才能被 Prometheus 抓取
+STORYWEAVER_METRICS_TOKEN=换成一串随机值
 STORYWEAVER_ADMIN_USERNAME=你的管理员用户名
 STORYWEAVER_ADMIN_PASSWORD=你的管理员密码
 STORYWEAVER_LLM_PROVIDER=deepseek
@@ -127,6 +140,13 @@ STORYWEAVER_DEEPSEEK_API_KEY=sk-...
 
 ## 文档
 
+- [项目卡](./docs/项目卡.md) —— 一页版：问题、三个决策、量化结果、边界
+- [监控告警](./docs/监控告警.md) —— /api/v1/metrics 的指标清单、Prometheus 抓取与 5 条告警规则
+- [检索对照实验](./docs/检索对照实验.md) —— 词法向量基线 vs 结构化检索：召回追平、负例 0%、2 条关键漏召回
+- [多进程实测](./docs/多进程实测-2026-12-10.md) —— 两个真实进程共享一个库：槽位串行、跨进程取消 0.57 s
+- [2.1.0 部署清单](./docs/2.1.0部署清单.md) —— 增量部署步骤、验收命令与回滚
+- [演示脚本](./docs/演示脚本.md) —— 5/10 分钟逐段画面与讲法、追问答法、演示前检查
+- [多进程边界](./docs/多进程边界.md) —— 为什么只能单 worker、会坏在哪、改造顺序
 - [交接说明](./交接.md) —— 历史实施记录与决策依据
 - [会话交接](./HANDOFF.md) —— 当前状态、风险与下一步
 - [多用户与账号](./docs/多用户与账号方案.md) —— 账号、游客、管理员页与部署开关

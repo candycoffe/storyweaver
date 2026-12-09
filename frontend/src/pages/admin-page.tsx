@@ -13,6 +13,7 @@ import { Link } from 'react-router-dom'
 
 import {
   useAdminDeleteProject,
+  useAdminMetrics,
   useAdminOverview,
   useAdminProjects,
   useAdminSite,
@@ -44,6 +45,33 @@ const dateFormatter = new Intl.DateTimeFormat('zh-CN', {
   day: '2-digit',
 })
 
+const dateTimeFormatter = new Intl.DateTimeFormat('zh-CN', {
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+})
+
+const countFormatter = new Intl.NumberFormat('zh-CN')
+
+function formatDateTime(value: string): string {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : dateTimeFormatter.format(date)
+}
+
+function formatDuration(seconds: number): string {
+  if (seconds < 60) return seconds + ' 秒'
+  if (seconds < 3600) return Math.floor(seconds / 60) + ' 分'
+  const hours = Math.floor(seconds / 3600)
+  const minutes = Math.floor((seconds % 3600) / 60)
+  if (hours < 24) return minutes ? hours + ' 时 ' + minutes + ' 分' : hours + ' 时'
+  return Math.floor(hours / 24) + ' 天 ' + (hours % 24) + ' 时'
+}
+
+function formatMs(value: number | null): string {
+  return value === null ? '—' : value + ' ms'
+}
+
 function formatDate(value: string | null): string {
   if (!value) return '—'
   const date = new Date(value)
@@ -56,7 +84,7 @@ const ROLE_LABEL: Record<string, string> = {
   guest: '游客',
 }
 
-type Tab = 'users' | 'projects' | 'site'
+type Tab = 'users' | 'projects' | 'metrics' | 'site'
 
 /** 管理页：所有账号、所有项目、站点开关。仅管理员可见。 */
 export function AdminPage() {
@@ -113,6 +141,7 @@ export function AdminPage() {
             [
               ['users', '账号'],
               ['projects', '全部项目'],
+              ['metrics', '运行状态'],
               ['site', '站点设置'],
             ] as const
           ).map(([value, label]) => (
@@ -129,6 +158,7 @@ export function AdminPage() {
         </div>
         {tab === 'users' ? <UsersPanel /> : null}
         {tab === 'projects' ? <ProjectsPanel /> : null}
+        {tab === 'metrics' ? <MetricsPanel /> : null}
         {tab === 'site' ? <SitePanel /> : null}
       </main>
     </div>
@@ -167,6 +197,99 @@ function Overview() {
       <Stat label="项目" value={data.projects_total} />
       <Stat label="节点" value={data.nodes_total} />
       <Stat label="分镜" value={data.shots_total} />
+    </div>
+  )
+}
+
+function MetricsPanel() {
+  const metrics = useAdminMetrics()
+
+  if (metrics.isPending) {
+    return (
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 aria-hidden="true" className="size-4 animate-spin" />
+        读取运行状态…
+      </div>
+    )
+  }
+  if (metrics.error) {
+    return (
+      <p className="text-xs text-destructive">
+        {readableError(metrics.error, '读取运行状态失败')}
+      </p>
+    )
+  }
+  const data = metrics.data
+  if (!data) return null
+  const { process: proc, llm, ledger_jobs: jobs } = data
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <span>
+          PID {proc.pid} · 启动于 {formatDateTime(proc.started_at)} · 已运行{' '}
+          {formatDuration(proc.uptime_seconds)}
+        </span>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-2 text-xs"
+          onClick={() => metrics.refetch()}
+        >
+          <RefreshCw aria-hidden="true" />
+          刷新
+        </Button>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>本进程</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+            <Stat label="请求数" value={countFormatter.format(proc.requests_total)} />
+            <Stat label="5xx" value={countFormatter.format(proc.server_errors)} />
+            <Stat label="p50" value={formatMs(proc.p50_ms)} />
+            <Stat label="p95" value={formatMs(proc.p95_ms)} />
+            <Stat label="样本" value={countFormatter.format(proc.sample_size)} />
+            <Stat label="运行时长" value={formatDuration(proc.uptime_seconds)} />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>模型调用 · 最近 {llm.window_hours} 小时</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+            <Stat label="调用" value={countFormatter.format(llm.calls)} />
+            <Stat label="成功" value={countFormatter.format(llm.succeeded)} />
+            <Stat label="失败" value={countFormatter.format(llm.failed)} />
+            <Stat label="p50" value={formatMs(llm.latency_p50_ms)} />
+            <Stat label="p95" value={formatMs(llm.latency_p95_ms)} />
+            <Stat
+              label="tokens"
+              value={countFormatter.format(llm.prompt_tokens + llm.completion_tokens)}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>台账同步任务</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+            <Stat label="待处理" value={countFormatter.format(jobs.pending)} />
+            <Stat label="运行中" value={countFormatter.format(jobs.running)} />
+            <Stat label="失败" value={countFormatter.format(jobs.failed)} />
+            <Stat label="部分成功" value={countFormatter.format(jobs.partial)} />
+            <Stat label="已完成" value={countFormatter.format(jobs.succeeded)} />
+          </div>
+        </CardContent>
+      </Card>
     </div>
   )
 }

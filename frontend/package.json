@@ -1,13 +1,15 @@
 {
   "name": "frontend",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "gen:api": "uv run --directory ../backend python -m scripts.dump_openapi ../frontend/openapi.json && openapi-typescript openapi.json -o src/api/schema.d.ts",
     "lint": "oxlint",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -36,6 +38,7 @@
     "openapi-typescript": "^7.13.0",
     "oxlint": "^1.90.0",
     "typescript": "~5.9.3",
-    "vite": "^8.3.6"
+    "vite": "^8.3.6",
+    "vitest": "^5.1.2"
   }
 }

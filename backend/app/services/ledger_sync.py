@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from sqlalchemy import delete, func, literal_column, select
+from sqlalchemy import delete, func, literal_column, select, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -304,10 +304,19 @@ def recover_interrupted_jobs(session: Session) -> list[str]:
     attempts 已达上限的任务直接 failed，不再无限补跑；同时清理孤儿补丁标记。
     """
     now = utc_now_iso()
+    stale_before = datetime.now(timezone.utc) - timedelta(
+        seconds=max(1, int(get_settings().ledger_sync_stale_seconds))
+    )
     interrupted = session.scalars(
         select(LedgerSyncJob).where(LedgerSyncJob.status == "running")
     ).all()
     for job in interrupted:
+        # 只看心跳/启动时间：created_at 是「建任务」的时间，不代表有人持有；
+        # 用它兜底会把「刚建好、还在队列里」的 running 误判成新鲜。
+        stamp = _parse_iso(job.heartbeat_at or job.started_at)
+        if stamp is not None and stamp > stale_before:
+            # 心跳还新鲜：另一个进程正在跑，启动恢复不能抢。
+            continue
         if int(job.attempts or 0) >= MAX_SYNC_ATTEMPTS:
             _finish(
                 job,
@@ -520,10 +529,40 @@ def run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
         _mark_unexpected_failure(job_id, session_factory, exc)
 
 
+def _claim_job(session: Session, job_id: str) -> bool:
+    """原子认领：只有把 pending 改成 running 的那个进程能执行。
+
+    多 worker 部署时，两个进程会同时看到同一条 pending。「先读再判断」在
+    提交前有窗口，会把同一章提取两遍（双份 llm_calls、双份台账写入）；
+    这里用一条 UPDATE 的 rowcount 做裁决，谁改到 1 行谁执行。
+    """
+    now = utc_now_iso()
+    result = session.execute(
+        update(LedgerSyncJob)
+        .where(
+            LedgerSyncJob.id == job_id,
+            LedgerSyncJob.status == "pending",
+        )
+        .values(
+            status="running",
+            next_retry_at=None,
+            # 重试时保留第一次进入 running 的时间，与旧 _touch 的语义一致。
+            started_at=func.coalesce(LedgerSyncJob.started_at, now),
+            heartbeat_at=now,
+        )
+    )
+    claimed = result.rowcount == 1
+    session.commit()
+    return claimed
+
+
 def _run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
     with session_factory() as session:
+        # 先认领再干活：认领失败说明另一个进程已经接手，直接退出。
+        if not _claim_job(session, job_id):
+            return
         job = session.get(LedgerSyncJob, job_id)
-        if job is None or job.status != "pending":
+        if job is None:  # 认领成功却读不到只可能是数据被并发删除，防御
             return
 
         node = session.get(Node, job.node_id)
@@ -557,10 +596,7 @@ def _run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
             session.commit()
             return
 
-        job.status = "running"
-        job.next_retry_at = None
-        _touch(job, started=True)
-        session.commit()
+        # 状态与 started_at 已在 _claim_job 里原子写入，这里不再重复提交。
 
         error: AppError | None = None
         try:

@@ -1,50 +1,151 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
 
 import { ROUTER_BASENAME } from '@/lib/base-path'
-import { AdminPage } from '@/pages/admin-page'
-import { BiblePage } from '@/pages/bible-page'
-import { ExportPage } from '@/pages/export-page'
-import { LedgerPage } from '@/pages/ledger-page'
-import { LoginPage } from '@/pages/login-page'
-import { ManuscriptPage } from '@/pages/manuscript-page'
-import { NotFoundPage } from '@/pages/not-found-page'
-import { OutlinePage } from '@/pages/outline-page'
-import { ProjectListPage } from '@/pages/project-list-page'
-import { SearchPage } from '@/pages/search-page'
-import { SetupPage } from '@/pages/setup-page'
-import { ShotsPage } from '@/pages/shots-page'
-import { StorylinePage } from '@/pages/storyline-page'
-import { TreePage } from '@/pages/tree-page'
 
 import { AppShell } from './app-shell'
 import { GuardedLayout } from './guarded-layout'
+import {
+  AdminPage,
+  BiblePage,
+  ExportPage,
+  LedgerPage,
+  LoginPage,
+  ManuscriptPage,
+  NotFoundPage,
+  OutlinePage,
+  Page,
+  ProjectListPage,
+  SearchPage,
+  SetupPage,
+  ShotsPage,
+  StorylinePage,
+  TreePage,
+} from './lazy-pages'
 
 export const router = createBrowserRouter(
   [
-    { path: '/login', element: <LoginPage /> },
+    {
+      path: '/login',
+      element: (
+        <Page>
+          <LoginPage />
+        </Page>
+      ),
+    },
     {
       element: <GuardedLayout />,
       children: [
-        { path: '/', element: <ProjectListPage /> },
+        {
+          path: '/',
+          element: (
+            <Page>
+              <ProjectListPage />
+            </Page>
+          ),
+        },
         {
           path: '/projects/:projectId',
           element: <AppShell />,
           children: [
             { index: true, element: <Navigate to="setup" replace /> },
-            { path: 'setup', element: <SetupPage /> },
-            { path: 'outline', element: <OutlinePage /> },
-            { path: 'tree', element: <TreePage /> },
-            { path: 'manuscript', element: <ManuscriptPage /> },
-            { path: 'ledger', element: <LedgerPage /> },
-            { path: 'search', element: <SearchPage /> },
-            { path: 'storyline', element: <StorylinePage /> },
-            { path: 'bible', element: <BiblePage /> },
-            { path: 'shots', element: <ShotsPage /> },
-            { path: 'export', element: <ExportPage /> },
+            {
+              path: 'setup',
+              element: (
+                <Page>
+                  <SetupPage />
+                </Page>
+              ),
+            },
+            {
+              path: 'outline',
+              element: (
+                <Page>
+                  <OutlinePage />
+                </Page>
+              ),
+            },
+            {
+              path: 'tree',
+              element: (
+                <Page>
+                  <TreePage />
+                </Page>
+              ),
+            },
+            {
+              path: 'manuscript',
+              element: (
+                <Page>
+                  <ManuscriptPage />
+                </Page>
+              ),
+            },
+            {
+              path: 'ledger',
+              element: (
+                <Page>
+                  <LedgerPage />
+                </Page>
+              ),
+            },
+            {
+              path: 'search',
+              element: (
+                <Page>
+                  <SearchPage />
+                </Page>
+              ),
+            },
+            {
+              path: 'storyline',
+              element: (
+                <Page>
+                  <StorylinePage />
+                </Page>
+              ),
+            },
+            {
+              path: 'bible',
+              element: (
+                <Page>
+                  <BiblePage />
+                </Page>
+              ),
+            },
+            {
+              path: 'shots',
+              element: (
+                <Page>
+                  <ShotsPage />
+                </Page>
+              ),
+            },
+            {
+              path: 'export',
+              element: (
+                <Page>
+                  <ExportPage />
+                </Page>
+              ),
+            },
           ],
         },
-        { path: '/admin', element: <AdminPage /> },
-        { path: '*', element: <NotFoundPage /> },
+        {
+          path: '/admin',
+          element: (
+            <Page>
+              <AdminPage />
+            </Page>
+          ),
+        },
+        {
+          path: '*',
+          element: (
+            <Page>
+              <NotFoundPage />
+            </Page>
+          ),
+        },
       ],
     },
   ],

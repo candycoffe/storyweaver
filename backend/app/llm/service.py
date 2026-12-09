@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import threading
 import time
 from collections.abc import Callable
 from typing import Any
@@ -14,22 +13,9 @@ from app.config import get_settings
 from app.errors import AppError
 from app.llm.base import LLMProvider, LLMResult
 from app.models import LLMCall
+from app.services import ai_slots
 
 MAX_ATTEMPTS = 2
-
-# 进程内 AI 调用并发上限：避免多个长请求同时占满模型额度/线程。
-_AI_SEMAPHORE: threading.BoundedSemaphore | None = None
-_AI_SEMAPHORE_LOCK = threading.Lock()
-
-
-def _ai_semaphore() -> threading.BoundedSemaphore:
-    global _AI_SEMAPHORE
-    with _AI_SEMAPHORE_LOCK:
-        if _AI_SEMAPHORE is None:
-            _AI_SEMAPHORE = threading.BoundedSemaphore(
-                max(1, int(get_settings().ai_max_concurrency))
-            )
-        return _AI_SEMAPHORE
 
 
 def parse_json_text(text: str) -> Any:
@@ -86,25 +72,19 @@ class LLMService:
 
     def _acquire_slot(self) -> None:
         self._check_deadline()
-        semaphore = _ai_semaphore()
         if self.deadline is None:
-            acquired = semaphore.acquire()
-        else:
-            remaining = max(0.0, self.deadline - time.monotonic())
-            if remaining <= 0:
-                self._check_deadline()
-            acquired = semaphore.acquire(timeout=remaining)
-        if not acquired:
+            self._slot_token = ai_slots.acquire()
+            return
+        remaining = max(0.0, self.deadline - time.monotonic())
+        if remaining <= 0:
             self._check_deadline()
-            raise AppError(
-                503,
-                "AI_BUSY",
-                "模型调用排队超时，请稍后重试",
-                True,
-            )
+        # 超时由 ai_slots 抛 AI_BUSY（可重试）；这里只把剩余时间传下去。
+        self._slot_token = ai_slots.acquire(remaining)
 
     def _release_slot(self) -> None:
-        _ai_semaphore().release()
+        token = getattr(self, "_slot_token", None)
+        self._slot_token = None
+        ai_slots.release(token)
 
     def _log(
         self,

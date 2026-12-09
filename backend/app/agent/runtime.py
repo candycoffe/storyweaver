@@ -70,11 +70,21 @@ def load_prompt() -> tuple[str, str]:
 
 
 def recover_interrupted_runs(session: Session) -> list[str]:
-    """把中断的 running 标 partial；queued 重新排队。"""
+    """把中断的 running 标 partial；心跳还新鲜的留给它的持有者。"""
+    from app.config import get_settings
+
+    stale_before = datetime.now(timezone.utc) - timedelta(
+        seconds=max(1, int(get_settings().agent_run_stale_seconds))
+    )
     interrupted = session.scalars(
         select(AgentRun).where(AgentRun.status == "running")
     ).all()
     for run in interrupted:
+        # 只看心跳/启动时间；updated_at 可能因为别的字段更新而变新。
+        stamp = _parse_iso(run.heartbeat_at or run.started_at)
+        if stamp is not None and stamp > stale_before:
+            # 另一个 worker 正在跑这个 Run，启动恢复不能把它标 partial。
+            continue
         run.status = "partial"
         run.error_code = "AGENT_INTERRUPTED"
         run.error_message = "服务中断，已保留最后完成的步骤"

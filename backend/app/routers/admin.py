@@ -17,11 +17,17 @@ from app.db import get_db
 from app.deps import require_admin
 from app.errors import AppError
 from app.models import Node, Project, Shot, User
-from app.services import accounts, attachments
+from app.services import accounts, attachments, runtime_metrics
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/admin", tags=["admin"])
+# 管理员鉴权挂在 router 上，而不是逐个端点声明：漏一个就是「所有人可读」。
+# auth_guard 对 /api/v1/admin/ 是直接放行的，所以这里是唯一的把关点。
+router = APIRouter(
+    prefix="/admin",
+    tags=["admin"],
+    dependencies=[Depends(require_admin)],
+)
 
 
 class OverviewRead(BaseModel):
@@ -85,6 +91,45 @@ class SiteSettingsUpdate(BaseModel):
     guest_enabled: bool | None = None
 
 
+class ProcessMetricsRead(BaseModel):
+    pid: int
+    started_at: str
+    uptime_seconds: int
+    requests_total: int
+    server_errors: int
+    sample_size: int
+    p50_ms: int | None
+    p95_ms: int | None
+
+
+class LLMMetricsRead(BaseModel):
+    window_hours: int
+    calls: int
+    succeeded: int
+    failed: int
+    prompt_tokens: int
+    completion_tokens: int
+    cost_estimate: float
+    latency_p50_ms: int | None
+    latency_p95_ms: int | None
+
+
+class JobMetricsRead(BaseModel):
+    pending: int
+    running: int
+    failed: int
+    partial: int
+    succeeded: int
+
+
+class MetricsRead(BaseModel):
+    """管理页「运行状态」。进程内指标与模型调用分开看。"""
+
+    process: ProcessMetricsRead
+    llm: LLMMetricsRead
+    ledger_jobs: JobMetricsRead
+
+
 def _count(session: Session, model: type, *where: object) -> int:
     stmt = select(func.count()).select_from(model)
     for clause in where:
@@ -105,6 +150,21 @@ def overview(session: Session = Depends(get_db)) -> OverviewRead:
         nodes_total=_count(session, Node),
         shots_total=_count(session, Shot),
         site_title=str(info["site_title"]),
+    )
+
+
+@router.get("/metrics", response_model=MetricsRead)
+def metrics(session: Session = Depends(get_db)) -> MetricsRead:
+    """运行状态：本进程请求指标 + 最近 24 小时模型调用 + 台账任务队列。
+
+    计算在 services/runtime_metrics 里；Prometheus 端点复用同一份，避免
+    「24 小时窗口 / 分位算法」两处各写一遍后漂移。
+    """
+    data = runtime_metrics.collect(session)
+    return MetricsRead(
+        process=ProcessMetricsRead(**data["process"]),
+        llm=LLMMetricsRead(**data["llm"]),
+        ledger_jobs=JobMetricsRead(**data["ledger_jobs"]),
     )
 
 

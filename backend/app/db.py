@@ -29,7 +29,16 @@ def create_engine_for(url: str) -> Engine:
         _prepare_sqlite_path(url)
 
     connect_args: dict[str, Any] = {"check_same_thread": False} if is_sqlite else {}
-    engine = create_engine(url, connect_args=connect_args)
+    # 连接池参数只对真正的连接池生效：内存库走 SingletonThreadPool，
+    # 传 pool_size/max_overflow 会直接报参数错误。
+    pool_kwargs: dict[str, Any] = {}
+    if ":memory:" not in url and "mode=memory" not in url:
+        settings = get_settings()
+        pool_kwargs = {
+            "pool_size": max(1, int(settings.db_pool_size)),
+            "max_overflow": max(0, int(settings.db_pool_max_overflow)),
+        }
+    engine = create_engine(url, connect_args=connect_args, **pool_kwargs)
 
     if is_sqlite:
 

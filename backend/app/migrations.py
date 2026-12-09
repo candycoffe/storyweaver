@@ -46,7 +46,9 @@ APPLIED_TABLE = "applied_migrations"
 # 版本 4：3.10 项目状态 + 标签（作品库筛选）。
 # 版本 5：3.1 起步入口的作品类型与创作经验（可跳过，纯引导）。
 # 版本 6：V2 多用户——users / user_sessions 两张表 + projects.user_id。
-CURRENT_SCHEMA_VERSION = 6
+# 版本 7：多 worker 取消标记——ai_cancel_flags（request_id + 过期时间）。
+# 版本 8：多 worker AI 并发槽位——ai_slots（固定行 + 租约）。
+CURRENT_SCHEMA_VERSION = 8
 
 
 @dataclass(frozen=True)
@@ -388,6 +390,42 @@ def _v6_users_and_sessions(connection: Connection) -> None:
     )
 
 
+def _v8_ai_slots(connection: Connection) -> None:
+    """多 worker 的 AI 并发槽位：固定行 + 租约，行数由启动配置补齐。"""
+    connection.execute(
+        text(
+            "CREATE TABLE IF NOT EXISTS ai_slots ("
+            "slot INTEGER PRIMARY KEY, "
+            "holder TEXT, "
+            "expires_at TEXT, "
+            "updated_at TEXT NOT NULL"
+            ")"
+        )
+    )
+
+
+def _v7_ai_cancel_flags(connection: Connection) -> None:
+    """多 worker 的取消标记：请求 id + 过期时间。
+
+    表很小、写入只在用户点「停止生成」时发生；过期行由 cancel() 顺带清理。
+    """
+    connection.execute(
+        text(
+            "CREATE TABLE IF NOT EXISTS ai_cancel_flags ("
+            "request_id TEXT PRIMARY KEY, "
+            "expires_at TEXT NOT NULL, "
+            "created_at TEXT NOT NULL"
+            ")"
+        )
+    )
+    connection.execute(
+        text(
+            "CREATE INDEX IF NOT EXISTS ix_ai_cancel_expires "
+            "ON ai_cancel_flags(expires_at)"
+        )
+    )
+
+
 MIGRATIONS: list[Migration] = [
     Migration(version=1, name="baseline", apply=_baseline),
     Migration(
@@ -414,6 +452,16 @@ MIGRATIONS: list[Migration] = [
         version=6,
         name="users_and_sessions",
         apply=_v6_users_and_sessions,
+    ),
+    Migration(
+        version=7,
+        name="ai_cancel_flags",
+        apply=_v7_ai_cancel_flags,
+    ),
+    Migration(
+        version=8,
+        name="ai_slots",
+        apply=_v8_ai_slots,
     ),
 ]
 

@@ -222,9 +222,85 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
   - 删掉 `services/local_edit.py` 的 `build_edit_context_note` 死函数（全仓无调用者；局部编辑的 prompt 本来只用选区与前后文，不装配台账）。
   - 验证：后端 **914 passed**（+6：默认保留人物卡、摘要/邻近章节排除、included 收窄、422、API 清单落到 reason）；前端 build 通过、lint 11 warning（基线持平）；E2E **20 spec / 519 断言**（新增 `content-policy-preview` 7 项）。
   - 同版本内跑完**真实 Provider 20-case 评测**：报告 `backend/tests/eval/reports/agent-eval-20261207T070018Z.md`（`mode: real`）。自动结构 **20/20**、检索 110 条三层 100%、**465,830 tokens**（输入 444,467 / 输出 21,363，单例最大 53,378）。状态：13 completed / 5 waiting_for_user / 1 partial / 1 cancelled。只覆盖协议与安全结构，文学质量仍待盲评；此前的 20/20 记录没有报告佐证，以本轮为准。
+- **可观测性与 CI 门禁（2026-12-10，工作区未提交）**：补「上线后怎么看」与「改动怎么拦」。
+  - 请求追踪 `app/observability.py`：纯 ASGI 中间件（不缓冲 SSE），`X-Request-ID` 沿用/生成/校验（≤64、安全字符），响应头带回；一行 JSON 访问日志只记 method/path/status/duration/project/user，不记 query 与 body；进程内请求计数与 p50/p95（样本有上限）。
+  - 健康检查分两级：`/health`、`/health/live` 只证存活；`/health/ready` 查库、schema 版本（v6）、上传目录可写，失败 503 并逐项说明；`auth_guard` 公开路径同步。
+  - 管理页第 4 个 tab「运行状态」：`GET /api/v1/admin/metrics` 返回本进程指标 + 最近 24h `llm_calls`（调用/成功/失败/p50/p95/tokens/成本）+ 台账任务队列；前端新面板与 `useAdminMetrics`。
+  - 安全收口：admin router 挂 `dependencies=[Depends(require_admin)]`。此前 `auth_guard` 对 `/api/v1/admin/` 直接放行，而 `/admin/overview|users|projects` 端点没声明依赖，multi_user 下可匿名读账号与全站项目；已加回归测试。
+  - cookie 增加 `auth_cookie_secure`（默认 false；公网 HTTPS 设 true），本地 http 不受影响。
+  - CI `.github/workflows/ci.yml`：后端 pytest / 前端 build+lint / OpenAPI 漂移三个 job，生成物落后于后端直接红。
+  - 验证：后端 **935 passed / 1 skipped**（+6 `test_observability.py`）；前端 build 通过、lint 11 warning（基线）；`pnpm gen:api` 两次 hash 一致；E2E `accounts` **21/21**（新增运行状态 2 条），console/失败请求 0。
+  - 未做：e2e nightly workflow（GitHub runner 的浏览器安装路径未验证）；跨进程观测仍是单进程口径。**提交时应把版本号提到 2.1.0 并重跑 `pnpm gen:api`。**
+
+- **并发压测与连接池修复（2026-12-10，工作区未提交）**：新增 `scripts/load_test.py`（`--spawn` 自起临时后端 + fake provider + 临时库），读 / 生成 / 取消三组指标；报告 `docs/性能压测-2026-12-10.md`，原始数据 `docs/perf/load-ai{2,8}-2026-12-10.json`。
+  - 实测（本机 Windows、单 worker、fake 25ms/块）：读 ~100–200 req/s，p95 8–408 ms；AI 上限 2 时 20 并发首字 p95 **5002 ms**，上限 8 时 **1131 ms**；整段 ~0.56 s 与并发无关；取消 204 后 26–29 ms 停。
+  - **压测暴露出真问题**：SQLAlchemy 连接池默认 5+10，20 并发 SSE 占满后 30 s 抛 QueuePool timeout（客户端 ReadTimeout）。修法：`db_pool_size` / `db_pool_max_overflow` 可配（默认 10/20）+ 流式路由取完路径后 `session.close()` 提前归还连接。
+  - 局限：fake provider、单机回环、未过 nginx；每档 8–20 次生成，p95 是粗粒度参考。
+
+- **前端单测与路由拆包（2026-12-10，工作区未提交）**：补「前端怎么保证质量」与首屏体积。
+  - vitest 5 + `src/**/*.test.ts`（node 环境，不引 jsdom）：SSE 增量解析 7 条（跨 chunk 半截 JSON、CRLF、坏 data）、行级 diff 8 条（先删后增、行号归属、degrade 上限）、字数口径 4 条；`pnpm test` **23 passed**。
+  - 抽出 `lib/sse-parser.ts`（纯字符串处理），`api/http.ts` 改用它；`StreamEvent` 从 http 再导出，调用方不变。
+  - 路由级 `React.lazy` + `Suspense`：首屏 JS **1,229 kB → 327 kB**（gzip 366.64 → **100.69 kB**），树页单独 296 kB（gzip 94.89）。
+  - CI 前端 job 增加 `pnpm test`。
+  - 验证：`pnpm build` 通过、lint 11 warning（基线）；E2E `accounts` 21/21（顺手修掉站点标题断言的时序竞态）、`node-proposals` 10/10，console/失败请求 0。
+
+- **E2E nightly 与 POSIX 进程组修复（2026-12-10，工作区未提交）**：
+  - 新增 `.github/workflows/e2e.yml`：每天 UTC 19:00（北京 03:00）+ 手动触发，跑全套 21 spec；步骤 = 后端 sync → 前端 build → e2e npm install → 中文字体 → 浏览器准备 → run-all。浏览器优先用 runner 自带 Chrome，没有就按 `playwright-core` 的版本装 Chromium。
+  - **修 harness 的可移植性 bug**：POSIX 上按进程组杀 uvicorn（`process.kill(-pid)`），但 spawn 没开 `detached`，只能杀掉 `uv`、python 变孤儿并握着管道，CI 里会表现成「测试全过但命令不返回」。已加 `detached: process.platform !== 'win32'`；Windows 走 `taskkill /T` 不受影响。
+  - 未验证：workflow 尚未在 GitHub 上真实跑过（本地等价命令全绿：accounts 21/21）。首次建议用 `workflow_dispatch` 手动跑一遍。
+
+- **项目卡与多进程边界（2026-12-10，工作区未提交）**：
+  - 新增 `docs/项目卡.md`：一页版问题/三个决策/量化结果/限制/10 分钟讲法，数字全部来自仓库与评测报告。
+  - 新增 `docs/多进程边界.md`：五处单进程假设（信号量、取消注册表、台账认领、看门狗、SQLite/上传目录）逐条给证据与改法，附「有 Docker 后怎么验证」与改造顺序（原子认领 → 取消落库 → 信号量外置 → PG → 看门狗租约）。
+  - `/admin/metrics` 的 process 增加 `pid`，管理页运行状态显示 PID —— 多 worker 时用来看请求落在哪个进程。
+
+- **监控告警最小闭环（2026-12-10，工作区未提交）**：
+  - 新增 `app/services/runtime_metrics.py`：管理页 JSON 与 Prometheus 文本共用一份「24 小时窗口 / 最近秩分位」计算，避免两处漂移。
+  - 新增 `GET /api/v1/metrics`（`include_in_schema=False`）：Prometheus 文本，静态 Bearer token；**未配置 `STORYWEAVER_METRICS_TOKEN` 返回 404**，不进 OpenAPI。auth_guard 公开该路径（token 自己把关）。
+  - `docs/监控告警.md`：指标清单、scrape 配置、5 条告警规则（5xx 比例 / 请求 p95 / 模型 p95 / 台账失败 / readiness）、无 Prometheus 时的 cron 替代、单进程口径边界。
+  - 验证：`test_metrics_endpoint.py` 4 条（404 开关、401、文本格式、multi_user 无会话可抓）与既有 13 条共 17 passed。
+
+- **检索对照实验（2026-12-10，工作区未提交）**：
+  - 新增 `scripts/eval_lexical_baseline.py`：char n-gram TF-IDF + 余弦，跑同一批 110 条案例（40/45/25），不下载模型、纯标准库。
+  - 结果：tau=0 时标准 **100%**、难例 **95.6%**、负例 **0%**；tau=0.10 时负例 88% 但标准召回掉到 37.5%。2 条关键漏召回都是单字「水」（高词频 / 分支隔离）。
+  - 结论写进 `docs/检索对照实验.md`：召回不是瓶颈，「不回答」与分支/版本隔离才是；换 embedding 不会解决这两块，所以暂不引入向量库。
+  - 新增 `tests/test_lexical_baseline.py` 锁住口径（标准 100%、难例 ≥90%、tau=0 负例 0%、关键漏召回 2）。
+
+- **任务原子认领（2026-12-10，工作区未提交）**：多 worker 边界第一项。
+  - `ledger_sync._claim_job` / `shot_plan_job._claim_job`：一条 `UPDATE ... WHERE status='pending'`，rowcount=1 才执行；替换原来的「读后判断」，消除两个进程同时接手同一任务的窗口。
+  - 拆镜只认领 pending：启动补跑前 `recover_interrupted_jobs` 已把 running 重置为 pending；把 running 放进来会重复拆镜。
+  - 测试：`test_claim_job_is_atomic`（两会话抢同一任务，第二次 False）、`test_run_job_skips_job_claimed_by_another_process`（被抢先不调模型）。
+  - 验证：后端 **943 passed / 1 skipped**；`docs/多进程边界.md` 第 3 处标为已修，改造顺序下一项是取消标记落库。
+
+- **跨进程取消标记与 schema v7（2026-12-10，工作区未提交）**：多 worker 边界第二项。
+  - 新增 `ai_cancel_flags` 表（request_id / expires_at / created_at）与 v7 迁移；`CURRENT_SCHEMA_VERSION = 7`。
+  - `ai_cancel`：取消先写内存再落库；`is_cancelled` 内存优先，未命中时每 0.5 秒最多查一次库；未 configure 时纯内存（测试与单进程行为不变）；库故障只记警告，不影响取消。lifespan 调 `configure(SessionLocal)`。
+  - 归档：`ai_cancel_flags` 进 `GLOBAL_TABLES`（运行时状态，不随备份迁移）。
+  - 验证：`test_ai_cancel_db.py` 4 条（跨进程可见、过期忽略、库故障降级、查询节流）；后端 **947 passed / 1 skipped**。
+
+- **跨进程 AI 槽位与 schema v8（2026-12-10，工作区未提交）**：多 worker 边界第三项。
+  - 新增 `ai_slots` 表（固定行 + 租约）与 `services/ai_slots.py`；`CURRENT_SCHEMA_VERSION = 8`。
+  - 抢槽：`UPDATE ... WHERE holder IS NULL OR expires_at < now` 的 rowcount=1；释放只清自己的行；租约 TTL=请求期限+60s。
+  - `LLMService` 改用 ai_slots；未 configure 时退回进程内信号量（单进程行为不变），本地模式也遵守排队超时（`AI_BUSY`）。
+  - `ai_slots` 进归档省略表；`test_db` 期望表清单同步。
+  - 验证：`test_ai_slots.py` 3 条 + `test_service_limits` 更新；后端 **950 passed / 1 skipped**；E2E 流式 8/8、生成耗时 563 ms（无回归）。
+
+- **多进程实测（2026-12-10，工作区未提交）**：不用 Docker，两个真实 uvicorn 进程共享一个临时 SQLite 库。
+  - `scripts/multiworker_check.py`：4 项检查——A/B 各自生成、`ai_max=1` 时并发总耗时 3.46 s ≈ 2×单次（槽位确实跨进程共享）、A 生成时从 B 取消 0.57 s 以 `AI_CANCELLED` 结束。
+  - 报告 `docs/多进程实测-2026-12-10.md`：写清「同机、非 PG、看门狗未覆盖、认领靠单测」四条边界。
+  - 结论：边界里的前 3 项（槽位/取消/认领）在真实双进程下成立；剩下看门狗与 SQLite 写吞吐仍未修。
+
+- **启动恢复按心跳（2026-12-10，工作区未提交）**：多 worker 边界第 4 项。
+  - `ledger_sync`、`shot_plan_job`、`agent_runtime` 的启动恢复不再「重置全部 running」，而是只看 `heartbeat_at` / `started_at`：比阈值新就跳过，留给持有者；阈值分别为 300 s / 960 s / 360 s。
+  - 新增 `shot_plan_stale_seconds=960`；判断**不拿 created_at/updated_at 兜底**，否则「刚建好还没开始跑」的 running 会被误判成新鲜。
+  - 测试：三处各一条「新鲜心跳不抢」；后端 **953 passed / 1 skipped**。
+  - 边界文档现在只剩第 5 项（SQLite/文件部署形态）。
+
+- **最终回归与部署清单（2026-12-10，工作区未提交）**：完整 E2E **21/21** 在最终状态通过；新增 `docs/2.1.0部署清单.md`（备份、构建 loom、重启、`/health/ready` 验 schema 8、浏览器验收、回滚）。部署未执行。
+
 ## 协作规则
 
-- 版本号（2026-12-01 起）：当前 **v2.0.0**（四处 2.0.0：`pyproject.toml` / `uv.lock` / `package.json` / `openapi.json`；已提交并打 tag；schema v6）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
+- 版本号（2026-12-01 起）：当前 **v2.1.0**（四处 2.1.0：`pyproject.toml` / `uv.lock` / `package.json` / `openapi.json`；本轮改动待提交；schema v6）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
 - 版本轨迹：v1.1.0（分镜提示词/辅助建卡）→ v1.2.0（上下文契约统一 + Agent 快照 + 检索抽取 + 版本恢复）→ v1.3.0（方案续做 8 项：WAL、ContextPolicy、确定性检索、标注集扩容、快照保留、共享差异组件、草稿自动恢复、schema_version 迁移）→ v1.4.0（真实评测修复 + 留出法盲评素材：案例绑定校验、prompt v2 停止条件、`final_answer` 落库、预算校准、向阳 fixture/案例集、留出 fixture 与生成脚本）→ v1.5.0（方案 3.7 全文搜索与安全替换、3.11 完整项目备份与恢复：归档格式 1.0、临时库校验、ID/FK 全量 remap、覆盖前自动备份、执行队列不恢复运行态）→ v1.6.0（方案 3.9 局部 AI 编辑：字符偏移锚定选区、按构造保证选区外不变、上下文回显剥离、建议稿比例校验、共享 diff 双栏对照、乐观锁保存）→ v1.7.0（方案 3.10 作品库状态与标签：schema v4 加 `projects.status`/`tags_json`、筛选排序与全库口径计数、归档≠软删除、继续写作直达末章、删除需手输标题；3.8 专注模式与参考栏：只读参考栏、快捷键、窄屏抽屉；3.1 起步入口：schema v5 加 `work_type`/`guidance`、可选可跳过、首次进入提示；E2E 脚本入库）→ v1.8.0（盲评材料打包与 α 统计：去标签随机编号、前情提要同源校验、序数度量 α 与优先级判读、空表拒收；3.3 可选大纲模板：四模板、可改可删、已有大纲只追加不覆盖、短篇不拆章）→ v1.9.0（3.3 节拍卡：`beat_cards` 表、4 个作者端点 + 生成/应用/重排三个 AI 与顺序端点、节点详情两行卡片、AI 生成先预览再应用、md/JSON/交接包三处导出、窄侧栏 280px 适配；顺带修掉正文字段按钮行的既有横向溢出）→ **v1.10.0**（3.2 灵感花园：`inspiration_cards` 表、灵感卡 CRUD/归档/行内编辑、随机组合不调模型不写库、向导问答短篇 5 问长篇 6 问可全跳过、AI 前提候选只预览、前提 → 故事事实六字段草稿复用既有逐字段预览、覆盖作者原文前先确认）→ **v1.11.0**（3.4 长篇故事线只读视图：一个端点复用大纲/路径/台账，不推断时间线，跨分支条目按 `on_path` 标注而非删除，状态分「已确认/推断」「真实关系/演戏中」「计划/已埋」，大纲覆盖面板与 32 条滚动、窄屏列表；步骤条 9 → 10）→ **v1.12.0**（3.9 逐段采纳：原文与建议按空行分段配对、逐段勾选、用后端返回的偏移重拼；有未保存修改时要求先保存——否则偏移错位且其它改动会被静默覆盖）→ **v1.13.0**（R8：三个只读工具按 `policy.all_path_ids()` 判定越界，越界读允许但 `warnings` 必须写明章节与 node_id，`data.cross_scope=true`，与 `search_story` 同口径）→ **v1.14.0**（3.11 外部稿件导入：TXT/Markdown 先预览章节映射再落库，切章规则/截断/编码都留痕；不写版本、不排台账同步）→ **v1.15.0**（C2 章节摘要后端：`node_summaries` 表、按正文 hash 复用、正文一变即 stale、长度分档）→ **v1.16.0**（C2 前端与检索接入：故事线三态徽标、节点详情生成区、检索命中带摘要与状态）。
 - 用户确认后才 commit；未确认的改动留在工作区。
 - 动手前先读设计说明；先给计划，确认后再改代码。

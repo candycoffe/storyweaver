@@ -35,10 +35,13 @@ runSpec(
     await page.goto(base + '/')
     await page.waitForURL('**/login')
     check('未登录被重定向到登录页', page.url().endsWith('/login'))
-    check(
-      '登录页显示站点标题',
-      await page.getByText('故事编织机', { exact: true }).first().isVisible(),
-    )
+    // 站点标题来自 /auth/site 的异步响应；取瞬时可见性会变成「测网络快慢」。
+    // 这里按「8 秒内出现」判定，超时才失败。
+    await page
+      .getByText('故事编织机', { exact: true })
+      .first()
+      .waitFor({ timeout: 8000 })
+    check('登录页显示站点标题', true)
 
     await page.getByRole('button', { name: '注册', exact: true }).click()
     await page.locator('#auth-username').fill(ACCOUNT.username)
@@ -81,6 +84,13 @@ runSpec(
     await adminPage.getByRole('button', { name: '全部项目' }).click()
     await adminPage.locator('table').getByText(PROJECT_TITLE).first().waitFor()
     check('全部项目里能看到新项目', true)
+
+    // --- 运行状态：观测面板真的渲染出后端数据 --------------------------------
+    await adminPage.getByRole('button', { name: '运行状态' }).click()
+    await adminPage.getByText('模型调用 · 最近 24 小时').waitFor({ timeout: 8000 })
+    check('运行状态显示模型调用窗口', true)
+    await adminPage.getByText('台账同步任务').waitFor({ timeout: 8000 })
+    check('运行状态显示台账任务', true)
 
     // --- 游客：独立空间，不能进管理页 --------------------------------------
     const guestContext = await browser.newContext()

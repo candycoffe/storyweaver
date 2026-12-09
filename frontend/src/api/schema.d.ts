@@ -132,6 +132,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Metrics
+         * @description 运行状态：本进程请求指标 + 最近 24 小时模型调用 + 台账任务队列。
+         *
+         *     计算在 services/runtime_metrics 里；Prometheus 端点复用同一份，避免
+         *     「24 小时窗口 / 分位算法」两处各写一遍后漂移。
+         */
+        get: operations["metrics_api_v1_admin_metrics_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -2582,9 +2605,49 @@ export interface paths {
         };
         /**
          * Health
-         * @description 健康检查。
+         * @description 存活检查（兼容旧路径）：进程能响应即 200，不碰数据库。
          */
         get: operations["health_api_v1_health_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/health/live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Health Live
+         * @description 存活检查：只证明进程还能响应。
+         */
+        get: operations["health_live_api_v1_health_live_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/health/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Health Ready
+         * @description 就绪检查：数据库、schema 版本、上传目录三项全过才 200。
+         */
+        get: operations["health_ready_api_v1_health_ready_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3948,6 +4011,40 @@ export interface components {
             /** Status */
             status?: ("active" | "archived") | null;
         };
+        /** JobMetricsRead */
+        JobMetricsRead: {
+            /** Pending */
+            pending: number;
+            /** Running */
+            running: number;
+            /** Failed */
+            failed: number;
+            /** Partial */
+            partial: number;
+            /** Succeeded */
+            succeeded: number;
+        };
+        /** LLMMetricsRead */
+        LLMMetricsRead: {
+            /** Window Hours */
+            window_hours: number;
+            /** Calls */
+            calls: number;
+            /** Succeeded */
+            succeeded: number;
+            /** Failed */
+            failed: number;
+            /** Prompt Tokens */
+            prompt_tokens: number;
+            /** Completion Tokens */
+            completion_tokens: number;
+            /** Cost Estimate */
+            cost_estimate: number;
+            /** Latency P50 Ms */
+            latency_p50_ms: number | null;
+            /** Latency P95 Ms */
+            latency_p95_ms: number | null;
+        };
         /** LedgerEventRead */
         LedgerEventRead: {
             /** Id */
@@ -4438,6 +4535,15 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /**
+         * MetricsRead
+         * @description 管理页「运行状态」。进程内指标与模型调用分开看。
+         */
+        MetricsRead: {
+            process: components["schemas"]["ProcessMetricsRead"];
+            llm: components["schemas"]["LLMMetricsRead"];
+            ledger_jobs: components["schemas"]["JobMetricsRead"];
+        };
         /** NarrationRewriteRequest */
         NarrationRewriteRequest: {
             /** Instruction */
@@ -4886,6 +4992,25 @@ export interface components {
             request_id?: string | null;
             /** Avoid */
             avoid?: string[];
+        };
+        /** ProcessMetricsRead */
+        ProcessMetricsRead: {
+            /** Pid */
+            pid: number;
+            /** Started At */
+            started_at: string;
+            /** Uptime Seconds */
+            uptime_seconds: number;
+            /** Requests Total */
+            requests_total: number;
+            /** Server Errors */
+            server_errors: number;
+            /** Sample Size */
+            sample_size: number;
+            /** P50 Ms */
+            p50_ms: number | null;
+            /** P95 Ms */
+            p95_ms: number | null;
         };
         /** ProjectCreate */
         ProjectCreate: {
@@ -7250,6 +7375,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OverviewRead"];
+                };
+            };
+        };
+    };
+    metrics_api_v1_admin_metrics_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricsRead"];
                 };
             };
         };
@@ -11774,6 +11919,48 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    health_live_api_v1_health_live_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    health_ready_api_v1_health_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
         };
