@@ -1,0 +1,4 @@
+# 把历史提交里的本地占位身份映射到 GitHub 账号。
+# GitHub 读取此文件后会把下面这些提交归属到 candycoffe 的贡献图，
+# 无需重写历史（因此不会动到任何 tag 或远端提交）。
+candycoffe <329446069+candycoffe@users.noreply.github.com> 故事编织机 <storyweaver@localhost>
