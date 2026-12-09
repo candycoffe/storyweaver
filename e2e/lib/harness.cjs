@@ -118,6 +118,8 @@ async function startServer(options = {}) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sw-e2e-'))
   const env = {
     ...process.env,
+    // 个别 spec 需要非默认配置（例如多用户模式）；后写的优先。
+    ...(options.env || {}),
     STORYWEAVER_DATABASE_URL: `sqlite:///${path.join(dataDir, 'e2e.db').replace(/\\/g, '/')}`,
     STORYWEAVER_UPLOAD_DIR: path.join(dataDir, 'uploads'),
     STORYWEAVER_LLM_PROVIDER: 'fake',
@@ -358,13 +360,13 @@ async function openPage(target, options = {}) {
 }
 
 /** 运行一个 spec 的 main，负责收尾（关浏览器、停后端）与崩溃上报。 */
-async function runSpec(name, main) {
+async function runSpec(name, main, options = {}) {
   const checks = createChecks()
   let server = null
   let browser = null
   const started = Date.now()
   try {
-    const infra = await startServer()
+    const infra = await startServer(options)
     server = infra
     const api = createApi(infra.base)
     browser = await launchBrowser()

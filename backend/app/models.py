@@ -63,6 +63,13 @@ class Project(Base):
     )
     shots_style_suffix: Mapped[Optional[str]] = mapped_column(Text)
     active_node_id: Mapped[Optional[str]] = mapped_column(Text)
+    # 多用户（V2）：项目归属。本地单用户模式写 NULL；multi_user 模式下
+    # 新建项目一律写入当前用户，列表按此列过滤。
+    # ON DELETE SET NULL：删账号时项目先转交管理员（服务层保证），
+    # 万一漏了也不会连带删掉用户的作品。
+    user_id: Mapped[Optional[str]] = mapped_column(
+        Text, ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
     # 3.10：作品库状态。归档 = status 变成 archived，而不是删数据；
     # 永久删除仍是 DELETE。取值由 API 层 `ProjectStatus` 把关。
     #
@@ -882,6 +889,65 @@ class AgentContextSnapshot(Base):
     )
 
 
+
+
+class User(Base):
+    """账号（V2 多用户）：管理员 / 普通用户 / 游客。
+
+    - 密码用标准库 scrypt 加盐散列，不存明文、不引第三方依赖；
+    - role 只有三种：admin（管理全部账号与站点）、member（注册用户）、
+      guest（一键游客，没有密码，可被管理员清理）；
+    - status 为 disabled 时登录与既有会话都立即失效（resolve_session 校验）。
+    """
+
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint(
+            "role IN ('admin','member','guest')", name="ck_users_role"
+        ),
+        CheckConstraint(
+            "status IN ('active','disabled')", name="ck_users_status"
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    username: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    display_name: Mapped[Optional[str]] = mapped_column(Text)
+    # 游客没有密码：存空串而不是 NULL，登录校验时统一按「永远不匹配」处理。
+    password_hash: Mapped[str] = mapped_column(
+        Text, nullable=False, default="", server_default=text("''")
+    )
+    role: Mapped[str] = mapped_column(
+        Text, nullable=False, default="member", server_default=text("'member'")
+    )
+    status: Mapped[str] = mapped_column(
+        Text, nullable=False, default="active", server_default=text("'active'")
+    )
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+    last_login_at: Mapped[Optional[str]] = mapped_column(Text)
+
+
+class UserSession(Base):
+    """登录会话：Cookie 里放随机 token，库里只存它的 SHA-256。
+
+    这样即使数据库被读走，也拿不到可直接使用的 token；
+    同时保留服务端踢人能力（删会话行即失效），比纯 JWT 更适合本项目。
+    """
+
+    __tablename__ = "user_sessions"
+    __table_args__ = (
+        Index("ix_user_sessions_user", "user_id"),
+        Index("ix_user_sessions_expires", "expires_at"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True, default=new_id)
+    user_id: Mapped[str] = mapped_column(
+        Text, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    token_hash: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+    last_seen_at: Mapped[Optional[str]] = mapped_column(Text)
+    expires_at: Mapped[str] = mapped_column(Text, nullable=False)
 
 
 class AppConfig(Base):

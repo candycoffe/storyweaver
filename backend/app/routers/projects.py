@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_db
+from app.deps import get_current_user
 from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.context import build_style_cards_prompt
@@ -63,7 +64,7 @@ from app.schemas import (
     project_to_list_item,
     project_to_read,
 )
-from app.services import attachments, story_bible
+from app.services import accounts, attachments, story_bible
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
@@ -125,6 +126,7 @@ def list_projects(
     sort: ProjectSort = "updated_desc",
     include_archived: bool = False,
     session: Session = Depends(get_db),
+    current: accounts.CurrentUser = Depends(get_current_user),
 ) -> ProjectList:
     """项目列表，附带节点数、镜头数、字数与「继续上次创作」的落点。
 
@@ -168,6 +170,12 @@ def list_projects(
         .order_by(Project.updated_at.desc(), Project.created_at.desc())
     ).all()
 
+    # V2 多用户：只列出自己的作品。管理员的作品库同样只放自己的项目，
+    # 全部账号的作品在 /admin/projects 管理页看——两个入口职责不同，
+    # 避免管理员在自己列表里误删别人的稿子。
+    if not current.is_local:
+        rows = [row for row in rows if row[0].user_id == current.id]
+
     # 当前路径的末端节点与正文总字数：一次批量查询，避免 N+1。
     # 复用 path_service 的走链逻辑（`selected_child_id` 断链/成环时截断），
     # 而不是另写一份 SQL 递归——两处实现对「哪条是当前路径」必须同源。
@@ -191,7 +199,7 @@ def list_projects(
     for item in items:
         status_counts[item.status] = status_counts.get(item.status, 0) + 1
 
-    all_tags = _collect_tags(session)
+    all_tags = _collect_tags(session, [project.id for project, _, _ in rows])
 
     filtered = items
     if status is not None:
@@ -288,11 +296,19 @@ def _collect_progress(
     return result
 
 
-def _collect_tags(session: Session) -> list[str]:
-    """全库标签，按出现次数降序、同次数按名称升序（结果稳定，不会抖动）。"""
+def _collect_tags(session: Session, project_ids: list[str]) -> list[str]:
+    """可见项目的标签，按出现次数降序、同次数按名称升序（结果稳定，不会抖动）。
+
+    多用户下必须按「可见项目」统计：否则筛选条会显示别人的标签，
+    等于泄露了别人库里的分类。
+    """
     counter: Counter[str] = Counter()
     display: dict[str, str] = {}
-    for raw in session.scalars(select(Project.tags_json)):
+    if not project_ids:
+        return []
+    for raw in session.scalars(
+        select(Project.tags_json).where(Project.id.in_(project_ids))
+    ):
         value = load_json_value(raw)
         if not isinstance(value, list):
             continue
@@ -330,9 +346,13 @@ def _sort_items(items: list[ProjectListItem], sort: str) -> list[ProjectListItem
 
 @router.post("", response_model=ProjectRead, status_code=status.HTTP_201_CREATED)
 def create_project(
-    payload: ProjectCreate, session: Session = Depends(get_db)
+    payload: ProjectCreate,
+    session: Session = Depends(get_db),
+    current: accounts.CurrentUser = Depends(get_current_user),
 ) -> ProjectRead:
     project = Project(
+        # 本地模式写 NULL；multi_user 写当前用户 id（守卫与列表都按它判断）。
+        user_id=accounts.owner_id(current),
         title=payload.title,
         inspiration=payload.inspiration,
         theme=payload.theme,

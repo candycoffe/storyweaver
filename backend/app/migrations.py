@@ -45,7 +45,8 @@ APPLIED_TABLE = "applied_migrations"
 # 版本 3：3.7 批量替换表 + 版本钉住表（评审 B1）。
 # 版本 4：3.10 项目状态 + 标签（作品库筛选）。
 # 版本 5：3.1 起步入口的作品类型与创作经验（可跳过，纯引导）。
-CURRENT_SCHEMA_VERSION = 5
+# 版本 6：V2 多用户——users / user_sessions 两张表 + projects.user_id。
+CURRENT_SCHEMA_VERSION = 6
 
 
 @dataclass(frozen=True)
@@ -312,6 +313,81 @@ def _v5_project_work_type_and_guidance(connection: Connection) -> None:
             )
 
 
+def _v6_users_and_sessions(connection: Connection) -> None:
+    """V2 多用户：账号表、会话表，以及 projects.user_id。
+
+    三处都是「已有库需要补」的改动：新库由 create_all 直接建好，
+    这里只负责老库。用 CREATE TABLE IF NOT EXISTS + PRAGMA 探测保证幂等。
+
+    projects.user_id 可空：本地单用户模式与历史项目都是 NULL。多用户首次
+    启动时由 accounts.bootstrap 把无主项目划给管理员——迁移本身不知道
+    谁是管理员，不应该在这里猜。
+    """
+    connection.execute(
+        text(
+            "CREATE TABLE IF NOT EXISTS users ("
+            "id TEXT PRIMARY KEY, "
+            "username TEXT NOT NULL UNIQUE, "
+            "display_name TEXT, "
+            "password_hash TEXT NOT NULL DEFAULT '', "
+            "role TEXT NOT NULL DEFAULT 'member' "
+            "CHECK (role IN ('admin','member','guest')), "
+            "status TEXT NOT NULL DEFAULT 'active' "
+            "CHECK (status IN ('active','disabled')), "
+            "created_at TEXT NOT NULL, "
+            "last_login_at TEXT"
+            ")"
+        )
+    )
+    connection.execute(
+        text(
+            "CREATE TABLE IF NOT EXISTS user_sessions ("
+            "id TEXT PRIMARY KEY, "
+            "user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, "
+            "token_hash TEXT NOT NULL UNIQUE, "
+            "created_at TEXT NOT NULL, "
+            "last_seen_at TEXT, "
+            "expires_at TEXT NOT NULL"
+            ")"
+        )
+    )
+    connection.execute(
+        text(
+            "CREATE INDEX IF NOT EXISTS ix_user_sessions_user "
+            "ON user_sessions(user_id)"
+        )
+    )
+    connection.execute(
+        text(
+            "CREATE INDEX IF NOT EXISTS ix_user_sessions_expires "
+            "ON user_sessions(expires_at)"
+        )
+    )
+
+    columns = {
+        row[1]
+        for row in connection.execute(
+            text("PRAGMA table_info(projects)")
+        ).all()
+    }
+    if not columns:
+        # 全新库：create_all 已按新模型建表，无需补列。
+        return
+    if "user_id" not in columns:
+        connection.execute(
+            text(
+                "ALTER TABLE projects ADD COLUMN user_id TEXT "
+                "REFERENCES users(id) ON DELETE SET NULL"
+            )
+        )
+    connection.execute(
+        text(
+            "CREATE INDEX IF NOT EXISTS ix_projects_user "
+            "ON projects(user_id)"
+        )
+    )
+
+
 MIGRATIONS: list[Migration] = [
     Migration(version=1, name="baseline", apply=_baseline),
     Migration(
@@ -333,6 +409,11 @@ MIGRATIONS: list[Migration] = [
         version=5,
         name="project_work_type_and_guidance",
         apply=_v5_project_work_type_and_guidance,
+    ),
+    Migration(
+        version=6,
+        name="users_and_sessions",
+        apply=_v6_users_and_sessions,
     ),
 ]
 

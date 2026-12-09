@@ -11,6 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from app import auth_guard
 from app.agent import runtime as agent_runtime
 from app.config import get_settings
 from app.db import SessionLocal, init_db
@@ -21,8 +22,10 @@ from app.errors import (
     handle_validation_error,
 )
 from app.routers import (
+    admin,
     agent,
     agent_handoff,
+    auth,
     attachments,
     backup,
     beats,
@@ -41,7 +44,7 @@ from app.routers import (
     tree,
 )
 from app.seed import seed_defaults
-from app.services import ledger_sync, shot_plan_job, snapshot_retention
+from app.services import accounts, ledger_sync, shot_plan_job, snapshot_retention
 from app.version import get_version
 
 
@@ -51,6 +54,8 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     init_db()
     with SessionLocal() as session:
         seed_defaults(session)
+        # V2 多用户：multi_user 首次启动建管理员、接管无主项目、清过期会话。
+        accounts.bootstrap(session)
         pending_jobs = ledger_sync.recover_interrupted_jobs(session)
         ledger_sync.cleanup_old_jobs(session)
         # 方案 §4.6 / §9.2：快照摘录超过 90 天降为 hash-only。
@@ -106,11 +111,16 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# V2 多用户守卫：auth_mode=local 时直接放行，不产生任何数据库开销。
+app.middleware("http")(auth_guard.auth_guard)
+
 app.add_exception_handler(AppError, handle_app_error)
 app.add_exception_handler(RequestValidationError, handle_validation_error)
 app.add_exception_handler(StarletteHTTPException, handle_http_error)
 
 api = APIRouter(prefix="/api/v1")
+api.include_router(auth.router)
+api.include_router(admin.router)
 api.include_router(projects.router)
 api.include_router(style_options.router)
 api.include_router(outline.router)

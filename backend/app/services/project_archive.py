@@ -118,6 +118,8 @@ PROJECT_TABLES: tuple[str, ...] = (
 GLOBAL_TABLES: dict[str, str] = {
     "app_config": "全局配置（含 schema_version），不属于单个项目，恢复时不覆盖",
     "applied_migrations": "迁移记账表，随代码走，不从备份恢复",
+    "users": "全局账号表，不属于单个项目；恢复后项目归属由当前登录用户决定",
+    "user_sessions": "登录会话是运行时状态，不随归档迁移",
 }
 
 # 没有声明外键、但语义上是外键的列。SQLite 加不了外键约束，这些列在
@@ -1355,6 +1357,7 @@ def restore_archive(
     mode: str = "copy",
     title: str | None = None,
     target_project_id: str | None = None,
+    owner_id: str | None = None,
 ) -> dict[str, Any]:
     """恢复归档。
 
@@ -1371,6 +1374,12 @@ def restore_archive(
         archive_bytes, loaded.manifest
     )
     loaded.issues.extend(attachment_issues)
+
+    # 归档里的 projects.user_id 指向「导出那台机器」的账号，恢复环境不一定
+    # 有这张账号行。归属改由调用方（当前登录用户）决定，所以先统一摘掉，
+    # 否则临时库外键校验会直接报「引用了不存在的用户」。
+    for row in loaded.tables.get("projects", []):
+        row.pop("user_id", None)
 
     referenced = _referenced_attachment_paths(loaded.tables)
     orphan_refs = sorted(referenced - set(attachment_meta))
@@ -1476,6 +1485,8 @@ def restore_archive(
                 if table_name == "projects":
                     remapped["id"] = new_project_id
                     remapped["title"] = restored_title
+                    # 恢复后的归属：当前登录用户；local 模式为 NULL。
+                    remapped["user_id"] = owner_id
                 prepared.append(remapped)
             remapped_tables[table_name] = prepared
 
@@ -1593,6 +1604,12 @@ def inspect_archive(archive_bytes: bytes) -> dict[str, Any]:
         archive_bytes, loaded.manifest
     )
     loaded.issues.extend(attachment_issues)
+
+    # 归档里的 projects.user_id 指向「导出那台机器」的账号，恢复环境不一定
+    # 有这张账号行。归属改由调用方（当前登录用户）决定，所以先统一摘掉，
+    # 否则临时库外键校验会直接报「引用了不存在的用户」。
+    for row in loaded.tables.get("projects", []):
+        row.pop("user_id", None)
 
     referenced = _referenced_attachment_paths(loaded.tables)
     orphan_refs = sorted(referenced - set(attachment_meta))

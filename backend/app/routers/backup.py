@@ -17,10 +17,11 @@ from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.deps import get_current_user
 from app.errors import AppError
 from app.models import Project
 from app.schemas import ArchiveInspectRead, ArchiveRestoreRead
-from app.services import project_archive
+from app.services import accounts, project_archive
 
 router = APIRouter(tags=["backup"])
 
@@ -98,6 +99,7 @@ async def restore_backup(
     mode: str = Form(default="copy"),
     title: str | None = Form(default=None),
     session: Session = Depends(get_db),
+    current: accounts.CurrentUser = Depends(get_current_user),
 ) -> ArchiveRestoreRead:
     """恢复备份。
 
@@ -118,6 +120,7 @@ async def restore_backup(
         mode=mode,
         title=title,
         target_project_id=project_id if mode == "replace" else None,
+        owner_id=accounts.owner_id(current),
     )
     return ArchiveRestoreRead(**result)
 

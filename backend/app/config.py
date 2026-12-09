@@ -68,6 +68,19 @@ class Settings(BaseSettings):
     agent_transcript_max_bytes: int = 240000
     upload_dir: str = str(_BACKEND_DIR / "data" / "uploads")
 
+    # --- V2 多用户 ---
+    # local：单用户本地模式（无登录，行为与 V1 完全一致，测试与
+    # start-local.bat 都走这条）；multi_user：服务器模式，Cookie 会话 +
+    # 项目归属隔离 + 管理页。部署时在服务器 .env 设成 multi_user。
+    auth_mode: str = "local"
+    # 会话有效期；每次请求命中时刷新 last_seen_at，过期行按需清理。
+    session_ttl_days: int = 30
+    # multi_user 首次启动、库里没有任何管理员时，用它创建管理员账号。
+    # 服务器可以在 .env 里覆盖；默认值只用于本地验收。
+    admin_username: str = "admin"
+    admin_password: str = "admin123"
+    site_title: str = "故事编织机"
+
 
 @lru_cache
 def get_settings() -> Settings:

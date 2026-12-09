@@ -23,6 +23,8 @@ import {
   type ProjectListFilter,
 } from '@/api/projects'
 import type { Project, ProjectListItem, ProjectStatus } from '@/api/types'
+import { useMe } from '@/api/auth'
+import { UserMenu } from '@/components/auth/user-menu'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Callout } from '@/components/ui/callout'
@@ -488,6 +490,7 @@ function nativeSelectClass(): string {
 /** 作品库入口（设计说明 2.0 + 3.10）：加载、空态、新建、筛选排序、归档、删除。 */
 export function ProjectListPage() {
   const navigate = useNavigate()
+  const me = useMe()
   const [status, setStatus] = useState<ProjectStatus | null>(null)
   const [tag, setTag] = useState<string | null>(null)
   const [sort, setSort] = useState<ProjectSortValue>('updated_desc')
@@ -541,16 +544,21 @@ export function ProjectListPage() {
                 >
                   <BookOpen className="size-4" />
                 </span>
-                <h1 className="text-xl font-semibold tracking-tight">故事编织机</h1>
+                <h1 className="text-xl font-semibold tracking-tight">
+                  {me.data?.site.site_title || '故事编织机'}
+                </h1>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
                 人机共创故事 → 视觉设定 → 分镜 → 交接文档
               </p>
             </div>
-            <Button onClick={() => setCreateOpen(true)}>
-              <Plus aria-hidden="true" />
-              新建项目
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <UserMenu />
+              <Button onClick={() => setCreateOpen(true)}>
+                <Plus aria-hidden="true" />
+                新建项目
+              </Button>
+            </div>
           </div>
         </div>
       </header>

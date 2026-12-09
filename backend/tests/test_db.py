@@ -65,6 +65,9 @@ EXPECTED_TABLES = {
     "batch_replace_items",
     # 评审 B1：被引用的版本禁止滚动清理
     "revision_pins",
+    # V2 多用户：账号与会话
+    "users",
+    "user_sessions",
 }
 
 
