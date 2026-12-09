@@ -33,6 +33,8 @@ from app.llm.style_contract import StyleContract, audit_text  # noqa: E402
 
 EVAL_DIR = Path(__file__).resolve().parents[1] / "tests" / "eval"
 CANDIDATES = ("H", "C1b", "C2b", "C3b")
+# 可选对照稿：存在就一起算（例如补了 core 之后生成的 C4）。
+OPTIONAL = ("C4",)
 NGRAM = 4
 # 本章事件链的关键实体：来自 xy-15.summary（他睡着 / 一个人 / 二楼 / 积木 / 房间）
 # 与标题（重拼帆船）。只作「有没有碰到」的弱检查，不判断写得好不好。
@@ -94,8 +96,10 @@ def load() -> tuple[list[str], dict[str, str]]:
         (EVAL_DIR / "holdout_answer.json").read_text(encoding="utf-8")
     )
     drafts: dict[str, str] = {"H": answer["content"]}
-    for label in CANDIDATES[1:]:
+    for label in CANDIDATES[1:] + OPTIONAL:
         path = EVAL_DIR / "holdout_drafts" / f"{label}.json"
+        if not path.exists():
+            continue
         drafts[label] = json.loads(path.read_text(encoding="utf-8"))["content"]
     return prior, drafts
 

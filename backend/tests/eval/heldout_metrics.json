@@ -99,6 +99,29 @@
         "sentence_cv": 6.0,
         "dialogue_ratio": -40.0
       }
+    },
+    {
+      "label": "C4",
+      "avg_sentence_chars": 16.9,
+      "sentence_cv": 0.66,
+      "dialogue_ratio": 0.03,
+      "first_person_count": 20,
+      "simile_count": 2,
+      "paragraphs": 17,
+      "chars": 759,
+      "ngram_overlap": 0.024,
+      "event_coverage": "4/5",
+      "event_hits": [
+        "积木",
+        "房间",
+        "睡着",
+        "帆船"
+      ],
+      "deviation": {
+        "avg_sentence_chars": 1.8,
+        "sentence_cv": 32.0,
+        "dialogue_ratio": -70.0
+      }
     }
   ],
   "event_terms": [

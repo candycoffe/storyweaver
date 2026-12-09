@@ -1,0 +1,147 @@
+{
+  "label": "C4",
+  "generated_at": "2026-12-07T12:19:23.799845+00:00",
+  "elapsed_seconds": 4.0,
+  "fixture": "story_fixture_holdout_core.json",
+  "holdout_node_id": "xy-15",
+  "holdout_title": "第十五章 重拼帆船",
+  "instruction": "续写这一章。",
+  "with_ledger": false,
+  "ledger_history": null,
+  "ledger_counts": null,
+  "model": "deepseek-flash",
+  "temperature": 1.2,
+  "prompt_tokens": 3674,
+  "completion_tokens": 525,
+  "chars": 791,
+  "content": "他的呼吸慢下来了。我等到那声音彻底沉进枕头里，才从床边的椅子上起身。\n\n楼梯的第三阶会响，我踩边上绕过去了。走廊尽头那间房间的门没关严，留了一条缝。\n\n积木还在原来的地方。帆船拼好了，被他摆在窗台正中间，船头朝着玻璃外面。夕阳照进来的时候船身会变红，可现在天阴着，积木只剩一层灰白。\n\n我坐在帆船前面的地板上。想拼点什么别的，手伸出去又收回来。我只会拆，不会造，这块积木搭到那块上面会变成什么，我想不出来。\n\n后面有脚步声。我转过头。他扶着门框站着，穿睡衣，光脚。原来他没睡着。\n\n“一个人在这里做什么。”声音很轻，句子尾巴上带着拖长的喘气。\n\n我说没什么。伸手把帆船拿过来放在膝盖上。有一块船帆的零件的角松了，歪出来的小方块卡着缝隙，我把那小块取下来，又安回去。\n\n他慢慢走过来，在地板上坐下，膝盖碰着膝盖。从他手里接过我的时候窗外刚下完雨，那时候他还笑我抓兔子。\n\n“想拆掉重来？”他看了一眼船。\n\n我摇头。他还想说什么，张了张嘴，眼皮往下沉。肩膀先靠上墙壁，整个人顺着墙慢慢滑下去，头歪在一边。\n\n我伸手扶他，他的身体很烫，烫得掌心发麻。我让他平躺在地板上，跑下去拿枕头，又跑上来垫在他头下。\n\n他没睁眼。嘴唇动了几下，只发出气声。我靠近去听。他说楼梯太陡了。\n\n我回到积木前面。船就在地板上，零件边缘有个角裂了口子。我拿起来又放下，没拼新的东西。但我想给他看一点不像原来的。\n\n我把帆船拆开了，两块板先搭成平放的长方形，四块小的竖着撑起来，顶上斜搭三块蓝的，交叉着做围栏，船头的尖头小方块逐个叠成房子的尖顶。从船身的碎块堆里捡出一块红的顶，架在两个蓝的夹住。\n\n像一间小屋。没有船帆，没有方向也没有风。\n\n我看着他沉睡的脸。然后我退回去，把那间从帆船改过来的小屋挪到窗台原来的位置。窗台上只剩这一个东西了。\n\n天花板上的灰白全落下来了。房间里只剩下散落的彼此不相连的小方块。",
+  "context_blocks": [
+    {
+      "id": "story_facts",
+      "label": "故事事实",
+      "priority": 0,
+      "included": true,
+      "chars": 15,
+      "source": "story_bible"
+    },
+    {
+      "id": "path_facts",
+      "label": "当前路径摘要",
+      "priority": 0,
+      "included": true,
+      "chars": 460,
+      "source": "nodes"
+    },
+    {
+      "id": "ledger_facts",
+      "label": "有效事实",
+      "priority": 0,
+      "included": true,
+      "chars": 0,
+      "source": "narrative_facts"
+    },
+    {
+      "id": "ledger_relations",
+      "label": "人物关系",
+      "priority": 0,
+      "included": true,
+      "chars": 0,
+      "source": "character_relations"
+    },
+    {
+      "id": "open_events",
+      "label": "未回收伏笔与转折",
+      "priority": 1,
+      "included": true,
+      "chars": 0,
+      "source": "narrative_events"
+    },
+    {
+      "id": "style_contract",
+      "label": "文风合同",
+      "priority": 1,
+      "included": true,
+      "chars": 879,
+      "source": "writing_style"
+    },
+    {
+      "id": "current_node",
+      "label": "当前节点",
+      "priority": 0,
+      "included": true,
+      "chars": 99,
+      "source": "nodes"
+    },
+    {
+      "id": "intent",
+      "label": "本次意图/方向/禁令",
+      "priority": 0,
+      "included": true,
+      "chars": 6,
+      "source": "request"
+    },
+    {
+      "id": "chapter_summaries",
+      "label": "前情摘要",
+      "priority": 2,
+      "included": true,
+      "chars": 2122,
+      "source": "chapter_summaries"
+    },
+    {
+      "id": "adjacent_chapters",
+      "label": "前 3 章全文",
+      "priority": 2,
+      "included": true,
+      "chars": 1878,
+      "source": "nodes"
+    },
+    {
+      "id": "generation_settings",
+      "label": "本次参考与边界",
+      "priority": 3,
+      "included": true,
+      "chars": 0,
+      "source": "generation_settings"
+    }
+  ],
+  "style_profile": "style_profile_xiangyang.json",
+  "summaries": {
+    "chapters": 14
+  },
+  "length_target": [
+    602,
+    902
+  ],
+  "audit": {
+    "audit": {
+      "issues": [
+        {
+          "rule_id": "ai.topic_sentence_openers",
+          "label": "段首主题句连用",
+          "severity": "warning",
+          "start": 0,
+          "end": 0,
+          "excerpt": "（整体）连续 5 段以短判断句开头",
+          "suggestion": "让段首直接落在动作/对话/物件上，不要每段先给结论。"
+        }
+      ],
+      "stats": {
+        "chars": 759,
+        "paragraphs": 17,
+        "sentences": 45,
+        "avg_sentence_chars": 16.9,
+        "sentence_cv": 0.66,
+        "dialogue_ratio": 0.03,
+        "first_person_count": 20,
+        "simile_count": 2,
+        "exclamation_count": 0,
+        "punctuation_count": 0
+      },
+      "counts": {
+        "ai.topic_sentence_openers": 1
+      }
+    },
+    "conflicts": []
+  }
+}
