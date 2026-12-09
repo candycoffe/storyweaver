@@ -37,6 +37,9 @@ def generate_once(
     deadline: float | None = None,
     mode: str = "generate",
     retry_truncated: bool = True,
+    # 流式起草：每段文本立即回调；截断重试会从开头再推一遍，所以流式路径禁用。
+    on_delta: Callable[[str], None] | None = None,
+    should_stop: Callable[[], bool] | None = None,
     provider_factory: Callable[[object], object] = build_provider,
     run_id: str | None = None,
     step_id: str | None = None,
@@ -67,6 +70,16 @@ def generate_once(
                 run_id=run_id,
                 step_id=step_id,
             )
+            if on_delta is not None:
+                return service.generate_text_stream(
+                    endpoint=endpoint,
+                    system=system,
+                    user=user + note,
+                    temperature=temperature,
+                    thinking=settings.content_thinking,
+                    on_delta=on_delta,
+                    should_stop=should_stop,
+                )
             return service.generate_text(
                 endpoint=endpoint,
                 system=system,
@@ -82,7 +95,8 @@ def generate_once(
     try:
         result = call(settings.max_output_tokens)
     except AppError as exc:
-        if not retry_truncated or exc.code != "LLM_TRUNCATED":
+        # 流式路径不重试截断：已经推给前端的内容无法撤回，重试会拼出两份开头。
+        if on_delta is not None or not retry_truncated or exc.code != "LLM_TRUNCATED":
             raise
         retry_max = min(
             max(settings.max_output_tokens * 2, settings.max_output_tokens + 1000),

@@ -7,11 +7,16 @@ W1 读写闭环：树读取、节点新建/编辑/删除、选中切换路径、
 
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
+import threading
 import time
+from collections.abc import Callable
 from typing import Any
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi.responses import StreamingResponse
 from pydantic import ValidationError
 from sqlalchemy import exists, func, select
 from sqlalchemy.orm import Session, aliased
@@ -139,6 +144,7 @@ from app.schemas import (
 )
 
 router = APIRouter(tags=["tree"])
+logger = logging.getLogger(__name__)
 
 
 def _get_project_or_404(session: Session, project_id: str) -> Project:
@@ -201,6 +207,8 @@ def _generate_text(
     user: str,
     deadline: float | None = None,
     mode: str = "generate",
+    on_delta: Callable[[str], None] | None = None,
+    should_stop: Callable[[], bool] | None = None,
 ) -> tuple[str, GenerationMeta]:
     """调用一次文本生成；失败时不改节点。
 
@@ -216,6 +224,8 @@ def _generate_text(
         user=user,
         deadline=deadline,
         mode=mode,
+        on_delta=on_delta,
+        should_stop=should_stop,
         provider_factory=build_provider,
     )
     return generated.text, generated.meta
@@ -309,6 +319,9 @@ def _run_content_pipeline(
     payload: ContentGenerateRequest,
     endpoint: str,
     ledger_patch: LedgerPatch | None = None,
+    # 只用于首稿：门禁可能重写，重写轮次不再往前端推 delta，否则会拼稿。
+    on_delta: Callable[[str], None] | None = None,
+    should_stop: Callable[[], bool] | None = None,
 ) -> tuple[
     str,
     GenerationMeta,
@@ -352,8 +365,10 @@ def _run_content_pipeline(
     suppressed = relaxed_checks(base_contract, payload.relaxed_rule_ids)
     meta_box: dict[str, GenerationMeta] = {}
     deadline = time.monotonic() + get_settings().ai_request_deadline_seconds
+    pending_delta = on_delta
 
     def generate(instruction: str = "") -> str:
+        nonlocal pending_delta
         # 每轮（含首稿）都按同一可删预算重算，P0/P1 不计入。
         if ai_cancel.is_cancelled(payload.request_id):
             raise AppError(499, "AI_CANCELLED", "生成已取消", False)
@@ -365,15 +380,23 @@ def _run_content_pipeline(
         call_endpoint = endpoint
         if instruction:
             call_endpoint = f"{endpoint}:rewrite"
-        text, meta = _generate_text(
-            project=project,
-            session=session,
-            endpoint=call_endpoint,
-            system=context.system,
-            user=user,
-            deadline=deadline,
-            mode=mode,
-        )
+        # 只在流式首稿时传新增参数：非流式保持原来的调用形状，
+        # 现有测试桩（monkeypatch _generate_text）不会被多余的 kwargs 打断。
+        call_kwargs: dict[str, Any] = {
+            "project": project,
+            "session": session,
+            "endpoint": call_endpoint,
+            "system": context.system,
+            "user": user,
+            "deadline": deadline,
+            "mode": mode,
+        }
+        if pending_delta is not None:
+            call_kwargs["on_delta"] = pending_delta
+            call_kwargs["should_stop"] = should_stop
+        text, meta = _generate_text(**call_kwargs)
+        # 首稿已经流出去；后续门禁重写（instruction 非空）不再推 delta。
+        pending_delta = None
         meta_box["meta"] = meta
         return text
 
@@ -1648,6 +1671,247 @@ def generate_node_content(
         session=session,
         direction=payload.direction,
         ledger_patch=payload.ledger_patch,
+    )
+
+
+def _sse_event(event: dict[str, Any]) -> str:
+    """把事件编码成一条 SSE 消息；不写 event: 字段，前端统一看 data.type。"""
+    return f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
+
+
+async def _content_stream_response(
+    *,
+    mode: str,
+    node_id: str,
+    payload: ContentGenerateRequest,
+    request: Request,
+    session: Session,
+) -> StreamingResponse:
+    """SSE 版正文生成/润色：边生成边推送，最后一条事件带完整结果。
+
+    语义与同步端点一致：preview=true 不写库；非预览才走版本 + 台账门禁。
+    门禁重写轮次不推 delta（否则同一段开头会出现两次），最终 done 里的
+    content 是权威结果，前端用它整体替换缓冲区。
+
+    长文分段润色不逐段推 delta：分段之间有 overlap，拼起来与最终稿不一致；
+    改为先发一条 status，整篇完成后再给 done。
+    """
+    node = _get_node_or_404(session, node_id)
+    if mode == "polish" and not (node.content or "").strip():
+        raise AppError(422, "CONTENT_REQUIRED", "正文为空，先写一段再来润色", False)
+    project = _get_project_or_404(session, node.project_id)
+    active_path = compute_active_path(session, node.project_id)
+    _ensure_node_on_active_path(node, active_path)
+
+    loop = asyncio.get_running_loop()
+    queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
+    stop = threading.Event()
+    # 请求会话属于路由线程；worker 必须用同一引擎的新会话（测试会替换成临时库）。
+    factory = session_factory_for(session)
+
+    def emit_delta(chunk: str) -> None:
+        loop.call_soon_threadsafe(
+            queue.put_nowait, {"type": "delta", "text": chunk}
+        )
+
+    def should_stop() -> bool:
+        return stop.is_set() or ai_cancel.is_cancelled(payload.request_id)
+
+    def run_pipeline() -> None:
+        worker = factory()
+        try:
+            current = worker.get(Node, node_id)
+            current_project = worker.get(Project, node.project_id)
+            if current is None or current_project is None:
+                raise AppError(404, "NODE_NOT_FOUND", "节点不存在")
+            path = compute_active_path(worker, node.project_id)
+
+            settings = get_settings()
+            long_polish = (
+                mode == "polish"
+                and len(current.content or "")
+                > settings.polish_chunk_threshold_chars
+            )
+
+            with ai_cancel.track(payload.request_id):
+                if long_polish:
+                    loop.call_soon_threadsafe(
+                        queue.put_nowait,
+                        {
+                            "type": "status",
+                            "message": "长文分段润色中，整篇完成后再显示结果…",
+                        },
+                    )
+                    text, meta, audit, conflicts, report, context, overlay = (
+                        _run_long_polish_pipeline(
+                            project=current_project,
+                            node=current,
+                            session=worker,
+                            active_path=path,
+                            payload=payload,
+                        )
+                    )
+                else:
+                    text, meta, audit, conflicts, report, context, overlay = (
+                        _run_content_pipeline(
+                            project=current_project,
+                            node=current,
+                            session=worker,
+                            active_path=path,
+                            mode=mode,
+                            payload=payload,
+                            endpoint=f"nodes:content:{mode}:stream",
+                            ledger_patch=payload.ledger_patch,
+                            on_delta=emit_delta,
+                            should_stop=should_stop,
+                        )
+                    )
+
+            if not payload.preview:
+                if report.blocked:
+                    raise AppError(
+                        409,
+                        "CONTENT_CONFLICTS_UNRESOLVED",
+                        "台账冲突未清零，不能写入正文；请先手动修改并重新检查。",
+                    )
+                if not (report.degraded and text == (current.content or "")):
+                    try:
+                        record_revision(worker, current)
+                        current.content = text
+                        if payload.writing_mode is not None:
+                            current.writing_mode = payload.writing_mode
+                        if overlay is not None and payload.ledger_patch is not None:
+                            commit_overlay(
+                                worker, current_project, current, overlay
+                            )
+                            save_committed_patch(
+                                worker,
+                                current.id,
+                                payload.ledger_patch,
+                                patch_hash(payload.ledger_patch),
+                            )
+                        else:
+                            clear_committed_patch(worker, current.id)
+                        worker.commit()
+                    except Exception:
+                        worker.rollback()
+                        raise
+
+            result = _content_result(
+                text=text,
+                node=current,
+                meta=meta,
+                audit=audit,
+                conflicts=conflicts,
+                report=report,
+                context=context,
+                session=worker,
+                direction=payload.direction,
+                ledger_patch=payload.ledger_patch,
+            )
+            loop.call_soon_threadsafe(
+                queue.put_nowait,
+                {"type": "done", "result": result.model_dump(mode="json")},
+            )
+        except AppError as exc:
+            body: dict[str, Any] = {
+                "code": exc.code,
+                "message": exc.message,
+                "retryable": exc.retryable,
+            }
+            if exc.details:
+                body.update(exc.details)
+            loop.call_soon_threadsafe(
+                queue.put_nowait, {"type": "error", "error": body}
+            )
+        except Exception:
+            logger.exception("流式正文生成失败（node=%s）", node_id)
+            loop.call_soon_threadsafe(
+                queue.put_nowait,
+                {
+                    "type": "error",
+                    "error": {
+                        "code": "LLM_UNEXPECTED",
+                        "message": "生成失败，请重试",
+                        "retryable": False,
+                    },
+                },
+            )
+        finally:
+            worker.close()
+            loop.call_soon_threadsafe(queue.put_nowait, None)
+
+    threading.Thread(
+        target=run_pipeline,
+        daemon=True,
+        name=f"content-stream-{node_id[:8]}",
+    ).start()
+
+    async def event_stream():
+        completed = False
+        yield ": connected\n\n"
+        yield _sse_event({"type": "meta", "request_id": payload.request_id})
+        try:
+            while True:
+                try:
+                    event = await asyncio.wait_for(queue.get(), timeout=15)
+                except asyncio.TimeoutError:
+                    if await request.is_disconnected():
+                        break
+                    yield ": ping\n\n"
+                    continue
+                if event is None:
+                    break
+                yield _sse_event(event)
+                if event.get("type") in ("done", "error"):
+                    completed = True
+        finally:
+            stop.set()
+            if not completed:
+                # 客户端断开：让 provider 的 should_stop 尽快收手。
+                ai_cancel.cancel(payload.request_id)
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@router.post("/nodes/{node_id}/content:generate:stream")
+async def generate_node_content_stream(
+    node_id: str,
+    payload: ContentGenerateRequest,
+    request: Request,
+    session: Session = Depends(get_db),
+) -> StreamingResponse:
+    """SSE 版 AI 起草。"""
+    return await _content_stream_response(
+        mode="generate",
+        node_id=node_id,
+        payload=payload,
+        request=request,
+        session=session,
+    )
+
+
+@router.post("/nodes/{node_id}/content:polish:stream")
+async def polish_node_content_stream(
+    node_id: str,
+    payload: ContentGenerateRequest,
+    request: Request,
+    session: Session = Depends(get_db),
+) -> StreamingResponse:
+    """SSE 版 AI 润色；长文走分段管线，先发 status 再给 done。"""
+    return await _content_stream_response(
+        mode="polish",
+        node_id=node_id,
+        payload=payload,
+        request=request,
+        session=session,
     )
 
 

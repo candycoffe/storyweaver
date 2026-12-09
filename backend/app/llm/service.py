@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import threading
 import time
+from collections.abc import Callable
 from typing import Any
 
 from sqlalchemy.orm import Session
@@ -169,6 +170,85 @@ class LLMService:
                 if exc.code == "LLM_TRUNCATED":
                     raise
                 if exc.retryable and attempt < self.max_attempts - 1:
+                    continue
+                raise
+            except Exception as exc:  # noqa: BLE001 - 统一转成业务错误
+                latency_ms = int((time.perf_counter() - started) * 1000)
+                self._log(
+                    endpoint=endpoint,
+                    result=None,
+                    latency_ms=latency_ms,
+                    status="error",
+                    error_message=str(exc),
+                )
+                raise AppError(500, "LLM_UNEXPECTED", "模型调用失败", False) from exc
+
+            latency_ms = int((time.perf_counter() - started) * 1000)
+            self._log(
+                endpoint=endpoint,
+                result=result,
+                latency_ms=latency_ms,
+                status="success",
+            )
+            self.last_result = result
+            self.last_latency_ms = latency_ms
+            return result
+
+        raise AssertionError("unreachable")
+
+    def generate_text_stream(
+        self,
+        *,
+        endpoint: str,
+        system: str,
+        user: str,
+        on_delta: Callable[[str], None],
+        temperature: float | None = None,
+        thinking: bool | None = None,
+        should_stop: Callable[[], bool] | None = None,
+    ) -> LLMResult:
+        """流式生成；第一个 delta 之前仍可重试，之后失败只能如实报错。
+
+        为什么不能像同步调用那样无脑重试：重试会把第二份稿子从开头再推一遍，
+        前端缓冲区里就变成两份开头拼在一起。所以 emit 过一段之后，
+        可重试错误也不再重试，交给调用方提示作者。
+        """
+        for attempt in range(self.max_attempts):
+            started = time.perf_counter()
+            emitted = False
+
+            def emit(chunk: str) -> None:
+                nonlocal emitted
+                emitted = True
+                on_delta(chunk)
+
+            try:
+                self._check_deadline()
+                self._acquire_slot()
+                try:
+                    result = self.provider.generate_text_stream(
+                        system=system,
+                        user=user,
+                        max_tokens=self.max_output_tokens,
+                        on_delta=emit,
+                        temperature=temperature,
+                        thinking=thinking,
+                        should_stop=should_stop,
+                    )
+                finally:
+                    self._release_slot()
+            except AppError as exc:
+                latency_ms = int((time.perf_counter() - started) * 1000)
+                self._log(
+                    endpoint=endpoint,
+                    result=None,
+                    latency_ms=latency_ms,
+                    status="error",
+                    error_message=exc.message,
+                )
+                if exc.code in ("LLM_TRUNCATED", "AI_CANCELLED"):
+                    raise
+                if exc.retryable and not emitted and attempt < self.max_attempts - 1:
                     continue
                 raise
             except Exception as exc:  # noqa: BLE001 - 统一转成业务错误

@@ -1,14 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loader2, RefreshCw, Sparkles } from 'lucide-react'
 
-import { cancelAiRequest } from '@/api/http'
+import { ApiError, cancelAiRequest } from '@/api/http'
 import { useAuditNodeContent } from '@/api/ledger'
-import { usePreviewNodeContent, type ContentPreviewMode } from '@/api/tree'
+import {
+  usePreviewNodeContent,
+  useStreamNodeContent,
+  type ContentPreviewMode,
+} from '@/api/tree'
 import type {
   Conflict,
   ContentAudit,
   ContextBlock,
   LedgerPatch,
+  NodeContent,
   QualityReport,
   StoryNode,
   TextAudit,
@@ -109,7 +114,12 @@ function PreviewSession({
   title,
 }: PreviewSessionProps) {
   const preview = usePreviewNodeContent()
+  const streamContent = useStreamNodeContent()
   const auditNodeContent = useAuditNodeContent()
+  // 流式起草/润色期间 result 还是空的：单独一个状态驱动「正在写」视图。
+  const [streaming, setStreaming] = useState(false)
+  // 长文分段润色没有 delta，用一条状态文案替代「正在等待第一段」。
+  const [streamStatus, setStreamStatus] = useState<string | null>(null)
   const [result, setResult] = useState<PreviewResult | null>(null)
   const [checked, setChecked] = useState<ContentAudit | null>(null)
   const [draft, setDraft] = useState('')
@@ -173,12 +183,35 @@ function PreviewSession({
   )
   const edited = Boolean(result) && draft !== result.content
   const needsCheck = edited && checked === null
+  const busy = streaming || preview.isPending
   const canApply =
     Boolean(result) &&
     draft.trim().length > 0 &&
     !blocked &&
     !needsCheck &&
-    !preview.isPending
+    !busy
+
+  function applyResponse(
+    response: NodeContent,
+    payload: ContentDirectionConfirmPayload,
+  ) {
+    setResult({
+      content: response.content,
+      model: response.meta.model,
+      completionTokens: response.meta.completion_tokens,
+      styleHash: response.meta.style_hash ?? null,
+      audit: response.audit ?? null,
+      conflicts: response.conflicts ?? [],
+      quality: response.quality ?? null,
+      contextManifest: response.context_manifest ?? null,
+      ledgerPatch: response.ledger_patch ?? payload.ledgerPatch ?? null,
+      patchHash: response.patch_hash ?? payload.patchHash ?? null,
+      directionNote: response.direction_note ?? null,
+    })
+    setChecked(null)
+    setDraft(response.content)
+    setLastBrief(payload)
+  }
 
   async function handleGenerate(
     payload: ContentDirectionConfirmPayload,
@@ -186,54 +219,117 @@ function PreviewSession({
   ) {
     setError(null)
     const request = beginRequest()
-    try {
-      const response = await preview.mutateAsync({
-        nodeId: node.id,
-        mode,
-        instruction,
-        direction: payload.direction,
-        relaxedRuleIds: payload.relaxedRuleIds,
-        ledgerPatch: payload.ledgerPatch,
-        requestId: request.id,
-        authorExcludes,
-        signal: request.controller.signal,
-      })
-      if (request.controller.signal.aborted || seqRef.current !== request.seq) {
-        return
-      }
-      setResult({
-        content: response.content,
-        model: response.meta.model,
-        completionTokens: response.meta.completion_tokens,
-        styleHash: response.meta.style_hash ?? null,
-        audit: response.audit ?? null,
-        conflicts: response.conflicts ?? [],
-        quality: response.quality ?? null,
-        contextManifest: response.context_manifest ?? null,
-        ledgerPatch: response.ledger_patch ?? payload.ledgerPatch ?? null,
-        patchHash: response.patch_hash ?? payload.patchHash ?? null,
-        directionNote: response.direction_note ?? null,
-      })
+    const variables = {
+      nodeId: node.id,
+      mode,
+      instruction,
+      direction: payload.direction,
+      relaxedRuleIds: payload.relaxedRuleIds,
+      ledgerPatch: payload.ledgerPatch,
+      requestId: request.id,
+      authorExcludes,
+      signal: request.controller.signal,
+    }
+
+    if (mode === 'generate' || mode === 'polish') {
+      setStreaming(true)
+      setStreamStatus(null)
+      setResult(null)
       setChecked(null)
-      setDraft(response.content)
-      setLastBrief(payload)
-    } catch (caught) {
-      if (
-        request.controller.signal.aborted ||
-        (caught as Error)?.name === 'AbortError'
-      ) {
-        return
+      setDraft('')
+      const streamed: string[] = []
+      const holder: { result: NodeContent | null; error: ApiError | null } = {
+        result: null,
+        error: null,
       }
-      setError(
-        readableError(
-          caught,
-          mode === 'polish' ? '润色失败，请重试' : '生成正文失败，请重试',
-        ),
-      )
-    } finally {
-      if (requestRef.current?.seq === request.seq) {
-        requestRef.current = null
+
+      try {
+        await streamContent(variables, (event) => {
+          if (
+            request.controller.signal.aborted ||
+            seqRef.current !== request.seq
+          ) {
+            return
+          }
+          if (event.type === 'status') {
+            setStreamStatus(
+              typeof event.message === 'string' ? event.message : null,
+            )
+            return
+          }
+          if (event.type === 'delta') {
+            const text = typeof event.text === 'string' ? event.text : ''
+            if (text) {
+              streamed.push(text)
+              setDraft(streamed.join(''))
+            }
+            return
+          }
+          if (event.type === 'done') {
+            holder.result = event.result as NodeContent
+            return
+          }
+          if (event.type === 'error') {
+            const info = (event.error ?? {}) as {
+              code?: string
+              message?: string
+              retryable?: boolean
+            }
+            holder.error = new ApiError(
+              info.message || '生成失败',
+              info.code || 'STREAM_ERROR',
+              0,
+              Boolean(info.retryable),
+            )
+          }
+        })
+
+        if (request.controller.signal.aborted || seqRef.current !== request.seq) {
+          return
+        }
+        if (holder.error) throw holder.error
+        if (holder.result) {
+          applyResponse(holder.result, payload)
+          return
+        }
+        // 没有 done 事件：退回同步接口，别让一次协议问题白等。
+        const response = await preview.mutateAsync(variables)
+        if (request.controller.signal.aborted || seqRef.current !== request.seq) {
+          return
+        }
+        applyResponse(response, payload)
+      } catch (caught) {
+        let failure: unknown = caught
+        if (
+          request.controller.signal.aborted ||
+          (caught as Error)?.name === 'AbortError'
+        ) {
+          return
+        }
+        // 一个 delta 都没收到时也回退同步接口；已经看到文字就保留现场报错。
+        if (streamed.length === 0) {
+          try {
+            const response = await preview.mutateAsync(variables)
+            if (
+              request.controller.signal.aborted ||
+              seqRef.current !== request.seq
+            ) {
+              return
+            }
+            applyResponse(response, payload)
+            return
+          } catch (fallback) {
+            failure = fallback
+          }
+        }
+        setError(readableError(failure, '生成正文失败，请重试'))
+      } finally {
+        setStreaming(false)
+        if (requestRef.current?.seq === request.seq) {
+          requestRef.current = null
+        }
       }
+      return
     }
   }
 
@@ -276,15 +372,57 @@ function PreviewSession({
           closeDialog()
         }
       }}
-      title={result ? previewTitle : directionTitle}
+      title={
+        streaming
+          ? mode === 'polish'
+            ? 'AI 润色'
+            : 'AI 起草'
+          : result
+            ? previewTitle
+            : directionTitle
+      }
       description={
-        result
-          ? '替换只进入编辑草稿；保存时自动同步台账，预览本身不会写库。'
-          : `${node.title} · 先选写作方向；结果只作预览，不会自动写回节点。`
+        streaming
+          ? '正在生成；只作预览，不会写回节点。'
+          : result
+            ? '替换只进入编辑草稿；保存时自动同步台账，预览本身不会写库。'
+            : `${node.title} · 先选写作方向；结果只作预览，不会自动写回节点。`
       }
       className="max-w-4xl"
     >
-      {result ? (
+      {streaming ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+              <Sparkles className="size-4 text-primary" aria-hidden="true" />
+              AI 正在起草…
+            </h3>
+            <Badge>{countCharacters(draft)} 字</Badge>
+          </div>
+          <div className="max-h-[52vh] overflow-y-auto rounded-lg border bg-muted/20 p-3 text-sm leading-7 whitespace-pre-wrap">
+            {draft.trim() ? (
+              draft
+            ) : (
+              <span className="text-muted-foreground">
+                {streamStatus ?? '正在等待第一段…'}
+              </span>
+            )}
+          </div>
+          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          <div className="flex justify-end">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                abortActive()
+                setStreaming(false)
+              }}
+            >
+              停止生成
+            </Button>
+          </div>
+        </div>
+      ) : result ? (
         <div className="space-y-4">
           <div className="grid gap-3 md:grid-cols-2">
             <section className="min-w-0 space-y-2">
@@ -370,7 +508,7 @@ function PreviewSession({
           {audit ? (
             <ContentAuditPanel
               audit={audit}
-              isRewriting={preview.isPending}
+              isRewriting={busy}
               onRewrite={
                 audit.issues.length > 0
                   ? () =>
@@ -418,7 +556,7 @@ function PreviewSession({
                     size="sm"
                     variant="outline"
                     className="ml-auto"
-                    disabled={preview.isPending}
+                    disabled={busy}
                     onClick={() =>
                       void handleGenerate(
                         lastBrief ?? {
@@ -430,7 +568,7 @@ function PreviewSession({
                       )
                     }
                   >
-                    {preview.isPending ? (
+                    {busy ? (
                       <Loader2 className="animate-spin" aria-hidden="true" />
                     ) : (
                       <RefreshCw aria-hidden="true" />
@@ -509,7 +647,7 @@ function PreviewSession({
             <Button
               type="button"
               variant="outline"
-              disabled={preview.isPending}
+              disabled={busy}
               onClick={() => {
                 abortActive()
                 setError(null)
@@ -523,7 +661,7 @@ function PreviewSession({
             <Button
               type="button"
               variant="outline"
-              disabled={preview.isPending}
+              disabled={busy}
               onClick={() =>
                 void handleGenerate(
                   lastBrief ?? {
@@ -535,12 +673,12 @@ function PreviewSession({
                 )
               }
             >
-              {preview.isPending ? (
+              {busy ? (
                 <Loader2 className="animate-spin" aria-hidden="true" />
               ) : (
                 <RefreshCw aria-hidden="true" />
               )}
-              {preview.isPending ? '生成中…' : '重新生成'}
+              {busy ? '生成中…' : '重新生成'}
             </Button>
             <Button
               type="button"
@@ -559,7 +697,7 @@ function PreviewSession({
             node={node}
             mode={mode}
             onConfirm={(payload) => void handleGenerate(payload)}
-            isGenerating={preview.isPending}
+            isGenerating={busy}
             error={error}
             confirmLabel="生成预览"
           />
@@ -567,7 +705,7 @@ function PreviewSession({
             <Button
               type="button"
               variant="outline"
-              disabled={preview.isPending}
+              disabled={busy}
               onClick={closeDialog}
             >
               取消

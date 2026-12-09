@@ -6,6 +6,7 @@ provider 只负责发请求和返回原始文本；JSON 解析、重试与日志
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -40,6 +41,19 @@ class LLMProvider(Protocol):
         thinking: bool | None = None,
     ) -> LLMResult:
         """生成纯文本；temperature/thinking 由 provider 决定是否支持。"""
+
+    def generate_text_stream(
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        on_delta: Callable[[str], None],
+        temperature: float | None = None,
+        thinking: bool | None = None,
+        should_stop: Callable[[], bool] | None = None,
+    ) -> LLMResult:
+        """流式生成纯文本；每收到一段就调用 on_delta，返回汇总结果。"""
 
     def generate_json(
         self,

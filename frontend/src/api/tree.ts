@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { useGenerationSettingsOverride } from '@/lib/generation-settings'
 
-import { apiFetch } from './http'
+import { apiFetch, apiStream, type StreamEvent } from './http'
 import { projectListQueryKey, projectQueryKey } from './projects'
 import type {
   CandidateGenerate,
@@ -281,6 +281,49 @@ export function usePreviewNodeContent() {
         signal,
       }),
   })
+}
+
+/**
+ * 流式正文起草：边生成边回调 delta，结束由 done 事件给出完整结果。
+ *
+ * 目前只有起草端点；润色仍在非流式路径上。
+ */
+export function useStreamNodeContent() {
+  const settings = useGenerationSettingsOverride()
+
+  return async function streamNodeContent(
+    {
+      nodeId,
+      mode,
+      instruction,
+      direction,
+      relaxedRuleIds,
+      ledgerPatch,
+      requestId,
+      authorExcludes,
+      signal,
+    }: ContentPreviewVariables,
+    onEvent: (event: StreamEvent) => void,
+  ): Promise<void> {
+    await apiStream(
+      `/nodes/${nodeId}/content:${mode}:stream`,
+      {
+        method: 'POST',
+        body: contentBody(
+          instruction,
+          true,
+          settings,
+          direction,
+          relaxedRuleIds,
+          ledgerPatch,
+          requestId,
+          authorExcludes,
+        ),
+        signal,
+      },
+      onEvent,
+    )
+  }
 }
 
 /** 局部 AI 编辑（方案 §3.9）：选中一段，只改这一段。 */

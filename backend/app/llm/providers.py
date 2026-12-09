@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import re
+import time
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -96,6 +98,40 @@ class FakeProvider:
             )
 
         text = f"【假模型】{user.strip()[:240]}"
+        return LLMResult(
+            text=text,
+            model=self.model,
+            prompt_tokens=_estimate_tokens(system + user),
+            completion_tokens=_estimate_tokens(text),
+        )
+
+    def generate_text_stream(
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        on_delta: Callable[[str], None],
+        temperature: float | None = None,
+        thinking: bool | None = None,
+        should_stop: Callable[[], bool] | None = None,
+    ) -> LLMResult:
+        """确定性分块流：测试与 E2E 不花钱，也能覆盖逐段到达。
+
+        每块之间 sleep 4ms：不 sleep 的话所有块会在同一毫秒内进队列，
+        「流式有没有真的边生成边发」就测不出来。
+        """
+        selected = _extract_selected_segment(user)
+        text = (
+            _fake_polish(selected)
+            if selected is not None
+            else f"【假模型】{user.strip()[:240]}"
+        )
+        for start in range(0, len(text), 12):
+            if should_stop is not None and should_stop():
+                raise AppError(499, "AI_CANCELLED", "生成已取消", False)
+            on_delta(text[start : start + 12])
+            time.sleep(0.004)
         return LLMResult(
             text=text,
             model=self.model,
@@ -891,6 +927,156 @@ class DeepSeekProvider:
             json_mode=False,
             temperature=temperature,
             thinking=thinking,
+        )
+
+    def generate_text_stream(
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        on_delta: Callable[[str], None],
+        temperature: float | None = None,
+        thinking: bool | None = None,
+        should_stop: Callable[[], bool] | None = None,
+    ) -> LLMResult:
+        """流式文本生成（OpenAI 兼容的 SSE）。
+
+        与同步 chat 保持同样的错误映射与 400 降级：某些模型/代理不认
+        thinking / temperature，去掉后重开一次流。只在第一个 chunk 之前
+        降级——已经吐字之后再换请求，会把两份稿子拼在一起。
+        """
+        if not self.api_key:
+            raise AppError(
+                503,
+                "LLM_NOT_CONFIGURED",
+                "未配置模型 API Key，请在 backend/.env 中设置",
+                False,
+            )
+
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "max_tokens": max_tokens,
+            "stream": True,
+            # 最后一条 chunk 带 usage；不支持时服务端会忽略。
+            "stream_options": {"include_usage": True},
+        }
+        if temperature is not None:
+            payload["temperature"] = temperature
+        if thinking is not None:
+            payload["thinking"] = {"type": "enabled" if thinking else "disabled"}
+
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+        }
+
+        def open_stream(body: dict[str, Any]) -> tuple[Any, httpx.Response]:
+            # client.stream() 返回的是上下文管理器；这里手动进入，才能在 400
+            # 降级时先关掉当前流再重开一条。
+            manager = self._client.stream(
+                "POST",
+                f"{self.base_url}/chat/completions",
+                headers=headers,
+                json=body,
+            )
+            return manager, manager.__enter__()
+
+        manager, response = open_stream(payload)
+        try:
+            if response.status_code == 400 and (
+                "thinking" in payload
+                or "temperature" in payload
+                or "stream_options" in payload
+            ):
+                response.read()
+                manager.__exit__(None, None, None)
+                fallback = {
+                    key: value
+                    for key, value in payload.items()
+                    if key not in ("thinking", "temperature", "stream_options")
+                }
+                manager, response = open_stream(fallback)
+
+            if response.status_code in (401, 403):
+                raise AppError(
+                    502, "LLM_AUTH_ERROR", "模型鉴权失败，请检查 API Key", False
+                )
+            if response.status_code == 429:
+                raise AppError(429, "LLM_RATE_LIMITED", "模型请求过于频繁", True)
+            if response.status_code >= 500:
+                raise AppError(
+                    502, "LLM_UPSTREAM_ERROR", "模型服务暂时不可用", True
+                )
+            if response.status_code >= 400:
+                detail = (
+                    response.read().decode("utf-8", "replace")[:200].strip()
+                    or "模型请求失败"
+                )
+                raise AppError(502, "LLM_REQUEST_ERROR", detail, False)
+
+            parts: list[str] = []
+            usage: dict[str, Any] = {}
+            finish_reason: str | None = None
+            model = self.model
+
+            for line in response.iter_lines():
+                if should_stop is not None and should_stop():
+                    raise AppError(499, "AI_CANCELLED", "生成已取消", False)
+                if not line:
+                    continue
+                if not line.startswith("data:"):
+                    continue
+                data = line[5:].strip()
+                if data == "[DONE]":
+                    break
+                try:
+                    chunk = json.loads(data)
+                except ValueError:
+                    continue
+                if not isinstance(chunk, dict):
+                    continue
+                model = str(chunk.get("model") or model)
+                if isinstance(chunk.get("usage"), dict):
+                    usage = chunk["usage"]
+                choices = chunk.get("choices") or []
+                if not choices or not isinstance(choices[0], dict):
+                    continue
+                choice = choices[0]
+                delta = choice.get("delta") or {}
+                piece = delta.get("content") if isinstance(delta, dict) else None
+                if isinstance(piece, str) and piece:
+                    parts.append(piece)
+                    on_delta(piece)
+                if choice.get("finish_reason"):
+                    finish_reason = str(choice["finish_reason"])
+        except httpx.TimeoutException as exc:
+            raise AppError(504, "LLM_TIMEOUT", "模型调用超时", True) from exc
+        except httpx.HTTPError as exc:
+            raise AppError(502, "LLM_UPSTREAM_ERROR", "模型服务连接失败", True) from exc
+        finally:
+            manager.__exit__(None, None, None)
+
+        text = "".join(parts)
+        if finish_reason == "length":
+            raise AppError(
+                502,
+                "LLM_TRUNCATED",
+                "模型输出被 max_tokens 截断，请重试或提高上限",
+                True,
+            )
+        if not text.strip():
+            raise AppError(502, "LLM_EMPTY_RESPONSE", "模型返回空内容", True)
+        return LLMResult(
+            text=text,
+            model=model,
+            prompt_tokens=usage.get("prompt_tokens"),
+            completion_tokens=usage.get("completion_tokens"),
+            finish_reason=finish_reason,
         )
 
     def generate_json(

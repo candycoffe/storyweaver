@@ -84,6 +84,11 @@ runSpec('content-policy-preview', async ({ base, api, browser, checks }) => {
     body.includes('author_excludes') && body.includes('adjacent_chapters'),
     body.slice(0, 200),
   )
+  check(
+    '起草走的是流式端点',
+    request.url().includes('content:generate:stream'),
+    request.url(),
+  )
 
   // 重新生成后由后端的 reason 接管，标成「作者排除」。
   await ui.getByText('作者排除').first().waitFor({ timeout: 60000 })
