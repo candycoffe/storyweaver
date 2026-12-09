@@ -11,6 +11,27 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 ## 1. 当前状态（最近更新 2026-12-07；下方标 12-09 的条目是当时的记录）
 
+- **SSE 流式起草与润色（2026-12-10，已发布）**：正文生成改为边生成边推送；预览/体检/保存语义不变。
+  - 新端点 `POST /nodes/{id}/content:generate:stream` 与 `content:polish:stream`（SSE：meta → status? → delta×N → done/error）；门禁重写轮次不推 delta，`done` 的 content 是权威结果，前端整体替换。
+  - 短润色逐段推；**长文分段润色**（>6000 字）因 overlap 拼起来与终稿不一致，只发一条 status，整篇完成给 done。
+  - 后端：DeepSeek `generate_text_stream`（stream + include_usage，400 降级）；LLMService 只在第一个 delta 前重试；worker 用独立会话；客户端断开走 `ai_cancel` + stop 事件。
+  - 前端：`apiStream`（fetch + ReadableStream），预览弹窗「正在起草/润色…」逐字显示 + 停止生成；无 delta 时回退同步接口。
+  - 验证：后端 **929 passed / 1 skipped**（`test_content_stream.py` 8 条，含短润色、空正文 422、长润色 status、多用户中间件下仍增量）；E2E `content-policy-preview` **8/8**（「走流式端点」）；真实 DeepSeek 起草首段 0.316s；线上起草首段 **0.50s**、完整 **29.91s**、1710 delta / 2467 字；线上润色首段 **0.49s**、完成 **0.98s**、25 delta；预览均未落库。
+  - nginx 现有 AI location 正则已覆盖两个 stream 路径，无需改配置。
+  - 未做：Agent 流式。
+
+- **V2 多用户 + 管理员页（2026-12-09，工作区未提交）**：把「网站部署后可登录、可互相隔离」这条补上了；SSE 起草/润色见上条。
+  - 后端：`users` / `user_sessions` 两表 + `projects.user_id`（schema **v6**）。密码用标准库 scrypt 加盐散列，会话是随机 token + SHA-256 入库（零新依赖）；停用账号/改密码即时踢会话。
+  - 模式开关 `auth_mode`：默认 `local`（V1 行为与全部既有测试不变）；服务器设 `multi_user` 才启用 Cookie 会话与归属隔离。`multi_user` 首次启动自动建管理员，并把所有无主项目划给它。
+  - 归属守卫：`app/auth_guard.py` 中间件按 URL 解析项目/节点/分镜/附件归属，越权返回 404；`/auth/*`、`/admin/*` 走各自依赖。
+  - 管理 API：账号列表/角色/停用/改密/删除（删账号作品转管理员）、全部项目、站点设置（标题/公告/开放注册/游客开关）、概览统计。删除账号时项目转交，不删作品。
+  - 前端：`/login`（登录/注册/游客）、`RequireAuth` 路由守卫（401 自动回登录）、`/admin` 管理页、作品库右上角用户菜单；作品库标题读站点设置。
+  - 部署：`D:\服务器\deploy\_pack_loom.py` **不再打包 `backend/.env`**（避免本地配置覆盖线上 `auth_mode`/管理员/Key）；服务器 .env 单独维护，步骤写进 `故事编织机-部署说明.md` 第十节。
+  - 管理页的作品入口在**账号行内**：每个账号有「作品 N」，点开就在该行下展开这个账号的项目（可进项目/删除）；「全部项目」标签只作跨账号总览。管理员自己的作品库不再放「查看全站项目」这类错位入口。
+  - 验证：后端 **921 passed / 1 skipped**（新增 `test_accounts.py` 7 条：注册/登录/游客/隔离/管理/自我保护/删号转交/本地模式）；前端 build 通过、lint **11 warning**（基线持平）；E2E 新增 `e2e/specs/accounts.cjs` **19/19**（含「账号行内展开作品」），既有 `project-library` **42/42** 仍绿；桌面 1440 与手机 390 截图核对登录页、管理页与账号展开态。
+  - **线上发布（2026-12-10）**：已部署到 `https://cuijincheng.cn/loom/`，`auth_mode=multi_user`；首次启动创建了管理员，并把历史项目划到其名下。公网验证：`/loom/login` 登录、`/loom/admin` 账号与账号行内作品、console 错误 0；重启后（管理员密码行已从服务器 `.env` 移除）仍正常。凭据不入仓库。
+  - 未做：SSE 流式（原方案第一期）、按用户配额、图片级权限、找密码/邮箱验证。
+
 - **盲评降级方案（2026-12-07）**：找不到 3 位独立评分者，改为三层替代证据——
   A 自动代理指标（`scripts/eval_style_distance.py`：文风距离、4-gram 重合、事件覆盖；可复现）、
   B LLM 评审（`scripts/llm_judge_holdout.py`：正逆序各 3 次采样；**同源偏好已实测**，它把作者原文排最后）、
@@ -270,7 +291,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 - retcon 用 `NarrativeFact` 落地，subject 是「故事事实·字段标签」、predicate 是「设定」；这是实现偏差，后续可考虑独立表/字段。
 - 12.11 完整方向链路浏览器 E2E 未跑（收尾 E2E 已覆盖补丁未落地三选一）。
 - 跨请求延迟重试队列不做（本地单用户）；gate 进度不是服务端事件。
-- 工作区：最新 tag 为 **`v1.22.0`**（版本号四处 1.22.0、schema v5）。更早的历史记录：**`v1.12.0`**（四次拆分提交后打：`feat` 核心功能 → `feat(eval)` 盲评与评测 → `test(e2e)` 浏览器回归 → `docs(policy)` 策略证据与文档）。未入库的本机产物只有：第二轮候选稿（`holdout_drafts/C1b*.json`）、`style_profile_xiangyang.json`、`docs/实施进展.html` / `.png`。`research/` 与早期循环脚本已移出存档（2026-12-02）；节点删除/启动清理孤儿 marker 暂无日志。
+- 工作区：最新 tag 为 **`v2.0.0`**（版本号四处 2.0.0、schema v6）。v2 拆成 `feat(auth)` 多用户 + `feat(stream)` SSE + `docs(release)` + `test(eval)` 四个提交。更早的历史记录：**`v1.12.0`**（四次拆分提交后打：`feat` 核心功能 → `feat(eval)` 盲评与评测 → `test(e2e)` 浏览器回归 → `docs(policy)` 策略证据与文档）。未入库的本机产物只有：第二轮候选稿（`holdout_drafts/C1b*.json`）、`style_profile_xiangyang.json`、`docs/实施进展.html` / `.png`。`research/` 与早期循环脚本已移出存档（2026-12-02）；节点删除/启动清理孤儿 marker 暂无日志。
 - 正文保存时**不**检查故事事实（这是用户明确要求忽略的），不要自行加回。
 - **大纲（12.14，2026-11-30）**：真实模型只采样 1 次（2 次调用），候选 3 条全部 `stay`、未观察到 `advance`——「当前条写完是否自动进入下一条」需要多写几章后复测；防卡住提示的阈值 `OUTLINE_STALL_NODE_COUNT=3` 未校准；一个已写章节只能归属一条大纲（模型把一章分给两条时只保留第一条）；第二版未做：续写大纲、自动检查偏离、导出带大纲、每分支一份大纲；大纲页未做移动端与超长大纲（>30 条）的浏览器测试。
 
