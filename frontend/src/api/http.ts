@@ -1,4 +1,7 @@
 import { API_PREFIX } from '@/lib/base-path'
+import { parseSseEvents, type StreamEvent } from '@/lib/sse-parser'
+
+export type { StreamEvent }
 
 const API_BASE = API_PREFIX
 
@@ -42,11 +45,6 @@ export function cancelAiRequest(requestId: string | null | undefined): void {
     method: 'POST',
     keepalive: true,
   }).catch(() => undefined)
-}
-
-export interface StreamEvent {
-  type: string
-  [key: string]: unknown
 }
 
 /**
@@ -105,26 +103,9 @@ export async function apiStream(
       const { value, done } = await reader.read()
       if (done) break
       buffer += decoder.decode(value, { stream: true })
-      buffer = buffer.replace(/\r\n/g, '\n')
-
-      let boundary = buffer.indexOf('\n\n')
-      while (boundary >= 0) {
-        const raw = buffer.slice(0, boundary)
-        buffer = buffer.slice(boundary + 2)
-        for (const line of raw.split('\n')) {
-          if (!line.startsWith('data:')) continue
-          const text = line.slice(5).trim()
-          if (!text) continue
-          let event: StreamEvent
-          try {
-            event = JSON.parse(text) as StreamEvent
-          } catch {
-            continue
-          }
-          onEvent(event)
-        }
-        boundary = buffer.indexOf('\n\n')
-      }
+      const parsed = parseSseEvents(buffer)
+      buffer = parsed.rest
+      for (const event of parsed.events) onEvent(event)
     }
   } finally {
     await reader.cancel().catch(() => undefined)

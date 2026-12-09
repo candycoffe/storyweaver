@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.config import get_settings
 from app.db import get_db
 from app.errors import AppError
 from app.services import accounts
@@ -73,13 +74,17 @@ def _site_read(session: Session) -> SitePublicRead:
 
 
 def _set_session_cookie(response: Response, token: str) -> None:
-    max_age = max(1, int(accounts.get_settings().session_ttl_days)) * 86400
+    settings = get_settings()
+    max_age = max(1, int(settings.session_ttl_days)) * 86400
     response.set_cookie(
         accounts.SESSION_COOKIE,
         token,
         max_age=max_age,
         httponly=True,
         samesite="lax",
+        # 公网 HTTPS 置 STORYWEAVER_AUTH_COOKIE_SECURE=true；本地 http 必须
+        # 保持 false，否则浏览器不回传会话，登录会「成功但仍是游客」。
+        secure=settings.auth_cookie_secure,
         path="/",
     )
 

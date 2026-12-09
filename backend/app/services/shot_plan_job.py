@@ -18,11 +18,12 @@ import json
 import logging
 import threading
 import time
+from datetime import datetime, timedelta, timezone
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -119,13 +120,31 @@ def create_job(
     return job
 
 
+def _parse_iso(value: str | None):
+    if not value:
+        return None
+    try:
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
+
+
 def recover_interrupted_jobs(session: Session) -> list[str]:
-    """把遗留 running 重置为 pending，供启动时补跑。"""
+    """把遗留 running 重置为 pending；心跳还新鲜的留给它的持有者。"""
+    stale_before = datetime.now(timezone.utc) - timedelta(
+        seconds=max(1, int(get_settings().shot_plan_stale_seconds))
+    )
     rows = session.scalars(
         select(ShotPlanJob).where(ShotPlanJob.status == "running")
     ).all()
     recovered: list[str] = []
     for job in rows:
+        stamp = _parse_iso(job.heartbeat_at or job.started_at)
+        if stamp is not None and stamp > stale_before:
+            continue
         job.status = "pending"
         job.last_error_code = None
         job.last_error_message = None
@@ -167,10 +186,34 @@ def _mark_failed(
         logger.exception("failed to mark shot plan job %s failed", job_id)
 
 
+def _claim_job(session: Session, job_id: str) -> bool:
+    """原子认领，语义与 ledger_sync._claim_job 一致。
+
+    只接受 pending：启动补跑前 recover_interrupted_jobs 已把遗留 running
+    重置为 pending，所以正常路径不会在 running 上调用；把 running 也放进来
+    会让两个进程同时接手同一条任务，重复拆镜。
+    """
+    now = utc_now_iso()
+    result = session.execute(
+        update(ShotPlanJob)
+        .where(ShotPlanJob.id == job_id, ShotPlanJob.status == "pending")
+        .values(
+            status="running",
+            started_at=func.coalesce(ShotPlanJob.started_at, now),
+            heartbeat_at=now,
+        )
+    )
+    claimed = result.rowcount == 1
+    session.commit()
+    return claimed
+
+
 def _run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
     with session_factory() as session:
+        if not _claim_job(session, job_id):
+            return
         job = session.get(ShotPlanJob, job_id)
-        if job is None or job.status not in ("pending", "running"):
+        if job is None:  # 认领后读不到只可能是并发删除，防御
             return
 
         project = session.get(Project, job.project_id)
@@ -204,8 +247,7 @@ def _run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
             session.commit()
             return
 
-        job.status = "running"
-        job.started_at = job.started_at or utc_now_iso()
+        # status/started_at 已由 _claim_job 原子写入；这里只续心跳。
         job.heartbeat_at = utc_now_iso()
         # 首批替换时要先清空旧镜头；续跑时不能再清，否则会把已完成的批删掉。
         # **已锁镜头不删**：锁定的意思就是「这镜审过了，别动」，

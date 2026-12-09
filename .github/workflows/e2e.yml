@@ -1,0 +1,69 @@
+name: E2E
+
+on:
+  schedule:
+    # 北京时间 03:00（UTC 19:00）：每天跑一次 21 个 spec 的全套回归。
+    - cron: "0 19 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    name: 浏览器回归（21 spec）
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: 后端依赖
+        working-directory: backend
+        run: uv sync --frozen --group dev
+
+      - name: 前端构建（E2E 走后端托管 dist 的单端口模式）
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: E2E 依赖
+        working-directory: e2e
+        run: npm install
+
+      - name: 中文字体（缺字体时布局/断行断言会受豆腐块影响）
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+
+      - name: 浏览器准备（优先用 runner 自带 Chrome，没有就装对应版本的 Chromium）
+        run: |
+          if command -v google-chrome >/dev/null 2>&1 || command -v google-chrome-stable >/dev/null 2>&1; then
+            echo "使用 runner 自带的 Google Chrome"
+            echo "SW_E2E_BROWSER=chrome" >> "$GITHUB_ENV"
+          else
+            VERSION=$(node -p "require('./e2e/node_modules/playwright-core/package.json').version")
+            echo "runner 没有 Chrome，安装 Playwright Chromium $VERSION"
+            npx --yes "playwright@$VERSION" install --with-deps chromium
+            echo "SW_E2E_BROWSER=chromium" >> "$GITHUB_ENV"
+          fi
+
+      - name: 跑全套（fake provider + 临时库）
+        run: node e2e/run-all.cjs

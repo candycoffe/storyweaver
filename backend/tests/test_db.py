@@ -40,6 +40,10 @@ EXPECTED_TABLES = {
     "narrative_events",
     # 12.12 台账同步任务
     "ledger_sync_jobs",
+    # 多 worker 取消标记
+    "ai_cancel_flags",
+    # 多 worker AI 并发槽位
+    "ai_slots",
     # 12.14 大纲
     "outline_items",
     # 3.3 节拍卡

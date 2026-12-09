@@ -9,7 +9,89 @@
 V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故事 + 分镜包。
 技术栈、协作规则、用户偏好见 `CLAUDE.md`。
 
-## 1. 当前状态（最近更新 2026-12-07；下方标 12-09 的条目是当时的记录）
+## 1. 当前状态（最近更新 2026-12-10）
+
+- **演示脚本（2026-12-10，工作区未提交）**
+  - `docs/演示脚本.md`：5 分钟逐段（作品库→设置→树→正文→台账→分镜→管理页）与 10 分钟工程版（上下文线、写入线、验证、边界、取舍），含追问答法与演示前检查。
+
+- **最终回归与部署清单（2026-12-10，工作区未提交）**
+  - 完整 E2E **21/21 通过**（最终代码状态：认领、取消落库、槽位、启动恢复、2.1.0）。
+  - 新增 `docs/2.1.0部署清单.md`：备份 → 构建 loom → 上传 → 重启 → `/health/ready` 验 schema 8 → 浏览器验收 → 回滚说明。
+  - 部署尚未执行；`/loom/api/v1/metrics` 的 nginx 路径未验证。
+
+- **启动恢复按心跳（2026-12-10，工作区未提交）**
+  - 台账 / 拆镜 / Agent 三处启动恢复改为「心跳新鲜就跳过」，第二个 worker 启动不再抢第一个正在跑的任务。
+  - 新增 `shot_plan_stale_seconds=960`；判断只用 heartbeat/started，不用 created_at/updated_at 兜底。
+  - 验证：三处各一条新测试；全套 **953 passed / 1 skipped**。
+  - 多 worker 边界已修 4/5，只剩 SQLite/文件部署形态（需要 PG/共享存储）。
+
+- **多进程实测（2026-12-10，工作区未提交）**
+  - `scripts/multiworker_check.py`：两个 uvicorn 进程 + 同一 SQLite 库，4/4 通过。
+  - 关键数字：`ai_max=1` 时两进程并发 3.46 s（单次 1.78/1.87 s，说明槽位串行）；跨进程取消 0.57 s。
+  - 未覆盖：同机、SQLite 写吞吐、看门狗、真实 provider。
+
+- **跨进程 AI 槽位（2026-12-10，工作区未提交）**
+  - `ai_slots` 表 + schema **v8**：固定行租约，抢到行才能调模型；TTL = 请求期限 + 60 s。
+  - `LLMService` 走 `ai_slots`；未 configure 时退回进程内信号量，单进程行为不变。
+  - 验证：`test_ai_slots.py` 3 条；全套 **950 passed / 1 skipped**；E2E 流式 8/8，生成 563 ms。
+  - 下一步：看门狗租约化（多 worker 最后一项代码改动），然后才是 Postgres。
+
+- **跨进程取消标记（2026-12-10，工作区未提交）**
+  - `ai_cancel_flags` 表 + schema **v7** 迁移；取消写内存并落库，`is_cancelled` 每 0.5 秒最多查一次库。
+  - 未 configure 时纯内存，单进程与全部既有测试行为不变；库故障只记警告。
+  - `ai_cancel_flags` 已登记为归档省略表；`test_db` 期望表清单同步。
+  - 验证：`test_ai_cancel_db.py` 4 条 + 全套 **947 passed / 1 skipped**。
+  - 下一步：信号量外置（Redis 或 DB 租约），然后是看门狗租约化。
+
+- **任务原子认领（2026-12-10，工作区未提交）**
+  - `ledger_sync` 与 `shot_plan_job` 的 `_run_job` 改为先 `_claim_job`（单条 UPDATE + rowcount）再执行；台账与拆镜都不会被两个进程重复跑。
+  - 新增 2 条并发认领测试；后端 **943 passed / 1 skipped**。
+  - `docs/多进程边界.md` 第 3 处已修；下一步：取消标记落库（需 schema v7）。
+
+- **检索对照实验（2026-12-10，工作区未提交）**
+  - `scripts/eval_lexical_baseline.py`（TF-IDF，纯标准库）+ `docs/检索对照实验.md` + 原始 JSON。
+  - 数据：tau=0 → 标准 100% / 难例 95.6% / 负例 0%；tau=0.10 → 负例 88% / 标准 37.5%。关键漏召回 2 条（单字「水」）。
+  - 结论：向量不是瓶颈，「不回答」与分支隔离靠结构；向量库继续不做，理由从论证升级为数据。
+  - `tests/test_lexical_baseline.py` 锁住口径。
+
+- **Prometheus 指标与告警文档（2026-12-10，工作区未提交）**
+  - `GET /api/v1/metrics`：Bearer token 把关，未配置 `STORYWEAVER_METRICS_TOKEN` 时 404，不进 OpenAPI。
+  - 指标含请求数/5xx/延迟分位/uptime/pid、24h 模型调用与 token、台账任务分状态；管理页 JSON 复用同一份计算。
+  - `docs/监控告警.md` 给 scrape 配置与 5 条告警规则；无 Prometheus 时用 cron 打 `/health/ready`。
+  - 验证：`test_metrics_endpoint.py` 4 条 + 既有 13 条 = 17 passed。
+
+- **文档收口：项目卡与多进程边界（2026-12-10，工作区未提交）**
+  - `docs/项目卡.md`：一页简历卡，含 935 pytest / 23 vitest / 21 spec、检索 110 条、20-case 20/20、首字 0.50 s、20 并发 p95、首屏 327 kB。
+  - `docs/多进程边界.md`：五处单进程假设与改造顺序；下一步做多 worker 时的执行清单。
+  - 运行状态加 `pid`（后端 + 管理页），多 worker 时可确认请求落点。
+
+- **E2E nightly（2026-12-10，工作区未提交）**
+  - `.github/workflows/e2e.yml`：每日 UTC 19:00 + `workflow_dispatch`，21 spec 全跑；中文字体、Chrome/Chromium 回退、45 分钟超时。
+  - 修 `e2e/lib/harness.cjs`：POSIX 加 `detached`，负 pid 才能杀掉 `uv` 派生的 uvicorn；否则 CI 会「全过但不返回」。
+  - 本地验证：accounts 21/21（harness 改动后）。
+  - **未验证**：GitHub 上尚未实跑，首次请手动 dispatch。
+
+- **前端单测与路由拆包（2026-12-10，工作区未提交）**
+  - vitest 5（node 环境，无 jsdom）：`lib/sse-parser.ts` 抽出 + 7 条测试；`text-diff` 8 条；`word-count` 4 条 → `pnpm test` **23 passed**。
+  - 路由级 `React.lazy`：首屏 JS **1,229 → 327 kB**（gzip 366.64 → 100.69），树页按需 296 kB。
+  - CI 增加 `pnpm test`；E2E `accounts` 21/21、`node-proposals` 10/10，console/失败请求 0。
+  - 顺手修：`accounts` 的站点标题断言原本取瞬时可见性（异步接口），改为 8 秒内等待出现。
+
+- **并发压测与连接池修复（2026-12-10，工作区未提交）**
+  - 新增 `backend/scripts/load_test.py`：`--spawn` 自起临时后端（临时库 + fake provider），测读吞吐、SSE 首字/整段、取消是否真停。
+  - 报告 `docs/性能压测-2026-12-10.md`：读 100–200 req/s；AI 上限 2 时 20 并发首字 p95 5.0 s，上限 8 时 1.1 s；整段 0.56 s；取消 204 + 26–29 ms 停。原始数据在 `docs/perf/`。
+  - **修复**：连接池默认 5+10 被 20 并发 SSE 占满（QueuePool 30 s 超时）→ 池改 10+20 可配，流式路由提前 `session.close()`。
+  - 未做：多 worker / nginx 下的压测；真实 provider 的并发表现。
+
+- **可观测性与 CI 门禁（2026-12-10，工作区未提交）**
+  - 新增 `app/observability.py`：纯 ASGI 请求追踪（不缓冲 SSE），`X-Request-ID` 沿用/生成/校验 + JSON 访问日志（method/path/status/duration/project/user，不记 query 与 body）+ 进程内计数与 p50/p95。
+  - 健康检查：`/health`、`/health/live` 存活；`/health/ready` 查 DB、schema 版本（v6）、上传目录可写，失败 503 逐项说明。
+  - 管理页新增「运行状态」：`GET /api/v1/admin/metrics`（本进程指标 + 最近 24h `llm_calls` + 台账任务队列）。
+  - **安全修复**：admin router 加 `require_admin` 依赖——此前 `/admin/overview|users|projects` 在 multi_user 下可匿名读；新增回归测试。
+  - cookie 增加 `auth_cookie_secure` 开关；README 的 `/uploads` 过期说明已改。
+  - CI：`.github/workflows/ci.yml`（pytest / build+lint / OpenAPI 漂移）。
+  - 验证：后端 **935 passed / 1 skipped**；前端 build 通过、lint 11 warning；`pnpm gen:api` 两次 hash 一致；E2E `accounts` **21/21**，console/失败请求 0。
+  - 未做：e2e nightly workflow（浏览器安装在 runner 上未验证）；提交时版本号提到 2.1.0。
 
 - **SSE 流式起草与润色（2026-12-10，已发布）**：正文生成改为边生成边推送；预览/体检/保存语义不变。
   - 新端点 `POST /nodes/{id}/content:generate:stream` 与 `content:polish:stream`（SSE：meta → status? → delta×N → done/error）；门禁重写轮次不推 delta，`done` 的 content 是权威结果，前端整体替换。

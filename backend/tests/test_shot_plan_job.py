@@ -194,6 +194,32 @@ def test_recover_interrupted_job(session_factory) -> None:
         assert reloaded.completed_batches == 1
 
 
+def test_recover_leaves_fresh_running_job(session_factory) -> None:
+    """心跳还新鲜：说明别的 worker 正在跑，启动恢复不能重置。"""
+    from app.models import Project, ShotPlanJob, utc_now_iso
+    from app.services import shot_plan_job
+
+    with session_factory() as session:
+        project = Project(title="新鲜心跳")
+        session.add(project)
+        session.flush()
+        job = ShotPlanJob(
+            project_id=project.id,
+            status="running",
+            heartbeat_at=utc_now_iso(),
+        )
+        session.add(job)
+        session.commit()
+        job_id = job.id
+
+    with session_factory() as session:
+        assert shot_plan_job.recover_interrupted_jobs(session) == []
+
+    with session_factory() as session:
+        reloaded = session.get(ShotPlanJob, job_id)
+        assert reloaded is not None and reloaded.status == "running"
+
+
 def test_resume_skips_completed_batches(client: TestClient, session_factory) -> None:
     """续跑从 completed_batches 之后开始，已落库批次不重做。"""
     project_id, _ = _project_with_nodes(client, count=4)

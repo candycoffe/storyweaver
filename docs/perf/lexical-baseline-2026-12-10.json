@@ -1,0 +1,1925 @@
+{
+  "generated_at": "2026-12-09T18:12:23Z",
+  "method": "char n-gram TF-IDF + cosine",
+  "top_k": 5,
+  "documents": 18,
+  "summary": {
+    "standard": {
+      "cases": 40,
+      "hits": 40,
+      "recall": 1.0
+    },
+    "hard": {
+      "cases": 45,
+      "hits": 43,
+      "recall": 0.9556
+    },
+    "negative": {
+      "cases": 25,
+      "always_returns_something": 25
+    },
+    "critical_misses": 2,
+    "critical_miss_ids": [
+      "xy-hard-06",
+      "xy-cross-04"
+    ]
+  },
+  "thresholds": [
+    {
+      "tau": 0.0,
+      "standard_recall": 1.0,
+      "hard_recall": 0.9556,
+      "all_positive_recall": 0.9765,
+      "negative_pass": 0.0
+    },
+    {
+      "tau": 0.05,
+      "standard_recall": 0.975,
+      "hard_recall": 0.8444,
+      "all_positive_recall": 0.9059,
+      "negative_pass": 0.48
+    },
+    {
+      "tau": 0.1,
+      "standard_recall": 0.375,
+      "hard_recall": 0.3111,
+      "all_positive_recall": 0.3412,
+      "negative_pass": 0.88
+    },
+    {
+      "tau": 0.15,
+      "standard_recall": 0.1,
+      "hard_recall": 0.0444,
+      "all_positive_recall": 0.0706,
+      "negative_pass": 0.88
+    },
+    {
+      "tau": 0.2,
+      "standard_recall": 0.075,
+      "hard_recall": 0.0444,
+      "all_positive_recall": 0.0588,
+      "negative_pass": 0.88
+    },
+    {
+      "tau": 0.3,
+      "standard_recall": 0.0,
+      "hard_recall": 0.0,
+      "all_positive_recall": 0.0,
+      "negative_pass": 1.0
+    }
+  ],
+  "areas": [
+    {
+      "area": "alias",
+      "cases": 15,
+      "hits": 15,
+      "recall": 1.0
+    },
+    {
+      "area": "exact",
+      "cases": 12,
+      "hits": 12,
+      "recall": 1.0
+    },
+    {
+      "area": "hard-ambiguous",
+      "cases": 1,
+      "hits": 1,
+      "recall": 1.0
+    },
+    {
+      "area": "hard-branch-isolation",
+      "cases": 14,
+      "hits": 13,
+      "recall": 0.9286
+    },
+    {
+      "area": "hard-highfreq",
+      "cases": 21,
+      "hits": 20,
+      "recall": 0.9524
+    },
+    {
+      "area": "hard-old-version",
+      "cases": 2,
+      "hits": 2,
+      "recall": 1.0
+    },
+    {
+      "area": "hard-substring",
+      "cases": 7,
+      "hits": 7,
+      "recall": 1.0
+    },
+    {
+      "area": "old-version",
+      "cases": 2,
+      "hits": 2,
+      "recall": 1.0
+    },
+    {
+      "area": "one-char",
+      "cases": 3,
+      "hits": 3,
+      "recall": 1.0
+    },
+    {
+      "area": "substring",
+      "cases": 2,
+      "hits": 2,
+      "recall": 1.0
+    },
+    {
+      "area": "two-char",
+      "cases": 6,
+      "hits": 6,
+      "recall": 1.0
+    }
+  ],
+  "results": [
+    {
+      "id": "xy-search-01",
+      "area": "exact",
+      "group": "standard",
+      "query": "生日快乐",
+      "expected": "xy-01",
+      "critical": true,
+      "top": [
+        "xy-01",
+        "xy-16",
+        "xy-06",
+        "xy-08",
+        "xy-14"
+      ],
+      "score": 0.2059,
+      "hit": true
+    },
+    {
+      "id": "xy-search-02",
+      "area": "exact",
+      "group": "standard",
+      "query": "咖啡豆",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-03",
+        "xy-09",
+        "xy-15",
+        "xy-06",
+        "xy-11"
+      ],
+      "score": 0.1116,
+      "hit": true
+    },
+    {
+      "id": "xy-search-03",
+      "area": "exact",
+      "group": "standard",
+      "query": "镜子",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-03",
+        "xy-12",
+        "xy-11",
+        "xy-13",
+        "xy-14"
+      ],
+      "score": 0.1313,
+      "hit": true
+    },
+    {
+      "id": "xy-search-04",
+      "area": "exact",
+      "group": "standard",
+      "query": "解冻",
+      "expected": "xy-04",
+      "critical": true,
+      "top": [
+        "xy-04",
+        "xy-09",
+        "xy-05",
+        "xy-02",
+        "xy-12"
+      ],
+      "score": 0.0645,
+      "hit": true
+    },
+    {
+      "id": "xy-search-05",
+      "area": "exact",
+      "group": "standard",
+      "query": "牙刷",
+      "expected": "xy-06",
+      "critical": true,
+      "top": [
+        "xy-06",
+        "xy-08",
+        "xy-07",
+        "xy-16",
+        "xy-03"
+      ],
+      "score": 0.0944,
+      "hit": true
+    },
+    {
+      "id": "xy-search-06",
+      "area": "exact",
+      "group": "standard",
+      "query": "邮筒",
+      "expected": "xy-10",
+      "critical": true,
+      "top": [
+        "xy-10"
+      ],
+      "score": 0.0572,
+      "hit": true
+    },
+    {
+      "id": "xy-search-07",
+      "area": "exact",
+      "group": "standard",
+      "query": "牙印",
+      "expected": "xy-07",
+      "critical": true,
+      "top": [
+        "xy-07",
+        "xy-03",
+        "xy-06",
+        "xy-08",
+        "xy-16"
+      ],
+      "score": 0.0755,
+      "hit": true
+    },
+    {
+      "id": "xy-search-08",
+      "area": "exact",
+      "group": "standard",
+      "query": "害羞",
+      "expected": "xy-07",
+      "critical": true,
+      "top": [
+        "xy-07",
+        "xy-13",
+        "xy-15",
+        "xy-16"
+      ],
+      "score": 0.0792,
+      "hit": true
+    },
+    {
+      "id": "xy-search-09",
+      "area": "exact",
+      "group": "standard",
+      "query": "难为情",
+      "expected": "xy-07",
+      "critical": true,
+      "top": [
+        "xy-07",
+        "xy-15",
+        "xy-10",
+        "xy-08",
+        "xy-13"
+      ],
+      "score": 0.0622,
+      "hit": true
+    },
+    {
+      "id": "xy-search-10",
+      "area": "exact",
+      "group": "standard",
+      "query": "飞蛾",
+      "expected": "xy-08",
+      "critical": true,
+      "top": [
+        "xy-08",
+        "xy-09",
+        "xy-05",
+        "xy-02",
+        "xy-10"
+      ],
+      "score": 0.0709,
+      "hit": true
+    },
+    {
+      "id": "xy-search-11",
+      "area": "exact",
+      "group": "standard",
+      "query": "西洋棋",
+      "expected": "xy-08",
+      "critical": true,
+      "top": [
+        "xy-08",
+        "xy-10",
+        "xy-11",
+        "xy-13",
+        "xy-02"
+      ],
+      "score": 0.0735,
+      "hit": true
+    },
+    {
+      "id": "xy-search-12",
+      "area": "exact",
+      "group": "standard",
+      "query": "唱机",
+      "expected": "xy-08",
+      "critical": true,
+      "top": [
+        "xy-08",
+        "xy-01",
+        "xy-16",
+        "xy-09",
+        "xy-07"
+      ],
+      "score": 0.0584,
+      "hit": true
+    },
+    {
+      "id": "xy-search-13",
+      "area": "alias",
+      "group": "standard",
+      "query": "纱窗",
+      "expected": "xy-08",
+      "critical": true,
+      "top": [
+        "xy-08",
+        "xy-05",
+        "xy-14",
+        "xy-07",
+        "xy-10"
+      ],
+      "score": 0.0562,
+      "hit": true
+    },
+    {
+      "id": "xy-search-14",
+      "area": "alias",
+      "group": "standard",
+      "query": "路灯",
+      "expected": "xy-09",
+      "critical": true,
+      "top": [
+        "xy-09",
+        "xy-14",
+        "xy-08",
+        "xy-06",
+        "xy-13"
+      ],
+      "score": 0.1142,
+      "hit": true
+    },
+    {
+      "id": "xy-search-15",
+      "area": "alias",
+      "group": "standard",
+      "query": "悬崖",
+      "expected": "xy-11",
+      "critical": true,
+      "top": [
+        "xy-11"
+      ],
+      "score": 0.1859,
+      "hit": true
+    },
+    {
+      "id": "xy-search-16",
+      "area": "alias",
+      "group": "standard",
+      "query": "篮子",
+      "expected": "xy-11",
+      "critical": true,
+      "top": [
+        "xy-11",
+        "xy-12",
+        "xy-13",
+        "xy-14",
+        "xy-07"
+      ],
+      "score": 0.1119,
+      "hit": true
+    },
+    {
+      "id": "xy-search-17",
+      "area": "alias",
+      "group": "standard",
+      "query": "雷声",
+      "expected": "xy-11",
+      "critical": true,
+      "top": [
+        "xy-11",
+        "xy-03",
+        "xy-08",
+        "xy-07",
+        "xy-16"
+      ],
+      "score": 0.0516,
+      "hit": true
+    },
+    {
+      "id": "xy-search-18",
+      "area": "alias",
+      "group": "standard",
+      "query": "岩石",
+      "expected": "xy-11",
+      "critical": true,
+      "top": [
+        "xy-11",
+        "xy-09",
+        "xy-06"
+      ],
+      "score": 0.1394,
+      "hit": true
+    },
+    {
+      "id": "xy-search-19",
+      "area": "alias",
+      "group": "standard",
+      "query": "竹竿",
+      "expected": "xy-16",
+      "critical": true,
+      "top": [
+        "xy-16"
+      ],
+      "score": 0.0395,
+      "hit": true
+    },
+    {
+      "id": "xy-search-20",
+      "area": "alias",
+      "group": "standard",
+      "query": "自动门",
+      "expected": "xy-06",
+      "critical": true,
+      "top": [
+        "xy-06",
+        "xy-08",
+        "xy-13",
+        "xy-14",
+        "xy-02"
+      ],
+      "score": 0.0687,
+      "hit": true
+    },
+    {
+      "id": "xy-search-21",
+      "area": "alias",
+      "group": "standard",
+      "query": "冰箱",
+      "expected": "xy-04",
+      "critical": true,
+      "top": [
+        "xy-04",
+        "xy-05"
+      ],
+      "score": 0.0726,
+      "hit": true
+    },
+    {
+      "id": "xy-search-22",
+      "area": "alias",
+      "group": "standard",
+      "query": "电炉",
+      "expected": "xy-04",
+      "critical": true,
+      "top": [
+        "xy-04",
+        "xy-06",
+        "xy-09"
+      ],
+      "score": 0.1197,
+      "hit": true
+    },
+    {
+      "id": "xy-search-23",
+      "area": "alias",
+      "group": "standard",
+      "query": "面包",
+      "expected": "xy-10",
+      "critical": true,
+      "top": [
+        "xy-10",
+        "xy-02",
+        "xy-09",
+        "xy-16",
+        "xy-14"
+      ],
+      "score": 0.0904,
+      "hit": true
+    },
+    {
+      "id": "xy-search-24",
+      "area": "alias",
+      "group": "standard",
+      "query": "砂糖",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-03",
+        "xy-09"
+      ],
+      "score": 0.0622,
+      "hit": true
+    },
+    {
+      "id": "xy-search-25",
+      "area": "alias",
+      "group": "standard",
+      "query": "树枝",
+      "expected": "xy-05",
+      "critical": true,
+      "top": [
+        "xy-05",
+        "xy-02",
+        "xy-09",
+        "xy-06",
+        "xy-11"
+      ],
+      "score": 0.0728,
+      "hit": true
+    },
+    {
+      "id": "xy-search-26",
+      "area": "alias",
+      "group": "standard",
+      "query": "眼泪",
+      "expected": "xy-15",
+      "critical": true,
+      "top": [
+        "xy-15",
+        "xy-12",
+        "xy-16",
+        "xy-10",
+        "xy-09"
+      ],
+      "score": 0.0575,
+      "hit": true
+    },
+    {
+      "id": "xy-search-27",
+      "area": "alias",
+      "group": "standard",
+      "query": "排水沟",
+      "expected": "xy-08",
+      "critical": true,
+      "top": [
+        "xy-08",
+        "xy-06",
+        "xy-16",
+        "xy-12",
+        "xy-09"
+      ],
+      "score": 0.1194,
+      "hit": true
+    },
+    {
+      "id": "xy-search-two-01",
+      "area": "two-char",
+      "group": "standard",
+      "query": "生日",
+      "expected": "xy-01",
+      "critical": false,
+      "top": [
+        "xy-01",
+        "xy-06",
+        "xy-16",
+        "xy-14",
+        "xy-02"
+      ],
+      "score": 0.1289,
+      "hit": true
+    },
+    {
+      "id": "xy-search-two-02",
+      "area": "two-char",
+      "group": "standard",
+      "query": "咖啡",
+      "expected": "xy-03",
+      "critical": false,
+      "top": [
+        "xy-03",
+        "xy-09",
+        "xy-15",
+        "xy-06",
+        "xy-11"
+      ],
+      "score": 0.1188,
+      "hit": true
+    },
+    {
+      "id": "xy-search-two-03",
+      "area": "two-char",
+      "group": "standard",
+      "query": "镜子",
+      "expected": "xy-03",
+      "critical": false,
+      "top": [
+        "xy-03",
+        "xy-12",
+        "xy-11",
+        "xy-13",
+        "xy-14"
+      ],
+      "score": 0.1313,
+      "hit": true
+    },
+    {
+      "id": "xy-search-two-04",
+      "area": "two-char",
+      "group": "standard",
+      "query": "解冻",
+      "expected": "xy-04",
+      "critical": false,
+      "top": [
+        "xy-04",
+        "xy-09",
+        "xy-05",
+        "xy-02",
+        "xy-12"
+      ],
+      "score": 0.0645,
+      "hit": true
+    },
+    {
+      "id": "xy-search-two-05",
+      "area": "two-char",
+      "group": "standard",
+      "query": "牙刷",
+      "expected": "xy-06",
+      "critical": false,
+      "top": [
+        "xy-06",
+        "xy-08",
+        "xy-07",
+        "xy-16",
+        "xy-03"
+      ],
+      "score": 0.0944,
+      "hit": true
+    },
+    {
+      "id": "xy-search-two-06",
+      "area": "two-char",
+      "group": "standard",
+      "query": "邮筒",
+      "expected": "xy-10",
+      "critical": false,
+      "top": [
+        "xy-10"
+      ],
+      "score": 0.0572,
+      "hit": true
+    },
+    {
+      "id": "xy-search-one-01",
+      "area": "one-char",
+      "group": "standard",
+      "query": "生",
+      "expected": "xy-01",
+      "critical": false,
+      "top": [
+        "xy-01",
+        "xy-02",
+        "xy-06",
+        "xy-08",
+        "xy-03"
+      ],
+      "score": 0.0518,
+      "hit": true
+    },
+    {
+      "id": "xy-search-one-02",
+      "area": "one-char",
+      "group": "standard",
+      "query": "咖",
+      "expected": "xy-03",
+      "critical": false,
+      "top": [
+        "xy-03",
+        "xy-09",
+        "xy-15",
+        "xy-06",
+        "xy-11"
+      ],
+      "score": 0.0686,
+      "hit": true
+    },
+    {
+      "id": "xy-search-one-03",
+      "area": "one-char",
+      "group": "standard",
+      "query": "镜",
+      "expected": "xy-03",
+      "critical": false,
+      "top": [
+        "xy-03"
+      ],
+      "score": 0.0976,
+      "hit": true
+    },
+    {
+      "id": "xy-search-sub-01",
+      "area": "substring",
+      "group": "standard",
+      "query": "日快",
+      "expected": "xy-01",
+      "critical": false,
+      "top": [
+        "xy-01",
+        "xy-06",
+        "xy-16",
+        "xy-14"
+      ],
+      "score": 0.1411,
+      "hit": true
+    },
+    {
+      "id": "xy-search-sub-02",
+      "area": "substring",
+      "group": "standard",
+      "query": "啡豆",
+      "expected": "xy-03",
+      "critical": false,
+      "top": [
+        "xy-03",
+        "xy-09",
+        "xy-15",
+        "xy-06",
+        "xy-11"
+      ],
+      "score": 0.0748,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-01",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "白色",
+      "expected": "xy-01",
+      "critical": true,
+      "top": [
+        "xy-01",
+        "xy-02",
+        "xy-09",
+        "xy-07",
+        "xy-03"
+      ],
+      "score": 0.0954,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-02",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "声音",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-08",
+        "xy-03",
+        "xy-16",
+        "xy-11",
+        "xy-07"
+      ],
+      "score": 0.0726,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-03",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "庭院",
+      "expected": "xy-05",
+      "critical": true,
+      "top": [
+        "xy-06",
+        "xy-08",
+        "xy-10",
+        "xy-12",
+        "xy-05"
+      ],
+      "score": 0.064,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-04",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "窗户",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-05",
+        "xy-03",
+        "xy-16",
+        "xy-08",
+        "xy-10"
+      ],
+      "score": 0.1069,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-05",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "仓库",
+      "expected": "xy-06",
+      "critical": true,
+      "top": [
+        "xy-12",
+        "xy-13",
+        "xy-14",
+        "xy-09",
+        "xy-06"
+      ],
+      "score": 0.0792,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-06",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "水",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-06",
+        "xy-08",
+        "xy-16",
+        "xy-12",
+        "xy-09"
+      ],
+      "score": 0.066,
+      "hit": false
+    },
+    {
+      "id": "xy-hard-07",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "衣服",
+      "expected": "xy-01",
+      "critical": true,
+      "top": [
+        "xy-01",
+        "xy-16",
+        "xy-09",
+        "xy-07",
+        "xy-02"
+      ],
+      "score": 0.1036,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-08",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "门",
+      "expected": "xy-02",
+      "critical": true,
+      "top": [
+        "xy-02",
+        "xy-06",
+        "xy-14",
+        "xy-09",
+        "xy-13"
+      ],
+      "score": 0.0625,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-09",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "咖啡",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-03",
+        "xy-09",
+        "xy-15",
+        "xy-06",
+        "xy-11"
+      ],
+      "score": 0.1188,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-10",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "光",
+      "expected": "xy-01",
+      "critical": true,
+      "top": [
+        "xy-02",
+        "xy-09",
+        "xy-01",
+        "xy-16",
+        "xy-13"
+      ],
+      "score": 0.0469,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-11",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "花",
+      "expected": "xy-01",
+      "critical": true,
+      "top": [
+        "xy-09",
+        "xy-01",
+        "xy-10",
+        "xy-16",
+        "xy-13"
+      ],
+      "score": 0.0459,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-12",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "森林",
+      "expected": "xy-02",
+      "critical": true,
+      "top": [
+        "xy-05",
+        "xy-02",
+        "xy-11",
+        "xy-07",
+        "xy-14"
+      ],
+      "score": 0.0716,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-13",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "兔子",
+      "expected": "xy-07",
+      "critical": true,
+      "top": [
+        "xy-12",
+        "xy-14",
+        "xy-11",
+        "xy-07",
+        "xy-13"
+      ],
+      "score": 0.1343,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-14",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "井",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-06",
+        "xy-16",
+        "xy-08",
+        "xy-09",
+        "xy-03"
+      ],
+      "score": 0.0708,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-15",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "鸟",
+      "expected": "xy-02",
+      "critical": true,
+      "top": [
+        "xy-05",
+        "xy-02",
+        "xy-16",
+        "xy-14",
+        "xy-09"
+      ],
+      "score": 0.0805,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-16",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "蔬菜",
+      "expected": "xy-04",
+      "critical": true,
+      "top": [
+        "xy-07",
+        "xy-12",
+        "xy-04",
+        "xy-06",
+        "xy-10"
+      ],
+      "score": 0.1154,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-17",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "山丘",
+      "expected": "xy-02",
+      "critical": true,
+      "top": [
+        "xy-02",
+        "xy-06",
+        "xy-16",
+        "xy-09",
+        "xy-07"
+      ],
+      "score": 0.1376,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-18",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "天空",
+      "expected": "xy-02",
+      "critical": true,
+      "top": [
+        "xy-14",
+        "xy-11",
+        "xy-09",
+        "xy-16",
+        "xy-02"
+      ],
+      "score": 0.0807,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-19",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "音乐",
+      "expected": "xy-08",
+      "critical": true,
+      "top": [
+        "xy-08",
+        "xy-10",
+        "xy-14",
+        "xy-15",
+        "xy-16"
+      ],
+      "score": 0.0862,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-20",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "灯",
+      "expected": "xy-08",
+      "critical": true,
+      "top": [
+        "xy-09",
+        "xy-14",
+        "xy-08",
+        "xy-13"
+      ],
+      "score": 0.0715,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-21",
+      "area": "hard-highfreq",
+      "group": "hard",
+      "query": "厨房",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-03",
+        "xy-04",
+        "xy-08",
+        "xy-06",
+        "xy-01"
+      ],
+      "score": 0.0906,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-22",
+      "area": "hard-ambiguous",
+      "group": "hard",
+      "query": "血",
+      "expected": "xy-01",
+      "critical": true,
+      "top": [
+        "xy-03",
+        "xy-01",
+        "xy-11",
+        "xy-16"
+      ],
+      "score": 0.0455,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-23",
+      "area": "hard-substring",
+      "group": "hard",
+      "query": "桌子",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-13",
+        "xy-03",
+        "xy-11",
+        "xy-08",
+        "xy-07"
+      ],
+      "score": 0.0573,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-24",
+      "area": "hard-substring",
+      "group": "hard",
+      "query": "太阳",
+      "expected": "xy-02",
+      "critical": true,
+      "top": [
+        "xy-02",
+        "xy-09",
+        "xy-08",
+        "xy-16",
+        "xy-10"
+      ],
+      "score": 0.1007,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-25",
+      "area": "hard-substring",
+      "group": "hard",
+      "query": "草地",
+      "expected": "xy-05",
+      "critical": true,
+      "top": [
+        "xy-14",
+        "xy-02",
+        "xy-09",
+        "xy-05",
+        "xy-07"
+      ],
+      "score": 0.0775,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-26",
+      "area": "hard-substring",
+      "group": "hard",
+      "query": "食物",
+      "expected": "xy-04",
+      "critical": true,
+      "top": [
+        "xy-04",
+        "xy-06",
+        "xy-11",
+        "xy-07",
+        "xy-09"
+      ],
+      "score": 0.0611,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-27",
+      "area": "hard-substring",
+      "group": "hard",
+      "query": "蝴蝶",
+      "expected": "xy-05",
+      "critical": true,
+      "top": [
+        "xy-05",
+        "xy-09",
+        "xy-10"
+      ],
+      "score": 0.058,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-28",
+      "area": "hard-substring",
+      "group": "hard",
+      "query": "楼梯",
+      "expected": "xy-02",
+      "critical": true,
+      "top": [
+        "xy-02",
+        "xy-10",
+        "xy-03",
+        "xy-15",
+        "xy-06"
+      ],
+      "score": 0.0901,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-29",
+      "area": "hard-substring",
+      "group": "hard",
+      "query": "石头",
+      "expected": "xy-06",
+      "critical": true,
+      "top": [
+        "xy-09",
+        "xy-11",
+        "xy-06",
+        "xy-12",
+        "xy-04"
+      ],
+      "score": 0.0534,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-01",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "白色",
+      "expected": "xy-01",
+      "critical": true,
+      "top": [
+        "xy-01",
+        "xy-02",
+        "xy-09",
+        "xy-07",
+        "xy-03"
+      ],
+      "score": 0.0954,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-02",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "声音",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-08",
+        "xy-03",
+        "xy-16",
+        "xy-11",
+        "xy-07"
+      ],
+      "score": 0.0726,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-03",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "窗户",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-05",
+        "xy-03",
+        "xy-16",
+        "xy-08",
+        "xy-10"
+      ],
+      "score": 0.1069,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-04",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "水",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-06",
+        "xy-08",
+        "xy-16",
+        "xy-12",
+        "xy-09"
+      ],
+      "score": 0.066,
+      "hit": false
+    },
+    {
+      "id": "xy-cross-05",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "衣服",
+      "expected": "xy-01",
+      "critical": true,
+      "top": [
+        "xy-01",
+        "xy-16",
+        "xy-09",
+        "xy-07",
+        "xy-02"
+      ],
+      "score": 0.1036,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-06",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "门",
+      "expected": "xy-02",
+      "critical": true,
+      "top": [
+        "xy-02",
+        "xy-06",
+        "xy-14",
+        "xy-09",
+        "xy-13"
+      ],
+      "score": 0.0625,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-07",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "咖啡",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-03",
+        "xy-09",
+        "xy-15",
+        "xy-06",
+        "xy-11"
+      ],
+      "score": 0.1188,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-08",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "光",
+      "expected": "xy-01",
+      "critical": true,
+      "top": [
+        "xy-02",
+        "xy-09",
+        "xy-01",
+        "xy-16",
+        "xy-13"
+      ],
+      "score": 0.0469,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-09",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "花",
+      "expected": "xy-01",
+      "critical": true,
+      "top": [
+        "xy-09",
+        "xy-01",
+        "xy-10",
+        "xy-16",
+        "xy-13"
+      ],
+      "score": 0.0459,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-10",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "森林",
+      "expected": "xy-02",
+      "critical": true,
+      "top": [
+        "xy-05",
+        "xy-02",
+        "xy-11",
+        "xy-07",
+        "xy-14"
+      ],
+      "score": 0.0716,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-11",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "井",
+      "expected": "xy-03",
+      "critical": true,
+      "top": [
+        "xy-06",
+        "xy-16",
+        "xy-08",
+        "xy-09",
+        "xy-03"
+      ],
+      "score": 0.0708,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-12",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "鸟",
+      "expected": "xy-02",
+      "critical": true,
+      "top": [
+        "xy-05",
+        "xy-02",
+        "xy-16",
+        "xy-14",
+        "xy-09"
+      ],
+      "score": 0.0805,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-13",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "蔬菜",
+      "expected": "xy-04",
+      "critical": true,
+      "top": [
+        "xy-07",
+        "xy-12",
+        "xy-04",
+        "xy-06",
+        "xy-10"
+      ],
+      "score": 0.1154,
+      "hit": true
+    },
+    {
+      "id": "xy-cross-14",
+      "area": "hard-branch-isolation",
+      "group": "hard",
+      "query": "山丘",
+      "expected": "xy-02",
+      "critical": true,
+      "top": [
+        "xy-02",
+        "xy-06",
+        "xy-16",
+        "xy-09",
+        "xy-07"
+      ],
+      "score": 0.1376,
+      "hit": true
+    },
+    {
+      "id": "xy-search-old-01",
+      "area": "old-version",
+      "group": "standard",
+      "query": "完整",
+      "expected": "xy-15",
+      "critical": false,
+      "top": [
+        "xy-15",
+        "xy-06",
+        "xy-13",
+        "xy-16",
+        "xy-14"
+      ],
+      "score": 0.2051,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-old-01",
+      "area": "hard-old-version",
+      "group": "hard",
+      "query": "完整",
+      "expected": "xy-15",
+      "critical": false,
+      "top": [
+        "xy-15",
+        "xy-06",
+        "xy-13",
+        "xy-16",
+        "xy-14"
+      ],
+      "score": 0.2051,
+      "hit": true
+    },
+    {
+      "id": "xy-search-old-02",
+      "area": "old-version",
+      "group": "standard",
+      "query": "完整",
+      "expected": "xy-15",
+      "critical": false,
+      "top": [
+        "xy-15",
+        "xy-06",
+        "xy-13",
+        "xy-16",
+        "xy-14"
+      ],
+      "score": 0.2051,
+      "hit": true
+    },
+    {
+      "id": "xy-hard-old-02",
+      "area": "hard-old-version",
+      "group": "hard",
+      "query": "完整",
+      "expected": "xy-15",
+      "critical": false,
+      "top": [
+        "xy-15",
+        "xy-06",
+        "xy-13",
+        "xy-16",
+        "xy-14"
+      ],
+      "score": 0.2051,
+      "hit": true
+    },
+    {
+      "id": "xy-empty-01",
+      "area": "negative",
+      "group": "negative",
+      "query": "铜铃",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-08",
+        "xy-10",
+        "xy-14"
+      ],
+      "score": 0.0683,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-02",
+      "area": "negative",
+      "group": "negative",
+      "query": "旧信",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-15",
+        "xy-06",
+        "xy-14",
+        "xy-03"
+      ],
+      "score": 0.066,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-03",
+      "area": "negative",
+      "group": "negative",
+      "query": "雾港",
+      "expected": null,
+      "critical": false,
+      "top": [],
+      "score": 0.0,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-04",
+      "area": "negative",
+      "group": "negative",
+      "query": "钟楼",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-10",
+        "xy-03",
+        "xy-15",
+        "xy-02",
+        "xy-06"
+      ],
+      "score": 0.0529,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-05",
+      "area": "negative",
+      "group": "negative",
+      "query": "林默",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-14",
+        "xy-16",
+        "xy-02",
+        "xy-05",
+        "xy-11"
+      ],
+      "score": 0.0431,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-06",
+      "area": "negative",
+      "group": "negative",
+      "query": "货轮",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-16"
+      ],
+      "score": 0.0228,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-07",
+      "area": "negative",
+      "group": "negative",
+      "query": "灯塔",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-09",
+        "xy-14",
+        "xy-08",
+        "xy-13"
+      ],
+      "score": 0.0715,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-08",
+      "area": "negative",
+      "group": "negative",
+      "query": "码头",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-12",
+        "xy-04",
+        "xy-09",
+        "xy-05",
+        "xy-16"
+      ],
+      "score": 0.0401,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-09",
+      "area": "negative",
+      "group": "negative",
+      "query": "账簿",
+      "expected": null,
+      "critical": false,
+      "top": [],
+      "score": 0.0,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-10",
+      "area": "negative",
+      "group": "negative",
+      "query": "黄铜",
+      "expected": null,
+      "critical": false,
+      "top": [],
+      "score": 0.0,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-11",
+      "area": "negative",
+      "group": "negative",
+      "query": "海事",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-05",
+        "xy-10",
+        "xy-15",
+        "xy-07",
+        "xy-13"
+      ],
+      "score": 0.0471,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-12",
+      "area": "negative",
+      "group": "negative",
+      "query": "暗号",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-09",
+        "xy-08",
+        "xy-16"
+      ],
+      "score": 0.0508,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-13",
+      "area": "negative",
+      "group": "negative",
+      "query": "密码本",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-15",
+        "xy-02",
+        "xy-01"
+      ],
+      "score": 0.0782,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-14",
+      "area": "negative",
+      "group": "negative",
+      "query": "电报",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-04",
+        "xy-06",
+        "xy-03",
+        "xy-09",
+        "xy-16"
+      ],
+      "score": 0.0389,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-15",
+      "area": "negative",
+      "group": "negative",
+      "query": "蒸汽船",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-15",
+        "xy-08",
+        "xy-16"
+      ],
+      "score": 0.2044,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-16",
+      "area": "negative",
+      "group": "negative",
+      "query": "望远镜",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-03",
+        "xy-02",
+        "xy-05",
+        "xy-07",
+        "xy-11"
+      ],
+      "score": 0.0827,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-17",
+      "area": "negative",
+      "group": "negative",
+      "query": "稿纸",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-16"
+      ],
+      "score": 0.2001,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-18",
+      "area": "negative",
+      "group": "negative",
+      "query": "墨水",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-06",
+        "xy-08",
+        "xy-16",
+        "xy-12",
+        "xy-09"
+      ],
+      "score": 0.066,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-19",
+      "area": "negative",
+      "group": "negative",
+      "query": "砚台",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-01",
+        "xy-13"
+      ],
+      "score": 0.0846,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-20",
+      "area": "negative",
+      "group": "negative",
+      "query": "船票",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-15",
+        "xy-08",
+        "xy-16"
+      ],
+      "score": 0.2044,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-21",
+      "area": "negative",
+      "group": "negative",
+      "query": "派出所",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-06",
+        "xy-14",
+        "xy-08",
+        "xy-02",
+        "xy-04"
+      ],
+      "score": 0.0508,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-22",
+      "area": "negative",
+      "group": "negative",
+      "query": "公安",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-02",
+        "xy-16"
+      ],
+      "score": 0.0341,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-23",
+      "area": "negative",
+      "group": "negative",
+      "query": "警棍",
+      "expected": null,
+      "critical": false,
+      "top": [],
+      "score": 0.0,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-24",
+      "area": "negative",
+      "group": "negative",
+      "query": "探照灯",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-09",
+        "xy-16",
+        "xy-08",
+        "xy-14",
+        "xy-10"
+      ],
+      "score": 0.0414,
+      "hit": null
+    },
+    {
+      "id": "xy-empty-25",
+      "area": "negative",
+      "group": "negative",
+      "query": "档案袋",
+      "expected": null,
+      "critical": false,
+      "top": [
+        "xy-05",
+        "xy-08",
+        "xy-04",
+        "xy-16",
+        "xy-10"
+      ],
+      "score": 0.0263,
+      "hit": null
+    }
+  ]
+}

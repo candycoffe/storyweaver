@@ -1292,3 +1292,33 @@ def test_proposal_apply_rejects_changed_generation_context(
     with session_factory() as session:
         assert session.get(AgentProposal, proposal.id).status == "stale"
 
+
+def test_recovery_leaves_fresh_running_run(client: TestClient, session_factory) -> None:
+    """心跳还新鲜的 Run 属于另一个 worker，启动恢复不能标 partial。"""
+    from app.models import utc_now_iso
+
+    project_id = _create_project(client)
+    node = _create_node(client, project_id)
+    conversation_id = _create_conversation(client, project_id)
+    with session_factory() as session:
+        run = AgentRun(
+            conversation_id=conversation_id,
+            project_id=project_id,
+            user_goal="另一个 worker 正在跑",
+            target_node_id=node["id"],
+            status="running",
+            heartbeat_at=utc_now_iso(),
+            prompt_version="v1",
+            prompt_hash="0" * 64,
+            model="test",
+        )
+        session.add(run)
+        session.commit()
+        run_id = run.id
+
+    with session_factory() as session:
+        recover_interrupted_runs(session)
+
+    with session_factory() as session:
+        assert session.get(AgentRun, run_id).status == "running"
+

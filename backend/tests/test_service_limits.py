@@ -25,21 +25,24 @@ def test_deadline_exceeded_does_not_call_provider(db_session) -> None:
     assert caught.value.code == "AI_DEADLINE_EXCEEDED"
 
 
-def test_semaphore_busy_returns_clear_error(db_session, monkeypatch) -> None:
-    semaphore = threading.BoundedSemaphore(1)
-    semaphore.acquire()
-    monkeypatch.setattr(llm_service, "_AI_SEMAPHORE", semaphore)
-    service = LLMService(
-        provider=FakeProvider(),
-        session=db_session,
-        deadline=time.monotonic() + 0.05,
-    )
+def test_slot_busy_returns_clear_error(session_factory) -> None:
+    from app.services import ai_slots
+
+    ai_slots.configure(session_factory, 1)
+    held = ai_slots.acquire(0.5)
     try:
-        with pytest.raises(AppError) as caught:
-            service.generate_text(endpoint="test:busy", system="s", user="u")
-        assert caught.value.code in {"AI_BUSY", "AI_DEADLINE_EXCEEDED"}
+        with session_factory() as session:
+            service = LLMService(
+                provider=FakeProvider(),
+                session=session,
+                deadline=time.monotonic() + 0.05,
+            )
+            with pytest.raises(AppError) as caught:
+                service.generate_text(endpoint="test:busy", system="s", user="u")
+            assert caught.value.code in {"AI_BUSY", "AI_DEADLINE_EXCEEDED"}
     finally:
-        semaphore.release()
+        ai_slots.release(held)
+        ai_slots.reset_for_tests()
 
 
 def test_executor_is_inline_in_tests() -> None:

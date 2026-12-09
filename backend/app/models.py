@@ -1050,6 +1050,36 @@ class CharacterRelation(Base):
     )
 
 
+class AiSlot(Base):
+    """AI 并发槽位（多 worker）。
+
+    固定 `size` 行，谁把某行的 holder 从 NULL 改成自己谁就能调用模型；
+    expires_at 是崩溃兜底，过期后别人可以接手。
+    """
+
+    __tablename__ = "ai_slots"
+
+    slot: Mapped[int] = mapped_column(Integer, primary_key=True)
+    holder: Mapped[Optional[str]] = mapped_column(Text)
+    expires_at: Mapped[Optional[str]] = mapped_column(Text)
+    updated_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+
+
+class AiCancelFlag(Base):
+    """跨进程取消标记（多 worker）。
+
+    只在 lifespan 里 configure 了 session_factory 时写入；测试默认纯内存，
+    行为与旧版一致。request_id 是前端每次生成带的请求 id，过期即失效。
+    """
+
+    __tablename__ = "ai_cancel_flags"
+    __table_args__ = (Index("ix_ai_cancel_expires", "expires_at"),)
+
+    request_id: Mapped[str] = mapped_column(Text, primary_key=True)
+    expires_at: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+
+
 class LedgerSyncJob(Base):
     """正文保存后的台账同步任务（设计说明 12.12）。
 

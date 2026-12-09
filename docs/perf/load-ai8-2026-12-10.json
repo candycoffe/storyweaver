@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-12-09T17:47:50Z",
+  "base": "http://127.0.0.1:57222",
+  "ai_max_concurrency": 8,
+  "chunk_delay_ms": 25,
+  "levels": [
+    {
+      "concurrency": 1,
+      "read": {
+        "requests": 200,
+        "concurrency": 1,
+        "wall_seconds": 1.952,
+        "qps": 102.5,
+        "p50_ms": 9,
+        "p95_ms": 12,
+        "errors": 0
+      },
+      "generation": {
+        "requests": 8,
+        "concurrency": 1,
+        "wall_seconds": 4.538,
+        "first_delta_p50_ms": 14,
+        "first_delta_p95_ms": 21,
+        "total_p50_ms": 563,
+        "total_p95_ms": 579,
+        "errors": 0,
+        "error_sample": null
+      }
+    },
+    {
+      "concurrency": 5,
+      "read": {
+        "requests": 200,
+        "concurrency": 5,
+        "wall_seconds": 0.98,
+        "qps": 204.1,
+        "p50_ms": 23,
+        "p95_ms": 33,
+        "errors": 0
+      },
+      "generation": {
+        "requests": 8,
+        "concurrency": 5,
+        "wall_seconds": 1.163,
+        "first_delta_p50_ms": 28,
+        "first_delta_p95_ms": 42,
+        "total_p50_ms": 569,
+        "total_p95_ms": 608,
+        "errors": 0,
+        "error_sample": null
+      }
+    },
+    {
+      "concurrency": 20,
+      "read": {
+        "requests": 200,
+        "concurrency": 20,
+        "wall_seconds": 1.61,
+        "qps": 124.2,
+        "p50_ms": 133,
+        "p95_ms": 310,
+        "errors": 0
+      },
+      "generation": {
+        "requests": 20,
+        "concurrency": 20,
+        "wall_seconds": 1.726,
+        "first_delta_p50_ms": 585,
+        "first_delta_p95_ms": 1131,
+        "total_p50_ms": 1200,
+        "total_p95_ms": 1691,
+        "errors": 0,
+        "error_sample": null
+      }
+    }
+  ],
+  "cancel": {
+    "cancel_ack_status": 204,
+    "stop_after_cancel_ms": 29,
+    "end_event": "error",
+    "wall_ms": 43
+  }
+}

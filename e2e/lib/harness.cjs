@@ -142,7 +142,16 @@ async function startServer(options = {}) {
   const child = spawn(
     process.platform === 'win32' ? 'uv.exe' : 'uv',
     ['run', '--frozen', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', String(port)],
-    { cwd: BACKEND_DIR, env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true },
+    {
+      cwd: BACKEND_DIR,
+      env,
+      stdio: ['ignore', 'pipe', 'pipe'],
+      windowsHide: true,
+      // POSIX 上必须让子进程自成进程组：killTree 用负 pid 杀整组，
+      // 否则只能杀掉 uv，uvicorn 的 python 会变成孤儿并继续握着管道，
+      // 表现为「测试全过了但命令不返回」。Windows 用 taskkill /T，不需要。
+      detached: process.platform !== 'win32',
+    },
   )
 
   const logLines = []

@@ -19,6 +19,7 @@ from app.models import (
     Node,
     NodeRevision,
     Project,
+    utc_now_iso,
 )
 from app.services import ledger_sync
 from app.services.ledger_patch import (
@@ -987,3 +988,85 @@ def test_content_brief_reports_unsynced_chapters(
     assert unsynced[0]["status"] == "failed"
     assert unsynced[0]["attempts"] == 3
     assert unsynced[0]["chapter_index"] == 1
+
+
+def test_claim_job_is_atomic(
+    client: TestClient, session_factory: sessionmaker
+) -> None:
+    """两个会话抢同一条 pending：只有第一个能改到 running。"""
+    project_id = make_project(client)
+    node_data = make_node(client, project_id, content="认领正文")
+    with session_factory() as session:
+        job = ledger_sync.create_job(
+            session,
+            project_id=project_id,
+            node_id=node_data["id"],
+            content_hash_value=ledger_sync.content_hash("认领正文"),
+            mode="background",
+        )
+        session.commit()
+        job_id = job.id
+
+    with session_factory() as first, session_factory() as second:
+        assert ledger_sync._claim_job(first, job_id) is True
+        assert ledger_sync._claim_job(second, job_id) is False
+
+    with session_factory() as session:
+        job = session.get(LedgerSyncJob, job_id)
+        assert job is not None
+        assert job.status == "running"
+        assert job.started_at is not None
+        assert job.heartbeat_at is not None
+
+
+def test_run_job_skips_job_claimed_by_another_process(
+    client: TestClient, session_factory: sessionmaker, monkeypatch
+) -> None:
+    """已被别的进程认领的任务，本进程不应再调模型。"""
+    project_id = make_project(client)
+    node_data = make_node(client, project_id, content=LONG_TEXT)
+    with session_factory() as session:
+        job = ledger_sync.create_job(
+            session,
+            project_id=project_id,
+            node_id=node_data["id"],
+            content_hash_value=ledger_sync.content_hash(LONG_TEXT),
+            mode="background",
+        )
+        session.commit()
+        job_id = job.id
+        assert ledger_sync._claim_job(session, job_id) is True
+
+    provider = ScriptedProvider(GATE_FACT)
+    install_provider(monkeypatch, provider)
+    ledger_sync.run_job(job_id, session_factory)
+
+    assert provider.calls == 0
+    with session_factory() as session:
+        job = session.get(LedgerSyncJob, job_id)
+        assert job is not None and job.status == "running"
+
+
+def test_startup_recovery_leaves_fresh_running_job_alone(
+    client: TestClient, session_factory: sessionmaker
+) -> None:
+    """心跳还新鲜的任务属于另一个进程，启动恢复不能抢。"""
+    project_id = make_project(client)
+    node_data = make_node(client, project_id, content="新鲜心跳")
+    with session_factory() as session:
+        job = ledger_sync.create_job(
+            session,
+            project_id=project_id,
+            node_id=node_data["id"],
+            content_hash_value=ledger_sync.content_hash("新鲜心跳"),
+            mode="background",
+        )
+        job.status = "running"
+        job.heartbeat_at = utc_now_iso()
+        session.commit()
+        job_id = job.id
+        assert ledger_sync.recover_interrupted_jobs(session) == []
+
+    with session_factory() as session:
+        job = session.get(LedgerSyncJob, job_id)
+        assert job is not None and job.status == "running"

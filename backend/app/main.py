@@ -5,22 +5,24 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import APIRouter, FastAPI, HTTPException
+from fastapi import APIRouter, Depends, FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import auth_guard
+from app import auth_guard, observability
 from app.agent import runtime as agent_runtime
 from app.config import get_settings
-from app.db import SessionLocal, init_db
+from app.db import SessionLocal, get_db, init_db
 from app.errors import (
     AppError,
     handle_app_error,
     handle_http_error,
     handle_validation_error,
 )
+from app.health import readiness
 from app.routers import (
     admin,
     agent,
@@ -35,6 +37,7 @@ from app.routers import (
     text_import,
     export,
     ledger,
+    metrics,
     outline,
     projects,
     search,
@@ -44,7 +47,14 @@ from app.routers import (
     tree,
 )
 from app.seed import seed_defaults
-from app.services import accounts, ledger_sync, shot_plan_job, snapshot_retention
+from app.services import (
+    accounts,
+    ai_cancel,
+    ai_slots,
+    ledger_sync,
+    shot_plan_job,
+    snapshot_retention,
+)
 from app.version import get_version
 
 
@@ -52,6 +62,9 @@ from app.version import get_version
 async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """启动时建表、补齐默认配置，并补跑遗留的台账同步任务。"""
     init_db()
+    # 多 worker 的取消标记与 AI 槽位：单进程下行为不变。
+    ai_cancel.configure(SessionLocal)
+    ai_slots.configure(SessionLocal, get_settings().ai_max_concurrency)
     with SessionLocal() as session:
         seed_defaults(session)
         # V2 多用户：multi_user 首次启动建管理员、接管无主项目、清过期会话。
@@ -113,6 +126,10 @@ app = FastAPI(
 
 # V2 多用户守卫：auth_mode=local 时直接放行，不产生任何数据库开销。
 app.middleware("http")(auth_guard.auth_guard)
+# 请求追踪放在最外层：越权 401/404 也要有 request id 与耗时。纯 ASGI 实现
+# （见 app/observability.py），只包 send，不缓冲 SSE。
+app.add_middleware(observability.RequestContextMiddleware)
+observability.ensure_access_logger()
 
 app.add_exception_handler(AppError, handle_app_error)
 app.add_exception_handler(RequestValidationError, handle_validation_error)
@@ -121,6 +138,7 @@ app.add_exception_handler(StarletteHTTPException, handle_http_error)
 api = APIRouter(prefix="/api/v1")
 api.include_router(auth.router)
 api.include_router(admin.router)
+api.include_router(metrics.router)
 api.include_router(projects.router)
 api.include_router(style_options.router)
 api.include_router(outline.router)
@@ -147,8 +165,21 @@ app.mount("/uploads", StaticFiles(directory=_upload_dir), name="uploads")
 
 @api.get("/health")
 def health() -> dict[str, str]:
-    """健康检查。"""
+    """存活检查（兼容旧路径）：进程能响应即 200，不碰数据库。"""
     return {"status": "ok"}
+
+
+@api.get("/health/live")
+def health_live() -> dict[str, str]:
+    """存活检查：只证明进程还能响应。"""
+    return {"status": "ok"}
+
+
+@api.get("/health/ready", response_model=None)
+def health_ready(session: Session = Depends(get_db)) -> JSONResponse:
+    """就绪检查：数据库、schema 版本、上传目录三项全过才 200。"""
+    ok, payload = readiness(session)
+    return JSONResponse(status_code=200 if ok else 503, content=payload)
 
 
 @api.get("/config")

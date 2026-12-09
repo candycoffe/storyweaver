@@ -1708,6 +1708,9 @@ async def _content_stream_response(
     stop = threading.Event()
     # 请求会话属于路由线程；worker 必须用同一引擎的新会话（测试会替换成临时库）。
     factory = session_factory_for(session)
+    # 校验与路径已经取完，流可能持续几十秒：提前归还连接，否则并发 SSE
+    # 会一直占着连接池（QueuePool 默认 5+10，20 并发就会排队到超时）。
+    session.close()
 
     def emit_delta(chunk: str) -> None:
         loop.call_soon_threadsafe(
