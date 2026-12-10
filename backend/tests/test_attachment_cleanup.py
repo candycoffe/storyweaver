@@ -525,10 +525,8 @@ def test_remove_project_dir_refuses_symlink(
 
     assert attachments.remove_project_dir("linked") is False
     assert (target / "keep.txt").is_file()
-
-    assert not (uploads / project_id / listed).exists()
-    assert (uploads / project_id / unlisted).is_file(), "没勾选的孤儿不能顺手删"
-    assert _disk_path(uploads, project_id, reference).is_file()
+    # 软链接本身也不能被删：删掉它等于删掉了作者的上传入口。
+    assert link.is_symlink()
 
 
 def test_cleanup_skips_file_referenced_after_preview(
