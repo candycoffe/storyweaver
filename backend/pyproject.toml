@@ -19,6 +19,10 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+# perf 是 10 万行 fixture 的手动验收（见 tests/test_search_perf.py 注释），
+# 默认套件必须排除；否则 CI 的 2 核 runner 会因 P95 超 1 秒而失败。
+# 手动跑：uv run pytest -m perf tests/test_search_perf.py
+addopts = "-m 'not perf'"
 markers = [
     "perf: 性能验收（10 万行 fixture，手动跑：pytest -m perf）",
 ]
