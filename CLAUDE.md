@@ -298,6 +298,12 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 - **最终回归与部署清单（2026-12-10，工作区未提交）**：完整 E2E **21/21** 在最终状态通过；新增 `docs/2.1.0部署清单.md`（备份、构建 loom、重启、`/health/ready` 验 schema 8、浏览器验收、回滚）。部署未执行。
 
+- **P1/P2 收尾（2026-12-10，已提交待 push）**：
+  - Web Vitals 基线 `e2e/perf-vitals.cjs`：LCP 616/592 ms、CLS 0.000/0.001、树页 1 次 70 ms 长任务。
+  - 备份恢复演练：v6 备份 → 副本校验 → 迁移 v8，integrity/外键/行数全部通过；新增 `scripts/verify_backup.py`。
+  - 线上真实模型冒烟：游客 → 新建项目 → AI 开篇，9 秒 3 候选，console/失败 0。
+  - nginx 加 Permissions-Policy；CSP 因 add_header 继承规则暂缓。
+
 ## 协作规则
 
 - 版本号（2026-12-01 起）：当前 **v2.1.0**（四处 2.1.0：`pyproject.toml` / `uv.lock` / `package.json` / `openapi.json`；本轮改动待提交；schema v6）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
