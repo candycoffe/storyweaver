@@ -63,7 +63,32 @@ runSpec('node-proposals', async ({ base, api, browser, checks }) => {
   )
 
   // --- 直接在节点详情里应用 -------------------------------------------------
+  // 先把 apply 的 HTTP 响应抓住：失败时日志里要能看到状态码与响应体，
+  // 否则只能看到「卡片消失了但正文没变」，猜不出是过期还是别的 409。
+  const beforeApply = await api(
+    `/projects/${projectId}/agent/proposals?status=all&node_id=${nodeId}`,
+  )
+  const applyResponsePromise = ui.waitForResponse(
+    (response) => response.url().includes(':apply') && response.request().method() === 'POST',
+    { timeout: 20000 },
+  )
   await ui.getByRole('button', { name: '确认并保存' }).click()
+  let applyResponse
+  try {
+    applyResponse = await applyResponsePromise
+  } catch (error) {
+    throw new Error(
+      '没有发出 apply 请求；应用前提案=' +
+        JSON.stringify(beforeApply.body && beforeApply.body.items) +
+        '；' +
+        error.message,
+    )
+  }
+  if (applyResponse.status() !== 200) {
+    throw new Error(
+      'apply 返回 HTTP ' + applyResponse.status() + '：' + (await applyResponse.text()),
+    )
+  }
   await ui
     .getByText(/待确认提案（1）/)
     .first()
