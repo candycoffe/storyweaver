@@ -84,10 +84,10 @@ runSpec('node-proposals', async ({ base, api, browser, checks }) => {
         error.message,
     )
   }
+  const applyBody = await applyResponse.text()
+  console.log('APPLY_BODY ' + applyBody.slice(0, 300))
   if (applyResponse.status() !== 200) {
-    throw new Error(
-      'apply 返回 HTTP ' + applyResponse.status() + '：' + (await applyResponse.text()),
-    )
+    throw new Error('apply 返回 HTTP ' + applyResponse.status() + '：' + applyBody)
   }
   await ui
     .getByText(/待确认提案（1）/)
@@ -97,6 +97,14 @@ runSpec('node-proposals', async ({ base, api, browser, checks }) => {
 
   const tree = await api('/projects/' + projectId + '/tree')
   const applied = tree.body.nodes.find((item) => item.id === nodeId)
+  console.log(
+    'TREE_AFTER ' +
+      JSON.stringify({
+        nodeId,
+        nodes: tree.body.nodes.length,
+        content: String(applied && applied.content).slice(0, 40),
+      }),
+  )
   const wrote = Boolean(applied) && /假模型/.test(String(applied && applied.content))
   if (!wrote) {
     const after = await api(
