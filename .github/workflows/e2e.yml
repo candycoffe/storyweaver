@@ -5,6 +5,12 @@ on:
     # 北京时间 03:00（UTC 19:00）：每天跑一次 21 个 spec 的全套回归。
     - cron: "0 19 * * *"
   workflow_dispatch:
+  # workflow_dispatch 只在默认分支上出现；为了让分支上的 e2e 变更也能验证，
+  # 改 e2e 目录或 workflow 本身时直接跑一次。
+  push:
+    paths:
+      - "e2e/**"
+      - ".github/workflows/e2e.yml"
 
 permissions:
   contents: read
