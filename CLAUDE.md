@@ -306,6 +306,8 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 - **CI 修复（2026-12-10）**：`pyproject.toml` 加 `addopts = "-m 'not perf'"`；首轮 CI 因 2 条 perf 测试在 2 核 runner 上跑而失败。第二轮暴露 `test_remove_project_dir_refuses_symlink` 的复制粘贴残留断言（Windows skip 掩盖），换成 `assert link.is_symlink()` 并在服务器 Linux 验证。**第三轮 CI（077e98d）全绿**。
 
+- **GitHub Actions 全绿（2026-12-10）**：CI 三 job + E2E 21/21（`62956de`）。修了 perf 默认排除、软链接测试残留断言、focus-mode 未等待参考栏数据；`node-proposals` 的「applied 但正文未变」间歇性失败已加日志，根因待 nightly 观察。
+
 ## 协作规则
 
 - 版本号（2026-12-01 起）：当前 **v2.1.0**（四处 2.1.0：`pyproject.toml` / `uv.lock` / `package.json` / `openapi.json`；本轮改动待提交；schema v6）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
