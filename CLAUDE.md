@@ -304,6 +304,8 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
   - 线上真实模型冒烟：游客 → 新建项目 → AI 开篇，9 秒 3 候选，console/失败 0。
   - nginx 加 Permissions-Policy；CSP 因 add_header 继承规则暂缓。
 
+- **CI 修复（2026-12-10）**：`pyproject.toml` 加 `addopts = "-m 'not perf'"`；首轮 CI 因 2 条 perf 测试在 2 核 runner 上跑而失败。默认套件 951 passed / 2 deselected。
+
 ## 协作规则
 
 - 版本号（2026-12-01 起）：当前 **v2.1.0**（四处 2.1.0：`pyproject.toml` / `uv.lock` / `package.json` / `openapi.json`；本轮改动待提交；schema v6）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
