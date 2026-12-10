@@ -11,6 +11,12 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 
 ## 1. 当前状态（最近更新 2026-12-10）
 
+- **GitHub Actions 全绿（2026-12-10）**
+  - CI：`077e98d` 起后端/前端/契约三个 job 全过；首轮失败的根因是 `test_search_perf` 未被默认排除（已加 `addopts = "-m 'not perf'"`），第二轮是 `test_remove_project_dir_refuses_symlink` 的复制粘贴残留断言（Windows skip 掩盖，已修）。
+  - E2E：`e2e.yml` 增加 `push` 触发（`e2e/**` 与 workflow 本身），解决 `workflow_dispatch` 只在默认分支可见的问题。
+  - E2E 失败两处：① `focus-mode` 的「参考栏显示本章所属大纲」在面板打开后立即取瞬时可见性，CI 慢一拍为 false → 改为 `waitFor`；② `node-proposals` 间歇性「apply 返回 200 / 提案 applied，但正文未变」（纯 API 连跑 50 次全过），已加 apply 响应体与节点状态日志，后续 run 通过；**根因未完全证明**，需用 nightly 观察是否复现。
+  - 最终：E2E `#5`（`62956de`）**21/21 通过**；CI 同一提交三 job 全绿。
+
 - **CI 修复（2026-12-10，已提交待 push）**
   - GitHub 第一次 CI 在「后端测试」失败：`test_search_perf.py` 注释写着「不进默认套件」，但 pyproject 没有 `addopts`，CI 的 `pytest -q` 把 2 条 10 万行 P95 验收一起跑了，2 核 runner 超时/超阈值。
   - 修复：`addopts = "-m 'not perf'"`；本地 `pytest -q` → 951 passed / 1 skipped / **2 deselected**，`pytest -m perf` 仍可手动跑。
