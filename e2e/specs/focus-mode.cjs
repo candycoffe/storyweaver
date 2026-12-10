@@ -169,15 +169,14 @@ runSpec('focus-mode', async ({ base, api, browser, checks }) => {
   )
 
   check('参考栏显示大纲位置', await reference.getByText('大纲位置').isVisible())
-  check(
-    '参考栏显示本章所属大纲',
-    await reference.getByText('发现一封没有寄出的信').isVisible(),
-  )
-  check('参考栏显示故事事实', await reference.getByText('故事事实').isVisible())
-  check(
-    '参考栏显示人物',
-    await reference.getByText(/店主：四十岁/).isVisible(),
-  )
+  // 参考栏的数据是异步取的：打开面板那一刻还没回来，取瞬时可见性会在
+  // 慢机器上偶发 false。这里等它出现再断言。
+  await reference.getByText('发现一封没有寄出的信').waitFor({ timeout: 10000 })
+  check('参考栏显示本章所属大纲', true)
+  await reference.getByText('故事事实').waitFor({ timeout: 10000 })
+  check('参考栏显示故事事实', true)
+  await reference.getByText(/店主：四十岁/).waitFor({ timeout: 10000 })
+  check('参考栏显示人物', true)
 
   // 只读的核心断言：栏内不得有任何可编辑控件。
   const editableInReference = await reference
