@@ -1,0 +1,31 @@
+{
+  "generatedAt": "2026-12-10T07:01:10.959Z",
+  "rows": [
+    {
+      "page": "作品库 /",
+      "lcp": 616,
+      "cls": 0,
+      "longTasks": 0,
+      "longTaskMs": 0,
+      "dcl": 191,
+      "load": 191.10000000149012,
+      "jsBytes": 642777,
+      "jsFiles": 12,
+      "consoleErrors": 0,
+      "failedRequests": 0
+    },
+    {
+      "page": "故事树 /tree",
+      "lcp": 592,
+      "cls": 0.0014888170030381944,
+      "longTasks": 1,
+      "longTaskMs": 70,
+      "dcl": 63.5,
+      "load": 63.600000001490116,
+      "jsBytes": 972786,
+      "jsFiles": 17,
+      "consoleErrors": 0,
+      "failedRequests": 0
+    }
+  ]
+}
