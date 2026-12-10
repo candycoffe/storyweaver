@@ -304,7 +304,7 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
   - 线上真实模型冒烟：游客 → 新建项目 → AI 开篇，9 秒 3 候选，console/失败 0。
   - nginx 加 Permissions-Policy；CSP 因 add_header 继承规则暂缓。
 
-- **CI 修复（2026-12-10）**：`pyproject.toml` 加 `addopts = "-m 'not perf'"`；首轮 CI 因 2 条 perf 测试在 2 核 runner 上跑而失败。默认套件 951 passed / 2 deselected。
+- **CI 修复（2026-12-10）**：`pyproject.toml` 加 `addopts = "-m 'not perf'"`；首轮 CI 因 2 条 perf 测试在 2 核 runner 上跑而失败。第二轮暴露 `test_remove_project_dir_refuses_symlink` 的复制粘贴残留断言（Windows skip 掩盖），换成 `assert link.is_symlink()` 并在服务器 Linux 验证。**第三轮 CI（077e98d）全绿**。
 
 ## 协作规则
 
