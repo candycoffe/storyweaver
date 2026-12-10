@@ -97,11 +97,31 @@ runSpec('node-proposals', async ({ base, api, browser, checks }) => {
 
   const tree = await api('/projects/' + projectId + '/tree')
   const applied = tree.body.nodes.find((item) => item.id === nodeId)
-  check(
-    '正文已写入提案内容',
-    Boolean(applied) && /假模型/.test(String(applied.content || '')),
-    String(applied && applied.content ? applied.content.slice(0, 24) : ''),
-  )
+  const wrote = Boolean(applied) && /假模型/.test(String(applied && applied.content))
+  if (!wrote) {
+    const after = await api(
+      `/projects/${projectId}/agent/proposals?status=all&node_id=${nodeId}`,
+    )
+    const fakeNodes = tree.body.nodes.filter((item) =>
+      /假模型/.test(String(item.content || '')),
+    )
+    throw new Error(
+      'apply 后正文未变；提案=' +
+        JSON.stringify(
+          (after.body.items || []).map((item) => ({
+            id: item.id,
+            target: item.target_id,
+            status: item.status,
+            payload: String(JSON.stringify(item.payload)).slice(0, 200),
+          })),
+        ) +
+        '；含假模型的节点=' +
+        JSON.stringify(fakeNodes.map((item) => ({ id: item.id, title: item.title }))) +
+        '；目标节点正文=' +
+        String(applied && applied.content).slice(0, 60),
+    )
+  }
+  check('正文已写入提案内容', wrote)
 
   // 提案列表先失效、树数据后到：编辑器更新是异步的，直接读值会偶发拿到旧文本。
   // 这里等「编辑器里真的出现新正文」，再断言——否则测的是竞态，不是功能。
