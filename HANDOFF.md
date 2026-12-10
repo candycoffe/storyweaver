@@ -15,6 +15,9 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
   - GitHub 第一次 CI 在「后端测试」失败：`test_search_perf.py` 注释写着「不进默认套件」，但 pyproject 没有 `addopts`，CI 的 `pytest -q` 把 2 条 10 万行 P95 验收一起跑了，2 核 runner 超时/超阈值。
   - 修复：`addopts = "-m 'not perf'"`；本地 `pytest -q` → 951 passed / 1 skipped / **2 deselected**，`pytest -m perf` 仍可手动跑。
   - 前端 job 与契约 job 本身通过/被跳过，无其他失败。
+  - **第二轮**（4ae02c7）后端仍失败：`test_remove_project_dir_refuses_symlink` 在 Linux 上真正执行到那段代码，触发 `NameError: name 'project_id' is not defined`——是复制粘贴残留的三行断言；Windows 因不能建软链接一直 skip，所以本地从未跑到。
+  - 修复：`fix(test)` 把残留断言换成 `assert link.is_symlink()`；在服务器 Linux 上单独验证过 `removed=False / is_symlink=True / target_file=True`。
+  - **第三轮 CI（077e98d）全部通过**：后端 1m54s、前端、契约漂移。
 
 - **P1/P2 收尾（2026-12-10，已提交待 push）**
   - **Web Vitals 基线**：作品库 LCP 616 ms / CLS 0.000 / 0 长任务；故事树 592 ms / 0.001 / 1 次 70 ms。脚本 `e2e/perf-vitals.cjs`，报告 `docs/WebVitals-2026-12-10.md`。
