@@ -75,7 +75,7 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 - **版本**：v2.2.0（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致）。
 - **数据库**：schema **v8**（自定义迁移链，见 `backend/app/migrations.py`）。
 - **线上**：https://cuijincheng.cn/loom/（`multi_user`）；`/health/ready` 于 2026-12-11 返回 `schema_version: 8`。
-- **验证基线**：后端 `uv run pytest -q` → **965 passed / 1 skipped / 2 deselected**（2026-12-15 实测）；前端 `pnpm test` 28 passed；浏览器 23 个 spec（22 个于 2026-12-14 全量通过，`reading-layout` 于 2026-12-15 单独 17/17）；`pnpm build` 通过、`pnpm lint` 0 error / 9 warning。
+- **验证基线**：后端 `uv run pytest -q` → **965 passed / 1 skipped / 2 deselected**（2026-12-15 实测）；前端 `pnpm test` 28 passed；浏览器 23 个 spec（2026-12-15 由 CI 全量跑通）；`pnpm build` 通过、`pnpm lint` 0 error / 9 warning。
 - **对外能力清单**：见 `README.md`「现在能做什么」；V1 基线见设计说明，V1.1+ 见设计说明 §12。
 - **未完成 / 风险 / 下一步**：见 `HANDOFF.md` §4 与 §7。
 - **历史进度（2026-11-25 – 2026-12-10）**：已归档到 [`docs/历史进度日志-2026-11-25至12-10.md`](docs/历史进度日志-2026-11-25至12-10.md)。

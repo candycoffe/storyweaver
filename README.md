@@ -59,7 +59,7 @@ V2 补上两块：**多用户账号与管理员页**，以及**正文起草 / �
 | 项 | 结果 |
 |---|---|
 | 后端 | `cd backend && uv run pytest -q` → **965 passed / 1 skipped**（另有 2 条 perf 手动：`pytest -m perf`） |
-| 浏览器回归 | `e2e/` 下 **23 个 spec**（fake provider + 临时库），含改稿冲突、后文检查与阅读布局；22 个于 2026-12-14 全量通过，`reading-layout` 于 2026-12-15 单独 **17/17** |
+| 浏览器回归 | `e2e/` 下 **23 个 spec**（fake provider + 临时库），含改稿冲突、后文检查与阅读布局；2026-12-15 由 CI 全量跑通（`ebb3590`） |
 | 前端单测 | `cd frontend && pnpm test` → **28 passed**（SSE 跨 chunk 解析 / 行级 diff / 字数口径 / 后文检查） |
 | 接口契约 | `pnpm gen:api` 连跑两次输出 hash 一致；CI 用 `git diff --exit-code` 卡住漂移 |
 | 并发压测 | 读 ~100–200 req/s；SSE 首字 p95 **5.0 s**（AI 上限 2）/ **1.1 s**（上限 8）；20 并发 0 错误；见 `docs/性能压测-2026-12-10.md` |
