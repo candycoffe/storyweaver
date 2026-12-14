@@ -27,6 +27,7 @@ import {
   useSelectNode,
   useSetEnding,
   useStoryTree,
+  useNodeDetail,
 } from '@/api/tree'
 import type { StoryNode } from '@/api/types'
 import { CandidatePanel } from '@/components/tree/candidate-panel'
@@ -90,7 +91,7 @@ export function TreePage() {
   // 12.14：大纲页的节点名链接带 ?node=<id>，进来后直接选中并展开详情。
   const [searchParams] = useSearchParams()
   const focusNodeId = searchParams.get('node')
-  const treeQuery = useStoryTree(projectId)
+  const treeQuery = useStoryTree(projectId, true)
   const projectQuery = useProject(projectId)
   const selectNode = useSelectNode(projectId)
   const setEnding = useSetEnding(projectId)
@@ -153,6 +154,7 @@ export function TreePage() {
     nodes.find((node) => node.id === selectedNodeId) ??
     nodes.find((node) => node.id === activeNodeId)
   // 候选节点可回到父节点继续编辑；父节点已被删或为占位根时不存在，不显示返回。
+  const detail = useNodeDetail(projectId, selectedNode?.id)
   const selectedParent = selectedNode?.parent_id
     ? (nodes.find((node) => node.id === selectedNode.parent_id) ?? null)
     : null
@@ -434,10 +436,10 @@ export function TreePage() {
         <h1 className="text-[1.375rem] leading-tight font-semibold tracking-tight">故事树</h1>
         <Badge variant="secondary">{nodeCount} 节点</Badge>
         {nodeCount > 500 ? (
-          <span className="text-xs text-muted-foreground">节点较多，可折叠分支查看。</span>
+          <span className="text-xs text-muted-foreground">节点较多，可用「定位所选」回到当前选择。</span>
         ) : null}
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:[&>button]:h-9 max-sm:[&>button]:flex-1">
         <Button
           type="button"
           size="sm"
@@ -461,6 +463,9 @@ export function TreePage() {
           type="button"
           size="sm"
           variant="outline"
+          className="max-sm:w-9 max-sm:flex-none!"
+          aria-label={inspector.canvasHidden ? '显示画布' : '隐藏画布'}
+          title={inspector.canvasHidden ? '显示画布' : '隐藏画布'}
           aria-pressed={inspector.canvasHidden}
           onClick={toggleCanvas}
         >
@@ -469,12 +474,15 @@ export function TreePage() {
           ) : (
             <EyeOff aria-hidden="true" />
           )}
-          {inspector.canvasHidden ? '显示画布' : '隐藏画布'}
+          <span className="hidden sm:inline">{inspector.canvasHidden ? '显示画布' : '隐藏画布'}</span>
         </Button>
         <Button
           type="button"
           size="sm"
           variant="outline"
+          className="max-sm:w-9 max-sm:flex-none!"
+          aria-label={inspector.hidden ? '显示侧栏' : '隐藏侧栏'}
+          title={inspector.hidden ? '显示侧栏' : '隐藏侧栏'}
           aria-expanded={!inspector.hidden}
           aria-controls="node-inspector"
           onClick={toggleSidebar}
@@ -484,7 +492,7 @@ export function TreePage() {
           ) : (
             <PanelRightClose aria-hidden="true" />
           )}
-          {inspector.hidden ? '显示侧栏' : '隐藏侧栏'}
+          <span className="hidden sm:inline">{inspector.hidden ? '显示侧栏' : '隐藏侧栏'}</span>
         </Button>
       </div>
     </div>
@@ -534,14 +542,10 @@ export function TreePage() {
             {!inspector.canvasHidden ? (
               <div
                 className={cn(
-                  'relative h-[62vh] min-h-[420px] min-w-0 flex-1 overflow-hidden rounded-xl border bg-card',
-                  !inspector.hidden && 'xl:h-auto xl:min-h-[calc(100vh-13rem)]',
+                  'relative h-[52dvh] min-h-[340px] min-w-0 overflow-hidden rounded-xl border bg-card sm:h-[62vh] xl:h-[calc(100dvh-13.25rem)] xl:min-h-[420px] xl:flex-1',
+                  inspector.hidden && 'max-xl:h-[calc(100dvh-13.25rem)]',
                 )}
               >
-                {/* 窄屏下树图字太小，读不清节点内容；给出路径，避免误以为画布坏了。 */}
-                <p className="pointer-events-none absolute inset-x-0 bottom-0 z-10 border-t bg-card/85 px-3 py-2 text-center text-[11px] text-muted-foreground backdrop-blur-sm md:hidden">
-                  双指缩放查看分支
-                </p>
                 <TreeCanvas
                   nodes={nodes}
                   activePath={activePath}
@@ -579,7 +583,7 @@ export function TreePage() {
               id="node-inspector"
               style={{ '--inspector-width': `${inspector.width}px` } as CSSProperties}
               className={cn(
-                'flex h-[calc(100vh-13.5rem)] min-h-[420px] w-full shrink-0 flex-col overflow-hidden rounded-xl border bg-card xl:min-h-[calc(100vh-13rem)]',
+                'flex min-h-[420px] w-full shrink-0 flex-col overflow-hidden rounded-xl border bg-card xl:h-[calc(100dvh-13.25rem)]',
                 inspector.canvasHidden
                   ? 'max-w-none'
                   : 'xl:w-[var(--inspector-width)] xl:max-w-[75%]',
@@ -588,23 +592,33 @@ export function TreePage() {
             >
               {/* 节点详情与候选分支共用同一个滚动区，一个滚轮翻完整栏。 */}
               <div className="min-h-0 flex-1 overflow-y-auto">
-                <NodeDetailPanel
-                  key={selectedNode?.id ?? 'empty'}
-                  projectId={projectId}
-                  node={selectedNode}
-                  isActiveNode={Boolean(selectedNode && selectedNode.id === activeNodeId)}
-                  onDelete={setDeleteTarget}
-                  onBackToParent={
-                    selectedParent
-                      ? () => {
-                          setSelectedNodeId(selectedParent.id)
-                          showInspector()
-                        }
-                      : undefined
-                  }
-                  parentTitle={selectedParent?.title}
-                  onCandidatesGenerated={focusCandidates}
-                />
+                {selectedNode && !detail.data ? (
+                  <div className="p-4 text-sm text-muted-foreground">
+                    {detail.isError ? (
+                      <Button variant="outline" onClick={() => void detail.refetch()}>
+                        正文加载失败，点击重试
+                      </Button>
+                    ) : '正在读取章节…'}
+                  </div>
+                ) : (
+                  <NodeDetailPanel
+                    key={selectedNode?.id ?? 'empty'}
+                    projectId={projectId}
+                    node={detail.data}
+                    isActiveNode={Boolean(selectedNode && selectedNode.id === activeNodeId)}
+                    onDelete={setDeleteTarget}
+                    onBackToParent={
+                      selectedParent
+                        ? () => {
+                            setSelectedNodeId(selectedParent.id)
+                            showInspector()
+                          }
+                        : undefined
+                    }
+                    parentTitle={selectedParent?.title}
+                    onCandidatesGenerated={focusCandidates}
+                  />
+                )}
 
                 <div
                   ref={candidateSectionRef}

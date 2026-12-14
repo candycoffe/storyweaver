@@ -65,6 +65,7 @@ export function SearchPage() {
   const revertMutation = useRevertBatch(projectId)
   const batches = useReplaceBatches(projectId)
 
+  const busy = previewMutation.isPending || applyMutation.isPending || revertMutation.isPending
   const hits = search.data?.hits ?? []
   // 用查询数据本身做依赖，而不是 `?? []` 的结果：后者每次渲染都是新数组，
   // useMemo 永远重算，等于没 memo（lint 也会报 exhaustive-deps）。
@@ -73,18 +74,26 @@ export function SearchPage() {
     [search.data?.hits],
   )
 
-  const runSearch = () => {
-    setSubmitted(keyword.trim())
-    // 换关键词时旧的替换预览必须失效，否则会拿上一轮的范围去改正文。
+  // 只有和当前关键词、范围、替换内容完全一致的预览才能被应用。
+  const resetPreview = () => {
     setPreview(null)
     setSelected(new Set())
     setNotice(null)
     setError(null)
   }
 
+  const runSearch = () => {
+    const term = keyword.trim()
+    if (!term || busy) return
+    if (term === submitted) void search.refetch()
+    else setSubmitted(term)
+    if (!find) setFind(term)
+    resetPreview()
+  }
+
   const runPreview = async () => {
-    setError(null)
-    setNotice(null)
+    if (busy) return
+    resetPreview()
     if (!find.trim()) {
       setError('请先填写要被替换的文字')
       return
@@ -116,7 +125,7 @@ export function SearchPage() {
   }
 
   const runApply = async () => {
-    if (!preview) return
+    if (!preview || busy) return
     setError(null)
     const items = preview.items
       .filter((item) => selected.has(item.node_id))
@@ -156,8 +165,8 @@ export function SearchPage() {
   }
 
   const runRevert = async (batchId: string) => {
-    setError(null)
-    setNotice(null)
+    if (busy) return
+    resetPreview()
     try {
       const result = await revertMutation.mutateAsync(batchId)
       const ok = result.items.filter((i) => i.status === 'succeeded').length
@@ -175,19 +184,19 @@ export function SearchPage() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto max-w-[1080px] space-y-4">
       <PageHeader
         title="全文搜索"
-        description="在正文里找词、定位到章节，或批量替换。替换前一定先看预览。"
+        description="搜索正文、跳转到章节，或预览并批量替换。"
       />
 
       <Card>
-        <CardHeader className="pb-3">
+        <CardHeader>
           <CardTitle className="text-sm">搜索</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="flex flex-wrap items-end gap-2">
-            <div className="min-w-0 flex-1">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+            <div className="min-w-0 space-y-1.5 max-sm:col-span-2">
               <Label htmlFor="search-keyword" className="text-xs">
                 关键词
               </Label>
@@ -195,21 +204,31 @@ export function SearchPage() {
                 id="search-keyword"
                 value={keyword}
                 placeholder="例如：铜铃"
-                onChange={(event) => setKeyword(event.target.value)}
+                disabled={busy}
+                onChange={(event) => {
+                  setKeyword(event.target.value)
+                  if (find === submitted) setFind('')
+                  setSubmitted('')
+                  resetPreview()
+                }}
                 onKeyDown={(event) => {
-                  if (event.key === 'Enter') runSearch()
+                  if (event.key === 'Enter' && !event.nativeEvent.isComposing) runSearch()
                 }}
               />
             </div>
-            <div>
+            <div className="min-w-0 space-y-1.5">
               <Label htmlFor="search-scope" className="text-xs">
                 范围
               </Label>
               <select
                 id="search-scope"
-                className="h-9 rounded-md border border-input bg-card px-2 text-sm"
+                className="h-9 w-full rounded-md border border-input bg-card px-2 text-sm"
                 value={scope}
-                onChange={(event) => setScope(event.target.value as Scope)}
+                disabled={busy}
+                onChange={(event) => {
+                  setScope(event.target.value as Scope)
+                  resetPreview()
+                }}
               >
                 {(Object.keys(SCOPE_LABEL) as Scope[]).map((key) => (
                   <option key={key} value={key}>
@@ -218,7 +237,7 @@ export function SearchPage() {
                 ))}
               </select>
             </div>
-            <Button onClick={runSearch} disabled={!keyword.trim()}>
+            <Button onClick={runSearch} disabled={!keyword.trim() || busy || search.isFetching}>
               {search.isFetching ? (
                 <Loader2 className="animate-spin" />
               ) : (
@@ -243,7 +262,7 @@ export function SearchPage() {
           ) : null}
 
           {grouped.length > 0 ? (
-            <ul className="divide-y rounded-md border">
+            <ul className="max-h-[50dvh] divide-y overflow-y-auto rounded-md border">
               {grouped.map((group) => (
                 <li key={group.nodeId} className="px-3 py-2">
                   <div className="flex items-center justify-between gap-2">
@@ -297,16 +316,15 @@ export function SearchPage() {
       </Card>
 
       <Card>
-        <CardHeader className="pb-3">
+        <CardHeader>
           <CardTitle className="text-sm">替换</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-xs leading-relaxed text-muted-foreground">
-            替换范围是<span className="font-medium">上面搜索结果所在的章节</span>
-            ，不是整本书。先预览，确认 diff 后再写入；写入会逐章保存并生成新版本。
+            仅在<span className="font-medium">搜索命中的章节</span>中替换。先预览差异，再勾选要保存的章节。每章都会保留原版本。
           </p>
-          <div className="flex flex-wrap items-end gap-2">
-            <div className="min-w-0 flex-1">
+          <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+            <div className="min-w-0 space-y-1.5">
               <Label htmlFor="replace-find" className="text-xs">
                 要替换
               </Label>
@@ -314,10 +332,14 @@ export function SearchPage() {
                 id="replace-find"
                 value={find}
                 placeholder="原文字"
-                onChange={(event) => setFind(event.target.value)}
+                disabled={busy}
+                onChange={(event) => {
+                  setFind(event.target.value)
+                  resetPreview()
+                }}
               />
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 space-y-1.5">
               <Label htmlFor="replace-with" className="text-xs">
                 替换为
               </Label>
@@ -325,13 +347,18 @@ export function SearchPage() {
                 id="replace-with"
                 value={replace}
                 placeholder="新文字"
-                onChange={(event) => setReplace(event.target.value)}
+                disabled={busy}
+                onChange={(event) => {
+                  setReplace(event.target.value)
+                  resetPreview()
+                }}
               />
             </div>
             <Button
               variant="outline"
               onClick={runPreview}
-              disabled={previewMutation.isPending}
+              className="max-sm:col-span-2"
+              disabled={busy || search.isFetching || !hits.length}
             >
               {previewMutation.isPending ? <Loader2 className="animate-spin" /> : null}
               预览
@@ -342,7 +369,7 @@ export function SearchPage() {
           {error ? <Callout tone="danger">{error}</Callout> : null}
 
           {preview ? (
-            <div className="space-y-3">
+            <fieldset disabled={busy} className="min-w-0 space-y-3">
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <span>
                   共 {preview.items.length} 章、{preview.total_hits} 处
@@ -391,27 +418,24 @@ export function SearchPage() {
                 ))}
               </ul>
               <div className="flex items-center gap-2">
-                <Button onClick={runApply} disabled={applyMutation.isPending}>
+                <Button onClick={runApply} disabled={busy || !selected.size}>
                   {applyMutation.isPending ? <Loader2 className="animate-spin" /> : null}
                   应用替换（{selected.size} 章）
                 </Button>
                 <Button
                   variant="ghost"
-                  onClick={() => {
-                    setPreview(null)
-                    setSelected(new Set())
-                  }}
+                  onClick={resetPreview}
                 >
                   取消
                 </Button>
               </div>
-            </div>
+            </fieldset>
           ) : null}
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader className="pb-3">
+        <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm">
             <RotateCcw className="size-3.5" />
             最近的替换
@@ -429,7 +453,7 @@ export function SearchPage() {
                   key={batch.batch_id}
                   batch={batch}
                   onRevert={runRevert}
-                  reverting={revertMutation.isPending}
+                  reverting={busy}
                 />
               ))}
             </ul>

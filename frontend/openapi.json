@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "2.1.0"
+    "version": "2.2.0"
   },
   "paths": {
     "/api/v1/auth/site": {
@@ -2541,7 +2541,7 @@
           "tree"
         ],
         "summary": "Get Tree",
-        "description": "返回项目的正式节点 + 当前路径；空树开篇候选单独返回。",
+        "description": "默认保留完整正文。画布与导航只取结构和指纹，打开详情再取单章。",
         "operationId": "get_tree_api_v1_projects__project_id__tree_get",
         "parameters": [
           {
@@ -2551,6 +2551,16 @@
             "schema": {
               "type": "string",
               "title": "Project Id"
+            }
+          },
+          {
+            "name": "include_content",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Include Content"
             }
           }
         ],
@@ -2564,6 +2574,134 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}": {
+      "get": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Get Node",
+        "description": "画布选中的单章，含正文和对应的编辑基线。",
+        "operationId": "get_node_api_v1_nodes__node_id__get",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Update Node",
+        "description": "改节点字段并通过共享正文保存服务同步台账。",
+        "operationId": "update_node_api_v1_nodes__node_id__patch",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodeSaveRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Remove Node",
+        "description": "删除节点及其子分支（数据库外键级联），同时清理补丁提交标记。",
+        "operationId": "remove_node_api_v1_nodes__node_id__delete",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -3416,93 +3554,6 @@
                 }
               }
             }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/nodes/{node_id}": {
-      "patch": {
-        "tags": [
-          "tree"
-        ],
-        "summary": "Update Node",
-        "description": "改节点字段并通过共享正文保存服务同步台账。",
-        "operationId": "update_node_api_v1_nodes__node_id__patch",
-        "parameters": [
-          {
-            "name": "node_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Node Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NodeUpdate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NodeSaveRead"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "tree"
-        ],
-        "summary": "Remove Node",
-        "description": "删除节点及其子分支（数据库外键级联），同时清理补丁提交标记。",
-        "operationId": "remove_node_api_v1_nodes__node_id__delete",
-        "parameters": [
-          {
-            "name": "node_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "title": "Node Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -11930,6 +11981,18 @@
       },
       "LocalDiagnoseRequest": {
         "properties": {
+          "base_content_hash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Content Hash"
+          },
           "selection_start": {
             "type": "integer",
             "minimum": 0.0,
@@ -12041,6 +12104,18 @@
       },
       "LocalEditRequest": {
         "properties": {
+          "base_content_hash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Content Hash"
+          },
           "selection_start": {
             "type": "integer",
             "minimum": 0.0,
@@ -15167,6 +15242,18 @@
               }
             ],
             "title": "Idempotency Key"
+          },
+          "base_content_hash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Content Hash"
           }
         },
         "type": "object",

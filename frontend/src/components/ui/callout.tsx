@@ -80,17 +80,17 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card/60 px-6 py-14 text-center',
+        'flex flex-col items-center justify-center gap-3 rounded-xl border bg-card px-4 py-12 sm:px-6 sm:py-16 text-center',
         className,
       )}
     >
       {Icon ? (
-        <span className="flex size-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-primary">
           <Icon aria-hidden="true" className="size-5" />
         </span>
       ) : null}
       <div className="space-y-1">
-        <p className="text-[0.9375rem] font-medium">{title}</p>
+        <p className="text-base font-semibold">{title}</p>
         {description ? (
           <p className="mx-auto max-w-sm text-sm leading-relaxed text-muted-foreground">
             {description}

@@ -382,7 +382,10 @@ def test_last_node_points_at_tail_of_active_path(
     """「继续上次创作」要落到当前路径末端，而不是最近修改的节点。"""
     created = _create(client, "接着写")
     first = Node(
-        project_id=created["id"], title="第一章", summary="开场", content="开端"
+        project_id=created["id"],
+        title="第一章",
+        summary="开场",
+        content="　开端\n\n🌙 夜",
     )
     db_session.add(first)
     db_session.flush()
@@ -403,7 +406,7 @@ def test_last_node_points_at_tail_of_active_path(
 
     assert item["last_node_id"] == second.id
     assert item["last_node_title"] == "第二章"
-    assert item["word_count"] == len("开端") + len("发展")
+    assert item["word_count"] == len("开端🌙夜") + len("发展")
 
 
 def test_empty_project_has_no_last_node(client: TestClient) -> None:

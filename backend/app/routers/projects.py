@@ -279,7 +279,8 @@ def _collect_progress(
         while current is not None and current.id not in seen:
             seen.add(current.id)
             if not bool(current.is_placeholder):
-                word_count += len((current.content or "").strip())
+                # 与编辑器一致，按 Unicode 码点计数，忽略段落空行和缩进。
+                word_count += sum(map(len, (current.content or "").split()))
                 last = current
             child_id = current.selected_child_id
             if not child_id:

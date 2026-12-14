@@ -499,3 +499,40 @@ def test_project_list_counts_nodes_created_through_tree_api(
     assert item["id"] == project_id
     assert item["node_count"] == 3
     assert item["shot_count"] == 0
+
+def test_compact_tree_query_count_and_detail(client, session_factory):
+    from sqlalchemy import event
+    from app.models import Node
+
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+    with session_factory() as session:
+        engine = session.get_bind()
+        parent = session.get(Node, root["id"])
+        for i in range(100):
+            child = Node(project_id=project_id, parent_id=parent.id, title=str(i),
+                         summary="事件", content="正文" * 1500)
+            session.add(child)
+            session.flush()
+            parent.selected_child_id = child.id
+            parent = child
+        session.commit()
+
+    selects = []
+    def count(conn, cursor, statement, *args):
+        if statement.lstrip().upper().startswith("SELECT"):
+            selects.append(statement)
+
+    event.listen(engine, "before_cursor_execute", count)
+    try:
+        compact = client.get(f"{PROJECTS_URL}/{project_id}/tree?include_content=false")
+    finally:
+        event.remove(engine, "before_cursor_execute", count)
+    assert len(selects) <= 3
+    tree = compact.json()
+    assert len(tree["active_path"]) == 101
+    assert all(row["content"] is None for row in tree["nodes"])
+    item = _by_id(tree, tree["active_path"][-1])
+    detail = client.get(f"{NODES_URL}/{item['id']}").json()
+    assert detail["content"] == "正文" * 1500
+    assert item["content_hash"] == detail["content_hash"]

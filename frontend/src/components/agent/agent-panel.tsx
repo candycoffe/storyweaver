@@ -82,7 +82,7 @@ export function AgentPanel({
   open: boolean
   onOpenChange: (open: boolean) => void
 }) {
-  const tree = useStoryTree(projectId)
+  const tree = useStoryTree(projectId, true)
   const conversations = useAgentConversations(projectId)
   const ensureConversation = useEnsureAgentConversation(projectId)
   const createConversation = useCreateAgentConversation(projectId)
@@ -255,11 +255,12 @@ export function AgentPanel({
   return (
     <aside
       className={cn(
-        'fixed inset-y-0 right-0 z-40 flex w-full max-w-[28rem] flex-col border-l bg-card shadow-2xl transition-transform duration-200',
-        open ? 'translate-x-0' : 'pointer-events-none translate-x-full',
+        'fixed inset-y-0 right-0 z-40 flex w-full max-w-[28rem] flex-col border-l bg-card transition-transform duration-200',
+        open ? 'translate-x-0 shadow-2xl' : 'pointer-events-none translate-x-full',
       )}
       aria-label="创作 Agent"
       aria-hidden={!open}
+      inert={!open}
     >
       <div className="flex items-center gap-2 border-b px-4 py-3">
         <span className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">

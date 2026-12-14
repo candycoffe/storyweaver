@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apiFetch } from './http'
+import { projectListQueryKey } from './projects'
 import { treeQueryKey } from './tree'
 import type {
   ReplaceApplyResult,
@@ -102,6 +103,7 @@ export function useApplyReplace(projectId: string) {
       ),
     onSuccess: () => {
       // 正文变了：树、项目详情、搜索缓存都要失效。
+      void queryClient.invalidateQueries({ queryKey: projectListQueryKey, refetchType: 'none' })
       void queryClient.invalidateQueries({ queryKey: treeQueryKey(projectId) })
       void queryClient.invalidateQueries({ queryKey: searchQueryKey(projectId) })
     },
@@ -118,6 +120,7 @@ export function useRevertBatch(projectId: string) {
         { method: 'POST' },
       ),
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: projectListQueryKey, refetchType: 'none' })
       void queryClient.invalidateQueries({ queryKey: treeQueryKey(projectId) })
       void queryClient.invalidateQueries({ queryKey: searchQueryKey(projectId) })
       void queryClient.invalidateQueries({ queryKey: batchListQueryKey(projectId) })

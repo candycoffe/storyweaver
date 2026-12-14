@@ -42,7 +42,7 @@ function buildProjectListQuery(filter: ProjectListFilter): string {
 export function useProjectList(filter: ProjectListFilter = {}) {
   return useQuery({
     queryKey: projectListFilteredQueryKey(filter),
-    queryFn: () => apiFetch<ProjectList>(buildProjectListQuery(filter)),
+    queryFn: ({ signal }) => apiFetch<ProjectList>(buildProjectListQuery(filter), { signal }),
     // 切换筛选时保留上一份数据，避免整页闪成骨架屏。
     placeholderData: (previous) => previous,
   })

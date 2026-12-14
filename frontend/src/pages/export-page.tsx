@@ -19,13 +19,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { PageHeader } from '@/components/ui/page-header'
 
 const FORMATS: { value: ExportFormat; label: string; hint: string }[] = [
-  { value: 'md', label: 'Markdown', hint: '人读 / 贴豆包' },
-  { value: 'json', label: 'JSON', hint: '程序读' },
+  { value: 'md', label: 'Markdown', hint: '阅读或粘贴到写作工具' },
+  { value: 'json', label: 'JSON', hint: '导入其他程序' },
   { value: 'zip', label: '交接包 ZIP', hint: '逐镜一页 + 参考图目录' },
 ]
 
 /** 交接包 v2 的目录骨架，让人知道下载下来会看到什么。 */
-const HANDBOFF_LAYOUT: { path: string; note: string }[] = [
+const HANDOFF_LAYOUT: { path: string; note: string }[] = [
   { path: 'manifest.json', note: '机器可读索引：镜数、覆盖、阻断' },
   { path: 'README.md', note: '操作顺序与贴图规则' },
   { path: 'story/story.md', note: '当前路径正文' },
@@ -68,7 +68,7 @@ export function ExportPage() {
   const counts = data.setting_counts
 
   return (
-    <div className="space-y-4">
+    <div className="mx-auto max-w-[1080px] space-y-4">
       <PageHeader title="导出" />
 
       <Card>
@@ -79,7 +79,7 @@ export function ExportPage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-2 max-sm:[&>div]:flex max-sm:[&>div]:items-center max-sm:[&>div]:justify-between sm:grid-cols-3">
             <div className="rounded-lg border px-3 py-2">
               <p className="text-xs text-muted-foreground">故事圣经</p>
               <Badge variant={data.story_bible ? 'secondary' : 'outline'}>
@@ -134,33 +134,17 @@ export function ExportPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">交接包里有什么</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <ul className="space-y-1 text-xs">
-            {HANDBOFF_LAYOUT.map((entry) => (
-              <li key={entry.path} className="flex flex-wrap gap-2">
-                <code className="rounded bg-muted px-1.5 py-0.5">{entry.path}</code>
-                <span className="text-muted-foreground">{entry.note}</span>
-              </li>
-            ))}
-          </ul>
-
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
           <CardTitle className="text-base">格式与下载</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <div className="flex flex-wrap gap-2">
+          <div className="grid gap-2 sm:grid-cols-3" role="group" aria-label="导出格式">
             {FORMATS.map((item) => (
               <button
                 key={item.value}
                 type="button"
                 onClick={() => setFormat(item.value)}
-                className={`rounded-md border px-3 py-2 text-left text-sm transition-colors ${
+                aria-pressed={format === item.value}
+                className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:justify-between sm:space-y-1 ${
                   format === item.value
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'hover:bg-accent'
@@ -179,12 +163,23 @@ export function ExportPage() {
               </button>
             ))}
           </div>
-          <Button asChild>
+          <Button asChild className="max-sm:w-full">
             <a href={exportDownloadUrl(projectId, format)} download>
               <Download aria-hidden="true" />
               下载 .{format}
             </a>
           </Button>
+          <details className="border-t pt-3 text-sm">
+            <summary className="cursor-pointer font-medium text-primary">交接包里有什么</summary>
+            <ul className="mt-3 space-y-2 text-xs">
+              {HANDOFF_LAYOUT.map((entry) => (
+                <li key={entry.path} className="flex flex-wrap items-center gap-2">
+                  <code className="rounded bg-muted px-1.5 py-0.5 break-all">{entry.path}</code>
+                  <span className="text-muted-foreground">{entry.note}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
         </CardContent>
       </Card>
 

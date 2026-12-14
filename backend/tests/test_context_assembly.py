@@ -351,3 +351,37 @@ def test_summary_dropped_last_when_nothing_fits(db_session: Session) -> None:
     assert block.reason == REASON_BUDGET
     assert "第一章摘要甲" not in context.user
     assert context.degraded is True
+
+
+def test_long_story_budget_keeps_recent_text_and_relevant_history(db_session):
+    project = _project(db_session)
+    nodes = _chain(db_session, project, count=100)
+    for i, node in enumerate(nodes[:-1]):
+        node.content = f"章节{i}结束" + "雨" * 2990
+    db_session.commit()
+    for i, node in enumerate(nodes[:-4]):
+        _summary(db_session, project, node, ("铜怀表" if i == 0 else "雾") + "摘" * 220)
+    context = _context(db_session, project, nodes[-1], nodes, instruction="找回铜怀表",
+                       budget_chars=20000)
+    for instruction in ("", "再写" * 1000, ""):
+        user = fit_context_user(context, instruction)
+        chapters = context.block("adjacent_chapters")
+        summaries = context.block("chapter_summaries")
+        assert chapters.included and nodes[-2].content in user
+        assert summaries.included and summaries.truncated
+        assert summaries.text in user and "铜怀表" in summaries.text
+        assert 3 < len(summaries.source_refs) < 96
+        assert len(summaries.source_refs) == summaries.text.count("「")
+        assert summaries.source_refs[-1]["node_id"] == nodes[-5].id
+        assert chapters.chars + summaries.chars + len(instruction) <= 20000
+
+
+def test_oversized_previous_chapter_only_includes_ending(db_session):
+    project = _project(db_session)
+    nodes = _chain(db_session, project)
+    nodes[-2].content = "不要带入开头" + "风" * 1000 + "她收起怀表"
+    context = _context(db_session, project, nodes[-1], nodes, budget_chars=300)
+    block = context.block("adjacent_chapters")
+    assert block.truncated and block.included and block.chars <= 300
+    assert "她收起怀表" in context.user and "不要带入开头" not in context.user
+    assert [ref["node_id"] for ref in block.source_refs] == [nodes[-2].id]

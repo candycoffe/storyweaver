@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
 import {
   FileText,
+  List,
+  Type,
+  BookOpenCheck,
   Loader2,
   Maximize2,
   Minimize2,
@@ -21,7 +23,7 @@ import {
 import { ApiError } from '@/api/http'
 import { useLedgerSyncJobs } from '@/api/ledger'
 import { useProject } from '@/api/projects'
-import { treeQueryKey, useStoryTree, useUpdateNode } from '@/api/tree'
+import { useStoryTree, useUpdateNode } from '@/api/tree'
 import type {
   LedgerPatch,
   StoryNode,
@@ -30,7 +32,10 @@ import type {
 import { HelpButton } from '@/components/help/help-button'
 import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
 import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
+import { SaveConflict } from '@/components/tree/save-conflict'
 import { DraftRecovery } from '@/components/tree/draft-recovery'
+import { ImpactReview } from '@/components/manuscript/impact-review'
+import { checkImpact } from '@/lib/chapter-impact'
 import { ReferencePanel } from '@/components/manuscript/reference-panel'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -41,12 +46,14 @@ import { Textarea } from '@/components/ui/textarea'
 import { Toast } from '@/components/ui/toast'
 import { readableError } from '@/lib/errors'
 import {
+  READING_SIZES,
   focusPrefsStorageKey,
   loadFocusPrefs,
   saveFocusPrefs,
   type FocusPrefs,
 } from '@/lib/focus-prefs'
 import { UNSYNCED_LABELS, findNodeJob } from '@/lib/ledger-sync'
+import { useChapterNavigation } from '@/lib/use-chapter-navigation'
 import { useNodeDraft } from '@/lib/use-node-draft'
 import { countCharacters } from '@/lib/word-count'
 import { cn } from '@/lib/utils'
@@ -65,9 +72,10 @@ export function ManuscriptPage() {
   const treeQuery = useStoryTree(projectId)
   const updateNode = useUpdateNode(projectId)
   const syncJobsQuery = useLedgerSyncJobs(projectId)
-  const queryClient = useQueryClient()
 
-  const [editingId, setEditingId] = useState<string | null>(null)
+  // 锁定开始编辑时的版本，查询缓存刷新不能把旧草稿悄悄变成基于新版本。
+  const [editingNode, setEditingNode] = useState<StoryNode | null>(null)
+  const editingId = editingNode?.id ?? null
   const [draft, setDraft] = useState('')
   const [editingError, setEditingError] = useState<string | null>(null)
   const [staleEditingNodeId, setStaleEditingNodeId] = useState<string | null>(
@@ -75,8 +83,9 @@ export function ManuscriptPage() {
   )
   const [pendingIntent, setPendingIntent] = useState<PendingIntent | null>(null)
   const [aiNodeId, setAiNodeId] = useState<string | null>(null)
+  const [reviewId, setReviewId] = useState<string | null>(null)
+  const [impact, setImpact] = useState<{ id: string; count: number } | null>(null)
   const [aiSession, setAiSession] = useState(0)
-  const [activeChapterId, setActiveChapterId] = useState<string | null>(null)
   // AI 预览应用的台账补丁：只随本章草稿保存提交，取消编辑/放弃草稿即丢弃。
   const [appliedPatch, setAppliedPatch] = useState<{
     nodeId: string
@@ -111,6 +120,10 @@ export function ManuscriptPage() {
   const [focusPrefs, setFocusPrefs] = useState<FocusPrefs>(loadFocusPrefs)
   // 专注状态条上的字数：纯派生值，不进 state（用 effect 同步 state 会多一次渲染）。
   const draftWords = editingId ? countCharacters(draft) : 0
+  const chapterWords = useMemo(
+    () => new Map(pathNodes.map((node) => [node.id, countCharacters(node.content)])),
+    [pathNodes],
+  )
   const projectQuery = useProject(projectId)
 
   function updatePrefs(patch: Partial<FocusPrefs>) {
@@ -134,8 +147,8 @@ export function ManuscriptPage() {
     return () => window.removeEventListener('storage', handleStorage)
   }, [])
 
-  const editingNode = editingId ? nodeMap.get(editingId) : undefined
   const dirty = Boolean(editingNode) && draft !== (editingNode?.content ?? '')
+  const reviewSource = pathNodes.find((item) => item.id === reviewId)
   const aiNode = aiNodeId ? (nodeMap.get(aiNodeId) ?? null) : null
 
   // 方案 §3.5 / §9.3：长篇写作主入口同样要能恢复未保存的正文。
@@ -155,54 +168,10 @@ export function ManuscriptPage() {
       dirty && currentLocation.pathname !== nextLocation.pathname,
   )
 
-  const pathKey = pathNodes.map((node) => node.id).join('|')
-
-  useEffect(() => {
-    // 设置页「去改正文」会带 ?node=当前章节；只滚到目标章，不自动进入编辑。
-    if (!focusNodeId || !pathKey.split('|').includes(focusNodeId)) {
-      return
-    }
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById(`chapter-${focusNodeId}`)?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      })
-      setActiveChapterId(focusNodeId)
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [focusNodeId, pathKey])
-
-  useEffect(() => {
-    const ids = pathKey ? pathKey.split('|') : []
-    if (ids.length === 0) {
-      return
-    }
-    const updateActiveChapter = () => {
-      const threshold = 96
-      let current = ids[0]
-      for (const id of ids) {
-        const element = document.getElementById(`chapter-${id}`)
-        if (!element) {
-          continue
-        }
-        if (element.getBoundingClientRect().top <= threshold) {
-          current = id
-        } else {
-          break
-        }
-      }
-      setActiveChapterId((previous) => (previous === current ? previous : current))
-    }
-
-    const frame = window.requestAnimationFrame(updateActiveChapter)
-    window.addEventListener('scroll', updateActiveChapter, { passive: true })
-    window.addEventListener('resize', updateActiveChapter)
-    return () => {
-      window.cancelAnimationFrame(frame)
-      window.removeEventListener('scroll', updateActiveChapter)
-      window.removeEventListener('resize', updateActiveChapter)
-    }
-  }, [pathKey])
+  const { activeChapterId, scrollToChapter, contentsRef } = useChapterNavigation(
+    pathNodes.map((node) => node.id).join('|'),
+    focusNodeId,
+  )
 
   useEffect(() => {
     if (!dirty) {
@@ -270,7 +239,7 @@ export function ManuscriptPage() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const state = shortcutRef.current
-      if (!state) {
+      if (!state || event.isComposing || event.defaultPrevented || document.querySelector('dialog[open]')) {
         return
       }
       const mod = event.metaKey || event.ctrlKey
@@ -300,20 +269,14 @@ export function ManuscriptPage() {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [])
 
-  function scrollToChapter(nodeId: string) {
-    document.getElementById(`chapter-${nodeId}`)?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start',
-    })
-    setActiveChapterId(nodeId)
-  }
-
   function beginEditing(nodeId: string) {
     const node = nodeMap.get(nodeId)
     if (!node) {
       return
     }
-    setEditingId(nodeId)
+    setEditingNode(node)
+    setSaveKey(null)
+    setStaleEditingNodeId(null)
     setDraft(node.content ?? '')
     setEditingError(null)
     if (appliedPatch && appliedPatch.nodeId !== nodeId) {
@@ -330,7 +293,7 @@ export function ManuscriptPage() {
   }
 
   function stopEditing() {
-    setEditingId(null)
+    setEditingNode(null)
     setDraft('')
     setEditingError(null)
     setAppliedPatch(null)
@@ -351,7 +314,8 @@ export function ManuscriptPage() {
     } else if (intent.kind === 'ai') {
       openAi(intent.nodeId)
     } else if (intent.kind === 'scroll') {
-      scrollToChapter(intent.nodeId)
+      // 先让旧章退出编辑，避免按编辑器展开时的高度定位下一章。
+      window.requestAnimationFrame(() => scrollToChapter(intent.nodeId))
     } else {
       stopEditing()
     }
@@ -392,15 +356,13 @@ export function ManuscriptPage() {
         appliedPatch && appliedPatch.nodeId === editingNode.id
           ? appliedPatch
           : null
-      await updateNode.mutateAsync({
+      const saved = await updateNode.mutateAsync({
         nodeId: editingNode.id,
         payload: {
           content: savedContent,
           ledger_sync: syncMode,
           idempotency_key: idempotencyKey,
-          ...(draft.trim() !== (editingNode.content ?? '').trim()
-            ? { base_content_hash: editingNode.content_hash }
-            : {}),
+          base_content_hash: editingNode.content_hash,
           ...(options.patchAction
             ? { patch_not_applied_action: options.patchAction }
             : {}),
@@ -416,16 +378,21 @@ export function ManuscriptPage() {
       setAiDraftNodeId(null)
       setSaveKey(null)
       setPatchNotApplied(null)
+      // 只分析已保存的本章和当前路径后文。初稿没有历史基线，仍可手动查词。
+      if (editingNode.content && pathNodes.at(-1)?.id !== saved.id) {
+        const path = pathNodes.map((item) => item.id === saved.id ? saved : item)
+        const count = checkImpact(path, saved.id, editingNode.content).length
+        setImpact({ id: saved.id, count })
+      }
       // 已落服务端，本地草稿使命完成。
       void clearDraft()
-      await queryClient.invalidateQueries({ queryKey: treeQueryKey(projectId) })
       const suffix = options.patchAction === 'discard' ? '（补丁未登记）' : ''
       setToastMessage(
         syncMode === 'gate'
           ? `正文与台账已同步${suffix}`
-          : `正文已保存，台账同步中${suffix}`,
+          : saved.content ? `正文已保存，台账同步中${suffix}` : '正文已清空，原稿已保留在版本历史中',
       )
-      setEditingId(null)
+      setEditingNode(null)
       setDraft('')
       return true
     } catch (error) {
@@ -442,7 +409,7 @@ export function ManuscriptPage() {
       }
       if (error instanceof ApiError && error.code === 'NODE_CONTENT_STALE') {
         setStaleEditingNodeId(editingNode.id)
-        setEditingError('正文已被其他操作修改，请刷新后再保存。')
+        setEditingError('正文已变化。你的草稿已保留，请核对差异。')
         return false
       }
       if (error instanceof ApiError && error.code === 'LEDGER_SYNC_FAILED') {
@@ -527,11 +494,13 @@ export function ManuscriptPage() {
     content: string,
     patch: LedgerPatch | null,
     patchHash: string | null,
+    base: StoryNode,
   ) {
     if (!aiNode) {
       return
     }
-    setEditingId(aiNode.id)
+    setEditingNode(base)
+    setStaleEditingNodeId(null)
     setDraft(content)
     setEditingError(null)
     setAppliedPatch(
@@ -558,12 +527,12 @@ export function ManuscriptPage() {
   }
 
   function displayWords(node: StoryNode): number {
-    return countCharacters(editingId === node.id ? draft : node.content)
+    return editingId === node.id ? draftWords : (chapterWords.get(node.id) ?? 0)
   }
 
-  /** 标题自带「01 / 1.」序号时不再重复显示目录序号。 */
+  /** 已带中文章号或数字序号的标题不再重复编号。 */
   function titleHasOrdinal(title: string): boolean {
-    return /^\s*\d+\s+/.test(title) || /^\s*\d+[.、:：\-—]/.test(title)
+    return /^\s*(?:\d+(?:\s|[.、:：\-—])|第[零〇一二三四五六七八九十百千万两\d]+[章节回卷幕篇])/.test(title)
   }
 
   if (treeQuery.isPending) {
@@ -597,11 +566,29 @@ export function ManuscriptPage() {
   // 参考栏的落点：优先正在编辑的章；保存后编辑态会退出，此时退到
   // 「当前视口所在的章」（activeChapterId），否则参考栏会在保存瞬间变空，
   // 作者正看着设定，一保存就没了——比不显示更烦。
-  const referenceNode = editingNode ?? nodeMap.get(activeChapterId ?? '') ?? null
+  const referenceNode = editingNode ?? nodeMap.get(activeChapterId ?? '') ?? pathNodes[0] ?? null
   const showReference = focusPrefs.referenceOpen && !isEmpty
+  const wordTotal = pathNodes.reduce((total, node) => total + displayWords(node), 0)
+  const sizePicker = !isEmpty && (
+    <label className="relative inline-flex h-9 items-center rounded-md border border-input bg-card text-sm text-foreground focus-within:ring-2 focus-within:ring-ring/50">
+      <Type aria-hidden="true" className="pointer-events-none absolute left-2 size-4" />
+      <select
+        aria-label="正文字号"
+        title="正文字号"
+        className="h-full cursor-pointer rounded-md bg-transparent pr-1 pl-7 text-[13px] outline-none"
+        value={focusPrefs.fontSize}
+        onChange={(event) => updatePrefs({ fontSize: Number(event.target.value) })}
+      >
+        {READING_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
+      </select>
+    </label>
+  )
 
   return (
-    <div className="space-y-4">
+    <div
+      className={cn('mx-auto space-y-3 sm:space-y-4', !showReference && 'max-w-[1120px]')}
+      data-writing-focus={focus || undefined}
+    >
       {/*
         §3.8：专注模式下收起页头与目录，只留正文与一条细状态条。
         但**保存状态、字数、退出入口必须始终可见**——方案把「隐藏保存状态
@@ -609,16 +596,16 @@ export function ManuscriptPage() {
         而是「把 UI 压到一行」。
       */}
       {focus ? (
-        <div className="sticky top-14 z-10 -mx-4 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b bg-background/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="sticky top-0 z-10 -mx-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-b bg-background/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
           <Badge variant="outline" className="font-normal">
             专注
           </Badge>
-          <span className="min-w-0 truncate text-sm font-medium">
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">
             {referenceNode?.title ?? '正文'}
           </span>
           {referenceNode ? (
             <span className="text-xs tabular-nums text-muted-foreground">
-              {draftWords} 字
+              {displayWords(referenceNode)} 字
             </span>
           ) : null}
           <span
@@ -633,13 +620,14 @@ export function ManuscriptPage() {
                 : '已保存'
               : '未进入编辑'}
           </span>
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ml-auto flex items-center justify-end gap-1.5 max-sm:w-full">
+            {sizePicker}
             {editingId ? (
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-7"
+                className="h-9"
                 disabled={!dirty || updateNode.isPending}
                 onClick={() => void saveEditing()}
               >
@@ -655,7 +643,7 @@ export function ManuscriptPage() {
               type="button"
               size="sm"
               variant={showReference ? 'secondary' : 'ghost'}
-              className="h-7"
+              className="h-9"
               aria-pressed={showReference}
               aria-label={showReference ? '收起参考栏' : '打开参考栏'}
               onClick={() => updatePrefs({ referenceOpen: !showReference })}
@@ -667,7 +655,7 @@ export function ManuscriptPage() {
               type="button"
               size="sm"
               variant="ghost"
-              className="h-7"
+              className="h-9"
               aria-label="退出专注模式"
               title="退出专注模式（Esc）"
               onClick={() => updatePrefs({ focus: false })}
@@ -680,10 +668,19 @@ export function ManuscriptPage() {
       ) : (
         <PageHeader
           title="正文"
+          className="items-center max-sm:[&>div:last-child]:w-auto max-[24rem]:[&>div:last-child]:gap-1"
+          meta={!isEmpty && (
+            <span className="hidden text-xs tabular-nums text-muted-foreground sm:inline">
+              {pathNodes.length} 章 · {wordTotal.toLocaleString('zh-CN')} 字
+            </span>
+          )}
           help={<HelpButton section="manuscript" block="ai-rewrite" label="AI 重写" />}
           actions={
             <>
+              {sizePicker}
               <Button
+                aria-label="参考栏"
+                className="h-9"
                 type="button"
                 size="sm"
                 variant="outline"
@@ -691,12 +688,13 @@ export function ManuscriptPage() {
                 onClick={() => updatePrefs({ referenceOpen: !focusPrefs.referenceOpen })}
               >
                 <PanelRight aria-hidden="true" />
-                参考栏
+                <span className="max-[24rem]:hidden">参考栏</span>
               </Button>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
+                className="h-9"
                 title="专注模式（Ctrl/Cmd+Shift+F）"
                 onClick={() => updatePrefs({ focus: true })}
               >
@@ -721,26 +719,43 @@ export function ManuscriptPage() {
       ) : (
         <div
           className={cn(
-            'flex flex-col gap-6 lg:flex-row lg:items-start',
+            'flex flex-col gap-2 lg:flex-row lg:items-start lg:gap-5 xl:gap-7',
             // 参考栏用 flex 而不是三列 grid：宽度是用户拖出来的像素值，
             // grid 的 fr 单位反而要在模板串里拼变量，改起来更容易错。
           )}
         >
-          {/* 专注模式下目录让位：它的价值是「跳章」，而专注就是在一章里。
-              用 `hidden` 而不是不渲染——保留 DOM，避免滚动监听里的 id 查不到。 */}
+          {!focus && (
+            <label className="sticky top-14 z-10 flex min-w-0 items-center gap-2 rounded-lg border bg-card px-3 text-sm shadow-xs md:top-24 lg:hidden">
+              <List aria-hidden="true" className="size-4 shrink-0 text-primary" />
+              <span className="shrink-0 text-muted-foreground">目录 · {pathNodes.length} 章</span>
+              <select
+                aria-label="跳转章节"
+                className="h-10 min-w-0 flex-1 truncate bg-transparent text-right font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                value={activeChapterId ?? pathNodes[0]?.id}
+                onChange={(event) => requestIntent({ kind: 'scroll', nodeId: event.target.value })}
+              >
+                {pathNodes.map((node, index) => (
+                  <option key={node.id} value={node.id}>
+                    {titleHasOrdinal(node.title) ? '' : `${index + 1}. `}{node.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <aside
+            aria-label="章节目录"
             className={cn(
-              'max-h-64 w-full overflow-y-auto rounded-xl border bg-card p-2.5',
-              focus ? 'hidden' : 'lg:sticky lg:top-28 lg:max-h-[calc(100vh-9rem)]',
-              // 普通模式下目录是固定窄栏；开了参考栏后仍保持这个宽度。
-              !showReference && 'lg:w-[260px] lg:shrink-0',
-              showReference && !focus && 'lg:w-[220px] lg:shrink-0',
+              'sticky top-28 hidden max-h-[calc(100dvh-8rem)] w-[252px] shrink-0 flex-col overflow-hidden rounded-xl border bg-card',
+              !focus && 'lg:flex',
+              showReference && 'w-[212px]',
             )}
           >
-            <div className="px-2 py-1.5">
-              <h3 className="text-xs font-medium tracking-wide text-muted-foreground">目录</h3>
+            <div className="flex items-center gap-2 border-b px-4 py-3.5">
+              <List aria-hidden="true" className="size-4 text-primary" />
+              <h3 className="text-sm font-semibold">目录</h3>
+              <span className="ml-auto text-xs tabular-nums text-muted-foreground">{pathNodes.length} 章</span>
             </div>
-            <ol className="mt-2 space-y-1">
+            <ol ref={contentsRef} className="space-y-1 overflow-y-auto p-2">
               {pathNodes.map((node, index) => {
                 const isActive = activeChapterId === node.id
                 return (
@@ -748,7 +763,7 @@ export function ManuscriptPage() {
                     <div
                       className={cn(
                         'group flex items-center gap-1 rounded-md pr-1 transition-colors',
-                        isActive ? 'bg-accent' : 'hover:bg-accent/60',
+                        isActive ? 'bg-accent text-primary' : 'hover:bg-accent/60',
                       )}
                     >
                       <button
@@ -757,11 +772,11 @@ export function ManuscriptPage() {
                         onClick={() => requestIntent({ kind: 'scroll', nodeId: node.id })}
                         className="flex min-w-0 flex-1 items-start gap-2 rounded-md px-2 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       >
-                        <span className="w-5 shrink-0 pt-0.5 text-xs tabular-nums text-muted-foreground">
-                          {titleHasOrdinal(node.title)
-                            ? ''
-                            : String(index + 1).padStart(2, '0')}
-                        </span>
+                        {!titleHasOrdinal(node.title) && (
+                          <span className="shrink-0 pt-0.5 text-xs tabular-nums text-muted-foreground">
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                        )}
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium">{node.title}</span>
                           <span className="block text-xs text-muted-foreground">
@@ -788,12 +803,12 @@ export function ManuscriptPage() {
           <div className="min-w-0 flex-1">
             <div
               className={cn(
-                'mx-auto max-w-[44rem] rounded-xl border bg-[var(--paper)] px-5 py-9 sm:px-11 sm:py-12',
+                'mx-auto max-w-[52rem] rounded-xl border bg-paper px-4 py-6 sm:px-9 sm:py-10 xl:px-14',
                 // 专注模式去掉纸张边框与内边距变化，让文字尽量靠中。
-                focus && 'border-transparent bg-transparent py-2 sm:py-4',
+                focus && 'border-transparent bg-transparent px-0 py-2 sm:py-4',
               )}
             >
-              <div className="space-y-16">
+              <div className="space-y-10 sm:space-y-14">
                 {pathNodes.map((node, index) => {
                   const isEditing = editingId === node.id
                   const words = displayWords(node)
@@ -802,16 +817,20 @@ export function ManuscriptPage() {
                     <section
                       key={node.id}
                       id={`chapter-${node.id}`}
-                      className="scroll-mt-24"
+                      className={cn(
+                        'relative scroll-mt-28 md:scroll-mt-40 lg:scroll-mt-28',
+                        index > 0 && 'border-t border-thread pt-8 sm:pt-10',
+                        focus && 'scroll-mt-28 md:scroll-mt-20 lg:scroll-mt-20',
+                      )}
                     >
-                      <header className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                      <header className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6">
                         <div className="min-w-0">
-                          <p className="text-[11px] tracking-wide text-muted-foreground/80 uppercase">
+                          <p className="text-xs tracking-wide text-muted-foreground">
                             {titleHasOrdinal(node.title)
                               ? `${words} 字`
                               : `第 ${index + 1} 章 · ${words} 字`}
                           </p>
-                          <h3 className="mt-1.5 font-serif text-2xl leading-snug font-semibold break-words">
+                          <h3 className="mt-1 font-serif text-[1.375rem] leading-snug font-semibold break-words sm:text-2xl">
                             {node.title}
                           </h3>
                           {chapterJob && UNSYNCED_LABELS[chapterJob.status] ? (
@@ -832,11 +851,17 @@ export function ManuscriptPage() {
                           ) : null}
                         </div>
                         {!isEditing ? (
-                          <div className="flex shrink-0 gap-2">
+                          <div className="flex flex-wrap gap-1 text-muted-foreground max-sm:-ml-2 max-sm:[&_button]:h-9 max-sm:[&_button]:px-2 max-[22rem]:[&_svg]:hidden">
+                            {index < pathNodes.length - 1 && !editingId ? (
+                              <Button type="button" size="sm" variant="ghost" onClick={() => setReviewId(node.id)}>
+                                <BookOpenCheck aria-hidden="true" />
+                                检查后文{impact?.id === node.id && impact.count > 0 ? ` · ${impact.count} 章` : ''}
+                              </Button>
+                            ) : null}
                             <Button
                               type="button"
                               size="sm"
-                              variant="outline"
+                              variant="secondary"
                               onClick={() => requestIntent({ kind: 'edit', nodeId: node.id })}
                             >
                               <Pencil aria-hidden="true" />
@@ -845,7 +870,7 @@ export function ManuscriptPage() {
                             <Button
                               type="button"
                               size="sm"
-                              variant="outline"
+                              variant="ghost"
                               onClick={() => requestIntent({ kind: 'ai', nodeId: node.id })}
                             >
                               <Sparkles aria-hidden="true" />
@@ -858,6 +883,7 @@ export function ManuscriptPage() {
                       {isEditing ? (
                         <div className="mt-4 space-y-3">
                           <Textarea
+                            autoFocus
                             aria-label={`${node.title}正文`}
                             rows={14}
                             value={draft}
@@ -868,7 +894,8 @@ export function ManuscriptPage() {
                               // 改动正文视为新的保存意图；重试不再复用旧幂等键。
                               setSaveKey(null)
                             }}
-                            className="min-h-[260px] font-serif text-[1.0625rem] leading-[2]"
+                            style={{ fontSize: focusPrefs.fontSize }}
+                            className="min-h-[260px] font-serif leading-[1.95]"
                           />
                           <DraftRecovery
                             projectId={projectId}
@@ -889,14 +916,17 @@ export function ManuscriptPage() {
                             <p className="text-sm text-destructive">{editingError}</p>
                           ) : null}
                           {staleEditingNodeId === node.id ? (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              onClick={() => window.location.reload()}
-                            >
-                              刷新页面
-                            </Button>
+                            <SaveConflict
+                              projectId={projectId}
+                              nodeId={node.id}
+                              draft={draft}
+                              onCompare={(latest) => {
+                                setEditingNode(latest)
+                                setSaveKey(null)
+                                setStaleEditingNodeId(null)
+                                setEditingError(null)
+                              }}
+                            />
                           ) : null}
 
                           {syncFailure?.nodeId === node.id ? (
@@ -942,7 +972,7 @@ export function ManuscriptPage() {
                             </Callout>
                           ) : null}
 
-                          <div className="flex flex-wrap items-center gap-3">
+                          <div className="sticky bottom-0 z-[1] flex flex-wrap items-center gap-2 border-t bg-card/95 py-2 backdrop-blur">
                             <span className="text-xs text-muted-foreground">
                               {dirty ? '未保存修改' : '没有修改'}
                             </span>
@@ -977,7 +1007,7 @@ export function ManuscriptPage() {
                           </div>
                         </div>
                       ) : (node.content ?? '').trim() ? (
-                        <div className="read-prose whitespace-pre-wrap break-words">
+                        <div className="read-prose whitespace-pre-wrap break-words" style={{ fontSize: focusPrefs.fontSize }}>
                           {node.content}
                         </div>
                       ) : (
@@ -987,7 +1017,7 @@ export function ManuscriptPage() {
                             <Button
                               type="button"
                               size="sm"
-                              variant="outline"
+                              variant="secondary"
                               onClick={() => requestIntent({ kind: 'edit', nodeId: node.id })}
                             >
                               <Pencil aria-hidden="true" />
@@ -1015,8 +1045,8 @@ export function ManuscriptPage() {
               它严格只读——参考栏里一旦能编辑，就会变成第二份需要同步的
               故事事实，而项目已明确「设定只有一份，在设置页」。 */}
           {showReference ? (
-            <div className="hidden lg:block">
-              <div className="sticky top-28">
+            <div className="hidden self-stretch lg:block">
+              <div className={cn('sticky', focus ? 'top-16' : 'top-28')}>
                 <ReferencePanel
                   projectId={projectId}
                   node={referenceNode}
@@ -1046,7 +1076,10 @@ export function ManuscriptPage() {
             onWidthChange={(next) => updatePrefs({ referenceWidth: next })}
             onClose={() => updatePrefs({ referenceOpen: false })}
             variant="drawer"
-            onFocusChapter={(nodeId) => requestIntent({ kind: 'scroll', nodeId })}
+            onFocusChapter={(nodeId) => {
+              updatePrefs({ referenceOpen: false })
+              requestIntent({ kind: 'scroll', nodeId })
+            }}
           />
         </div>
       ) : null}
@@ -1070,6 +1103,24 @@ export function ManuscriptPage() {
         onDiscard={handleBlockedRouteDiscard}
         onSave={() => void handleBlockedRouteSave()}
       />
+
+      {reviewSource && !editingId ? (
+        <ImpactReview
+          key={reviewSource.id}
+          source={reviewSource}
+          path={pathNodes}
+          onClose={() => setReviewId(null)}
+          onEdit={(target, suggestion) => {
+            setReviewId(null)
+            beginEditing(target.id)
+            if (suggestion !== undefined) {
+              setEditingNode(target)
+              setDraft(suggestion)
+              setAiDraftNodeId(target.id)
+            }
+          }}
+        />
+      ) : null}
 
       <AiContentPreviewDialog
         key={`${aiNode?.id ?? 'none'}-${aiSession}`}

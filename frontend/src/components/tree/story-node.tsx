@@ -2,7 +2,7 @@ import { Handle, Position, type NodeProps } from '@xyflow/react'
 import { Circle, CircleCheck, Flag } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
-import type { StoryFlowNode } from '@/lib/tree-graph'
+import { STORY_NODE_WIDTH, STORY_NODE_HEIGHT, type StoryFlowNode } from '@/lib/tree-graph'
 
 const STATUS_LABEL: Record<StoryFlowNode['data']['status'], string> = {
   selected: '当前路径',
@@ -16,13 +16,14 @@ export function StoryNodeCard({ data, selected }: NodeProps<StoryFlowNode>) {
 
   return (
     <div
+      style={{ width: STORY_NODE_WIDTH, height: STORY_NODE_HEIGHT }}
       className={cn(
-        'flex h-24 w-[212px] flex-col justify-between rounded-lg border bg-card px-3 py-2.5 text-left transition-colors',
+        'flex flex-col justify-between rounded-lg border bg-card px-3 py-2.5 text-left transition-colors',
         data.onActivePath
           ? 'border-primary/25 shadow-[0_2px_10px_-6px_oklch(0.42_0.098_268_/_45%)]'
           : 'border-dashed border-border bg-card/50 text-muted-foreground',
         data.isActive && 'border-primary/60 ring-1 ring-primary/35',
-        selected && 'border-ring',
+        selected && 'border-primary bg-accent ring-2 ring-primary/20',
       )}
     >
       <Handle
@@ -34,7 +35,7 @@ export function StoryNodeCard({ data, selected }: NodeProps<StoryFlowNode>) {
       <div className="flex items-start justify-between gap-1.5">
         <p
           className={cn(
-            'line-clamp-2 text-[13px] leading-snug font-medium',
+            'truncate text-sm leading-snug font-semibold',
             dimmed && 'text-muted-foreground',
           )}
         >
@@ -51,17 +52,18 @@ export function StoryNodeCard({ data, selected }: NodeProps<StoryFlowNode>) {
         ) : null}
       </div>
 
-      <p className="line-clamp-2 text-[11px] leading-snug text-muted-foreground/90">
+      <p className="line-clamp-2 text-xs leading-snug text-muted-foreground">
         {data.summary}
       </p>
 
-      <div className="flex items-center gap-1 text-[10px] text-muted-foreground/80">
-        {data.isOnActivePath ? (
+      <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+        {data.onActivePath ? (
           <CircleCheck aria-hidden="true" className="size-3 text-primary/70" />
         ) : (
           <Circle aria-hidden="true" className="size-3" />
         )}
         {STATUS_LABEL[data.status]}
+        {data.isActive && <span className="ml-auto font-medium text-primary">当前节点</span>}
       </div>
 
       <Handle

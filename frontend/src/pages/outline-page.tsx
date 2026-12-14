@@ -115,7 +115,7 @@ export function OutlinePage() {
 function OutlineEditor({ projectId }: { projectId: string }) {
   const outlineQuery = useOutline(projectId)
   const projectQuery = useProject(projectId)
-  const treeQuery = useStoryTree(projectId)
+  const treeQuery = useStoryTree(projectId, true)
   const saveOutline = useSaveOutline(projectId)
   const generateOutline = useGenerateOutline()
 

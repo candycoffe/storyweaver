@@ -3,6 +3,7 @@ import {
   Background,
   Controls,
   MarkerType,
+  Panel,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
@@ -10,12 +11,17 @@ import {
 } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 
+import { LocateFixed } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
 import type { StoryNode } from '@/api/types'
 import { layoutStoryTree, type StoryFlowNode } from '@/lib/tree-graph'
 
 import { StoryNodeCard } from './story-node'
 
 const NODE_TYPES = { story: StoryNodeCard }
+// 为底部缩放和定位控件留空，避免遮住最下方的节点。
+const CANVAS_PADDING = { top: '22px', bottom: '68px', left: '18px', right: '18px' } as const
 
 interface TreeCanvasProps {
   nodes: StoryNode[]
@@ -32,33 +38,36 @@ function edgeId(parentId: string, childId: string): string {
 interface TreeViewportControllerProps {
   nodes: StoryNode[]
   signature: string
+  selectedNodeId: string | null
 }
 
-/**
- * 取景控制：新增节点时只把新分支装进取景框，不走整树缩放；
- * 路径切换/选中/删除等结构变化才整树取景；无关 refetch 不动镜头。
- * 首屏由 ReactFlow 的 fitView prop 处理，这里首次挂载不额外取景。
- */
-function TreeViewportController({ nodes, signature }: TreeViewportControllerProps) {
-  const { fitView } = useReactFlow()
+/** 短篇直接展示全树，长篇先对准所选章节，保留手动平移和缩放。 */
+function TreeViewportController({ nodes, signature, selectedNodeId }: TreeViewportControllerProps) {
+  const { fitView, viewportInitialized } = useReactFlow()
+  const framed = useRef(false)
   const previousRef = useRef<{ ids: Set<string>; signature: string } | null>(null)
 
-  // 首屏取景：容器宽度可能在挂载后才测量出来（窄屏/侧栏折叠时尤其明显），
-  // 所以挂载后再补一次取景，避免出现“画布空白、节点跑到视口外”。
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void fitView({ padding: 0.28, duration: 0, maxZoom: 0.9 })
-    }, 80)
-    return () => window.clearTimeout(timer)
-    // 只在挂载时补一次，后续由下面的结构变化逻辑接管。
-  }, [fitView])
+    if (!viewportInitialized || framed.current) return
+    // 等画布和节点都完成首轮布局，避免在容器宽高仍为 0 时取景。
+    const frame = window.requestAnimationFrame(() => {
+      framed.current = true
+      const large = nodes.length > (window.matchMedia('(max-width: 48rem)').matches ? 2 : 4)
+      void fitView({
+        nodes: large && selectedNodeId ? [{ id: selectedNodeId }] : undefined,
+        padding: CANVAS_PADDING,
+        maxZoom: 1.06,
+      })
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [viewportInitialized, fitView, nodes.length, selectedNodeId])
 
   useEffect(() => {
     const currentIds = new Set(nodes.map((node) => node.id))
     const previous = previousRef.current
     previousRef.current = { ids: currentIds, signature }
 
-    // 首次挂载交给上面的补取景，避免与结构变化逻辑重复。
+    // 首次挂载交给上面的取景，避免与结构变化逻辑重复。
     if (previous === null) {
       return
     }
@@ -82,22 +91,39 @@ function TreeViewportController({ nodes, signature }: TreeViewportControllerProp
       }
       const targetNodes = Array.from(focusIds).map((id) => ({ id }))
       const timer = window.setTimeout(() => {
-        void fitView({ nodes: targetNodes, padding: 0.35, duration: 300, maxZoom: 1 })
+        void fitView({ nodes: targetNodes, padding: CANVAS_PADDING, duration: 300, maxZoom: 1 })
       }, 0)
       return () => window.clearTimeout(timer)
     }
 
-    // 路径切换、选中、删除或整树替换：沿用整树取景。
+    // 路径改变或节点移除后，仍要能看清详情对应的节点。
     const timer = window.setTimeout(() => {
-      void fitView({ padding: 0.2, duration: 200 })
+      void fitView({
+        nodes: nodes.length > 4 && selectedNodeId ? [{ id: selectedNodeId }] : undefined,
+        padding: CANVAS_PADDING,
+        duration: 200,
+        maxZoom: 1.06,
+      })
     }, 0)
     return () => window.clearTimeout(timer)
-  }, [nodes, signature, fitView])
+  }, [nodes, signature, fitView, selectedNodeId])
 
-  return null
+  return selectedNodeId ? (
+    <Panel position="bottom-right">
+      <Button
+        size="sm"
+        variant="outline"
+        className="bg-card/95 text-primary"
+        onClick={() => void fitView({ nodes: [{ id: selectedNodeId }], padding: CANVAS_PADDING, maxZoom: 1.15 })}
+      >
+        <LocateFixed aria-hidden="true" />
+        定位所选
+      </Button>
+    </Panel>
+  ) : null
 }
 
-/** React Flow 画布：dagre 自动布局、当前路径高亮、minimap（设计说明 2.2）。 */
+/** React Flow 画布：dagre 自动布局、当前路径高亮、定位所选节点。 */
 export function TreeCanvas({
   nodes,
   activePath,
@@ -105,8 +131,9 @@ export function TreeCanvas({
   selectedNodeId,
   onSelectNode,
 }: TreeCanvasProps) {
+  // 选择已有节点只改变样式，不需要再次运行 dagre。
+  const positions = useMemo(() => layoutStoryTree(nodes), [nodes])
   const { flowNodes, flowEdges } = useMemo(() => {
-    const positions = layoutStoryTree(nodes)
     const pathSet = new Set(activePath)
     const pathEdges = new Set<string>()
     for (let index = 1; index < activePath.length; index += 1) {
@@ -143,17 +170,21 @@ export function TreeCanvas({
           source: node.parent_id,
           target: node.id,
           type: 'smoothstep',
-          markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14 },
+          markerEnd: {
+            type: MarkerType.ArrowClosed,
+            width: 14,
+            height: 14,
+            color: onPath ? 'var(--primary)' : 'var(--muted-foreground)',
+          },
           style: onPath
-            ? { strokeWidth: 2 }
-            : { strokeDasharray: '4 4', opacity: 0.6 },
-          className: onPath ? 'stroke-primary' : 'stroke-muted-foreground',
+            ? { stroke: 'var(--primary)', strokeWidth: 2 }
+            : { stroke: 'var(--muted-foreground)', strokeDasharray: '4 4', opacity: 0.6 },
         },
       ]
     })
 
     return { flowNodes: nextNodes, flowEdges: nextEdges }
-  }, [nodes, activePath, activeNodeId, selectedNodeId])
+  }, [nodes, positions, activePath, activeNodeId, selectedNodeId])
 
   const signature = `${nodes.length}:${activePath.length}:${activeNodeId ?? ''}`
 
@@ -171,13 +202,19 @@ export function TreeCanvas({
         nodesConnectable={false}
         elementsSelectable
         fitView
-        fitViewOptions={{ padding: 0.28 }}
-        minZoom={0.45}
+        fitViewOptions={{ padding: CANVAS_PADDING, maxZoom: 1.06 }}
+        ariaLabelConfig={{
+          'controls.ariaLabel': '画布操作',
+          'controls.zoomIn.ariaLabel': '放大',
+          'controls.zoomOut.ariaLabel': '缩小',
+          'controls.fitView.ariaLabel': '查看全树',
+        }}
+        minZoom={0.002}
         maxZoom={1.5}
       >
         <Background gap={16} />
-        <Controls showInteractive={false} />
-        <TreeViewportController nodes={nodes} signature={signature} />
+        <Controls orientation="horizontal" showInteractive={false} fitViewOptions={{ padding: CANVAS_PADDING, maxZoom: 1.1 }} />
+        <TreeViewportController nodes={nodes} signature={signature} selectedNodeId={selectedNodeId} />
       </ReactFlow>
     </ReactFlowProvider>
   )

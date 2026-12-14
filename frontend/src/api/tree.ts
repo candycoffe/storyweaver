@@ -49,11 +49,23 @@ function useInvalidateStoryTree(projectId: string) {
   }
 }
 
-/** 整棵树 + 当前路径（设计说明 5.2）。 */
-export function useStoryTree(projectId: string) {
+/** 目录和画布只加载结构。正文与设置页需要完整内容，两种结果分开缓存。 */
+export function useStoryTree(projectId: string, compact = false) {
   return useQuery({
-    queryKey: treeQueryKey(projectId),
-    queryFn: () => apiFetch<StoryTree>(`/projects/${projectId}/tree`),
+    queryKey: [...treeQueryKey(projectId), compact ? 'compact' : 'full'],
+    queryFn: () => apiFetch<StoryTree>(
+      `/projects/${projectId}/tree${compact ? '?include_content=false' : ''}`,
+    ),
+    retry: false,
+  })
+}
+
+export function useNodeDetail(projectId: string, nodeId?: string) {
+  return useQuery({
+    queryKey: [...treeQueryKey(projectId), 'node', nodeId],
+    queryFn: () => apiFetch<StoryNode>(`/nodes/${nodeId}`),
+    enabled: Boolean(nodeId),
+    staleTime: 0,
     retry: false,
   })
 }
@@ -87,12 +99,24 @@ export function useUpdateNode(projectId: string) {
         body: JSON.stringify(payload),
         signal,
       }),
-    onSuccess: () => {
-      // 正文保存只影响树/项目详情/同步状态；不整批失效项目列表。
-      void queryClient.invalidateQueries(
-        { queryKey: treeQueryKey(projectId) },
-        { cancelRefetch: false },
-      )
+    onSuccess: async (saved) => {
+      // 先更新正在编辑的节点。全书缓存直接替换这一章，避免保存又下载整本书。
+      const prefix = treeQueryKey(projectId)
+      const fullKey = [...prefix, 'full']
+      const detailKey = [...prefix, 'node', saved.id]
+      await Promise.all([fullKey, detailKey].map((queryKey) => queryClient.cancelQueries({ queryKey })))
+      queryClient.setQueryData(detailKey, saved)
+      queryClient.setQueryData<StoryTree>(fullKey, (old) => old && ({
+        ...old,
+        nodes: old.nodes.map((node) => node.id === saved.id ? saved : node),
+        opening_candidates: old.opening_candidates?.map((node) => node.id === saved.id ? saved : node),
+      }))
+      // 回到作品库时立即取最新字数和末章标题，无需在编辑页重取列表。
+      void queryClient.invalidateQueries({ queryKey: projectListQueryKey, refetchType: 'none' })
+      void queryClient.invalidateQueries({ queryKey: [...prefix, 'compact'] })
+      void queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'storyline'] })
+      void queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'search'] })
+      void queryClient.invalidateQueries({ queryKey: ['nodes', saved.id, 'revisions'] })
       void queryClient.invalidateQueries(
         { queryKey: projectQueryKey(projectId) },
         { cancelRefetch: false },
@@ -327,7 +351,7 @@ export function useStreamNodeContent() {
 }
 
 /** 局部 AI 编辑（方案 §3.9）：选中一段，只改这一段。 */
-export type LocalEditIntent = 'polish' | 'tighten' | 'expand' | 'dialogue' | 'rhythm'
+export type LocalEditIntent = 'polish' | 'tighten' | 'expand' | 'dialogue' | 'rhythm' | 'continuity'
 
 export const LOCAL_EDIT_INTENTS: {
   value: LocalEditIntent
@@ -337,6 +361,7 @@ export const LOCAL_EDIT_INTENTS: {
   /** 诊断模式下的「看什么」：同一组意图，另一种用法。 */
   hintDiagnose: string
 }[] = [
+  { value: 'continuity', label: '衔接前文', hint: '只修正与前章改动相关的表述', hintDiagnose: '核对前后文' },
   { value: 'polish', label: '润色', hint: '改善语言与节奏，不动情节', hintDiagnose: '挑拖沓的句子、别扭的语序' },
   { value: 'tighten', label: '精简', hint: '删重复与赘词，保留信息', hintDiagnose: '找重复、赘词与说了两遍的信息' },
   { value: 'expand', label: '展开', hint: '把概述写成具体场景', hintDiagnose: '指出只剩概述、缺细节的地方' },
@@ -363,6 +388,7 @@ export interface LocalEditResult {
 }
 
 interface LocalEditVariables {
+  baseContentHash: string
   nodeId: string
   selectionStart: number
   selectionEnd: number
@@ -384,6 +410,7 @@ export function useLocalEdit() {
   return useMutation({
     mutationFn: async ({
       nodeId,
+      baseContentHash,
       selectionStart,
       selectionEnd,
       intent,
@@ -396,6 +423,7 @@ export function useLocalEdit() {
         {
           method: 'POST',
           body: JSON.stringify({
+            base_content_hash: baseContentHash,
             selection_start: selectionStart,
             selection_end: selectionEnd,
             intent,
@@ -439,6 +467,7 @@ export interface LocalDiagnoseResult {
 }
 
 interface DiagnoseVariables {
+  baseContentHash: string
   nodeId: string
   selectionStart: number
   selectionEnd: number
@@ -457,6 +486,7 @@ export function useDiagnose() {
   return useMutation({
     mutationFn: async ({
       nodeId,
+      baseContentHash,
       selectionStart,
       selectionEnd,
       intent,
@@ -468,6 +498,7 @@ export function useDiagnose() {
         {
           method: "POST",
           body: JSON.stringify({
+            base_content_hash: baseContentHash,
             selection_start: selectionStart,
             selection_end: selectionEnd,
             intent,
@@ -587,6 +618,7 @@ export function useNodeRevisions(nodeId: string, enabled = true) {
 }
 
 interface RestoreRevisionVariables {
+  baseContentHash: string
   nodeId: string
   revisionId: string
   idempotencyKey?: string
@@ -602,10 +634,11 @@ export function useRestoreRevision(projectId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ nodeId, revisionId, idempotencyKey }: RestoreRevisionVariables) =>
+    mutationFn: ({ nodeId, revisionId, idempotencyKey, baseContentHash }: RestoreRevisionVariables) =>
       apiFetch<NodeSave>(`/nodes/${nodeId}/revisions/${revisionId}:restore`, {
         method: 'POST',
         body: JSON.stringify({
+          base_content_hash: baseContentHash,
           idempotency_key: idempotencyKey ?? null,
         }),
       }),

@@ -3,8 +3,18 @@ import {
   ArrowLeft,
   Bot,
   BookOpen,
+  BookText,
   ChevronDown,
-  Circle,
+  Clapperboard,
+  Download,
+  GitBranch,
+  Images,
+  ListTree,
+  Menu,
+  NotebookTabs,
+  Route,
+  Search,
+  Settings,
   Settings2,
 } from 'lucide-react'
 import {
@@ -16,11 +26,14 @@ import {
   useParams,
 } from 'react-router-dom'
 
+import { useQuery } from '@tanstack/react-query'
+import { apiFetch } from '@/api/http'
 import { useProject } from '@/api/projects'
 import { AgentPanel } from '@/components/agent/agent-panel'
 import { GenerationSettingsDialog } from '@/components/generation/generation-settings-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { ThemeToggle } from '@/components/ui/theme-toggle'
 import {
   GenerationSettingsProvider,
   useGenerationSettingsActions,
@@ -32,50 +45,19 @@ import { cn } from '@/lib/utils'
 
 import { findStepByPath, PROJECT_STEPS } from './steps'
 
-function SaveStatus({
-  isPending,
-  isError,
-  isFetching,
-}: {
-  isPending: boolean
-  isError: boolean
-  isFetching: boolean
-}) {
-  if (isPending) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Circle aria-hidden="true" className="size-1.5 animate-pulse fill-current" />
-        加载中
-      </span>
-    )
-  }
-  if (isError) {
-    return (
-      <Badge variant="destructive" className="font-normal">
-        项目不可用
-      </Badge>
-    )
-  }
-  if (isFetching) {
-    return (
-      <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Circle aria-hidden="true" className="size-1.5 animate-pulse fill-current" />
-        同步中
-      </span>
-    )
-  }
-  return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-      <span
-        aria-hidden="true"
-        className="size-1.5 rounded-full bg-success/70"
-      />
-      已保存
-    </span>
-  )
+const stepIcons: Record<string, typeof Settings> = {
+  setup: Settings,
+  outline: ListTree,
+  tree: GitBranch,
+  manuscript: BookText,
+  search: Search,
+  storyline: Route,
+  ledger: NotebookTabs,
+  bible: Images,
+  shots: Clapperboard,
+  export: Download,
 }
 
-/** 窄屏步骤选择器：8 步在手机上放不进头部，收成下拉。 */
 function StepSelect({
   projectId,
   currentIndex,
@@ -87,10 +69,11 @@ function StepSelect({
   const current = PROJECT_STEPS.find((step) => step.index === currentIndex)
 
   return (
-    <div className="relative md:hidden">
+    <div className="relative shrink-0 md:hidden">
+      <Menu aria-hidden="true" className="pointer-events-none absolute top-2.5 left-2.5 hidden size-4 max-[23rem]:block" />
       <select
         aria-label="切换步骤"
-        className="h-8 max-w-[10.5rem] appearance-none truncate rounded-md border border-input bg-transparent pr-7 pl-2.5 text-xs font-medium text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
+        className="h-9 max-w-[10.5rem] appearance-none max-[23rem]:w-9 max-[23rem]:px-0 max-[23rem]:text-transparent max-[23rem]:[&_option]:text-foreground truncate rounded-md border border-input bg-transparent pr-7 pl-2.5 text-xs font-medium text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40"
         value={current?.segment ?? ''}
         onChange={(event) => {
           if (event.target.value) {
@@ -106,13 +89,13 @@ function StepSelect({
       </select>
       <ChevronDown
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute top-1/2 right-2 size-3.5 -translate-y-1/2 text-muted-foreground max-[23rem]:hidden"
       />
     </div>
   )
 }
 
-/** 项目内页面共用壳：返回列表、项目名、当前步骤、保存状态。 */
+/** 项目内页面共用壳：返回列表、项目名、当前步骤与全局工具。 */
 export function AppShell() {
   const { projectId = '' } = useParams()
   return (
@@ -125,9 +108,14 @@ export function AppShell() {
 }
 
 function ProjectShell() {
+  const { data: config } = useQuery({
+    queryKey: ['config'],
+    queryFn: () => apiFetch<{ llm_provider: string }>('/config'),
+    staleTime: 300_000,
+  })
   const { projectId = '' } = useParams()
   const location = useLocation()
-  const { data: project, isPending, isError, isFetching } = useProject(projectId)
+  const { data: project, isError, isFetching } = useProject(projectId)
   const { override } = useGenerationSettingsActions()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [agentOpen, setAgentOpen] = useState(false)
@@ -135,41 +123,37 @@ function ProjectShell() {
   const currentStep = findStepByPath(location.pathname, projectId)
 
   return (
-    <div className="flex min-h-full flex-col bg-background">
-      <header className="sticky top-0 z-20 border-b bg-card/85 backdrop-blur-md">
-        <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6">
+    <div className="project-shell flex min-h-full flex-col bg-background">
+      <header className="sticky top-0 z-20 border-b bg-card/95 backdrop-blur-md">
+        <div className="mx-auto w-full max-w-[1440px] px-2 sm:px-6">
           {/* 第一行：项目身份与全局操作 */}
-          <div className="flex h-14 items-center gap-3">
+          <div className="flex h-14 items-center gap-1 sm:gap-3">
             <Link
               to="/"
               aria-label="返回项目列表"
-              className="-ml-1 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+              title="返回作品库"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:-ml-2"
             >
               <ArrowLeft aria-hidden="true" className="size-4" />
+              <span className="hidden md:inline">作品库</span>
             </Link>
-
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm leading-tight font-medium">
-                {project?.title ?? (isError ? '项目不可用' : '加载中…')}
-              </p>
-              <p className="truncate text-xs leading-tight text-muted-foreground">
-                {currentStep
-                  ? `步骤 ${currentStep.index}/${PROJECT_STEPS.length} · ${currentStep.label}`
-                  : '项目概览'}
-              </p>
-            </div>
+            <span className="hidden h-4 border-l md:block" aria-hidden="true" />
+            <p title={project?.title} className="min-w-0 flex-1 truncate text-sm font-semibold sm:text-base">
+              {project?.title ?? (isError ? '项目不可用' : '加载中…')}
+            </p>
 
             <StepSelect projectId={projectId} currentIndex={currentStep?.index ?? null} />
 
-            <div className="flex shrink-0 items-center gap-0.5">
+            <div className="flex shrink-0 items-center sm:gap-0.5 [&>button]:h-9 max-lg:[&>button]:w-9 max-[23rem]:[&>button]:w-8">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={() => setAgentOpen((value) => !value)}
+                title="创作 Agent"
                 aria-label="打开创作 Agent"
                 aria-expanded={agentOpen}
-                className="px-2 text-primary"
+                className="bg-accent px-2 text-primary"
               >
                 <Bot aria-hidden="true" />
                 <span className="hidden lg:inline">创作 Agent</span>
@@ -179,6 +163,7 @@ function ProjectShell() {
                 variant="ghost"
                 size="sm"
                 onClick={() => setSettingsOpen(true)}
+                title="AI 写作设置"
                 aria-label="AI 写作设置"
                 className="px-2"
               >
@@ -190,68 +175,60 @@ function ProjectShell() {
                 variant="ghost"
                 size="sm"
                 onClick={() => openHelp({ section: sectionForPath(location.pathname) })}
+                title="使用说明"
                 aria-label="使用说明"
                 className="px-2"
               >
                 <BookOpen aria-hidden="true" />
                 <span className="hidden lg:inline">使用说明</span>
               </Button>
+              <ThemeToggle />
             </div>
 
-            <div className="hidden shrink-0 items-center gap-2 border-l pl-3 sm:flex">
+            <div className="hidden shrink-0 items-center gap-2 border-l pl-3 empty:border-0 empty:pl-0 sm:flex">
               {override ? (
                 <Badge variant="outline" className="font-normal">
                   临时设置
                 </Badge>
               ) : null}
-              <SaveStatus isPending={isPending} isError={isError} isFetching={isFetching} />
+              {config?.llm_provider === 'fake' ? (
+                <Badge variant="warning" title="当前使用模拟内容，未调用真实模型">模拟模型</Badge>
+              ) : null}
+              {isError ? (
+                <Badge variant="destructive">项目不可用</Badge>
+              ) : isFetching ? (
+                <span className="text-xs text-muted-foreground">加载中…</span>
+              ) : null}
             </div>
           </div>
 
-          {/* 第二行：步骤轨道（桌面端）。编号只在这里出现，不再和按钮抢位置。 */}
-          <nav aria-label="项目步骤" className="hidden md:block">
-            <div className="flex items-stretch gap-0.5 pb-0">
-              {PROJECT_STEPS.map((step) => (
+          <nav aria-label="项目步骤" className="hidden h-10 items-stretch gap-1 md:flex">
+            {PROJECT_STEPS.map((step) => {
+              const Icon = stepIcons[step.segment]
+              return (
                 <NavLink
                   key={step.segment}
                   to={`/projects/${projectId}/${step.segment}`}
+                  title={`第 ${step.index} 步 · ${step.label}`}
                   className={({ isActive }) =>
                     cn(
-                      'group relative -mb-px shrink-0 px-2.5 pt-1.5 pb-2.5 text-[13px] transition-colors',
+                      'relative -mb-px inline-flex items-center gap-1.5 rounded-t-lg px-2 text-[13px] transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:outline-none xl:px-4 xl:text-sm',
                       isActive
-                        ? 'text-foreground'
+                        ? 'bg-accent/70 font-semibold text-primary after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary'
                         : 'text-muted-foreground hover:text-foreground',
                     )
                   }
                 >
-                  {({ isActive }) => (
-                    <>
-                      <span
-                        className={cn(
-                          'mr-1 text-[11px] tabular-nums transition-colors',
-                          isActive ? 'text-primary' : 'text-muted-foreground/60',
-                        )}
-                      >
-                        {step.index}
-                      </span>
-                      {step.label}
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          'absolute inset-x-1.5 -bottom-px h-0.5 rounded-full transition-colors',
-                          isActive ? 'bg-primary' : 'bg-transparent',
-                        )}
-                      />
-                    </>
-                  )}
+                  <Icon aria-hidden="true" className="hidden size-4 lg:block" />
+                  {step.label}
                 </NavLink>
-              ))}
-            </div>
+              )
+            })}
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-4 has-[[data-writing-focus]]:pt-0 sm:px-6 sm:py-6">
         <Outlet />
       </main>
 

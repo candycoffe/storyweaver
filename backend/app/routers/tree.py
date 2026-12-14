@@ -81,13 +81,11 @@ from app.services.ledger_patch import (
     LedgerOverlay,
     build_overlay,
     clear_committed_patch,
-    commit_overlay,
     describe_patch,
     filter_extraction_for_patch,
     find_unapplied_patch_events,
     patch_hash,
     render_patch_note,
-    save_committed_patch,
 )
 from app.services.quality_gate import QualityReport, build_report, run_gate
 from app.services.semantic_audit import run_semantic_audit
@@ -100,8 +98,9 @@ from app.path_service import (
     get_opening_placeholder,
     get_root,
     select_node,
+    walk_active_path,
 )
-from app.revisions import list_revisions, record_revision
+from app.revisions import list_revisions
 from app.schemas import (
     CandidateDraft,
     CandidateGenerateRequest,
@@ -682,6 +681,28 @@ def _run_long_polish_pipeline(
     return merged, meta, audit, conflicts, report, None, overlay
 
 
+def _save_generated(
+    session: Session,
+    node: Node,
+    text: str,
+    payload: ContentGenerateRequest,
+    base_hash: str,
+) -> None:
+    """兼容旧客户端的非预览写入，同样校验生成开始时的正文指纹。"""
+    data = {"content": text}
+    if payload.writing_mode is not None:
+        data["writing_mode"] = payload.writing_mode
+    content_save.save_content(
+        session,
+        content_save.ContentSaveCommand(
+            node_id=node.id,
+            data=data,
+            ledger_patch=payload.ledger_patch,
+            base_content_hash=base_hash,
+        ),
+    )
+
+
 def _content_result(
     *,
     text: str,
@@ -692,9 +713,21 @@ def _content_result(
     report: QualityReport,
     context: ContentContext | None,
     session: Session,
-    direction: str | None = None,
-    ledger_patch: LedgerPatch | None = None,
+    payload: ContentGenerateRequest,
+    base_hash: str,
 ) -> NodeContentRead:
+    """同步与流式路径共享写入条件，预览和降级返回原稿时不写库。"""
+    if not payload.preview:
+        if report.blocked:
+            raise AppError(
+                409,
+                "CONTENT_CONFLICTS_UNRESOLVED",
+                "台账冲突未清零，不能写入正文；请先手动修改并重新检查。",
+            )
+        if not (report.degraded and text == (node.content or "")):
+            _save_generated(session, node, text, payload, base_hash)
+    direction = payload.direction
+    ledger_patch = payload.ledger_patch
     diff = (
         describe_patch(session, node.project_id, ledger_patch)
         if ledger_patch is not None
@@ -776,39 +809,42 @@ def _parse_candidate_drafts(
 
 
 @router.get("/projects/{project_id}/tree", response_model=StoryTreeRead)
-def get_tree(project_id: str, session: Session = Depends(get_db)) -> StoryTreeRead:
-    """返回项目的正式节点 + 当前路径；空树开篇候选单独返回。"""
+def get_tree(
+    project_id: str, session: Session = Depends(get_db), *, include_content: bool = True
+) -> StoryTreeRead:
+    """默认保留完整正文。画布与导航只取结构和指纹，打开详情再取单章。"""
     project = _get_project_or_404(session, project_id)
-    path = compute_active_path(session, project_id)
-    placeholder = get_opening_placeholder(session, project_id)
-
-    statement = select(Node).where(Node.project_id == project_id)
-    if placeholder is not None:
-        opening_child_ids = select(Node.id).where(Node.parent_id == placeholder.id)
-        statement = statement.where(
-            Node.is_placeholder == 0,
-            ~Node.id.in_(opening_child_ids),
-        )
-    nodes = session.scalars(
-        statement.order_by(Node.order_index, Node.created_at, Node.id)
+    rows = session.scalars(
+        select(Node)
+        .where(Node.project_id == project_id)
+        .order_by(Node.order_index, Node.created_at, Node.id)
     ).all()
-
+    root = next((row for row in rows if row.parent_id is None), None)
+    path = walk_active_path(root, {row.id: row for row in rows}.get)
+    placeholder = root if root and root.is_placeholder else None
+    nodes = rows
     opening_candidates: list[Node] = []
     if placeholder is not None:
-        opening_candidates = session.scalars(
-            select(Node)
-            .where(Node.parent_id == placeholder.id)
-            .order_by(Node.order_index, Node.created_at, Node.id)
-        ).all()
+        opening_candidates = [row for row in rows if row.parent_id == placeholder.id]
+        nodes = [
+            row for row in rows
+            if not row.is_placeholder and row.parent_id != placeholder.id
+        ]
 
     return StoryTreeRead(
-        nodes=[node_to_read(node) for node in nodes],
+        nodes=[node_to_read(node, include_content=include_content) for node in nodes],
         active_node_id=None if placeholder is not None else project.active_node_id,
         active_path=[node.id for node in path],
         node_count=len(nodes),
         opening_placeholder_id=placeholder.id if placeholder is not None else None,
         opening_candidates=[node_to_read(node) for node in opening_candidates],
     )
+
+
+@router.get("/nodes/{node_id}", response_model=NodeRead)
+def get_node(node_id: str, session: Session = Depends(get_db)) -> NodeRead:
+    """画布选中的单章，含正文和对应的编辑基线。"""
+    return node_to_read(_get_node_or_404(session, node_id))
 
 
 @router.post(
@@ -1594,8 +1630,9 @@ def generate_node_content(
     project = _get_project_or_404(session, node.project_id)
     active_path = compute_active_path(session, node.project_id)
     _ensure_node_on_active_path(node, active_path)
+    base_hash = ledger_sync.content_hash(node.content)
     with ai_cancel.track(payload.request_id):
-        text, meta, audit, conflicts, report, context, overlay = (
+        text, meta, audit, conflicts, report, context, _ = (
             _run_content_pipeline(
                 project=project,
                 node=node,
@@ -1608,58 +1645,6 @@ def generate_node_content(
             )
         )
 
-    if payload.preview:
-        return _content_result(
-            text=text,
-            node=node,
-            meta=meta,
-            audit=audit,
-            conflicts=conflicts,
-            report=report,
-            context=context,
-            session=session,
-            direction=payload.direction,
-            ledger_patch=payload.ledger_patch,
-        )
-
-    if report.blocked:
-        raise AppError(
-            409,
-            "CONTENT_CONFLICTS_UNRESOLVED",
-            "台账冲突未清零，不能写入正文；请先手动修改并重新检查。",
-        )
-
-    # 长文任一段失败时返回原文：不重复写一份相同正文的版本快照。
-    if report.degraded and text == (node.content or ""):
-        return _content_result(
-            text=text,
-            node=node,
-            meta=meta,
-            audit=audit,
-            conflicts=conflicts,
-            report=report,
-            context=context,
-            session=session,
-            direction=payload.direction,
-            ledger_patch=payload.ledger_patch,
-        )
-
-    try:
-        record_revision(session, node)
-        node.content = text
-        if payload.writing_mode is not None:
-            node.writing_mode = payload.writing_mode
-        if overlay is not None and payload.ledger_patch is not None:
-            commit_overlay(session, project, node, overlay)
-            save_committed_patch(
-                session, node.id, payload.ledger_patch, patch_hash(payload.ledger_patch)
-            )
-        else:
-            clear_committed_patch(session, node.id)
-        session.commit()
-    except Exception:
-        session.rollback()
-        raise
     return _content_result(
         text=text,
         node=node,
@@ -1669,8 +1654,8 @@ def generate_node_content(
         report=report,
         context=context,
         session=session,
-        direction=payload.direction,
-        ledger_patch=payload.ledger_patch,
+        payload=payload,
+        base_hash=base_hash,
     )
 
 
@@ -1727,7 +1712,9 @@ async def _content_stream_response(
             current_project = worker.get(Project, node.project_id)
             if current is None or current_project is None:
                 raise AppError(404, "NODE_NOT_FOUND", "节点不存在")
+            base_hash = ledger_sync.content_hash(current.content)
             path = compute_active_path(worker, node.project_id)
+            _ensure_node_on_active_path(current, path)
 
             settings = get_settings()
             long_polish = (
@@ -1745,7 +1732,7 @@ async def _content_stream_response(
                             "message": "长文分段润色中，整篇完成后再显示结果…",
                         },
                     )
-                    text, meta, audit, conflicts, report, context, overlay = (
+                    text, meta, audit, conflicts, report, context, _ = (
                         _run_long_polish_pipeline(
                             project=current_project,
                             node=current,
@@ -1755,7 +1742,7 @@ async def _content_stream_response(
                         )
                     )
                 else:
-                    text, meta, audit, conflicts, report, context, overlay = (
+                    text, meta, audit, conflicts, report, context, _ = (
                         _run_content_pipeline(
                             project=current_project,
                             node=current,
@@ -1770,36 +1757,8 @@ async def _content_stream_response(
                         )
                     )
 
-            if not payload.preview:
-                if report.blocked:
-                    raise AppError(
-                        409,
-                        "CONTENT_CONFLICTS_UNRESOLVED",
-                        "台账冲突未清零，不能写入正文；请先手动修改并重新检查。",
-                    )
-                if not (report.degraded and text == (current.content or "")):
-                    try:
-                        record_revision(worker, current)
-                        current.content = text
-                        if payload.writing_mode is not None:
-                            current.writing_mode = payload.writing_mode
-                        if overlay is not None and payload.ledger_patch is not None:
-                            commit_overlay(
-                                worker, current_project, current, overlay
-                            )
-                            save_committed_patch(
-                                worker,
-                                current.id,
-                                payload.ledger_patch,
-                                patch_hash(payload.ledger_patch),
-                            )
-                        else:
-                            clear_committed_patch(worker, current.id)
-                        worker.commit()
-                    except Exception:
-                        worker.rollback()
-                        raise
-
+            if not payload.preview and should_stop():
+                raise AppError(499, "AI_CANCELLED", "生成已取消")
             result = _content_result(
                 text=text,
                 node=current,
@@ -1809,8 +1768,8 @@ async def _content_stream_response(
                 report=report,
                 context=context,
                 session=worker,
-                direction=payload.direction,
-                ledger_patch=payload.ledger_patch,
+                payload=payload,
+                base_hash=base_hash,
             )
             loop.call_soon_threadsafe(
                 queue.put_nowait,
@@ -1933,9 +1892,10 @@ def polish_node_content(
     active_path = compute_active_path(session, node.project_id)
     _ensure_node_on_active_path(node, active_path)
     settings = get_settings()
+    base_hash = ledger_sync.content_hash(node.content)
     with ai_cancel.track(payload.request_id):
         if len(node.content or "") > settings.polish_chunk_threshold_chars:
-            text, meta, audit, conflicts, report, context, overlay = (
+            text, meta, audit, conflicts, report, context, _ = (
                 _run_long_polish_pipeline(
                     project=project,
                     node=node,
@@ -1945,7 +1905,7 @@ def polish_node_content(
                 )
             )
         else:
-            text, meta, audit, conflicts, report, context, overlay = (
+            text, meta, audit, conflicts, report, context, _ = (
                 _run_content_pipeline(
                     project=project,
                     node=node,
@@ -1958,58 +1918,6 @@ def polish_node_content(
                 )
             )
 
-    if payload.preview:
-        return _content_result(
-            text=text,
-            node=node,
-            meta=meta,
-            audit=audit,
-            conflicts=conflicts,
-            report=report,
-            context=context,
-            session=session,
-            direction=payload.direction,
-            ledger_patch=payload.ledger_patch,
-        )
-
-    if report.blocked:
-        raise AppError(
-            409,
-            "CONTENT_CONFLICTS_UNRESOLVED",
-            "台账冲突未清零，不能写入正文；请先手动修改并重新检查。",
-        )
-
-    # 长文任一段失败时返回原文：不重复写一份相同正文的版本快照。
-    if report.degraded and text == (node.content or ""):
-        return _content_result(
-            text=text,
-            node=node,
-            meta=meta,
-            audit=audit,
-            conflicts=conflicts,
-            report=report,
-            context=context,
-            session=session,
-            direction=payload.direction,
-            ledger_patch=payload.ledger_patch,
-        )
-
-    try:
-        record_revision(session, node)
-        node.content = text
-        if payload.writing_mode is not None:
-            node.writing_mode = payload.writing_mode
-        if overlay is not None and payload.ledger_patch is not None:
-            commit_overlay(session, project, node, overlay)
-            save_committed_patch(
-                session, node.id, payload.ledger_patch, patch_hash(payload.ledger_patch)
-            )
-        else:
-            clear_committed_patch(session, node.id)
-        session.commit()
-    except Exception:
-        session.rollback()
-        raise
     return _content_result(
         text=text,
         node=node,
@@ -2019,8 +1927,8 @@ def polish_node_content(
         report=report,
         context=context,
         session=session,
-        direction=payload.direction,
-        ledger_patch=payload.ledger_patch,
+        payload=payload,
+        base_hash=base_hash,
     )
 
 
@@ -2037,6 +1945,8 @@ def diagnose_node_content(
     也不用在保存前再判断「这次到底是不是诊断」。
     """
     node = _get_node_or_404(session, node_id)
+    if payload.base_content_hash and payload.base_content_hash != ledger_sync.content_hash(node.content):
+        raise AppError(409, "NODE_CONTENT_STALE", "正文已变化，请重新打开最新章节再选择片段")
     project = _get_project_or_404(session, node.project_id)
     active_path = compute_active_path(session, node.project_id)
     _ensure_node_on_active_path(node, active_path)
@@ -2088,6 +1998,8 @@ def local_edit_node_content(
     `base_content_hash` 走乐观锁，避免覆盖这期间的手改。
     """
     node = _get_node_or_404(session, node_id)
+    if payload.base_content_hash and payload.base_content_hash != ledger_sync.content_hash(node.content):
+        raise AppError(409, "NODE_CONTENT_STALE", "正文已变化，请重新打开最新章节再选择片段")
     project = _get_project_or_404(session, node.project_id)
     active_path = compute_active_path(session, node.project_id)
     _ensure_node_on_active_path(node, active_path)
@@ -2239,6 +2151,7 @@ def restore_node_revision(
             ledger_sync_mode="background",
             idempotency_key=payload.idempotency_key,
             allow_empty=False,
+            base_content_hash=payload.base_content_hash,
         ),
     )
     return NodeSaveRead(

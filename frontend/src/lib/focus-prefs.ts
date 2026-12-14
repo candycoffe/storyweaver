@@ -15,7 +15,10 @@
  *    否则同一项目开两个窗口时它们会各显示一套布局。
  */
 
+export const READING_SIZES = [16, 18, 20, 22] as const
+
 export interface FocusPrefs {
+  fontSize: number
   /** 专注模式：隐藏目录、页头说明与其他干扰元素。 */
   focus: boolean
   /** 参考栏是否展开。 */
@@ -29,6 +32,7 @@ export const REFERENCE_MAX_WIDTH = 460
 export const REFERENCE_DEFAULT_WIDTH = 320
 
 export const DEFAULT_FOCUS_PREFS: FocusPrefs = {
+  fontSize: 18,
   focus: false,
   referenceOpen: false,
   referenceWidth: REFERENCE_DEFAULT_WIDTH,
@@ -48,6 +52,7 @@ export function loadFocusPrefs(): FocusPrefs {
     }
     const parsed = JSON.parse(raw) as Partial<FocusPrefs>
     return {
+      fontSize: READING_SIZES.find((size) => size === parsed.fontSize) ?? DEFAULT_FOCUS_PREFS.fontSize,
       focus: parsed.focus === true,
       referenceOpen: parsed.referenceOpen === true,
       referenceWidth:

@@ -320,3 +320,14 @@ def test_build_segments_joins_back_to_original() -> None:
     segments = build_segments(original, suggestion)
     assert len(segments) == 3
     assert "\n\n".join(split_paragraphs(original)) == original
+
+
+@pytest.mark.parametrize("endpoint", ["local-edit", "diagnose"])
+def test_stale_selection_rejected_before_model_call(client, endpoint):
+    _, node_id = _project_with_content(client)
+    response = client.post(f"{NODES_URL}/{node_id}/content:{endpoint}", json={
+        "selection_start": 0, "selection_end": 4,
+        "base_content_hash": agent_save.content_hash("另一版本"),
+    })
+    assert response.status_code == 409
+    assert response.json()["error"]["code"] == "NODE_CONTENT_STALE"

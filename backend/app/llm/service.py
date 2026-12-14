@@ -13,7 +13,7 @@ from app.config import get_settings
 from app.errors import AppError
 from app.llm.base import LLMProvider, LLMResult
 from app.models import LLMCall
-from app.services import ai_slots
+from app.services import ai_quota, ai_slots
 
 MAX_ATTEMPTS = 2
 
@@ -72,14 +72,14 @@ class LLMService:
 
     def _acquire_slot(self) -> None:
         self._check_deadline()
-        if self.deadline is None:
-            self._slot_token = ai_slots.acquire()
-            return
-        remaining = max(0.0, self.deadline - time.monotonic())
-        if remaining <= 0:
-            self._check_deadline()
-        # 超时由 ai_slots 抛 AI_BUSY（可重试）；这里只把剩余时间传下去。
+        remaining = None if self.deadline is None else max(0, self.deadline - time.monotonic())
         self._slot_token = ai_slots.acquire(remaining)
+        try:
+            self._check_deadline()
+            ai_quota.reserve_call(self.session, self.project_id)
+        except Exception:
+            self._release_slot()
+            raise
 
     def _release_slot(self) -> None:
         token = getattr(self, "_slot_token", None)

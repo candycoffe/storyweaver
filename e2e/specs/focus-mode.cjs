@@ -121,8 +121,11 @@ runSpec('focus-mode', async ({ base, api, browser, checks }) => {
   )
 
   await ui.keyboard.press('Control+Shift+F')
-  await ui.getByText('专注').first().waitFor({ timeout: 8000 })
-  check('快捷键进入专注', await ui.getByText('专注').first().isVisible())
+  // 项目标题自身也带“专注”，聚焦状态必须以正文里的专注标记为准。
+  const focusBadge = ui.locator('main').getByText('专注', { exact: true })
+  await focusBadge.waitFor({ timeout: 8000 })
+  check('快捷键进入专注', await focusBadge.isVisible())
+  check('专注时收起项目导航', !await ui.getByRole('navigation', { name: '项目步骤' }).isVisible())
   check('专注下目录被隐藏', !(await chapterNav().isVisible()))
   check(
     '专注下仍有退出入口',

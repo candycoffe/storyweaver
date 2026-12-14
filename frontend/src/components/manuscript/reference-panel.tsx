@@ -171,7 +171,7 @@ export function ReferencePanel({
         </Button>
       </div>
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-3 py-3">
+      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-3 py-3">
         {/* 1. 本章在大纲里的位置 */}
         <section>
           <div className="flex items-center gap-1.5">
@@ -321,6 +321,12 @@ export function ReferencePanel({
   if (variant === 'drawer') {
     return (
       <div className="fixed inset-0 z-40 flex justify-end bg-foreground/30 backdrop-blur-[1px]">
+        <button
+          type="button"
+          aria-label="收起参考面板"
+          className="flex-1 cursor-default"
+          onClick={onClose}
+        />
         <div className="h-full w-[min(22rem,88vw)] border-l bg-card shadow-xl">{body}</div>
       </div>
     )
@@ -330,7 +336,7 @@ export function ReferencePanel({
     <aside
       aria-label="参考栏"
       className={cn(
-        'relative shrink-0 rounded-xl border bg-card',
+        'relative h-[calc(100dvh-8rem)] shrink-0 rounded-xl border bg-card',
         dragging && 'select-none',
       )}
       style={{ width: `${width}px` }}

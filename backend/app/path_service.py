@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -37,7 +39,15 @@ def get_opening_placeholder(session: Session, project_id: str) -> Node | None:
 
 def compute_active_path(session: Session, project_id: str) -> list[Node]:
     """从根沿 `selected_child_id` 走到空；遇到断链或环时提前截断。"""
-    root = get_root(session, project_id)
+    return walk_active_path(
+        get_root(session, project_id), lambda child_id: session.get(Node, child_id)
+    )
+
+
+def walk_active_path(
+    root: Node | None, lookup: Callable[[str], Node | None]
+) -> list[Node]:
+    """已载入整棵树时用 ID 索引，单独取路径时按需加载。"""
     if root is None or bool(root.is_placeholder):
         return []
 
@@ -50,11 +60,11 @@ def compute_active_path(session: Session, project_id: str) -> list[Node]:
         child_id = current.selected_child_id
         if not child_id:
             break
-        child = session.get(Node, child_id)
+        child = lookup(child_id)
         if (
             child is None
             or child.parent_id != current.id
-            or child.project_id != project_id
+            or child.project_id != root.project_id
         ):
             break
         current = child

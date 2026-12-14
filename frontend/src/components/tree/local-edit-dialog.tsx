@@ -23,12 +23,14 @@ interface LocalEditDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   nodeId: string
+  baseContentHash: string
+  repairInstruction?: string
   /** 打开弹窗时的完整正文；选区是相对它算的。 */
   content: string
   selectionStart: number
   selectionEnd: number
   /** 采纳：把拼回后的完整正文交回编辑器（仍由作者点保存才落库）。 */
-  onAdopt: (content: string) => void
+  onAdopt: (content: string, hash: string) => void
 }
 
 /**
@@ -56,13 +58,17 @@ function LocalEditDialogInner({
   open,
   onOpenChange,
   nodeId,
-  content,
+  baseContentHash: initialHash,
+  repairInstruction,
+  content: initialContent,
   selectionStart,
   selectionEnd,
   onAdopt,
 }: LocalEditDialogProps) {
-  const [intent, setIntent] = useState<LocalEditIntent>('polish')
-  const [instruction, setInstruction] = useState('')
+  const [content] = useState(initialContent)
+  const [baseContentHash] = useState(initialHash)
+  const [intent, setIntent] = useState<LocalEditIntent>(repairInstruction ? 'continuity' : 'polish')
+  const [instruction, setInstruction] = useState(repairInstruction ?? '')
   const [mode, setMode] = useState<'rewrite' | 'diagnose'>('rewrite')
   const [result, setResult] = useState<LocalEditResult | null>(null)
   const [diagnosis, setDiagnosis] = useState<LocalDiagnoseResult | null>(null)
@@ -105,9 +111,15 @@ function LocalEditDialogInner({
   const busy = edit.isPending || diagnose.isPending
 
   const run = () => {
+    // DOM 使用 UTF-16 偏移，Python 接口使用 Unicode 码点。
+    const range = {
+      baseContentHash,
+      selectionStart: Array.from(content.slice(0, selectionStart)).length,
+      selectionEnd: Array.from(content.slice(0, selectionEnd)).length,
+    }
     if (mode === 'diagnose') {
       diagnose.mutate(
-        { nodeId, selectionStart, selectionEnd, intent, instruction },
+        { nodeId, ...range, intent, instruction },
         { onSuccess: (data) => setDiagnosis(data) },
       )
       return
@@ -115,8 +127,7 @@ function LocalEditDialogInner({
     edit.mutate(
       {
         nodeId,
-        selectionStart,
-        selectionEnd,
+        ...range,
         intent,
         instruction,
         preview: true,
@@ -173,7 +184,7 @@ function LocalEditDialogInner({
         <div className="space-y-2">
           <Label>{mode === 'rewrite' ? '改法' : '看什么'}</Label>
           <div className="flex flex-wrap gap-1.5">
-            {LOCAL_EDIT_INTENTS.map((item) => (
+            {LOCAL_EDIT_INTENTS.filter((item) => item.value !== 'continuity' || repairInstruction).map((item) => (
               <Button
                 key={item.value}
                 type="button"
@@ -406,17 +417,12 @@ function LocalEditDialogInner({
             disabled={!result || !changed}
             onClick={() => {
               if (!result) return
-              // 有逐段选择时用拼合结果重新拼正文；否则沿用后端拼好的。
-              // 用**后端返回**的偏移重拼，不用弹窗 props 里的偏移：
-              // props 的 `content` 是表单当前值（可能含未保存修改），与后端
-              // 那份（库里的正文）不是同一基准；`result.selectionStart/End`
-              // 与 `result.content` 才是同一基准。
+              // 服务端保证选区外原样保留，逐段采纳也使用同一份原稿和 DOM 偏移。
               onAdopt(
                 segments.length === 0
                   ? result.content
-                  : result.content.slice(0, result.selectionStart) +
-                      composed +
-                      result.content.slice(result.selectionEnd),
+                  : content.slice(0, selectionStart) + composed + content.slice(selectionEnd),
+                result.baseContentHash,
               )
               onOpenChange(false)
             }}

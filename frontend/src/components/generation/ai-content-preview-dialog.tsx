@@ -37,6 +37,7 @@ import { readableError } from '@/lib/errors'
 import { countCharacters } from '@/lib/word-count'
 
 interface PreviewResult {
+  base: StoryNode
   content: string
   model: string
   completionTokens: number | null
@@ -60,6 +61,7 @@ interface AiContentPreviewDialogProps {
     content: string,
     patch: LedgerPatch | null,
     patchHash: string | null,
+    base: StoryNode,
   ) => void
   /** 可选：调用方覆盖默认标题。 */
   title?: string
@@ -101,6 +103,7 @@ interface PreviewSessionProps {
     content: string,
     patch: LedgerPatch | null,
     patchHash: string | null,
+    base: StoryNode,
   ) => void
   title?: string
 }
@@ -164,7 +167,7 @@ function PreviewSession({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const currentContent = node.content ?? ''
+  const currentContent = (result?.base ?? node).content ?? ''
   const defaultTitle =
     mode === 'polish'
       ? 'AI 润色'
@@ -196,6 +199,7 @@ function PreviewSession({
     payload: ContentDirectionConfirmPayload,
   ) {
     setResult({
+      base: response.node,
       content: response.content,
       model: response.meta.model,
       completionTokens: response.meta.completion_tokens,
@@ -307,7 +311,9 @@ function PreviewSession({
           return
         }
         // 一个 delta 都没收到时也回退同步接口；已经看到文字就保留现场报错。
-        if (streamed.length === 0) {
+        if (streamed.length === 0 && !(caught instanceof ApiError && (
+          caught.code === 'AI_DAILY_LIMIT' || caught.code === 'AI_CANCELLED'
+        ))) {
           try {
             const response = await preview.mutateAsync(variables)
             if (
@@ -684,7 +690,7 @@ function PreviewSession({
               type="button"
               disabled={!canApply}
               onClick={() =>
-                onApply(draft, result.ledgerPatch, result.patchHash)
+                onApply(draft, result.ledgerPatch, result.patchHash, result.base)
               }
             >
               替换到正文

@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import {
   Archive,
   ArrowRight,
-  BookOpen,
+  Bookmark,
+  GitBranch,
   Loader2,
   Plus,
   RotateCcw,
@@ -24,6 +25,9 @@ import {
 } from '@/api/projects'
 import type { Project, ProjectListItem, ProjectStatus } from '@/api/types'
 import { useMe } from '@/api/auth'
+import { ProjectCover } from '@/components/project-cover'
+import { ThemeToggle } from '@/components/ui/theme-toggle'
+import { BASE_PATH } from '@/lib/base-path'
 import { UserMenu } from '@/components/auth/user-menu'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -31,7 +35,6 @@ import { Callout } from '@/components/ui/callout'
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
@@ -146,7 +149,7 @@ function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogPro
       open={open}
       onOpenChange={handleOpenChange}
       title="新建项目"
-      description="先给故事一个标题，灵感和主旨可以稍后再补。"
+      description="只需填写标题，其余内容随时可以补充。"
     >
       <form className="space-y-4" onSubmit={onSubmit} noValidate>
         <div className="space-y-1.5">
@@ -194,7 +197,7 @@ function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogPro
                 key={meta.value}
                 type="button"
                 size="sm"
-                variant={workType === meta.value ? 'secondary' : 'outline'}
+                variant={workType === meta.value ? 'default' : 'outline'}
                 aria-pressed={workType === meta.value}
                 title={meta.hint}
                 onClick={() =>
@@ -226,7 +229,7 @@ function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogPro
                 key={meta.value}
                 type="button"
                 size="sm"
-                variant={guidance === meta.value ? 'secondary' : 'outline'}
+                variant={guidance === meta.value ? 'default' : 'outline'}
                 aria-pressed={guidance === meta.value}
                 title={meta.hint}
                 onClick={() =>
@@ -247,7 +250,7 @@ function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogPro
 
         {submitError ? <Callout tone="danger">{submitError}</Callout> : null}
 
-        <div className="flex justify-end gap-2 pt-1">
+        <div className="sticky -bottom-5 -mx-1 flex justify-end gap-2 border-t bg-card px-1 py-3 sm:-bottom-6">
           <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
             取消
           </Button>
@@ -366,95 +369,108 @@ function ProjectCard({
   onStatusChange: (project: ProjectListItem, status: ProjectStatus) => void
   isStatusPending: boolean
 }) {
-  const logline = project.inspiration?.trim() || project.theme?.trim() || '暂无灵感描述'
+  const logline = project.inspiration?.trim() || project.theme?.trim() || '还没有写下灵感。'
   const meta = statusMeta(project.status)
   const archived = project.status === 'archived'
 
   return (
     <Card
       className={cn(
-        'group relative gap-4 py-5 transition-colors hover:border-foreground/15',
-        archived && 'bg-muted/30',
+        'min-w-0 gap-4 pt-5 pb-3 transition-[box-shadow,border-color] hover:border-primary/30 hover:shadow-md focus-within:border-primary/40',
+        archived && 'bg-muted/40',
       )}
     >
-      <CardHeader className="gap-1.5">
-        <div className="flex items-start justify-between gap-2">
-          <CardTitle
-            className={cn('line-clamp-1 text-base tracking-tight', archived && 'text-muted-foreground')}
-            title={project.title}
-          >
-            {project.title}
-          </CardTitle>
-          <Badge variant={meta.tone} title={meta.hint}>
-            {meta.label}
-          </Badge>
-        </div>
-        <CardDescription className="line-clamp-2 min-h-10 leading-6">{logline}</CardDescription>
-      </CardHeader>
-
-      <CardContent className="space-y-3.5">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted-foreground">
-          <Badge variant="secondary">{project.node_count} 节点</Badge>
-          <Badge variant="outline">{project.shot_count} 镜</Badge>
-          {project.word_count > 0 ? (
-            <span className="tabular-nums">{formatWords(project.word_count)}</span>
-          ) : null}
-          <span className="tabular-nums">更新于 {formatDate(project.updated_at)}</span>
-        </div>
-
-        {project.last_node_title ? (
-          <p className="line-clamp-1 text-xs text-muted-foreground">
-            上次写到
-            <span className="mx-1 text-foreground/80">{project.last_node_title}</span>
+      <div className="flex items-start gap-4 px-4 sm:px-5">
+        <ProjectCover id={project.id} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="min-w-0 text-lg">
+              <Link
+                to={continueHref(project)}
+                title={project.title}
+                className="block truncate rounded-sm hover:text-primary focus-visible:ring-2 focus-visible:outline-none"
+              >
+                {project.title}
+              </Link>
+            </CardTitle>
+            <Badge
+              variant={meta.tone}
+              title={meta.hint}
+              className={cn('rounded-full px-2', project.status === 'writing' && 'bg-accent text-primary')}
+            >
+              {meta.label}
+            </Badge>
+          </div>
+          <p className="mt-1.5 line-clamp-2 min-h-11 text-sm leading-[1.55] break-words text-muted-foreground">
+            {logline}
           </p>
-        ) : null}
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs tabular-nums text-muted-foreground">
+            <span>{formatWords(project.word_count)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{project.node_count} 节点</span>
+            <span aria-hidden="true">·</span>
+            <span>{project.shot_count} 镜</span>
+          </div>
+        </div>
+      </div>
 
+      <CardContent className="mt-auto space-y-3 px-4 sm:px-5">
         {project.tags.length > 0 ? (
           <div className="flex flex-wrap gap-1">
             {project.tags.map((tag) => (
-              <Badge key={tag} variant="outline" className="font-normal">
-                {tag}
+              <Badge key={tag} variant="secondary" className="max-w-full font-normal">
+                <span className="truncate">{tag}</span>
               </Badge>
             ))}
           </div>
         ) : null}
 
-        <div className="flex items-center justify-between gap-2">
-          <Button asChild size="sm">
+        <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+          {project.last_node_title ? (
+            <p className="flex min-w-0 items-center gap-1" title={project.last_node_title}>
+              <Bookmark aria-hidden="true" className="size-3.5 shrink-0 text-primary" />
+              <span className="shrink-0">上次写到</span>
+              <span className="truncate text-foreground">{project.last_node_title}</span>
+            </p>
+          ) : null}
+          <span className="shrink-0 tabular-nums">{formatDate(project.updated_at)} 更新</span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1 border-t pt-3">
+          <Button asChild size="sm" variant={project.last_node_id && !archived ? 'default' : 'outline'}>
             <Link to={continueHref(project)}>
               {continueLabel(project)}
               <ArrowRight aria-hidden="true" />
             </Link>
           </Button>
+          <Button asChild size="sm" variant="ghost">
+            <Link to={`/projects/${project.id}/tree`}>
+              <GitBranch aria-hidden="true" />
+              故事树
+            </Link>
+          </Button>
 
-          <div className="flex items-center gap-0.5">
-            {/* 归档与恢复是同一个按钮的两种状态，避免用户在两处找。 */}
+          <div className="-mr-2 ml-auto flex items-center">
             <Button
-              size="sm"
+              size="icon"
               variant="ghost"
               className="text-muted-foreground"
               disabled={isStatusPending}
-              title={archived ? '恢复到作品库' : '归档：从作品库收起，可随时恢复'}
-              onClick={() =>
-                onStatusChange(project, archived ? 'writing' : 'archived')
-              }
+              aria-label={archived ? '恢复' : '归档'}
+              title={archived ? '恢复到作品库' : '归档后可随时恢复'}
+              onClick={() => onStatusChange(project, archived ? 'writing' : 'archived')}
             >
-              {archived ? (
-                <RotateCcw aria-hidden="true" />
-              ) : (
-                <Archive aria-hidden="true" />
-              )}
-              {archived ? '恢复' : '归档'}
+              {archived ? <RotateCcw aria-hidden="true" /> : <Archive aria-hidden="true" />}
             </Button>
             <Button
-              size="sm"
+              size="icon"
               variant="ghost"
-              className="text-muted-foreground hover:text-destructive"
+              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              aria-label="删除"
               title="永久删除"
               onClick={() => onDelete(project)}
             >
               <Trash2 aria-hidden="true" />
-              删除
             </Button>
           </div>
         </div>
@@ -465,7 +481,7 @@ function ProjectCard({
 
 function ProjectListSkeleton() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+    <div className="grid gap-4 md:grid-cols-2 min-[73rem]:grid-cols-3" aria-hidden="true">
       {[0, 1, 2].map((key) => (
         <Card key={key} className="gap-4 py-5">
           <CardHeader className="gap-2">
@@ -484,7 +500,7 @@ function ProjectListSkeleton() {
 }
 
 function nativeSelectClass(): string {
-  return 'h-8 appearance-none rounded-md border border-input bg-transparent px-2.5 pr-7 text-xs font-medium text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40'
+  return 'h-9 min-w-0 max-w-36 rounded-lg border border-input bg-card px-2 text-[13px] font-medium text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/40'
 }
 
 /** 作品库入口（设计说明 2.0 + 3.10）：加载、空态、新建、筛选排序、归档、删除。 */
@@ -495,6 +511,13 @@ export function ProjectListPage() {
   const [tag, setTag] = useState<string | null>(null)
   const [sort, setSort] = useState<ProjectSortValue>('updated_desc')
   const [keyword, setKeyword] = useState('')
+  const [query, setQuery] = useState('')
+  // 输入法组词时避免每个按键都刷新整个书架。
+  useEffect(() => {
+    const timer = window.setTimeout(() => setQuery(keyword.trim()), 220)
+    return () => window.clearTimeout(timer)
+  }, [keyword])
+
   const [createOpen, setCreateOpen] = useState(false)
   const [projectToDelete, setProjectToDelete] = useState<ProjectListItem | null>(null)
 
@@ -503,10 +526,10 @@ export function ProjectListPage() {
       // 选「已归档」时不需要再传 includeArchived：status 精确筛选本身就包含它。
       status: status ?? undefined,
       tag: tag ?? undefined,
-      q: keyword.trim() || undefined,
+      q: query || undefined,
       sort,
     }),
-    [status, tag, keyword, sort],
+    [status, tag, query, sort],
   )
 
   const { data, isPending, isError, error, refetch, isFetching } = useProjectList(filter)
@@ -516,12 +539,14 @@ export function ProjectListPage() {
   const statusCounts = data?.status_counts ?? {}
   const tagCatalog = data?.tags ?? []
   const totalAll = Object.values(statusCounts).reduce((sum, value) => sum + value, 0)
-  const hasFilter = status !== null || tag !== null || keyword.trim().length > 0
+  const hasFilter = status !== null || tag !== null || keyword.trim().length > 0 || Boolean(query)
+  const onlyArchived = !hasFilter && totalAll > 0 && totalAll === statusCounts.archived
 
   function clearFilters() {
     setStatus(null)
     setTag(null)
     setKeyword('')
+    setQuery('')
   }
 
   function handleStatusChange(project: ProjectListItem, next: ProjectStatus) {
@@ -533,82 +558,117 @@ export function ProjectListPage() {
 
   return (
     <div className="min-h-full bg-background">
-      <header className="border-b bg-card/70">
-        <div className="mx-auto w-full max-w-[1440px] px-4 py-7 sm:px-6 sm:py-9">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <span
-                  aria-hidden="true"
-                  className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
-                >
-                  <BookOpen className="size-4" />
-                </span>
-                <h1 className="text-xl font-semibold tracking-tight">
-                  {me.data?.site.site_title || '故事编织机'}
-                </h1>
-              </div>
-              <p className="mt-2 text-sm text-muted-foreground">
-                人机共创故事 → 视觉设定 → 分镜 → 交接文档
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <UserMenu />
-              <Button onClick={() => setCreateOpen(true)}>
-                <Plus aria-hidden="true" />
-                新建项目
-              </Button>
-            </div>
+      <header className="border-b bg-card">
+        <div className="mx-auto flex min-h-16 max-w-[1264px] flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <img aria-hidden="true" alt="" src={`${BASE_PATH}favicon.svg`} className="size-8" />
+            <h1 className="truncate text-lg font-semibold tracking-wide">
+              {me.data?.site.site_title || '故事编织机'}
+            </h1>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
+            <UserMenu />
           </div>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] space-y-4 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto w-full max-w-[1264px] space-y-5 px-4 py-5 sm:px-6 sm:py-9">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-[1.75rem]">作品库</h2>
+          <Button className="h-10 rounded-lg" onClick={() => setCreateOpen(true)}>
+            <Plus aria-hidden="true" />
+            新建项目
+          </Button>
+        </div>
+
         {/* 筛选条：状态分段 + 标签 + 排序 + 关键词。状态计数用全库口径。 */}
         {data && totalAll > 0 ? (
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border bg-card/60 px-3 py-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               role="tablist"
               aria-label="按状态筛选"
-              className="flex flex-wrap items-center gap-1"
+              onKeyDown={(event) => {
+                const tabs = Array.from(event.currentTarget.querySelectorAll('button'))
+                const index = tabs.indexOf(event.target as HTMLButtonElement)
+                if (index < 0) return
+                const next = {
+                  ArrowRight: (index + 1) % tabs.length,
+                  ArrowLeft: (index + tabs.length - 1) % tabs.length,
+                  Home: 0,
+                  End: tabs.length - 1,
+                }[event.key]
+                if (next === undefined) return
+                event.preventDefault()
+                tabs[next].focus()
+                tabs[next].click()
+              }}
+              className="flex max-w-full items-center rounded-xl border bg-card p-1 max-sm:w-full"
             >
-              <Button
-                size="sm"
-                variant={status === null ? 'secondary' : 'ghost'}
-                className="h-7 px-2.5 text-xs"
-                role="tab"
-                aria-selected={status === null}
-                onClick={() => setStatus(null)}
-              >
-                全部
-                <span className="tabular-nums text-muted-foreground">
-                  {totalAll}
-                </span>
-              </Button>
-              {PROJECT_STATUSES.map((meta) => {
-                const count = statusCounts[meta.value] ?? 0
-                const selected = status === meta.value
+              {[null, ...PROJECT_STATUSES].map((meta) => {
+                const value = meta?.value ?? null
+                const selected = status === value
                 return (
                   <Button
-                    key={meta.value}
+                    key={value ?? 'all'}
                     size="sm"
-                    variant={selected ? 'secondary' : 'ghost'}
-                    className="h-7 px-2.5 text-xs"
+                    variant="ghost"
+                    className={cn(
+                      'h-8 gap-1 rounded-lg px-1 text-xs text-muted-foreground max-sm:flex-1 sm:gap-1.5 sm:px-3 sm:text-sm',
+                      selected && 'bg-accent font-semibold text-primary',
+                    )}
                     role="tab"
                     aria-selected={selected}
-                    title={meta.hint}
-                    onClick={() => setStatus(selected ? null : meta.value)}
+                    tabIndex={selected ? 0 : -1}
+                    title={meta?.hint ?? '计数包含已归档项目，列表仅显示未归档项目'}
+                    onClick={() => setStatus(value)}
                   >
-                    {meta.label}
-                    <span className="tabular-nums text-muted-foreground">
-                      {count}
+                    {meta?.label ?? '全部'}
+                    <span className="text-xs font-normal tabular-nums max-[24rem]:sr-only">
+                      {meta ? statusCounts[meta.value] ?? 0 : totalAll}
                     </span>
                   </Button>
                 )
               })}
             </div>
 
-            <div className="ml-auto flex flex-wrap items-center gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2 max-sm:w-full">
+              <div className="relative min-w-0 max-sm:flex-[1_0_9rem] sm:w-52">
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                />
+                <Input
+                  aria-label="搜索项目"
+                  placeholder="搜标题、灵感或主旨"
+                  className={cn('rounded-lg pl-9 shadow-none max-sm:placeholder:text-sm', keyword && 'pr-8')}
+                  value={keyword}
+                  onChange={(event) => setKeyword(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.nativeEvent.isComposing) return
+                    if (event.key === 'Escape') {
+                      setKeyword('')
+                      setQuery('')
+                    } else if (event.key === 'Enter') {
+                      setQuery(keyword.trim())
+                    }
+                  }}
+                />
+                {keyword && (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label="清空关键词"
+                    className="absolute top-0 right-0 text-muted-foreground"
+                    onClick={() => {
+                      setKeyword('')
+                      setQuery('')
+                    }}
+                  >
+                    <X aria-hidden="true" />
+                  </Button>
+                )}
+              </div>
               {tagCatalog.length > 0 ? (
                 <select
                   aria-label="按标签筛选"
@@ -637,34 +697,22 @@ export function ProjectListPage() {
                   </option>
                 ))}
               </select>
-
-              <div className="relative">
-                <Search
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground"
-                />
-                <Input
-                  aria-label="搜索项目"
-                  placeholder="搜标题 / 灵感"
-                  className="h-8 w-40 pl-7 text-xs"
-                  value={keyword}
-                  onChange={(event) => setKeyword(event.target.value)}
-                />
-              </div>
-
-              {hasFilter ? (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="h-8 px-2 text-xs text-muted-foreground"
-                  onClick={clearFilters}
-                >
-                  <X aria-hidden="true" />
-                  清除
-                </Button>
-              ) : null}
             </div>
           </div>
+        ) : null}
+
+        {hasFilter && projects.length > 0 ? (
+          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+            <span role="status">{isFetching ? '筛选中…' : `找到 ${projects.length} 个项目`}</span>
+            <Button variant="ghost" size="sm" onClick={clearFilters}>
+              <X aria-hidden="true" />
+              清除筛选
+            </Button>
+          </div>
+        ) : null}
+
+        {updateProject.isError ? (
+          <Callout tone="danger">{readableError(updateProject.error, '更新项目状态失败，请重试')}</Callout>
         ) : null}
 
         {isPending ? <ProjectListSkeleton /> : null}
@@ -686,17 +734,16 @@ export function ProjectListPage() {
         ) : null}
 
         {!isPending && !isError && totalAll === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-4 rounded-xl border border-dashed bg-card/60 px-6 py-20 text-center">
-            <span
-              aria-hidden="true"
-              className="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"
-            >
-              <BookOpen className="size-5" />
-            </span>
-            <div className="space-y-1">
-              <p className="text-base font-medium">还没有项目</p>
-              <p className="text-sm text-muted-foreground">
-                从一个标题开始，让故事慢慢长出来。
+          <div className="flex flex-col items-center justify-center gap-5 rounded-2xl border bg-card px-6 py-16 text-center sm:py-24">
+            <div aria-hidden="true" className="flex items-end pb-2">
+              <div className="translate-x-5 translate-y-1 -rotate-12"><ProjectCover id="2" /></div>
+              <div className="z-10"><ProjectCover id="0" /></div>
+              <div className="-translate-x-5 translate-y-1 rotate-12"><ProjectCover id="1" /></div>
+            </div>
+            <div className="space-y-2">
+              <p className="text-xl font-semibold">还没有项目</p>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                给故事取个名字，就能开始写正文、梳理大纲或探索故事分支。
               </p>
             </div>
             <Button onClick={() => setCreateOpen(true)}>
@@ -709,24 +756,23 @@ export function ProjectListPage() {
         {/* 有项目但筛选后为空：与「一个项目都没有」必须区分，否则用户会以为数据丢了。 */}
         {!isPending && !isError && totalAll > 0 && projects.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-card/60 px-6 py-16 text-center">
-            <p className="text-base font-medium">没有符合条件的项目</p>
-            <p className="text-sm text-muted-foreground">
-              {status === 'archived' || tag || keyword.trim()
-                ? '试试放宽筛选条件，或清除筛选看全部。'
-                : '换个排序或清除筛选看全部。'}
+            <p className="text-base font-medium">
+              {onlyArchived ? '所有项目都已归档' : '没有符合条件的项目'}
             </p>
-            {hasFilter ? (
-              <Button variant="outline" size="sm" onClick={clearFilters}>
-                清除筛选
+            {onlyArchived ? (
+              <Button variant="outline" size="sm" onClick={() => setStatus('archived')}>
+                查看已归档项目
               </Button>
-            ) : null}
+            ) : (
+              <Button variant="outline" size="sm" onClick={clearFilters}>清除筛选</Button>
+            )}
           </div>
         ) : null}
 
         {projects.length > 0 ? (
           <div
             className={cn(
-              'grid gap-4 sm:grid-cols-2 xl:grid-cols-3',
+              'grid gap-4 md:grid-cols-2 min-[73rem]:grid-cols-3',
               // 切换筛选时轻微变淡，避免「看起来点了没反应」。
               isFetching && !isPending && 'opacity-60 transition-opacity',
             )}

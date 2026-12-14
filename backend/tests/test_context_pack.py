@@ -216,11 +216,12 @@ def test_budget_drops_oldest_chapter_first(db_session: Session) -> None:
     adjacent_block = next(
         block for block in adjusted.blocks if block.id == "adjacent_chapters"
     )
-    assert adjacent_block.dropped is True
+    assert adjacent_block.included and adjacent_block.truncated
+    assert [ref["node_id"] for ref in adjacent_block.source_refs] == [n.id for n in path[-3:-1]]
     assert "前 2 章" in adjacent_block.text
 
 
-def test_budget_drops_settings_only_after_chapters_exhausted(
+def test_oversized_settings_leave_room_for_adjacent_chapters(
     db_session: Session,
 ) -> None:
     project, current, path = _setup(db_session)
@@ -233,7 +234,7 @@ def test_budget_drops_settings_only_after_chapters_exhausted(
         budget_chars=100000,
         settings=settings,
     )
-    # 参考材料本身超过预算：章节必须先全部删完，才允许丢 P3。
+    # 参考材料本身超过预算时，仍然保留放得下的正文。
     budget = len(_adjacent_text(base)) + 5
     adjusted = _context(
         db_session,
@@ -246,7 +247,7 @@ def test_budget_drops_settings_only_after_chapters_exhausted(
 
     assert adjusted.degraded is True
     assert "参" * 20 not in adjusted.user
-    assert "第四段正文标记丁" not in adjusted.user
+    assert "第四段正文标记丁" in adjusted.user
     settings_block = next(
         block for block in adjusted.blocks if block.id == "generation_settings"
     )
@@ -254,7 +255,8 @@ def test_budget_drops_settings_only_after_chapters_exhausted(
     adjacent_block = next(
         block for block in adjusted.blocks if block.id == "adjacent_chapters"
     )
-    assert adjacent_block.dropped is True
+    assert adjacent_block.included and not adjacent_block.truncated
+    assert adjacent_block.text == _adjacent_text(base)
 
 
 def test_p0_p1_not_counted_in_budget_and_no_overflow(db_session: Session) -> None:
@@ -289,9 +291,11 @@ def test_fit_context_user_refits_rewrite_and_updates_manifest(
     )
     assert rewrite.text == instruction
     assert rewrite.as_dict()["chars"] == len(instruction)
-    # 追加 3000 字后，预算不足，最旧章被进一步裁掉。
+    # 追加重写指令后，预算不足，最旧章被进一步裁掉。
     adjacent_block = next(
         block for block in base.blocks if block.id == "adjacent_chapters"
     )
-    assert adjacent_block.dropped is True
+    assert adjacent_block.included and adjacent_block.truncated
+    assert len(adjacent_block.source_refs) == 1
+    assert adjacent_block.text in user
     assert len(adjacent_block.text) < len(_adjacent_text(base))

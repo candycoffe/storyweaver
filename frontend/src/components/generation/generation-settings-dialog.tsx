@@ -102,7 +102,7 @@ function GenerationSettingsForm({
   onClose: () => void
 }) {
   const updateProject = useUpdateProject()
-  const treeQuery = useStoryTree(project.id)
+  const treeQuery = useStoryTree(project.id, true)
   const previewSettings = usePreviewGenerationSettings()
   const { override, setOverride, clearOverride } = useGenerationSettingsActions()
   const initial: GenerationSettings =

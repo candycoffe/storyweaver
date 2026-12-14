@@ -63,6 +63,10 @@ class Settings(BaseSettings):
     summary_refresh_enabled: bool = True
     # AI 调用：全局并发上限与单次请求总时限（秒）。
     ai_max_concurrency: int = 2
+    # 多用户站点按 UTC 日限制实际模型调用次数；0 表示该项不限制。
+    ai_guest_daily_calls: int = 0
+    ai_member_daily_calls: int = 0
+    ai_site_daily_calls: int = 0
     ai_request_deadline_seconds: int = 300
     # 测试可把 Agent 执行放在请求内，避免临时库线程竞态；生产默认后台。
     agent_inline: bool = False

@@ -15,8 +15,9 @@ interface RevisionHistoryProps {
   nodeId: string
   /** 当前正文；用于标出与哪个版本相同，避免"看起来都能恢复"。 */
   currentContent: string | null
+  baseContentHash: string
   /** 恢复成功后通知父组件刷新表单，避免表单还停在旧正文。 */
-  onRestored?: (content: string) => void
+  onRestored?: (content: string, hash: string) => void
   className?: string
 }
 
@@ -42,6 +43,7 @@ export function RevisionHistory({
   projectId,
   nodeId,
   currentContent,
+  baseContentHash,
   onRestored,
   className,
 }: RevisionHistoryProps) {
@@ -89,12 +91,13 @@ export function RevisionHistory({
       const saved = await restore.mutateAsync({
         nodeId,
         revisionId: revision.id,
+        baseContentHash,
         idempotencyKey: crypto.randomUUID(),
       })
       setMessage('已恢复为当前正文；恢复前的版本仍保留在列表里。')
       // 恢复后差异已经闭合（旧版 = 当前正文），继续展示会造成误导。
       setDiffId(null)
-      onRestored?.(saved.content ?? '')
+      onRestored?.(saved.content ?? '', saved.content_hash)
     } catch (err) {
       setError(readableError(err, '恢复失败，请重试'))
     } finally {

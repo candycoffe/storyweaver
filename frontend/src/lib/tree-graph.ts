@@ -4,8 +4,8 @@ import type { Node } from '@xyflow/react'
 import type { StoryNode } from '@/api/types'
 
 /** 画布节点固定尺寸；dagre 需要尺寸才能计算间距。 */
-export const STORY_NODE_WIDTH = 200
-export const STORY_NODE_HEIGHT = 96
+export const STORY_NODE_WIDTH = 224
+export const STORY_NODE_HEIGHT = 104
 
 export interface StoryNodeData extends Record<string, unknown> {
   title: string

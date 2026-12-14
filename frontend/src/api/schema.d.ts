@@ -904,7 +904,7 @@ export interface paths {
         };
         /**
          * Get Tree
-         * @description 返回项目的正式节点 + 当前路径；空树开篇候选单独返回。
+         * @description 默认保留完整正文。画布与导航只取结构和指纹，打开详情再取单章。
          */
         get: operations["get_tree_api_v1_projects__project_id__tree_get"];
         put?: never;
@@ -913,6 +913,34 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/nodes/{node_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Node
+         * @description 画布选中的单章，含正文和对应的编辑基线。
+         */
+        get: operations["get_node_api_v1_nodes__node_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Remove Node
+         * @description 删除节点及其子分支（数据库外键级联），同时清理补丁提交标记。
+         */
+        delete: operations["remove_node_api_v1_nodes__node_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Node
+         * @description 改节点字段并通过共享正文保存服务同步台账。
+         */
+        patch: operations["update_node_api_v1_nodes__node_id__patch"];
         trace?: never;
     };
     "/api/v1/projects/{project_id}/nodes": {
@@ -1284,30 +1312,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
-        trace?: never;
-    };
-    "/api/v1/nodes/{node_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Remove Node
-         * @description 删除节点及其子分支（数据库外键级联），同时清理补丁提交标记。
-         */
-        delete: operations["remove_node_api_v1_nodes__node_id__delete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update Node
-         * @description 改节点字段并通过共享正文保存服务同步台账。
-         */
-        patch: operations["update_node_api_v1_nodes__node_id__patch"];
         trace?: never;
     };
     "/api/v1/nodes/{node_id}/select": {
@@ -4409,6 +4413,8 @@ export interface components {
          *     与 LocalEditRequest 同一套选区语义，但不接受 preview：诊断永远不写正文。
          */
         LocalDiagnoseRequest: {
+            /** Base Content Hash */
+            base_content_hash?: string | null;
             /** Selection Start */
             selection_start: number;
             /** Selection End */
@@ -4460,6 +4466,8 @@ export interface components {
          *     「选区外一个字都不能变」作为采纳前提。
          */
         LocalEditRequest: {
+            /** Base Content Hash */
+            base_content_hash?: string | null;
             /** Selection Start */
             selection_start: number;
             /** Selection End */
@@ -5501,6 +5509,8 @@ export interface components {
         RevisionRestore: {
             /** Idempotency Key */
             idempotency_key?: string | null;
+            /** Base Content Hash */
+            base_content_hash?: string | null;
         };
         /** RunRead */
         RunRead: {
@@ -8885,7 +8895,9 @@ export interface operations {
     };
     get_tree_api_v1_projects__project_id__tree_get: {
         parameters: {
-            query?: never;
+            query?: {
+                include_content?: boolean;
+            };
             header?: never;
             path: {
                 project_id: string;
@@ -8901,6 +8913,101 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StoryTreeRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_node_api_v1_nodes__node_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_node_api_v1_nodes__node_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_node_api_v1_nodes__node_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NodeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeSaveRead"];
                 };
             };
             /** @description Validation Error */
@@ -9467,70 +9574,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RevisionRestore"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NodeSaveRead"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_node_api_v1_nodes__node_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                node_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_node_api_v1_nodes__node_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                node_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NodeUpdate"];
             };
         };
         responses: {

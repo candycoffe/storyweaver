@@ -8,7 +8,7 @@
 - P3：参考资料、未命中设定卡等生成设置（可删，最后丢）。
 
 预算只统计可删内容（P2 + P3，默认 20000 字），P0/P1 不计入；
-超限先按「最旧章 → 较新章」删前 3 章，全部删完再丢 P3。
+保留最近一章或结尾，早期摘要按相关性和时间逐章选择。
 每次装配输出 `context_manifest`；块结构统一由
 `app.llm.context_manifest.ContextBlock` 提供（含 reason / hash / tokens），
 正文生成与 Agent 草稿共用同一套序列化，不再各自维护一份清单。
@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.llm.context import build_content_prompt
+from app.llm.context_budget import Fit, Summary, _adjacent_text, select_fit, summary_text
 from app.llm.context_manifest import (
     KIND_CANON,
     KIND_CHAPTER_TEXT,
@@ -38,7 +39,6 @@ from app.llm.context_manifest import (
     KIND_STYLE,
     KIND_TARGET,
     REASON_AUTHOR_EXCLUDE,
-    REASON_BUDGET,
     REASON_EMPTY,
     REASON_INCLUDED,
     ContextBlock,
@@ -96,8 +96,8 @@ class ContentContext:
     adjacent_chapters: list[str] = field(default_factory=list)
     settings_text: str = ""
     removable_budget: int = 20000
-    # (keep_chapters, include_settings, omit_source, summaries_on)
-    rebuild_user: Callable[..., str] | None = field(default=None, repr=False)
+    fit_budget: Callable[[int], Fit] | None = field(default=None, repr=False)
+    rebuild_user: Callable[[Fit, bool], str] | None = field(default=None, repr=False)
     # 装配时固定的路径标识与目标节点；快照据此判断"同一条分支"。
     path_id: str | None = None
     target_node_id: str | None = None
@@ -119,7 +119,7 @@ class ContentContext:
 
     @property
     def total_estimated_tokens(self) -> int:
-        return sum(estimate_tokens(block.text) for block in self.blocks)
+        return sum(estimate_tokens(block.text) for block in self.blocks if not block.dropped)
 
     def manifest(self) -> list[dict[str, Any]]:
         return [block.as_dict() for block in self.blocks]
@@ -320,14 +320,6 @@ def render_adjacent_sources(active_path: list[Node], node: Node) -> list[Node]:
     ][-ADJACENT_CHAPTERS:]
 
 
-def _adjacent_text(chapters: list[str], keep: int) -> str:
-    """保留最新 keep 章；keep=0 表示整块不注入。"""
-    if keep <= 0 or not chapters:
-        return ""
-    chosen = chapters[-keep:]
-    return f"【邻近全文｜前 {len(chosen)} 章】\n" + "\n\n".join(chosen)
-
-
 def render_adjacent_block(
     active_path: list[Node], node: Node
 ) -> tuple[str, str | None]:
@@ -436,9 +428,9 @@ def _policy_allowed(policy: ContextPolicy | None) -> dict[str, bool]:
     return allowed
 
 
-def render_chapter_summaries(
+def _chapter_summaries(
     session: Session, active_path: list[Node], node: Node
-) -> tuple[str, list[dict[str, Any]]]:
+) -> list[Summary]:
     """P2：更早章节（前 3 章全文之外）的状态摘要（方案 C2）。
 
     只取 active 且 hash 与当前正文一致的摘要：stale 摘要对应的是旧版正文，
@@ -456,7 +448,7 @@ def render_chapter_summaries(
     ]
     older = prior[:-ADJACENT_CHAPTERS] if len(prior) > ADJACENT_CHAPTERS else []
     if not older:
-        return "", []
+        return []
     rows = session.scalars(
         select(NodeSummary)
         .where(
@@ -468,8 +460,7 @@ def render_chapter_summaries(
     latest: dict[str, NodeSummary] = {}
     for row in rows:
         latest.setdefault(row.node_id, row)
-    lines: list[str] = ["【前情摘要｜早期章节】"]
-    refs: list[dict[str, Any]] = []
+    result: list[Summary] = []
     for item in older:
         row = latest.get(item.id)
         if row is None:
@@ -480,73 +471,11 @@ def render_chapter_summaries(
         text = (row.summary or "").strip()
         if not text:
             continue
-        lines.append(f"「{item.title}」{text}")
-        refs.append(
-            {
-                "type": "node",
-                "node_id": item.id,
-                "title": item.title,
-                "summary": True,
-            }
-        )
-    if len(lines) == 1:
-        return "", []
-    return "\n".join(lines), refs
-
-
-def _select_fit(
-    *,
-    chapters: list[str],
-    settings_text: str,
-    summaries_text: str,
-    budget: int,
-    allowed: dict[str, bool],
-    pinned: set[str],
-    extra_chars: int = 0,
-) -> tuple[int, bool, bool, bool]:
-    """按优先级决定「保留几章全文 / 带不带设置 / 带不带摘要」。
-
-    丢弃顺序：最旧的全文 → 全部全文 → P3 设置 → 章节摘要。摘要排最后是因为
-    它一章只有一两百字，却承载着早期章节的状态；先丢它等于把长篇的历史
-    又一次清空。pin 的块在最后被拉回来，并如实标成「超预算」。
-
-    返回 (keep, include_settings, summaries_on, over_budget)。
-    """
-    allow_adjacent = allowed.get("adjacent_chapters", True)
-    allow_settings = allowed.get("generation_settings", True)
-    allow_summaries = allowed.get("chapter_summaries", True)
-
-    def chars(keep: int, include_settings: bool, summaries_on: bool) -> int:
-        total = extra_chars
-        if allow_adjacent:
-            total += len(_adjacent_text(chapters, keep))
-        if include_settings and allow_settings:
-            total += len(settings_text)
-        if summaries_on and allow_summaries:
-            total += len(summaries_text)
-        return total
-
-    last = len(chapters) if allow_adjacent else 0
-    choice: tuple[int, bool, bool] | None = None
-    for keep in range(last, -1, -1):
-        if chars(keep, True, True) <= budget:
-            choice = (keep, True, True)
-            break
-    if choice is None:
-        if chars(0, False, True) <= budget:
-            choice = (0, False, True)
-        else:
-            choice = (0, False, False)
-    keep_final, settings_final, summaries_final = choice
-    # pin：作者明确要的块，预算让路；是否超预算如实回报。
-    if allow_adjacent and "adjacent_chapters" in pinned:
-        keep_final = len(chapters)
-    if allow_settings and "generation_settings" in pinned:
-        settings_final = True
-    if allow_summaries and "chapter_summaries" in pinned:
-        summaries_final = True
-    over = chars(keep_final, settings_final, summaries_final) > budget
-    return keep_final, settings_final, summaries_final, over
+        result.append(Summary(
+            text=f"「{item.title}」{text}",
+            ref={"type": "node", "node_id": item.id, "title": item.title, "summary": True},
+        ))
+    return result
 
 
 def build_content_context(
@@ -612,7 +541,7 @@ def build_content_context(
     chapter_nodes = render_adjacent_sources(active_path, node)
     settings_text = render_generation_settings(session, project, settings)
     # C2：更早章节的摘要（前 3 章全文之外），只取 active 且 hash 对得上的。
-    summaries_text, summary_refs = render_chapter_summaries(
+    summary_rows = _chapter_summaries(
         session, active_path, node
     )
     # P0：人物设定（正文里此前完全没有人物信息来源）。
@@ -621,6 +550,9 @@ def build_content_context(
     )
     # C1：策略判定先算好，user 与 manifest 都以此为准；pin 只覆盖预算。
     allowed = _policy_allowed(policy)
+    if policy is None:
+        for block_id in excluded_block_ids or []:
+            allowed[block_id] = False
     pinned = set(policy.author_pins) if policy is not None else set()
     # 篇幅：按前几章的中位数给目标区间（盲评里固定 1000–1800 导致注水）。
     target_index = next(
@@ -638,22 +570,20 @@ def build_content_context(
     )
     path_id = path_id_of([item.id for item in active_path])
 
-    def build_user_for(
-        keep: int,
-        include_settings: bool,
-        omit_source: bool = False,
-        summaries_on: bool = True,
-    ) -> str:
-        """按“保留最新 keep 章 + 是否带 P3 + 是否带摘要”重建 user prompt。
+    chapter_refs = [
+        {"type": "node", "node_id": item.id, "title": item.title, "revision": item.updated_at}
+        for item in chapter_nodes
+    ]
+    hints = " ".join(filter(None, [node.title, node.summary, node.core, direction, instruction]))
 
-        策略判定在这里生效：被排除的部件一律不拼进来。user 与 blocks 必须
-        同源，否则清单上写「已排除」、prompt 里却还在——那正是 C1 要消灭的
-        那类漂移。
-        """
-        if not allowed.get("adjacent_chapters", True):
-            keep = 0
-        if not allowed.get("generation_settings", True):
-            include_settings = False
+    def fit_budget(available: int) -> Fit:
+        return select_fit(
+            chapters=chapters, chapter_refs=chapter_refs, rows=summary_rows,
+            hints=hints, settings_text=settings_text, budget=available,
+            allowed=allowed, pinned=pinned,
+        )
+
+    def build_user_for(fit: Fit, omit_source: bool = False) -> str:
         ledger_effective = "\n\n".join(
             part
             for block_id, part in (
@@ -665,13 +595,13 @@ def build_content_context(
                 ("character_cards", character_cards_text),
                 (
                     "chapter_summaries",
-                    summaries_text if summaries_on else "",
+                    fit.summaries,
                 ),
             )
             if part and allowed.get(block_id, True)
         )
         events_effective = event_text if allowed.get("open_events", True) else ""
-        adjacent = _adjacent_text(chapters, keep)
+        adjacent = fit.adjacent
         block = "\n\n".join(
             part for part in (events_effective, adjacent) if part
         )
@@ -690,40 +620,14 @@ def build_content_context(
             include_style_contract=allowed.get("style_contract", True),
             length_hint=(length_low, length_high),
         )
-        if include_settings:
+        if fit.include_settings:
             assembled = apply_generation_settings(
                 assembled, session, project, settings
             )
         return assembled
 
-    # 可删内容的取舍：最旧全文 → 全部全文 → P3 设置 → 章节摘要（最后丢）。
-    selected_keep, include_settings, summaries_on, over_budget = _select_fit(
-        chapters=chapters,
-        settings_text=settings_text,
-        summaries_text=summaries_text,
-        budget=budget,
-        allowed=allowed,
-        pinned=pinned,
-    )
-    user = build_user_for(selected_keep, include_settings, False, summaries_on)
-    adjacent_text = (
-        _adjacent_text(chapters, selected_keep)
-        if allowed.get("adjacent_chapters", True)
-        else ""
-    )
-    allow_settings = allowed.get("generation_settings", True)
-    allow_summaries = allowed.get("chapter_summaries", True)
-    settings_dropped = allow_settings and bool(settings_text) and not include_settings
-    adjacent_dropped = allowed.get("adjacent_chapters", True) and (
-        selected_keep < len(chapters)
-    )
-    summaries_dropped = allow_summaries and bool(summaries_text) and not summaries_on
-    degraded = (
-        adjacent_dropped
-        or settings_dropped
-        or summaries_dropped
-        or over_budget
-    )
+    fit = fit_budget(budget)
+    user = build_user_for(fit)
     system = build_content_prompt(
         project=project,
         node=node,
@@ -753,18 +657,6 @@ def build_content_context(
         )
         if part
     )
-
-    def adjacency_refs(keep: int) -> list[dict[str, Any]]:
-        chosen = chapter_nodes[-keep:] if keep > 0 else []
-        return [
-            {
-                "type": "node",
-                "node_id": item.id,
-                "title": item.title,
-                "revision": item.updated_at,
-            }
-            for item in chosen
-        ]
 
     # 台账块只有 summary 级来源引用；正文证据仍由 read_source / 台账页回看。
     ledger_refs = [
@@ -928,29 +820,22 @@ def build_content_context(
             id="chapter_summaries",
             priority=2,
             label="前情摘要",
-            text=summaries_text,
+            text="",
             source="chapter_summaries",
             kind=KIND_SUMMARY,
             source_type="summary",
             path_id=path_id,
-            dropped=summaries_dropped,
-            reason=REASON_BUDGET if summaries_dropped else REASON_INCLUDED,
-            source_refs=summary_refs,
         ),
         ContextBlock(
             id="adjacent_chapters",
             priority=2,
             label="前 3 章全文",
-            text=adjacent_text,
+            text="",
             source="nodes",
             kind=KIND_CHAPTER_TEXT,
             source_type="node_revision",
             revision=adjacent_revision,
-            dropped=adjacent_dropped,
-            reason=REASON_BUDGET if adjacent_dropped else REASON_INCLUDED,
-            truncated=adjacent_dropped,
             path_id=path_id,
-            source_refs=adjacency_refs(selected_keep),
         ),
         ContextBlock(
             id="generation_settings",
@@ -961,18 +846,10 @@ def build_content_context(
             kind=KIND_SETTINGS,
             source_type="generation_settings",
             path_id=path_id,
-            dropped=settings_dropped,
-            reason=(
-                REASON_BUDGET
-                if settings_dropped
-                else REASON_EMPTY
-                if not settings_text
-                else REASON_INCLUDED
-            ),
-            source_refs=[],
         ),
     ]
-    if not summaries_text:
+    degraded = fit.update_manifest(blocks, allowed)
+    if not summary_rows:
         # 没有摘要就不留一个空块：空块的 reason 只能写 empty_source，
         # 那会把「还没生成」和「被预算丢掉」混成同一个样子。
         blocks = [block for block in blocks if block.id != "chapter_summaries"]
@@ -1056,54 +933,19 @@ def build_content_context(
         adjacent_chapters=chapters,
         settings_text=settings_text,
         removable_budget=budget,
+        fit_budget=fit_budget,
         rebuild_user=build_user_for,
         path_id=path_id,
         target_node_id=node.id,
         policy=policy,
-        chapter_summaries_text=summaries_text,
+        chapter_summaries_text=summary_text(summary_rows),
         policy_allowed=allowed,
         pinned=pinned,
         length_target=(length_low, length_high),
     )
 
 
-def _apply_context_fit(
-    context: ContentContext,
-    keep: int,
-    include_settings: bool,
-    instruction: str,
-    *,
-    summaries_on: bool = True,
-    allowed: dict[str, bool] | None = None,
-) -> None:
-    """把一次预算裁剪的结果写回 user 与 manifest。
-
-    被策略排除的块一律不动：它的 reason 是 excluded_by_author /
-    out_of_policy_scope，不能被「预算」改写成 dropped_by_budget，否则清单
-    就成了「谁最后写的谁说了算」。
-    """
-    flags = allowed if allowed is not None else (context.policy_allowed or {})
-    allow_adjacent = flags.get("adjacent_chapters", True)
-    allow_settings = flags.get("generation_settings", True)
-    allow_summaries = flags.get("chapter_summaries", True)
-    adjacent = (
-        _adjacent_text(context.adjacent_chapters, keep) if allow_adjacent else ""
-    )
-    settings_dropped = bool(context.settings_text) and not include_settings
-    for block in context.blocks:
-        if block.id == "adjacent_chapters":
-            if not allow_adjacent:
-                continue
-            block.text = adjacent
-            block.dropped = keep < len(context.adjacent_chapters)
-        elif block.id == "generation_settings":
-            if not allow_settings:
-                continue
-            block.dropped = settings_dropped
-        elif block.id == "chapter_summaries":
-            if not allow_summaries:
-                continue
-            block.dropped = not summaries_on
+def _update_rewrite_instruction(context: ContentContext, instruction: str) -> None:
     rewrite = next(
         (block for block in context.blocks if block.id == "rewrite_instruction"),
         None,
@@ -1126,24 +968,6 @@ def _apply_context_fit(
             rewrite.text = instruction
     elif rewrite is not None:
         context.blocks.remove(rewrite)
-    if (
-        keep < len(context.adjacent_chapters)
-        or settings_dropped
-        or not summaries_on
-    ):
-        for block in context.blocks:
-            if block.id == "adjacent_chapters" and block.dropped and allow_adjacent:
-                block.reason = REASON_BUDGET
-            elif block.id == "generation_settings" and block.dropped and allow_settings:
-                block.reason = REASON_BUDGET
-            elif block.id == "chapter_summaries" and block.dropped and allow_summaries:
-                block.reason = REASON_BUDGET
-    context.degraded = (
-        context.degraded
-        or (allow_adjacent and keep < len(context.adjacent_chapters))
-        or settings_dropped
-        or not summaries_on
-    )
 
 
 def fit_context_user(
@@ -1160,41 +984,17 @@ def fit_context_user(
     extra = f"\n\n{instruction}" if instruction else ""
     sent_instruction = instruction
     if len(extra) > context.removable_budget:
-        extra = (
-            extra[: context.removable_budget]
-            + "\n（重写指令超出预算，已截断）"
-        )
+        suffix = "\n（重写指令超出预算，已截断）"
+        extra = (extra[:max(0, context.removable_budget - len(suffix))] + suffix)[
+            :context.removable_budget
+        ]
         sent_instruction = extra.lstrip("\n")
         context.degraded = True
-    allowed = context.policy_allowed or _policy_allowed(context.policy)
-    keep, include_settings, summaries_on, over_budget = _select_fit(
-        chapters=context.adjacent_chapters,
-        settings_text=context.settings_text,
-        summaries_text=context.chapter_summaries_text,
-        budget=context.removable_budget,
-        allowed=allowed,
-        pinned=context.pinned,
-        extra_chars=len(extra),
-    )
-    if context.rebuild_user is not None:
-        base = context.rebuild_user(
-            keep, include_settings, omit_source, summaries_on
-        )
-    else:
-        base = context.user
+    base = context.user
+    if context.fit_budget and context.rebuild_user:
+        fit = context.fit_budget(context.removable_budget - len(extra))
+        base = context.rebuild_user(fit, omit_source)
+        context.degraded |= fit.update_manifest(context.blocks, context.policy_allowed)
     context.user = base + extra
-    _apply_context_fit(
-        context,
-        keep,
-        include_settings,
-        sent_instruction,
-        summaries_on=summaries_on,
-        allowed=allowed,
-    )
-    context.degraded = (
-        context.degraded
-        or over_budget
-        or (allowed.get("adjacent_chapters", True) and keep < len(context.adjacent_chapters))
-        or (bool(context.settings_text) and not include_settings)
-    )
+    _update_rewrite_instruction(context, sent_instruction)
     return context.user

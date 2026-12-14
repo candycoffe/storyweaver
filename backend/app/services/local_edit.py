@@ -35,6 +35,7 @@ _MIN_RATIO = 0.3
 _MAX_RATIO = 3.0
 
 EDIT_INTENTS: dict[str, str] = {
+    "continuity": "衔接前文：根据作者提供的前章改动，最小限度地修正不再成立的描述，保留其他信息和叙事语气",
     "polish": "润色：只改善语言与节奏，不改变情节、人物、视角与信息量",
     "tighten": "精简：删掉重复、赘词与拖沓的过渡，保留全部关键信息",
     "expand": "展开：把概述写成具体场景，只补充与冲突、人物、氛围直接相关的细节",
@@ -108,6 +109,11 @@ def build_local_edit_prompt(
         f"【上文｜仅供理解语境，不要重写】\n…{before}\n\n" if before else ""
     )
     after_block = f"\n\n【下文｜仅供理解语境，不要重写】\n{after}…" if after else ""
+    constraints = (
+        "3. 只修正有明确前文依据的矛盾，不确定时保留原文，不自行补写新设定。"
+        if intent == "continuity"
+        else "3. 保持人称、时态、称呼与专有名词不变；\n4. 不要添加原文没有的情节、人物或关键物件。"
+    )
     user = (
         f"{before_block}"
         f"【需要改写的片段】\n{selected}"
@@ -115,8 +121,7 @@ def build_local_edit_prompt(
         "【要求】\n"
         f"1. {action}；\n"
         "2. 只输出这一段改后的版本，长度与原文相近，不要续写后文；\n"
-        "3. 保持人称、时态、称呼与专有名词不变；\n"
-        "4. 不要添加原文没有的情节、人物或关键物件。"
+        f"{constraints}"
     )
     return system, user
 

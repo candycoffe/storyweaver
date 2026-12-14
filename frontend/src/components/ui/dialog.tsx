@@ -54,7 +54,7 @@ export function Dialog({
         }
       }}
       className={cn(
-        'm-auto max-h-[88vh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto rounded-xl border bg-card p-0 text-card-foreground shadow-xl backdrop:bg-foreground/35 backdrop:backdrop-blur-[2px]',
+        'm-auto max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-lg overflow-y-auto overscroll-contain rounded-xl border bg-card p-0 text-card-foreground shadow-xl backdrop:bg-black/35 backdrop:backdrop-blur-[2px]',
         className,
       )}
     >

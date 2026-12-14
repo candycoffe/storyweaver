@@ -1990,9 +1990,10 @@ class LocalEditRequest(BaseModel):
     「选区外一个字都不能变」作为采纳前提。
     """
 
+    base_content_hash: str | None = Field(default=None, max_length=64)
     selection_start: int = Field(ge=0)
     selection_end: int = Field(gt=0)
-    # polish / tighten / expand / dialogue / rhythm；未知值按 polish 处理。
+    # polish / tighten / expand / dialogue / rhythm / continuity；未知值按 polish 处理。
     intent: str = Field(default="polish", max_length=32)
     instruction: str | None = Field(default=None, max_length=500)
     # 预览只回建议稿，不写正文；即便 preview=false，也只在通过选区校验后才保存。
@@ -2035,6 +2036,7 @@ class LocalDiagnoseRequest(BaseModel):
     与 LocalEditRequest 同一套选区语义，但不接受 preview：诊断永远不写正文。
     """
 
+    base_content_hash: str | None = Field(default=None, max_length=64)
     selection_start: int = Field(ge=0)
     selection_end: int = Field(gt=0)
     intent: str = Field(default="polish", max_length=32)
@@ -2102,6 +2104,7 @@ class RevisionRestore(BaseModel):
     """恢复历史版本的请求体；幂等键避免重复点击产生多条同内容版本。"""
 
     idempotency_key: str | None = Field(default=None, max_length=128)
+    base_content_hash: str | None = Field(default=None, max_length=64)
 
 
 class SelectNodeResult(BaseModel):
@@ -2224,7 +2227,7 @@ def setting_item_to_read(item: SettingItem) -> SettingItemRead:
     )
 
 
-def node_to_read(node: Node) -> NodeRead:
+def node_to_read(node: Node, *, include_content: bool = True) -> NodeRead:
     return NodeRead(
         id=node.id,
         project_id=node.project_id,
@@ -2233,7 +2236,7 @@ def node_to_read(node: Node) -> NodeRead:
         title=node.title,
         summary=node.summary,
         core=node.core,
-        content=node.content,
+        content=node.content if include_content else None,
         content_hash=hashlib.sha256(
             (node.content or "").encode("utf-8")
         ).hexdigest(),

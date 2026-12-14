@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom'
 import { apiFetch, cancelAiRequest } from '@/api/http'
 import { useContentBrief, useDirectionPatch } from '@/api/tree'
 import type {
-  Conflict,
   ContentBrief,
   DirectionPatch,
   LedgerPatch,
@@ -48,25 +47,26 @@ export function ContentDirectionFields({
   confirmLabel = '按这个方向生成',
   error: externalError,
 }: ContentDirectionFieldsProps) {
-  const brief = useContentBrief()
+  const { mutateAsync: fetchBrief } = useContentBrief()
   const directionPatch = useDirectionPatch()
   const [customText, setCustomText] = useState('')
   const [aiDirections, setAiDirections] = useState<ContentBrief['directions']>([])
   const [selectedAiDirections, setSelectedAiDirections] = useState<string[]>([])
   const [aiLoading, setAiLoading] = useState(false)
-  const [contractConflicts, setContractConflicts] = useState<
-    ContentBrief['conflicts']
-  >([])
+  const [checked, setChecked] = useState<{
+    direction: string
+    brief?: ContentBrief
+    failure?: string
+  } | null>(null)
+  const [retry, setRetry] = useState(0)
   const [conflictChoice, setConflictChoice] = useState<'contract' | 'relax' | null>(
     null,
   )
-  const [ledgerConflicts, setLedgerConflicts] = useState<Conflict[]>([])
   const [ledgerChoice, setLedgerChoice] = useState<'continue' | null>(null)
   const [reason, setReason] = useState('')
   const [patchResult, setPatchResult] = useState<DirectionPatch | null>(null)
   const [patchLoading, setPatchLoading] = useState(false)
   const [patchError, setPatchError] = useState<string | null>(null)
-  const [checking, setChecking] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [unsyncedChapters, setUnsyncedChapters] = useState<
     NonNullable<ContentBrief['unsynced_chapters']>
@@ -74,6 +74,7 @@ export function ContentDirectionFields({
   const aiRequestRef = useRef<{ id: string; controller: AbortController } | null>(
     null,
   )
+  const patchVersion = useRef(0)
   const checkControllerRef = useRef<AbortController | null>(null)
 
   useEffect(() => {
@@ -92,12 +93,16 @@ export function ContentDirectionFields({
   const direction = [...selectedAiDirections, customText.trim()]
     .filter(Boolean)
     .join('\n')
+  const currentCheck = direction && checked?.direction === direction ? checked : null
+  const checking = Boolean(direction && !currentCheck)
+  const contractConflicts = currentCheck?.brief?.conflicts ?? []
+  const ledgerConflicts = currentCheck?.brief?.ledger_conflicts ?? []
   const relaxedRuleIds =
     conflictChoice === 'relax'
       ? contractConflicts.map((item) => item.rule_id)
       : []
   const appliedPatch: LedgerPatch | null =
-    patchResult?.status === 'ok' ? (patchResult.patch ?? null) : null
+    ledgerConflicts.length > 0 && patchResult?.status === 'ok' ? (patchResult.patch ?? null) : null
 
   // 打开方向页时先查一次当前路径的未同步章节；只提示，不阻塞生成。
   useEffect(() => {
@@ -118,24 +123,9 @@ export function ContentDirectionFields({
   }, [node.id, mode])
 
   useEffect(() => {
-    if (!direction) {
-      setContractConflicts([])
-      setLedgerConflicts([])
-      setConflictChoice(null)
-      setLedgerChoice(null)
-      setPatchResult(null)
-      setPatchError(null)
-      setChecking(false)
-      return
-    }
+    if (!direction) return
     let cancelled = false
-    // 方向一变就先锁住确认，避免 350ms 防抖窗口里跳过冲突裁决。
-    setChecking(true)
-    setContractConflicts([])
-    setLedgerConflicts([])
-    setPatchResult(null)
-    setPatchError(null)
-    setLedgerChoice(null)
+    // 只有本次方向检查成功后才能确认，包括等待防抖和重试的时间。
     const timer = window.setTimeout(() => {
       checkControllerRef.current?.abort()
       const controller = new AbortController()
@@ -143,24 +133,21 @@ export function ContentDirectionFields({
       const timeout = window.setTimeout(() => {
         controller.abort()
         if (!cancelled) {
-          setChecking(false)
-          setError('方向检查超时，请重试')
+          setChecked({ direction, failure: '方向检查超时，请重试' })
         }
       }, 15000)
-      brief
-        .mutateAsync({
-          nodeId: node.id,
-          mode,
-          useAi: false,
-          direction,
-          signal: controller.signal,
-        })
+      fetchBrief({
+        nodeId: node.id,
+        mode,
+        useAi: false,
+        direction,
+        signal: controller.signal,
+      })
         .then((result) => {
           if (cancelled || controller.signal.aborted) {
             return
           }
-          setContractConflicts(result.conflicts)
-          setLedgerConflicts(result.ledger_conflicts ?? [])
+          setChecked({ direction, brief: result })
           setUnsyncedChapters(result.unsynced_chapters ?? [])
           setConflictChoice(null)
         })
@@ -172,18 +159,12 @@ export function ContentDirectionFields({
           ) {
             return
           }
-          // 旧服务没有 content:brief 时仍允许按自定义方向生成。
-          setContractConflicts([])
-          setLedgerConflicts([])
-          setError(readableError(caught, '方向检查失败，请重试'))
+          setChecked({ direction, failure: readableError(caught, '方向检查失败，请重试') })
         })
         .finally(() => {
           window.clearTimeout(timeout)
           if (checkControllerRef.current === controller) {
             checkControllerRef.current = null
-          }
-          if (!cancelled) {
-            setChecking(false)
           }
         })
     }, 350)
@@ -193,7 +174,7 @@ export function ContentDirectionFields({
       checkControllerRef.current?.abort()
       checkControllerRef.current = null
     }
-  }, [direction, node.id, mode])
+  }, [direction, node.id, mode, fetchBrief, retry])
 
   async function handleAiDirections() {
     if (!hasContent || aiLoading) {
@@ -208,7 +189,7 @@ export function ContentDirectionFields({
     setError(null)
     setAiLoading(true)
     try {
-      const result = await brief.mutateAsync({
+      const result = await fetchBrief({
         nodeId: node.id,
         mode,
         useAi: true,
@@ -219,6 +200,7 @@ export function ContentDirectionFields({
         return
       }
       setAiDirections(result.directions)
+      resetCheck()
       setSelectedAiDirections([])
     } catch (caught) {
       if (
@@ -242,14 +224,19 @@ export function ContentDirectionFields({
         ? current.filter((item) => item !== text)
         : [...current, text],
     )
-    setConflictChoice(null)
+    resetCheck()
   }
 
   function clearDirection() {
     setCustomText('')
     setSelectedAiDirections([])
-    setContractConflicts([])
-    setLedgerConflicts([])
+    resetCheck()
+  }
+
+  function resetCheck() {
+    patchVersion.current++
+    setChecked(null)
+    setRetry((value) => value + 1)
     setConflictChoice(null)
     setLedgerChoice(null)
     setReason('')
@@ -258,6 +245,7 @@ export function ContentDirectionFields({
   }
 
   function clearPatch() {
+    patchVersion.current++
     setPatchResult(null)
     setPatchError(null)
   }
@@ -268,17 +256,20 @@ export function ContentDirectionFields({
     }
     setPatchError(null)
     setPatchLoading(true)
+    const version = patchVersion.current
     try {
       const result = await directionPatch.mutateAsync({
         nodeId: node.id,
         direction,
         reason: reason.trim(),
       })
+      if (version !== patchVersion.current) return
       setPatchResult(result)
       if (result.status === 'needs_fix') {
         setPatchError(result.reason ?? '补丁未生成，请补充更具体的理由。')
       }
     } catch (caught) {
+      if (version !== patchVersion.current) return
       setPatchResult(null)
       setPatchError(
         readableError(
@@ -292,7 +283,7 @@ export function ContentDirectionFields({
   }
 
   function handleConfirm() {
-    if (checking || patchLoading) {
+    if (checking || currentCheck?.failure || patchLoading) {
       return
     }
     if (contractConflicts.length > 0 && !conflictChoice) {
@@ -314,7 +305,7 @@ export function ContentDirectionFields({
     mode === 'polish' ? '跳过方向直接润色' : '跳过方向直接起草'
   const confirmDisabled =
     isGenerating ||
-    checking ||
+    checking || Boolean(currentCheck?.failure) ||
     patchLoading ||
     (contractConflicts.length > 0 && !conflictChoice) ||
     (ledgerConflicts.length > 0 && !appliedPatch)
@@ -418,7 +409,10 @@ export function ContentDirectionFields({
           maxHeight="40vh"
           maxLength={500}
           value={customText}
-          onChange={(event) => setCustomText(event.target.value)}
+          onChange={(event) => {
+            setCustomText(event.target.value)
+            resetCheck()
+          }}
           placeholder={
             mode === 'polish'
               ? '例如：把洗漱过程压成一句，结尾停在出门动作。'
@@ -427,6 +421,12 @@ export function ContentDirectionFields({
         />
       </div>
 
+      {currentCheck?.failure ? (
+        <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
+          {currentCheck.failure}
+          <Button size="sm" variant="outline" type="button" onClick={resetCheck}>重新检查方向</Button>
+        </div>
+      ) : null}
       {checking ? (
         <p className="text-xs text-muted-foreground">
           正在检查方向与合同/台账是否冲突…
@@ -529,6 +529,7 @@ export function ContentDirectionFields({
                 value={reason}
                 onChange={(event) => {
                   setReason(event.target.value)
+                  patchVersion.current++
                   setPatchResult(null)
                   setPatchError(null)
                 }}

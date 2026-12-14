@@ -34,6 +34,7 @@ import { NodeProposalsSection } from '@/components/tree/node-proposals-section'
 import { NodeSummarySection } from '@/components/tree/node-summary-section'
 import { BeatCards } from '@/components/tree/beat-cards'
 import { RevisionHistory } from '@/components/tree/revision-history'
+import { SaveConflict } from '@/components/tree/save-conflict'
 import { DraftRecovery } from '@/components/tree/draft-recovery'
 import { LocalEditDialog } from '@/components/tree/local-edit-dialog'
 import { useNodeDraft } from '@/lib/use-node-draft'
@@ -52,6 +53,7 @@ const nodeSchema = z.object({
   summary: z.string().trim().min(1, '请输入一句话事件'),
   core: z.string().trim().min(1, '请输入核心内容'),
   content: z.string(),
+  baseHash: z.string(),
 })
 
 type NodeFormValues = z.infer<typeof nodeSchema>
@@ -63,6 +65,7 @@ function toFormValues(node: StoryNode): NodeFormValues {
     summary: node.summary,
     core: node.core ?? '',
     content: node.content ?? '',
+    baseHash: node.content_hash,
   }
 }
 
@@ -122,10 +125,6 @@ export function NodeDetailPanel({
   const [staleConflictNodeId, setStaleConflictNodeId] = useState<string | null>(
     null,
   )
-  const [latestHash, setLatestHash] = useState<{
-    nodeId: string
-    hash: string
-  } | null>(null)
   const [syncFailure, setSyncFailure] = useState<{
     attempts: number
     code: string
@@ -139,12 +138,13 @@ export function NodeDetailPanel({
     getValues,
     reset,
     setValue,
-    formState: { errors, isDirty, isSubmitting },
+    formState: { errors, isDirty, isSubmitting, dirtyFields },
   } = useForm<NodeFormValues>({
     resolver: zodResolver(nodeSchema),
     defaultValues: node ? toFormValues(node) : undefined,
   })
   const contentValue = useWatch({ control, name: 'content' })
+  const baseHash = useWatch({ control, name: 'baseHash' })
   // 局部编辑要先拿到 textarea 的真实选区；受控组件自己记不住光标。
   const contentRef = useRef<HTMLTextAreaElement | null>(null)
   const captureSelection = () => {
@@ -174,7 +174,7 @@ export function NodeDetailPanel({
     nodeId: node?.id,
     content: contentValue ?? '',
     officialContent: node?.content ?? null,
-    officialHash: latestHash?.nodeId === node?.id ? latestHash.hash : node?.content_hash,
+    officialHash: baseHash,
     enabled: Boolean(node) && !updateNode.isPending,
   })
   const clearDraft = draftState.clear
@@ -191,10 +191,8 @@ export function NodeDetailPanel({
     if (syncedNodeRef.current === signature) {
       return
     }
+    if (isDirty) return
     syncedNodeRef.current = signature
-    if (isDirty) {
-      return
-    }
     reset(toFormValues(node))
   }, [node, isDirty, reset])
 
@@ -220,19 +218,17 @@ export function NodeDetailPanel({
       syncMode: 'gate' | 'background'
       idempotencyKey: string
       patchAction?: 'register' | 'discard'
-      baseContentHash?: string
     },
   ) {
     return {
-      title: values.title.trim(),
-      summary: values.summary.trim(),
-      core: values.core.trim(),
-      content: values.content.trim() || null,
+      // 保存正文时，不能顺带把其他窗口刚改好的标题和事件改回旧版。
+      ...(dirtyFields.title ? { title: values.title.trim() } : {}),
+      ...(dirtyFields.summary ? { summary: values.summary.trim() } : {}),
+      ...(dirtyFields.core ? { core: values.core.trim() } : {}),
+      content: values.content.trim() ? values.content : null,
       ledger_sync: options.syncMode,
       idempotency_key: options.idempotencyKey,
-      ...(options.baseContentHash
-        ? { base_content_hash: options.baseContentHash }
-        : {}),
+      base_content_hash: values.baseHash,
       ...(options.patchAction
         ? { patch_not_applied_action: options.patchAction }
         : {}),
@@ -269,20 +265,13 @@ export function NodeDetailPanel({
           syncMode: options.syncMode,
           idempotencyKey,
           patchAction: options.patchAction,
-          baseContentHash:
-            values.content.trim() !== (node.content ?? '').trim()
-              ? latestHash?.nodeId === node.id
-                ? latestHash.hash
-                : node.content_hash
-              : undefined,
         }),
       })
-      setLatestHash({ nodeId: node.id, hash: saved.content_hash })
       setAppliedPatch(null)
       setAiDraft(false)
       setSaveKey(null)
       setPatchNotApplied(null)
-      reset(values)
+      reset(toFormValues(saved))
       // 已落服务端，本地草稿使命完成；不清会在下次打开时误报"有草稿"。
       void clearDraft()
       const suffix = options.patchAction === 'discard' ? '（补丁未登记）' : ''
@@ -305,7 +294,7 @@ export function NodeDetailPanel({
       }
       if (error instanceof ApiError && error.code === 'NODE_CONTENT_STALE') {
         setStaleConflictNodeId(node.id)
-        setActionError('正文已被其他操作修改，请刷新后再保存。')
+        setActionError('正文已变化。你的草稿已保留，请核对差异。')
         return false
       }
       if (error instanceof ApiError && error.code === 'LEDGER_SYNC_FAILED') {
@@ -475,7 +464,9 @@ export function NodeDetailPanel({
     content: string,
     patch: LedgerPatch | null,
     patchHash: string | null,
+    base: StoryNode,
   ) {
+    setValue('baseHash', base.content_hash)
     setValue('content', content, { shouldDirty: true, shouldValidate: true })
     setAppliedPatch(patch ? { patch, patchHash } : null)
     setAiDraft(true)
@@ -546,7 +537,7 @@ export function NodeDetailPanel({
         {isDirty ? <span className="text-xs text-muted-foreground">未保存修改</span> : null}
       </div>
 
-      <form onSubmit={onSave} className="space-y-3.5 px-4 py-4">
+      <form onChange={() => setSaveKey(null)} onSubmit={onSave} className="space-y-3.5 px-4 py-4">
         <div className="space-y-1.5">
           <Label htmlFor="node-title">标题</Label>
           <Input
@@ -677,13 +668,13 @@ export function NodeDetailPanel({
             projectId={projectId}
             nodeId={node.id}
             officialContent={node.content ?? null}
-            officialHash={
-              latestHash?.nodeId === node.id ? latestHash.hash : node.content_hash
-            }
+            officialHash={node.content_hash}
             draft={draftState.draft}
             otherTabs={draftState.otherTabs}
             storageNotice={draftState.storageNotice}
             onRecover={(content) => {
+              setSaveKey(null)
+              setValue('baseHash', node.content_hash)
               // 只回填编辑器，不写服务端：让作者看过差异再决定保存，
               // 避免把半句话直接写成正式版本。
               setValue('content', content, { shouldDirty: true, shouldValidate: true })
@@ -703,9 +694,12 @@ export function NodeDetailPanel({
             }}
             nodeId={node.id}
             content={contentValue ?? ''}
+            baseContentHash={baseHash}
             selectionStart={localEdit?.start ?? 0}
             selectionEnd={localEdit?.end ?? 0}
-            onAdopt={(next) => {
+            onAdopt={(next, hash) => {
+              setSaveKey(null)
+              setValue('baseHash', hash)
               setValue('content', next, { shouldDirty: true, shouldValidate: true })
               setSaveMessage('局部改写已填回编辑器；确认后点「保存修改」写入')
             }}
@@ -716,7 +710,9 @@ export function NodeDetailPanel({
             projectId={projectId}
             nodeId={node.id}
             currentContent={node.content ?? null}
-            onRestored={(content) => {
+            baseContentHash={node.content_hash}
+            onRestored={(content, hash) => {
+              setValue('baseHash', hash)
               // 恢复已由后端写库；回填表单让作者看到最新正文，并清掉挂起补丁。
               setValue('content', content, { shouldDirty: false })
               setAppliedPatch(null)
@@ -729,14 +725,17 @@ export function NodeDetailPanel({
 
         {actionError ? <p className="text-sm text-destructive">{actionError}</p> : null}
         {staleConflictNodeId === node.id ? (
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={() => window.location.reload()}
-          >
-            刷新页面
-          </Button>
+          <SaveConflict
+            projectId={projectId}
+            nodeId={node.id}
+            draft={contentValue}
+            onCompare={(latest) => {
+              setValue('baseHash', latest.content_hash)
+              setSaveKey(null)
+              setStaleConflictNodeId(null)
+              setActionError(null)
+            }}
+          />
         ) : null}
 
         {syncFailure ? (

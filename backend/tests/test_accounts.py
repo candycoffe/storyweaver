@@ -66,6 +66,12 @@ def test_register_login_me_and_isolation(client, multi_user, session_factory):
     assert _register(bob, "bob").status_code == 201
     assert bob.get("/api/v1/projects").json()["total"] == 0
     # 知道 id 也读不到别人的项目（守卫返回 404，不泄露存在性）
+    chapter = alice.post(f"/api/v1/projects/{alice_project}/nodes", json={
+        "title": "开场", "summary": "事件", "content": "正文"
+    }).json()["id"]
+    assert alice.get(f"/api/v1/nodes/{chapter}").json()["content"] == "正文"
+    assert bob.get(f"/api/v1/nodes/{chapter}").status_code == 404
+    assert bob.get(f"/api/v1/projects/{alice_project}/tree?include_content=false").status_code == 404
     assert bob.get(f"/api/v1/projects/{alice_project}").status_code == 404
     assert bob.patch(
         f"/api/v1/projects/{alice_project}", json={"title": "改名"}

@@ -243,3 +243,28 @@ def test_stream_unknown_node_is_plain_404(client: TestClient) -> None:
     )
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "NODE_NOT_FOUND"
+
+
+def test_non_preview_never_overwrites_edit_during_generation(client, monkeypatch):
+    from app.routers import tree
+
+    project_id = _create_project(client)
+    node = _create_node(client, project_id, content="原稿")
+    pipeline = tree._run_content_pipeline
+    url = f"{NODES_URL}/{node['id']}"
+
+    def interleave(**kwargs):
+        result = pipeline(**kwargs)
+        saved = client.patch(url, json={"content": "作者新稿" + kwargs["endpoint"]})
+        assert saved.status_code == 200
+        return result
+
+    monkeypatch.setattr(tree, "_run_content_pipeline", interleave)
+    for mode in ("generate", "polish"):
+        response = client.post(f"{url}/content:{mode}", json={"preview": False})
+        assert response.status_code == 409
+        assert response.json()["error"]["code"] == "NODE_CONTENT_STALE"
+        events, _ = _read_stream(client, node["id"], {"preview": False}, mode)
+        assert events[-1]["type"] == "error"
+        assert events[-1]["error"]["code"] == "NODE_CONTENT_STALE"
+        assert client.get(url).json()["content"].endswith(f"{mode}:stream")

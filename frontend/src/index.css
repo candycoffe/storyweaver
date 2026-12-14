@@ -11,7 +11,7 @@
 :root {
   --radius: 0.625rem;
 
-  --background: oklch(0.986 0.0025 255);
+  --background: oklch(0.978 0.005 265);
   --foreground: oklch(0.225 0.012 265);
 
   --card: oklch(1 0 0);
@@ -19,7 +19,7 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.225 0.012 265);
 
-  --primary: oklch(0.42 0.098 268);
+  --primary: oklch(0.465 0.135 269);
   --primary-foreground: oklch(0.985 0.004 268);
 
   --secondary: oklch(0.962 0.005 258);
@@ -55,6 +55,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.185 0.008 265);
   --foreground: oklch(0.965 0.004 265);
 
@@ -182,6 +183,11 @@
 }
 
 @layer components {
+  /* 专注写作时只保留正文页自己的状态栏。 */
+  .project-shell:has([data-writing-focus]) > header {
+    display: none;
+  }
+
   /* 正文阅读：衬线、宽行距、控制行宽 */
   .read-prose {
     @apply font-serif text-[1.0625rem] leading-[2] text-foreground/92;
@@ -202,6 +208,7 @@
 .react-flow.react-flow {
   /* 画布点阵：用边框色，亮暗两边都不抢节点 */
   --xy-background-pattern-dots-color: var(--border);
+  --xy-background-color: var(--paper);
 
   /* 缩放控件跟随卡片色 */
   --xy-controls-button-background-color: var(--card);
@@ -227,8 +234,8 @@
 }
 
 .react-flow.react-flow .react-flow__controls-button {
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
 }
 
 .react-flow.react-flow .react-flow__controls-button:last-child {

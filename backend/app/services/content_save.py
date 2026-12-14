@@ -11,6 +11,7 @@ import json
 from dataclasses import dataclass
 from typing import Any, Literal
 
+from sqlalchemy import update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -103,6 +104,74 @@ def _schedule_background(
     return result
 
 
+def _duplicate_save(
+    session: Session, node: Node, command: ContentSaveCommand
+) -> ContentSaveResult | None:
+    if not command.idempotency_key:
+        return None
+    patch = command.ledger_patch
+    if command.patch_not_applied_action == "discard" and patch is not None:
+        if find_unapplied_patch_events(command.data.get("content", node.content) or "", patch):
+            patch = None
+    existing_job = ledger_sync.find_job_by_idempotency(
+        session, node.id, command.idempotency_key
+    )
+    if existing_job is not None:
+        expected_content_hash = ledger_sync.content_hash(
+            command.data.get("content", node.content)
+        )
+        expected_patch_hash = patch_hash(patch) if patch is not None else None
+        if (
+            existing_job.mode != command.ledger_sync_mode
+            or existing_job.content_hash != expected_content_hash
+            or (existing_job.patch_hash or None) != expected_patch_hash
+        ):
+            raise AppError(
+                409,
+                "IDEMPOTENCY_KEY_REUSED",
+                "该幂等键已用于不同正文、补丁或同步模式，请更换 idempotency_key",
+                False,
+            )
+        if existing_job.content_hash != ledger_sync.content_hash(node.content):
+            # 保存成功之后又有更新，不能把别人的新稿误报为本次保存结果。
+            raise _stale()
+        return ContentSaveResult(
+            node=node,
+            job=existing_job,
+            duplicate=True,
+        )
+    return None
+
+
+def _stale() -> AppError:
+    return AppError(
+        409, "NODE_CONTENT_STALE", "正文已被其他操作修改，请核对最新版本后再保存", False
+    )
+
+
+def _guard_write(
+    session: Session, command: ContentSaveCommand, expected: str | None
+) -> ContentSaveResult | None:
+    """用条件更新获取写锁，直至正文、版本、台账一起提交。等待模型时不能持锁。"""
+    matched = session.execute(
+        update(Node)
+        .where(Node.id == command.node_id, Node.content == expected)
+        .values(updated_at=Node.updated_at)
+        .execution_options(synchronize_session=False)
+    ).rowcount
+    # 等待模型或写锁期间，同一个请求也可能已经成功。
+    if not matched or command.idempotency_key:
+        node = session.get(Node, command.node_id, populate_existing=True)
+        if node is None:
+            raise AppError(404, "NODE_NOT_FOUND", "节点不存在")
+        duplicate = _duplicate_save(session, node, command)
+        if duplicate:
+            return duplicate
+    if not matched:
+        raise _stale()
+    return None
+
+
 def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveResult:
     """保存节点字段与正文，并按既有语义同步台账。
 
@@ -130,39 +199,14 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
     if data.get("outline_item_id") is not None:
         outline.validate_item(session, node.project_id, data["outline_item_id"])
 
+    # 响应丢失后原样重发，基线已是旧版，先核对幂等键。
+    duplicate = _duplicate_save(session, node, command)
+    if duplicate:
+        return duplicate
+    expected = node.content
     if "content" in data and command.base_content_hash:
-        if ledger_sync.content_hash(node.content) != command.base_content_hash:
-            raise AppError(
-                409,
-                "NODE_CONTENT_STALE",
-                "正文已被其他操作修改，请刷新后再保存",
-                False,
-            )
-
-    if idempotency_key:
-        existing_job = ledger_sync.find_job_by_idempotency(
-            session, node.id, idempotency_key
-        )
-        if existing_job is not None:
-            expected_content_hash = ledger_sync.content_hash(
-                data.get("content", node.content)
-            )
-            expected_patch_hash = patch_hash(patch) if patch is not None else None
-            if (
-                existing_job.content_hash != expected_content_hash
-                or (existing_job.patch_hash or None) != expected_patch_hash
-            ):
-                raise AppError(
-                    409,
-                    "IDEMPOTENCY_KEY_REUSED",
-                    "该幂等键已用于不同正文或补丁，请更换 idempotency_key",
-                    False,
-                )
-            return ContentSaveResult(
-                node=node,
-                job=existing_job,
-                duplicate=True,
-            )
+        if ledger_sync.content_hash(expected) != command.base_content_hash:
+            raise _stale()
 
     for field in ("title", "summary", "writing_mode", "order_index"):
         if field in data and data[field] is None:
@@ -267,6 +311,8 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
             )
         except AppError as exc:
             session.rollback()
+            if exc.code == "AI_DAILY_LIMIT":
+                raise
             attempts = int(exc.details.get("attempts") or 0)
             last_code = str(exc.details.get("last_error_code") or exc.code)
             last_message = str(
@@ -285,6 +331,9 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
                 },
             ) from exc
 
+        duplicate = _guard_write(session, command, expected)
+        if duplicate:
+            return duplicate
         node = _node_or_404(session, command.node_id)
         project = _project_or_404(session, node.project_id)
         revision = record_revision(session, node) if content_changed else None
@@ -348,6 +397,10 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
             _schedule_summary_refresh(session, node)
         return ContentSaveResult(node=node, job=job)
 
+    if "content" in data or patch is not None:
+        duplicate = _guard_write(session, command, expected)
+        if duplicate:
+            return duplicate
     project = _project_or_404(session, node.project_id)
     revision = None
     if content_changed:
@@ -366,7 +419,8 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
         clear_committed_patch(session, node.id)
 
     job = None
-    if content_changed and (node.content or "").strip():
+    has_text = bool((node.content or "").strip())
+    if content_changed and (has_text or idempotency_key):
         job = ledger_sync.create_job(
             session,
             project_id=node.project_id,
@@ -377,6 +431,11 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
             idempotency_key=idempotency_key,
             patch_hash_value=patch_hash(patch) if patch is not None else None,
         )
+        if not has_text:
+            # 清空章节也要保留幂等收据，但不能把空稿送给模型。
+            job.status = "succeeded"
+            job.finished_at = utc_now_iso()
+            job.result_json = json.dumps({"no_changes": True, "reason": "empty_content"})
     if command.commit:
         try:
             session.commit()
@@ -386,7 +445,7 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
     result = ContentSaveResult(
         node=node,
         job=job,
-        background_pending=bool(command.commit and job is not None),
+        background_pending=bool(command.commit and job is not None and has_text),
     )
     if command.commit:
         _schedule_summary_refresh(session, node)

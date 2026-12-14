@@ -17,6 +17,10 @@ describe('countCharacters', () => {
     expect(countCharacters('你好，世界。')).toBe(6)
   })
 
+  it('段落缩进、空行和表情符号与作品库计数一致', () => {
+    expect(countCharacters('　开端\n\n🌙 夜')).toBe(4)
+  })
+
   it('中英混排按字符累加', () => {
     expect(countCharacters('Hi 你好')).toBe(4)
   })

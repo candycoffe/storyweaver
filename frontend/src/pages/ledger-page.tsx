@@ -229,7 +229,7 @@ function entryMeta(
 export function LedgerPage() {
   const { projectId = '' } = useParams()
   const [showSuperseded, setShowSuperseded] = useState(false)
-  const treeQuery = useStoryTree(projectId)
+  const treeQuery = useStoryTree(projectId, true)
   const activeNodeId = treeQuery.data?.active_node_id ?? null
   const ledgerQuery = useLedger(
     projectId,

@@ -678,7 +678,7 @@ function SetupForm({ project }: { project: Project }) {
 
   return (
     <form
-      className="space-y-4"
+      className="mx-auto max-w-[1080px] space-y-4"
       onSubmit={saveAndGo}
       onKeyDown={(event) => {
         if (
@@ -692,6 +692,7 @@ function SetupForm({ project }: { project: Project }) {
     >
       <PageHeader
         title="项目设置"
+        className="sticky top-14 z-10 items-center bg-background/95 py-2 backdrop-blur md:top-24 max-sm:[&>div:last-child]:w-auto max-[24rem]:[&>div:last-child]:w-full"
         actions={
           <>
             <Button
@@ -784,7 +785,7 @@ function SetupForm({ project }: { project: Project }) {
             方案要求「随时可跳过」，跳过之后又反悔是常事——没有地方改，
             就等于把一次性选择变成了永久标签。
           */}
-          <div className="space-y-3 rounded-lg border bg-muted/30 p-3.5">
+          <div className="grid gap-4 rounded-lg border bg-muted/30 p-3.5 md:grid-cols-2 md:gap-8">
             <div className="space-y-2">
               <div className="flex items-baseline justify-between gap-2">
                 <p className="text-xs font-medium">这是多长的故事？</p>
@@ -796,7 +797,7 @@ function SetupForm({ project }: { project: Project }) {
                     key={meta.value}
                     type="button"
                     size="sm"
-                    variant={workType === meta.value ? 'secondary' : 'outline'}
+                    variant={workType === meta.value ? 'default' : 'outline'}
                     aria-pressed={workType === meta.value}
                     title={meta.hint}
                     onClick={() =>
@@ -827,7 +828,7 @@ function SetupForm({ project }: { project: Project }) {
                     key={meta.value}
                     type="button"
                     size="sm"
-                    variant={guidance === meta.value ? 'secondary' : 'outline'}
+                    variant={guidance === meta.value ? 'default' : 'outline'}
                     aria-pressed={guidance === meta.value}
                     title={meta.hint}
                     onClick={() =>
