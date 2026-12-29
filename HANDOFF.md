@@ -8,7 +8,7 @@
 - **版本**：v3.0.0（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致，tag `v3.0.0`）。数据库 schema 从 v8 升到 **v11**。
 - **范围**：2026-12-28/29 的续写上下文改造与创作体验功能——正文、流式与 Agent 起草默认启用按需检索续写（`STORYWEAVER_CONTINUATION_STRATEGY=candidate`，选材器异常回退 legacy）；台账分支范围、稿件身份与范围凭证迁移；文学审稿、作者偏好与优秀片段库、快捷创作与断流恢复、MiniMax 接入。详见 `docs/续写上下文/`、`docs/独立复验整改与免费优化验收.md`。
 - **验证**：后端 **1517 passed / 1 skipped / 2 deselected**（2026-12-29 实测）；前端 `pnpm test` 37 passed、`pnpm build` 通过、`pnpm lint` 0 error / 11 warning；OpenAPI 契约由 `pnpm gen:api` 同步。浏览器 35 个 spec 本次未一次性全量复跑（此前定向验收：默认策略 25/25、旧版 22/22、近远来源 3/3、作者流程 42/42）。
-- **部署**：2026-12-29 已部署到 https://cuijincheng.cn/loom/（`pnpm build --mode loom` → `_pack_loom.py` → 上传 → 解包 → 重启）。部署前备份在服务器 `/var/www/_backup/`（`loom-db-v2.2.0-20261229-173236.db` 等）；迁移先在一致性快照副本上演练通过（schema 8→11，数据行数不变，15 条旧台账记录转入 `ledger_state_changes` 并标 `legacy_unverified_manuscript`）。上线后 `/loom/api/v1/health/ready` 返回 `schema_version: 11`，`/loom/api/v1/openapi.json` 为 3.0.0，服务 active；未登录账号、未调用真实模型。详见 `docs/3.0.0部署记录.md`。
+- **部署**：2026-12-29 已部署到 https://cuijincheng.cn/loom/（`pnpm build --mode loom` → `_pack_loom.py` → 上传 → 解包 → 重启）。部署前备份在服务器 `/var/www/_backup/`（`loom-db-v2.2.0-20261229-173236.db` 等）；迁移先在一致性快照副本上演练通过（schema 8→11，数据行数不变，15 条旧台账记录转入 `ledger_state_changes` 并标 `legacy_unverified_manuscript`）。上线后 `/loom/api/v1/health/ready` 返回 `schema_version: 11`，`/loom/api/v1/openapi.json` 为 3.0.0，服务 active；未登录账号、未调用真实模型。随后按要求把服务器 `backend/.env` 切到 MiniMax 中国区 `DeepSeek-Flash`（备份 `/var/www/_backup/loom-env-pre-minimax-20261229-173824.env`；保留旧 DeepSeek Key 与 `multi_user` 配置；重启后应用读到 provider=minimax、model=DeepSeek-Flash、key 已设置；未调用真实模型）。详见 `docs/3.0.0部署记录.md`。
 
 ## 2026-12-29 续写上下文默认启用与 MiniMax 接入
 
