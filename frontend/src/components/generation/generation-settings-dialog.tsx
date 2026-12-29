@@ -104,9 +104,9 @@ function GenerationSettingsForm({
   const updateProject = useUpdateProject()
   const treeQuery = useStoryTree(project.id, true)
   const previewSettings = usePreviewGenerationSettings()
-  const { override, setOverride, clearOverride } = useGenerationSettingsActions()
+  const { override, overrideKind, writingSnippet,setOverride, clearOverride } = useGenerationSettingsActions()
   const initial: GenerationSettings =
-    override ??
+    (overrideKind==='general'?override:null) ??
     project.generation_settings ?? {
       granularity: 'scene',
       length_mode: 'auto',
@@ -119,7 +119,7 @@ function GenerationSettingsForm({
   >(initial.granularity ?? 'scene')
   const [referenceText, setReferenceText] = useState(initial.reference_text ?? '')
   const [nodeIds, setNodeIds] = useState<string[]>(initial.reference_node_ids ?? [])
-  const [onlyThisTime, setOnlyThisTime] = useState(Boolean(override))
+  const [onlyThisTime, setOnlyThisTime] = useState(overrideKind==='general')
   const [referenceOpen, setReferenceOpen] = useState(
     Boolean(initial.reference_text),
   )
@@ -210,7 +210,7 @@ function GenerationSettingsForm({
     <div className="space-y-5">
       {override ? (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-muted/30 px-3 py-2 text-xs">
-          <span>正在使用临时设置，刷新后失效。</span>
+          <span>{overrideKind==='writing'?`「${writingSnippet?.title??'片段'}」等待下一次正文试写/润色，其他生成不会使用。新的临时设置将替换它。`:'临时设置待下一轮支持此设置的生成；可在开始前清除。'}</span>
           <Button
             type="button"
             size="sm"
@@ -247,7 +247,7 @@ function GenerationSettingsForm({
           </Button>
           <p className="text-xs text-muted-foreground">
             {onlyThisTime
-              ? '不改项目默认；刷新后恢复。'
+              ? '不改项目默认；下一轮生成开始时领取，快捷试写的候选与正文共用。当前弹窗重试沿用，关闭/放弃后不带入下一轮。'
               : '保存后，本项目所有生成都会遵守。'}
           </p>
         </div>

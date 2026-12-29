@@ -40,8 +40,11 @@ const PROJECT_B_DRAFT = PROJECT_B_OFFICIAL + '（B 的本地草稿）'
  */
 async function readDrafts(ui) {
   return ui.evaluate(async () => {
+    const me=await (await fetch('/api/v1/auth/me')).json()
+    if(!me.storage_instance||!me.user?.id)return []
+    const scope=JSON.stringify([me.auth_mode,me.storage_instance,'/api/v1',me.user.id]);const name='storyweaver-drafts-v2:'+scope
     const db = await new Promise((resolve, reject) => {
-      const request = indexedDB.open('storyweaver-drafts', 1)
+      const request = indexedDB.open(name, 1)
       request.onupgradeneeded = () => {
         const database = request.result
         if (!database.objectStoreNames.contains('drafts')) {
@@ -394,8 +397,13 @@ runSpec('draft-recovery', async ({ base, api, browser, checks }) => {
       afterPruneLive.length + ' 条',
     )
 
-    const deleted = await api('/projects/' + projectBId, { method: 'DELETE' })
-    check('删除项目 B', deleted.status === 204, String(deleted.status))
+    // 仅明确验证作者本人确认删除才清理；列表缺席可能只是权限变化，不能自动推断。
+    await ui.goto(base,{waitUntil:'networkidle'})
+    const card=ui.locator('[data-slot="card"]').filter({hasText:'草稿恢复 B'}).first()
+    await card.getByRole('button',{name:'删除'}).click()
+    const deleteDialog=ui.getByRole('dialog');await deleteDialog.getByLabel(/输入项目标题/).fill('草稿恢复 B')
+    await deleteDialog.getByRole('button',{name:'确认永久删除'}).click();await deleteDialog.waitFor({state:'hidden'})
+    check('删除项目 B',(await api('/projects/'+projectBId)).status===404)
 
     await openNodeDetail(ui, base, projectAId)
     await waitForDraftCount(ui, 2)

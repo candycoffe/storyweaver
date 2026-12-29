@@ -1,3 +1,4 @@
+import { useGenerationSettingsOverride } from '@/lib/generation-settings'
 import { useEffect, useMemo, useState } from 'react'
 import { useBlocker, Link, useParams } from 'react-router-dom'
 import {
@@ -113,6 +114,7 @@ export function OutlinePage() {
 }
 
 function OutlineEditor({ projectId }: { projectId: string }) {
+  const generationOverride=useGenerationSettingsOverride()
   const outlineQuery = useOutline(projectId)
   const projectQuery = useProject(projectId)
   const treeQuery = useStoryTree(projectId, true)
@@ -124,6 +126,8 @@ function OutlineEditor({ projectId }: { projectId: string }) {
     [outlineQuery.data],
   )
   const [rows, setRows] = useState<DraftRow[]>(serverRows)
+  const [draftBase, setDraftBase] = useState<string | null>((outlineQuery.data as (OutlineList & {revision?: string}) | undefined)?.revision ?? null)
+  const [undo, setUndo] = useState<{rows: DraftRow[]; afterVersion: string | null} | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [briefOpen, setBriefOpen] = useState(false)
@@ -133,6 +137,7 @@ function OutlineEditor({ projectId }: { projectId: string }) {
   const [preview, setPreview] = useState<{
     items: OutlineGeneratedItem[]
     warnings: string[]
+    baseVersion: string | null
   } | null>(null)
 
   const isDirty = signature(rows) !== signature(serverRows)
@@ -144,6 +149,7 @@ function OutlineEditor({ projectId }: { projectId: string }) {
     setPrevServerRows(serverRows)
     if (!isDirty) {
       setRows(serverRows)
+      setDraftBase((outlineQuery.data as (OutlineList & {revision?: string}) | undefined)?.revision ?? null)
     }
   }
 
@@ -244,14 +250,17 @@ function OutlineEditor({ projectId }: { projectId: string }) {
       return
     }
     try {
-      const saved = await saveOutline.mutateAsync(
-        rows.map((row) => ({
+      const saved = await saveOutline.mutateAsync({
+        baseVersion: draftBase,
+        items: rows.map((row) => ({
           ...(row.id ? { id: row.id } : {}),
           text: row.text.trim(),
           node_ids: row.nodes.map((node) => node.id),
         })),
-      )
+      })
       setRows(rowsFromServer(saved))
+      setDraftBase((saved as OutlineList & {revision?: string}).revision ?? null)
+      setUndo(null)
       // 保存成功后提示条就没有意义了：它说的是「草稿里这些是模板填的」，
       // 一旦落库，这段内容已经是作者确认过的大纲，不再是待处理的草稿。
       setTemplateUsed(null)
@@ -261,12 +270,13 @@ function OutlineEditor({ projectId }: { projectId: string }) {
     }
   }
 
-  async function handleGenerate(settings: GenerationSettings) {
+  async function handleGenerate(settings?: GenerationSettings) {
     setBriefOpen(false)
     setActionError(null)
     try {
+      const baseVersion = (outlineQuery.data as (OutlineList & {revision?: string}) | undefined)?.revision ?? null
       const result = await generateOutline.mutateAsync({ projectId, settings })
-      setPreview({ items: result.items, warnings: result.warnings ?? [] })
+      setPreview({ items: result.items, warnings: result.warnings ?? [], baseVersion })
     } catch (error) {
       setActionError(readableError(error, '生成大纲失败，请稍后重试'))
     }
@@ -281,8 +291,44 @@ function OutlineEditor({ projectId }: { projectId: string }) {
       return
     }
     setRows(rowsFromGenerated(selected))
+    setDraftBase(preview?.baseVersion ?? draftBase)
     setPreview(null)
     setActionError(null)
+  }
+
+  async function handleAdopt(selected: OutlineGeneratedItem[]) {
+    if (!preview || saveOutline.isPending || !selected.length) return
+    if (isDirty && rows.length > 0 && !window.confirm('采用后当前未保存草稿会被替换；确定继续？')) return
+    if (selected.some(row => !row.text.trim())) { setActionError('选中的大纲条目不能留空'); return }
+    setActionError(null)
+    const previous = serverRows
+    try {
+      const saved = await saveOutline.mutateAsync({
+        baseVersion: preview.baseVersion,
+        items: selected.map(item => ({ text:item.text.trim(), node_ids:item.node_ids ?? [] })),
+      })
+      const revision = (saved as OutlineList & {revision?: string}).revision ?? null
+      setRows(rowsFromServer(saved))
+      setDraftBase(revision)
+      setUndo({rows:previous, afterVersion:revision})
+      setTemplateUsed(null)
+      setPreview(null)
+      setToast('已采用并保存，支持撤销本次采用')
+    } catch (error) { setActionError(readableError(error,'采用失败，预览仍保留')) }
+  }
+
+  async function undoAdoption() {
+    if (!undo || saveOutline.isPending || isDirty) return
+    setActionError(null)
+    try {
+      const saved = await saveOutline.mutateAsync({baseVersion:undo.afterVersion, items:undo.rows.map(row => ({
+        text:row.text, node_ids:row.nodes.map(node=>node.id),
+      }))})
+      setRows(rowsFromServer(saved))
+      setDraftBase((saved as OutlineList & {revision?: string}).revision ?? null)
+      setUndo(null)
+      setToast('已恢复采用前的大纲和章节归属')
+    } catch (error) { setActionError(readableError(error, '撤销失败，大纲未覆盖')) }
   }
 
   /**
@@ -317,6 +363,7 @@ function OutlineEditor({ projectId }: { projectId: string }) {
         meta={
           <>
             <Badge variant="secondary">{rows.length} 条</Badge>
+            {undo ? <Button type="button" variant="ghost" size="sm" disabled={isDirty || saveOutline.isPending} onClick={() => void undoAdoption()}>撤销上次采用</Button> : null}
             {isDirty ? (
               <span className="text-xs text-muted-foreground">未保存</span>
             ) : null}
@@ -329,7 +376,7 @@ function OutlineEditor({ projectId }: { projectId: string }) {
               type="button"
               size="sm"
               disabled={generateOutline.isPending}
-              onClick={() => setBriefOpen(true)}
+              onClick={() => void handleGenerate()}
             >
               {generateOutline.isPending ? (
                 <Loader2 aria-hidden="true" className="animate-spin" />
@@ -338,6 +385,7 @@ function OutlineEditor({ projectId }: { projectId: string }) {
               )}
               AI 生成
             </Button>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setBriefOpen(true)}>生成要求</Button>
             <Button
               type="button"
               size="sm"
@@ -395,11 +443,12 @@ function OutlineEditor({ projectId }: { projectId: string }) {
             type="button"
             size="sm"
             disabled={generateOutline.isPending}
-            onClick={() => setBriefOpen(true)}
+            onClick={() => void handleGenerate()}
           >
             <Sparkles aria-hidden="true" />
             AI 生成大纲
           </Button>
+          <Button type="button" size="sm" variant="ghost" onClick={() => setBriefOpen(true)}>生成要求</Button>
           <Button
             type="button"
             size="sm"
@@ -515,7 +564,7 @@ function OutlineEditor({ projectId }: { projectId: string }) {
           title="AI 生成大纲"
           presetOptions={[]}
           initialPresets={[]}
-          defaults={projectQuery.data?.generation_settings ?? null}
+          defaults={generationOverride ?? projectQuery.data?.generation_settings ?? null}
           isGenerating={generateOutline.isPending}
           showPresets={false}
           compact
@@ -537,6 +586,9 @@ function OutlineEditor({ projectId }: { projectId: string }) {
         items={preview?.items ?? []}
         warnings={preview?.warnings ?? []}
         onApply={handleApply}
+        onSave={(selected) => void handleAdopt(selected)}
+        saving={saveOutline.isPending}
+        error={actionError}
       />
 
       <OutlineTemplateDialog

@@ -74,6 +74,21 @@ def test_assemble_is_deterministic() -> None:
     assert len({run["negative"] for run in runs}) == 1
 
 
+def test_character_appearance_and_outfit_survive_without_a_scene_card():
+    character = _character()
+    character.appearance = "银色短发"
+    character.outfit = "藏青大衣"
+    result = assemble_prompt_blocks(
+        project=_project(),
+        shot=_shot(lock_ids=["LOCK-COAT"]),
+        characters=[character],
+        locks_pool=LOCKS,
+    )
+    assert "银色短发" in result["positive"] and "藏青大衣" in result["positive"]
+    assert "navy wool overcoat" not in result["blocks"]["environment"]
+    assert result["positive"].count("林默站在柜台后") == 1
+
+
 # ---------- 8 块齐全 ----------
 
 

@@ -1,0 +1,87 @@
+=== probe_visibility ===
+无关揭示许可 ['暗号为朱雀', '可以揭穿'] YY/- YY/- YY/0
+保持秘密 ['暗号为朱雀', '可以揭穿'] --/- --/- --/0
+暂缓计划 ['暗号为朱雀', '可以揭穿'] YY/- YY/- YY/0
+禁止约束 ['暗号为朱雀', '可以揭穿', '不得揭露'] YYY/- YYY/- YYY/0
+正向计划 ['暗号为朱雀', '可以揭穿'] YY/- YY/- YY/0
+多句已知秘密 ['暗号为朱雀', '接头在南桥'] YY/- YY/- --/0
+非演戏但读者与人物均不知 ['暗号为朱雀'] Y/- Y/- Y/0
+代词续写 ['辛禾', '左腕骨折', '伸手去拉门'] YYY/- YYY/- Y-Y/0
+点名续写 ['辛禾', '左腕骨折', '伸手去拉门'] YYY/- YYY/- YYY/0
+作者点名固定 ['辛禾', '左腕骨折', '伸手去拉门'] YYY/- YYY/- Y-Y/0
+指定缺失原文 ['碧云堂', '本章无法'] Y-/- Y-/- Y-/0
+限制测试 ['禁写梅雨', '任意临时资料'] Y-/- Y-/- Y-/1
+写前 ['目标旧稿墓园', '独有的旧稿'] --/- --/- --/0
+=== probe_limits ===
+scope legacy () True True [('adjacent_chapters', False, 3), ('related_memory', False, 1)]
+scope legacy ('adjacent_chapters',) True False [('adjacent_chapters', True, 0), ('related_memory', False, 1)]
+scope legacy ('related_memory',) False True [('adjacent_chapters', False, 3)]
+scope shadow () True True [('adjacent_chapters', False, 3), ('related_memory', False, 1)]
+scope shadow ('adjacent_chapters',) True False [('adjacent_chapters', True, 0), ('related_memory', False, 1)]
+scope shadow ('related_memory',) False True [('adjacent_chapters', False, 3)]
+scope candidate () True True [('adjacent_chapters', False, 2)]
+scope candidate ('adjacent_chapters',) True False [('adjacent_chapters', True, 0)]
+scope candidate ('related_memory',) False True [('adjacent_chapters', False, 1)]
+instruction legacy True True 832
+instruction shadow True True 832
+instruction candidate True True 754
+summary True ['chapter_summaries']
+summary False []
+pinned legacy True None
+pinned candidate True 51
+bound legacy True True True
+bound shadow True True True
+bound candidate False False True
+boundary legacy False False
+boundary candidate False False
+pinned-ref legacy False 585
+pinned-ref candidate True 11497
+=== probe_edges ===
+S03 move chapter 3 to 2 from 4 [[0, 0, 1, 1, 1], [0, 0, 1, 1, 1]]
+P01 legacy False False
+P01 shadow False False
+P01 candidate False False
+R04 1091 True False {'type': 'input_budget', 'model': 'fake-test', 'strategy': 'candidate', 'window': None, 'known_window': False, 'reserved_output': 8000, 'input_chars': 1091, 'estimated_input_tokens': 1710, 'retry_with_note': False, 'soft_over': False, 'material_rounds': 1, 'optional_chars': 585, 'missing_count': 0, 'dropped_count': 0}
+P04 preserve POV legacy False True
+P04 preserve POV candidate False True
+P03 direct negative legacy False False
+P03 direct negative shadow False False
+P03 direct negative candidate False False
+C02 legacy True True
+C02 shadow True True
+C02 candidate True True
+I02 RuntimeError legacy RuntimeError
+I02 TypeError TypeError propagated
+=== probe_coverage ===
+R05 received [('node-03', True), ('node-05', True), ('node-07', True)]
+R05 refs ['node-01', 'node-03', 'node-05', 'node-06', 'node-07', 'node-28']
+C04 actually_received/full_refs True [('path_facts', False, 0, False)]
+R02 all unrelated refs [('adjacent_chapters', 1)]
+I03 after review legacy 1
+I03 after review legacy 1
+I03 after review candidate 2
+C04 ledger [('ledger_facts', False, 0), ('ledger_relations', True, 0), ('open_events', False, 1)]
+=== probe_materials ===
+L01 [10193, 4, 1] [4582, 4, 4]
+L02 [4181, 2, 1] [4582, 4, 4]
+L03 [17187, 3, 1] [4582, 4, 4]
+L04 [17387, 3, 1] [4584, 4, 4]
+L05 [15193, 4, 1] [4582, 4, 4]
+L06 [21132, 1, 0] [4584, 4, 4]
+L07 [18389, 3, 1] [7585, 4, 4]
+L08 [17155, 3, 0] [4458, 4, 0]
+L09 [17185, 3, 1] [4458, 4, 0]
+W01 [20659, 1, 48] [2888, 1, 0]
+W02 [20615, 1, 17] [2888, 1, 0]
+W03 [20660, 1, 4] [2892, 1, 0]
+W04 [20721, 0, 0] [2892, 1, 0]
+W-var 82 True True 3136
+W-var 34 True True 3136
+W-var 98 True True 3136
+holding legacy 9648 [False, False, True] [('ledger_facts', 4534), ('ledger_relations', 170), ('open_events', 1530), ('adjacent_chapters', 1878)]
+holding shadow 9648 [False, False, True] [('ledger_facts', 4534), ('ledger_relations', 170), ('open_events', 1530), ('adjacent_chapters', 1878)]
+holding candidate 10889 [True, True, True] [('ledger_facts', 116), ('ledger_relations', 0), ('open_events', 109), ('adjacent_chapters', 10126)]
+V02 林默不在码头。 ['码头']
+V02 林默站在码头，抬头望着明天的航班表。 LEDGER_EVIDENCE_UNCERTAIN
+V02 有人说林默在码头。 ['码头']
+V02 林默在码头。 ['码头']

@@ -173,6 +173,7 @@ _SOURCE_CLASS: dict[str, str] = {
     # 人物/场景/道具设定卡：属于故事设定（canon），不是分镜层的视觉参数。
     "setting_item": SOURCE_CANON,
     "outline_item": SOURCE_OUTLINE,
+    "beat_card": SOURCE_OUTLINE,
     "outline_items": SOURCE_OUTLINE,
     "generation_settings": SOURCE_SETTINGS,
     "writing_style": SOURCE_SETTINGS,

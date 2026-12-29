@@ -22,7 +22,7 @@ const KIND_LABELS: Record<string, string> = {
 }
 
 const PRIORITY_HINT: Record<number, string> = {
-  0: '永不压缩',
+  0: '高优先',
   1: '最后丢弃',
   2: '可删',
   3: '最后丢弃',
@@ -41,16 +41,42 @@ function kindLabel(kind: string | undefined): string {
 /** 把来源引用压成一行可读文本；未知类型退化为 JSON 片段，不静默丢弃。 */
 function describeRef(ref: Record<string, unknown>): string {
   const type = String(ref.type ?? 'ref')
-  if (type === 'node') {
+  if (type === 'input_budget') {
+    const strategy = ref.candidate_fallback ? '新版选材异常，已回退旧版'
+      : ref.strategy === 'candidate' ? '新版按需检索'
+      : ref.strategy === 'shadow' ? '旧版选材（影子对照）' : '旧版选材'
+    return [strategy, `本轮输入 ${ref.input_chars} 字符`,
+      ref.missing_count ? `${ref.missing_count} 处线索待核实` : '',
+      ref.retry_with_note ? '截断后重试' : ''].filter(Boolean).join(' · ')
+  }
+  if (type === 'node' || type === 'summary') {
     const title = ref.title ? `「${String(ref.title)}」` : ''
     const historical = ref.historical ? '（历史版本）' : ''
-    return `节点${title}${historical}`
+    const hasRange =
+      Number.isInteger(ref.start) &&
+      Number.isInteger(ref.end) &&
+      Number(ref.start) >= 0 &&
+      Number(ref.end) > Number(ref.start)
+    const isSummary = type === 'summary' || Boolean(ref.summary)
+    const range = hasRange
+      ? ` · ${isSummary ? '摘要' : '正文'}第 ${Number(ref.start) + 1}–${Number(ref.end)} 字（按 Unicode 字符）`
+      : ''
+    const summary = isSummary ? ' · 摘要（用于导航，不等于原文证据）' : ''
+    const hash = typeof ref.content_hash === 'string' ? ` · 校验 ${ref.content_hash.slice(0, 12)}…` : ''
+    const revision = ref.revision ? ` · 版本 ${String(ref.revision)}` : ''
+    const effect = ref.role ?? ref.effect
+    const purpose = effect ? ` · 作用：${String(effect)}` : ''
+    const reason = typeof ref.reason === 'string' ? ` · 作用：${reasonLabel(ref.reason)}` : ''
+    const unverified = ref.verified === false ? ' · 未核实（不可作为已确认事实）' : ''
+    return `节点${title}${historical}${range}${summary}${hash}${revision}${purpose}${reason}${unverified}`
   }
   if (type === 'node_revision') {
     return '正文历史版本'
   }
   if (type === 'narrative_fact') {
-    return ref.subject ? `事实：${String(ref.subject)}` : '叙事事实'
+    const name = ref.subject ? `事实：${String(ref.subject)}` : '叙事事实'
+    const source = ref.id ? ` · 来源编号 ${String(ref.id)}` : ''
+    return name + source
   }
   if (type === 'character_relation') return '人物关系'
   if (type === 'narrative_event') {
@@ -90,7 +116,7 @@ interface ContextManifestListProps {
 
 // P0 任务块由后端强制注入（策略管「读什么材料」，不管「写什么」），
 // 给它们显示「排除」只会让人以为点了有用。
-const UNFILTERABLE_BLOCKS = new Set(['current_node', 'intent'])
+const UNFILTERABLE_BLOCKS = new Set(['current_node', 'intent', 'author_constraints'])
 
 /**
  * 统一的上下文清单渲染：正文预览与 Agent 快照共用。
@@ -167,6 +193,7 @@ export function ContextManifestList({
           return (
             <li
               key={block.id}
+              data-context-block={block.id}
               className={cn(
                 'rounded-md border px-2.5 py-2 text-xs',
                 tone === 'author' && 'border-warning/35 bg-warning-soft/40',

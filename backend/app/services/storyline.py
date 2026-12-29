@@ -14,8 +14,9 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import NodeSummary, Project
+from app.models import Node, NodeSummary, Project
 from app.services import summaries
+from app.knowledge import knowledge_dict
 from app.schemas import (
     StorylineCountsRead,
     StorylineEventRead,
@@ -26,7 +27,8 @@ from app.schemas import (
     StorylineRelationRead,
     load_json_value,
 )
-from app.path_service import compute_active_path
+from app.path_service import compute_active_path, compute_path_to_node
+from app.errors import AppError
 from app.services import ledger, outline
 
 
@@ -46,15 +48,22 @@ def _index_map(path_nodes) -> dict[str, int]:
     return {node.id: index for index, node in enumerate(path_nodes, start=1)}
 
 
-def build_storyline(session: Session, project: Project) -> StorylineRead:
+def build_storyline(session: Session, project: Project, node_id: str | None = None) -> StorylineRead:
     """装配故事线视图。全部只读。"""
-    path_nodes = compute_active_path(session, project.id)
+    explicit_target=node_id is not None
+    if explicit_target:
+        target=session.get(Node,node_id)
+        if target is None or target.project_id!=project.id:
+            raise AppError(404,"NODE_NOT_FOUND","节点不存在")
+        path_nodes=compute_path_to_node(session,project,target)
+    else:
+        path_nodes = compute_active_path(session, project.id)
     indexes = _index_map(path_nodes)
     current_id = path_nodes[-1].id if path_nodes else None
 
     items = outline.list_items(session, project.id)
     nodes = outline.item_nodes(session, project.id)
-    counts_by_item = outline.node_counts(items, nodes)
+    counts_by_item = outline.node_counts(items, nodes if not explicit_target else [n for n in nodes if n.id in indexes])
     item_order = {item.id: index for index, item in enumerate(items, start=1)}
     item_text = {item.id: item.text for item in items}
 
@@ -103,9 +112,23 @@ def build_storyline(session: Session, project: Project) -> StorylineRead:
         for index, item in enumerate(items, start=1)
     ]
 
-    facts, relations, events = ledger.collect_valid(
-        session, project.id, path_nodes, current_id
-    )
+    facts, relations, events = ledger.collect_valid(session,project.id,path_nodes,current_id)
+    fact_ids={row.id for row in facts}
+    relation_ids={row.id for row in relations}
+    event_ids={row.id for row in events}
+    # Preserve the established whole-book author browse when no target is
+    # explicitly supplied. Branch snapshots are separate from current facts.
+    if not explicit_target:
+        all_nodes=list(session.scalars(select(Node).where(Node.project_id==project.id)))
+        parents={row.parent_id for row in all_nodes}
+        leaves=[row for row in all_nodes if row.id not in parents and row.id not in indexes]
+        for leaf in sorted(leaves,key=lambda row:row.id):
+            other=ledger.collect_valid(session,project.id,[],leaf.id)
+            for selected, candidates in zip((facts,relations,events),other):
+                ids={row.id for row in selected}
+                selected.extend(row for row in candidates if row.id not in ids and (
+                    (getattr(row,"valid_from_node",None) or getattr(row,"planted_node",None) or getattr(row,"recovered_node",None) or leaf.id) not in indexes))
+
 
     fact_read = [
         StorylineFactRead(
@@ -120,7 +143,7 @@ def build_storyline(session: Session, project: Project) -> StorylineRead:
             ),
             evidence=fact.evidence or "",
             source=fact.source,
-            on_path=_on_path(fact.valid_from_node, indexes),
+            on_path=fact.id in fact_ids,
         )
         for fact in facts
     ]
@@ -133,18 +156,14 @@ def build_storyline(session: Session, project: Project) -> StorylineRead:
             surface=relation.surface or "",
             true_relation=relation.true_relation or "",
             facade=bool(relation.facade),
-            known_by=(
-                load_json_value(relation.known_by_json) or {}
-                if isinstance(load_json_value(relation.known_by_json), dict)
-                else {}
-            ),
+            known_by=knowledge_dict(relation.known_by_json),
             valid_from_node=relation.valid_from_node,
             valid_from_index=(
                 indexes.get(relation.valid_from_node)
                 if relation.valid_from_node
                 else None
             ),
-            on_path=_on_path(relation.valid_from_node, indexes),
+            on_path=relation.id in relation_ids,
         )
         for relation in relations
     ]
@@ -180,8 +199,8 @@ def build_storyline(session: Session, project: Project) -> StorylineRead:
                 planned_reveal_node=event.planned_reveal_node,
                 planned_reveal_index=planned_index,
                 review_count=int(event.review_count or 0),
-                due=bool(planned_index is not None and planned_index <= current_index),
-                on_path=_on_path(event.planted_node or event.planned_reveal_node, indexes),
+                due=bool(event.id in event_ids and planned_index is not None and planned_index <= current_index),
+                on_path=event.id in event_ids,
             )
         )
 

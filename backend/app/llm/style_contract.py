@@ -16,6 +16,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass, replace
 from typing import Any
 
+from app.llm.continuation_visibility import Visibility
 from app.llm.style_options import (
     BOARDS,
     DEFAULT_PROHIBITIONS,
@@ -349,9 +350,13 @@ def _default_rule_texts(style: dict[str, Any]) -> list[str]:
     return split_prohibitions(_as_text(style.get("prohibitions")))
 
 
-def compile_style_contract(project: Project) -> StyleContract:
+def compile_style_contract(project: Project, *, visibility: Visibility | None = None) -> StyleContract:
     """从项目 JSON 编译文风合同；不修改任何数据。"""
     writing = load_json(project.writing_style_json) or {}
+    # Compile from already filtered text: style sample/reference and rule
+    # normalization may clip content, so final-prompt filtering alone is late.
+    if visibility is not None and visibility.forbidden:
+        writing = visibility.safe_value(writing)
     # v2：板块选择是唯一来源；旧项目没有 profile，继续走 legacy。
     if isinstance(writing.get("profile"), dict):
         return _compile_v2(project, writing)
@@ -950,13 +955,14 @@ def render_final_reminder(contract: StyleContract) -> str:
     return "\n".join(lines)
 
 
-def render_story_facts(project: Project) -> str:
+def render_story_facts(project: Project, *, bible=None) -> str:
     """故事事实：只给事实，不给写法；写法句在渲染层隔离。
 
     `story_bible_meta_json.planned_fields` 中的字段按「计划」渲染：
     生成时可以参考，但不能当作已经发生的既成事实。
     """
-    bible = load_json(project.story_bible_json) or {}
+    if bible is None:
+        bible = load_json(project.story_bible_json) or {}
     meta = load_json(getattr(project, "story_bible_meta_json", None)) or {}
     planned = {
         str(field)

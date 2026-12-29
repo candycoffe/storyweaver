@@ -17,19 +17,20 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import session_factory_for
 from app.errors import AppError
-from app.llm.ledger_extraction import run_ledger_extraction
+from app.llm.ledger_extraction import run_ledger_extraction, validate_confirmed_extraction
 from app.models import LedgerSyncJob, Node, Project, utc_now_iso
-from app.path_service import compute_active_path
+from app.path_service import compute_path_to_node
 from app.revisions import record_revision
 from app.schemas import LedgerPatch
 from app.services import ledger, ledger_sync, outline, summaries
+from app.services.exact_review_cache import fingerprint
 from app.services.consistency_audit import audit_draft
 from app.services.ledger_patch import (
     LedgerOverlay,
     build_overlay,
     clear_committed_patch,
     commit_overlay,
-    filter_extraction_for_patch,
+    save_confirmed_patch_snapshot,
     find_unapplied_patch_events,
     patch_hash,
     save_committed_patch,
@@ -64,6 +65,7 @@ class ContentSaveResult:
     job: LedgerSyncJob | None
     duplicate: bool = False
     background_pending: bool = False
+    content_changed: bool = False
 
 
 def _project_or_404(session: Session, project_id: str) -> Project:
@@ -99,9 +101,27 @@ def _schedule_background(
     session: Session, result: ContentSaveResult
 ) -> ContentSaveResult:
     if result.background_pending and result.job is not None:
-        ledger_sync.submit_job(result.job.id, session_factory_for(session))
+        if result.job.status == "pending":
+            ledger_sync.submit_job(result.job.id, session_factory_for(session))
         result.background_pending = False
     return result
+
+
+_COMMAND_FIELDS = {
+    "ledger_patch", "patch_hash", "ledger_sync", "idempotency_key", "allow_empty",
+    "patch_not_applied_action", "base_content_hash",
+}
+
+
+def _request_fingerprint(command: ContentSaveCommand) -> str:
+    # Same key means the same complete request, including metadata and the
+    # author's patch decision. Only a digest enters the persisted receipt.
+    data = {key: value for key, value in command.data.items() if key not in _COMMAND_FIELDS}
+    return fingerprint(
+        "content-save:v1", command.node_id, data, command.ledger_sync_mode,
+        patch_hash(command.ledger_patch) if command.ledger_patch is not None else None,
+        command.patch_not_applied_action, command.allow_empty, command.base_content_hash,
+    )
 
 
 def _duplicate_save(
@@ -121,18 +141,31 @@ def _duplicate_save(
             command.data.get("content", node.content)
         )
         expected_patch_hash = patch_hash(patch) if patch is not None else None
+        stored_fingerprint = ledger_sync.get_request_fingerprint(existing_job)
+        if stored_fingerprint is not None:
+            mismatch = stored_fingerprint != _request_fingerprint(command)
+        else:
+            # Older receipts cannot prove metadata beyond their stored current
+            # values; fail instead of claiming a conflicting update succeeded.
+            mismatch = ((existing_job.patch_hash or None) != expected_patch_hash
+                        or any(key != "content" and key not in _COMMAND_FIELDS
+                               and getattr(node, key, object()) != value
+                               for key, value in command.data.items()))
         if (
-            existing_job.mode != command.ledger_sync_mode
+            mismatch or existing_job.mode != command.ledger_sync_mode
             or existing_job.content_hash != expected_content_hash
-            or (existing_job.patch_hash or None) != expected_patch_hash
         ):
             raise AppError(
                 409,
                 "IDEMPOTENCY_KEY_REUSED",
-                "该幂等键已用于不同正文、补丁或同步模式，请更换 idempotency_key",
+                "该幂等键已用于不同保存请求，请更换 idempotency_key",
                 False,
             )
-        if existing_job.content_hash != ledger_sync.content_hash(node.content):
+        if (existing_job.content_hash != ledger_sync.content_hash(node.content)
+                or existing_job.content_generation != node.content_generation
+                or any(key != "content" and key not in _COMMAND_FIELDS
+                       and getattr(node, key, object()) != value
+                       for key, value in command.data.items())):
             # 保存成功之后又有更新，不能把别人的新稿误报为本次保存结果。
             raise _stale()
         return ContentSaveResult(
@@ -150,12 +183,13 @@ def _stale() -> AppError:
 
 
 def _guard_write(
-    session: Session, command: ContentSaveCommand, expected: str | None
+    session: Session, command: ContentSaveCommand, expected: str | None, generation: int
 ) -> ContentSaveResult | None:
     """用条件更新获取写锁，直至正文、版本、台账一起提交。等待模型时不能持锁。"""
     matched = session.execute(
         update(Node)
-        .where(Node.id == command.node_id, Node.content == expected)
+        .where(Node.id == command.node_id, Node.content == expected,
+               Node.content_generation == generation)
         .values(updated_at=Node.updated_at)
         .execution_options(synchronize_session=False)
     ).rowcount
@@ -173,6 +207,14 @@ def _guard_write(
 
 
 def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveResult:
+    try:
+        return _save_content(session, command)
+    except Exception:
+        session.rollback()
+        raise
+
+
+def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveResult:
     """保存节点字段与正文，并按既有语义同步台账。
 
     - `background`：正文、版本和任务同一事务，提交后调度后台提取；
@@ -185,26 +227,29 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
     sync_mode = command.ledger_sync_mode
     idempotency_key = command.idempotency_key
     patch_action = command.patch_not_applied_action
-    for field in (
-        "ledger_patch",
-        "patch_hash",
-        "ledger_sync",
-        "idempotency_key",
-        "allow_empty",
-        "patch_not_applied_action",
-        "base_content_hash",
-    ):
+    for field in _COMMAND_FIELDS:
         data.pop(field, None)
 
     if data.get("outline_item_id") is not None:
         outline.validate_item(session, node.project_id, data["outline_item_id"])
 
+    # 重放也不能跳过补丁完整性检查。
+    if idempotency_key is not None and not idempotency_key.strip():
+        # 空字符串会绕过重放检查，却仍参与数据库的唯一索引。
+        raise AppError(422, "VALIDATION_ERROR", "幂等键不能为空")
+    if provided_hash is not None and (patch is None or provided_hash != patch_hash(patch)):
+        raise AppError(422, "LEDGER_PATCH_HASH_MISMATCH",
+                       "补丁指纹不一致，请重新生成补丁后再保存")
     # 响应丢失后原样重发，基线已是旧版，先核对幂等键。
     duplicate = _duplicate_save(session, node, command)
     if duplicate:
         return duplicate
     expected = node.content
-    if "content" in data and command.base_content_hash:
+    expected_generation = node.content_generation
+    # 只提交补丁或要求 gate 重提取时，也在采用调用方看到的那份稿件。
+    if command.base_content_hash is not None and (
+        "content" in data or patch is not None or sync_mode == "gate"
+    ):
         if ledger_sync.content_hash(expected) != command.base_content_hash:
             raise _stale()
 
@@ -218,13 +263,6 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
 
     overlay: LedgerOverlay | None = None
     if patch is not None:
-        expected_hash = patch_hash(patch)
-        if provided_hash and provided_hash != expected_hash:
-            raise AppError(
-                422,
-                "LEDGER_PATCH_HASH_MISMATCH",
-                "补丁指纹不一致，请重新生成补丁后再保存",
-            )
         final_content = data.get("content", node.content)
         if not (final_content or "").strip():
             raise AppError(
@@ -252,9 +290,9 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
         if unapplied_events and patch_action == "discard":
             patch = None
             provided_hash = None
-        if patch is not None:
+        if patch is not None and sync_mode == "gate":
             project = _project_or_404(session, node.project_id)
-            active_path = compute_active_path(session, node.project_id)
+            active_path = compute_path_to_node(session, project, node)
             overlay = build_overlay(session, project, patch, node_id=node.id)
             conflicts = audit_draft(
                 session,
@@ -283,18 +321,20 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
                 "AI 稿为空，无法同步台账；请先写入正文再保存",
                 False,
             )
+        use_committed_marker = patch is None and not content_changed
         context = ledger_sync.build_extraction_context(
             session,
             project,
             node,
             patch=patch,
-            use_committed_marker=False,
+            use_committed_marker=use_committed_marker,
+            include_confirmed_history=not content_changed,
         )
         prompt_project_id = project.id
         prompt_project_title = project.title
         prompt_node_title = node.title
         prompt_node_summary = node.summary
-        prompt_text = (final_content or "").strip()
+        prompt_text = final_content or ""
         factory = session_factory_for(session)
         session.rollback()
         try:
@@ -331,20 +371,37 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
                 },
             ) from exc
 
-        duplicate = _guard_write(session, command, expected)
+        duplicate = _guard_write(session, command, expected, expected_generation)
         if duplicate:
             return duplicate
         node = _node_or_404(session, command.node_id)
         project = _project_or_404(session, node.project_id)
+        current_context = ledger_sync.require_context(
+            session, project, node, context, patch=patch, use_committed_marker=use_committed_marker,
+            include_confirmed_history=not content_changed,
+        )
+        # 关联 ID 是事务完整性约束，不能因证据过滤或补丁过滤跳过。
+        ledger.validate_extraction_scope(session, project, node, outcome.parsed,
+                                         source="confirmed_text")
         revision = record_revision(session, node) if content_changed else None
         if content_changed:
             # C2：正文变了，旧摘要立刻过期。同一事务，避免出现「正文已更新、
             # 摘要还标着 active」的窗口。
             summaries.mark_stale(session, node.id)
-        parsed = outcome.parsed
-        dropped = 0
-        if patch is not None:
-            parsed, dropped = filter_extraction_for_patch(parsed, patch)
+            ledger.invalidate_node_state(session, node.project_id, node.id)
+            node.content_generation += 1
+        for field, value in data.items():
+            setattr(node, field, value)
+        session.flush()
+        parsed = validate_confirmed_extraction(outcome.parsed, node.content or "", strict=True)
+        effective_patch = current_context.patch
+        parsed, dropped = ledger_sync.filter_extraction_with_context(
+            session, project, node, parsed, current_context
+        )
+        # 补丁以本轮写锁内核验的 overlay 采用一次；抽取不能抢先改变目标，
+        # 导致随后同一个补丁无法找到旧事实。任一操作失败由外层整笔回滚。
+        if current_context.overlay is not None:
+            commit_overlay(session, project, node, current_context.overlay)
         counts = ledger.apply_extraction(
             session, project, node, parsed, source="confirmed_text"
         )
@@ -354,14 +411,14 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
         if dropped:
             counts["facts"]["skipped"] += dropped
         deferred = ledger.mark_due_events_deferred(session, project.id, node.id)
-        for field, value in data.items():
-            setattr(node, field, value)
-        if patch is not None:
-            gate_overlay = build_overlay(
-                session, project, patch, node_id=node.id
-            )
-            commit_overlay(session, project, node, gate_overlay)
-        clear_committed_patch(session, node.id)
+        partial = bool(skipped or outcome.accepted_empty)
+        # partial 仍需保留本次已采用的补丁供同稿重试，而不是再套临时 overlay。
+        if partial and effective_patch is not None:
+            save_committed_patch(session, node.id, effective_patch, patch_hash(effective_patch))
+        else:
+            if effective_patch is not None:
+                save_confirmed_patch_snapshot(session, node.id, effective_patch, patch_hash(effective_patch))
+            clear_committed_patch(session, node.id)
         ledger_sync.cancel_open_jobs(session, node.id)
         job = ledger_sync.create_job(
             session,
@@ -371,22 +428,20 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
             mode="gate",
             revision_id=revision.id if revision is not None else None,
             idempotency_key=idempotency_key,
-            patch_hash_value=patch_hash(patch) if patch is not None else None,
+            patch_hash_value=patch_hash(effective_patch) if effective_patch is not None else None,
+            request_fingerprint=_request_fingerprint(command) if idempotency_key else None,
         )
-        job.status = "succeeded"
+        job.status = "partial" if partial else "succeeded"
         job.attempts = outcome.attempts
         job.skipped = skipped
-        job.result_json = json.dumps(
-            {
+        ledger_sync.store_job_result(job, {
                 "counts": counts,
                 "deferred_count": deferred,
                 "no_changes": outcome.no_changes,
                 "reason": outcome.reason,
                 "accepted_empty": outcome.accepted_empty,
                 "skipped": skipped,
-            },
-            ensure_ascii=False,
-        )
+            })
         job.finished_at = utc_now_iso()
         if command.commit:
             try:
@@ -394,33 +449,56 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
             except Exception:
                 session.rollback()
                 raise
-            _schedule_summary_refresh(session, node)
-        return ContentSaveResult(node=node, job=job)
+            if content_changed:
+                _schedule_summary_refresh(session, node)
+        return ContentSaveResult(node=node, job=job, content_changed=content_changed)
 
-    if "content" in data or patch is not None:
-        duplicate = _guard_write(session, command, expected)
+    if "content" in data or patch is not None or idempotency_key:
+        duplicate = _guard_write(session, command, expected, expected_generation)
         if duplicate:
             return duplicate
+    # 写锁内重新校验补丁，避免采用生成审稿期间已被其他作者更正的状态。
+    if patch is not None:
+        session.expire_all()
+        node = _node_or_404(session, command.node_id)
     project = _project_or_404(session, node.project_id)
+    if patch is not None:
+        if not content_changed:
+            latest = ledger_sync.latest_job_for_node(session, node.id)
+            if (latest is not None and latest.status in ledger_sync.UNSYNCED_STATUSES
+                    and latest.content_generation == node.content_generation
+                    and latest.content_hash == ledger_sync.content_hash(node.content)):
+                # 一个当前稿只允许一个未完成同步使用自己的提交标记。
+                # 不把旧任务的 marker 替换成另一个内容相同的补丁，也不伪报已同步。
+                raise AppError(409, "LEDGER_SYNC_PENDING",
+                               "该正文的台账尚未同步完成，请先完成或重试同步后再提交新补丁", True)
+        overlay = build_overlay(session, project, patch, node_id=node.id)
+        if audit_draft(session, project, node, data.get("content", node.content),
+                       compute_path_to_node(session, project, node), overlay=overlay):
+            raise AppError(409, "CONTENT_CONFLICTS_UNRESOLVED",
+                           "最终正文仍有未放行的台账冲突，未保存；请修改正文后重试。")
     revision = None
     if content_changed:
         ledger_sync.cancel_open_jobs(session, node.id)
         revision = record_revision(session, node)
         # C2：同上——正文变化即让旧摘要过期。
         summaries.mark_stale(session, node.id)
+        ledger.invalidate_node_state(session, node.project_id, node.id)
+        node.content_generation += 1
     for field, value in data.items():
         setattr(node, field, value)
-    if patch is not None:
-        if overlay is None:
-            overlay = build_overlay(session, project, patch, node_id=node.id)
+    if overlay is not None and patch is not None:
         commit_overlay(session, project, node, overlay)
         save_committed_patch(session, node.id, patch, patch_hash(patch))
     elif content_changed:
         clear_committed_patch(session, node.id)
 
+    session.flush()
     job = None
     has_text = bool((node.content or "").strip())
-    if content_changed and (has_text or idempotency_key):
+    # 正文不变但采用补丁也是有业务副作用的保存，必须留下可幂等重放的收据。
+    # 仅补丁不会让确认稿代次加一，也无需新增模型调用。
+    if (content_changed and (has_text or idempotency_key)) or patch is not None or idempotency_key:
         job = ledger_sync.create_job(
             session,
             project_id=node.project_id,
@@ -430,12 +508,17 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
             revision_id=revision.id if revision is not None else None,
             idempotency_key=idempotency_key,
             patch_hash_value=patch_hash(patch) if patch is not None else None,
+            request_fingerprint=_request_fingerprint(command) if idempotency_key else None,
         )
-        if not has_text:
-            # 清空章节也要保留幂等收据，但不能把空稿送给模型。
+        if not has_text or not content_changed:
+            # 空稿与纯补丁都在当前事务完成，不提交后台模型调用。
             job.status = "succeeded"
             job.finished_at = utc_now_iso()
-            job.result_json = json.dumps({"no_changes": True, "reason": "empty_content"})
+            ledger_sync.store_job_result(job, {
+                "no_changes": patch is None,
+                "reason": ("patch_only" if patch is not None else
+                           "empty_content" if content_changed else "metadata_only"),
+            })
     if command.commit:
         try:
             session.commit()
@@ -445,13 +528,17 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
     result = ContentSaveResult(
         node=node,
         job=job,
-        background_pending=bool(command.commit and job is not None and has_text),
+        background_pending=bool(job is not None and job.status == "pending"),
+        content_changed=content_changed,
     )
-    if command.commit:
+    if command.commit and content_changed:
         _schedule_summary_refresh(session, node)
-    return _schedule_background(session, result)
+    return _schedule_background(session, result) if command.commit else result
 
 
 def schedule_background(session: Session, result: ContentSaveResult) -> None:
     """在调用方提交事务后调度 background 任务。"""
+    if (result.content_changed or (result.background_pending and result.job is not None
+                                   and result.job.status == "pending")) and not result.duplicate:
+        _schedule_summary_refresh(session, result.node)
     _schedule_background(session, result)

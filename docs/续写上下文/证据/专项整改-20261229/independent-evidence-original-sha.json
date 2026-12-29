@@ -1,0 +1,66 @@
+[
+  {
+    "path": "docs\\续写上下文\\实施方案.md",
+    "sha256": "5F3C8662C9064BBEE24F4A5B79E1D9083B5B2BC504DF0B13F06FF457C7CD846C"
+  },
+  {
+    "path": "docs\\续写上下文\\验收矩阵.md",
+    "sha256": "F19A2F2E06D59EE755004C8D9CD939841B7E6BBCFDF9313406C066007ECDDF85"
+  },
+  {
+    "path": "docs\\续写上下文\\独立验收报告.md",
+    "sha256": "23A638A1B91EBA500DE5F5DD0A297161191F08577804B6B6045DA465D44D8028"
+  },
+  {
+    "path": "docs\\续写上下文\\实施记录.md",
+    "sha256": "3B80AA1CB89EBB48B51E081C819FA48A97C3823250584A4EEBB5102CBFAC7939"
+  },
+  {
+    "path": "docs\\续写上下文\\验收样本.json",
+    "sha256": "D5C905E498B775D9E20431B69D1F3C21217E8076DA714736413E5D7AE9C4A182"
+  },
+  {
+    "path": "docs\\续写上下文\\证据\\独立复验-20261229\\acceptance_data.py",
+    "sha256": "20485EE8B48E7F6CA3F08025934E4ACB5DFCAB332BD2A73ED35CE251B44D1999"
+  },
+  {
+    "path": "docs\\续写上下文\\证据\\独立复验-20261229\\acceptance_data.txt",
+    "sha256": "6E5E929EE58166D0914FBB22A5E28FA133DB8E57C7AD1E0D1909D8A4799B1280"
+  },
+  {
+    "path": "docs\\续写上下文\\证据\\独立复验-20261229\\candidate_cross.txt",
+    "sha256": "0367ED1207CC0A0E21E05A4695F439E02059809AD03FF1D71E07682BF30386FF"
+  },
+  {
+    "path": "docs\\续写上下文\\证据\\独立复验-20261229\\candidate.csv",
+    "sha256": "4F2197E10C7565100F131FD79F260E74BC5C034D56903392F89ECA527E83DB06"
+  },
+  {
+    "path": "docs\\续写上下文\\证据\\独立复验-20261229\\independent_overlay.py",
+    "sha256": "7CFAF66B1788F3A25817CF6118A2B9FCEBFAE5FE852ADC29D95333C8D71B574A"
+  },
+  {
+    "path": "docs\\续写上下文\\证据\\独立复验-20261229\\legacy.csv",
+    "sha256": "B553209CA8DA3DD0B1FA26C4935ACDF645823D6E442C2DE05F1F1BA445798BE2"
+  },
+  {
+    "path": "docs\\续写上下文\\证据\\独立复验-20261229\\overlay-after.txt",
+    "sha256": "3A5E2E818B6B7223E0C033B0EA58C6BBDB428D6ACFFD699EFB25FAC5B3CD77B0"
+  },
+  {
+    "path": "docs\\续写上下文\\证据\\独立复验-20261229\\overlay-before.txt",
+    "sha256": "42B8116B9F7FB8EABE50B52A24F4AEC81A1C109E662A4252AB7BA954C0B8D2E0"
+  },
+  {
+    "path": "docs\\续写上下文\\证据\\独立复验-20261229\\preview.csv",
+    "sha256": "9DF4D54DAE6D9C9A75DCF75BD96A4BFBEACB6D0F65B8DF107A4C78DBC2325DE2"
+  },
+  {
+    "path": "docs\\续写上下文\\证据\\独立复验-20261229\\verify_messages.py",
+    "sha256": "90F66DA482B90CC11C5C785E04DC28FA7D45967A6AB99666DC8113608BBE067C"
+  },
+  {
+    "path": "docs\\续写上下文\\证据\\独立复验-20261229\\verify_messages.txt",
+    "sha256": "9B4B4CECAE47510BB641F6839BF25531F1A5F05414E44975F8BD7F03DE1C6015"
+  }
+]

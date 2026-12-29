@@ -1,3 +1,4 @@
+import { storageScope as verifiedStorageScope } from '@/api/auth'
 import { useEffect, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
@@ -10,6 +11,7 @@ import {
   Plus,
   RotateCcw,
   Search,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react'
@@ -25,6 +27,7 @@ import {
 } from '@/api/projects'
 import type { Project, ProjectListItem, ProjectStatus } from '@/api/types'
 import { useMe } from '@/api/auth'
+import { titleFromIdea } from '@/components/setup/title-from-idea'
 import { ProjectCover } from '@/components/project-cover'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { BASE_PATH } from '@/lib/base-path'
@@ -43,6 +46,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
+import { readWritingResume } from '@/lib/writing-resume'
 import {
   PROJECT_SORTS,
   PROJECT_STATUSES,
@@ -53,7 +57,7 @@ import { GUIDANCES, WORK_TYPES, workTypeMeta } from '@/lib/work-type'
 import { cn } from '@/lib/utils'
 
 const createProjectSchema = z.object({
-  title: z.string().trim().min(1, '请输入项目标题').max(200, '标题最多 200 字'),
+  title: z.string().trim().max(200, '标题最多 200 字'),
   inspiration: z.string(),
   theme: z.string(),
   // 3.1：两个可选分流的当前选择；空串 = 未表态（可跳过）。
@@ -85,10 +89,10 @@ function formatWords(count: number): string {
 interface NewProjectDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onCreated: (project: Project) => void
+  onCreated: (project: Project, startOpening: boolean) => void
 }
 
-/** 新建项目弹窗：只填标题、灵感、主旨（设计说明 2.0）。 */
+/** 新建作品可以直接开始，也保留只起标题、稍后补写的入口。 */
 function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogProps) {
   const createProject = useCreateProject()
   const [submitError, setSubmitError] = useState<string | null>(null)
@@ -110,11 +114,14 @@ function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogPro
     },
   })
 
+  const title = useWatch({ control, name: 'title' })
+  const autoTitle = titleFromIdea(useWatch({ control, name: 'inspiration' }))
   const workType = useWatch({ control, name: 'workType' }) ?? ''
   const guidance = useWatch({ control, name: 'guidance' }) ?? ''
   const selectedWorkType = workTypeMeta(workType)
 
   function handleOpenChange(nextOpen: boolean) {
+    if (isSubmitting) return
     if (!nextOpen) {
       reset()
       setSubmitError(null)
@@ -122,11 +129,16 @@ function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogPro
     onOpenChange(nextOpen)
   }
 
-  const onSubmit = handleSubmit(async (values) => {
+  const create = (startOpening: boolean) => handleSubmit(async (values) => {
+    const name = values.title || titleFromIdea(values.inspiration)
+    if (!name || (startOpening && !values.inspiration.trim())) {
+      setSubmitError('请写下一句灵感')
+      return
+    }
     setSubmitError(null)
     try {
       const project = await createProject.mutateAsync({
-        title: values.title.trim(),
+        title: name,
         inspiration: values.inspiration.trim() || null,
         theme: values.theme.trim() || null,
         // 显式给默认状态：openapi-typescript 把带 default 的字段生成成了
@@ -138,7 +150,7 @@ function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogPro
         ...(values.guidance ? { guidance: values.guidance } : {}),
       })
       reset()
-      onCreated(project)
+      onCreated(project, startOpening)
     } catch (error) {
       setSubmitError(readableError(error, '创建项目失败，请稍后重试'))
     }
@@ -149,114 +161,125 @@ function NewProjectDialog({ open, onOpenChange, onCreated }: NewProjectDialogPro
       open={open}
       onOpenChange={handleOpenChange}
       title="新建项目"
-      description="只需填写标题，其余内容随时可以补充。"
+      description="写一句灵感，AI 就可以试写开篇。"
     >
-      <form className="space-y-4" onSubmit={onSubmit} noValidate>
-        <div className="space-y-1.5">
-          <Label htmlFor="new-project-title">标题</Label>
-          <Input
-            id="new-project-title"
-            placeholder="例如：雨夜旧书店"
-            aria-invalid={errors.title ? true : undefined}
-            {...register('title')}
-          />
-          {errors.title ? (
-            <p className="text-xs text-destructive">{errors.title.message}</p>
-          ) : null}
-        </div>
-
+      <form className="space-y-4" onSubmit={create(false)} noValidate>
         <div className="space-y-1.5">
           <Label htmlFor="new-project-inspiration">灵感</Label>
           <Textarea
             id="new-project-inspiration"
-            placeholder="一句话灵感，例如：一个只在雨夜开门的旧书店"
+            rows={3}
+            className="min-h-24 text-base"
+            placeholder="例如，一间只在雨夜开门的旧书店"
             {...register('inspiration')}
           />
         </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor="new-project-theme">主旨</Label>
-          <Textarea
-            id="new-project-theme"
-            placeholder="想表达什么，例如：告别与重逢"
-            {...register('theme')}
+        <div className="flex items-center gap-3">
+          <Label htmlFor="new-project-title" className="shrink-0">标题</Label>
+          <Input
+            id="new-project-title"
+            placeholder={autoTitle || '留空时从灵感中提取'}
+            aria-invalid={errors.title ? true : undefined}
+            {...register('title')}
           />
         </div>
+        {errors.title ? (
+          <p className="text-xs text-destructive">{errors.title.message}</p>
+        ) : null}
+        <details className="border-t pt-2" key={String(open)}>
+          <summary className="cursor-pointer py-1 text-sm text-muted-foreground">
+            更多设置 · 主旨、篇幅与引导
+          </summary>
+          <div className="mt-3 space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="new-project-theme">主旨</Label>
+              <Textarea
+                id="new-project-theme"
+                placeholder="想表达什么，例如：告别与重逢"
+                {...register('theme')}
+              />
+            </div>
 
-        {/* 3.1 起步入口：两个可选分流。都可以不选——
-            方案要求「全部选项可跳过」，所以这里没有默认选中项，
-            并且每个选择器都带一个显式的「先不选」。 */}
-        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="text-xs font-medium">这是多长的故事？</p>
-            <span className="text-[11px] text-muted-foreground">可跳过</span>
-          </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="作品类型">
-            {WORK_TYPES.map((meta) => (
-              <Button
-                key={meta.value}
-                type="button"
-                size="sm"
-                variant={workType === meta.value ? 'default' : 'outline'}
-                aria-pressed={workType === meta.value}
-                title={meta.hint}
-                onClick={() =>
-                  setValue('workType', workType === meta.value ? '' : meta.value, {
-                    shouldDirty: true,
-                  })
-                }
-              >
-                {meta.label}
-              </Button>
-            ))}
-          </div>
-          {selectedWorkType ? (
-            <p className="text-[11px] leading-relaxed text-muted-foreground">
-              {selectedWorkType.hint}先想清
-              {selectedWorkType.checklist.join(' / ')}；{selectedWorkType.nextStep}
-            </p>
-          ) : null}
-        </div>
+            <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-xs font-medium">这是多长的故事？</p>
+                <span className="text-[11px] text-muted-foreground">可跳过</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="作品类型">
+                {WORK_TYPES.map((meta) => (
+                  <Button
+                    key={meta.value}
+                    type="button"
+                    size="sm"
+                    variant={workType === meta.value ? 'default' : 'outline'}
+                    aria-pressed={workType === meta.value}
+                    title={meta.hint}
+                    onClick={() =>
+                      setValue('workType', workType === meta.value ? '' : meta.value, {
+                        shouldDirty: true,
+                      })
+                    }
+                  >
+                    {meta.label}
+                  </Button>
+                ))}
+              </div>
+              {selectedWorkType ? (
+                <p className="text-[11px] leading-relaxed text-muted-foreground">
+                  {selectedWorkType.hint}
+                </p>
+              ) : null}
+            </div>
 
-        <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="text-xs font-medium">需要我提示下一步吗？</p>
-            <span className="text-[11px] text-muted-foreground">可跳过</span>
+            <div className="space-y-2 rounded-lg border bg-muted/30 p-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-xs font-medium">需要我提示下一步吗？</p>
+                <span className="text-[11px] text-muted-foreground">可跳过</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="创作经验">
+                {GUIDANCES.map((meta) => (
+                  <Button
+                    key={meta.value}
+                    type="button"
+                    size="sm"
+                    variant={guidance === meta.value ? 'default' : 'outline'}
+                    aria-pressed={guidance === meta.value}
+                    title={meta.hint}
+                    onClick={() =>
+                      setValue('guidance', guidance === meta.value ? '' : meta.value, {
+                        shouldDirty: true,
+                      })
+                    }
+                  >
+                    {meta.label}
+                  </Button>
+                ))}
+              </div>
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                {GUIDANCES.find((meta) => meta.value === guidance)?.hint ??
+                  '默认不提示。'}
+              </p>
+            </div>
           </div>
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="创作经验">
-            {GUIDANCES.map((meta) => (
-              <Button
-                key={meta.value}
-                type="button"
-                size="sm"
-                variant={guidance === meta.value ? 'default' : 'outline'}
-                aria-pressed={guidance === meta.value}
-                title={meta.hint}
-                onClick={() =>
-                  setValue('guidance', guidance === meta.value ? '' : meta.value, {
-                    shouldDirty: true,
-                  })
-                }
-              >
-                {meta.label}
-              </Button>
-            ))}
-          </div>
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            {GUIDANCES.find((meta) => meta.value === guidance)?.hint ??
-              '不选就不提示，直接进项目设置。'}
-          </p>
-        </div>
+        </details>
 
         {submitError ? <Callout tone="danger">{submitError}</Callout> : null}
 
-        <div className="sticky -bottom-5 -mx-1 flex justify-end gap-2 border-t bg-card px-1 py-3 sm:-bottom-6">
-          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
-            取消
-          </Button>
-          <Button type="submit" disabled={isSubmitting}>
-            {isSubmitting ? <Loader2 aria-hidden="true" className="animate-spin" /> : null}
+        <div className="sticky -bottom-5 -mx-1 flex flex-wrap justify-end gap-2 border-t bg-card px-1 py-3 sm:-bottom-6">
+          <Button type="submit" variant="outline" disabled={isSubmitting || (!autoTitle && !title.trim())} className="max-sm:flex-1">
             创建并进入设置
+          </Button>
+          <Button
+            type="button"
+            disabled={!autoTitle || isSubmitting}
+            onClick={create(true)}
+            className="max-sm:flex-1"
+          >
+            {isSubmitting ? <Loader2 aria-hidden="true" className="animate-spin" /> : <Sparkles aria-hidden="true" />}
+            直接写开篇
+          </Button>
+          <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => handleOpenChange(false)}>
+            取消
           </Button>
         </div>
       </form>
@@ -344,9 +367,10 @@ function DeleteProjectDialog({ project, onOpenChange, onDeleted }: DeleteProject
 }
 
 /** 「继续上次创作」的落点：有末章就直达该章，否则回项目设置。 */
-function continueHref(project: ProjectListItem): string {
+function continueHref(project: ProjectListItem,scope:string|null): string {
   if (project.last_node_id) {
-    return `/projects/${project.id}/manuscript?node=${project.last_node_id}`
+    const node = readWritingResume(scope,project.id)?.nodeId ?? project.last_node_id
+    return `/projects/${project.id}/manuscript?node=${encodeURIComponent(node)}`
   }
   return `/projects/${project.id}/setup`
 }
@@ -363,7 +387,9 @@ function ProjectCard({
   onDelete,
   onStatusChange,
   isStatusPending,
+  storageScope,
 }: {
+  storageScope:string|null
   project: ProjectListItem
   onDelete: (project: ProjectListItem) => void
   onStatusChange: (project: ProjectListItem, status: ProjectStatus) => void
@@ -386,7 +412,7 @@ function ProjectCard({
           <div className="flex items-center justify-between gap-2">
             <CardTitle className="min-w-0 text-lg">
               <Link
-                to={continueHref(project)}
+                to={continueHref(project,storageScope)}
                 title={project.title}
                 className="block truncate rounded-sm hover:text-primary focus-visible:ring-2 focus-visible:outline-none"
               >
@@ -438,7 +464,7 @@ function ProjectCard({
 
         <div className="flex flex-wrap items-center gap-1 border-t pt-3">
           <Button asChild size="sm" variant={project.last_node_id && !archived ? 'default' : 'outline'}>
-            <Link to={continueHref(project)}>
+            <Link to={continueHref(project,storageScope)}>
               {continueLabel(project)}
               <ArrowRight aria-hidden="true" />
             </Link>
@@ -507,6 +533,7 @@ function nativeSelectClass(): string {
 export function ProjectListPage() {
   const navigate = useNavigate()
   const me = useMe()
+  const storageScope=me.isError?null:verifiedStorageScope(me.data)
   const [status, setStatus] = useState<ProjectStatus | null>(null)
   const [tag, setTag] = useState<string | null>(null)
   const [sort, setSort] = useState<ProjectSortValue>('updated_desc')
@@ -781,6 +808,7 @@ export function ProjectListPage() {
               <ProjectCard
                 key={project.id}
                 project={project}
+                storageScope={storageScope}
                 onDelete={setProjectToDelete}
                 onStatusChange={handleStatusChange}
                 isStatusPending={updateProject.isPending}
@@ -793,8 +821,12 @@ export function ProjectListPage() {
       <NewProjectDialog
         open={createOpen}
         onOpenChange={setCreateOpen}
-        onCreated={(project) => {
+        onCreated={(project, startOpening) => {
           setCreateOpen(false)
+          if (startOpening) {
+            navigate(`/projects/${project.id}/tree?start=opening`, { state: { startOpening: true } })
+            return
+          }
           navigate(`/projects/${project.id}/setup`)
         }}
       />

@@ -40,8 +40,7 @@ interface BeatCardsProps {
 /**
  * 节点详情里的「节拍卡」（方案 §3.3）：这一章要发生什么。
  *
- * 只规划、不驱动生成——节拍卡不进正文 prompt，也不阻断任何生成流程；
- * 写不写、按不按节拍写，都是作者的事。
+ * 仅计划中的节拍供起草参考，不作为硬约束。
  */
 export function BeatCards({ projectId, nodeId }: BeatCardsProps) {
   const beatsQuery = useBeats(projectId, nodeId)

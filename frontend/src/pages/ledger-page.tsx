@@ -269,14 +269,14 @@ export function LedgerPage() {
     if (tab === 'fact') {
       const fact = entry as LedgerFact
       if (filter === 'valid') {
-        return fact.valid_at_node && fact.status === 'active'
+        return fact.valid_at_node
       }
       if (filter === 'inferred') return fact.confidence === 'inferred'
       if (filter === 'superseded') return fact.status === 'superseded'
     } else if (tab === 'relation') {
       const relation = entry as LedgerRelation
       if (filter === 'valid') {
-        return relation.valid_at_node && relation.status === 'active'
+        return relation.valid_at_node
       }
       if (filter === 'facade') return relation.facade
     } else if (filter !== 'all') {
@@ -287,6 +287,24 @@ export function LedgerPage() {
   const selected = entries.find((entry) => entry.id === selectedId) ?? null
   const nodes = treeQuery.data?.nodes ?? []
   const unsyncedJobs = syncJobsQuery.data?.jobs ?? []
+  const pendingReviews = ledgerQuery.data?.pending_review ?? []
+
+  async function confirmPending(kind: LedgerKind, id: string, global: boolean) {
+    const scope = global ? '全局（所有章节）' : '当前章节及其后续支线'
+    if (!window.confirm(`你正在由作者重新认领旧台账，确认其在${scope}有效吗？原始待核记录会保留。`)) return
+    setError(null)
+    setMessage(null)
+    try {
+      await resolveLedger.mutateAsync({
+        kind, id,
+        action: global ? 'confirm_origin_global' : 'confirm_origin_here',
+        node_id: global ? undefined : (activeNodeId ?? undefined),
+      })
+      setMessage('已确认生效范围，原始历史记录已保留。')
+    } catch (caught) {
+      setError(readableError(caught, '来源确认失败，请先核对关联章节'))
+    }
+  }
 
   async function handleRetrySyncJob(job: LedgerSyncJob) {
     setError(null)
@@ -373,7 +391,7 @@ export function LedgerPage() {
           ? JSON.parse(draft.known_by_text)
           : {}
         if (!known || typeof known !== 'object' || Array.isArray(known)) {
-          throw new Error('知情状态必须是 JSON 对象')
+          throw new Error('知情状态必须是 JSON 对象；值可为 true、false 或 partial（部分知情）')
         }
         data = {
           a_name: draft.a_name.trim(),
@@ -423,8 +441,9 @@ export function LedgerPage() {
     try {
       const reason =
         action === 'defer'
-          ? window.prompt('这次评估未回收的原因？（可留空）') ?? undefined
+          ? window.prompt('这次评估未回收的原因？（可留空）')
           : undefined
+      if (reason === null) return
       await resolveLedger.mutateAsync({
         kind: tab,
         id: selected.id,
@@ -492,6 +511,37 @@ export function LedgerPage() {
 
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {message ? <Callout>{message}</Callout> : null}
+
+      {pendingReviews.length > 0 ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">旧台账待核（{pendingReviews.length}）</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            <p className="text-sm text-muted-foreground">原始资料已保留，但历史来源不明确，不会进入写作。只有核实生效范围后才认领。</p>
+            {pendingReviews.map((entry) => (
+              <div key={`${entry.kind}:${entry.id}`} className="rounded-md border px-3 py-2">
+                <div className="text-sm font-medium">{TAB_META[entry.kind]}｜{entry.summary}</div>
+                <div className="text-xs text-muted-foreground">待核原因：{({
+                  legacy_ambiguous_author_scope: '原作者条目缺失可证明的生效章节',
+                  legacy_unknown_origin: '缺失历史来源',
+                  legacy_unverified_manuscript: '旧正文版本无法核实',
+                  legacy_invalid_reference: '关联章节不存在或不属于本项目',
+                  legacy_cross_branch: '关联章节跨越支线',
+                } as Record<string, string>)[entry.reason] ?? entry.reason}</div>
+                {entry.can_confirm ? (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" disabled={!activeNodeId || resolveLedger.isPending}
+                      onClick={() => void confirmPending(entry.kind, entry.id, false)}>确认从当前章生效</Button>
+                    <Button size="sm" variant="outline" disabled={resolveLedger.isPending}
+                      onClick={() => void confirmPending(entry.kind, entry.id, true)}>确认全局有效</Button>
+                  </div>
+                ) : <p className="text-xs text-muted-foreground">关联或历史状态有歧义，请核对后手动补录，不自动恢复。</p>}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      ) : null}
 
       {unsyncedJobs.length > 0 ? (
         <Card>
@@ -763,10 +813,10 @@ function FactSummary({ fact }: { fact: LedgerFact }) {
         {fact.confidence === 'inferred' ? (
           <Badge variant="outline">推断</Badge>
         ) : null}
-        {fact.status === 'superseded' ? (
+        {fact.valid_at_node ? (
+          <Badge variant="secondary">{fact.status==='superseded'?'该章有效 · 后文已更新':'有效'}</Badge>
+        ) : fact.status === 'superseded' ? (
           <Badge variant="secondary">已覆盖</Badge>
-        ) : fact.valid_at_node ? (
-          <Badge variant="secondary">有效</Badge>
         ) : (
           <Badge variant="outline">当前无效</Badge>
         )}
@@ -784,6 +834,7 @@ function RelationSummary({ relation }: { relation: LedgerRelation }) {
           {relation.a_name} → {relation.b_name}
         </span>
         {relation.facade ? <Badge>演戏中</Badge> : null}
+        {relation.valid_at_node && relation.status==='superseded'?<Badge variant="secondary">该章有效 · 后文已更新</Badge>:null}
       </div>
       <p className="truncate text-xs text-muted-foreground">
         {relation.surface || '表面未填'}｜{relation.true_relation || '真实未填'}
@@ -1002,7 +1053,7 @@ function RelationForm({ draft, update, nodes }: FormProps) {
           rows={4}
           value={draft.known_by_text}
           onChange={(event) => update('known_by_text', event.target.value)}
-          placeholder={'{"读者": true, "林默": false}'}
+          placeholder={'{"读者": true, "林默": "partial", "苏眠": false}'}
         />
       </div>
       <div className="space-y-2">

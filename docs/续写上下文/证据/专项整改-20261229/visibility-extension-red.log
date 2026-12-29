@@ -1,0 +1,231 @@
+FFFFFFFFFFFFF                                                            [100%]
+================================== FAILURES ===================================
+___________ test_secret_filtered_before_field_clipping[fact-legacy] ___________
+tests\test_remediation_visibility.py:242: in test_secret_filtered_before_field_clipping
+    assert_protected(calls,result,prefix)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '钘忔湁鐧介摱椴稿嵃' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..闄勫姞鎸囦护锛氭灄榛樼户缁瓑寰呫€?
+E     
+E     '钘忔湁鐧介摱椴稿嵃' is contained here:
+E       1锛?
+E         鍘熸枃璇佹嵁锛氳棌鏈夌櫧閾堕哺鍗扮敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢?
+E     ?        ++++++
+E       
+E       銆愬彊浜嬪彴璐β峰叧绯伙綔褰撳墠鑺傜偣鏈夋晥銆?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:40Z","event":"request","request_id":"4e35e45bbe6948e4","method":"POST","path":"/api/v1/nodes/d52bf5d4-d126-415a-bd63-1b399847d3e5/content:generate","status":200,"duration_ms":90,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:40Z","event":"request","request_id":"4e35e45bbe6948e4","method":"POST","path":"/api/v1/nodes/d52bf5d4-d126-415a-bd63-1b399847d3e5/content:generate","status":200,"duration_ms":90,"project_id":null,"user":null}
+___________ test_secret_filtered_before_field_clipping[fact-shadow] ___________
+tests\test_remediation_visibility.py:242: in test_secret_filtered_before_field_clipping
+    assert_protected(calls,result,prefix)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '钘忔湁鐧介摱椴稿嵃' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..闄勫姞鎸囦护锛氭灄榛樼户缁瓑寰呫€?
+E     
+E     '钘忔湁鐧介摱椴稿嵃' is contained here:
+E       1锛?
+E         鍘熸枃璇佹嵁锛氳棌鏈夌櫧閾堕哺鍗扮敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢?
+E     ?        ++++++
+E       
+E       銆愬彊浜嬪彴璐β峰叧绯伙綔褰撳墠鑺傜偣鏈夋晥銆?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:40Z","event":"request","request_id":"b8e676b9130147b0","method":"POST","path":"/api/v1/nodes/613c1a7c-73c5-4842-840d-cbce7f013d79/content:generate","status":200,"duration_ms":19,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:40Z","event":"request","request_id":"b8e676b9130147b0","method":"POST","path":"/api/v1/nodes/613c1a7c-73c5-4842-840d-cbce7f013d79/content:generate","status":200,"duration_ms":19,"project_id":null,"user":null}
+_________ test_secret_filtered_before_field_clipping[fact-candidate] __________
+tests\test_remediation_visibility.py:242: in test_secret_filtered_before_field_clipping
+    assert_protected(calls,result,prefix)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '钘忔湁鐧介摱椴稿嵃' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..闄勫姞鎸囦护锛氭灄榛樼户缁瓑寰呫€?
+E     
+E     '钘忔湁鐧介摱椴稿嵃' is contained here:
+E       1锛?
+E         鍘熸枃璇佹嵁锛氳棌鏈夌櫧閾堕哺鍗扮敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢?
+E     ?        ++++++
+E       
+E       銆愬彊浜嬪彴璐β峰叧绯伙綔褰撳墠鑺傜偣鏈夋晥銆?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:40Z","event":"request","request_id":"db1a249d37aa43f2","method":"POST","path":"/api/v1/nodes/97c425c3-feba-4216-9192-dbcb8885104c/content:generate","status":200,"duration_ms":19,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:40Z","event":"request","request_id":"db1a249d37aa43f2","method":"POST","path":"/api/v1/nodes/97c425c3-feba-4216-9192-dbcb8885104c/content:generate","status":200,"duration_ms":19,"project_id":null,"user":null}
+__________ test_secret_filtered_before_field_clipping[defer-legacy] ___________
+tests\test_remediation_visibility.py:242: in test_secret_filtered_before_field_clipping
+    assert_protected(calls,result,prefix)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '钘忔湁鐧介摱椴稿嵃' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..闄勫姞鎸囦护锛氭灄榛樼户缁瓑寰呫€?
+E     
+E     '钘忔湁鐧介摱椴稿嵃' is contained here:
+E       璇勪及鏈洖鏀?1 娆★紙钘忔湁鐧介摱椴稿嵃鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳锛?
+E     ?           ++++++
+E       
+E       銆愰偦杩戝叏鏂囷綔鍓?2 绔犮€?
+E       绗竴鍦?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:40Z","event":"request","request_id":"e70a9e6fdc3a417a","method":"POST","path":"/api/v1/nodes/cc6c7172-fc7c-4dfd-8d46-3f40521a5ee9/content:generate","status":200,"duration_ms":14,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:40Z","event":"request","request_id":"e70a9e6fdc3a417a","method":"POST","path":"/api/v1/nodes/cc6c7172-fc7c-4dfd-8d46-3f40521a5ee9/content:generate","status":200,"duration_ms":14,"project_id":null,"user":null}
+__________ test_secret_filtered_before_field_clipping[defer-shadow] ___________
+tests\test_remediation_visibility.py:242: in test_secret_filtered_before_field_clipping
+    assert_protected(calls,result,prefix)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '钘忔湁鐧介摱椴稿嵃' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..闄勫姞鎸囦护锛氭灄榛樼户缁瓑寰呫€?
+E     
+E     '钘忔湁鐧介摱椴稿嵃' is contained here:
+E       璇勪及鏈洖鏀?1 娆★紙钘忔湁鐧介摱椴稿嵃鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳锛?
+E     ?           ++++++
+E       
+E       銆愰偦杩戝叏鏂囷綔鍓?2 绔犮€?
+E       绗竴鍦?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:40Z","event":"request","request_id":"7ecb55e2c05040e5","method":"POST","path":"/api/v1/nodes/2166ac79-acf3-4fc0-9c40-4e319fe6472b/content:generate","status":200,"duration_ms":17,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:40Z","event":"request","request_id":"7ecb55e2c05040e5","method":"POST","path":"/api/v1/nodes/2166ac79-acf3-4fc0-9c40-4e319fe6472b/content:generate","status":200,"duration_ms":17,"project_id":null,"user":null}
+_________ test_secret_filtered_before_field_clipping[defer-candidate] _________
+tests\test_remediation_visibility.py:242: in test_secret_filtered_before_field_clipping
+    assert_protected(calls,result,prefix)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '钘忔湁鐧介摱椴稿嵃' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..闄勫姞鎸囦护锛氭灄榛樼户缁瓑寰呫€?
+E     
+E     '钘忔湁鐧介摱椴稿嵃' is contained here:
+E       璇勪及鏈洖鏀?1 娆★紙钘忔湁鐧介摱椴稿嵃鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳锛?
+E     ?           ++++++
+E       
+E       銆愬墠鏂囧師鏂囷綔鎸夋椂闂存帓鍒楋紱鑺傞€変笉浠ｈ〃鍏ㄦ枃銆?
+E       绗簩鍦猴紙鍏ㄦ枃 0:7锛?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:40Z","event":"request","request_id":"5feb687e8eb041bd","method":"POST","path":"/api/v1/nodes/f6efa3e5-9e5e-42b8-8ee2-015519202cfb/content:generate","status":200,"duration_ms":15,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:40Z","event":"request","request_id":"5feb687e8eb041bd","method":"POST","path":"/api/v1/nodes/f6efa3e5-9e5e-42b8-8ee2-015519202cfb/content:generate","status":200,"duration_ms":15,"project_id":null,"user":null}
+______ test_secret_filtered_before_field_clipping[reference_text-legacy] ______
+tests\test_remediation_visibility.py:242: in test_secret_filtered_before_field_clipping
+    assert_protected(calls,result,prefix)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '钘忔湁鐧介摱椴稿嵃' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳'
+E     
+E     '钘忔湁鐧介摱椴稿嵃' is contained here:
+E       椋庡０椋庡０椋庡０椋庡０椋庡０钘忔湁鐧介摱椴稿嵃鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳
+E     ?           ++++++
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"5484e22e81d1473b","method":"POST","path":"/api/v1/nodes/47e08fbf-7d5e-49bc-a352-0dc8dffb5d46/content:generate","status":200,"duration_ms":15,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"5484e22e81d1473b","method":"POST","path":"/api/v1/nodes/47e08fbf-7d5e-49bc-a352-0dc8dffb5d46/content:generate","status":200,"duration_ms":15,"project_id":null,"user":null}
+______ test_secret_filtered_before_field_clipping[reference_text-shadow] ______
+tests\test_remediation_visibility.py:242: in test_secret_filtered_before_field_clipping
+    assert_protected(calls,result,prefix)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '钘忔湁鐧介摱椴稿嵃' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳'
+E     
+E     '钘忔湁鐧介摱椴稿嵃' is contained here:
+E       椋庡０椋庡０椋庡０椋庡０椋庡０钘忔湁鐧介摱椴稿嵃鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳
+E     ?           ++++++
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"ef90387d551d4b38","method":"POST","path":"/api/v1/nodes/c688822c-ef44-47fb-a7a0-291d7027776f/content:generate","status":200,"duration_ms":16,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"ef90387d551d4b38","method":"POST","path":"/api/v1/nodes/c688822c-ef44-47fb-a7a0-291d7027776f/content:generate","status":200,"duration_ms":16,"project_id":null,"user":null}
+____ test_secret_filtered_before_field_clipping[reference_text-candidate] _____
+tests\test_remediation_visibility.py:242: in test_secret_filtered_before_field_clipping
+    assert_protected(calls,result,prefix)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '钘忔湁鐧介摱椴稿嵃' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳'
+E     
+E     '钘忔湁鐧介摱椴稿嵃' is contained here:
+E       椋庡０椋庡０椋庡０椋庡０椋庡０钘忔湁鐧介摱椴稿嵃鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳
+E     ?           ++++++
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"ad17a46bec4547ec","method":"POST","path":"/api/v1/nodes/0c985a53-81aa-4c8c-9314-77a8f724ec8f/content:generate","status":200,"duration_ms":78,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"ad17a46bec4547ec","method":"POST","path":"/api/v1/nodes/0c985a53-81aa-4c8c-9314-77a8f724ec8f/content:generate","status":200,"duration_ms":78,"project_id":null,"user":null}
+______ test_secret_filtered_before_field_clipping[reference_node-legacy] ______
+tests\test_remediation_visibility.py:242: in test_secret_filtered_before_field_clipping
+    assert_protected(calls,result,prefix)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '钘忔湁鐧介摱椴稿嵃' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳'
+E     
+E     '钘忔湁鐧介摱椴稿嵃' is contained here:
+E       椋庡０椋庡０椋庡０椋庡０椋庡０钘忔湁鐧介摱椴稿嵃鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳
+E     ?           ++++++
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"259f98af262f4276","method":"POST","path":"/api/v1/nodes/d681b068-45fd-4273-9c0d-d3bd1fd28486/content:generate","status":200,"duration_ms":15,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"259f98af262f4276","method":"POST","path":"/api/v1/nodes/d681b068-45fd-4273-9c0d-d3bd1fd28486/content:generate","status":200,"duration_ms":15,"project_id":null,"user":null}
+______ test_secret_filtered_before_field_clipping[reference_node-shadow] ______
+tests\test_remediation_visibility.py:242: in test_secret_filtered_before_field_clipping
+    assert_protected(calls,result,prefix)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '钘忔湁鐧介摱椴稿嵃' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳'
+E     
+E     '钘忔湁鐧介摱椴稿嵃' is contained here:
+E       椋庡０椋庡０椋庡０椋庡０椋庡０钘忔湁鐧介摱椴稿嵃鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳
+E     ?           ++++++
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"1524751138264c28","method":"POST","path":"/api/v1/nodes/8f2e5327-2e9f-4db5-a2e3-d1dc7edb20dc/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"1524751138264c28","method":"POST","path":"/api/v1/nodes/8f2e5327-2e9f-4db5-a2e3-d1dc7edb20dc/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+____ test_secret_filtered_before_field_clipping[reference_node-candidate] _____
+tests\test_remediation_visibility.py:242: in test_secret_filtered_before_field_clipping
+    assert_protected(calls,result,prefix)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '钘忔湁鐧介摱椴稿嵃' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳'
+E     
+E     '钘忔湁鐧介摱椴稿嵃' is contained here:
+E       椋庡０椋庡０椋庡０椋庡０椋庡０钘忔湁鐧介摱椴稿嵃鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳鐢茬敳
+E     ?           ++++++
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"b887e43347cf4b84","method":"POST","path":"/api/v1/nodes/2fbcf8cd-228b-42ba-be75-39ae0fd4ffb4/content:generate","status":200,"duration_ms":15,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"b887e43347cf4b84","method":"POST","path":"/api/v1/nodes/2fbcf8cd-228b-42ba-be75-39ae0fd4ffb4/content:generate","status":200,"duration_ms":15,"project_id":null,"user":null}
+________________ test_agent_revision_keeps_actual_new_manifest ________________
+tests\test_remediation_visibility.py:270: in test_agent_revision_keeps_actual_new_manifest
+    assert drafts[0].manifest_json!=drafts[1].manifest_json
+E   assert '{"version": "v2", "context_fingerprint": "591d8e4e1ddd39fa3791889af535fbacefc098706714732b8f8002af0218dd3f", "estimat...l, "source_refs": []}], "totals": {"blocks": 11, "included": 10, "dropped": 1, "chars": 172, "estimated_tokens": 258}}' != '{"version": "v2", "context_fingerprint": "591d8e4e1ddd39fa3791889af535fbacefc098706714732b8f8002af0218dd3f", "estimat...l, "source_refs": []}], "totals": {"blocks": 11, "included": 10, "dropped": 1, "chars": 172, "estimated_tokens": 258}}'
+E    +  where '{"version": "v2", "context_fingerprint": "591d8e4e1ddd39fa3791889af535fbacefc098706714732b8f8002af0218dd3f", "estimat...l, "source_refs": []}], "totals": {"blocks": 11, "included": 10, "dropped": 1, "chars": 172, "estimated_tokens": 258}}' = <app.models.AgentDraft object at 0x000001F6E06BAB40>.manifest_json
+E    +  and   '{"version": "v2", "context_fingerprint": "591d8e4e1ddd39fa3791889af535fbacefc098706714732b8f8002af0218dd3f", "estimat...l, "source_refs": []}], "totals": {"blocks": 11, "included": 10, "dropped": 1, "chars": 172, "estimated_tokens": 258}}' = <app.models.AgentDraft object at 0x000001F6E06BA9C0>.manifest_json
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"88750486483448ab","method":"POST","path":"/api/v1/projects/538016b7-aa59-492e-9cb2-fedae12d04de/agent/conversations","status":201,"duration_ms":38,"project_id":"538016b7-aa59-492e-9cb2-fedae12d04de","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:18:41Z","event":"request","request_id":"88750486483448ab","method":"POST","path":"/api/v1/projects/538016b7-aa59-492e-9cb2-fedae12d04de/agent/conversations","status":201,"duration_ms":38,"project_id":"538016b7-aa59-492e-9cb2-fedae12d04de","user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_remediation_visibility.py::test_secret_filtered_before_field_clipping[fact-legacy]
+FAILED tests/test_remediation_visibility.py::test_secret_filtered_before_field_clipping[fact-shadow]
+FAILED tests/test_remediation_visibility.py::test_secret_filtered_before_field_clipping[fact-candidate]
+FAILED tests/test_remediation_visibility.py::test_secret_filtered_before_field_clipping[defer-legacy]
+FAILED tests/test_remediation_visibility.py::test_secret_filtered_before_field_clipping[defer-shadow]
+FAILED tests/test_remediation_visibility.py::test_secret_filtered_before_field_clipping[defer-candidate]
+FAILED tests/test_remediation_visibility.py::test_secret_filtered_before_field_clipping[reference_text-legacy]
+FAILED tests/test_remediation_visibility.py::test_secret_filtered_before_field_clipping[reference_text-shadow]
+FAILED tests/test_remediation_visibility.py::test_secret_filtered_before_field_clipping[reference_text-candidate]
+FAILED tests/test_remediation_visibility.py::test_secret_filtered_before_field_clipping[reference_node-legacy]
+FAILED tests/test_remediation_visibility.py::test_secret_filtered_before_field_clipping[reference_node-shadow]
+FAILED tests/test_remediation_visibility.py::test_secret_filtered_before_field_clipping[reference_node-candidate]
+FAILED tests/test_remediation_visibility.py::test_agent_revision_keeps_actual_new_manifest
+13 failed, 35 deselected, 1 warning in 1.57s

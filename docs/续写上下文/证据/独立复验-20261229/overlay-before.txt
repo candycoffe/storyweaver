@@ -1,0 +1,11 @@
+P06 legacy False 200 writer/audit old+new [(True, False)] [(True, False)]
+trace ['- 临时覆盖：小周｜location：琥珀渡口'] ['- 小周｜location：琥珀渡口']
+FP06 candidate False 200 writer/audit old+new [(True, False)] [(True, False)]
+trace ['- 临时覆盖：小周｜location：琥珀渡口'] ['- 小周｜location：琥珀渡口']
+FP06 legacy True 200 writer/audit old+new [(True, True)] [(True, False)]
+trace ['- 小周｜location：白鹭山庄（自节点2）', '- 临时事实：小周｜location：白鹭山庄', '- 临时覆盖：小周｜location：琥珀渡口'] ['- 小周｜location：琥珀渡口']
+.P06 candidate True 200 writer/audit old+new [(True, True)] [(True, False)]
+trace ['- 小周｜location：白鹭山庄（自节点2）', '- 临时事实：小周｜location：白鹭山庄', '- 临时覆盖：小周｜location：琥珀渡口'] ['- 小周｜location：琥珀渡口']
+FAILED tests/independent_overlay.py::test_audit_patch[False-legacy] - assert ...
+FAILED tests/independent_overlay.py::test_audit_patch[False-candidate] - asse...
+2 failed, 2 passed, 1 warning in 0.69s

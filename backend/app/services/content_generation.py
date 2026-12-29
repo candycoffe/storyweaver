@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.errors import AppError
 from app.llm import LLMService, build_provider
+from app.llm.continuation_limits import PreparedPrompt
 from app.llm.sanitize import sanitize_generated_content
 from app.llm.style_contract import style_hash
 from app.models import Project
@@ -58,6 +59,8 @@ def generate_once(
     )
 
     def call(max_tokens: int, note: str = ""):
+        from app.llm.continuation_limits import prepare_input
+        actual_user = prepare_input(settings, endpoint, system, user, note, max_tokens)
         provider = provider_factory(settings)
         try:
             service = LLMService(
@@ -74,7 +77,7 @@ def generate_once(
                 return service.generate_text_stream(
                     endpoint=endpoint,
                     system=system,
-                    user=user + note,
+                    user=actual_user,
                     temperature=temperature,
                     thinking=settings.content_thinking,
                     on_delta=on_delta,
@@ -83,7 +86,7 @@ def generate_once(
             return service.generate_text(
                 endpoint=endpoint,
                 system=system,
-                user=user + note,
+                user=actual_user,
                 temperature=temperature,
                 thinking=settings.content_thinking,
             )
@@ -93,26 +96,31 @@ def generate_once(
                 close()
 
     try:
-        result = call(settings.max_output_tokens)
-    except AppError as exc:
-        # 流式路径不重试截断：已经推给前端的内容无法撤回，重试会拼出两份开头。
-        if on_delta is not None or not retry_truncated or exc.code != "LLM_TRUNCATED":
-            raise
-        retry_max = min(
-            max(settings.max_output_tokens * 2, settings.max_output_tokens + 1000),
-            16000,
-        )
-        if retry_max <= settings.max_output_tokens:
-            raise
-        result = call(
-            retry_max,
-            "\n\n【上次输出被截断】请在本次输出上限内写完整正文；"
-            "可以压缩表达，但不要省略情节或收尾。",
-        )
+        try:
+            result = call(settings.max_output_tokens)
+        except AppError as exc:
+            # 流式路径不重试截断：已经推给前端的内容无法撤回，重试会拼出两份开头。
+            if on_delta is not None or not retry_truncated or exc.code != "LLM_TRUNCATED":
+                raise
+            retry_max = min(
+                max(settings.max_output_tokens * 2, settings.max_output_tokens + 1000),
+                16000,
+            )
+            if retry_max <= settings.max_output_tokens:
+                raise
+            result = call(
+                retry_max,
+                "\n\n【上次输出被截断】请在本次输出上限内写完整正文；"
+                "可以压缩表达，但不要省略情节或收尾。",
+            )
 
-    text = sanitize_generated_content(result.text)
-    if not text:
-        raise AppError(502, "LLM_EMPTY_RESPONSE", "模型返回空正文", True)
+        text = sanitize_generated_content(result.text)
+        if not text:
+            raise AppError(502, "LLM_EMPTY_RESPONSE", "模型返回空正文", True)
+    except Exception:
+        if isinstance(user,PreparedPrompt): user.restore()
+        raise
+    if isinstance(user,PreparedPrompt): user.keep()
     return GeneratedContent(
         text=text,
         meta=GenerationMeta(

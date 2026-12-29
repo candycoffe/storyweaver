@@ -578,7 +578,7 @@ export function NodeDetailPanel({
         {/* 12.14：所属大纲改完立刻保存，不经过下面的「保存修改」。 */}
         <NodeOutlineSelect projectId={projectId} node={node} />
 
-        {/* 3.3：节拍卡只规划、不驱动生成。 */}
+        {/* 计划中的节拍供起草参考。 */}
         <BeatCards projectId={projectId} nodeId={node.id} />
 
         {/* C2：章节摘要（派生内容，正文一变即过期）。 */}

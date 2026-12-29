@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useStorageScope } from '@/api/auth'
 
 import {
   clearDraft,
@@ -55,6 +56,12 @@ export function useNodeDraft({
   officialHash,
   enabled = true,
 }: UseNodeDraftOptions): NodeDraftState {
+  const verifiedScope = useStorageScope()
+  // Do not rebind a mounted editor containing the previous user's text to a
+  // different identity. After account switch the authenticated UI remounts.
+  const [boundScope,setBoundScope] = useState<string|null>(verifiedScope)
+  useEffect(() => { if (!boundScope && verifiedScope) setBoundScope(verifiedScope) },[boundScope,verifiedScope])
+  const scope = boundScope === verifiedScope ? boundScope : null
   const [draft, setDraft] = useState<DraftRecord | null>(null)
   const [otherTabs, setOtherTabs] = useState<DraftRecord[]>([])
   const [storageNotice, setStorageNotice] = useState<string | null>(null)
@@ -64,6 +71,7 @@ export function useNodeDraft({
   const [tabId] = useState(currentTabSessionId)
 
   const pendingRef = useRef<{
+    scope: string
     projectId: string
     nodeId: string
     content: string
@@ -79,7 +87,7 @@ export function useNodeDraft({
   useEffect(() => {
     let cancelled = false
     void (async () => {
-      if (!enabled || !nodeId) {
+      if (!scope || !enabled || !nodeId) {
         if (!cancelled) {
           setDraft(null)
           setOtherTabs([])
@@ -87,8 +95,8 @@ export function useNodeDraft({
         return
       }
       const [mine, others] = await Promise.all([
-        loadDraft(projectId, nodeId, tabId),
-        loadOtherTabDrafts(projectId, nodeId, tabId),
+        loadDraft(scope, projectId, nodeId, tabId),
+        loadOtherTabDrafts(scope, projectId, nodeId, tabId),
       ])
       if (cancelled) return
       setDraft(mine)
@@ -100,7 +108,7 @@ export function useNodeDraft({
     return () => {
       cancelled = true
     }
-  }, [projectId, nodeId, enabled, tick, tabId])
+  }, [scope, projectId, nodeId, enabled, tick, tabId])
 
   // 输入防抖写盘。
   //
@@ -108,7 +116,7 @@ export function useNodeDraft({
   // 里就会重跑 effect、重置计时器、再写一次——即使作者停手也会每 800ms
   // 无限写 IndexedDB。是否存在旧草稿改用 ref 判断。
   useEffect(() => {
-    if (!enabled || !nodeId) return
+    if (!scope || !enabled || !nodeId) return
     const official = officialContent ?? ''
     const matchesOfficial =
       content === official || content.trim() === official.trim()
@@ -127,13 +135,14 @@ export function useNodeDraft({
       if (draftIsStale) {
         hasDraftRef.current = false
         draftContentRef.current = null
-        void clearDraft(projectId, nodeId, tabId).then(() => {
+        void clearDraft(scope, projectId, nodeId, tabId).then(() => {
           setDraft(null)
         })
       }
       return
     }
     pendingRef.current = {
+      scope,
       projectId,
       nodeId,
       content,
@@ -144,6 +153,7 @@ export function useNodeDraft({
       const pending = pendingRef.current
       if (!pending) return
       void saveDraft({
+        scope: pending.scope,
         projectId: pending.projectId,
         nodeId: pending.nodeId,
         content: pending.content,
@@ -162,7 +172,7 @@ export function useNodeDraft({
       })
     }, AUTOSAVE_DEBOUNCE_MS)
     return () => window.clearTimeout(timer)
-  }, [content, enabled, nodeId, projectId, officialContent, officialHash, tabId])
+  }, [scope, content, enabled, nodeId, projectId, officialContent, officialHash, tabId])
 
   // 切换节点/卸载时补写最后一次输入，避免快速切换丢字。
   useEffect(() => {
@@ -171,6 +181,7 @@ export function useNodeDraft({
       pendingRef.current = null
       if (!pending) return
       void saveDraft({
+        scope: pending.scope,
         projectId: pending.projectId,
         nodeId: pending.nodeId,
         content: pending.content,
@@ -179,21 +190,21 @@ export function useNodeDraft({
         baseChars: pending.baseChars,
       })
     }
-  }, [nodeId, tabId])
+  }, [scope, projectId, nodeId, tabId])
 
   const clear = useCallback(async () => {
-    if (!nodeId) return
+    if (!scope || !nodeId) return
     pendingRef.current = null
     hasDraftRef.current = false
     draftContentRef.current = null
-    await clearDraft(projectId, nodeId, tabId)
+    await clearDraft(scope, projectId, nodeId, tabId)
     setDraft(null)
     setStorageNotice(null)
-  }, [projectId, nodeId, tabId])
+  }, [scope, projectId, nodeId, tabId])
 
   const refresh = useCallback(() => setTick((value) => value + 1), [])
 
-  return { draft, otherTabs, storageNotice, clear, refresh }
+  return { draft: scope && draft?.scope===scope ? draft : null, otherTabs: scope ? otherTabs.filter(row=>row.scope===scope) : [], storageNotice, clear, refresh }
 }
 
 /**
@@ -209,12 +220,13 @@ export function useDraftPrune(
   liveProjectIds: readonly string[] | null,
   liveNodeIdsByProject: Readonly<Record<string, readonly string[]>> | null,
 ): void {
+  const scope = useStorageScope()
   const done = useRef(false)
   useEffect(() => {
-    if (done.current) return
+    if (done.current || !scope) return
     if (!liveProjectIds || !liveNodeIdsByProject) return
     if (liveProjectIds.length === 0) return
     done.current = true
-    void pruneOrphanDrafts(liveProjectIds, liveNodeIdsByProject)
-  }, [liveProjectIds, liveNodeIdsByProject])
+    void pruneOrphanDrafts(scope, liveProjectIds, liveNodeIdsByProject)
+  }, [scope, liveProjectIds, liveNodeIdsByProject])
 }

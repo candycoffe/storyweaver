@@ -200,6 +200,33 @@ def test_generate_rejects_count_outside_three_to_five(client: TestClient) -> Non
         assert response.json()["error"]["code"] == "VALIDATION_ERROR"
 
 
+def test_quick_branch_does_not_switch_away_from_active_path(client: TestClient) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+    first = _create_node(client, project_id, parent_id=root["id"], title="当前章", summary="正文")
+    other = _create_node(client, project_id, parent_id=root["id"], title="另一章", summary="不要覆盖")
+    client.post(f"{NODES_URL}/{first['id']}/select")
+    generated = _generate(client, first["id"], count=1)
+    assert generated.status_code == 200, generated.text
+    candidate = generated.json()["candidates"][0]
+    client.post(f"{NODES_URL}/{other['id']}/select")
+    rejected = client.post(f"{NODES_URL}/{candidate['id']}/select?only_candidate=true")
+    assert rejected.status_code == 409, rejected.text
+    tree = _tree(client, project_id)
+    assert tree["active_node_id"] == other["id"]
+    assert candidate["id"] in {item["id"] for item in tree["nodes"]}
+    assert _generate(client, first["id"], count=1).status_code == 409
+
+
+def test_quick_branch_respects_ending(client: TestClient) -> None:
+    project_id = _create_project(client)
+    root = _root(client, project_id)
+    candidate = _generate(client, root["id"], count=1).json()["candidates"][0]
+    assert client.post(f"{NODES_URL}/{root['id']}/ending", json={"is_ending": True}).status_code == 200
+    assert client.post(f"{NODES_URL}/{candidate['id']}/select?only_candidate=true").status_code == 409
+    assert _tree(client, project_id)["active_node_id"] == root["id"]
+
+
 def test_generate_accepts_instruction_and_defaults_to_three(client: TestClient) -> None:
     project_id = _create_project(client)
     root = _root(client, project_id)

@@ -21,6 +21,7 @@ router = APIRouter(prefix="/projects", tags=["storyline"])
 @router.get("/{project_id}/storyline", response_model=StorylineRead)
 def get_storyline(
     project_id: str,
+    node_id: str | None = None,
     session: Session = Depends(get_db),
 ) -> StorylineRead:
     """当前分支的长篇故事线：路径、大纲覆盖、有效事实/关系、未回收伏笔。
@@ -30,4 +31,4 @@ def get_storyline(
     project = session.get(Project, project_id)
     if project is None:
         raise AppError(404, "PROJECT_NOT_FOUND", "项目不存在")
-    return build_storyline(session, project)
+    return build_storyline(session, project, node_id=node_id)

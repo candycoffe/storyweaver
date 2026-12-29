@@ -20,6 +20,7 @@ from app.config import get_settings
 from app.db import get_db
 from app.errors import AppError
 from app.llm import LLMService, build_provider
+from app.llm.generation_settings import apply_generation_settings
 from app.llm.inspirations import (
     PREMISE_MAX_OUTPUT_TOKENS,
     build_premise_draft_prompt,
@@ -190,6 +191,8 @@ def generate_premises(
         instruction=payload.instruction,
         avoid=avoid or None,
     )
+    # 灵感构思只看作者的选题边界和点子；不要把尚未采用的其他分支当事实。
+    user = apply_generation_settings(user, session, project, allowed_node_ids=set())
 
     settings = get_settings()
     with ai_cancel.track(payload.request_id):
@@ -260,6 +263,7 @@ def draft_from_premise(
         cost=payload.cost,
         cards=cards,
     )
+    user = apply_generation_settings(user, session, project, allowed_node_ids=set())
 
     settings = get_settings()
     with ai_cancel.track(payload.request_id):

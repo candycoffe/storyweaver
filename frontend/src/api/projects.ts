@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { apiFetch } from './http'
+import {useStorageScope} from './auth'
+import {clearConfirmedProjectDrafts} from '@/lib/draft-store'
 import type { Project, ProjectCreate, ProjectList, ProjectUpdate } from './types'
 
 // 用独立子键，避免失效项目列表时把 ['projects', id, ...] 的树/详情一起打中。
@@ -75,14 +77,15 @@ export function useCreateProject() {
 interface UpdateProjectVariables {
   projectId: string
   payload: ProjectUpdate
+  expectedRevision?: string
 }
 
 export function useUpdateProject() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: ({ projectId, payload }: UpdateProjectVariables) =>
-      apiFetch<Project>(`/projects/${projectId}`, {
+    mutationFn: ({ projectId, payload, expectedRevision }: UpdateProjectVariables) =>
+      apiFetch<Project>(`/projects/${projectId}${expectedRevision ? `?expected_revision=${encodeURIComponent(expectedRevision)}` : ''}`, {
         method: 'PATCH',
         body: JSON.stringify(payload),
       }),
@@ -94,12 +97,14 @@ export function useUpdateProject() {
 }
 
 export function useDeleteProject() {
+  const scope=useStorageScope()
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: (projectId: string) =>
       apiFetch<void>(`/projects/${projectId}`, { method: 'DELETE' }),
-    onSuccess: (_data, projectId) => {
+    onSuccess: async (_data, projectId) => {
+      await clearConfirmedProjectDrafts(scope,projectId)
       queryClient.removeQueries({ queryKey: projectQueryKey(projectId) })
       void queryClient.invalidateQueries({ queryKey: projectListQueryKey })
     },

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { useGenerationSettingsOverride } from '@/lib/generation-settings'
+import { useTakeGenerationSettings } from '@/lib/generation-settings'
 
 import { apiFetch } from './http'
 import { shotChecksQueryKey, shotsQueryKey } from './shots'
@@ -55,6 +55,7 @@ interface UpdateVariables {
 }
 
 export function useUpdateSettingItem(projectId: string) {
+  const queryClient = useQueryClient()
   const invalidate = useInvalidateSettings(projectId)
   return useMutation({
     mutationFn: ({ itemId, payload }: UpdateVariables) =>
@@ -62,7 +63,11 @@ export function useUpdateSettingItem(projectId: string) {
         method: 'PATCH',
         body: JSON.stringify(payload),
       }),
-    onSuccess: invalidate,
+    onSuccess: (item) => {
+      queryClient.setQueryData<SettingItemList>(settingsQueryKey(projectId), (old) =>
+        old ? { ...old, items: old.items.map((current) => current.id === item.id ? item : current) } : old)
+      invalidate()
+    },
   })
 }
 
@@ -108,24 +113,55 @@ export function useDeleteSettingReference(projectId: string) {
   })
 }
 
+export type SettingAIField = 'description' | 'appearance' | 'outfit' | 'three_view_prompt' | 'traits' | 'view_prompts' | 'tags'
+export type SettingAIFields = Partial<Pick<SettingItem, SettingAIField>>
+
+export type SettingPreview = SettingGenerate & {
+  preview: true
+  base_item: SettingItem
+  base_fingerprint: string
+}
+export interface SettingApplyResult {
+  item: SettingItem
+  fingerprint: string
+  previous_fields: SettingAIFields
+}
+
 interface GenerateVariables {
   itemId: string
   instruction?: string
 }
 
-export function useGenerateSettingItem(projectId: string) {
-  const invalidate = useInvalidateSettings(projectId)
-  const settings = useGenerationSettingsOverride()
+export function useGenerateSettingItem(_projectId: string) {
+  const takeSettings = useTakeGenerationSettings()
   return useMutation({
     mutationFn: ({ itemId, instruction }: GenerateVariables) =>
-      apiFetch<SettingGenerate>(`/setting-items/${itemId}/generate`, {
+      apiFetch<SettingPreview>(`/setting-items/${itemId}/generate`, {
         method: 'POST',
         body: JSON.stringify({
           instruction: instruction?.trim() || null,
-          settings,
+          preview: true,
+          settings: takeSettings(),
         }),
       }),
-    onSuccess: invalidate,
+  })
+}
+
+export function useApplySettingPreview(projectId: string) {
+  const queryClient = useQueryClient()
+  const invalidate = useInvalidateSettings(projectId)
+  return useMutation({
+    mutationFn: ({ itemId, fingerprint, fields, undo = false }: {
+      itemId: string; fingerprint: string; fields: SettingAIFields; undo?: boolean
+    }) => apiFetch<SettingApplyResult>(`/setting-items/${itemId}/apply-preview`, {
+      method: 'POST',
+      body: JSON.stringify({ base_fingerprint: fingerprint, fields, undo }),
+    }),
+    onSuccess: (result) => {
+      queryClient.setQueryData<SettingItemList>(settingsQueryKey(projectId), (old) =>
+        old ? { ...old, items: old.items.map((item) => item.id === result.item.id ? result.item : item) } : old)
+      invalidate()
+    },
   })
 }
 
@@ -154,12 +190,12 @@ export function useUploadSettingReference(projectId: string) {
  * `staleTime: 0`：候选是台账的投影，每次打开都该看到最新状态，
  * 而不是上次打开时的残留。
  */
-export function useSettingCandidates(projectId: string, enabled = true) {
+export function useSettingCandidates(projectId: string, enabled = true, activePathOnly = false) {
   return useQuery({
-    queryKey: settingCandidatesQueryKey(projectId),
+    queryKey: [...settingCandidatesQueryKey(projectId), activePathOnly ? 'active' : 'all'],
     queryFn: () =>
       apiFetch<SettingCandidateList>(
-        `/projects/${projectId}/setting-items:derive`,
+        `/projects/${projectId}/setting-items:derive${activePathOnly ? '?active_path_only=true' : ''}`,
       ),
     enabled,
     retry: false,

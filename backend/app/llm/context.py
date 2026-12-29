@@ -7,11 +7,11 @@ import re
 from dataclasses import replace
 from typing import Any
 
+from app.llm.continuation_visibility import Visibility
 from app.llm.length_target import DEFAULT_RANGES
 from app.llm.style_contract import (
     audit_text,
     compile_style_contract,
-    narration_person_rule,
     relax_contract,
     relaxed_rule_labels,
     render_contract,
@@ -187,16 +187,18 @@ def build_style_cards_prompt(
     else:
         shape = f'{{"writing": {writing_shape}, "visual": {visual_shape}}}'
 
+    active_cards = []
+    if kind in {"writing", "both"}:
+        active_cards.append("文风卡：\n" + _style_context_block(writing_context, writing, include_sample=True))
+    if kind in {"visual", "both"}:
+        active_cards.append("画风卡：\n" + _style_context_block(visual_context, visual, include_sample=False))
     user = f"""项目标题：{project.title}
 灵感：{project.inspiration or '（未填写）'}
 主旨：{project.theme or '（未填写）'}
 故事圣经（只用于提炼文笔/视觉特征，禁止复制人物、剧情、怪物规则、世界观、主题）：
 {_json_block(bible)}
 用户当前正在编辑的风格卡（优先参考；presets 是已选内置预设，custom_presets 是自定义预设）：
-文风卡：
-{_style_context_block(writing_context, writing, include_sample=True)}
-画风卡：
-{_style_context_block(visual_context, visual, include_sample=False)}
+{chr(10).join(active_cards)}
 附加指令：{instruction or '（无）'}
 
 只生成 {kind} 范围的内容，输出 JSON 形状：
@@ -247,7 +249,10 @@ def build_content_prompt(
     omit_source: bool = False,
     granularity: str | None = None,
     include_style_contract: bool = True,
+    story_context: str | None = None,
+    path_context: str | None = None,
     length_hint: tuple[int, int] | None = None,
+    visibility: Visibility | None = None,
 ) -> tuple[str, str]:
     """正文起草/润色提示词：合同在 system，事实/路径/方向/任务在 user，末尾复述。
 
@@ -256,7 +261,7 @@ def build_content_prompt(
     `granularity` 覆盖文风卡的叙述粒度（summary/scene/mixed），只影响起草。
     """
     action = "润色" if mode == "polish" else "起草"
-    contract = compile_style_contract(project)
+    contract = compile_style_contract(project, visibility=visibility)
     active_contract = relax_contract(contract, relaxed_rule_ids)
     effective_granularity = granularity or contract.granularity
     if mode != "polish" and effective_granularity != active_contract.granularity:
@@ -327,7 +332,7 @@ def build_content_prompt(
         else:
             task = """【本次任务】
 请把当前节点写成一个完整场景，目标 1000–1800 字。按 2–4 个节拍展开：
-进入场景 → 目标/阻碍 → 转折/代价 → 结尾钩子。必须写出“本节点事件链”的每个节拍，
+根据人物当下的处境、动机和已知信息安排动作与对白，不强求反转或悬念。必须写出“本节点事件链”的每个节拍，
 结尾落在“结束时状态变化”上。可以写与冲突、人物、氛围直接相关的动作/对白/感官细节，
 但不要为了长度补充洗漱、吃饭、通勤等无关过程；不要新增事件链之外的关键事件、
 人物或物件；不要自行收尾整条故事，除非当前节点已标记结尾。不要输出标题。"""
@@ -344,6 +349,7 @@ def build_content_prompt(
             "不要新增“本节点事件链”",
         )
     if mode != "polish":
+        task += "\n让读者从人物的选择或具体变化感受本章作用。前文仅供承接，不重复叙述已经写过的情节。"
         default_low, default_high = DEFAULT_RANGES.get(
             effective_granularity, DEFAULT_RANGES["scene"]
         )
@@ -356,7 +362,7 @@ def build_content_prompt(
         task = _apply_length_target(task, length_text)
 
     summary_note = ""
-    if "第三" in active_contract.narrative_voice and re.search(
+    if include_style_contract and "第三" in active_contract.narrative_voice and re.search(
         r"我(?:们)?", node.summary
     ):
         summary_note = "（摘要人称混用；正文统一按第三人称写）"
@@ -373,7 +379,7 @@ def build_content_prompt(
 
 """
     exception_block = ""
-    if relaxed_labels:
+    if include_style_contract and relaxed_labels:
         exception_block = (
             "【本次例外】用户明确放宽以下规则："
             + "、".join(relaxed_labels)
@@ -399,9 +405,9 @@ def build_content_prompt(
         )
     user = f"""{direction_block}{exception_block}{task}
 
-{render_story_facts(project)}
+{render_story_facts(project) if story_context is None else story_context}
 
-{render_path_facts(active_path, node.id)}
+{render_path_facts(active_path, node.id) if path_context is None else path_context}
 
 {extra_section}【当前节点】
 标题：{node.title}
@@ -542,7 +548,8 @@ def build_content_directions_prompt(
         render_story_facts(project),
     ]
     if active_path:
-        parts.append(render_path_facts(active_path, node.id))
+        end = next((i + 1 for i, item in enumerate(active_path) if item.id == node.id), 0)
+        parts.append(render_path_facts(active_path[:end], node.id))
     parts.append(ledger_block.strip() or "【叙事台账】\n（暂无台账）")
     if settings_block.strip():
         parts.append(settings_block.strip())
@@ -562,6 +569,7 @@ def build_setting_prompt(
     project: Project,
     item: SettingItem,
     instruction: str | None = None,
+    evidence: str = "",
 ) -> tuple[str, str]:
     """人物/场景/道具设定提示词（设计说明 2.3 / 第 7 节）。输出 JSON。"""
     type_label = {"character": "人物", "scene": "场景", "prop": "道具"}[item.type]
@@ -598,8 +606,11 @@ def build_setting_prompt(
         "只写画面里看得见的东西；人物身世、性格、动机、人物关系属于故事事实，"
         "不要写进本卡。只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
     )
+    bible = load_json(project.story_bible_json) or {}
+    facts = {key: bible[key] for key in ("world", "characters", "rules") if bible.get(key)}
     user = f"""项目标题：{project.title}
-故事事实（人物是谁、发生过什么以这里为准；本卡只负责长相）：{_json_block(load_json(project.story_bible_json))}
+故事背景：{_json_block(facts)}
+{evidence}
 画风卡：
 {_visual_block(project)}
 
@@ -611,12 +622,13 @@ def build_setting_prompt(
 已有特征：{_json_block(existing_traits)}
 已有视角提示词：{_json_block(existing_views)}
 已有标签：{item.tags_json or '（无）'}
+本卡连戏锁（原样保留）：{_json_block(_lock_words(item))}
 附加指令：{instruction or '（无）'}
 
 输出 JSON 形状：
 {shape}
 要求：中文；写具体、可直接用于生图；强调角色/场景一致性；
-不要引入与故事事实冲突的关键设定；
+按作者已有设定和原文补齐细节，不要用暂时的场景变化改掉固定特征；
 description 只写画面可见特征，不要写人物小传、身世或关系。"""
     return system, user
 
@@ -814,28 +826,27 @@ def build_narration_prompt(
     instruction: str | None = None,
 ) -> tuple[str, str]:
     """把节点正文改写为口语旁白（设计说明 2.4 / 第 7 节）。"""
+    from app.llm.shot_context import narration_source
+
     system = (
         "你是中文短片旁白编剧。把文学正文改写成自然、可朗读的口语旁白。"
         "只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
     )
     node_title = node.title if node else "（未关联节点）"
-    node_summary = node.summary if node else (shot.narration or "（无摘要）")
-    node_content = node.content if node else shot.narration
     contract = compile_style_contract(project)
     user = f"""项目标题：{project.title}
-故事圣经：{_json_block(load_json(project.story_bible_json))}
 
 {render_contract(contract, mode='narration')}
 
 节点标题：{node_title}
-节点摘要：{node_summary}
-节点正文：{(node_content or '（无正文，使用摘要）')[:1200]}
+正文依据（节选，仅供核对）：{narration_source(node, shot)}
 镜头画面：{shot.visual_description or '（未填写）'}
 镜头氛围：{shot.mood or '（未填写）'}
+待改旁白：{shot.narration or '（按画面补写）'}
 附加指令：{instruction or '（无）'}
 
 输出 JSON：{{"narration": "口语旁白"}}
-要求：{narration_person_rule(contract)}"""
+只写本镜，保留原意，正文中的后续情节不要提前讲。"""
     return system, user
 
 
@@ -854,8 +865,7 @@ def build_opening_candidates_prompt(
     """
     system = (
         "你是中文故事开篇策划助手。基于故事事实与项目设定，"
-        "给出彼此差异明显的开篇候选。每个候选是一个可支撑 1000 字以上"
-        "正文的场景/小章节，不是一句话事件或整篇故事梗概。只输出合法 JSON 对象，"
+        "围绕作者的灵感设计一个能直接动笔的开场。只输出合法 JSON 对象，"
         "不要 Markdown 代码块或解释。"
     )
     contract = compile_style_contract(project)
@@ -876,12 +886,10 @@ def build_opening_candidates_prompt(
 附加指令：{instruction or '（无）'}
 
 请输出 JSON：
-{{"candidates": [{{"title": "标题", "summary": "4–6 句，150–300 字", "core": "本节点结束时的状态变化", "purpose": "叙事作用（可选）"}}]}}
+{candidate_shape(False)}
 要求：
-- 恰好输出 {count} 个开篇候选，彼此差异明显；
-- summary 必须 4–6 句、150–300 字，包含：触发 → 阻碍/代价 → 转折/新信息 → 结尾钩子；要留出 2–4 个可写节拍，支撑至少 1000 字正文；
+{_candidate_brief(count)}
 - core 写开篇结束时主角/世界发生的状态变化：谁变了、目标/关系/信息/风险/位置/资源哪一项变了、代价或新问题；禁止“推进剧情/制造悬念”这类空话；
-- 每个候选至少改变一项故事状态，不是同一事件换皮；
 - 不引入故事圣经里没有的关键人物；如需新角色，给最小理由；
 - 优先从灵感、主题和故事事实里取材，不要空泛抒情；
 - 每个候选是“故事的开篇场景/小章节”，不是整篇故事梗概。"""
@@ -945,13 +953,22 @@ def build_ledger_extraction_prompt_text(
     return system, user
 
 
+def _candidate_brief(count: int) -> str:
+    choice = (
+        "只给 1 个最贴合作者意图的方案。summary 用 40–90 字"
+        if count == 1 else
+        f"给出 {count} 个候选，人物的选择或处境变化应彼此差异明显。summary 用 80–140 字"
+    )
+    return f"- {choice}，用具体行动串起起因和结果。顺着作品节奏收束，不强加悬念，不为篇幅添情节。"
+
+
 def candidate_shape(has_outline: bool) -> str:
     """候选的 JSON 形状；有大纲时多一个 `outline_step` 报数字段（12.14）。
 
-    没有大纲时与旧 prompt 逐字一致，保证「无大纲行为不变」。
+    篇幅与候选数量由本次任务决定。
     """
     base = (
-        '{"candidates": [{"title": "标题", "summary": "4–6 句，150–300 字", '
+        '{"candidates": [{"title": "标题", "summary": "本章事件链", '
         '"core": "本节点结束时的状态变化", "purpose": "叙事作用（可选）"'
     )
     return base + (', "outline_step": "stay|advance"' if has_outline else "") + "}]}"
@@ -972,33 +989,40 @@ def build_candidates_prompt(
 ) -> tuple[str, str]:
     """构造候选分支生成提示词；`active_path` 是「根 → 父节点」的路径。
 
-    候选不是「一件事」，而是能支撑至少 1000 字正文的场景/小章节；
-    同时注入叙事台账和前两章全文，避免只凭摘要编小事件。
+    结合叙事台账和最近章节，长章优先保留结尾。
     有大纲时注入「大纲块」（12.14）：全部条目 + 当前条 + 下一条，候选围绕当前条展开。
     """
     system = (
         "你是中文故事分支策划助手。基于故事事实、叙事台账与当前路径，"
-        "给出彼此差异明显的后续分支候选。每个候选是一个可支撑 1000 字以上"
-        "正文的场景/小章节，不是一句话事件或结局总结。只输出合法 JSON 对象，"
+        "从最近一章结束时的局面继续，不重复已完成的事件。只输出合法 JSON 对象，"
         "不要 Markdown 代码块或解释。"
     )
     contract = compile_style_contract(project)
     path_lines = []
-    for index, node in enumerate(active_path, start=1):
+    for index, node in enumerate(active_path[-20:], start=max(1, len(active_path) - 19)):
+        if node.id == parent.id:
+            continue
         detail = (node.summary or node.core or "").strip()
         path_lines.append(f"{index}. {node.title}｜{detail[:200]}")
-    path_text = "\n".join(path_lines) or "（当前还没有路径）"
+    path_text = "\n".join(path_lines) or "（从下方父节点继续）"
     siblings_text = "、".join(sibling_titles) if sibling_titles else "（暂无）"
     ledger_text = ledger_block.strip() or "【叙事台账】\n（暂无台账）"
     recent_text = ""
     if recent_chapters:
-        chapters = [
-            f"## {title}\n{content.strip()}"
-            for title, content in recent_chapters
-            if content.strip()
-        ]
+        chapters = []
+        remaining = 7000
+        truncated = False
+        for title, content in reversed(recent_chapters[-2:]):
+            body = content.strip()
+            if len(body) > remaining:
+                truncated = True
+            if body and remaining:
+                excerpt = body[-remaining:]
+                chapters.insert(0, f"## {title}\n{excerpt}")
+                remaining -= len(excerpt)
         if chapters:
-            recent_text = "【前两章正文（全文）】\n" + "\n\n".join(chapters)
+            header = "【前两章正文（结尾节选）】" if truncated else "【前两章正文（全文）】"
+            recent_text = header + "\n" + "\n\n".join(chapters)
     recent_section = f"{recent_text}\n\n" if recent_text else ""
     outline_section = f"{outline_block.strip()}\n\n" if outline_block.strip() else ""
     has_outline = bool(outline_block.strip())
@@ -1023,10 +1047,8 @@ def build_candidates_prompt(
 请输出 JSON：
 {candidate_shape(has_outline)}
 要求：
-- 恰好输出 {count} 个候选，彼此差异明显；
-- summary 必须 4–6 句、150–300 字，包含：触发 → 阻碍/代价 → 转折/新信息 → 结尾钩子；要留出 2–4 个可写节拍，支撑至少 1000 字正文；
+{_candidate_brief(count)}
 - core 写本节点结束时的状态变化：谁变了、目标/关系/信息/风险/位置/资源哪一项变了、代价或新问题；禁止“推进剧情/制造悬念”这类空话；
-- 每个候选至少改变一项故事状态；候选之间差异必须体现在状态变化上，不是同一事件换皮；
 - 不引入故事事实/台账里没有的关键人物；如需新角色，给最小理由；
 - 不要与同级已探索标题重复；
 - 每个候选是“下一步的一个场景/小章节”，不是结局总结。{outline_step_rules(outline_block)}"""

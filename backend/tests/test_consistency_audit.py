@@ -257,8 +257,14 @@ def test_superseded_death_fact_does_not_block(db_session: Session) -> None:
     )
     db_session.commit()
 
-    conflicts = audit_draft(
+    # 写前不可误用同章已确认旧稿的结论，下一章才看得到本章实变。
+    assert "ledger.dead_character" in _ids(audit_draft(
         db_session, project, current, "老周推门进来，站在柜台后面。", path
+    ))
+    following = Node(project_id=project.id,parent_id=current.id,title="04",summary="重逢")
+    db_session.add(following); db_session.commit()
+    conflicts = audit_draft(
+        db_session, project, following, "老周推门进来，站在柜台后面。", path+[following]
     )
     assert "ledger.dead_character" not in _ids(conflicts)
 
@@ -266,7 +272,7 @@ def test_superseded_death_fact_does_not_block(db_session: Session) -> None:
 def test_audit_ledger_update_reports_version_changes(
     db_session: Session,
 ) -> None:
-    project, _, _ = _setup(db_session)
+    project, current, _ = _setup(db_session)
     conflicts = audit_ledger_update(
         db_session,
         project,
@@ -287,7 +293,7 @@ def test_audit_ledger_update_reports_version_changes(
                     "true_relation": "追杀",
                 }
             ],
-        },
+        }, node=current,
     )
     assert any(item.label == "事实版本更新" for item in conflicts)
     assert any(item.label == "关系版本更新" for item in conflicts)

@@ -17,7 +17,7 @@ from app.llm.style_contract import (
     relaxed_checks,
 )
 from app.models import Node, Project
-from app.services import ledger
+from app.services.review_state import ReviewState, load_review_state
 from app.services.consistency_audit import Conflict, audit_draft
 from app.services.ledger_patch import LedgerOverlay
 from app.services.semantic_audit import run_semantic_audit
@@ -81,12 +81,14 @@ def review_once(
     provider_factory: Callable[[object], object] = build_provider,
     run_id: str | None = None,
     step_id: str | None = None,
+    reuse_success: bool = False,
+    overlay: LedgerOverlay | None = None,
+    state: ReviewState | None = None,
 ) -> ContentReview:
     """发起至多一次语义评审 provider 请求；模型错误降级为可读报告。"""
 
-    valid_facts, valid_relations, open_events = ledger.collect_valid(
-        session, project.id, active_path, node.id
-    )
+    state = state or load_review_state(session, project, node, overlay)
+    active_path = list(state.path)
     settings = get_settings()
     provider = provider_factory(settings)
     try:
@@ -104,11 +106,13 @@ def review_once(
             project=project,
             node=node,
             text=text,
-            facts=valid_facts,
-            relations=valid_relations,
-            events=open_events,
+            facts=list(state.facts),
+            relations=list(state.relations),
+            events=list(state.open_events),
             mode=mode,
             active_path=active_path,
+            reuse_success=reuse_success,
+            overlay_hash=state.overlay_hash,
         )
     finally:
         close = getattr(provider, "close", None)

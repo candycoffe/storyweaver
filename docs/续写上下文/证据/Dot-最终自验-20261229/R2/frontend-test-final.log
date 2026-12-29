@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 C:/Users/22284/AppData/Local/Temp/storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2/frontend
+
+
+ Test Files  8 passed (8)
+      Tests  37 passed (37)
+   Start at  07:55:39
+   Duration  740ms (transform 56%, import 29%, worker 8%, tests 8%)
+

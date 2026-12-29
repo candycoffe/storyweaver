@@ -10,6 +10,7 @@ interface ShotPlanProgressProps {
   onCancel: () => void
   onDismiss: () => void
   cancelling?: boolean
+  dismissible?: boolean
 }
 
 const STATUS_LABELS: Record<string, string> = {
@@ -28,6 +29,7 @@ export function ShotPlanProgress({
   onCancel,
   onDismiss,
   cancelling,
+  dismissible = true,
 }: ShotPlanProgressProps) {
   if (!job && !pending) return null
 
@@ -77,12 +79,12 @@ export function ShotPlanProgress({
             >
               取消
             </Button>
-          ) : (
+          ) : dismissible ? (
             <Button size="sm" variant="ghost" onClick={onDismiss}>
               <X aria-hidden="true" />
               收起
             </Button>
-          )}
+          ) : null}
         </div>
       </div>
 

@@ -1,0 +1,76 @@
+{
+  "source": "D:\\故事编织机\\.git\\dot-takeover\\continuation-tests\\source\\backend",
+  "strategy": "candidate",
+  "elapsed_ms": 108.66209999949206,
+  "chars": 6323,
+  "calls": 1,
+  "message_sha": "fc050818aeba9e55e6fd63e964a6802ac15d056c044c94078692c1dff62dc87f",
+  "findings": [
+    {
+      "chapter": 1,
+      "marker_delivered": true,
+      "source_matches": [
+        {
+          "start": 8240,
+          "end": 9015,
+          "range_valid": true,
+          "hash_valid": true,
+          "actual_text_present": true
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "marker_delivered": true,
+      "source_matches": [
+        {
+          "start": 3843,
+          "end": 4616,
+          "range_valid": true,
+          "hash_valid": true,
+          "actual_text_present": true
+        }
+      ]
+    },
+    {
+      "chapter": 3,
+      "marker_delivered": true,
+      "source_matches": [
+        {
+          "start": 21226,
+          "end": 21990,
+          "range_valid": true,
+          "hash_valid": true,
+          "actual_text_present": true
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "marker_delivered": true,
+      "source_matches": [
+        {
+          "start": 44,
+          "end": 813,
+          "range_valid": true,
+          "hash_valid": true,
+          "actual_text_present": true
+        }
+      ]
+    },
+    {
+      "chapter": 5,
+      "marker_delivered": true,
+      "source_matches": [
+        {
+          "start": 5948,
+          "end": 6713,
+          "range_valid": true,
+          "hash_valid": true,
+          "actual_text_present": true
+        }
+      ]
+    }
+  ],
+  "all_verified": true
+}

@@ -1,0 +1,21 @@
+B02 L01 system+user chars 10193 missing []
+.B02 L02 system+user chars 4181 missing [2, 3]
+.B02 L03 system+user chars 17187 missing [2]
+.B02 L04 system+user chars 17387 missing [2]
+.B02 L05 system+user chars 15193 missing []
+.B02 L06 system+user chars 21132 missing [2, 3, 4]
+.B02 L07 system+user chars 18389 missing [2]
+.B02 L08 system+user chars 17155 missing [2]
+.B02 L09 system+user chars 17185 missing [2]
+.B02 W01 system+user chars 20659 summary_refs 48 found True
+.B02 W02 system+user chars 20615 summary_refs 17 found True
+.B02 W03 system+user chars 20660 summary_refs 4 found True
+.B02 W04 system+user chars 20721 summary_refs 0 found False
+.
+============================== warnings summary ===============================
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+13 passed, 1 warning in 1.35s

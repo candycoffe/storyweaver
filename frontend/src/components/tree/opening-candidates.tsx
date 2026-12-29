@@ -95,7 +95,7 @@ export function OpeningCandidates({
     setActionError(null)
     try {
       const result = await generate.mutateAsync({
-        count: Math.min(5, Math.max(3, candidates.length)),
+        count: candidates.length >= 5 ? 5 : candidates.length === 4 ? 4 : 3,
       })
       const skipped = result.skipped ?? 0
       if (skipped > 0) {

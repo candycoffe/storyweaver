@@ -21,6 +21,7 @@ import {
 
 interface StyleProfileCardProps {
   project: Project
+  lastChapter?: string | null
   options: StyleOptions | undefined
   optionsError: string | null
   onOptionsRetry?: () => void
@@ -40,6 +41,7 @@ interface StyleProfileCardProps {
 /** 文风卡 v2：默认折叠；展开后是 7 板块 + 禁止项 + 参考片段 + AI 匹配。 */
 export function StyleProfileCard({
   project,
+  lastChapter,
   options,
   optionsError,
   onOptionsRetry,
@@ -60,6 +62,11 @@ export function StyleProfileCard({
   const [matchOpen, setMatchOpen] = useState(false)
   const [matchError, setMatchError] = useState<string | null>(null)
 
+  const usingChapter = !reference.trim() && Boolean(lastChapter?.trim())
+  // 只在作者主动点击匹配时送出文稿，样例或推荐不会直接改写原设置。
+  const chapterSample = lastChapter?.trim().slice(-STYLE_REFERENCE_LIMIT) ?? ''
+  const matchText = usingChapter ? chapterSample : reference.trim()
+
   const summary = profileSummary(profile, prohibitions)
   const conflicts = options ? conflictMessages(profile, options.conflicts) : []
 
@@ -74,7 +81,7 @@ export function StyleProfileCard({
   }
 
   async function handleMatch() {
-    if (!options || !reference.trim()) {
+    if (!options || !matchText) {
       return
     }
     setMatchError(null)
@@ -82,7 +89,7 @@ export function StyleProfileCard({
       await match.mutateAsync({
         projectId: project.id,
         payload: {
-          reference,
+          reference: matchText,
           profile,
           custom,
           prohibitions,
@@ -147,49 +154,9 @@ export function StyleProfileCard({
                 </p>
               ) : null}
 
-              <div className="space-y-4">
-                {options.boards.map((board) => (
-                  <section key={board.id} className="space-y-2">
-                    <div className="flex items-center gap-2">
-                      <Label>{board.label}</Label>
-                      <Badge
-                        variant={board.kind === 'hard' ? 'secondary' : 'outline'}
-                      >
-                        {board.kind === 'hard' ? '硬约束' : '软倾向'}
-                      </Badge>
-                    </div>
-                    <PresetChips
-                      label={board.label}
-                      mode="single"
-                      options={board.options}
-                      selected={profile[board.id] ? [profile[board.id]] : []}
-                      customPresets={custom[board.id] ?? []}
-                      onChange={(next) => handleBoardChange(board.id, next[0] ?? '')}
-                      onCustomPresetsChange={(next) =>
-                        onCustomChange({ ...custom, [board.id]: next })
-                      }
-                    />
-                  </section>
-                ))}
-              </div>
-
-              <section className="space-y-2 border-t pt-4">
-                <Label>禁止项</Label>
-                <PresetChips
-                  label="禁止项"
-                  options={options.prohibitions}
-                  selected={prohibitions}
-                  customPresets={prohibitions.filter(
-                    (label) => !options.prohibitions.includes(label),
-                  )}
-                  onChange={onProhibitionsChange}
-                  onCustomPresetsChange={() => {}}
-                />
-              </section>
-
-              <section className="space-y-2 border-t pt-4">
+              <section className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <Label htmlFor="style-reference">参考片段</Label>
+                  <Label htmlFor="style-reference">参考片段（可选）</Label>
                   <span
                     className={
                       reference.length > STYLE_REFERENCE_LIMIT
@@ -202,17 +169,18 @@ export function StyleProfileCard({
                 </div>
                 <Textarea
                   id="style-reference"
-                  rows={4}
+                  rows={2}
+                  maxHeight="24vh"
                   maxLength={STYLE_REFERENCE_LIMIT}
                   value={reference}
-                  placeholder="贴一段 3000 字以内的文字；AI 只从这里提取文风。"
+                  placeholder={chapterSample ? '留空可直接匹配最近一章，也可粘贴其他片段。' : '贴一小段你喜欢的正文，AI 会据此推荐文风。'}
                   onChange={(event) => onReferenceChange(event.target.value)}
                 />
-                <div className="flex items-center justify-end gap-2">
+                <div className="flex flex-wrap items-center justify-end gap-2">
                   <Button
                     type="button"
                     size="sm"
-                    disabled={!reference.trim() || match.isPending}
+                    disabled={!matchText || match.isPending}
                     onClick={() => void handleMatch()}
                   >
                     {match.isPending ? (
@@ -220,7 +188,7 @@ export function StyleProfileCard({
                     ) : (
                       <Sparkles aria-hidden="true" />
                     )}
-                    AI 匹配
+                    {usingChapter ? '用最近一章匹配' : 'AI 匹配'}
                   </Button>
                 </div>
                 {matchError ? (
@@ -228,10 +196,13 @@ export function StyleProfileCard({
                 ) : null}
               </section>
 
-              <section className="space-y-2 border-t pt-4">
-                <Label htmlFor="style-sample">语感样例</Label>
+              <details className="space-y-2">
+                <summary className="cursor-pointer py-1 text-sm font-medium">语感样例{sample.trim() ? ' · 已填写' : ''}</summary>
+
                 <Textarea
                   id="style-sample"
+                  aria-label="语感样例"
+                  autoResize={false}
                   rows={3}
                   maxLength={STYLE_SAMPLE_LIMIT}
                   value={sample}
@@ -243,7 +214,51 @@ export function StyleProfileCard({
                 <p className="text-right text-xs text-muted-foreground">
                   {sample.length}/{STYLE_SAMPLE_LIMIT}
                 </p>
-              </section>
+              </details>
+              <details className="space-y-4" open={conflicts.length > 0 || undefined}>
+                <summary className="cursor-pointer py-1 text-sm font-medium">
+                  自定义文风与禁止项
+                </summary>
+                <div className="space-y-4">
+                  {options.boards.map((board) => (
+                    <section key={board.id} className="space-y-2">
+                      <div className="flex items-center gap-2">
+                        <Label>{board.label}</Label>
+                        <Badge
+                          variant={board.kind === 'hard' ? 'secondary' : 'outline'}
+                        >
+                          {board.kind === 'hard' ? '硬约束' : '软倾向'}
+                        </Badge>
+                      </div>
+                      <PresetChips
+                        label={board.label}
+                        mode="single"
+                        options={board.options}
+                        selected={profile[board.id] ? [profile[board.id]] : []}
+                        customPresets={custom[board.id] ?? []}
+                        onChange={(next) => handleBoardChange(board.id, next[0] ?? '')}
+                        onCustomPresetsChange={(next) =>
+                          onCustomChange({ ...custom, [board.id]: next })
+                        }
+                      />
+                    </section>
+                  ))}
+                </div>
+
+                <section className="space-y-2 border-t pt-4">
+                  <Label>禁止项</Label>
+                  <PresetChips
+                    label="禁止项"
+                    options={options.prohibitions}
+                    selected={prohibitions}
+                    customPresets={prohibitions.filter(
+                      (label) => !options.prohibitions.includes(label),
+                    )}
+                    onChange={onProhibitionsChange}
+                    onCustomPresetsChange={() => {}}
+                  />
+                </section>
+              </details>
             </>
           )}
         </CardContent>

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from app.llm.context_manifest import (
@@ -72,6 +72,8 @@ class Fit:
     partial_chapters: bool
     partial_summaries: bool
     over_budget: bool
+    reference_text: str | None = field(default=None, kw_only=True)
+    reference_refs: tuple = field(default=(), kw_only=True)
 
     def update_manifest(self, blocks: list[ContextBlock], allowed: dict[str, bool]) -> bool:
         degraded = self.over_budget
@@ -85,6 +87,9 @@ class Fit:
                 block.text, block.source_refs = self.summaries, self.summary_refs
                 partial = self.partial_summaries
             elif block.id == "generation_settings":
+                if self.reference_text is not None:
+                    block.text = self.reference_text
+                    block.source_refs = list(self.reference_refs) if self.include_settings else []
                 partial = bool(block.text) and not self.include_settings
             else:
                 continue
@@ -123,8 +128,13 @@ def select_fit(
     if summaries_fixed:
         remaining -= len(summary_text(rows))
     fixed = "adjacent_chapters" in pinned
+    def render_adjacent(keep):
+        rendered=_adjacent_text(chapters,keep)
+        if keep and any(r.get("partial") for r in chapter_refs[-keep:]):
+            rendered=rendered.replace(rendered.split("\n",1)[0],"【邻近原文｜节选】",1)
+        return rendered
     keep = len(chapters) if fixed else min(1, len(chapters))
-    adjacent = _adjacent_text(chapters, keep)
+    adjacent = render_adjacent(keep)
     if not fixed and len(adjacent) > remaining:
         # 不足一章时取结尾，明确标记截断，不把残段当完整章节。
         prefix = "【上一章结尾｜节选】\n"
@@ -140,20 +150,26 @@ def select_fit(
         # 摘要很多时留出一小部分空间，避免整卷历史被邻近大章挤掉。
         reserve = 0 if summaries_fixed else min(len(summary_text(rows)), remaining // 4)
         for count in range(len(chapters), keep, -1):
-            candidate = _adjacent_text(chapters, count)
+            candidate = render_adjacent(count)
             cost = len(candidate) - len(adjacent)
             if cost <= remaining - reserve:
                 adjacent, keep = candidate, count
                 remaining -= cost
                 break
     chosen = rows if summaries_fixed else _pick_summaries(rows, remaining, hints)
+    actual_refs = [dict(ref) for ref in chapter_refs[-keep:]] if keep else []
+    if len(actual_refs)==1 and adjacent.startswith("【上一章结尾｜节选】") and "end" in actual_refs[0]:
+        tail=adjacent.split("\n",1)[-1]
+        ref=actual_refs[0]
+        ref["start"]=max(ref.get("start",0),ref["end"]-len(tail))
+        ref["partial"]=True
     return Fit(
         adjacent=adjacent,
-        adjacent_refs=chapter_refs[-keep:] if keep else [],
+        adjacent_refs=actual_refs,
         summaries=summary_text(chosen),
         summary_refs=[row.ref for row in chosen],
         include_settings=include_settings,
-        partial_chapters=keep < len(chapters) or adjacent != _adjacent_text(chapters, keep),
+        partial_chapters=keep < len(chapters) or adjacent != render_adjacent(keep) or any(r.get("partial") for r in actual_refs),
         partial_summaries=len(chosen) < len(rows),
         over_budget=remaining < 0,
     )

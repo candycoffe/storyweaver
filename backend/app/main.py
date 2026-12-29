@@ -27,6 +27,8 @@ from app.routers import (
     admin,
     agent,
     agent_handoff,
+    author_preferences,
+    literary_review,
     auth,
     attachments,
     backup,
@@ -137,6 +139,8 @@ app.add_exception_handler(StarletteHTTPException, handle_http_error)
 
 api = APIRouter(prefix="/api/v1")
 api.include_router(auth.router)
+api.include_router(author_preferences.router)
+api.include_router(literary_review.router)
 api.include_router(admin.router)
 api.include_router(metrics.router)
 api.include_router(projects.router)
@@ -189,7 +193,10 @@ def config() -> dict[str, object]:
     return {
         "llm_provider": settings.llm_provider,
         "llm_model": settings.llm_model,
-        "has_api_key": bool(settings.deepseek_api_key),
+        "has_api_key": bool({
+            "minimax": settings.minimax_api_key,
+            "deepseek": settings.deepseek_api_key,
+        }.get(settings.llm_provider.strip().lower())),
         "max_output_tokens": settings.max_output_tokens,
     }
 

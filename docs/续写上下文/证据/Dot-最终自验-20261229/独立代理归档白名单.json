@@ -1,0 +1,356 @@
+{
+  "schema": "Dot-independent-explicit-evidence-archive-v1",
+  "entries_count": 50,
+  "boundary": "Only exact named ordinary files with exact SHA. No whole folders, live databases, uploaded data, real works, secrets, holdout files, or xiangyang fixtures. Original evidence remains untouched. All test examples in the whitelisted self-authored test source are synthetic. Runtime SQL and model-call statistics are metadata. Use script paths only after adapting to a fresh isolated workspace with Fake; do not run against production.",
+  "entries": [
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\test_reviewer_old_public.py",
+      "archive_rel": "R0/test_reviewer_old_public.py",
+      "sha256": "632807C1747A341D5C35CA9173FA2D6E2BBCC79F63DC93D781010D09C3122645",
+      "size_bytes": 3773,
+      "description": "原冻结基线复现（公开L/W、匿名临时库及旧版性能）：test_reviewer_old_public.py"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\B01-log.txt",
+      "archive_rel": "R0/B01-log.txt",
+      "sha256": "7B5930A35FA79384D83B703AC93E2704281FF477F752B9350A0387F6C43050C8",
+      "size_bytes": 15670,
+      "description": "原冻结基线复现（公开L/W、匿名临时库及旧版性能）：B01-log.txt"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\B01-r2-log.txt",
+      "archive_rel": "R0/B01-r2-log.txt",
+      "sha256": "22B78D526B2A1103D62E0F9FEAEA42AB5A0BDA48BA42018F38A3CEA4E00E61AC",
+      "size_bytes": 851,
+      "description": "原冻结基线复现（公开L/W、匿名临时库及旧版性能）：B01-r2-log.txt"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\B02-log.txt",
+      "archive_rel": "R0/B02-log.txt",
+      "sha256": "8DEB630965CB3F04489BC65A035ECC6B13BF3E65E9CF8EB249D8166C90EE5CE1",
+      "size_bytes": 1190,
+      "description": "原冻结基线复现（公开L/W、匿名临时库及旧版性能）：B02-log.txt"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\original-freeze-perf.json",
+      "archive_rel": "R0/original-freeze-perf.json",
+      "sha256": "A13C235BECE3914851A5EAA1BF7222B9CB25AC2676E0D6278F5444305EB222BC",
+      "size_bytes": 358072,
+      "description": "原冻结基线复现（公开L/W、匿名临时库及旧版性能）：original-freeze-perf.json"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\actual-source-sha256.json",
+      "archive_rel": "R1/actual-source-sha256.json",
+      "sha256": "C465A5BDCAFAF7DF285A6F2773B4D8CEAC6B58E9BD469E8FA4D566FCF91992BA",
+      "size_bytes": 69282,
+      "description": "第一轮正式源独立失败及修正夹具对照：actual-source-sha256.json"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\independent-probes-final.log",
+      "archive_rel": "R1/independent-probes-final.log",
+      "sha256": "EB2D277EA2B655F5F2A4AEAA1FC7E802CC09B95570F074189724C937CDAEBB2F",
+      "size_bytes": 32161,
+      "description": "第一轮正式源独立失败及修正夹具对照：independent-probes-final.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\independent-additional.log",
+      "archive_rel": "R1/independent-additional.log",
+      "sha256": "CE4977657D6F40F06A6DB1B0DBE5D78D75EC8052FADFEA559C9324744C89A596",
+      "size_bytes": 16291,
+      "description": "第一轮正式源独立失败及修正夹具对照：independent-additional.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\badplan-negative.log",
+      "archive_rel": "R1/badplan-negative.log",
+      "sha256": "5BF3CF3BDE6769B18A9E6DA219A40052955C64944F721888561FCB63C9907744",
+      "size_bytes": 605,
+      "description": "第一轮正式源独立失败及修正夹具对照：badplan-negative.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\analogue-factorial-first.log",
+      "archive_rel": "R1/analogue-factorial-first.log",
+      "sha256": "B88CC924E6855FEE98B7504B4AED550B3F446EA00264E3BA770B4421F689FE6B",
+      "size_bytes": 605,
+      "description": "第一轮正式源独立失败及修正夹具对照：analogue-factorial-first.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\backend-full.log",
+      "archive_rel": "R1/backend-full.log",
+      "sha256": "6714BFB2B3B634B992A4A228D4F05BECB094F77EEFB669A0A8BE40E8EB22CD10",
+      "size_bytes": 9290,
+      "description": "第一轮正式源独立失败及修正夹具对照：backend-full.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\actual-source-sha256.json",
+      "archive_rel": "R2/actual-source-sha256.json",
+      "sha256": "4F57F8F6BC66347219ED07E2A690310A75A31354A193AB4FC316937ED42AD2EA",
+      "size_bytes": 69589,
+      "description": "重新精确回写后的完整独立实测与可复现命令：actual-source-sha256.json"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\cumulative-delivery-sha-verified.json",
+      "archive_rel": "R2/cumulative-delivery-sha-verified.json",
+      "sha256": "D3168DC272C9792A57973652B776693DB96E2F366499A35A9322E6BC0C19B4B3",
+      "size_bytes": 18556,
+      "description": "重新精确回写后的完整独立实测与可复现命令：cumulative-delivery-sha-verified.json"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\copy_verified_whitelist.py",
+      "archive_rel": "R2/copy_verified_whitelist.py",
+      "sha256": "8D60B48CC93BD3ADAF43C9011F9186584FD5C2CD9F79B6514A1B146B54BF439D",
+      "size_bytes": 4571,
+      "description": "重新精确回写后的完整独立实测与可复现命令：copy_verified_whitelist.py"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\run-r2-backend.ps1",
+      "archive_rel": "R2/run-r2-backend.ps1",
+      "sha256": "C536A5C4C1D842F4ACF6F49CE88BB92239158EC5E76CF236690A9847DC4751F1",
+      "size_bytes": 4809,
+      "description": "重新精确回写后的完整独立实测与可复现命令：run-r2-backend.ps1"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\run-r2-frontend.ps1",
+      "archive_rel": "R2/run-r2-frontend.ps1",
+      "sha256": "58A3E538933F72D0EAB7891EDDE1DCF312F9D5FF20630B2B380B4FA49E5477B4",
+      "size_bytes": 3768,
+      "description": "重新精确回写后的完整独立实测与可复现命令：run-r2-frontend.ps1"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\run-r2-performance-browser.ps1",
+      "archive_rel": "R2/run-r2-performance-browser.ps1",
+      "sha256": "F455038CEFDF8ADCE98F78B50667A685C091FDF6C0D3FAD1F4BA215D6A890549",
+      "size_bytes": 3628,
+      "description": "重新精确回写后的完整独立实测与可复现命令：run-r2-performance-browser.ps1"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\test_independent_fresh.py",
+      "archive_rel": "R2/test_independent_fresh.py",
+      "sha256": "A3CAD551D43C262CDF31BDDDA1CD5CC312765B9B18AB64FF9F1F9BFC40A96946",
+      "size_bytes": 4858,
+      "description": "重新精确回写后的完整独立实测与可复现命令：test_independent_fresh.py"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\test_independent_lw.py",
+      "archive_rel": "R2/test_independent_lw.py",
+      "sha256": "4060E21DC22991E779B2102B5E74C957B38680E8551D63376E249E284683ADF4",
+      "size_bytes": 5205,
+      "description": "重新精确回写后的完整独立实测与可复现命令：test_independent_lw.py"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\test_independent_additional.py",
+      "archive_rel": "R2/test_independent_additional.py",
+      "sha256": "CCE1BC4BA0E827548082AE1F495602271D8B896C7BF42386F00954DB481C4411",
+      "size_bytes": 3423,
+      "description": "重新精确回写后的完整独立实测与可复现命令：test_independent_additional.py"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\test_independent_bad_plan_negative.py",
+      "archive_rel": "R2/test_independent_bad_plan_negative.py",
+      "sha256": "8FAA567459F450D42C4C8560BBC6765ECC374C25684F12B7889F4587E4183D06",
+      "size_bytes": 1314,
+      "description": "重新精确回写后的完整独立实测与可复现命令：test_independent_bad_plan_negative.py"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\test_independent_analogue_factorial.py",
+      "archive_rel": "R2/test_independent_analogue_factorial.py",
+      "sha256": "5508585EAC8CA99D88149EF078C501504F4B1A4E25EA15F7C5B7A37CAB729777",
+      "size_bytes": 3295,
+      "description": "重新精确回写后的完整独立实测与可复现命令：test_independent_analogue_factorial.py"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\backend-collect.log",
+      "archive_rel": "R2/backend-collect.log",
+      "sha256": "9D7D3F9DAE67D1145397B5063F31A156C9EDABB52F5BB8C44372B3AA680A6CCF",
+      "size_bytes": 121925,
+      "description": "重新精确回写后的完整独立实测与可复现命令：backend-collect.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\backend-full.log",
+      "archive_rel": "R2/backend-full.log",
+      "sha256": "18F5A11EA751A269E9222ED1338CC65FAFA804F32564C757CB94554F314F7E04",
+      "size_bytes": 2185,
+      "description": "重新精确回写后的完整独立实测与可复现命令：backend-full.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\independent-probes-r2.log",
+      "archive_rel": "R2/independent-probes-r2.log",
+      "sha256": "86901E4402733220ACB2F32F45F2CE347A6431C5A3CB9810998E9EEC09219745",
+      "size_bytes": 32014,
+      "description": "重新精确回写后的完整独立实测与可复现命令：independent-probes-r2.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\search-perf.log",
+      "archive_rel": "R2/search-perf.log",
+      "sha256": "8A2F89C41FC4E03FF2B9D68B3FF0DA4B25FE441CF3C1B070DC4EB29217447AB6",
+      "size_bytes": 605,
+      "description": "重新精确回写后的完整独立实测与可复现命令：search-perf.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\material-messages.log",
+      "archive_rel": "R2/material-messages.log",
+      "sha256": "6318598552397D07D56C6504D64834B41114B4B2B238E1524158B993ED9770A3",
+      "size_bytes": 517,
+      "description": "重新精确回写后的完整独立实测与可复现命令：material-messages.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\contract-python.log",
+      "archive_rel": "R2/contract-python.log",
+      "sha256": "0BDB37E1BAC4BC580037ABFBC45C35AC4A857E7D5333B8F92D45C9FB450588B5",
+      "size_bytes": 133,
+      "description": "重新精确回写后的完整独立实测与可复现命令：contract-python.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\contract-ts.log",
+      "archive_rel": "R2/contract-ts.log",
+      "sha256": "F0CAAA9F6B94C2A590CCF25F85D193CFF962A38326226D9A11323CAF1251A372",
+      "size_bytes": 86,
+      "description": "重新精确回写后的完整独立实测与可复现命令：contract-ts.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\frontend-test-final.log",
+      "archive_rel": "R2/frontend-test-final.log",
+      "sha256": "7933858A8B339A96AF1293F1A8979B29787D528DC25713809D2EEE599DE7D2D6",
+      "size_bytes": 273,
+      "description": "重新精确回写后的完整独立实测与可复现命令：frontend-test-final.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\frontend-tsc-final.log",
+      "archive_rel": "R2/frontend-tsc-final.log",
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "size_bytes": 0,
+      "description": "重新精确回写后的完整独立实测与可复现命令：frontend-tsc-final.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\frontend-build-final.log",
+      "archive_rel": "R2/frontend-build-final.log",
+      "sha256": "5376F82AED19F83E3604758E64D4D13E10B622D572FDF808A7C34E6DDB5E420F",
+      "size_bytes": 3854,
+      "description": "重新精确回写后的完整独立实测与可复现命令：frontend-build-final.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\frontend-lint-final.log",
+      "archive_rel": "R2/frontend-lint-final.log",
+      "sha256": "15F585A8AB4E35C59EB8E60056696BF4D19003F75FD79063BC11E193096B294F",
+      "size_bytes": 3731,
+      "description": "重新精确回写后的完整独立实测与可复现命令：frontend-lint-final.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\browser-all-r2.log",
+      "archive_rel": "R2/browser-all-r2.log",
+      "sha256": "8C4DA4DFDBA5C2DCC4E212DF067F62CFD4C4E1E8148EB2A12E8EC59782FAA035",
+      "size_bytes": 45103,
+      "description": "重新精确回写后的完整独立实测与可复现命令：browser-all-r2.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\browser-legacy-r2.log",
+      "archive_rel": "R2/browser-legacy-r2.log",
+      "sha256": "26C7392D1C4FB624A51B1ADED0F88C62A2EFCE06B7FA9573BB6C6758E704461A",
+      "size_bytes": 2349,
+      "description": "重新精确回写后的完整独立实测与可复现命令：browser-legacy-r2.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\legacy-perf-final.json",
+      "archive_rel": "R2/legacy-perf-final.json",
+      "sha256": "A5BC66B908BF39F2A77B77A9F8D1A5662AF0050F0A0D54E734253833B20D5E12",
+      "size_bytes": 390954,
+      "description": "重新精确回写后的完整独立实测与可复现命令：legacy-perf-final.json"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\candidate-perf-final.json",
+      "archive_rel": "R2/candidate-perf-final.json",
+      "sha256": "8F0BD102FF0FC75693BA637AAB5C6EB027889153FB4DFC3A8CA8C43BD21DA1C3",
+      "size_bytes": 394762,
+      "description": "重新精确回写后的完整独立实测与可复现命令：candidate-perf-final.json"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\legacy-author-journey-r2.log",
+      "archive_rel": "R2/legacy-author-journey-r2.log",
+      "sha256": "87FCD9BB14D6ED1528BC7369CE66D7DBF370326053E84A79979DA86750CAC71C",
+      "size_bytes": 2373,
+      "description": "重新精确回写后的完整独立实测与可复现命令：legacy-author-journey-r2.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\candidate-author-journey-r2.log",
+      "archive_rel": "R2/candidate-author-journey-r2.log",
+      "sha256": "A375B0F84CF369B34C9A4B45082EB6236A962201E123A07E7F74E1D5A95EECCD",
+      "size_bytes": 2374,
+      "description": "重新精确回写后的完整独立实测与可复现命令：candidate-author-journey-r2.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\legacy-calls-r2.jsonl",
+      "archive_rel": "R2/legacy-calls-r2.jsonl",
+      "sha256": "EB482A254C6CCB788A860E208FB4C383CA0C341640C4109E44E92512D2AF9DD5",
+      "size_bytes": 13431,
+      "description": "重新精确回写后的完整独立实测与可复现命令：legacy-calls-r2.jsonl"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\candidate-calls-r2.jsonl",
+      "archive_rel": "R2/candidate-calls-r2.jsonl",
+      "sha256": "5B63E19A5178D69972C1A6BBDFE223FAA46CA999189407D4B8F90971CB121A32",
+      "size_bytes": 13431,
+      "description": "重新精确回写后的完整独立实测与可复现命令：candidate-calls-r2.jsonl"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\git-diff-check-red.log",
+      "archive_rel": "R2/git-diff-check-red.log",
+      "sha256": "41D51575C0BD2EF0DF20E7CD167EF5FD94551347ACF4A3659EAF85CF611F69EA",
+      "size_bytes": 814,
+      "description": "重新精确回写后的完整独立实测与可复现命令：git-diff-check-red.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r3-docstring\\Dot-最终独立验收报告.md",
+      "archive_rel": "R3/Dot-最终独立验收报告.md",
+      "sha256": "828488BB7D4E3B895E052D86E13AA712A694CBD715F13325A1E2D30842788C0A",
+      "size_bytes": 16128,
+      "description": "最终唯一格式修复的严格验证及总报告：Dot-最终独立验收报告.md"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r3-docstring\\verify_docstring_only.py",
+      "archive_rel": "R3/verify_docstring_only.py",
+      "sha256": "453F8ACCEF4818883064D5461D47A966794DDDB3BAB8853DBB2402F0D9CD6423",
+      "size_bytes": 3187,
+      "description": "最终唯一格式修复的严格验证及总报告：verify_docstring_only.py"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r3-docstring\\final-whitelist-sha256.json",
+      "archive_rel": "R3/final-whitelist-sha256.json",
+      "sha256": "5E3AA786177E8D4B13064B4BE5EE1CAA8BD28A53CA52CFCCB14D629509EC2AF0",
+      "size_bytes": 69589,
+      "description": "最终唯一格式修复的严格验证及总报告：final-whitelist-sha256.json"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r3-docstring\\cumulative-delivery-sha256.json",
+      "archive_rel": "R3/cumulative-delivery-sha256.json",
+      "sha256": "389A1A5E7E3BEAF44DB7296FB04867B68818E3248D00D024CDB8487DD8E87056",
+      "size_bytes": 19788,
+      "description": "最终唯一格式修复的严格验证及总报告：cumulative-delivery-sha256.json"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r3-docstring\\run-r3-targeted.ps1",
+      "archive_rel": "R3/run-r3-targeted.ps1",
+      "sha256": "EBBA13AAD6708BBA6992C2C233ECD34125AA2656DF668C7C3A25F851DBCF6819",
+      "size_bytes": 2293,
+      "description": "最终唯一格式修复的严格验证及总报告：run-r3-targeted.ps1"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r3-docstring\\targeted-final-regression.log",
+      "archive_rel": "R3/targeted-final-regression.log",
+      "sha256": "D9D2810CBB12F7144E40A30791C80B03E8A777D6C414263AA008C0F5560FE34B",
+      "size_bytes": 865,
+      "description": "最终唯一格式修复的严格验证及总报告：targeted-final-regression.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r3-docstring\\git-diff-check-final.log",
+      "archive_rel": "R3/git-diff-check-final.log",
+      "sha256": "CE28E3DA111EF13B13DE96AEFE401AFE4FCCE5F173A670C2C8A3B07959B21D6A",
+      "size_bytes": 744,
+      "description": "最终唯一格式修复的严格验证及总报告：git-diff-check-final.log"
+    },
+    {
+      "source": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r3-docstring\\contract-equality-sha256.json",
+      "archive_rel": "R3/contract-equality-sha256.json",
+      "sha256": "56B7E82FA251843DB54477CEE2F5C908A429E1DBA68F8383772CB95D3829FDFC",
+      "description": "只含实际OpenAPI及生成TS契约的文件SHA逐项相等结果"
+    }
+  ]
+}

@@ -2,25 +2,35 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
+from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, Query, UploadFile, status
-from sqlalchemy import select
+from sqlalchemy import select, update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db import get_db
+from app.deps import get_current_user
 from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.context import build_setting_prompt
+from app.llm.shot_context import setting_evidence
+from app.path_service import compute_active_path
 from app.llm.generation_settings import apply_generation_settings
 from app.models import Project, SettingItem, Shot, utc_now_iso
 from app.schemas import (
     GenerationMeta,
     ReferenceDeleteRead,
     ReferenceShotRef,
+    SettingAIFields,
+    SettingApplyRead,
+    SettingApplyRequest,
     SettingBulkItem,
     SettingBulkRequest,
     SettingBulkResult,
@@ -37,7 +47,7 @@ from app.schemas import (
     load_json_value,
     setting_item_to_read,
 )
-from app.services import attachments
+from app.services import accounts, attachments
 from app.services.setting_derive import (
     derive_candidates,
     existing_index,
@@ -63,11 +73,99 @@ def _get_project_or_404(session: Session, project_id: str) -> Project:
     return project
 
 
-def _get_item_or_404(session: Session, item_id: str) -> SettingItem:
+def _get_item_or_404(session: Session, item_id: str, current: accounts.CurrentUser) -> SettingItem:
     item = session.get(SettingItem, item_id)
     if item is None:
         raise AppError(404, "SETTING_ITEM_NOT_FOUND", "设定卡不存在")
+    project = session.get(Project, item.project_id)
+    if project is None or (not current.is_admin and project.user_id != current.id):
+        raise AppError(404, "SETTING_ITEM_NOT_FOUND", "设定卡不存在")
     return item
+
+
+_AI_COLUMNS = {
+    "description": "description", "appearance": "appearance", "outfit": "outfit",
+    "three_view_prompt": "three_view_prompt", "traits": "traits_json",
+    "view_prompts": "view_prompts_json", "tags": "tags_json",
+}
+_JSON_AI = {"traits", "view_prompts", "tags"}
+
+
+def _snapshot(item: SettingItem) -> dict[str, Any]:
+    return {column.key: getattr(item, column.key) for column in SettingItem.__table__.columns}
+
+
+def _fingerprint(snapshot: dict[str, Any]) -> str:
+    return hashlib.sha256(json.dumps(snapshot, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def _cas_apply(session: Session, snapshot: dict[str, Any], values: dict[str, Any]) -> SettingApplyRead:
+    """Atomic compare-and-swap on all stored columns, including same-second edits.
+
+    Only AI-owned columns are written. Never restore references, lock words or
+    other fields from a stale client snapshot.
+    """
+    changed = {key: value for key, value in values.items() if snapshot[key] != value}
+    if changed:
+        changed["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
+        try:
+            result = session.execute(update(SettingItem).where(*[
+                getattr(SettingItem, key) == value for key, value in snapshot.items()
+            ]).values(**changed).execution_options(synchronize_session=False))
+        except OperationalError as exc:
+            session.rollback()
+            if "locked" in str(exc).lower() or "busy" in str(exc).lower():
+                raise AppError(409, "SETTING_PREVIEW_STALE", "设定卡正在变化，请重新检查") from exc
+            raise
+        if result.rowcount != 1:
+            session.rollback()
+            raise AppError(409, "SETTING_PREVIEW_STALE", "设定卡已变化，请重新生成或检查当前修改")
+    else:
+        # No-op still must verify the observed card before responding.
+        latest = session.get(SettingItem, snapshot["id"], populate_existing=True)
+        if latest is None or _snapshot(latest) != snapshot:
+            raise AppError(409, "SETTING_PREVIEW_STALE", "设定卡已变化，请重新检查")
+    previous = setting_item_to_read(SettingItem(**snapshot)).model_dump()
+    next_values = {**snapshot, **changed}
+    item = setting_item_to_read(SettingItem(**next_values))
+    session.commit()
+    return SettingApplyRead(item=item, fingerprint=_fingerprint(next_values),
+                            previous_fields=SettingAIFields(**previous))
+
+
+@router.post("/setting-items/{item_id}/apply-preview", response_model=SettingApplyRead)
+def apply_setting_preview(
+    item_id: str, payload: SettingApplyRequest, session: Session = Depends(get_db),
+    current: accounts.CurrentUser = Depends(get_current_user),
+) -> SettingApplyRead:
+    item = _get_item_or_404(session, item_id, current)
+    snapshot = _snapshot(item)
+    if _fingerprint(snapshot) != payload.base_fingerprint:
+        raise AppError(409, "SETTING_PREVIEW_STALE", "设定卡已变化，请重新生成或检查当前修改")
+    fields = payload.fields.model_dump(exclude_unset=True)
+    if not fields:
+        raise AppError(422, "SETTING_PREVIEW_EMPTY", "请至少选择一项")
+    # Normal adoption never removes author-maintained alias/tag entries.
+    # Explicit undo restores only the selected AI fields under a fresh CAS.
+    if not payload.undo:
+        if "traits" in fields:
+            old = load_json_value(snapshot["traits_json"])
+            new = fields["traits"] or {}
+            if isinstance(old, dict) and isinstance(old.get("aliases"), list):
+                new = {**new, "aliases": list(dict.fromkeys(
+                    alias for alias in [*old["aliases"], *(new.get("aliases") if isinstance(new.get("aliases"), list) else [])]
+                    if isinstance(alias, str) and alias.strip()
+                ))}
+            fields["traits"] = new
+        if "tags" in fields:
+            old_tags = load_json_value(snapshot["tags_json"])
+            fields["tags"] = list(dict.fromkeys(
+                tag for tag in [*(old_tags if isinstance(old_tags, list) else []), *(fields["tags"] or [])]
+                if isinstance(tag, str) and tag.strip()
+            ))
+    values = {_AI_COLUMNS[key]: dump_json_value(value) if key in _JSON_AI else value
+              for key, value in fields.items()}
+    return _cas_apply(session, snapshot, values)
 
 
 @router.get("/projects/{project_id}/setting-items", response_model=SettingItemList)
@@ -131,8 +229,9 @@ def update_setting_item(
     item_id: str,
     payload: SettingItemUpdate,
     session: Session = Depends(get_db),
+    current: accounts.CurrentUser = Depends(get_current_user),
 ) -> SettingItemRead:
-    item = _get_item_or_404(session, item_id)
+    item = _get_item_or_404(session, item_id, current)
     data: dict[str, Any] = payload.model_dump(exclude_unset=True)
 
     for field in ("type", "name"):
@@ -166,8 +265,9 @@ def update_setting_item(
 def delete_setting_item(
     item_id: str,
     session: Session = Depends(get_db),
+    current: accounts.CurrentUser = Depends(get_current_user),
 ) -> None:
-    item = _get_item_or_404(session, item_id)
+    item = _get_item_or_404(session, item_id, current)
     session.delete(item)
     session.commit()
 
@@ -178,6 +278,7 @@ def delete_setting_item(
 )
 def derive_setting_candidates(
     project_id: str,
+    active_path_only: bool = False,
     session: Session = Depends(get_db),
 ) -> SettingCandidateList:
     """从台账推导建卡候选（只读，不落库）。
@@ -186,7 +287,8 @@ def derive_setting_candidates(
     已经是 `ledger:extract` 的输出，「理解」这一步不需要再做一遍。
     """
     project = _get_project_or_404(session, project_id)
-    items, stats = derive_candidates(session, project)
+    path_ids = {item.id for item in compute_active_path(session, project_id)} if active_path_only else None
+    items, stats = derive_candidates(session, project, path_ids=path_ids)
     return SettingCandidateList(items=items, stats=stats)
 
 
@@ -252,14 +354,21 @@ def generate_setting_item(
     item_id: str,
     payload: SettingGenerateRequest,
     session: Session = Depends(get_db),
+    current: accounts.CurrentUser = Depends(get_current_user),
 ) -> SettingGenerateRead:
     """生成描述与视图提示词并写回设定卡（设计说明 2.3 / 7）。"""
-    item = _get_item_or_404(session, item_id)
+    item = _get_item_or_404(session, item_id, current)
+    snapshot = _snapshot(item)
+    base_item = setting_item_to_read(item)
     project = _get_project_or_404(session, item.project_id)
+    path = compute_active_path(session, project.id)
     system, user = build_setting_prompt(
-        project=project, item=item, instruction=payload.instruction
+        project=project, item=item, instruction=payload.instruction,
+        evidence=setting_evidence(item, path),
     )
-    user = apply_generation_settings(user, session, project, payload.settings)
+    user = apply_generation_settings(
+        user, session, project, payload.settings, allowed_node_ids=set()
+    )
 
     settings = get_settings()
     provider = build_provider(settings)
@@ -284,6 +393,7 @@ def generate_setting_item(
     if not isinstance(parsed, dict):
         raise AppError(502, "LLM_INVALID_SCHEMA", "模型返回的结构不是对象", True)
 
+    item = SettingItem(**snapshot)  # transient proposal; not attached to ORM session
     applied = 0
     for field in ("description", "appearance", "outfit", "three_view_prompt"):
         value = parsed.get(field)
@@ -336,9 +446,17 @@ def generate_setting_item(
     if applied == 0:
         raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回可用的设定字段", True)
 
-    session.commit()
+    if payload.preview:
+        proposed = setting_item_to_read(item)
+    else:
+        proposed = _cas_apply(session, snapshot, {
+            column: getattr(item, column) for column in _AI_COLUMNS.values()
+        }).item
     return SettingGenerateRead(
-        item=setting_item_to_read(item),
+        item=proposed,
+        preview=payload.preview,
+        base_item=base_item if payload.preview else None,
+        base_fingerprint=_fingerprint(snapshot) if payload.preview else None,
         meta=GenerationMeta(
             model=result.model,
             prompt_tokens=result.prompt_tokens,
@@ -356,9 +474,10 @@ async def upload_reference_image(
     item_id: str,
     file: UploadFile = File(...),
     session: Session = Depends(get_db),
+    current: accounts.CurrentUser = Depends(get_current_user),
 ) -> SettingItemRead:
     """上传参考图（jpg/png/webp，≤5MB，最多 3 张）。"""
-    item = _get_item_or_404(session, item_id)
+    item = _get_item_or_404(session, item_id, current)
     raw_refs = load_json_value(item.reference_images_json)
     refs: list[dict[str, Any]] = (
         [value for value in raw_refs if isinstance(value, dict)]
@@ -407,6 +526,7 @@ def delete_reference_image(
     filename: str,
     force: bool = Query(default=False),
     session: Session = Depends(get_db),
+    current: accounts.CurrentUser = Depends(get_current_user),
 ) -> ReferenceDeleteRead:
     """删掉设定卡上的一张参考图（数据库引用 + 磁盘文件）。
 
@@ -419,7 +539,7 @@ def delete_reference_image(
     3. **先提交数据库、再删磁盘**。反过来一旦事务回滚，就会留下指向已删
        文件的引用，交接包与导出会静默少一张图。
     """
-    item = _get_item_or_404(session, item_id)
+    item = _get_item_or_404(session, item_id, current)
     if "/" in filename or "\\" in filename or filename in ("", ".", ".."):
         raise AppError(422, "INVALID_FILENAME", "文件名不合法", False)
 

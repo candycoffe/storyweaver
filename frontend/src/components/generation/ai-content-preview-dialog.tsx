@@ -10,6 +10,7 @@ import {
 } from '@/api/tree'
 import type {
   Conflict,
+  GenerationSettings,
   ContentAudit,
   ContextBlock,
   LedgerPatch,
@@ -34,6 +35,11 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
+import {PreferenceRecorder} from '@/components/generation/author-preference-dialog'
+import {suggestPreference} from '@/lib/preference-candidates'
+import { readQuickPreview, writeQuickPreview, clearQuickPreview,readInterruptedPreview,writeInterruptedPreview,clearInterruptedPreview,type InterruptedPreview } from '@/lib/writing-resume'
+import {useStorageScope} from '@/api/auth'
+import { useTakeGenerationSettings } from '@/lib/generation-settings'
 import { countCharacters } from '@/lib/word-count'
 
 interface PreviewResult {
@@ -62,7 +68,11 @@ interface AiContentPreviewDialogProps {
     patch: LedgerPatch | null,
     patchHash: string | null,
     base: StoryNode,
-  ) => void
+  ) => void | Promise<void>
+  /** 快捷写作：只在明确点击后直接生成，采用时执行调用方的保存。 */
+  autoStart?: boolean
+  /** 快捷流程已领取的单轮快照；null 表示本轮无临时覆盖。 */
+  roundSettings?: GenerationSettings | null
   /** 可选：调用方覆盖默认标题。 */
   title?: string
 }
@@ -77,25 +87,32 @@ export function AiContentPreviewDialog({
   node,
   mode,
   onApply,
+  autoStart = false,
+  roundSettings,
   title,
 }: AiContentPreviewDialogProps) {
+  const scope=useStorageScope()
   if (!open || !node) {
     return null
   }
   // 每次打开或节点/模式变化都换 key：子组件整体重挂，结果与草稿自然清空。
   return (
     <PreviewSession
-      key={`${node.id}-${mode}`}
+      key={`${node.id}-${mode}-${scope??'unknown'}`}
+      scope={scope}
       onOpenChange={onOpenChange}
       node={node}
       mode={mode}
       onApply={onApply}
+      autoStart={autoStart}
+      roundSettings={roundSettings}
       title={title}
     />
   )
 }
 
 interface PreviewSessionProps {
+  scope:string|null
   onOpenChange: (open: boolean) => void
   node: StoryNode
   mode: ContentPreviewMode
@@ -104,18 +121,25 @@ interface PreviewSessionProps {
     patch: LedgerPatch | null,
     patchHash: string | null,
     base: StoryNode,
-  ) => void
+  ) => void | Promise<void>
+  autoStart: boolean
+  roundSettings?: GenerationSettings | null
   title?: string
 }
 
 /** 单次打开期间的预览流程：方向 → 预览/编辑/复检 → 确认。 */
 function PreviewSession({
+  scope,
   onOpenChange,
   node,
   mode,
   onApply,
+  autoStart,
+  roundSettings,
   title,
 }: PreviewSessionProps) {
+  const takeSettings=useTakeGenerationSettings()
+  const capturedSettings=useRef<GenerationSettings|null|undefined>(roundSettings)
   const preview = usePreviewNodeContent()
   const streamContent = useStreamNodeContent()
   const auditNodeContent = useAuditNodeContent()
@@ -123,14 +147,32 @@ function PreviewSession({
   const [streaming, setStreaming] = useState(false)
   // 长文分段润色没有 delta，用一条状态文案替代「正在等待第一段」。
   const [streamStatus, setStreamStatus] = useState<string | null>(null)
-  const [result, setResult] = useState<PreviewResult | null>(null)
+  const [restored] = useState(() => {
+    if (!autoStart) return null
+    const cached = readQuickPreview<{result: PreviewResult; draft: string; brief: ContentDirectionConfirmPayload | null}>(scope,node.project_id,node.id,mode)
+    return cached?.result?.base?.id === node.id && cached.result.base.project_id === node.project_id &&
+      typeof cached.draft === 'string' && typeof cached.result.content === 'string' ? cached : null
+  })
+  const [interrupted,setInterrupted]=useState<InterruptedPreview|null>(()=>restored?null:readInterruptedPreview(scope,node.project_id,node.id,mode))
+  const partialRef=useRef<InterruptedPreview|null>(null)
+  const lastPartialSave=useRef(0)
+  function persistPartial(){if(partialRef.current?.text.trim())writeInterruptedPreview(scope,node.project_id,node.id,mode,partialRef.current)}
+  function forgetPartial(){partialRef.current=null;setInterrupted(null);clearInterruptedPreview(scope,node.project_id,node.id,mode)}
+  const [resumeNotice, setResumeNotice] = useState(Boolean(restored))
+  const [result, setResult] = useState<PreviewResult | null>(restored?.result ?? null)
   const [checked, setChecked] = useState<ContentAudit | null>(null)
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState(restored?.draft ?? '')
   const [lastBrief, setLastBrief] =
-    useState<ContentDirectionConfirmPayload | null>(null)
+    useState<ContentDirectionConfirmPayload | null>(restored?.brief ?? null)
+  useEffect(() => {
+    if (autoStart && result) writeQuickPreview(scope,node.project_id,node.id,mode,{result,draft,brief:lastBrief})
+  }, [autoStart,result,draft,lastBrief,node.id,node.project_id,mode,scope])
   // F1：作者在清单里排除的块；下一次生成才生效，所以不在点击时立刻重跑。
   const [authorExcludes, setAuthorExcludes] = useState<string[]>([])
   const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const [recordPreference,setRecordPreference]=useState(false)
+  const savingRef = useRef(false)
   const requestRef = useRef<{
     id: string
     controller: AbortController
@@ -140,6 +182,7 @@ function PreviewSession({
 
   function beginRequest(): { id: string; controller: AbortController; seq: number } {
     const previous = requestRef.current
+    persistPartial()
     previous?.controller.abort()
     cancelAiRequest(previous?.id)
     const controller = new AbortController()
@@ -151,6 +194,7 @@ function PreviewSession({
   }
 
   function abortActive(): void {
+    persistPartial()
     const request = requestRef.current
     request?.controller.abort()
     cancelAiRequest(request?.id)
@@ -158,12 +202,15 @@ function PreviewSession({
   }
 
   function closeDialog(): void {
+    if (savingRef.current) return
     abortActive()
     onOpenChange(false)
   }
 
   useEffect(() => {
-    return () => abortActive()
+    const saveBeforeUnload=()=>persistPartial()
+    window.addEventListener('beforeunload',saveBeforeUnload)
+    return ()=>{window.removeEventListener('beforeunload',saveBeforeUnload);abortActive()}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -186,9 +233,10 @@ function PreviewSession({
   )
   const edited = Boolean(result) && draft !== result.content
   const needsCheck = edited && checked === null
-  const busy = streaming || preview.isPending
+  const busy = streaming || preview.isPending || saving
+  const staleRestored = Boolean(result && result.base.content_hash !== node.content_hash)
   const canApply =
-    Boolean(result) &&
+    Boolean(result) && !staleRestored &&
     draft.trim().length > 0 &&
     !blocked &&
     !needsCheck &&
@@ -198,6 +246,8 @@ function PreviewSession({
     response: NodeContent,
     payload: ContentDirectionConfirmPayload,
   ) {
+    setResumeNotice(false)
+    forgetPartial()
     setResult({
       base: response.node,
       content: response.content,
@@ -223,7 +273,13 @@ function PreviewSession({
   ) {
     setError(null)
     const request = beginRequest()
+    partialRef.current=null
+    lastPartialSave.current=0
+    setLastBrief(payload)
+    // 同一弹窗的生成、失败重试及协议回退都沿用本轮快照，关闭后不进入其他章。
+    if(capturedSettings.current===undefined) capturedSettings.current=takeSettings('writing')
     const variables = {
+      roundSettings:capturedSettings.current,
       nodeId: node.id,
       mode,
       instruction,
@@ -265,7 +321,12 @@ function PreviewSession({
             const text = typeof event.text === 'string' ? event.text : ''
             if (text) {
               streamed.push(text)
-              setDraft(streamed.join(''))
+              const accumulated=streamed.join('')
+              setDraft(accumulated)
+              const now=Date.now()
+              if(!partialRef.current&&autoStart)clearQuickPreview(scope,node.project_id,node.id,mode)
+              partialRef.current={text:accumulated,baseHash:node.content_hash,updatedAt:now}
+              if(now-lastPartialSave.current>=250){persistPartial();lastPartialSave.current=now}
             }
             return
           }
@@ -296,12 +357,8 @@ function PreviewSession({
           applyResponse(holder.result, payload)
           return
         }
-        // 没有 done 事件：退回同步接口，别让一次协议问题白等。
-        const response = await preview.mutateAsync(variables)
-        if (request.controller.signal.aborted || seqRef.current !== request.seq) {
-          return
-        }
-        applyResponse(response, payload)
+        // 没有 done 可能已产生真实费用/结果；不自动重复调用。
+        throw new ApiError('生成连接中断，尚未收到完整结果。已收到片段可以保留，需明确重新生成。','STREAM_INCOMPLETE',0)
       } catch (caught) {
         let failure: unknown = caught
         if (
@@ -310,10 +367,8 @@ function PreviewSession({
         ) {
           return
         }
-        // 一个 delta 都没收到时也回退同步接口；已经看到文字就保留现场报错。
-        if (streamed.length === 0 && !(caught instanceof ApiError && (
-          caught.code === 'AI_DAILY_LIMIT' || caught.code === 'AI_CANCELLED'
-        ))) {
+        // 只有旧服务明确没有流式路由才可同步回退；不对费用/执行状态不明的错误自动重试。
+        if (streamed.length===0 && caught instanceof ApiError && (caught.status===404||caught.status===405)) {
           try {
             const response = await preview.mutateAsync(variables)
             if (
@@ -328,14 +383,42 @@ function PreviewSession({
             failure = fallback
           }
         }
-        setError(readableError(failure, '生成正文失败，请重试'))
+        persistPartial()
+        if(partialRef.current)setInterrupted(partialRef.current)
+        setError(readableError(failure, '生成正文失败，请明确重试'))
       } finally {
-        setStreaming(false)
+        if(seqRef.current===request.seq)setStreaming(false)
         if (requestRef.current?.seq === request.seq) {
           requestRef.current = null
         }
       }
       return
+    }
+  }
+
+  // StrictMode 的第一次 effect 会先清掉定时器，不重复调用模型。
+  useEffect(() => {
+    if (!autoStart || restored || interrupted || !scope) return
+    const timer = window.setTimeout(() => void handleGenerate({
+      direction: '', relaxedRuleIds: [], ledgerPatch: null, patchHash: null,
+    }), 0)
+    return () => window.clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  async function handleApply() {
+    if (!result || !canApply || savingRef.current) return
+    savingRef.current = true
+    setSaving(true)
+    setError(null)
+    try {
+      await onApply(draft, result.ledgerPatch, result.patchHash, result.base)
+      if (autoStart) clearQuickPreview(scope,node.project_id,node.id,mode)
+    } catch (caught) {
+      setError(readableError(caught, '保存失败，草稿仍在，请重试或复制'))
+    } finally {
+      savingRef.current = false
+      setSaving(false)
     }
   }
 
@@ -391,7 +474,7 @@ function PreviewSession({
         streaming
           ? '正在生成；只作预览，不会写回节点。'
           : result
-            ? '替换只进入编辑草稿；保存时自动同步台账，预览本身不会写库。'
+            ? autoStart ? '确认后保存本章，预览本身不会写库。' : '替换只进入编辑草稿；保存时自动同步台账，预览本身不会写库。'
             : `${node.title} · 先选写作方向；结果只作预览，不会自动写回节点。`
       }
       className="max-w-4xl"
@@ -421,6 +504,8 @@ function PreviewSession({
               variant="outline"
               onClick={() => {
                 abortActive()
+                if(partialRef.current)setInterrupted(partialRef.current)
+                setError('生成已停止，未完成片段未写入正式正文。')
                 setStreaming(false)
               }}
             >
@@ -430,8 +515,9 @@ function PreviewSession({
         </div>
       ) : result ? (
         <div className="space-y-4">
-          <div className="grid gap-3 md:grid-cols-2">
-            <section className="min-w-0 space-y-2">
+          {staleRestored ? <p role="alert" className="rounded border border-warning/40 p-3 text-sm">原稿已被修改，上次试稿仍保留，可复制或重新生成，不能直接覆盖。</p> : resumeNotice ? <p className="rounded border p-3 text-sm text-muted-foreground">已恢复上次还没采用的试稿，没有重新调用模型。</p> : null}
+          <div className={`grid gap-3 ${autoStart && !currentContent.trim() ? '' : 'md:grid-cols-2'}`}>
+            {(!autoStart || currentContent.trim()) ? <section className="min-w-0 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold">当前正文</h3>
                 <Badge variant="outline">
@@ -445,7 +531,7 @@ function PreviewSession({
                   <span className="text-muted-foreground">（当前没有正文）</span>
                 )}
               </div>
-            </section>
+            </section> : null}
 
             <section className="min-w-0 space-y-2">
               <div className="flex items-center justify-between gap-2">
@@ -466,6 +552,7 @@ function PreviewSession({
                 rows={6}
                 maxHeight="42vh"
                 value={draft}
+                disabled={saving}
                 onChange={(event) => {
                   setDraft(event.target.value)
                   setChecked(null)
@@ -475,18 +562,30 @@ function PreviewSession({
             </section>
           </div>
 
+          {edited ? <div className="text-xs">
+            {recordPreference ? <PreferenceRecorder projectId={node.project_id} nodeId={node.id} suggested={suggestPreference(result.content,draft)} onDone={()=>setRecordPreference(false)}/>
+              : <Button type="button" variant="ghost" size="sm" onClick={()=>setRecordPreference(true)}>记录这次改稿偏好</Button>}
+          </div> : null}
+
           {degradedNote ? (
             <p className="rounded-md border border-warning/35 bg-warning-soft p-3 text-xs text-warning-foreground">
               {degradedNote}
             </p>
           ) : null}
 
-          <ContentConflictPanel
-            conflicts={conflicts}
-            quality={quality}
-            onRecheck={() => void handleRecheck()}
-            isChecking={auditNodeContent.isPending}
-          />
+          {(!autoStart || blocked || conflicts.length > 0) ? (
+            <ContentConflictPanel
+              conflicts={conflicts}
+              quality={quality}
+              onRecheck={() => void handleRecheck()}
+              isChecking={auditNodeContent.isPending}
+            />
+          ) : quality ? (
+            <details className="rounded-md border p-3">
+              <summary className="cursor-pointer text-sm text-muted-foreground">一致性检查 · {quality.warnings ? `${quality.warnings} 条提醒` : '未发现阻塞冲突'}</summary>
+              <ContentConflictPanel conflicts={conflicts} quality={quality} onRecheck={() => void handleRecheck()} isChecking={auditNodeContent.isPending} />
+            </details>
+          ) : null}
 
           {needsCheck ? (
             <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/20 p-3 text-xs">
@@ -511,7 +610,12 @@ function PreviewSession({
             </div>
           ) : null}
 
-          {audit ? (
+          {autoStart ? <details className="rounded-md border p-3">
+            <summary className="cursor-pointer text-sm text-muted-foreground">更多文风与语义检查</summary>
+            {audit ? <ContentAuditPanel audit={audit} isRewriting={busy} /> : null}
+            <SemanticAuditPanel quality={quality} />
+          </details> : null}
+          {!autoStart && audit ? (
             <ContentAuditPanel
               audit={audit}
               isRewriting={busy}
@@ -532,7 +636,7 @@ function PreviewSession({
             />
           ) : null}
 
-          <SemanticAuditPanel quality={quality} />
+          {!autoStart ? <SemanticAuditPanel quality={quality} /> : null}
 
           {result.contextManifest && result.contextManifest.length > 0 ? (
             <details
@@ -637,7 +741,7 @@ function PreviewSession({
             </p>
           ) : null}
 
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className={`flex flex-wrap items-center justify-end gap-2 ${autoStart ? 'sticky bottom-0 border-t bg-card py-2' : ''}`}>
             {blocked ? (
               <span className="mr-auto text-xs text-destructive">
                 台账冲突未清零，先修改冲突句并重新检查。
@@ -647,9 +751,13 @@ function PreviewSession({
                 手改后需先重新检查冲突。
               </span>
             ) : null}
-            <Button type="button" variant="outline" onClick={closeDialog}>
-              取消
+            <Button type="button" variant="outline" disabled={saving} onClick={closeDialog}>
+              {autoStart ? '稍后继续' : '取消'}
             </Button>
+            {autoStart ? <Button type="button" variant="ghost" disabled={saving} onClick={() => {
+              clearQuickPreview(scope,node.project_id,node.id,mode)
+              closeDialog()
+            }}>丢弃试稿</Button> : null}
             <Button
               type="button"
               variant="outline"
@@ -689,16 +797,21 @@ function PreviewSession({
             <Button
               type="button"
               disabled={!canApply}
-              onClick={() =>
-                onApply(draft, result.ledgerPatch, result.patchHash, result.base)
-              }
+              onClick={() => void handleApply()}
             >
-              替换到正文
+              {saving ? '保存中…' : autoStart ? '采用并保存' : '替换到正文'}
             </Button>
           </div>
         </div>
       ) : (
         <div className="space-y-4">
+          {interrupted?<section className="space-y-2 rounded-md border border-warning/40 p-3">
+            <p role="status" className="text-sm font-medium">已保留未完成试稿（不是完整结果，不会自动调用模型或保存）</p>
+            {interrupted.baseHash!==node.content_hash?<p className="text-xs text-destructive">正式原稿已有变化，只能手动复制参考，不可直接采用。</p>:null}
+            <Textarea aria-label="恢复的未完成试稿" value={interrupted.text} readOnly rows={5} maxHeight="30vh"/>
+            <p className="text-xs text-muted-foreground">可先复制片段。模型不支持从断开位置续传；明确重新生成会从头请求，不会把旧片段伪装成完整稿。</p>
+            <div className="flex flex-wrap justify-end gap-2"><Button variant="outline" onClick={forgetPartial}>丢弃未完成片段</Button><Button onClick={()=>void handleGenerate(lastBrief??{direction:'',relaxedRuleIds:[],ledgerPatch:null,patchHash:null})}>重新生成完整试稿</Button></div>
+          </section>:null}
           <ContentDirectionFields
             node={node}
             mode={mode}

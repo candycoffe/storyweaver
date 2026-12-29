@@ -71,6 +71,84 @@ def _text(value: Any) -> str:
     return value.strip() if isinstance(value, str) else ""
 
 
+def validate_confirmed_evidence(item: dict[str, Any], body: str) -> dict[str, Any]:
+    """证据必须来自当前确认正文的实际区间；错版本坐标不自动纠正。"""
+    if not isinstance(item, dict):
+        raise AppError(422, "LEDGER_EVIDENCE_INVALID", "条目不是对象")
+    evidence = _text(item.get("evidence"))
+    start = body.find(evidence) if evidence else -1
+    if start < 0:
+        raise AppError(422, "LEDGER_EVIDENCE_INVALID", "原文不存在该证据")
+    end = start + len(evidence)
+    if "evidence_start" in item or "evidence_end" in item:
+        start, end = item.get("evidence_start"), item.get("evidence_end")
+        if (type(start) is not int or type(end) is not int or
+                not 0 <= start < end <= len(body) or body[start:end] != evidence):
+            raise AppError(422, "LEDGER_EVIDENCE_INVALID", "证据坐标与确认稿不匹配")
+    elif body.find(evidence, end) >= 0:
+        raise AppError(422, "LEDGER_EVIDENCE_INVALID", "重复引文必须给出明确原文区间")
+    # 引文可能只是句子的一部分；检查相邻完整句，避免把否定/转述/假设
+    # 中的词组抽成客观当前事实。自由文本语义无法完全用确定性规则判断。
+    import re
+    left = max((body.rfind(mark, 0, start) for mark in "。！？；\n"), default=-1)
+    # end 是排他坐标；引文自身已完整结束时，不把下一句话并入证据范围。
+    if re.search(r'[。！？；\n][”’」』）》】）]*$', body[start:end]):
+        right = end
+    else:
+        right = min((index for mark in "。！？；\n" if (index := body.find(mark, end)) >= 0), default=len(body))
+    clause = body[left + 1:right]
+    # Scope qualifiers to the assertion-bearing clause rather than dropping
+    # actual observations merely because a separate object contains "明天".
+    value = _text(item.get("value") or item.get("true_relation") or item.get("surface"))
+    parts = re.split(r"[，,：:。！？；\n]", clause)
+    target_positions = [i for i,part in enumerate(parts) if value and value in part]
+    assertion = "，".join(parts[i] for i in target_positions) if target_positions else clause
+    # A leading conditional/report governs its dependent clause even if the
+    # claimed value occurs after a comma or quoted-speech separator. An actual
+    # assertion preceding a later unrelated report is not contaminated by it.
+    qualifier_scope = "，".join(parts[:max(target_positions)+1]) if target_positions else clause
+    report = (r"听说|据说|传闻|有人说|有人称|听人说|听闻|自以为|自认|自称|宣称|声称|否认|传言|谣传|告诉|我觉得|我认为|我很|我是个|我是最|我最"
+              r"|(?:说|道|回答|问)(?:道)?[，,:：]?\s*[“「『\"]")
+    condition = r"如果|假如|倘若|万一|假设|若是|(?<![主重需])要是"
+    # Reject extracting a positive value from negative evidence. An explicitly
+    # stated negative restriction (e.g. 不能举重), itself the value, is actionable
+    # confirmed information and must not be discarded merely for containing 不.
+    negation = r"不(?:在|是|曾|会|能|再|属于|认识|拥有|见|去|到|愿|愿意)|没(?:有|去|到|来|死|见|在|拿|给|读|找到|拥有)|尚未|从未|未(?:在|死|去|到|来(?![’”」』的])|见|能|曾|完成|得到)|并未"
+    contradicted = bool(re.search(negation,assertion)) and not (value and re.search(negation,value))
+    future = (r"(?:明天|明日|将来|以后|未来|次日|翌日|打算|计划|拟|准备)(?!的)"
+              r"[^，,。！？；:：\n]{0,12}(?:会|要|将|去|到|在|来到|死|离开|成为|回|动身)|将(?:会|要|于|在)")
+    # A sentence-initial time adverb may be outside the clause containing
+    # the quote. Avoid treating a modifier on an unrelated noun as a forecast.
+    future_prefix = re.match(r"\s*(?:明天|明日|次日|翌日|将来|未来)[，,]", qualifier_scope)
+    if (re.search(report + "|" + condition, qualifier_scope) or contradicted or
+            future_prefix or re.search(r"似乎|可能|或许|大概|也许|" + future, assertion)):
+        raise AppError(422, "LEDGER_EVIDENCE_UNCERTAIN", "该片段为否定、转述、计划或推测，不作当前客观状态")
+    clean = dict(item)
+    for key in ("source", "source_generation", "content_generation", "content_hash", "generation", "source_hash"):
+        clean.pop(key, None)
+    clean["evidence_start"], clean["evidence_end"] = start, end
+    return clean
+
+
+def validate_confirmed_extraction(parsed: dict[str, Any], body: str, *, strict: bool) -> dict[str, Any]:
+    """严格门禁失败整批回滚；后台保留有效条目并以 skipped 明示无效项。"""
+    clean = dict(parsed)
+    for key in ("facts", "relations", "events"):
+        entries = parsed.get(key)
+        if not isinstance(entries, list):
+            continue
+        result = []
+        for item in entries:
+            try:
+                result.append(validate_confirmed_evidence(item, body))
+            except AppError:
+                if strict:
+                    raise
+                result.append(None)
+        clean[key] = result
+    return clean
+
+
 def _invalid_entry(kind: str, item: Any) -> str | None:
     """校验单条 entry 的字段；无错误返回 None。"""
     if not isinstance(item, dict):
@@ -237,6 +315,7 @@ def run_ledger_extraction(
                 existing_summary=existing_summary,
                 text=cleaned_text,
             )
+            user += "\n每条 evidence 必须逐字引用已确认正文，不能引用标题、计划或其他章。否定、传闻、预告、假设、人物自我评价不代表当前客观状态；不要写成已发生事实。模型不能指定来源或版本。"
             user += _mode_suffix(mode, last_error_message=last_error_message)
             log_session = _log_session(session_factory)
             try:
@@ -247,13 +326,21 @@ def run_ledger_extraction(
                     max_output_tokens=max_tokens,
                     max_attempts=1,
                 )
-                parsed, _result = service.generate_json(
+                parsed, result = service.generate_json(
                     endpoint="ledger:extract",
                     system=system,
                     user=user,
                     task="ledger_extraction",
                     thinking=False,
                 )
+                # A syntactically complete object can still be only part of
+                # the intended extraction, including an apparent no_changes.
+                if result.finish_reason in ("cancelled", "canceled"):
+                    raise AppError(499, "AI_CANCELLED", "台账提取已取消", False)
+                if result.finish_reason == "length":
+                    raise AppError(502, "LLM_TRUNCATED", "台账提取结果被截断", True)
+                if result.finish_reason not in (None, "stop"):
+                    raise AppError(502, "LLM_INCOMPLETE", "模型未完整返回台账结果", False)
             except AppError as exc:
                 history.append(
                     ExtractionAttempt(
@@ -291,6 +378,12 @@ def run_ledger_extraction(
             schema_error: str | None = None
             if not isinstance(parsed, dict):
                 schema_error = "模型未返回台账 JSON 对象"
+            elif parsed.get("no_changes") is True and any(
+                parsed.get(key, []) != [] for key in ("facts", "relations", "events")
+            ):
+                # A contradictory batch is not a partial extraction. In
+                # particular, do not apply its entries while reporting a no-op.
+                schema_error = "no_changes=true 时事实、关系与事件必须为空数组"
             elif strict:
                 schema_error = validate_extraction_entries(parsed)
             if schema_error:
@@ -362,7 +455,7 @@ def run_ledger_extraction(
             return ExtractionOutcome(
                 parsed=parsed,
                 attempts=attempt_no,
-                no_changes=no_changes or (empty and allow_empty),
+                no_changes=no_changes,
                 reason=reason,
                 accepted_empty=empty and allow_empty and not no_changes,
                 history=history,

@@ -44,6 +44,25 @@ def _list_item(client: TestClient, project_id: str) -> dict[str, Any]:
     return next(item for item in response.json()["items"] if item["id"] == project_id)
 
 
+def test_one_click_never_replaces_existing_options(client: TestClient) -> None:
+    project = _create_project(client)
+    first = _opening(client, project, count=1)
+    assert first.status_code == 200, first.text
+    candidate, = first.json()["candidates"]
+    assert _opening(client, project, count=1).status_code == 409
+    chosen = client.post(f"{NODES_URL}/{candidate['id']}/opening:select?only_candidate=true")
+    assert chosen.status_code == 200
+    root = chosen.json()["active_node_id"]
+    url = f"{NODES_URL}/{root}/candidates:generate"
+    continuation = client.post(url, json={"count": 1})
+    assert continuation.status_code == 200
+    assert len(continuation.json()["candidates"]) == 1
+    assert client.post(url, json={"count": 1}).status_code == 409
+    choices = client.post(url, json={"count": 3}).json()["candidates"]
+    assert client.post(f"{NODES_URL}/{choices[0]['id']}/select?only_candidate=true").status_code == 409
+    assert len(_tree(client, project)["nodes"]) == 4
+
+
 def test_opening_generate_keeps_placeholder_hidden(client: TestClient) -> None:
     project_id = _create_project(client)
 

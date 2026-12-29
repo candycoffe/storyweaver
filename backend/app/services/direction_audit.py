@@ -16,8 +16,7 @@ from __future__ import annotations
 import re
 
 from app.models import Node, Project
-from app.path_service import compute_active_path
-from app.services import ledger
+from app.services.review_state import load_review_state
 from app.services.consistency_audit import (
     Conflict,
     _check_dead_characters,
@@ -124,16 +123,9 @@ def audit_direction(
     """方向模式：跳过否定/假设/转述句后跑 5 项检查。"""
     if not (direction or "").strip():
         return []
-    path = path if path is not None else compute_active_path(session, project.id)
-    valid_facts, valid_relations, _ = ledger.collect_valid(
-        session, project.id, path, node.id
-    )
-    all_events = ledger.list_events(session, project.id, include_recovered=True)
-    if overlay is not None:
-        valid_facts = overlay.apply_facts(valid_facts)
-        valid_relations = overlay.apply_relations(valid_relations)
-        all_events = overlay.apply_events(all_events)
-    entities = load_entities(session, project.id, overlay=overlay)
+    state = load_review_state(session, project, node, overlay)
+    valid_facts, valid_relations, all_events = state.facts, state.relations, state.events
+    entities = load_entities(session, project.id, scoped_state=state)
     sentences = [
         item for item in _direction_segments(direction) if not _is_skipped(item[2])
     ]

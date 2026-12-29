@@ -1,0 +1,28 @@
+..........FFFF.......................                                    [100%]
+================================== FAILURES ===================================
+E   app.errors.AppError: 必须引用的原文与章节对应不明确；请逐项指定章节或原句后重试。
+D:\故事编织机\.git\dot-takeover\remediation-20261229\work\backend\app\llm\continuation_required.py:55: app.errors.AppError: 必须引用的原文与章节对应不明确；请逐项指定章节或原句后重试。
+E   app.errors.AppError: 必须引用的原文与章节对应不明确；请逐项指定章节或原句后重试。
+D:\故事编织机\.git\dot-takeover\remediation-20261229\work\backend\app\llm\continuation_required.py:55: app.errors.AppError: 必须引用的原文与章节对应不明确；请逐项指定章节或原句后重试。
+E   AssertionError: assert () == (RequiredSour... anchor='甲'),)
+      
+      Right contains one more item: RequiredSource(ordinal=1, anchor='甲')
+      Use -v to get more diff
+D:\故事编织机\.git\dot-takeover\remediation-20261229\work\backend\tests\test_required_multiple_scope.py:37: AssertionError: assert () == (RequiredSour... anchor='甲'),)
+E   AssertionError: assert () == (RequiredSour... anchor='乙'),)
+      
+      Right contains one more item: RequiredSource(ordinal=2, anchor='乙')
+      Use -v to get more diff
+D:\故事编织机\.git\dot-takeover\remediation-20261229\work\backend\tests\test_required_multiple_scope.py:37: AssertionError: assert () == (RequiredSour... anchor='乙'),)
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_required_multiple_scope.py::test_required_literal_scope_is_directional[\u5fc5\u987b\u9010\u5b57\u5f15\u7528\u7b2c\u4e00\u7ae0\u539f\u8bdd\u300c\u7532\u300d\u4ee5\u53ca\u7b2c\u4e8c\u7ae0\u539f\u6587-expected10]
+FAILED tests/test_required_multiple_scope.py::test_required_literal_scope_is_directional[\u5fc5\u987b\u9010\u5b57\u5f15\u7528\u7b2c\u4e00\u7ae0\u539f\u6587\u4ee5\u53ca\u7b2c\u4e8c\u7ae0\u539f\u8bdd\u300c\u4e59\u300d-expected11]
+FAILED tests/test_required_multiple_scope.py::test_required_literal_scope_is_directional[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e00\u7ae0\u300c\u7532\u300d\u539f\u8bdd\u4f46\u4e0d\u8981\u5f15\u7528\u7b2c\u4e8c\u7ae0\u539f\u8bdd\u300c\u4e59\u300d-expected12]
+FAILED tests/test_required_multiple_scope.py::test_required_literal_scope_is_directional[\u4e0d\u5fc5\u5f15\u7528\u7b2c\u4e00\u7ae0\u300c\u7532\u300d\u539f\u8bdd\u4f46\u5fc5\u987b\u5f15\u7528\u7b2c\u4e8c\u7ae0\u539f\u8bdd\u300c\u4e59\u300d-expected13]
+4 failed, 33 passed, 1 warning in 1.49s

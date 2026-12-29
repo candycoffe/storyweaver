@@ -112,6 +112,7 @@ class Project(Base):
 
 class Node(Base):
     __tablename__ = "nodes"
+    content_generation: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
     __table_args__ = (
         CheckConstraint(
             "writing_mode IN ('ai','human','polish')",
@@ -254,8 +255,8 @@ class BeatCard(Base):
     """节拍卡（方案 §3.3）：挂在节点上的轻量场景/节拍清单。
 
     一张卡 = 一行（类型 + 一句话 + 可选补充 + 状态），是**作者自己的规划视图**：
-    它不进正文 prompt、不参与冲突检测，也不阻断任何生成流程。写不写、
-    按不按节拍写，都是作者的事——把规划变成约束正是这个项目要避免的。
+    未完成的节拍可进入起草 prompt 作为软参考；不参与冲突检测、不进入润色，
+    也不阻断任何生成流程。按不按节拍写仍由作者确认。
 
     `kind` 只做展示分类（场景/节拍/信息/转折/冲突/钩子），不参与计算；
     `status` 三态：planned（计划）/ done（已写）/ skipped（略过）。
@@ -315,6 +316,7 @@ class NodeSummary(Base):
     """
 
     __tablename__ = "node_summaries"
+    content_generation: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
     __table_args__ = (
         CheckConstraint("status IN ('active','stale')", name="ck_node_summaries_status"),
         Index("ix_node_summaries_node", "node_id", "created_at"),
@@ -1088,6 +1090,8 @@ class LedgerSyncJob(Base):
     """
 
     __tablename__ = "ledger_sync_jobs"
+    content_generation: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    claim_token: Mapped[Optional[str]] = mapped_column(Text)
     __table_args__ = (
         CheckConstraint("mode IN ('gate','background')", name="ck_sync_jobs_mode"),
         CheckConstraint(
@@ -1274,4 +1278,28 @@ class RevisionPin(Base):
     # proposal / batch_replace / snapshot / manual
     reason: Mapped[str] = mapped_column(Text, nullable=False)
     ref_id: Mapped[Optional[str]] = mapped_column(Text)
+    created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
+
+
+class LedgerStateChange(Base):
+    """Append-only, branch-scoped versions of existing ledger identities.
+
+    IDs of chapter scopes deliberately are not nullable foreign keys: a deleted
+    chapter must not silently turn an old local version into a global one.
+    """
+    __tablename__ = "ledger_state_changes"
+    __table_args__ = (Index("ix_ledger_state_project_entry", "project_id", "kind", "entry_id"),)
+    seq: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    project_id: Mapped[str] = mapped_column(Text, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False)
+    kind: Mapped[str] = mapped_column(Text, nullable=False)
+    entry_id: Mapped[str] = mapped_column(Text, nullable=False)
+    scope_node: Mapped[Optional[str]] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(Text, nullable=False)
+    snapshot_json: Mapped[str] = mapped_column(Text, nullable=False)
+    generation: Mapped[Optional[int]] = mapped_column(Integer)
+    content_hash: Mapped[Optional[str]] = mapped_column(Text)
+    evidence_start: Mapped[Optional[int]] = mapped_column(Integer)
+    evidence_end: Mapped[Optional[int]] = mapped_column(Integer)
+    invalidated: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    quarantine_reason: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)

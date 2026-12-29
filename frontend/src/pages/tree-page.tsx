@@ -17,7 +17,7 @@ import {
   RefreshCw,
   Sparkles,
 } from 'lucide-react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import { useProject, useProjectList } from '@/api/projects'
 import {
@@ -34,6 +34,7 @@ import { CandidatePanel } from '@/components/tree/candidate-panel'
 import { GenerateCandidatesDialog, NewNodeDialog } from '@/components/tree/node-dialogs'
 import { NodeDetailPanel } from '@/components/tree/node-detail-panel'
 import { OpeningCandidates } from '@/components/tree/opening-candidates'
+import { QuickChapter } from '@/components/tree/quick-chapter'
 import { TreeCanvas } from '@/components/tree/tree-canvas'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -89,7 +90,9 @@ function loadInspectorPrefs(): InspectorPrefs {
 export function TreePage() {
   const { projectId = '' } = useParams()
   // 12.14：大纲页的节点名链接带 ?node=<id>，进来后直接选中并展开详情。
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const location = useLocation()
+  const navigate = useNavigate()
   const focusNodeId = searchParams.get('node')
   const treeQuery = useStoryTree(projectId, true)
   const projectQuery = useProject(projectId)
@@ -103,6 +106,9 @@ export function TreePage() {
   const [newNodeOpen, setNewNodeOpen] = useState(false)
   const [newNodeParent, setNewNodeParent] = useState<StoryNode | null>(null)
   const [generateOpen, setGenerateOpen] = useState(false)
+  const [quickOpen, setQuickOpen] = useState(() => searchParams.get('start') === 'opening' && location.state?.startOpening === true)
+  const [quickCandidate, setQuickCandidate] = useState<string | null>(null)
+  const openingConsumed = useRef(false)
   const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<StoryNode | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -132,6 +138,15 @@ export function TreePage() {
   const activePath = treeQuery.data?.active_path ?? []
   const activeNodeId = treeQuery.data?.active_node_id ?? null
   const nodeCount = treeQuery.data?.node_count ?? 0
+
+  useEffect(() => {
+    if (!treeQuery.isSuccess || searchParams.get('start') !== 'opening' || openingConsumed.current) return
+    openingConsumed.current = true
+    const next = new URLSearchParams(searchParams)
+    next.delete('start')
+    // 只消费作品库或设置页的明确点击；后端与快捷准备钩子二次检查树。
+    setSearchParams(next, { replace: true, state: null })
+  }, [treeQuery.isSuccess, treeQuery.data?.opening_placeholder_id, nodes.length, searchParams, location.state, setSearchParams])
 
   // 方案 §9.3：节点/项目删除时清理孤儿草稿。传 null 表示"还没加载到"，
   // 此时不能清——否则一次加载失败就会把作者所有本地草稿清空。
@@ -506,18 +521,29 @@ export function TreePage() {
 
       {nodes.length === 0 ? (
         openingCandidates.length > 0 ? (
-          <OpeningCandidates
-            projectId={projectId}
-            candidates={openingCandidates}
-            onSelected={handleOpeningSelected}
-            onWriteOwn={handleWriteOwn}
-          />
+          <>
+            {openingCandidates.length === 1 && openingCandidates[0].source === 'ai' && !openingCandidates[0].content?.trim() ? (
+              <Callout tone="info" action={<Button type="button" size="sm" onClick={() => {setQuickCandidate(openingCandidates[0].id); setQuickOpen(true)}}>继续试写已有开篇</Button>}>
+                已有一个开篇方向，可以接着试写，不需要重新生成候选。
+              </Callout>
+            ) : null}
+            <OpeningCandidates
+              projectId={projectId}
+              candidates={openingCandidates}
+              onSelected={handleOpeningSelected}
+              onWriteOwn={handleWriteOwn}
+            />
+          </>
         ) : (
           <EmptyState
             icon={GitBranch}
             title="还没有根节点"
-            description="让 AI 给几个开篇方向，或自己写下第一句。"
+            description="先看开篇试稿，或者按自己的节奏选择方向和手写。"
           >
+            <Button type="button" size="sm" onClick={() => setQuickOpen(true)}>
+              <Sparkles aria-hidden="true" />
+              直接写开篇
+            </Button>
             <Button type="button" size="sm" onClick={() => setGenerateOpen(true)}>
               <Sparkles aria-hidden="true" />
               AI 生成开篇
@@ -641,6 +667,18 @@ export function TreePage() {
           </div>
         </>
       )}
+
+      {quickOpen ? <QuickChapter
+        projectId={projectId}
+        parent={null}
+        candidateId={quickCandidate ?? undefined}
+        onClose={() => {setQuickOpen(false); setQuickCandidate(null)}}
+        onSaved={(node) => {
+          setQuickOpen(false)
+          setQuickCandidate(null)
+          navigate(`/projects/${projectId}/manuscript?node=${node.id}`)
+        }}
+      /> : null}
 
       <NewNodeDialog
         open={newNodeOpen}

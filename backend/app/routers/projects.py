@@ -7,8 +7,8 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import Any
 
-from fastapi import APIRouter, Depends, Response, status
-from sqlalchemy import func, select
+from fastapi import APIRouter, Depends, Query, Response, status
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -63,12 +63,20 @@ from app.schemas import (
     load_json_value,
     project_to_list_item,
     project_to_read,
+    project_revision,
 )
 from app.services import accounts, attachments, story_bible
+from app.services.generation_usage import recent_usage
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
 logger = logging.getLogger(__name__)
+
+
+@router.get('/{project_id}/generation-usage')
+def generation_usage(project_id: str, limit: int = Query(1000,ge=1,le=5000), session: Session = Depends(get_db)) -> dict:
+    _get_project_or_404(session,project_id)
+    return recent_usage(session,project_id,limit)
 
 
 def _get_project_or_404(session: Session, project_id: str) -> Project:
@@ -579,7 +587,9 @@ def generate_style_cards(
     data, meta = _generate_json(
         project_id=project_id,
         session=session,
-        endpoint="style-cards:generate",
+        # 同一HTTP端点有三种任务；记录真实kind供模型路由和用量统计。
+        # 联合文风+画风是一条综合规划调用，保留 planning，不拆成两个收费请求。
+        endpoint=f"style-cards:{payload.kind}",
         system=system,
         user=user,
         task="style_cards",
@@ -708,8 +718,16 @@ def update_project(
     project_id: str,
     payload: ProjectUpdate,
     session: Session = Depends(get_db),
+    expected_revision: str | None = Query(default=None, min_length=64, max_length=64),
 ) -> ProjectRead:
     project = _get_project_or_404(session, project_id)
+    if expected_revision is not None:
+        # 时间戳只有秒级，使用锁内内容摘要，避免同一秒的并发修改漏过。
+        session.execute(update(Project).where(Project.id == project_id)
+            .values(updated_at=Project.updated_at).execution_options(synchronize_session=False))
+        session.refresh(project)
+        if project_revision(project) != expected_revision:
+            raise AppError(409, "PROJECT_STALE", "项目已发生变化，请重新加载后再采用或撤销")
     data: dict[str, Any] = payload.model_dump(exclude_unset=True)
 
     if "title" in data:

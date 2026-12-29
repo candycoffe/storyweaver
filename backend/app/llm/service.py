@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.errors import AppError
 from app.llm.base import LLMProvider, LLMResult
+from app.llm.model_policy import select_model, estimate_upper_cost
 from app.models import LLMCall
 from app.services import ai_quota, ai_slots
 
@@ -49,6 +50,7 @@ class LLMService:
         step_id: str | None = None,
     ) -> None:
         self.provider = provider
+        self.default_model = provider.model
         self.session = session
         self.project_id = project_id
         self.max_output_tokens = max_output_tokens
@@ -60,6 +62,12 @@ class LLMService:
         self.step_id = step_id
         self.last_result: LLMResult | None = None
         self.last_latency_ms: int | None = None
+
+    def _route_model(self, endpoint: str) -> None:
+        # Provider 是单请求实例；只路由内置两类客户端，不改变第三方/custom test provider。
+        from app.llm.providers import DeepSeekProvider, FakeProvider
+        if isinstance(self.provider, (DeepSeekProvider, FakeProvider)):
+            self.provider.model = select_model(endpoint, self.default_model, get_settings().llm_task_models)
 
     def _check_deadline(self) -> None:
         if self.deadline is not None and time.monotonic() >= self.deadline:
@@ -104,7 +112,8 @@ class LLMService:
                 model=result.model if result else self.provider.model,
                 prompt_tokens=result.prompt_tokens if result else None,
                 completion_tokens=result.completion_tokens if result else None,
-                cost_estimate=None,
+                cost_estimate=estimate_upper_cost(getattr(self.provider, 'name', ''), result.model, result.prompt_tokens,
+                    result.completion_tokens, get_settings().llm_model_unit_prices_usd) if result else None,
                 latency_ms=latency_ms,
                 status=status,
                 error_message=error_message,
@@ -121,6 +130,7 @@ class LLMService:
         temperature: float | None = None,
         thinking: bool | None = None,
     ) -> LLMResult:
+        self._route_model(endpoint)
         for attempt in range(self.max_attempts):
             started = time.perf_counter()
             try:
@@ -193,6 +203,7 @@ class LLMService:
         前端缓冲区里就变成两份开头拼在一起。所以 emit 过一段之后，
         可重试错误也不再重试，交给调用方提示作者。
         """
+        self._route_model(endpoint)
         for attempt in range(self.max_attempts):
             started = time.perf_counter()
             emitted = False
@@ -267,6 +278,7 @@ class LLMService:
         # max_tokens，导致 finish_reason=length 的截断误报。
         thinking: bool = False,
     ) -> tuple[Any, LLMResult]:
+        self._route_model(endpoint)
         for attempt in range(self.max_attempts):
             started = time.perf_counter()
             try:
@@ -345,6 +357,7 @@ class LLMService:
         step_id: str | None = None,
     ) -> tuple[Any, LLMResult]:
         """发起一次完整 transcript 的 Agent 决策请求。"""
+        self._route_model(endpoint)
         for attempt in range(self.max_attempts):
             started = time.perf_counter()
             old_step = self.step_id

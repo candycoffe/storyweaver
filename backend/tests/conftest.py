@@ -13,6 +13,7 @@ from pathlib import Path
 os.environ["STORYWEAVER_LLM_PROVIDER"] = "fake"
 os.environ["STORYWEAVER_LLM_MODEL"] = "fake-test"
 os.environ["STORYWEAVER_DEEPSEEK_API_KEY"] = ""
+os.environ["STORYWEAVER_MINIMAX_API_KEY"] = ""
 # 后台任务在测试中同步执行，避免线程与临时库/测试生命周期竞态。
 os.environ["STORYWEAVER_LEDGER_SYNC_INLINE"] = "true"
 os.environ["STORYWEAVER_AGENT_INLINE"] = "true"

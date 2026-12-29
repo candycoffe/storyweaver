@@ -1,0 +1,326 @@
+FFFFFFFFFFF.FFFFFF..F                                                    [100%]
+================================== FAILURES ===================================
+__________________ test_actual_visibility[unrelated-legacy] ___________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..浠わ細鏈珷鎻湶鐩楃獌妗堢粡杩囥€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       闈細闄岃矾鎼。锝滅湡瀹烇細鏆楀彿涓烘湵闆€锝滅煡鎯咃細璁镐笢涓嶇煡銆佽鑰呬笉鐭ャ€佽鑰呯煡鎯呬笉浠ｈ〃瑙掕壊鍙互鎹琛屽姩锝滄湰绔犱负鎻ず鍦烘櫙锛氬彲浠ユ彮绌匡紱鍐欐竻璇佹嵁涓庝汉鐗╁弽搴?
+E     ?           +++++
+E       
+E       銆愰偦杩戝叏鏂囷綔鍓?2 绔犮€?
+E       绗竴鍦?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"ececd68152554ad4","method":"POST","path":"/api/v1/nodes/65698c8c-4a73-4081-bf3a-b0600e479ccf/content:generate","status":200,"duration_ms":81,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"ececd68152554ad4","method":"POST","path":"/api/v1/nodes/65698c8c-4a73-4081-bf3a-b0600e479ccf/content:generate","status":200,"duration_ms":81,"project_id":null,"user":null}
+__________________ test_actual_visibility[unrelated-shadow] ___________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..浠わ細鏈珷鎻湶鐩楃獌妗堢粡杩囥€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       闈細闄岃矾鎼。锝滅湡瀹烇細鏆楀彿涓烘湵闆€锝滅煡鎯咃細璁镐笢涓嶇煡銆佽鑰呬笉鐭ャ€佽鑰呯煡鎯呬笉浠ｈ〃瑙掕壊鍙互鎹琛屽姩锝滄湰绔犱负鎻ず鍦烘櫙锛氬彲浠ユ彮绌匡紱鍐欐竻璇佹嵁涓庝汉鐗╁弽搴?
+E     ?           +++++
+E       
+E       銆愰偦杩戝叏鏂囷綔鍓?2 绔犮€?
+E       绗竴鍦?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"006b49bf5aad491a","method":"POST","path":"/api/v1/nodes/1b2059bb-20b4-4b05-861f-e0d9fca27586/content:generate","status":200,"duration_ms":19,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"006b49bf5aad491a","method":"POST","path":"/api/v1/nodes/1b2059bb-20b4-4b05-861f-e0d9fca27586/content:generate","status":200,"duration_ms":19,"project_id":null,"user":null}
+_________________ test_actual_visibility[unrelated-candidate] _________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..浠わ細鏈珷鎻湶鐩楃獌妗堢粡杩囥€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       闈細闄岃矾鎼。锝滅湡瀹烇細鏆楀彿涓烘湵闆€锝滅煡鎯咃細璁镐笢涓嶇煡銆佽鑰呬笉鐭ャ€佽鑰呯煡鎯呬笉浠ｈ〃瑙掕壊鍙互鎹琛屽姩锝滄湰绔犱负鎻ず鍦烘櫙锛氬彲浠ユ彮绌匡紱鍐欐竻璇佹嵁涓庝汉鐗╁弽搴?
+E     ?           +++++
+E       
+E       銆愬墠鏂囧師鏂囷綔鎸夋椂闂存帓鍒楋紱鑺傞€変笉浠ｈ〃鍏ㄦ枃銆?
+E       绗簩鍦猴紙鍏ㄦ枃 0:7锛?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"a93aae491eb54a8b","method":"POST","path":"/api/v1/nodes/95f01231-319d-46ac-90ae-6c0e177c5ebd/content:generate","status":200,"duration_ms":18,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"a93aae491eb54a8b","method":"POST","path":"/api/v1/nodes/95f01231-319d-46ac-90ae-6c0e177c5ebd/content:generate","status":200,"duration_ms":18,"project_id":null,"user":null}
+_________________ test_actual_visibility[setting_veto-legacy] _________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..\n闄勫姞鎸囦护锛氳鎺ョ潃鍐欍€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       闈細闄岃矾鎼。锝滅湡瀹烇細鏆楀彿涓烘湵闆€锝滅煡鎯咃細璁镐笢涓嶇煡銆佽鑰呬笉鐭ャ€佽鑰呯煡鎯呬笉浠ｈ〃瑙掕壊鍙互鎹琛屽姩锝滄湰绔犱负鎻ず鍦烘櫙锛氬彲浠ユ彮绌匡紱鍐欐竻璇佹嵁涓庝汉鐗╁弽搴?
+E     ?           +++++
+E       
+E       銆愭湭鍥炴敹浼忕瑪涓庤浆鎶橈綔鍐欏墠杞彁閱掋€?
+E       - [reveal/planned] 涓や汉鐨勬殫鍙峰皻鏈叕寮€锝滃叧閿瘝锛氾紙鏃犲叧閿瘝锛夛綔璁″垝鍥炴敹锛氳妭鐐?锝滄湰绔犲彲鑰冭檻鍥炴敹...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"f5a8f2fea55a45d9","method":"POST","path":"/api/v1/nodes/ac6bf933-0d0b-4524-b5f2-f9fcbf09e0e1/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"f5a8f2fea55a45d9","method":"POST","path":"/api/v1/nodes/ac6bf933-0d0b-4524-b5f2-f9fcbf09e0e1/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+_________________ test_actual_visibility[setting_veto-shadow] _________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..\n闄勫姞鎸囦护锛氳鎺ョ潃鍐欍€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       闈細闄岃矾鎼。锝滅湡瀹烇細鏆楀彿涓烘湵闆€锝滅煡鎯咃細璁镐笢涓嶇煡銆佽鑰呬笉鐭ャ€佽鑰呯煡鎯呬笉浠ｈ〃瑙掕壊鍙互鎹琛屽姩锝滄湰绔犱负鎻ず鍦烘櫙锛氬彲浠ユ彮绌匡紱鍐欐竻璇佹嵁涓庝汉鐗╁弽搴?
+E     ?           +++++
+E       
+E       銆愭湭鍥炴敹浼忕瑪涓庤浆鎶橈綔鍐欏墠杞彁閱掋€?
+E       - [reveal/planned] 涓や汉鐨勬殫鍙峰皻鏈叕寮€锝滃叧閿瘝锛氾紙鏃犲叧閿瘝锛夛綔璁″垝鍥炴敹锛氳妭鐐?锝滄湰绔犲彲鑰冭檻鍥炴敹...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"92d6a33b49154232","method":"POST","path":"/api/v1/nodes/83a7a79b-5881-44fc-8583-4726974dafc8/content:generate","status":200,"duration_ms":25,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"92d6a33b49154232","method":"POST","path":"/api/v1/nodes/83a7a79b-5881-44fc-8583-4726974dafc8/content:generate","status":200,"duration_ms":25,"project_id":null,"user":null}
+_______________ test_actual_visibility[setting_veto-candidate] ________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..\n闄勫姞鎸囦护锛氳鎺ョ潃鍐欍€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       闈細闄岃矾鎼。锝滅湡瀹烇細鏆楀彿涓烘湵闆€锝滅煡鎯咃細璁镐笢涓嶇煡銆佽鑰呬笉鐭ャ€佽鑰呯煡鎯呬笉浠ｈ〃瑙掕壊鍙互鎹琛屽姩锝滄湰绔犱负鎻ず鍦烘櫙锛氬彲浠ユ彮绌匡紱鍐欐竻璇佹嵁涓庝汉鐗╁弽搴?
+E     ?           +++++
+E       
+E       銆愭湭鍥炴敹浼忕瑪涓庤浆鎶橈綔鍐欏墠杞彁閱掋€?
+E       - [reveal/planned] 涓や汉鐨勬殫鍙峰皻鏈叕寮€锝滃叧閿瘝锛氾紙鏃犲叧閿瘝锛夛綔璁″垝鍥炴敹锛氳妭鐐?锝滄湰绔犲彲鑰冭檻鍥炴敹...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"1024bdf9983b465b","method":"POST","path":"/api/v1/nodes/09274532-052e-47bc-a040-a735b013a41e/content:generate","status":200,"duration_ms":16,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"1024bdf9983b465b","method":"POST","path":"/api/v1/nodes/09274532-052e-47bc-a040-a735b013a41e/content:generate","status":200,"duration_ms":16,"project_id":null,"user":null}
+____________________ test_actual_visibility[defer-legacy] _____________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..鏆傜紦鎻湶涓や汉鐨勭湡瀹炲叧绯汇€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       闈細闄岃矾鎼。锝滅湡瀹烇細鏆楀彿涓烘湵闆€锝滅煡鎯咃細璁镐笢涓嶇煡銆佽鑰呬笉鐭ャ€佽鑰呯煡鎯呬笉浠ｈ〃瑙掕壊鍙互鎹琛屽姩锝滄湰绔犱负鎻ず鍦烘櫙锛氬彲浠ユ彮绌匡紱鍐欐竻璇佹嵁涓庝汉鐗╁弽搴?
+E     ?           +++++
+E       
+E       銆愭湭鍥炴敹浼忕瑪涓庤浆鎶橈綔鍐欏墠杞彁閱掋€?
+E       - [reveal/planned] 涓や汉鐨勬殫鍙峰皻鏈叕寮€锝滃叧閿瘝锛氾紙鏃犲叧閿瘝锛夛綔璁″垝鍥炴敹锛氳妭鐐?锝滄湰绔犲彲鑰冭檻鍥炴敹...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"04c2e28c64f44a78","method":"POST","path":"/api/v1/nodes/cb6a187b-5772-42f0-acb2-7112834845b0/content:generate","status":200,"duration_ms":16,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"04c2e28c64f44a78","method":"POST","path":"/api/v1/nodes/cb6a187b-5772-42f0-acb2-7112834845b0/content:generate","status":200,"duration_ms":16,"project_id":null,"user":null}
+____________________ test_actual_visibility[defer-shadow] _____________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..鏆傜紦鎻湶涓や汉鐨勭湡瀹炲叧绯汇€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       闈細闄岃矾鎼。锝滅湡瀹烇細鏆楀彿涓烘湵闆€锝滅煡鎯咃細璁镐笢涓嶇煡銆佽鑰呬笉鐭ャ€佽鑰呯煡鎯呬笉浠ｈ〃瑙掕壊鍙互鎹琛屽姩锝滄湰绔犱负鎻ず鍦烘櫙锛氬彲浠ユ彮绌匡紱鍐欐竻璇佹嵁涓庝汉鐗╁弽搴?
+E     ?           +++++
+E       
+E       銆愭湭鍥炴敹浼忕瑪涓庤浆鎶橈綔鍐欏墠杞彁閱掋€?
+E       - [reveal/planned] 涓や汉鐨勬殫鍙峰皻鏈叕寮€锝滃叧閿瘝锛氾紙鏃犲叧閿瘝锛夛綔璁″垝鍥炴敹锛氳妭鐐?锝滄湰绔犲彲鑰冭檻鍥炴敹...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"a5ea3bb9562743b9","method":"POST","path":"/api/v1/nodes/5ac98e98-de8f-4879-aeed-aa58aad3da37/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"a5ea3bb9562743b9","method":"POST","path":"/api/v1/nodes/5ac98e98-de8f-4879-aeed-aa58aad3da37/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+___________________ test_actual_visibility[defer-candidate] ___________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..鏆傜紦鎻湶涓や汉鐨勭湡瀹炲叧绯汇€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       闈細闄岃矾鎼。锝滅湡瀹烇細鏆楀彿涓烘湵闆€锝滅煡鎯咃細璁镐笢涓嶇煡銆佽鑰呬笉鐭ャ€佽鑰呯煡鎯呬笉浠ｈ〃瑙掕壊鍙互鎹琛屽姩锝滄湰绔犱负鎻ず鍦烘櫙锛氬彲浠ユ彮绌匡紱鍐欐竻璇佹嵁涓庝汉鐗╁弽搴?
+E     ?           +++++
+E       
+E       銆愭湭鍥炴敹浼忕瑪涓庤浆鎶橈綔鍐欏墠杞彁閱掋€?
+E       - [reveal/planned] 涓や汉鐨勬殫鍙峰皻鏈叕寮€锝滃叧閿瘝锛氾紙鏃犲叧閿瘝锛夛綔璁″垝鍥炴敹锛氳妭鐐?锝滄湰绔犲彲鑰冭檻鍥炴敹...
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"7ca19256e5634bed","method":"POST","path":"/api/v1/nodes/9334cfa5-84df-4edb-9af8-78d015a59112/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"7ca19256e5634bed","method":"POST","path":"/api/v1/nodes/9334cfa5-84df-4edb-9af8-78d015a59112/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+________________ test_actual_visibility[multi_sentence-legacy] ________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..\n闄勫姞鎸囦护锛氳鎺ョ潃鍐欍€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       /planned] 鏆楀彿涓烘湵闆€銆傛帴澶村湪鍗楁ˉ銆傦綔鍏抽敭璇嶏細锛堟棤鍏抽敭璇嶏級
+E     ?           +++++
+E       
+E       銆愰偦杩戝叏鏂囷綔鍓?2 绔犮€?
+E       绗竴鍦?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"1b10ee59473f409e","method":"POST","path":"/api/v1/nodes/863e20b9-3cec-4b42-8b13-eeb414fa57dc/content:generate","status":200,"duration_ms":77,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:42Z","event":"request","request_id":"1b10ee59473f409e","method":"POST","path":"/api/v1/nodes/863e20b9-3cec-4b42-8b13-eeb414fa57dc/content:generate","status":200,"duration_ms":77,"project_id":null,"user":null}
+________________ test_actual_visibility[multi_sentence-shadow] ________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..\n闄勫姞鎸囦护锛氳鎺ョ潃鍐欍€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       /planned] 鏆楀彿涓烘湵闆€銆傛帴澶村湪鍗楁ˉ銆傦綔鍏抽敭璇嶏細锛堟棤鍏抽敭璇嶏級
+E     ?           +++++
+E       
+E       銆愰偦杩戝叏鏂囷綔鍓?2 绔犮€?
+E       绗竴鍦?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"3604ae1c390e4569","method":"POST","path":"/api/v1/nodes/4a367f0c-d081-4615-bf18-6ecec6d733b2/content:generate","status":200,"duration_ms":22,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"3604ae1c390e4569","method":"POST","path":"/api/v1/nodes/4a367f0c-d081-4615-bf18-6ecec6d733b2/content:generate","status":200,"duration_ms":22,"project_id":null,"user":null}
+_______________ test_actual_visibility[mixed_constraint-legacy] _______________
+tests\test_remediation_visibility.py:73: in test_actual_visibility
+    assert "绂佹浣跨敤绗竴浜虹О" in prompt
+E   AssertionError: assert '绂佹浣跨敤绗竴浜虹О' in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛岃礋璐ｈ捣鑽夊崟涓晠浜嬭妭鐐圭殑姝ｆ枃銆傘€愯緭鍑恒€戝彧杈撳嚭姝ｆ枃鏈韩锛屼笉瑕佹爣棰樸€佽В閲娿€丮arkdown 浠ｇ爜鍧楁垨 JSON銆傘€愭湰娆′换鍔°€慭n璇锋妸褰撳墠鑺傜偣鍐欐垚涓€涓畬鏁村満鏅紝鐩爣绾?250鈥?30 瀛楋紙涓庡墠鍑犵珷浣撻噺鐩稿綋锛夈€傛寜 2鈥? ...\n绗簩鍦篭n鏉ヤ汉浣忚繘鍗楀北銆俓n\n銆愬綋鍓嶈妭鐐广€慭n鏍囬锛氱涓夊満\n鏈妭鐐逛簨浠堕摼锛氭灄榛樺拰璁镐笢鎺㈣褰兼鐨勫叧绯汇€俓n缁撴潫鏃剁姸鎬佸彉鍖栵細锛堜綔鑰呮湭鎸囧畾鈥斺€旇鎸変簨浠堕摼鑷劧鎺ㄨ繘锛屽苟璁╄繖涓€绔犵粨鏉熸椂浜虹墿/灞€闈㈢殑鐘舵€佷笌寮€澶翠笉鍚岋級\n\n闄勫姞鎸囦护锛氳鎺ョ潃鍐欍€?
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"de8587a044da4e9d","method":"POST","path":"/api/v1/nodes/d3a57f4b-8a45-4b17-925e-f18a9ebb5876/content:generate","status":200,"duration_ms":14,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"de8587a044da4e9d","method":"POST","path":"/api/v1/nodes/d3a57f4b-8a45-4b17-925e-f18a9ebb5876/content:generate","status":200,"duration_ms":14,"project_id":null,"user":null}
+_______________ test_actual_visibility[mixed_constraint-shadow] _______________
+tests\test_remediation_visibility.py:73: in test_actual_visibility
+    assert "绂佹浣跨敤绗竴浜虹О" in prompt
+E   AssertionError: assert '绂佹浣跨敤绗竴浜虹О' in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛岃礋璐ｈ捣鑽夊崟涓晠浜嬭妭鐐圭殑姝ｆ枃銆傘€愯緭鍑恒€戝彧杈撳嚭姝ｆ枃鏈韩锛屼笉瑕佹爣棰樸€佽В閲娿€丮arkdown 浠ｇ爜鍧楁垨 JSON銆傘€愭湰娆′换鍔°€慭n璇锋妸褰撳墠鑺傜偣鍐欐垚涓€涓畬鏁村満鏅紝鐩爣绾?250鈥?30 瀛楋紙涓庡墠鍑犵珷浣撻噺鐩稿綋锛夈€傛寜 2鈥? ...\n绗簩鍦篭n鏉ヤ汉浣忚繘鍗楀北銆俓n\n銆愬綋鍓嶈妭鐐广€慭n鏍囬锛氱涓夊満\n鏈妭鐐逛簨浠堕摼锛氭灄榛樺拰璁镐笢鎺㈣褰兼鐨勫叧绯汇€俓n缁撴潫鏃剁姸鎬佸彉鍖栵細锛堜綔鑰呮湭鎸囧畾鈥斺€旇鎸変簨浠堕摼鑷劧鎺ㄨ繘锛屽苟璁╄繖涓€绔犵粨鏉熸椂浜虹墿/灞€闈㈢殑鐘舵€佷笌寮€澶翠笉鍚岋級\n\n闄勫姞鎸囦护锛氳鎺ョ潃鍐欍€?
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"3ed60f3bd83747a4","method":"POST","path":"/api/v1/nodes/e98a2fd6-eda3-431a-9eeb-f7f547022275/content:generate","status":200,"duration_ms":18,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"3ed60f3bd83747a4","method":"POST","path":"/api/v1/nodes/e98a2fd6-eda3-431a-9eeb-f7f547022275/content:generate","status":200,"duration_ms":18,"project_id":null,"user":null}
+_____________ test_actual_visibility[mixed_constraint-candidate] ______________
+tests\test_remediation_visibility.py:73: in test_actual_visibility
+    assert "绂佹浣跨敤绗竴浜虹О" in prompt
+E   AssertionError: assert '绂佹浣跨敤绗竴浜虹О' in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛岃礋璐ｈ捣鑽夊崟涓晠浜嬭妭鐐圭殑姝ｆ枃銆傘€愯緭鍑恒€戝彧杈撳嚭姝ｆ枃鏈韩锛屼笉瑕佹爣棰樸€佽В閲娿€丮arkdown 浠ｇ爜鍧楁垨 JSON銆傘€愭湰娆′换鍔°€慭n璇锋妸褰撳墠鑺傜偣鍐欐垚涓€涓畬鏁村満鏅紝鐩爣绾?250鈥?30 瀛楋紙涓庡墠鍑犵珷浣撻噺鐩稿綋锛夈€傛寜 2鈥? ... 0:7锛塡n鏉ヤ汉浣忚繘鍗楀北銆俓n\n銆愬綋鍓嶈妭鐐广€慭n鏍囬锛氱涓夊満\n鏈妭鐐逛簨浠堕摼锛氭灄榛樺拰璁镐笢鎺㈣褰兼鐨勫叧绯汇€俓n缁撴潫鏃剁姸鎬佸彉鍖栵細锛堜綔鑰呮湭鎸囧畾鈥斺€旇鎸変簨浠堕摼鑷劧鎺ㄨ繘锛屽苟璁╄繖涓€绔犵粨鏉熸椂浜虹墿/灞€闈㈢殑鐘舵€佷笌寮€澶翠笉鍚岋級\n\n闄勫姞鎸囦护锛氳鎺ョ潃鍐欍€?
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"c9e85408d94d4df4","method":"POST","path":"/api/v1/nodes/6315bf91-903f-496e-bd00-ef1d58c2a9ea/content:generate","status":200,"duration_ms":17,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"c9e85408d94d4df4","method":"POST","path":"/api/v1/nodes/6315bf91-903f-496e-bd00-ef1d58c2a9ea/content:generate","status":200,"duration_ms":17,"project_id":null,"user":null}
+________________ test_actual_visibility[facade_unknown-legacy] ________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..\n闄勫姞鎸囦护锛氳鎺ョ潃鍐欍€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       闈細闄岃矾鎼。锝滅湡瀹烇細鏆楀彿涓烘湵闆€锝滅煡鎯咃細璁镐笢涓嶇煡銆佽鑰呬笉鐭ャ€佽鑰呯煡鎯呬笉浠ｈ〃瑙掕壊鍙互鎹琛屽姩
+E     ?           +++++
+E       
+E       銆愰偦杩戝叏鏂囷綔鍓?2 绔犮€?
+E       绗竴鍦?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"817e694dfd2249cd","method":"POST","path":"/api/v1/nodes/631d5324-5311-4440-bce6-d2f3d3cf3fe9/content:generate","status":200,"duration_ms":15,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"817e694dfd2249cd","method":"POST","path":"/api/v1/nodes/631d5324-5311-4440-bce6-d2f3d3cf3fe9/content:generate","status":200,"duration_ms":15,"project_id":null,"user":null}
+________________ test_actual_visibility[facade_unknown-shadow] ________________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..\n闄勫姞鎸囦护锛氳鎺ョ潃鍐欍€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       闈細闄岃矾鎼。锝滅湡瀹烇細鏆楀彿涓烘湵闆€锝滅煡鎯咃細璁镐笢涓嶇煡銆佽鑰呬笉鐭ャ€佽鑰呯煡鎯呬笉浠ｈ〃瑙掕壊鍙互鎹琛屽姩
+E     ?           +++++
+E       
+E       銆愰偦杩戝叏鏂囷綔鍓?2 绔犮€?
+E       绗竴鍦?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"1ac5ef0e23e04372","method":"POST","path":"/api/v1/nodes/7a804684-81a2-4fd8-b53c-358c0109442d/content:generate","status":200,"duration_ms":18,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"1ac5ef0e23e04372","method":"POST","path":"/api/v1/nodes/7a804684-81a2-4fd8-b53c-358c0109442d/content:generate","status":200,"duration_ms":18,"project_id":null,"user":null}
+______________ test_actual_visibility[facade_unknown-candidate] _______________
+tests\test_remediation_visibility.py:70: in test_actual_visibility
+    assert_protected(calls,res,*secrets)
+tests\test_remediation_visibility.py:30: in assert_protected
+    assert secret not in messages
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' not in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛?..\n闄勫姞鎸囦护锛氳鎺ョ潃鍐欍€?
+E     
+E     '鏆楀彿涓烘湵闆€' is contained here:
+E       闈細闄岃矾鎼。锝滅湡瀹烇細鏆楀彿涓烘湵闆€锝滅煡鎯咃細璁镐笢涓嶇煡銆佽鑰呬笉鐭ャ€佽鑰呯煡鎯呬笉浠ｈ〃瑙掕壊鍙互鎹琛屽姩
+E     ?           +++++
+E       
+E       銆愬墠鏂囧師鏂囷綔鎸夋椂闂存帓鍒楋紱鑺傞€変笉浠ｈ〃鍏ㄦ枃銆?
+E       绗簩鍦猴紙鍏ㄦ枃 0:7锛?..
+E     
+E     ...Full output truncated, use '-vv' to show
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"836e149f07954c2d","method":"POST","path":"/api/v1/nodes/ff7f3d52-acf8-4158-8cc0-a66add9fd554/content:generate","status":200,"duration_ms":16,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"836e149f07954c2d","method":"POST","path":"/api/v1/nodes/ff7f3d52-acf8-4158-8cc0-a66add9fd554/content:generate","status":200,"duration_ms":16,"project_id":null,"user":null}
+______________ test_actual_visibility[bound_no_names-candidate] _______________
+tests\test_remediation_visibility.py:66: in test_actual_visibility
+    assert "鏆楀彿涓烘湵闆€" in prompt
+E   AssertionError: assert '鏆楀彿涓烘湵闆€' in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛岃礋璐ｈ捣鑽夊崟涓晠浜嬭妭鐐圭殑姝ｆ枃銆傘€愯緭鍑恒€戝彧杈撳嚭姝ｆ枃鏈韩锛屼笉瑕佹爣棰樸€佽В閲娿€丮arkdown 浠ｇ爜鍧楁垨 JSON銆傘€愭湰娆′换鍔°€慭n璇锋妸褰撳墠鑺傜偣鍐欐垚涓€涓畬鏁村満鏅紝鐩爣绾?250鈥?30 瀛楋紙涓庡墠鍑犵珷浣撻噺鐩稿綋锛夈€傛寜 2鈥? ...鍏ㄦ枃 0:7锛塡n鏉ヤ汉浣忚繘鍗楀北銆俓n\n銆愬綋鍓嶈妭鐐广€慭n鏍囬锛氱涓夊満\n鏈妭鐐逛簨浠堕摼锛氬皬鑸瑰湪鏈堣壊涓紦缂撳紑琛屻€俓n缁撴潫鏃剁姸鎬佸彉鍖栵細锛堜綔鑰呮湭鎸囧畾鈥斺€旇鎸変簨浠堕摼鑷劧鎺ㄨ繘锛屽苟璁╄繖涓€绔犵粨鏉熸椂浜虹墿/灞€闈㈢殑鐘舵€佷笌寮€澶翠笉鍚岋級\n\n闄勫姞鎸囦护锛氳鎺ョ潃鍐欍€?
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"2b4302962ae54b01","method":"POST","path":"/api/v1/nodes/276cb573-45dd-4dd6-8867-362a56d642d1/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:43Z","event":"request","request_id":"2b4302962ae54b01","method":"POST","path":"/api/v1/nodes/276cb573-45dd-4dd6-8867-362a56d642d1/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[unrelated-legacy]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[unrelated-shadow]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[unrelated-candidate]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[setting_veto-legacy]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[setting_veto-shadow]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[setting_veto-candidate]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[defer-legacy]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[defer-shadow]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[defer-candidate]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[multi_sentence-legacy]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[multi_sentence-shadow]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[mixed_constraint-legacy]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[mixed_constraint-shadow]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[mixed_constraint-candidate]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[facade_unknown-legacy]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[facade_unknown-shadow]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[facade_unknown-candidate]
+FAILED tests/test_remediation_visibility.py::test_actual_visibility[bound_no_names-candidate]
+18 failed, 3 passed, 1 warning in 1.96s

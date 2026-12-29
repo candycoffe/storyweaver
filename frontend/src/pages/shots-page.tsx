@@ -14,7 +14,7 @@ import {
 import { useParams } from 'react-router-dom'
 
 import { useProject } from '@/api/projects'
-import { useSettingItems } from '@/api/settings'
+import { useBulkCreateSettingItems, useSettingCandidates, useSettingItems } from '@/api/settings'
 import {
   useAddBinding,
   useAssemblePrompt,
@@ -24,11 +24,14 @@ import {
   useLockShot,
   useMergeShots,
   usePlanJob,
+  usePlanJobs,
   usePlanShots,
+  usePlanPreviewAction,
   useCancelPlan,
   useRemoveBinding,
   useReorderShots,
   useRewriteNarration,
+  useApplyNarration,
   useShots,
   useShotChecks,
   useSplitShot,
@@ -116,15 +119,31 @@ export function ShotsPage() {
   const project = projectQuery.data
   const shotsQuery = useShots(projectId)
   const settingsQuery = useSettingItems(projectId)
+  const settingCandidates = useSettingCandidates(projectId, true, true)
+  const bulkCreateSettings = useBulkCreateSettingItems(projectId)
+  const [autoSettings, setAutoSettings] = useState(false)
   const createShot = useCreateShot(projectId)
   const updateShot = useUpdateShot(projectId)
   const deleteShot = useDeleteShot(projectId)
   const planShots = usePlanShots(projectId)
   const [activeJobId, setActiveJobId] = useState<string | null>(null)
-  const planJob = usePlanJob(projectId, activeJobId)
+  const jobs = usePlanJobs(projectId)
+  const recoveredJobId = (jobs.data?.find(job => job.status === 'pending' || job.status === 'running' || job.preview_state === 'ready' || job.preview_state === 'incomplete') ?? jobs.data?.find(job=>job.preview_state==='applied'))?.id ?? null
+  const [dismissedJobId, setDismissedJobId] = useState<string | null>(null)
+  const planJobId = activeJobId ?? (recoveredJobId !== dismissedJobId ? recoveredJobId : null)
+  const planJob = usePlanJob(projectId, planJobId)
+  useEffect(() => {
+    if (!activeJobId && recoveredJobId && recoveredJobId !== dismissedJobId) setActiveJobId(recoveredJobId)
+  }, [activeJobId,recoveredJobId,dismissedJobId])
   const cancelPlan = useCancelPlan(projectId)
+  const previewAction = usePlanPreviewAction(projectId)
+  const previewState = planJob.data?.preview_state
+  const needsPreviewDecision = previewState === 'ready' || previewState === 'incomplete'
   const reorderShots = useReorderShots(projectId)
   const rewriteNarration = useRewriteNarration(projectId)
+  const applyNarration = useApplyNarration(projectId)
+  const [narrationPreview,setNarrationPreview]=useState<{shotId:string;before:string|null;text:string;revision:string}|null>(null)
+  const [narrationUndo,setNarrationUndo]=useState<{shotId:string;before:string|null;revision:string}|null>(null)
   const assemblePrompt = useAssemblePrompt(projectId)
   const splitShot = useSplitShot(projectId)
   const mergeShots = useMergeShots(projectId)
@@ -153,6 +172,7 @@ export function ShotsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = shots.find((shot) => shot.id === selectedId) ?? shots[0] ?? null
   const [draft, setDraft] = useState<ShotDraft | null>(null)
+  const draftDirty = Boolean(selected && draft && JSON.stringify(draft) !== JSON.stringify(toDraft(selected)))
   const [mergeSelection, setMergeSelection] = useState<string[]>([])
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [generateMode, setGenerateMode] = useState<'prompt' | 'handoff'>('handoff')
@@ -203,15 +223,26 @@ export function ShotsPage() {
     try {
       // 12.15：拆镜改后台任务。3 节点/批约 45s，长路径同步接口必然超时，
       // 所以这里只创建任务，进度靠轮询。
+      let autoCreated = 0
+      if (autoSettings) {
+        const current = await settingCandidates.refetch()
+        if (current.isError) throw new Error('无法自动读取视觉设定，可取消自动补全后重新生成。')
+        const candidates = (current.data?.items ?? []).flatMap(item =>
+          item.default_checked && !item.existing && !item.type_conflict && !item.conflicts?.length && item.suggested_type
+            ? [{ name: item.name, type: item.suggested_type }] : [],
+        ).slice(0, 100)
+        if (candidates.length) autoCreated = (await bulkCreateSettings.mutateAsync(candidates)).created.length
+      }
       const job = await planShots.mutateAsync({
         mode: generateMode,
         replace_existing: replaceExisting,
+        preview: true,
       })
       setActiveJobId(job.id)
       setMessage(
-        replaceExisting
-          ? '已开始重新拆镜（会清空旧镜头）'
-          : '已开始拆镜（追加到现有镜头后）',
+        (autoCreated ? `已补全 ${autoCreated} 张视觉设定卡，` : '') + (replaceExisting
+          ? '已开始拆镜；生成后预览，由你决定是否替换未锁定的旧镜头'
+          : '已开始拆镜；生成后预览，由你决定是否追加'),
       )
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '创建拆镜任务失败')
@@ -219,11 +250,27 @@ export function ShotsPage() {
   }
 
   function handleGenerate() {
+    if (needsPreviewDecision || planJob.data?.status === 'running' || planJob.data?.status === 'pending' || planShots.isPending) return
+    if (draftDirty) {
+      setError('请先保存当前镜头的手工修改，再重新拆镜。')
+      return
+    }
     if (shots.length === 0) {
       void runGenerate(true)
       return
     }
     setGenerateChoiceOpen(true)
+  }
+
+  async function decidePlan(action:'apply'|'discard'|'undo') {
+    if (!planJobId || previewAction.isPending) return
+    if (action !== 'discard' && draftDirty) {setError('先保存当前镜头的手工修改；不会覆盖草稿。');return}
+    setError(null)
+    try {
+      await previewAction.mutateAsync({jobId:planJobId,action})
+      setMessage(action==='apply'?'已采用并保存整组分镜，可撤销本次采用':action==='undo'?'已恢复采用前的镜头':'已丢弃未采用的分镜预览')
+      if (action!=='apply'){setDismissedJobId(planJobId);setActiveJobId(null)}
+    } catch(caught) {setError(caught instanceof Error?caught.message:'分镜操作失败，原有正式镜头保留')}
   }
 
   async function handleSave() {
@@ -265,18 +312,40 @@ export function ShotsPage() {
 
   async function handleRewriteNarration() {
     if (!selected) return
+    if (draftDirty) {
+      setError('请先保存当前手工修改，再改写本镜旁白。')
+      return
+    }
     setError(null)
     try {
-      const shot = await rewriteNarration.mutateAsync({ shotId: selected.id })
-      setDraft(toDraft(shot))
-      setMessage('旁白已改写')
+      const shot = await rewriteNarration.mutateAsync({ shotId: selected.id, preview:true })
+      const revision=(shot as Shot & {narration_revision?:string|null}).narration_revision
+      if (!revision) throw new Error('缺少预览版本，未采用')
+      setNarrationPreview({shotId:selected.id,before:selected.narration,text:shot.narration??'',revision})
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '旁白改写失败')
     }
   }
 
+  async function adoptNarration(undo=false) {
+    const proposal=undo?narrationUndo:narrationPreview
+    if (!proposal || proposal.shotId!==selected?.id || draftDirty || applyNarration.isPending) return
+    setError(null)
+    try {
+      const shot=await applyNarration.mutateAsync({shotId:proposal.shotId,revision:proposal.revision,narration:undo?proposal.before:narrationPreview!.text})
+      const revision=(shot as Shot & {narration_revision?:string|null}).narration_revision
+      setDraft(toDraft(shot));setNarrationPreview(null)
+      setNarrationUndo(!undo&&revision?{shotId:proposal.shotId,before:proposal.before,revision}:null)
+      setMessage(undo?'已撤销旁白采用':'旁白已采用并保存，可以撤销')
+    } catch(caught) {setError(caught instanceof Error?caught.message:'采用失败，原旁白保留')}
+  }
+
   async function handleAssemble(block: string) {
     if (!selected) return
+    if (draftDirty) {
+      setError('请先保存当前手工修改，再装配本镜提示词。')
+      return
+    }
     setError(null)
     try {
       const shot = await assemblePrompt.mutateAsync({
@@ -477,7 +546,7 @@ export function ShotsPage() {
             </select>
             <Button
               size="sm"
-              disabled={planShots.isPending}
+              disabled={needsPreviewDecision || jobs.isFetching || planShots.isPending || bulkCreateSettings.isPending || settingCandidates.isFetching || planJob.data?.status === 'running' || planJob.data?.status === 'pending'}
               onClick={() => void handleGenerate()}
             >
               {planShots.isPending ? (
@@ -500,6 +569,11 @@ export function ShotsPage() {
         }
       />
 
+      <label className="flex items-center gap-2 text-xs text-muted-foreground">
+        <input type="checkbox" checked={autoSettings} onChange={(event) => setAutoSettings(event.target.checked)} />
+        生成前自动建空白角色、场景和道具卡（明确选择后立即建卡，不覆盖已有设定）
+      </label>
+
       {!hasVisual ? (
         <Callout
           tone="warning"
@@ -517,14 +591,31 @@ export function ShotsPage() {
         job={planJob.data}
         pending={planShots.isPending}
         cancelling={cancelPlan.isPending}
+        dismissible={!needsPreviewDecision}
         onCancel={() => {
-          if (activeJobId) {
-            cancelPlan.mutate(activeJobId)
+          if (planJobId) {
+            cancelPlan.mutate(planJobId)
           }
         }}
-        onDismiss={() => setActiveJobId(null)}
+        onDismiss={() => {setDismissedJobId(planJobId); setActiveJobId(null)}}
       />
 
+      {needsPreviewDecision ? <Card className="space-y-3 p-3">
+        <CardTitle className="text-base">{previewState==='ready'?'新分镜预览（尚未写入正式镜头）':'未完成的分镜预览（旧镜头保留）'}</CardTitle>
+        <p className="text-xs text-muted-foreground">{planJob.data?.preview_shots?.length??0} 镜 · {planJob.data?.replace_existing?'采用后替换未锁定镜头':'采用后追加'}。保留锁定镜头；正文、设定或正式镜头变化则要求重新生成。</p>
+        <div className="max-h-80 overflow-y-auto space-y-2">{(planJob.data?.preview_shots??[]).map((shot,index)=><details key={index} className="border rounded-md p-2 text-sm">
+          <summary className="cursor-pointer line-clamp-2">第 {index+1} 镜 · {String(shot.visual_description??shot.narration??'（空）')}</summary>
+          <p className="whitespace-pre-wrap"><strong>旁白：</strong>{String(shot.narration??'')}</p>
+          <p className="whitespace-pre-wrap"><strong>画面：</strong>{String(shot.visual_description??'')}</p>
+          <p className="whitespace-pre-wrap text-xs"><strong>正向提示词：</strong>{String(shot.positive_prompt??'')}</p>
+          <p className="whitespace-pre-wrap text-xs"><strong>负向提示词：</strong>{String(shot.negative_prompt??'')}</p>
+        </details>)}</div>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="outline" disabled={previewAction.isPending} onClick={()=>void decidePlan('discard')}>丢弃分镜预览</Button>
+          {previewState==='ready'?<Button disabled={previewAction.isPending || draftDirty} onClick={()=>void decidePlan('apply')}>采用并保存分镜</Button>:null}
+        </div>
+      </Card>:null}
+      {previewState==='applied'?<Button variant="outline" size="sm" disabled={previewAction.isPending || draftDirty} onClick={()=>void decidePlan('undo')}>撤销本次分镜采用</Button>:null}
       {error ? <Callout tone="danger">{error}</Callout> : null}
       {message ? <Callout>{message}</Callout> : null}
 
@@ -534,7 +625,7 @@ export function ShotsPage() {
           title="还没有镜头"
           description="按当前路径拆分镜头，或手动新增。"
         >
-          <Button size="sm" onClick={() => void handleGenerate()}>
+          <Button size="sm" disabled={needsPreviewDecision || planShots.isPending || planJob.data?.status==='running' || planJob.data?.status==='pending'} onClick={() => void handleGenerate()}>
             <Sparkles aria-hidden="true" />
             从当前路径生成
           </Button>
@@ -724,6 +815,7 @@ export function ShotsPage() {
                       AI 改写
                     </Button>
                   </div>
+                  {narrationUndo?.shotId===selected.id?<Button size="sm" variant="outline" disabled={draftDirty||applyNarration.isPending} onClick={()=>void adoptNarration(true)}>撤销本次旁白采用</Button>:null}
                   <Textarea
                     id="shot-narration"
                     rows={3}
@@ -744,6 +836,9 @@ export function ShotsPage() {
                   />
                 </div>
 
+                <details className="rounded-lg border p-3">
+                  <summary className="cursor-pointer text-sm font-medium">高级镜头参数 · 景别、构图、连戏与参考</summary>
+                  <div className="mt-3 space-y-4">
                 <div className="grid grid-cols-2 gap-3">
                   <ShotSlotSelect
                     slotId="shot_type"
@@ -928,6 +1023,9 @@ export function ShotsPage() {
                   }
                 />
 
+                  </div>
+                </details>
+
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <Label htmlFor="shot-positive">正向提示词（成品）</Label>
@@ -994,11 +1092,20 @@ export function ShotsPage() {
         </div>
       )}
 
+      <Dialog open={Boolean(narrationPreview)} onOpenChange={open=>{if(!open&&!applyNarration.isPending)setNarrationPreview(null)}} title="AI 旁白预览" description="采用前不会覆盖正式旁白；你可编辑建议。">
+        {narrationPreview?<div className="space-y-3">
+          {error?<Callout tone="danger">{error}</Callout>:null}
+          <p className="text-sm">原旁白：{narrationPreview.before??'（空）'}</p>
+          <Textarea aria-label="AI 旁白新稿" value={narrationPreview.text} maxLength={12000} onChange={e=>setNarrationPreview(old=>old?{...old,text:e.target.value}:null)}/>
+          <div className="flex gap-2 justify-end"><Button variant="outline" disabled={applyNarration.isPending} onClick={()=>setNarrationPreview(null)}>取消</Button><Button disabled={applyNarration.isPending||!narrationPreview.text.trim()||draftDirty} onClick={()=>void adoptNarration()}>采用并保存旁白</Button></div>
+        </div>:null}
+      </Dialog>
+
       <Dialog
         open={generateChoiceOpen}
         onOpenChange={setGenerateChoiceOpen}
         title="重新生成分镜"
-        description={`当前已有 ${shots.length} 个镜头。替换会删除旧镜头；追加会保留旧镜头并排在后面。`}
+        description={`当前已有 ${shots.length} 个镜头。先生成预览；只有作者采用后才替换未锁定镜头或追加。`}
       >
         <div className="flex flex-wrap justify-end gap-2">
           <Button
@@ -1014,14 +1121,14 @@ export function ShotsPage() {
             disabled={planShots.isPending}
             onClick={() => void runGenerate(false)}
           >
-            追加到现有镜头
+            预览追加到现有镜头
           </Button>
           <Button
             type="button"
             disabled={planShots.isPending}
             onClick={() => void runGenerate(true)}
           >
-            替换现有镜头
+            预览替换现有镜头
           </Button>
         </div>
       </Dialog>

@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 
-import { useGenerationSettingsOverride } from '@/lib/generation-settings'
+import { useTakeGenerationSettings } from '@/lib/generation-settings'
 
 import { apiFetch } from './http'
 import type {
@@ -21,7 +21,7 @@ interface StoryBibleVariables {
 
 /** 无正文时重新规划故事事实；只是预览，由设置页确认后写入表单并保存。 */
 export function useGenerateStoryBible() {
-  const override = useGenerationSettingsOverride()
+  const takeSettings = useTakeGenerationSettings()
 
   return useMutation({
     mutationFn: ({ projectId, instruction, settings }: StoryBibleVariables) =>
@@ -30,7 +30,7 @@ export function useGenerateStoryBible() {
         body: JSON.stringify({
           mode: 'plan',
           instruction: instruction?.trim() || null,
-          settings: settings === undefined ? override : settings,
+          settings: settings === undefined ? takeSettings() : (takeSettings(), settings),
         }),
       }),
   })
@@ -81,7 +81,7 @@ interface StyleCardsVariables {
 
 /** 文风卡/画风卡只是预览；由设置页确认后写入表单并保存。 */
 export function useGenerateStyleCards() {
-  const override = useGenerationSettingsOverride()
+  const takeSettings = useTakeGenerationSettings()
 
   return useMutation({
     mutationFn: ({
@@ -99,7 +99,7 @@ export function useGenerateStyleCards() {
           instruction: instruction?.trim() || null,
           writing: writing ?? null,
           visual: visual ?? null,
-          settings: settings === undefined ? override : settings,
+          settings: settings === undefined ? takeSettings() : (takeSettings(), settings),
         }),
       }),
   })

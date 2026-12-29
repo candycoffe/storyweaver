@@ -1184,3 +1184,79 @@ def test_restore_accepts_archive_without_handoff_column(client, session_factory)
         ).one()
         assert restored.user_goal == "写第一章"
         assert restored.handoff_json is None
+
+def test_scoped_ledger_archive_copy_keeps_branch_versions(client,session_factory):
+    from app.models import LedgerStateChange
+    from app.services import ledger
+    p=_project(client,"state")
+    root=_node(client,p,title="root",content="root")
+    a=_node(client,p,title="a",content="a",parent_id=root)
+    b=_node(client,p,title="b",content="b",parent_id=root)
+    with session_factory() as session:
+        project=session.get(Project,p)
+        event,_=ledger.write_event(session,project,session.get(Node,root),{"description":"key","state":"planted"},source="author")
+        ledger.resolve_entry(session,p,"event",event.id,"recover",node_id=a)
+        session.commit()
+    blob=_download_backup(client,p)
+    manifest=_manifest(blob)
+    assert manifest["tables"]["ledger_state_changes"]["rows"]==2
+    response=client.post(f"{PROJECTS_URL}/{p}/backup:restore",files={"file":("backup.zip",blob,"application/zip")})
+    assert response.status_code==200,response.text
+    restored=response.json()["project_id"]
+    assert restored!=p
+    with session_factory() as session:
+        new_nodes={n.title:n for n in session.scalars(select(Node).where(Node.project_id==restored))}
+        assert all(row.id not in {root,a,b} for row in new_nodes.values())
+        assert [len(ledger.collect_valid(session,restored,[],new_nodes[name].id)[2]) for name in ["root","a","b"]]==[1,0,1]
+        changes=list(session.scalars(select(LedgerStateChange).where(LedgerStateChange.project_id==restored).order_by(LedgerStateChange.seq)))
+        assert len(changes)==2 and changes[0].entry_id==changes[1].entry_id
+        for change in changes:
+            data=json.loads(change.snapshot_json)
+            assert data["project_id"]==restored and data["id"]==change.entry_id
+            assert change.scope_node in {n.id for n in new_nodes.values()}
+        assert len(ledger.collect_valid(session,p,[],b)[2])==1
+
+def test_schema8_archive_maps_legacy_rows_without_changing_original(client,session_factory):
+    import zipfile
+    from app.models import LedgerStateChange
+    from app.services import ledger
+    p=_project(client,"legacy state")
+    root=_node(client,p,title="root",content="root")
+    with session_factory() as session:
+        project=session.get(Project,p)
+        ledger.write_fact(session,project,None,{"subject_name":"world","predicate":"rule","value":"author"},source="author")
+        ledger.write_fact(session,project,session.get(Node,root),{"subject_name":"world","predicate":"other","value":"unverified"})
+        session.commit()
+    blob=_download_backup(client,p)
+    manifest=_manifest(blob)
+    manifest["schema_version"]=8
+    manifest["tables"].pop("ledger_state_changes")
+    new_file=io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(blob)) as source,zipfile.ZipFile(new_file,"w") as target:
+        for member in source.namelist():
+            if member=="data/ledger_state_changes.jsonl" or member=="manifest.json": continue
+            data=source.read(member)
+            for table,cols in {"nodes":["content_generation"],"node_summaries":["content_generation"],
+                "ledger_sync_jobs":["content_generation","claim_token"]}.items():
+                if member==f"data/{table}.jsonl":
+                    rows=[json.loads(line) for line in data.decode("utf8").splitlines() if line]
+                    for row in rows:
+                        for col in cols: row.pop(col,None)
+                    meta=manifest["tables"][table]
+                    meta["columns"]=[col for col in meta["columns"] if col not in cols]
+                    meta["checksum"]=project_archive.table_checksum(rows)
+                    data="".join(project_archive.canonical_json(row)+"\n" for row in rows).encode("utf8")
+            target.writestr(member,data)
+        target.writestr("manifest.json",json.dumps(manifest,ensure_ascii=False))
+    response=client.post(f"{PROJECTS_URL}/{p}/backup:restore",files={"file":("legacy.zip",new_file.getvalue(),"application/zip")})
+    assert response.status_code==200,response.text
+    restored=response.json()["project_id"]
+    with session_factory() as session:
+        node=session.scalar(select(Node).where(Node.project_id==restored))
+        # v8 backup strips the positive scope record; its null FK now lacks proof.
+        assert [row.value for row in ledger.collect_valid(session,restored,[],node.id)[0]]==[]
+        changes=list(session.scalars(select(LedgerStateChange).where(LedgerStateChange.project_id==restored)))
+        assert len(changes)==2 and sum(bool(row.quarantine_reason) for row in changes)==2
+        assert {row.quarantine_reason for row in changes}=={"legacy_ambiguous_author_scope","legacy_unverified_manuscript"}
+        assert len(list(session.scalars(select(NarrativeFact).where(NarrativeFact.project_id==restored))))==2
+        assert len(ledger.collect_valid(session,p,[],root)[0])==2

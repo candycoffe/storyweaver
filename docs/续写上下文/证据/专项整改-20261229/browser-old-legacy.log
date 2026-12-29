@@ -1,0 +1,53 @@
+准备跑 1 个 spec：continuation-materials.cjs
+
+
+============================================================
+continuation-materials
+============================================================
+PASS  实际SSE请求报告服务端选材策略 :: {"expected":"legacy","actual":"legacy","input_chars":11304}
+PASS  首次材料指向已确认事实
+PASS  材料显示章节来源 :: P2
+前 3 章全文
+前文
+已注入
+10175 字 · 约 15767 tk
+排除
+
+来源：node_revision
+
+分支：f7599484ab9aa235
+
+内容 hash：8d3a7514270e…
+
+· 节点「测试第2章」 · 正文第 1–3380 字（按 Unicode 字符） · 校验 80df2ade3e1b… · 版本 1
+· 节点「测试第3章」 · 正文第 1–3380 字（按 Unicode 字符） · 校验 a517ac72c65c… · 版本 1
+· 节点「测试第4章」 · 正文第 1–3380 字（按 Unicode 字符） · 校验 f372d29279fb… · 版本 1
+PASS  未排除材料正文区间可追踪 :: server strategy=legacy, passage range=true
+PASS  排除待下次生效
+PASS  后端重新生成确认作者排除
+PASS  取消未保存正文
+PASS  台账作者纠错成功
+PASS  台账读回新值
+PASS  实际SSE请求报告服务端选材策略 :: {"expected":"legacy","actual":"legacy","input_chars":11304}
+PASS  重新打开后已重新读取同一事实的新版本 :: 内容 hash：42fef9009c04… → 内容 hash：01089fe9370b…
+PASS  新材料不显示过期事实值
+PASS  采纳先写编辑草稿、未提前落库
+PASS  第一次保存接口成功
+SAVE RESPONSE 200 {"chars":245,"hash":"0d437dffe4cc73c82d3b7f40138c5f5e2889c3037c736a0ffc4704d393933fe0"}
+PASS  明确保存后正文变更 :: {"beforeChars":11,"afterChars":245}
+PASS  恢复原稿版本
+PASS  实际SSE请求报告服务端选材策略 :: {"expected":"legacy","actual":"legacy","input_chars":11304}
+PASS  回退后保存接口成功
+SAVE RESPONSE 200 {"chars":245,"hash":"0d437dffe4cc73c82d3b7f40138c5f5e2889c3037c736a0ffc4704d393933fe0"}
+PASS  回退后重新生成并明确保存 :: {"beforeChars":11,"afterChars":245}
+PASS  浏览器无非预期 console error
+PASS  浏览器请求无非预期失败
+
+[continuation-materials] 用时 9s
+
+21/21 通过
+
+[continuation-materials] 通过，用时 9s
+
+============================================================
+全部 1 个 spec 通过

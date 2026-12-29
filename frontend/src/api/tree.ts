@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { useGenerationSettingsOverride } from '@/lib/generation-settings'
+import { useTakeGenerationSettings } from '@/lib/generation-settings'
 
-import { apiFetch, apiStream, type StreamEvent } from './http'
+import { ApiError, apiFetch, apiStream, type StreamEvent } from './http'
 import { projectListQueryKey, projectQueryKey } from './projects'
 import type {
   CandidateGenerate,
@@ -179,13 +179,13 @@ interface GenerateCandidatesVariables {
 /** W1 由后端 mock provider 返回假候选（决策 D1）；W2 换成真实模型。 */
 export function useGenerateCandidates(projectId: string) {
   const invalidate = useInvalidateStoryTree(projectId)
-  const settings = useGenerationSettingsOverride()
+  const takeSettings = useTakeGenerationSettings()
 
   return useMutation({
     mutationFn: ({ nodeId, payload }: GenerateCandidatesVariables) =>
       apiFetch<CandidateList>(`/nodes/${nodeId}/candidates:generate`, {
         method: 'POST',
-        body: JSON.stringify({ ...payload, settings }),
+        body: JSON.stringify({ ...payload, settings: takeSettings() ?? payload.settings ?? null }),
       }),
     onSuccess: invalidate,
   })
@@ -194,7 +194,7 @@ export function useGenerateCandidates(projectId: string) {
 /** 空树 AI 开篇：生成/换一批 3–5 个开篇候选，挂在隐藏的临时根下。 */
 export function useGenerateOpeningCandidates(projectId: string) {
   const invalidate = useInvalidateStoryTree(projectId)
-  const settings = useGenerationSettingsOverride()
+  const takeSettings = useTakeGenerationSettings()
 
   return useMutation({
     mutationFn: (payload: CandidateGenerate) =>
@@ -202,10 +202,54 @@ export function useGenerateOpeningCandidates(projectId: string) {
         `/projects/${projectId}/opening:candidates:generate`,
         {
           method: 'POST',
-          body: JSON.stringify({ ...payload, settings }),
+          body: JSON.stringify({ ...payload, settings: takeSettings() ?? payload.settings ?? null }),
         },
       ),
     onSuccess: invalidate,
+  })
+}
+
+/** 一键起草只生成一项，选中前后都不能替换已有分支或正文。 */
+export function usePrepareChapter(projectId: string) {
+  const invalidate = useInvalidateStoryTree(projectId)
+  const takeSettings = useTakeGenerationSettings()
+
+  return useMutation({
+    mutationFn: async ({ parent, candidateId, signal, roundSettings }: { parent: StoryNode | null; candidateId?: string; signal: AbortSignal; roundSettings?: GenerationSettings | null }) => {
+      const settings=roundSettings===undefined?takeSettings('writing'):roundSettings
+      const project = `/projects/${projectId}`
+      const tree = await apiFetch<StoryTree>(`${project}/tree?include_content=false`, { signal })
+      const current = tree.nodes.find((item) => item.id === tree.active_node_id)
+      const choices = parent ? tree.nodes.filter(n => n.parent_id === parent.id) : (tree.opening_candidates ?? [])
+      const existing = candidateId ? choices.find(n => n.id === candidateId) : undefined
+      const validExisting = existing && choices.length === 1 && existing.source === 'ai' && existing.status === 'candidate' && !existing.content?.trim()
+      if ((candidateId && !validExisting) || (parent
+        ? !current || current.id !== parent.id || current.is_ending ||
+          current.content_hash !== parent.content_hash || (!candidateId && choices.length > 0)
+        : tree.nodes.length || (!candidateId && tree.opening_placeholder_id)
+      )) {
+        throw new ApiError('已有章节或候选变化，请回到故事树查看。', 'CHAPTER_CHANGED', 409)
+      }
+      const start = parent ? `/nodes/${parent.id}/candidates:generate` : `${project}/opening:candidates:generate`
+      const candidates = existing ? [existing] : (await apiFetch<CandidateList>(start, {
+        method: 'POST',
+        body: JSON.stringify({ count: 1, settings }),
+        signal,
+      })).candidates
+      if (candidates.length !== 1) throw new ApiError('请到故事树选择一个方向。', 'CHAPTER_CHANGED', 409)
+      const select = parent ? 'select' : 'opening:select'
+      const selected = await apiFetch<SelectNodeResult>(
+        `/nodes/${candidates[0].id}/${select}?only_candidate=true`,
+        { method: 'POST', signal },
+      )
+      const node = await apiFetch<StoryNode>(`/nodes/${selected.active_node_id}`, { signal })
+      if (node.content || node.parent_id !== (parent?.id ?? null)) {
+        throw new ApiError('本章已变化，请在故事树中查看。', 'CHAPTER_CHANGED', 409)
+      }
+      return node
+    },
+    // 关闭弹窗或选中失败时，服务端可能已建好候选。
+    onSettled: invalidate,
   })
 }
 
@@ -269,6 +313,7 @@ interface ContentPreviewVariables {
   /** F1：本次预览要排除的上下文块 id；只在用户显式排除时传。 */
   authorExcludes?: string[]
   signal?: AbortSignal
+  roundSettings?: GenerationSettings | null
 }
 
 /**
@@ -276,7 +321,7 @@ interface ContentPreviewVariables {
  * 正文页确认替换后，再通过 PATCH 手动保存。
  */
 export function usePreviewNodeContent() {
-  const settings = useGenerationSettingsOverride()
+  const takeSettings = useTakeGenerationSettings()
 
   return useMutation({
     mutationFn: ({
@@ -289,13 +334,14 @@ export function usePreviewNodeContent() {
       requestId,
       authorExcludes,
       signal,
+      roundSettings,
     }: ContentPreviewVariables) =>
       apiFetch<NodeContent>(`/nodes/${nodeId}/content:${mode}`, {
         method: 'POST',
         body: contentBody(
           instruction,
           true,
-          settings,
+          roundSettings===undefined?takeSettings('writing'):roundSettings,
           direction,
           relaxedRuleIds,
           ledgerPatch,
@@ -313,7 +359,7 @@ export function usePreviewNodeContent() {
  * 目前只有起草端点；润色仍在非流式路径上。
  */
 export function useStreamNodeContent() {
-  const settings = useGenerationSettingsOverride()
+  const takeSettings = useTakeGenerationSettings()
 
   return async function streamNodeContent(
     {
@@ -326,6 +372,7 @@ export function useStreamNodeContent() {
       requestId,
       authorExcludes,
       signal,
+      roundSettings,
     }: ContentPreviewVariables,
     onEvent: (event: StreamEvent) => void,
   ): Promise<void> {
@@ -336,7 +383,7 @@ export function useStreamNodeContent() {
         body: contentBody(
           instruction,
           true,
-          settings,
+          roundSettings===undefined?takeSettings('writing'):roundSettings,
           direction,
           relaxedRuleIds,
           ledgerPatch,

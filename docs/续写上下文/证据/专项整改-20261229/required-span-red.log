@@ -1,0 +1,40 @@
+FFFFFF.                                                                  [100%]
+================================== FAILURES ===================================
+E   assert (5, 12811) == (5, 10)
+      
+      At index 1 diff: 12811 != 10
+      Use -v to get more diff
+D:\故事编织机\.git\dot-takeover\remediation-20261229\r62-verification\test_required_span_terminal.py:16: assert (5, 12811) == (5, 10)
+E   assert (5, 12811) == (5, 10)
+      
+      At index 1 diff: 12811 != 10
+      Use -v to get more diff
+D:\故事编织机\.git\dot-takeover\remediation-20261229\r62-verification\test_required_span_terminal.py:16: assert (5, 12811) == (5, 10)
+E   assert (5, 12811) == (5, 10)
+      
+      At index 1 diff: 12811 != 10
+      Use -v to get more diff
+D:\故事编织机\.git\dot-takeover\remediation-20261229\r62-verification\test_required_span_terminal.py:16: assert (5, 12811) == (5, 10)
+E   assert (5, 12811) == (5, 10)
+      
+      At index 1 diff: 12811 != 10
+      Use -v to get more diff
+D:\故事编织机\.git\dot-takeover\remediation-20261229\r62-verification\test_required_span_terminal.py:16: assert (5, 12811) == (5, 10)
+E   assert (5, 12811) == (5, 10)
+      
+      At index 1 diff: 12811 != 10
+      Use -v to get more diff
+D:\故事编织机\.git\dot-takeover\remediation-20261229\r62-verification\test_required_span_terminal.py:16: assert (5, 12811) == (5, 10)
+E   assert (5, 12811) == (5, 10)
+      
+      At index 1 diff: 12811 != 10
+      Use -v to get more diff
+D:\故事编织机\.git\dot-takeover\remediation-20261229\r62-verification\test_required_span_terminal.py:16: assert (5, 12811) == (5, 10)
+=========================== short test summary info ===========================
+FAILED ..\..\r62-verification\test_required_span_terminal.py::test_completed_quoted_sentence_does_not_force_the_unrelated_next_sentence[\u3002]
+FAILED ..\..\r62-verification\test_required_span_terminal.py::test_completed_quoted_sentence_does_not_force_the_unrelated_next_sentence[\uff01]
+FAILED ..\..\r62-verification\test_required_span_terminal.py::test_completed_quoted_sentence_does_not_force_the_unrelated_next_sentence[\uff1f]
+FAILED ..\..\r62-verification\test_required_span_terminal.py::test_completed_quoted_sentence_does_not_force_the_unrelated_next_sentence[!]
+FAILED ..\..\r62-verification\test_required_span_terminal.py::test_completed_quoted_sentence_does_not_force_the_unrelated_next_sentence[?]
+FAILED ..\..\r62-verification\test_required_span_terminal.py::test_completed_quoted_sentence_does_not_force_the_unrelated_next_sentence[\uff1b]
+6 failed, 1 passed in 0.85s

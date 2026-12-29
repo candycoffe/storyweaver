@@ -215,7 +215,7 @@ def test_prompt_assemble_single_block_regeneration(client: TestClient) -> None:
 
     client.patch(
         f"{SHOTS_URL}/{shot['id']}",
-        json={"lighting": "逆光"},
+        json={"lighting": "逆光", "visual_description": "已经修改过的画面", "negative_prompt": "保留手写"},
     )
     updated = client.post(
         f"{SHOTS_URL}/{shot['id']}/prompt:assemble", params={"block": "light"}
@@ -223,6 +223,7 @@ def test_prompt_assemble_single_block_regeneration(client: TestClient) -> None:
     assert updated.status_code == 200, updated.text
     blocks = updated.json()["prompt_blocks"]
     assert "逆光" in blocks["light"]
+    assert updated.json()["negative_prompt"] == "保留手写"
     # 其余块必须与上一版逐字相同
     for key in ("aspect", "style", "framing", "subject", "expression", "environment"):
         assert blocks[key] == base["prompt_blocks"][key]
@@ -524,3 +525,48 @@ def test_binding_rejects_foreign_setting(client: TestClient) -> None:
     )
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "INVALID_SETTING"
+
+
+def test_narration_does_not_overwrite_manual_edit_during_model_call(client, session_factory, monkeypatch):
+    from app.models import Shot
+    from app.routers import shots
+    project_id, node_id = _project_with_root(client)
+    shot = _manual_shot(client, project_id, node_id=node_id, narration="改写前旁白")
+    original = shots._generate_json
+
+    def generate_then_edit(**kwargs):
+        result = original(**kwargs)
+        with session_factory() as session:
+            item = session.get(Shot, shot["id"])
+            item.narration = "等待过程中作者修改"
+            session.commit()
+        return result
+    monkeypatch.setattr(shots, "_generate_json", generate_then_edit)
+    response = client.post(f"{SHOTS_URL}/{shot['id']}/narration:rewrite", json={})
+    assert response.status_code == 409, response.text
+    assert response.json()["error"]["code"] == "SHOT_CHANGED"
+    with session_factory() as session:
+        assert session.get(Shot, shot["id"]).narration == "等待过程中作者修改"
+
+
+def test_narration_preview_adopt_undo_no_stale_overwrite(client):
+    p=client.post('/api/v1/projects',json={'title':'anonymous narration fixture'}).json()['id']
+    n=client.post(f'/api/v1/projects/{p}/nodes',json={'title':'chapter','summary':'scene','content':'anonymous source'}).json()['id']
+    row=client.post(f'/api/v1/projects/{p}/shots',json={'node_id':n,'narration':'original narration'}).json()
+    url=f"/api/v1/shots/{row['id']}"
+    preview=client.post(url+'/narration:rewrite',json={'preview':True})
+    assert preview.status_code==200,preview.text
+    proposed=preview.json();assert proposed['narration_revision'] and proposed['narration']!='original narration'
+    read=lambda:next(x for x in client.get(f'/api/v1/projects/{p}/shots').json()['items'] if x['id']==row['id'])
+    assert read()['narration']=='original narration'
+    adopted=client.post(url+'/narration:apply',json={'base_revision':proposed['narration_revision'],'narration':'author edited preview'})
+    assert adopted.status_code==200,adopted.text
+    assert read()['narration']=='author edited preview'
+    stale=client.post(url+'/narration:apply',json={'base_revision':proposed['narration_revision'],'narration':'stale overwrite'})
+    assert stale.status_code==409 and read()['narration']=='author edited preview'
+    undone=client.post(url+'/narration:apply',json={'base_revision':adopted.json()['narration_revision'],'narration':row['narration']})
+    assert undone.status_code==200 and read()['narration']==row['narration']
+    new=client.post(url+'/narration:rewrite',json={'preview':True}).json()
+    client.patch(f'/api/v1/nodes/{n}',json={'content':'modified anonymous source'})
+    assert client.post(url+'/narration:apply',json={'base_revision':new['narration_revision'],'narration':'not allowed'}).status_code==409
+    assert read()['narration']==row['narration']

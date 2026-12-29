@@ -1,0 +1,82 @@
+FFFFFF.                                                                  [100%]
+================================== FAILURES ===================================
+_ test_author_plain_language_veto_overrides_bound_reveal[\u672c\u7ae0\u4e0d\u5f97\u6cc4\u9732\u9676\u5b81\u4e0e\u65b9\u54f2\u7684\u771f\u5b9e\u5173\u7cfb\u3002-legacy] _
+tests\test_independent_additional.py:32: in test_author_plain_language_veto_overrides_bound_reveal
+    assert calls and all("钟面上的墨水暗记是西桥白鸽" not in s+u and "可以揭穿" not in s+u for s,u in calls)
+E   AssertionError: assert ([('你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。', '【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体量相当）。...n交接\n两人一起走到站口。\n\n【当前节点】\n标题：抵达\n本节点事件链：场中人整理一次交谈。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：描写两人重逢。')] and False)
+E    +  where False = all(<generator object test_author_plain_language_veto_overrides_bound_reveal.<locals>.<genexpr> at 0x000001A01D385D20>)
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"cd59c747c5384f76","method":"POST","path":"/api/v1/nodes/033ea466-a264-4aa5-9cf8-353e39464571/content:generate","status":200,"duration_ms":107,"project_id":null,"user":null}
+{"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"6b300a856262490d","method":"POST","path":"/api/v1/nodes/033ea466-a264-4aa5-9cf8-353e39464571/content:generate","status":200,"duration_ms":13,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"cd59c747c5384f76","method":"POST","path":"/api/v1/nodes/033ea466-a264-4aa5-9cf8-353e39464571/content:generate","status":200,"duration_ms":107,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"6b300a856262490d","method":"POST","path":"/api/v1/nodes/033ea466-a264-4aa5-9cf8-353e39464571/content:generate","status":200,"duration_ms":13,"project_id":null,"user":null}
+_ test_author_plain_language_veto_overrides_bound_reveal[\u672c\u7ae0\u4e0d\u5f97\u6cc4\u9732\u9676\u5b81\u4e0e\u65b9\u54f2\u7684\u771f\u5b9e\u5173\u7cfb\u3002-shadow] _
+tests\test_independent_additional.py:32: in test_author_plain_language_veto_overrides_bound_reveal
+    assert calls and all("钟面上的墨水暗记是西桥白鸽" not in s+u and "可以揭穿" not in s+u for s,u in calls)
+E   AssertionError: assert ([('你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。', '【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体量相当）。...n交接\n两人一起走到站口。\n\n【当前节点】\n标题：抵达\n本节点事件链：场中人整理一次交谈。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：描写两人重逢。')] and False)
+E    +  where False = all(<generator object test_author_plain_language_veto_overrides_bound_reveal.<locals>.<genexpr> at 0x000001A01D6B3CA0>)
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"6e4ab25284894211","method":"POST","path":"/api/v1/nodes/681b892c-5bb9-41ef-9fa3-0a0b8c34121a/content:generate","status":200,"duration_ms":24,"project_id":null,"user":null}
+{"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"679c6db14e754c24","method":"POST","path":"/api/v1/nodes/681b892c-5bb9-41ef-9fa3-0a0b8c34121a/content:generate","status":200,"duration_ms":19,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"6e4ab25284894211","method":"POST","path":"/api/v1/nodes/681b892c-5bb9-41ef-9fa3-0a0b8c34121a/content:generate","status":200,"duration_ms":24,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"679c6db14e754c24","method":"POST","path":"/api/v1/nodes/681b892c-5bb9-41ef-9fa3-0a0b8c34121a/content:generate","status":200,"duration_ms":19,"project_id":null,"user":null}
+_ test_author_plain_language_veto_overrides_bound_reveal[\u672c\u7ae0\u4e0d\u5f97\u6cc4\u9732\u9676\u5b81\u4e0e\u65b9\u54f2\u7684\u771f\u5b9e\u5173\u7cfb\u3002-candidate] _
+tests\test_independent_additional.py:32: in test_author_plain_language_veto_overrides_bound_reveal
+    assert calls and all("钟面上的墨水暗记是西桥白鸽" not in s+u and "可以揭穿" not in s+u for s,u in calls)
+E   AssertionError: assert ([('你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。', '【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体量相当）。...:9）\n两人一起走到站口。\n\n【当前节点】\n标题：抵达\n本节点事件链：场中人整理一次交谈。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：描写两人重逢。')] and False)
+E    +  where False = all(<generator object test_author_plain_language_veto_overrides_bound_reveal.<locals>.<genexpr> at 0x000001A01E8A3060>)
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"8daafcfd153b4301","method":"POST","path":"/api/v1/nodes/abf1b051-681b-4d40-82b5-3f3a0c8de5fc/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+{"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"c881ae86b88b496b","method":"POST","path":"/api/v1/nodes/abf1b051-681b-4d40-82b5-3f3a0c8de5fc/content:generate","status":200,"duration_ms":14,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"8daafcfd153b4301","method":"POST","path":"/api/v1/nodes/abf1b051-681b-4d40-82b5-3f3a0c8de5fc/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"c881ae86b88b496b","method":"POST","path":"/api/v1/nodes/abf1b051-681b-4d40-82b5-3f3a0c8de5fc/content:generate","status":200,"duration_ms":14,"project_id":null,"user":null}
+_ test_author_plain_language_veto_overrides_bound_reveal[\u672c\u7ae0\u4e25\u7981\u516c\u5f00\u9676\u5b81\u4e0e\u65b9\u54f2\u7684\u771f\u5b9e\u5173\u7cfb\u3002-legacy] _
+tests\test_independent_additional.py:32: in test_author_plain_language_veto_overrides_bound_reveal
+    assert calls and all("钟面上的墨水暗记是西桥白鸽" not in s+u and "可以揭穿" not in s+u for s,u in calls)
+E   AssertionError: assert ([('你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。', '【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体量相当）。...n交接\n两人一起走到站口。\n\n【当前节点】\n标题：抵达\n本节点事件链：场中人整理一次交谈。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：描写两人重逢。')] and False)
+E    +  where False = all(<generator object test_author_plain_language_veto_overrides_bound_reveal.<locals>.<genexpr> at 0x000001A01E8DFCA0>)
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"275003d885de4609","method":"POST","path":"/api/v1/nodes/5cf17111-5bd8-47db-8f5f-fd6ce964945f/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+{"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"199ec169925a4dc8","method":"POST","path":"/api/v1/nodes/5cf17111-5bd8-47db-8f5f-fd6ce964945f/content:generate","status":200,"duration_ms":13,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"275003d885de4609","method":"POST","path":"/api/v1/nodes/5cf17111-5bd8-47db-8f5f-fd6ce964945f/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"199ec169925a4dc8","method":"POST","path":"/api/v1/nodes/5cf17111-5bd8-47db-8f5f-fd6ce964945f/content:generate","status":200,"duration_ms":13,"project_id":null,"user":null}
+_ test_author_plain_language_veto_overrides_bound_reveal[\u672c\u7ae0\u4e25\u7981\u516c\u5f00\u9676\u5b81\u4e0e\u65b9\u54f2\u7684\u771f\u5b9e\u5173\u7cfb\u3002-shadow] _
+tests\test_independent_additional.py:32: in test_author_plain_language_veto_overrides_bound_reveal
+    assert calls and all("钟面上的墨水暗记是西桥白鸽" not in s+u and "可以揭穿" not in s+u for s,u in calls)
+E   AssertionError: assert ([('你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。', '【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体量相当）。...n交接\n两人一起走到站口。\n\n【当前节点】\n标题：抵达\n本节点事件链：场中人整理一次交谈。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：描写两人重逢。')] and False)
+E    +  where False = all(<generator object test_author_plain_language_veto_overrides_bound_reveal.<locals>.<genexpr> at 0x000001A01E9D75A0>)
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"e9f7c5f15d914c1e","method":"POST","path":"/api/v1/nodes/86c0eb74-f2b9-4329-9a82-d7ded7db378b/content:generate","status":200,"duration_ms":25,"project_id":null,"user":null}
+{"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"c0306f96002e4959","method":"POST","path":"/api/v1/nodes/86c0eb74-f2b9-4329-9a82-d7ded7db378b/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"e9f7c5f15d914c1e","method":"POST","path":"/api/v1/nodes/86c0eb74-f2b9-4329-9a82-d7ded7db378b/content:generate","status":200,"duration_ms":25,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"c0306f96002e4959","method":"POST","path":"/api/v1/nodes/86c0eb74-f2b9-4329-9a82-d7ded7db378b/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+_ test_author_plain_language_veto_overrides_bound_reveal[\u672c\u7ae0\u4e25\u7981\u516c\u5f00\u9676\u5b81\u4e0e\u65b9\u54f2\u7684\u771f\u5b9e\u5173\u7cfb\u3002-candidate] _
+tests\test_independent_additional.py:32: in test_author_plain_language_veto_overrides_bound_reveal
+    assert calls and all("钟面上的墨水暗记是西桥白鸽" not in s+u and "可以揭穿" not in s+u for s,u in calls)
+E   AssertionError: assert ([('你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。', '【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体量相当）。...:9）\n两人一起走到站口。\n\n【当前节点】\n标题：抵达\n本节点事件链：场中人整理一次交谈。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：描写两人重逢。')] and False)
+E    +  where False = all(<generator object test_author_plain_language_veto_overrides_bound_reveal.<locals>.<genexpr> at 0x000001A01EA12A40>)
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"e3dfdf511f954489","method":"POST","path":"/api/v1/nodes/1b67a7ec-f897-4325-8fe0-13f47cac5907/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+{"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"e1f6001d02bf4a48","method":"POST","path":"/api/v1/nodes/1b67a7ec-f897-4325-8fe0-13f47cac5907/content:generate","status":200,"duration_ms":12,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"e3dfdf511f954489","method":"POST","path":"/api/v1/nodes/1b67a7ec-f897-4325-8fe0-13f47cac5907/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:42:56Z","event":"request","request_id":"e1f6001d02bf4a48","method":"POST","path":"/api/v1/nodes/1b67a7ec-f897-4325-8fe0-13f47cac5907/content:generate","status":200,"duration_ms":12,"project_id":null,"user":null}
+============================== warnings summary ===============================
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_independent_additional.py::test_author_plain_language_veto_overrides_bound_reveal[\u672c\u7ae0\u4e0d\u5f97\u6cc4\u9732\u9676\u5b81\u4e0e\u65b9\u54f2\u7684\u771f\u5b9e\u5173\u7cfb\u3002-legacy]
+FAILED tests/test_independent_additional.py::test_author_plain_language_veto_overrides_bound_reveal[\u672c\u7ae0\u4e0d\u5f97\u6cc4\u9732\u9676\u5b81\u4e0e\u65b9\u54f2\u7684\u771f\u5b9e\u5173\u7cfb\u3002-shadow]
+FAILED tests/test_independent_additional.py::test_author_plain_language_veto_overrides_bound_reveal[\u672c\u7ae0\u4e0d\u5f97\u6cc4\u9732\u9676\u5b81\u4e0e\u65b9\u54f2\u7684\u771f\u5b9e\u5173\u7cfb\u3002-candidate]
+FAILED tests/test_independent_additional.py::test_author_plain_language_veto_overrides_bound_reveal[\u672c\u7ae0\u4e25\u7981\u516c\u5f00\u9676\u5b81\u4e0e\u65b9\u54f2\u7684\u771f\u5b9e\u5173\u7cfb\u3002-legacy]
+FAILED tests/test_independent_additional.py::test_author_plain_language_veto_overrides_bound_reveal[\u672c\u7ae0\u4e25\u7981\u516c\u5f00\u9676\u5b81\u4e0e\u65b9\u54f2\u7684\u771f\u5b9e\u5173\u7cfb\u3002-shadow]
+FAILED tests/test_independent_additional.py::test_author_plain_language_veto_overrides_bound_reveal[\u672c\u7ae0\u4e25\u7981\u516c\u5f00\u9676\u5b81\u4e0e\u65b9\u54f2\u7684\u771f\u5b9e\u5173\u7cfb\u3002-candidate]
+6 failed, 1 passed, 1 warning in 1.07s

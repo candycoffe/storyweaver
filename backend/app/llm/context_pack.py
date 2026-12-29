@@ -4,11 +4,12 @@
 
 - P0：意图/方向/禁令、当前节点、有效事实、关系（永不压缩）；
 - P1：文风合同、未回收伏笔与转折（最后丢弃）；
-- P2：当前节点 + 前 3 章全文（可删，最旧章先删）；
+- P2：按需选取前文、有效章节摘要与远章证据，旧版保留前 3 章全文；
 - P3：参考资料、未命中设定卡等生成设置（可删，最后丢）。
 
-预算只统计可删内容（P2 + P3，默认 20000 字），P0/P1 不计入；
-保留最近一章或结尾，早期摘要按相关性和时间逐章选择。
+默认约束可裁剪额度为 20000 字、真实完整输入软上限 30000 字；
+作者明确要求、当前节点与必要原稿保留；有效事实与关系按任务相关性筛选，
+起草可读取早期证据与节拍，润色以原文和语感为主。
 每次装配输出 `context_manifest`；块结构统一由
 `app.llm.context_manifest.ContextBlock` 提供（含 reason / hash / tokens），
 正文生成与 Agent 草稿共用同一套序列化，不再各自维护一份清单。
@@ -16,7 +17,9 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Callable
+import hashlib
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -26,6 +29,8 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.llm.context import build_content_prompt
 from app.llm.context_budget import Fit, Summary, _adjacent_text, select_fit, summary_text
+from app.llm.context_selection import rank_evidence
+from app.llm.continuation_visibility import Visibility, protected_relation, reveal_allowed
 from app.llm.context_manifest import (
     KIND_CANON,
     KIND_CHAPTER_TEXT,
@@ -39,6 +44,9 @@ from app.llm.context_manifest import (
     KIND_STYLE,
     KIND_TARGET,
     REASON_AUTHOR_EXCLUDE,
+    REASON_BUDGET,
+    REASON_TRUNCATED,
+    REASON_OUT_OF_SCOPE,
     REASON_EMPTY,
     REASON_INCLUDED,
     ContextBlock,
@@ -50,13 +58,16 @@ from app.llm.context_manifest import (
 )
 from app.llm.length_target import chapter_baseline, target_range
 from app.llm.generation_settings import (
-    apply_generation_settings,
+    MAX_REFERENCE_CHARS,
+    REFERENCE_HEADER,
+    render_author_constraints,
     render_generation_settings,
     resolve_generation_settings,
 )
 from app.llm.outline import render_outline_context
 from app.llm.style_contract import render_path_facts, render_story_facts
 from app.models import (
+    BeatCard,
     CharacterRelation,
     NarrativeEvent,
     NarrativeFact,
@@ -96,7 +107,7 @@ class ContentContext:
     adjacent_chapters: list[str] = field(default_factory=list)
     settings_text: str = ""
     removable_budget: int = 20000
-    fit_budget: Callable[[int], Fit] | None = field(default=None, repr=False)
+    fit_budget: Callable[[int, str], Fit] | None = field(default=None, repr=False)
     rebuild_user: Callable[[Fit, bool], str] | None = field(default=None, repr=False)
     # 装配时固定的路径标识与目标节点；快照据此判断"同一条分支"。
     path_id: str | None = None
@@ -112,6 +123,17 @@ class ContentContext:
     pinned: set[str] = field(default_factory=set)
     # 本次生成的目标字数区间（按前几章中位数算出来；没有前文时是档位默认值）。
     length_target: tuple[int, int] | None = None
+    visibility: Visibility = field(default_factory=Visibility)
+    total_limit: int = 30000
+    strategy: str = "legacy"
+    selection_diagnostics: dict[str, Any] = field(default_factory=dict)
+    attempt_budgets: list[dict[str, Any]] = field(default_factory=list)
+    required_originals: tuple[str, ...] = ()
+    required_rendered: str = ""
+    required_refs: tuple[dict,...] = ()
+    source_stamp: tuple = field(default=(), repr=False)
+    legacy_factory: Callable[[], ContentContext] | None = field(default=None, repr=False)
+    last_delivered: dict | None = field(default=None, repr=False)
 
     @property
     def total_chars(self) -> int:
@@ -119,10 +141,16 @@ class ContentContext:
 
     @property
     def total_estimated_tokens(self) -> int:
-        return sum(estimate_tokens(block.text) for block in self.blocks if not block.dropped)
+        # 清单块可能带重复标签；以真实 system + user 输入估算更准确。
+        return estimate_tokens(self.system) + estimate_tokens(self.user)
 
     def manifest(self) -> list[dict[str, Any]]:
-        return [block.as_dict() for block in self.blocks]
+        rows = [block.as_dict() for block in self.blocks]
+        if self.attempt_budgets:
+            target = next((r for r in rows if r.get("id") == "current_node"), None)
+            if target is not None:
+                target["source_refs"] = list(target.get("source_refs", [])) + self.attempt_budgets
+        return rows
 
     def block(self, block_id: str) -> ContextBlock | None:
         return next((item for item in self.blocks if item.id == block_id), None)
@@ -137,27 +165,41 @@ def _node_label(path: list[Node], node_id: str | None) -> str:
     return "此前"
 
 
-def _fact_line(fact: NarrativeFact, path: list[Node]) -> str:
+def ambiguous_fact_names(facts: list[NarrativeFact]) -> set[str]:
+    identities = defaultdict(set)
+    for fact in facts:
+        identities[fact.subject_name].add(getattr(fact, "subject_id", None))
+    return {name for name, ids in identities.items() if len(ids) > 1}
+
+
+def _fact_line(fact: NarrativeFact, path: list[Node], ambiguous_names: set[str]) -> str:
     starts = _node_label(path, fact.valid_from_node)
-    evidence = f"；证据：{fact.evidence[:60]}" if fact.evidence else ""
     confidence = "（推断）" if fact.confidence == "inferred" else ""
+    name = fact.subject_name
+    if name in ambiguous_names:
+        subject_id = getattr(fact, "subject_id", None)
+        identity = hashlib.sha256(str(subject_id).encode()).hexdigest()[:10] if subject_id else "身份未核"
+        name += f"〔同名个体#{identity}；不可仅凭同名或代词合并〕"
     return (
-        f"- {fact.subject_name}｜{fact.predicate}：{fact.value}"
-        f"（自{starts}{confidence}{evidence}）"
+        f"- {name}｜{fact.predicate}：{fact.value}"
+        f"（自{starts}{confidence}）"
     )
 
 
-def render_fact_block(facts: list[NarrativeFact], path: list[Node]) -> str:
+def render_fact_block(facts: list[NarrativeFact], path: list[Node], *, include_evidence: bool = True,
+                      visibility: Visibility | None = None, ambiguous_names: set[str] | None = None) -> str:
     if not facts:
         return ""
     lines = ["【叙事台账·事实｜当前节点有效】"]
+    ambiguous_names = ambiguous_fact_names(facts) if ambiguous_names is None else ambiguous_names
     for fact in facts:
-        lines.append(_fact_line(fact, path))
+        lines.append(_fact_line(fact, path, ambiguous_names))
         # 证据原文：事实的 value 是压缩摘要，模型照抄摘要就会失真
         # （「积木被组成了帆船的样子」压成「组成巨大的帆船」，模型就会写成
         # 一艘真帆船）。附上原文让模型有据可依。
-        if fact.evidence:
-            lines.append(f"  原文证据：{fact.evidence[:120]}")
+        if include_evidence and fact.evidence:
+            evidence = visibility.safe(fact.evidence) if visibility is not None else fact.evidence
+            lines.append(f"  原文证据：{evidence[:120]}")
     return "\n".join(lines)
 
 
@@ -165,10 +207,13 @@ def _known_line(relation: CharacterRelation) -> str:
     known = load_json(relation.known_by_json) or {}
     if not known:
         return ""
-    parts = [
-        f"{name}{'知' if bool(value) else '不知'}"
-        for name, value in known.items()
-    ]
+    def scope(value):
+        if value is True or value in ("known", "知情", "知道"): return "知"
+        if value is False or value in (None, "unknown", "不知", "不知情"): return "不知"
+        return "仅部分知情，不可据此断定真相"
+    parts = [f"{name}{scope(value)}" for name, value in known.items()]
+    if any(str(name) in ("读者","reader") for name in known):
+        parts.append("读者知情不代表角色可以据此行动")
     return "｜知情：" + "、".join(parts)
 
 
@@ -184,29 +229,7 @@ def _is_reveal_context(
     events: list[NarrativeEvent],
     node: Node,
 ) -> bool:
-    """当前节点是否是这段关系的揭示场景。
-
-    判定只用确定性信号：揭示/回收/转折事件、计划节点、关键词出现在当前节点。
-    """
-    names = {relation.a_name, relation.b_name}
-    node_text = f"{node.title}\n{node.summary}\n{node.content or ''}"
-    for event in events:
-        if event.kind not in {"reveal", "payoff", "twist"}:
-            continue
-        keywords = _string_list(event.keywords_json)
-        related = set(_string_list(event.related_json))
-        matched = bool(related & names) or any(
-            keyword and keyword in node_text for keyword in keywords
-        )
-        if not matched:
-            continue
-        if event.planned_reveal_node == node.id:
-            return True
-        if any(keyword in node.summary for keyword in keywords):
-            return True
-        if not keywords and related & names and event.planted_node == node.id:
-            return True
-    return False
+    return reveal_allowed(relation, events, node)
 
 
 def render_relation_block(
@@ -215,28 +238,31 @@ def render_relation_block(
     *,
     events: list[NarrativeEvent] | None = None,
     node: Node | None = None,
+    author_request: str = "",
+    visibility: Visibility | None = None,
 ) -> str:
-    """演戏关系默认只注入表面关系；只有揭示场景才注入真实关系。"""
+    """秘密必须经过同一轮揭示授权；知情状态独立于演戏标志。"""
     if not relations:
         return ""
+    visibility = visibility or Visibility.for_scene(relations, events or [], node, author_request)
     lines = ["【叙事台账·关系｜当前节点有效】"]
     for relation in relations:
         parts = [f"- {relation.a_name} → {relation.b_name}"]
         if relation.surface:
             parts.append(f"表面：{relation.surface}")
-        reveal = bool(node) and _is_reveal_context(
-            relation, events or [], node
-        )
-        if relation.facade and not reveal:
+        reveal = visibility.can_reveal(relation)
+        protected = protected_relation(relation)
+        if protected and not reveal:
             line = "｜".join(parts)
             line += _known_line(relation)
-            line += "｜演戏中：是（真实关系已隐藏；禁止提前暴露）"
+            line += ("｜演戏中：是（真实关系已隐藏；禁止提前暴露）" if relation.facade
+                     else "｜真实关系已隐藏；禁止提前暴露")
             lines.append(line)
             continue
         if relation.true_relation:
             parts.append(f"真实：{relation.true_relation}")
         line = "｜".join(parts) + _known_line(relation)
-        if relation.facade and reveal:
+        if protected and reveal:
             line += "｜本章为揭示场景：可以揭穿；写清证据与人物反应"
         lines.append(line)
     return "\n".join(lines)
@@ -247,6 +273,7 @@ def render_event_block(
     path: list[Node],
     *,
     node: Node | None = None,
+    visibility: Visibility | None = None,
 ) -> str:
     """伏笔软提醒：到计划回收节点时提示「本章可考虑回收」，不硬性要求。"""
     if not events:
@@ -285,9 +312,150 @@ def render_event_block(
         if event.review_count:
             detail += f"｜已评估未回收 {event.review_count} 次"
             if event.defer_reason:
-                detail += f"（{event.defer_reason[:60]}）"
+                reason = visibility.safe(event.defer_reason) if visibility is not None else event.defer_reason
+                detail += f"（{reason[:60]}）"
         lines.append(detail)
     return "\n".join(lines)
+
+
+
+
+def select_ledger_evidence(
+    facts: list[NarrativeFact], relations: list[CharacterRelation], events: list[NarrativeEvent],
+    path: list[Node], node: Node, *, hints: str, pinned: set[str] | None = None,
+    budget: int = 8000,
+) -> tuple[list[NarrativeFact], list[CharacterRelation], list[NarrativeEvent]]:
+    """同一分支内优先选择与本章相关、当前有效、临近回收的台账条目；原库不改。"""
+    pinned = pinned or set()
+    ft = lambda items: render_fact_block(items, path)
+    rt = lambda items: render_relation_block(items, path, events=events, node=node)
+    et = lambda items: render_event_block(items, path, node=node)
+    groups = [
+        ("ledger_facts", facts, ft, 0.60, lambda item: int(item.subject_name in hints)),
+        ("ledger_relations", relations, rt, 0.22, lambda item: int(item.a_name in hints or item.b_name in hints)),
+        ("open_events", events, et, 0.18, lambda item: 2 * int(item.planned_reveal_node == node.id)
+         + int(any(term in hints for term in _string_list(item.keywords_json) if len(term) >= 2))),
+    ]
+    # 未使用的类别额度可以让给其他类别；保留作者明确固定的块。
+    used = 0
+    result = []
+    for name, rows, render, share, priority in groups:
+        maximum = int(budget * share)
+        if name in pinned:
+            chosen=rows
+        else:
+            locked=[row for row in rows if row.id in pinned]
+            optional=[row for row in rows if row.id not in pinned]
+            selected=rank_evidence(optional,render,hints,max(0,maximum-len(render(locked))),priority)
+            ids={row.id for row in [*locked,*selected]}
+            chosen=[row for row in rows if row.id in ids]
+        used += len(render(chosen))
+        result.append(chosen)
+    spare = max(0, budget - used)
+    for i, (name, rows, render, share, priority) in enumerate(groups):
+        if spare <= 0 or name in pinned or len(result[i]) == len(rows):
+            continue
+        old = len(render(result[i]))
+        locked=[row for row in rows if row.id in pinned]
+        optional=[row for row in rows if row.id not in pinned]
+        selected=rank_evidence(optional,render,hints,max(0,old+spare-len(render(locked))),priority)
+        ids={row.id for row in [*locked,*selected]}
+        result[i]=[row for row in rows if row.id in ids]
+        spare -= max(0, len(render(result[i])) - old)
+    return tuple(result)
+
+
+def _reference_material(base: str, nodes: list[Node], sent: list[dict]) -> tuple[str, list[dict]]:
+    """只拼入尚未发送的参考区间，引用清单和文字由相同的区间生成。"""
+    lines, refs = [], []
+    for source in nodes:
+        raw = source.content or ""
+        if not raw.strip():
+            lines.append(f"- {source.title}｜{(source.summary or '').strip()[:MAX_REFERENCE_CHARS] or '（无摘要）'}")
+            refs.append({"type": "node", "node_id": source.id, "field": "summary"})
+            continue
+        start = len(raw) - len(raw.lstrip())
+        end = min(len(raw.rstrip()), start + MAX_REFERENCE_CHARS)
+        # 只保留未覆盖的原文，不拼接两个不连续的区间。
+        ranges = [(start, end)]
+        for ref in sent:
+            if ref["node_id"] != source.id:
+                continue
+            ranges = [(a, b) for left, right in ranges
+                      for a, b in ((left, min(right, ref["start"])),
+                                   (max(left, ref["end"]), right)) if a < b]
+        for a, b in ranges:
+            if not raw[a:b].strip():
+                continue
+            lines.append(f"- {source.title}｜{raw[a:b]}")
+            refs.append({"type": "node", "node_id": source.id, "title": source.title,
+                         "source_kind": "node", "start": a, "end": b,
+                         "revision": str(source.content_generation), "content_hash": content_hash(raw)})
+    if not lines:
+        return base, []
+    text = (base or REFERENCE_HEADER) + "\n参考故事节点：\n" + "\n".join(lines)
+    return text, refs
+
+
+def get_related_memory(
+    session: Session, project: Project, path: list[Node], node: Node, *, hints: str,
+    facts: list[NarrativeFact], events: list[NarrativeEvent], policy: ContextPolicy | None,
+    recent_ids: set[str] | None = None,
+    visibility: Visibility | None = None,
+    filtered_sources: list[dict] | None = None,
+) -> tuple[str, list[dict[str, Any]]]:
+    """复用正文检索，仅查前三章之外的早期正文；词项来自本章实体/伏笔。"""
+    import re
+    from app.services.retrieval import search_paths
+    previous = [item for item in path if item.id != node.id and (item.content or "").strip()]
+    older = ([item for item in previous if item.id not in recent_ids] if recent_ids is not None
+             else previous[:-ADJACENT_CHAPTERS])
+    if visibility is not None:
+        safe_older = []
+        for item in older:
+            if visibility.restricted(item.title) or visibility.restricted(item.content):
+                if filtered_sources is not None:
+                    filtered_sources.append({"node_id":item.id,"source_kind":"node","reason":"restricted_visibility"})
+                continue
+            safe_older.append(item)
+        older = safe_older
+    if not older or not hints:
+        return "", []
+    from app.models import SettingItem
+    from app.services.setting_derive import extract_aliases
+    items = session.scalars(select(SettingItem).where(SettingItem.project_id == project.id)).all()
+    aliases = {item.name: extract_aliases(item) for item in items if item.name}
+    named = [row.subject_name for row in facts]
+    named.extend(name for name in aliases if name in hints)
+    named.extend(alias for values in aliases.values() for alias in values if alias in hints)
+    named += [term for event in events for term in _string_list(event.keywords_json)]
+    named += re.findall(r"[「《“]([^」》”]{2,20})[」》”]", hints)
+    terms = sorted({term for term in named if 2 <= len(term) <= 24 and term in hints}, key=lambda term: (-len(term), term))[:4]
+    lines = []
+    refs = []
+    seen = set()
+    older_by_id={n.id:n for n in older}
+    for term in terms:
+        hits = search_paths(
+            session, project_id=project.id, path_ids=[item.id for item in older],
+            query=term, limit=2, policy=policy, include_revisions=False, aliases=aliases,
+            context_node_id=node.id,
+        )
+        for hit in hits.matches:
+            if hit.node_id in seen or not hit.excerpt.strip():
+                continue
+            seen.add(hit.node_id)
+            source=older_by_id[hit.node_id]
+            lines.append(f"- 「{hit.title}」{hit.excerpt}")
+            refs.append({"type": "node", "node_id": hit.node_id, "title": hit.title,
+                "start": hit.start, "end": hit.end, "content_hash": hit.content_hash,
+                "source_kind":"node","revision":str(source.content_generation),
+                "source_length":len(source.content),"partial":hit.start!=0 or hit.end!=len(source.content)})
+            if len(lines) == 4:
+                break
+        if len(lines) == 4:
+            break
+    return ("【相关早期正文证据｜只承接，不复述】\n" + "\n".join(lines), refs) if lines else ("", [])
 
 
 def render_adjacent_chapters(
@@ -332,11 +500,17 @@ def render_adjacent_block(
 # 新增块时必须同时加进这张表，否则策略对它无效（清单会被标成「已注入」，
 # prompt 里却还在——正是 C1 要消灭的那类漂移）。
 _POLICY_PARTS: tuple[tuple[str, str], ...] = (
+    ("story_facts", "project"),
+    ("path_facts", "node_path"),
+    ("author_constraints", "generation_settings"),
+    ("author_preferences", "generation_settings"),
     ("ledger_facts", "narrative_fact"),
     ("ledger_relations", "character_relation"),
     ("open_events", "narrative_event"),
     ("ledger_overlay", "ledger_patch"),
     ("outline", "outline_item"),
+    ("beat_cards", "beat_card"),
+    ("related_memory", "node_revision"),
     ("chapter_summaries", "summary"),
     ("conversation_handoff", "conversation_handoff"),
     ("character_cards", "setting_item"),
@@ -344,6 +518,7 @@ _POLICY_PARTS: tuple[tuple[str, str], ...] = (
     ("current_node", "node"),
     ("intent", "request"),
     ("adjacent_chapters", "node_revision"),
+    ("required_originals", "node_revision"),
     ("generation_settings", "generation_settings"),
 )
 
@@ -351,8 +526,26 @@ _POLICY_PARTS: tuple[tuple[str, str], ...] = (
 _UNFILTERABLE_PARTS: frozenset[str] = frozenset({"current_node", "intent"})
 
 
+def _alias_map(session,project,excluded=()):
+    from app.models import SettingItem
+    from app.services.setting_derive import extract_aliases
+    rows=session.scalars(select(SettingItem).where(SettingItem.project_id==project.id)).all()
+    return {r.name:tuple(extract_aliases(r)) for r in rows if r.name and r.id not in excluded}
+
+
+def _augment_alias_hints(session:Session,project:Project,hints:str, rows=None)->str:
+    """只用于检索/排序提示，不是额外故事事实；多角色共用别名时拒绝猜测归属。"""
+    rows = _alias_map(session, project) if rows is None else rows
+    aliases:dict[str,set[str]]={}
+    for name, values in rows.items():
+        for alias in values:
+            if len(alias)>=2: aliases.setdefault(alias,set()).add(name)
+    matched=[next(iter(names)) for alias,names in aliases.items() if len(names)==1 and alias in hints]
+    return hints+" "+" ".join(sorted(set(matched))) if matched else hints
+
+
 def render_character_cards(
-    session: Session, project: Project, node: Node
+    session: Session, project: Project, node: Node, *, hints: str | None = None, fallback: bool = True, excluded_ids=()
 ) -> tuple[str, list[dict[str, Any]]]:
     """P0：与本节点相关的人物设定（角色/描述/性格）。
 
@@ -372,20 +565,20 @@ def render_character_cards(
             SettingItem.type == "character",
         )
     ).all()
+    rows=[r for r in rows if r.id not in excluded_ids]
     if not rows:
         return "", []
 
-    names = [item.name for item in rows]
-    text_hints = " ".join(
+    text_hints = hints if hints is not None else _augment_alias_hints(session,project," ".join(
         [node.title or "", node.summary or "", node.core or "", node.content or ""]
-    )
+    ))
     relevant = [
         item
         for item in rows
         if item.name and item.name in text_hints
     ]
     # 目标节点没点名任何人时，给全部人物卡（通常只有一两个主角）。
-    chosen = relevant or rows[:3]
+    chosen = relevant or (sorted(rows,key=lambda row:(row.created_at,row.id))[:3] if fallback else [])
     if not chosen:
         return "", []
 
@@ -400,7 +593,7 @@ def render_character_cards(
         if not detail:
             continue
         lines.append(f"- {item.name}：{detail}")
-        refs.append({"type": "setting_item", "name": item.name})
+        refs.append({"type": "setting_item", "name": item.name, "id":item.id})
     if len(lines) == 1:
         return "", []
     return "\n".join(lines), refs
@@ -429,7 +622,7 @@ def _policy_allowed(policy: ContextPolicy | None) -> dict[str, bool]:
 
 
 def _chapter_summaries(
-    session: Session, active_path: list[Node], node: Node
+    session: Session, active_path: list[Node], node: Node, *, recent_ids: set[str] | None = None,
 ) -> list[Summary]:
     """P2：更早章节（前 3 章全文之外）的状态摘要（方案 C2）。
 
@@ -446,7 +639,8 @@ def _chapter_summaries(
     prior = [
         item for item in active_path[:index] if (item.content or "").strip()
     ]
-    older = prior[:-ADJACENT_CHAPTERS] if len(prior) > ADJACENT_CHAPTERS else []
+    older = ([item for item in prior if item.id not in recent_ids] if recent_ids is not None
+             else prior[:-ADJACENT_CHAPTERS])
     if not older:
         return []
     rows = session.scalars(
@@ -465,7 +659,7 @@ def _chapter_summaries(
         row = latest.get(item.id)
         if row is None:
             continue
-        if row.source_hash != content_hash(item.content):
+        if row.source_hash != content_hash(item.content) or row.content_generation != item.content_generation:
             # 双保险：状态是 active 但 hash 对不上（并发保存留下的窗口）。
             continue
         text = (row.summary or "").strip()
@@ -473,12 +667,15 @@ def _chapter_summaries(
             continue
         result.append(Summary(
             text=f"「{item.title}」{text}",
-            ref={"type": "node", "node_id": item.id, "title": item.title, "summary": True},
+            ref={"type": "node", "node_id": item.id, "title": item.title, "summary": True,
+                 "source_kind":"summary","summary_id":row.id,"source_hash":row.source_hash,
+                 "revision":str(item.content_generation), "start":0,"end":len(text)},
         ))
     return result
 
 
-def build_content_context(
+def _assemble_context(
+    strategy: str = "legacy",
     *,
     session: Session,
     project: Project,
@@ -494,6 +691,8 @@ def build_content_context(
     excluded_block_ids: list[str] | None = None,
     policy: ContextPolicy | None = None,
     handoff_text: str | None = None,
+    use_author_preferences: bool = False,
+    reveal_author_request: str | None = None,
 ) -> ContentContext:
     """装配正文生成的 P0–P3 上下文；超过预算时按优先级降级。
 
@@ -505,23 +704,100 @@ def build_content_context(
     `excluded_block_ids` 构造一个只排除、不越界的默认策略，保持旧调用点
     语义不变。
     """
-    budget = budget_chars or get_settings().context_budget_chars
+    budget = get_settings().context_budget_chars if budget_chars is None else max(0, budget_chars)
+    from app.path_service import compute_path_to_node
+    from app.errors import AppError
+    active_path = compute_path_to_node(session, project, node)
+    if policy is not None and (policy.project_id != project.id or (policy.target_node_id and policy.target_node_id != node.id)):
+        raise AppError(422, "CONTEXT_SCOPE_MISMATCH", "本次策略和目标章节不符")
+    timeline = list(active_path)
+    allowed = _policy_allowed(policy)
+    # 起草需要推进情节；润色的任务是修语言，不能被未来大纲/伏笔带偏。
+    task_excluded = {"path_facts", "outline", "beat_cards", "related_memory", "chapter_summaries", "open_events"} if mode == "polish" else set()
+    for part in task_excluded:
+        allowed[part] = False
+    excludes = set(policy.author_excludes if policy else excluded_block_ids or [])
+    for key in excludes - _UNFILTERABLE_PARTS:
+        allowed[key] = False
+    if project.id in excludes:
+        allowed["story_facts"] = allowed["style_contract"] = False
+    if node.id in excludes:
+        allowed["path_facts"] = False
+    # 排除可选参考不等于撤回作者已经明确的内容边界。
+    allowed_ids = {item.id for item in active_path if item.id != node.id} - excludes
+    if policy is not None and policy.path_ids:
+        allowed_ids.intersection_update(policy.path_ids)
+    active_path = [item for item in active_path if item.id in allowed_ids or item.id == node.id]
     resolved_settings = resolve_generation_settings(project, settings)
     valid_facts, valid_relations, open_events = ledger.collect_valid(
-        session, project.id, active_path, node.id
+        session, project.id, timeline, node.id, phase="before"
     )
     if overlay is not None:
         valid_facts = overlay.apply_facts(valid_facts)
         valid_relations = overlay.apply_relations(valid_relations)
         open_events = overlay.apply_events(open_events)
-    fact_text = render_fact_block(valid_facts, active_path)
+    author_request = ("\n".join(filter(None, (direction, instruction)))
+                      if reveal_author_request is None else reveal_author_request)
+    all_relations = tuple(valid_relations)
+    # 到期/替代按完整祖先链计算，再过滤材料；排除新版不使旧值复活。
+    def authorized(row):
+        origins = {getattr(row, name, None) for name in ("_resolved_scope","valid_from_node","planted_node")} - {None}
+        return row.id not in excludes and origins <= (allowed_ids | {node.id})
+    valid_facts = [row for row in valid_facts if authorized(row)]
+    story_scoped_facts = list(valid_facts)
+    valid_relations = [row for row in valid_relations if authorized(row)]
+    open_events = [row for row in open_events if authorized(row)]
+    # 重写时选材器也可能出错。按需重建旧版前后比较同一批已授权来源，
+    # 避免跨轮改稿、授权变化或台账修改混进此次回退。
+    source_stamp = (
+        tuple((n.id, n.content_generation, n.updated_at) for n in timeline),
+        frozenset(allowed_ids),
+        tuple(tuple((r.id, getattr(r, "_resolved_seq", None)) for r in rows)
+              for rows in (valid_facts, valid_relations, open_events)),
+    )
+    visibility = Visibility.for_scene(
+        all_relations, open_events if allowed["open_events"] else [], node, author_request,
+        constraints=render_author_constraints(resolved_settings), allow_reveal=mode != "polish",
+        eligible_ids=(row.id for row in valid_relations) if allowed["ledger_relations"] else (),
+    )
+    hints = " ".join(filter(None, [node.title, node.summary, node.core, node.content if mode == "polish" else "", direction, instruction]))
+    alias_map=_alias_map(session,project,excludes) if allowed["character_cards"] else {}
+    hints = _augment_alias_hints(session,project,hints,alias_map)
+    pinned = set(policy.author_pins if policy else [])
+    original_counts = {"ledger_facts": len(valid_facts), "ledger_relations": len(valid_relations), "open_events": len(open_events)}
+    if mode == "polish":
+        # 只保留原稿提及的人、物、关系；其他事实留给确定性审稿，不塞回语言润色。
+        if "ledger_facts" not in pinned:
+            valid_facts = [item for item in valid_facts if item.subject_name and item.subject_name in hints]
+        if "ledger_relations" not in pinned:
+            valid_relations = [item for item in valid_relations if item.a_name in hints or item.b_name in hints]
+    ambiguous_names = ambiguous_fact_names(valid_facts)
+    from app.services.consistency_audit import DEATH_PREDICATES, DEATH_WORDS
+
+    def constraint_subject(row):
+        is_limit = (row.predicate in DEATH_PREDICATES and any(term in row.value for term in DEATH_WORDS)) or any(term in row.predicate.lower() for term in
+            ("limitation","constraint","injury","health","ability","限制","禁忌","健康","伤势","能力")) or any(term in row.value for term in
+            ("不能","不得","禁止","骨折","受伤","失明","失去意识"))
+        return row.subject_name if is_limit and row.subject_name else ""
+    newest=next((n for n in reversed(timeline[:-1]) if n.content),None)
+    authorized_scene=(newest.content[-1800:] if newest and newest.id in allowed_ids and allowed["adjacent_chapters"]
+                      and not visibility.restricted(newest.content) else "")
+    if strategy != "candidate":
+        mandatory_ids={row.id for row in valid_facts if (name := constraint_subject(row)) and (name in hints or name in authorized_scene)}
+        mandatory_ids.update(row.id for row in valid_relations if visibility.can_reveal(row))
+        valid_facts, valid_relations, open_events = select_ledger_evidence(
+            valid_facts, valid_relations, open_events, active_path, node,
+            hints=hints, pinned=pinned|mandatory_ids, budget=1800 if mode == "polish" else 8000,
+        )
+    fact_text = render_fact_block(valid_facts, active_path, include_evidence=policy is None or policy.source_allowed("node_revision"),
+                                  visibility=visibility, ambiguous_names=ambiguous_names)
     relation_text = render_relation_block(
         valid_relations,
         active_path,
         events=open_events,
-        node=node,
+        node=node, author_request=author_request, visibility=visibility,
     )
-    event_text = render_event_block(open_events, active_path, node=node)
+    event_text = render_event_block(open_events, active_path, node=node, visibility=visibility)
     overlay_text = overlay.prompt_text() if overlay is not None else ""
     # 12.14：本章所属大纲是方向不是锁死，放 P0（不占可删预算）；没有大纲时不注入。
     outline_text = ""
@@ -532,27 +808,83 @@ def build_content_context(
         if current_item is not None:
             outline_text = render_outline_context(outline_items, current_item)
             outline_item_id = current_item.id
+            if outline_item_id in excludes:
+                allowed["outline"] = False
     ledger_block = "\n\n".join(
         part
         for part in (fact_text, relation_text, overlay_text, outline_text)
         if part
     )
-    chapters, adjacent_revision = render_adjacent_chapters(active_path, node)
-    chapter_nodes = render_adjacent_sources(active_path, node)
-    settings_text = render_generation_settings(session, project, settings)
-    # C2：更早章节的摘要（前 3 章全文之外），只取 active 且 hash 对得上的。
-    summary_rows = _chapter_summaries(
-        session, active_path, node
+    # Classify before exclusion and visibility. A removed recent chapter must
+    # not promote unrelated older material into the adjacent chapter category.
+    timeline_recent = render_adjacent_sources(timeline, node)
+    recent_ids = {item.id for item in timeline_recent}
+    filtered_sources = []
+    chapter_nodes = []
+    for item in timeline_recent:
+        if item.id not in allowed_ids:
+            continue
+        if visibility.restricted(item.title) or visibility.restricted(item.content):
+            if strategy != "candidate":
+                filtered_sources.append({"node_id":item.id,"source_kind":"node","reason":"restricted_visibility"})
+            continue
+        chapter_nodes.append(item)
+    chapters = [f"{item.title}\n{item.content.strip()}" for item in chapter_nodes]
+    adjacent_revision = chapter_nodes[-1].updated_at if chapter_nodes else None
+    if mode == "polish":
+        # 只留上一章短尾，确保开头承接；不把写完的三个章节作为润色对象。
+        chapters = [chapters[-1][-240:]] if chapters else []
+        chapter_nodes = chapter_nodes[-1:]
+    beat_rows = list(session.scalars(select(BeatCard).where(
+        BeatCard.project_id == project.id, BeatCard.node_id == node.id,
+        BeatCard.status == "planned",
+    ).order_by(BeatCard.order_index, BeatCard.id)).all())
+    if mode == "polish":
+        # 润色不额外推动情节，只有起草才推送未完成的节拍。
+        beat_rows = []
+    beat_rows = [row for row in beat_rows if row.id not in excludes]
+    beat_text = ("【本章节拍｜作者可调整的计划，不是事实】\n" +
+        "\n".join(f"- {row.title}（{row.detail}）" if row.detail else f"- {row.title}" for row in beat_rows)
+        + "\n只作构思线索，不凭它改写已发生的情节。") if beat_rows else ""
+    memory_text, memory_refs = get_related_memory(
+        session, project, active_path, node, hints=hints,
+        facts=valid_facts, events=open_events, policy=policy,
+        recent_ids=recent_ids, visibility=visibility, filtered_sources=filtered_sources,
+    ) if strategy != "candidate" and allowed["related_memory"] and mode != "polish" else ("", [])
+    from app.services.author_preferences import for_writing
+    prefs = for_writing(session, project, node, mode) if use_author_preferences and allowed.get("author_preferences", True) else []
+    prefs = [item for item in prefs if item.id not in excludes]
+    preference_text = ("【作者已确认的审美偏好（软参考）】\n以本次作者要求、正文事实及安全边界为优先；下列是风格参考，不是剧情事实。\n" + "\n".join("- " + item.text for item in prefs)) if prefs else ""
+    constraints = render_author_constraints(resolved_settings)
+    boundary_text = f"【作者指定的内容边界】\n{constraints}" if constraints else ""
+    reference_nodes = []
+    reference_scope = {
+        key for key in allowed_ids
+        if allowed["adjacent_chapters" if key in recent_ids else "related_memory"]
+    }
+    reference_base = render_generation_settings(
+        session, project, resolved_settings, references_only=True,
+        allowed_node_ids=reference_scope, deferred_nodes=reference_nodes,
+        visibility=visibility,
     )
+    settings_text, _ = _reference_material(reference_base, reference_nodes, [])
+    # C2：更早章节的摘要（前 3 章全文之外），只取 active 且 hash 对得上的。
+    summary_rows = _chapter_summaries(session, active_path, node, recent_ids=recent_ids) if strategy != "candidate" else []
+    safe_summaries = []
+    for row in summary_rows:
+        if visibility.restricted(row.text):
+            filtered_sources.append({"node_id":row.ref.get("node_id"),"source_kind":"summary","reason":"restricted_visibility"})
+            continue
+        safe_summaries.append(row)
+    summary_rows = safe_summaries
     # P0：人物设定（正文里此前完全没有人物信息来源）。
     character_cards_text, character_cards_refs = render_character_cards(
-        session, project, node
+        session, project, node, hints=hints, fallback=mode != "polish", excluded_ids=excludes
     )
-    # C1：策略判定先算好，user 与 manifest 都以此为准；pin 只覆盖预算。
-    allowed = _policy_allowed(policy)
-    if policy is None:
-        for block_id in excluded_block_ids or []:
-            allowed[block_id] = False
+    path_facts_text = render_path_facts(active_path, node.id) if allowed["path_facts"] else ""
+    from app.services.story_bible import scoped_story_bible
+    scoped_bible = scoped_story_bible(session,project,node,phase="before",resolved_facts=story_scoped_facts) if allowed["story_facts"] else {}
+    story_facts_text = render_story_facts(project, bible=scoped_bible) if allowed["story_facts"] else ""
     pinned = set(policy.author_pins) if policy is not None else set()
     # 篇幅：按前几章的中位数给目标区间（盲评里固定 1000–1800 导致注水）。
     target_index = next(
@@ -568,29 +900,222 @@ def build_content_context(
         fixed_chars=resolved_settings.target_chars,
         baseline=baseline,
     )
-    path_id = path_id_of([item.id for item in active_path])
+    path_id = path_id_of([item.id for item in timeline])
 
     chapter_refs = [
-        {"type": "node", "node_id": item.id, "title": item.title, "revision": item.updated_at}
+        {"type": "node", "node_id": item.id, "title": item.title, "revision": str(item.content_generation),
+         "content_hash": content_hash(item.content), "start":len(item.content)-len(item.content.lstrip()),
+         "end":len(item.content.rstrip()), "source_length": len(item.content), "source_kind": "node"}
         for item in chapter_nodes
     ]
-    hints = " ".join(filter(None, [node.title, node.summary, node.core, direction, instruction]))
+    if mode == "polish" and chapter_refs:
+        ref = chapter_refs[-1]
+        ref["start"] = max(ref["start"], ref["end"] - 240)
+        ref["partial"] = ref["start"] > 0 or ref["end"] < ref["source_length"]
+    # hints above already honours the target and authorised aliases.
 
-    def fit_budget(available: int) -> Fit:
-        return select_fit(
+    handoff_text=visibility.safe(handoff_text or "")
+    boundary_text=visibility.safe(boundary_text)
+    for_text=(preference_text,fact_text,relation_text,event_text,overlay_text,outline_text,beat_text,memory_text,character_cards_text,path_facts_text,story_facts_text,settings_text)
+    (preference_text,fact_text,relation_text,event_text,overlay_text,outline_text,beat_text,memory_text,character_cards_text,path_facts_text,story_facts_text,settings_text)=map(visibility.safe,for_text)
+    from app.llm.continuation_fit import Part, pack
+    from app.llm.continuation_selection import Passage, Fragment, SourceIntegrityError, _merge, _render
+    from dataclasses import replace
+    from app.llm.continuation_required import parse_required_sources, resolve_required_sources, chapter_title_index
+    passages=[]; parts=[]
+    prior=[n for n in timeline[:-1] if (n.content or "").strip()]
+    recent=recent_ids
+    source_allowed=policy is None or policy.source_allowed("node_revision")
+    requirements=parse_required_sources("\n".join(filter(None,(instruction,direction,boundary_text))))
+    if requirements and not allowed.get("required_originals",True):
+        raise AppError(422,"CONTEXT_REQUIRED_SOURCE_MISSING","作者指定的必需原文来源已被排除；本次未发送。")
+    # Chapter ordinal and offsets are measured on the original full path.
+    # Exclusion is always stronger than pinning or explicit source requirements.
+    required_passages=[]
+    if allowed.get("required_originals",True) and (requirements or pinned.intersection(allowed_ids)):
+        for idx,n in enumerate(timeline[:-1]):
+            if not n.content or n.id not in allowed_ids or not source_allowed:
+                continue
+            if not allowed["adjacent_chapters" if n.id in recent else "related_memory"]:
+                continue
+            if visibility.restricted(n.content) or visibility.restricted(n.title):
+                continue
+            required_passages.append(Passage(n.id,n.title,n.content,idx,content_hash=content_hash(n.content),
+                  revision=str(n.content_generation),source_length=len(n.content)))
+    required_fragments=list(resolve_required_sources(requirements,required_passages,chapters=chapter_title_index(timeline[:-1])))
+    for passage in required_passages:
+        if passage.node_id in pinned:
+            required_fragments.append(Fragment(passage,passage.start,passage.end,"pinned"))
+    required_fragments=_merge(required_fragments)
+    required_text,_=_render(required_fragments)
+    if required_text:
+        required_text=required_text.replace("【前文原文｜按时间排列；节选不代表全文】","【作者固定或指定的原文】",1)
+    required_refs=[f.ref() for f in required_fragments]
+    required_by_node={}
+    for f in required_fragments: required_by_node.setdefault(f.passage.node_id,[]).append(f)
+    def optional_spans(p):
+        ranges=[(p.start,p.end)]
+        for fixed in required_by_node.get(p.node_id,()):
+            remainder=[]
+            for a,b in ranges:
+                if fixed.end<=a or fixed.start>=b:
+                    remainder.append((a,b))
+                    continue
+                if a<fixed.start: remainder.append((a,fixed.start))
+                if fixed.end<b: remainder.append((fixed.end,b))
+            ranges=remainder
+        return [replace(p,start=a,text=p.text[a-p.start:b-p.start],continuity=p.continuity and b==p.end) for a,b in ranges if a<b]
+    if required_fragments and strategy!="candidate":
+        # The legacy renderer retains its normal three-chapter semantics;
+        # only mandatory-source requests create explicit non-overlapping excerpts.
+        chapter_parts=[];new_refs=[]
+        nodes_by_id={n.id:n for n in timeline}
+        for old,ref in zip(chapters,chapter_refs):
+            if ref["node_id"] not in required_by_node:
+                chapter_parts.append(old);new_refs.append(ref);continue
+            n=nodes_by_id[ref["node_id"]]
+            passage=Passage(n.id,n.title,n.content[ref["start"]:ref["end"]],0,
+                 start=ref["start"],content_hash=ref["content_hash"],revision=ref["revision"],source_length=len(n.content))
+            for optional in optional_spans(passage):
+                f=Fragment(optional,optional.start,optional.end,"optional_remainder")
+                chapter_parts.append(f"{n.title}（节选 {f.start}:{f.end}）\n{f.text}")
+                new_refs.append(f.ref())
+        chapters,chapter_refs=chapter_parts,new_refs
+        source_fragments=[]
+        for ref in memory_refs:
+            n=nodes_by_id[ref["node_id"]]
+            passage=Passage(n.id,n.title,n.content[ref["start"]:ref["end"]],0,
+                     start=ref["start"],content_hash=ref["content_hash"],revision=ref["revision"],source_length=len(n.content))
+            for optional in optional_spans(passage):
+                source_fragments.append(Fragment(optional,optional.start,optional.end,"related_match"))
+        memory_text,_=_render(source_fragments)
+        memory_refs=[f.ref() for f in source_fragments]
+
+    if strategy == "candidate":
+        visible=[n for n in prior if n.id in allowed_ids]
+        path_order={n.id:i for i,n in enumerate(timeline)}
+        source_allowed=policy is None or policy.source_allowed("node_revision")
+        for idx,n in enumerate(visible):
+            if not source_allowed or (n.id in recent and not allowed["adjacent_chapters"]) or (n.id not in recent and not allowed["related_memory"]):continue
+            text=n.content or ""
+            if visibility.restricted(text) or visibility.restricted(n.title):
+                filtered_sources.append({"node_id":n.id,"source_kind":"node","reason":"restricted_visibility"})
+                continue
+            passage=Passage(n.id,n.title,text,path_order[n.id],content_hash=content_hash(text),revision=str(n.content_generation),source_length=len(text),
+                continuity=bool(prior and n.id==prior[-1].id), pinned=("adjacent_chapters" in pinned and n.id in recent),
+                navigation=visibility.safe(n.summary or ""))
+            passages.extend(optional_spans(passage))
+        if allowed["chapter_summaries"] and visible:
+            summaries=session.scalars(select(NodeSummary).where(NodeSummary.project_id==project.id,NodeSummary.node_id.in_([n.id for n in visible]),NodeSummary.status=="active").order_by(NodeSummary.created_at.desc(),NodeSummary.id.desc())).all()
+            by_id={}
+            for sm in summaries:by_id.setdefault(sm.node_id,sm)
+            for idx,n in enumerate(visible):
+                sm=by_id.get(n.id)
+                if not sm:continue
+                if sm.source_hash!=content_hash(n.content) or sm.content_generation!=n.content_generation:
+                    filtered_sources.append({"node_id":n.id,"source_kind":"summary","reason":"stale_version"})
+                    continue
+                if visibility.restricted(sm.summary) or visibility.restricted(n.title):
+                    filtered_sources.append({"node_id":n.id,"source_kind":"summary","reason":"restricted_visibility"})
+                    continue
+                if any(sm.summary.strip() in f.text for f in required_by_node.get(n.id,()) if sm.summary.strip()) and "chapter_summaries" not in pinned:
+                    continue
+                passages.append(Passage(n.id,n.title,sm.summary,path_order[n.id],kind="summary",content_hash=sm.source_hash,revision=str(n.content_generation),
+                  summary_id=sm.id,source_length=len(sm.summary),pinned="chapter_summaries" in pinned))
+        wordhints=hints+" "+beat_text
+        def add(key,text,refs,weight=1,forced=False,subject=""):
+            if text and allowed.get(key,True):
+                text=visibility.safe(text);refs=visibility.refs(refs)
+                parts.append(Part(key,text,refs,weight,forced or key in pinned or any(r.get("id") in pinned for r in refs),subject))
+        # The prior scene is evidence of participation, not proof that a pronoun
+        # identifies a particular actor. Retain key physical constraints for
+        # named participants in that scene (when ambiguous, retain multiple).
+        tail_hints=prior[-1].content[-1800:] if prior and prior[-1].id in allowed_ids and allowed["adjacent_chapters"] and not visibility.restricted(prior[-1].content) else ""
+        for row in valid_facts:
+            active_subject=bool(row.subject_name and (row.subject_name in wordhints or row.subject_name in tail_hints))
+            subject = constraint_subject(row)
+            add("ledger_facts",render_fact_block([row],timeline,include_evidence=source_allowed,visibility=visibility,ambiguous_names=ambiguous_names),
+                [{"type":"narrative_fact","id":row.id,"node_id":row.valid_from_node}],
+                3 if active_subject or row.id in pinned else 0,forced=bool(subject and active_subject),subject=subject)
+        for row in valid_relations:
+            add("ledger_relations",render_relation_block([row],timeline,events=open_events,node=node,author_request=author_request,visibility=visibility),
+                [{"type":"character_relation","id":row.id,"node_id":row.valid_from_node}],3 if visibility.can_reveal(row) or row.a_name in wordhints or row.b_name in wordhints else 0,
+                forced=visibility.can_reveal(row))
+        for row in open_events:
+            add("open_events",render_event_block([row],timeline,node=node,visibility=visibility),[{"type":"narrative_event","id":row.id,"node_id":row.planted_node}],
+                3 if row.planned_reveal_node==node.id else int(any(w in wordhints for w in _string_list(row.keywords_json) if len(w)>=2)))
+        add("author_preferences",preference_text,[{"type":"author_preference","id":x.id} for x in prefs],2)
+        add("character_cards",character_cards_text,character_cards_refs,1)
+        add("conversation_handoff",handoff_text,[{"type":"conversation_handoff"}],2)
+        add("generation_settings",settings_text,[{"type":"generation_settings"}],2)
+        add("story_facts",story_facts_text,[{"type":"project","id":project.id,"field":"story_bible"}],2)
+        # 已确认作者边界、目标章核心、大纲与已计划的节拍不与背景争夺可删额度。
+        # 章列表的计划不被冒充已经发生的事实；导航只用于回查已确认素材。
+        path_facts_text=""
+    def trace_references(fit):
+        """在最终取舍后剔除参考节点与已发原文的重叠，改稿重新计算。"""
+        if not reference_nodes:
+            return fit
+        candidate = strategy == "candidate"
+        if candidate and not fit.sections.get("generation_settings"):
+            return fit
+        far = fit.refs.get("related_memory", []) if candidate else memory_refs
+        sent = [*required_refs, *fit.adjacent_refs, *far]
+        text, refs = _reference_material(reference_base, reference_nodes, sent)
+        text = visibility.safe(text)
+        if candidate:
+            key = "generation_settings"
+            delta = len(text) - len(settings_text) - (0 if text else 2)
+            return replace(fit, sections={**fit.sections, key: text},
+                           refs={**fit.refs, key: [*fit.refs.get(key, []), *refs] if text else []},
+                           used_chars=fit.used_chars + delta,
+                           fixed_chars=fit.fixed_chars + (delta if key in pinned else 0))
+        return replace(fit, reference_text=text, reference_refs=tuple(refs))
+
+    diagnostics={"filtered":filtered_sources}; fit_cache={}
+    def fit_budget(available: int, rewrite: str = "") -> Fit:
+        if strategy=="candidate":
+            # 上一稿可能引入新人物。仅提升经过授权和可见性过滤的既有约束，
+            # 不把模型草稿当成检索原文、修改权限或揭示隐情的作者指令。
+            cache_key = (available, rewrite)
+            if cache_key not in fit_cache:
+                selected_parts = parts if not rewrite else [
+                    replace(part, pinned=True)
+                    if part.constraint_subject and part.constraint_subject in rewrite else part
+                    for part in parts
+                ]
+                try:
+                    fit_cache[cache_key]=pack(passages=passages,parts=selected_parts,hints=hints+" "+beat_text,aliases=alias_map,available=max(0,available),pinned=frozenset(pinned),recent_ids=recent)
+                except SourceIntegrityError as exc:
+                    raise AppError(422,"CONTEXT_SOURCE_INTEGRITY","源材料版本或原文区间冲突；本次未发送。") from exc
+                except (TypeError, ValueError, RuntimeError, ArithmeticError, LookupError, AttributeError) as exc:
+                    raise CandidateSelectionError(type(exc).__name__) from exc
+            selected=trace_references(fit_cache[cache_key])
+            diagnostics.update(optional_chars=selected.used_chars,rounds=selected.rounds,missing=selected.missing,decisions=selected.reasons)
+            return selected
+        return trace_references(select_fit(
             chapters=chapters, chapter_refs=chapter_refs, rows=summary_rows,
             hints=hints, settings_text=settings_text, budget=available,
             allowed=allowed, pinned=pinned,
-        )
+        ))
 
     def build_user_for(fit: Fit, omit_source: bool = False) -> str:
+        def part_for(key,default):
+            if strategy=="candidate" and key in {"author_preferences","ledger_facts","ledger_relations","open_events","character_cards","conversation_handoff","generation_settings","story_facts","related_memory","path_facts"}:
+                return getattr(fit,"sections",{}).get(key,"")
+            return default
         ledger_effective = "\n\n".join(
-            part
+            part_for(block_id,part)
             for block_id, part in (
+                ("author_constraints", boundary_text),
+                ("required_originals", required_text),
+                ("author_preferences", preference_text),
                 ("ledger_facts", fact_text),
                 ("ledger_relations", relation_text),
                 ("ledger_overlay", overlay_text),
                 ("outline", outline_text),
+                ("beat_cards", beat_text),
+                ("related_memory", memory_text),
                 ("conversation_handoff", handoff_text or ""),
                 ("character_cards", character_cards_text),
                 (
@@ -598,9 +1123,9 @@ def build_content_context(
                     fit.summaries,
                 ),
             )
-            if part and allowed.get(block_id, True)
+            if part_for(block_id,part) and allowed.get(block_id, True)
         )
-        events_effective = event_text if allowed.get("open_events", True) else ""
+        events_effective = part_for("open_events",event_text) if allowed.get("open_events", True) else ""
         adjacent = fit.adjacent
         block = "\n\n".join(
             part for part in (events_effective, adjacent) if part
@@ -613,21 +1138,20 @@ def build_content_context(
             instruction=instruction,
             direction=direction,
             relaxed_rule_ids=relaxed_rule_ids,
+            story_context=part_for("story_facts",story_facts_text),
+            path_context=part_for("path_facts",path_facts_text),
             ledger_block=ledger_effective,
             adjacent_block=block,
             omit_source=omit_source,
             granularity=resolved_settings.granularity,
-            include_style_contract=allowed.get("style_contract", True),
+            include_style_contract=allowed.get("style_contract", True), visibility=visibility,
             length_hint=(length_low, length_high),
         )
-        if fit.include_settings:
-            assembled = apply_generation_settings(
-                assembled, session, project, settings
-            )
-        return assembled
+        usable=part_for("generation_settings",settings_text if fit.reference_text is None else fit.reference_text)
+        if usable and (fit.include_settings or strategy=="candidate"):
+            assembled += "\n\n" + usable
+        return visibility.safe(assembled)
 
-    fit = fit_budget(budget)
-    user = build_user_for(fit)
     system = build_content_prompt(
         project=project,
         node=node,
@@ -639,12 +1163,21 @@ def build_content_context(
         ledger_block=ledger_block,
         adjacent_block="",
         granularity=resolved_settings.granularity,
-        include_style_contract=allowed.get("style_contract", True),
+        include_style_contract=allowed.get("style_contract", True), visibility=visibility,
         length_hint=(length_low, length_high),
     )[0]
+    system = visibility.safe(system)
+    # 原 context_budget_chars 是可裁剪额度，保留其兼容含义，同时为真实输入设置统一上限。
+    # 硬边界、目标与正文原稿不能静默截断；超出总预算时显式降级，其余材料让路。
+    empty_fit = Fit("", [], "", [], False, bool(chapters), bool(summary_rows), False)
+    mandatory_size = len(system) + len(build_user_for(empty_fit))
+    total_limit = get_settings().context_total_budget_chars
+    if budget_chars is not None and budget_chars > total_limit:
+        total_limit = budget_chars  # 明确诊断/测试的大额度仍然有效。
+    budget = min(budget, max(0, total_limit - mandatory_size - 64))
+    fit = fit_budget(budget)
+    user = build_user_for(fit)
 
-    path_facts_text = render_path_facts(active_path, node.id)
-    story_facts_text = render_story_facts(project)
     node_text = (
         f"【当前节点】{node.title}｜{node.summary}｜{node.core or '（无核心）'}"
     )
@@ -829,7 +1362,7 @@ def build_content_context(
         ContextBlock(
             id="adjacent_chapters",
             priority=2,
-            label="前 3 章全文",
+            label="近期原文与节选" if strategy=="candidate" else "前 3 章全文",
             text="",
             source="nodes",
             kind=KIND_CHAPTER_TEXT,
@@ -840,7 +1373,7 @@ def build_content_context(
         ContextBlock(
             id="generation_settings",
             priority=3,
-            label="本次参考与边界",
+            label="本次可选参考",
             text=settings_text,
             source="generation_settings",
             kind=KIND_SETTINGS,
@@ -848,8 +1381,38 @@ def build_content_context(
             path_id=path_id,
         ),
     ]
-    degraded = fit.update_manifest(blocks, allowed)
-    if not summary_rows:
+    if boundary_text:
+        blocks.append(ContextBlock(
+            id="author_constraints", label="作者指定的内容边界", text=boundary_text,
+            priority=0, kind=KIND_INTENT, source="generation_settings",
+            source_type="generation_settings", path_id=path_id,
+        ))
+    if preference_text:
+        blocks.append(ContextBlock(
+            id="author_preferences", label="作者已确认的审美偏好", text=preference_text,
+            priority=3, kind=KIND_SETTINGS, source="generation_settings",
+            source_type="generation_settings", path_id=path_id,
+            source_refs=[{"type": "author_preference", "id": item.id, "scope": item.scope} for item in prefs],
+        ))
+    if beat_text:
+        blocks.append(ContextBlock(
+            id="beat_cards", priority=1, label="本章节拍计划", text=beat_text,
+            source="beat_cards", kind=KIND_OUTLINE, source_type="beat_card",
+            path_id=path_id, source_refs=[{"type": "beat_card", "id": row.id} for row in beat_rows],
+        ))
+    if memory_text or strategy=="candidate":
+        blocks.append(ContextBlock(
+            id="related_memory", priority=2, label="相关早期正文证据", text=memory_text,
+            source="retrieval", kind=KIND_CHAPTER_TEXT, source_type="node_revision",
+            path_id=path_id, source_refs=memory_refs,
+        ))
+    if required_text:
+        blocks.append(ContextBlock(id="required_originals",priority=0,label="作者固定或指定的原文",
+            text=required_text,source="nodes",kind=KIND_CHAPTER_TEXT,source_type="node_revision",
+            path_id=path_id,source_refs=required_refs))
+    degraded = fit.update_manifest(blocks, allowed) or len(system) + len(user) > total_limit
+    if (allowed["chapter_summaries"] and not summary_rows
+            and not (strategy=="candidate" and any(p.kind=="summary" for p in passages))):
         # 没有摘要就不留一个空块：空块的 reason 只能写 empty_source，
         # 那会把「还没生成」和「被预算丢掉」混成同一个样子。
         blocks = [block for block in blocks if block.id != "chapter_summaries"]
@@ -910,6 +1473,10 @@ def build_content_context(
             if block.id in legacy_excluded:
                 block.mark_dropped(REASON_AUTHOR_EXCLUDE)
                 block.text = ""
+    for block in blocks:
+        if not allowed.get(block.id, True) and not block.dropped:
+            block.mark_dropped(REASON_OUT_OF_SCOPE if block.id in task_excluded else REASON_AUTHOR_EXCLUDE)
+            block.text = ""
     # P0 任务块不受策略控制：策略管的是「读什么材料」，不是「写什么」。
     # 放在 apply_policy 之后恢复，清单才会和实际 prompt 一致。
     for block in blocks:
@@ -925,6 +1492,18 @@ def build_content_context(
         if not block.dropped and not (block.text or "").strip():
             block.reason = REASON_EMPTY
 
+    # 来源清单只列实际保留的证据；明确标记预算下的截断而非假称全部注入。
+    retained_counts = {"ledger_facts": len(valid_facts), "ledger_relations": len(valid_relations), "open_events": len(open_events)}
+    for block in blocks:
+        if block.id in original_counts and allowed.get(block.id, True) and not block.dropped:
+            if retained_counts[block.id] < original_counts[block.id]:
+                block.reason = REASON_TRUNCATED if block.text else REASON_BUDGET
+                block.truncated = bool(block.text)
+                block.dropped = not bool(block.text)
+                degraded = True
+    for block in blocks:
+        block.text=visibility.safe(block.text)
+        block.source_refs=visibility.refs(block.source_refs) if not block.dropped else []
     return ContentContext(
         system=system,
         user=user,
@@ -942,7 +1521,47 @@ def build_content_context(
         policy_allowed=allowed,
         pinned=pinned,
         length_target=(length_low, length_high),
+        visibility=visibility, total_limit=total_limit, strategy=strategy, selection_diagnostics=diagnostics,
+        source_stamp=source_stamp,
+        required_originals=tuple(f.text for f in required_fragments),required_rendered=required_text,required_refs=tuple(required_refs),
     )
+
+
+class CandidateSelectionError(RuntimeError):
+    """Pure selector errors eligible for fallback; shared validation errors are not."""
+
+def build_content_context(**kwargs) -> ContentContext:
+    """同一条写作链；影子只做装配，不产生模型调用或业务写入。"""
+    from app.errors import AppError
+    settings=get_settings()
+    mode=settings.continuation_strategy
+    # 选材由任务和配置决定，不随模型供应方改变。润色保留专用的短尾上下文。
+    if mode not in {"legacy","shadow","candidate"}:
+        raise AppError(422,"CONTEXT_STRATEGY_INVALID","不支持的续写策略")
+    if kwargs.get("mode") != "generate":
+        mode="legacy"
+    if mode=="legacy":
+        return _assemble_context(strategy="legacy",**kwargs)
+    with kwargs["session"].no_autoflush:
+        try:
+            candidate=_assemble_context(strategy="candidate",**kwargs)
+        except AppError:
+            raise  # 共同的硬约束错误不可回退。
+        except CandidateSelectionError as exc:
+            legacy=_assemble_context(strategy="legacy",**kwargs)
+            legacy.selection_diagnostics.update(fallback=str(exc))
+            legacy.degraded=True
+            return legacy
+        if mode == "candidate":
+            def legacy_factory():
+                with kwargs["session"].no_autoflush:
+                    return _assemble_context(strategy="legacy", **kwargs)
+            candidate.legacy_factory = legacy_factory
+            return candidate
+        legacy=_assemble_context(strategy="legacy",**kwargs)
+        legacy.strategy="shadow"
+        legacy.selection_diagnostics.update(shadow_chars=candidate.total_chars,shadow_optional=candidate.selection_diagnostics.get("optional_chars",0))
+        return legacy
 
 
 def _update_rewrite_instruction(context: ContentContext, instruction: str) -> None:
@@ -976,25 +1595,119 @@ def fit_context_user(
     *,
     omit_source: bool = False,
 ) -> str:
-    """按同一预算重新裁剪并返回实际发送的 user；重写轮次必须调用。
+    """初稿、门禁改稿及传输截断重试均核对最终消息；不能截掉稿尾换取成功。"""
+    from app.llm.continuation_limits import PreparedPrompt
 
-    预算只统计可删内容（前 3 章 + P3 + 重写指令）；P0/P1 不计入。
-    `omit_source=True` 时润色 prompt 不再重复注入正文（重写指令已含上一稿）。
-    """
-    extra = f"\n\n{instruction}" if instruction else ""
-    sent_instruction = instruction
-    if len(extra) > context.removable_budget:
-        suffix = "\n（重写指令超出预算，已截断）"
-        extra = (extra[:max(0, context.removable_budget - len(suffix))] + suffix)[
-            :context.removable_budget
-        ]
-        sent_instruction = extra.lstrip("\n")
-        context.degraded = True
-    base = context.user
-    if context.fit_budget and context.rebuild_user:
-        fit = context.fit_budget(context.removable_budget - len(extra))
-        base = context.rebuild_user(fit, omit_source)
-        context.degraded |= fit.update_manifest(context.blocks, context.policy_allowed)
-    context.user = base + extra
-    _update_rewrite_instruction(context, sent_instruction)
-    return context.user
+    instruction = context.visibility.safe(instruction)
+    original_user = context.user
+    def render(available, extra):
+        if context.fit_budget and context.rebuild_user:
+            fit = context.fit_budget(max(0, available), instruction)
+            return fit, context.visibility.safe(context.rebuild_user(fit, omit_source) + extra)
+        return None, context.visibility.safe(original_user + extra)
+
+    cached = {}
+    def prepare_once(note, window, output, model):
+        extra = (("\n\n" + instruction) if instruction else "") + note
+        available = max(0, context.removable_budget - len(extra))
+        if (extra,available) not in cached:
+            cached[(extra,available)]=render(available, extra)
+        fit, user=cached[(extra,available)]
+        actual = len(context.system) + len(user)
+        if actual > context.total_limit and available:
+            available = max(0, available - (actual - context.total_limit))
+            fit, user = render(available, extra)
+        def size(text):
+            return estimate_tokens(context.system) + estimate_tokens(text) + output
+        if window is not None and size(user) > window:
+            # 先找一个合法请求。只有可删材料让位；作者固定内容不会被拆掉。
+            least, minimal = render(0, extra)
+            if size(minimal) > window:
+                from app.errors import AppError
+                raise AppError(422, "CONTEXT_HARD_WINDOW",
+                               f"必需材料、改稿指令和输出预留约 {size(minimal)} token，超过配置窗口 {window}；本次未发送，不覆盖原稿。")
+            best, chosen = least, minimal
+            low, high = 1, available-1
+            for _ in range(15):
+                if low > high: break
+                mid = (low + high) // 2
+                probe, text = render(mid, extra)
+                if size(text) <= window:
+                    best, chosen, low = probe, text, mid+1
+                else:
+                    high = mid-1
+            fit, user = best, chosen
+            context.degraded = True
+        if fit is not None:
+            context.degraded |= fit.update_manifest(context.blocks, context.policy_allowed)
+        if context.required_rendered:
+            block=context.block("required_originals")
+            if (not context.policy_allowed.get("required_originals",True) or block is None
+                or block.dropped or block.text!=context.required_rendered
+                or tuple(block.source_refs)!=context.required_refs
+                or context.required_rendered not in user):
+                from app.errors import AppError
+                raise AppError(422,"CONTEXT_REQUIRED_SOURCE_MISSING","最终消息缺少可核验的作者指定原文；本次未发送。")
+        context.user = user
+        context.degraded |= context.total_chars > context.total_limit
+        _update_rewrite_instruction(context, (instruction + note).strip())
+        for block in context.blocks:
+            block.text = context.visibility.safe(block.text)
+            block.source_refs = context.visibility.refs(block.source_refs) if not block.dropped else []
+        if model is not None:
+            budget_record = dict(type="input_budget", model=model, strategy=context.strategy,
+                window=window, known_window=window is not None, reserved_output=output,
+                input_chars=context.total_chars, estimated_input_tokens=context.total_estimated_tokens,
+                retry_with_note=bool(note), soft_over=context.total_chars>context.total_limit)
+            if fit is not None and context.strategy=="candidate":
+                budget_record.update(material_rounds=fit.rounds,optional_chars=fit.used_chars,fixed_selected_chars=fit.fixed_chars,
+                                     missing_count=len(fit.missing),missing_codes=[x for x in fit.missing if x in ("action_result","recent_continuity")],dropped_count=len(context.selection_diagnostics.get("filtered",[])))
+            if context.selection_diagnostics.get("fallback"):
+                budget_record["candidate_fallback"]=context.selection_diagnostics["fallback"]
+            if context.selection_diagnostics.get("filtered"):
+                skipped=context.selection_diagnostics["filtered"]
+                budget_record["skipped_sources"]=skipped[:16]
+                budget_record["skipped_list_incomplete"]=len(skipped)>16
+            context.attempt_budgets.append(budget_record)
+        return user
+
+    def prepare(note="", window=None, output=0, model=None):
+        try:
+            return prepare_once(note, window, output, model)
+        except CandidateSelectionError as exc:
+            if context.legacy_factory is None:
+                raise
+            legacy = context.legacy_factory()
+            # 此时生成服务可能已持有 system。只能在同一个授权快照上重新裁剪。
+            if any(getattr(legacy, key) != getattr(context, key) for key in (
+                "system", "path_id", "target_node_id", "source_stamp", "visibility",
+                "policy_allowed", "pinned", "required_rendered", "required_refs",
+            )):
+                from app.errors import AppError
+                raise AppError(409, "CONTEXT_SOURCE_CHANGED",
+                               "续写材料已变化，请重新发起本次起草。") from exc
+            legacy.selection_diagnostics["fallback"] = str(exc)
+            legacy.degraded = True
+            legacy.attempt_budgets = context.attempt_budgets
+            legacy.last_delivered = context.last_delivered
+            # 保持调用方持有的对象身份。丢弃当前轮全部试算，从头核对完整窗口。
+            vars(context).update(vars(legacy))
+            cached.clear()
+            return prepare_once(note, window, output, model)
+
+    result = PreparedPrompt(prepare(), prepare)
+    def keep():
+        from copy import deepcopy
+        context.last_delivered = {
+            **vars(context), "last_delivered": None, "blocks": deepcopy(context.blocks),
+            "attempt_budgets": list(context.attempt_budgets),
+            "selection_diagnostics": dict(context.selection_diagnostics),
+        }
+    def restore():
+        if context.last_delivered:
+            from copy import deepcopy
+            saved = context.last_delivered
+            vars(context).update(saved, last_delivered=saved, blocks=deepcopy(saved["blocks"]),
+                                 attempt_budgets=list(saved["attempt_budgets"]))
+    result.keep, result.restore = keep, restore
+    return result

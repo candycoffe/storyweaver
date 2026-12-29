@@ -15,6 +15,7 @@ import { useParams } from 'react-router-dom'
 
 import { ApiError } from '@/api/http'
 import {
+  useApplySettingPreview,
   useBulkCreateSettingItems,
   useCreateSettingItem,
   useDeleteSettingItem,
@@ -25,6 +26,7 @@ import {
   useUpdateSettingItem,
   useUploadSettingReference,
 } from '@/api/settings'
+import type { SettingAIField, SettingAIFields, SettingPreview } from '@/api/settings'
 import type {
   ReferenceImage,
   SettingBulkItem,
@@ -92,6 +94,17 @@ function toDraft(item: SettingItem): Draft {
   }
 }
 
+const AI_FIELDS: Array<[SettingAIField, string]> = [
+  ['description', '描述'], ['appearance', '外观'], ['outfit', '服装'],
+  ['traits', '特征'], ['three_view_prompt', '三视图提示词'],
+  ['view_prompts', '各视角提示词'], ['tags', '一致性标签'],
+]
+const sameDraft = (a: Draft | null, b: Draft | null) => JSON.stringify(a) === JSON.stringify(b)
+const fieldText = (value: unknown) =>
+  value == null || value === '' ? '（空）' : typeof value === 'string' ? value : JSON.stringify(value, null, 2)
+function pickAIFields(item: SettingAIFields, fields: SettingAIField[]): SettingAIFields {
+  return Object.fromEntries(fields.map((field) => [field, item[field]])) as SettingAIFields
+}
 function parseJsonObject(text: string, label: string): Record<string, unknown> | null {
   const trimmed = text.trim()
   if (!trimmed) return null
@@ -115,6 +128,7 @@ export function BiblePage() {
   const deleteItem = useDeleteSettingItem(projectId)
   const deleteReference = useDeleteSettingReference(projectId)
   const generateItem = useGenerateSettingItem(projectId)
+  const applyPreview = useApplySettingPreview(projectId)
   const uploadReference = useUploadSettingReference(projectId)
   const bulkCreate = useBulkCreateSettingItems(projectId)
 
@@ -123,6 +137,13 @@ export function BiblePage() {
   const activeId = selectedId ?? items[0]?.id ?? null
   const selected = items.find((item) => item.id === activeId) ?? items[0] ?? null
   const [draft, setDraft] = useState<Draft | null>(null)
+  const [baseline, setBaseline] = useState<{ id: string; draft: Draft } | null>(null)
+  const [preview, setPreview] = useState<SettingPreview | null>(null)
+  const [chosen, setChosen] = useState<SettingAIField[]>([])
+  const [undo, setUndo] = useState<{ itemId: string; fingerprint: string; fields: SettingAIFields } | null>(null)
+  const dirty = !!draft && !!baseline && !sameDraft(draft, baseline.draft)
+  const busy = generateItem.isPending || applyPreview.isPending || updateItem.isPending ||
+    createItem.isPending || uploadReference.isPending || deleteReference.isPending || deleteItem.isPending
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
@@ -134,10 +155,22 @@ export function BiblePage() {
   const candidatesQuery = useSettingCandidates(projectId, importOpen)
 
   useEffect(() => {
-    if (selected) {
-      setDraft(toDraft(selected))
-    }
-  }, [selected])
+    if (!selected) return
+    const next = toDraft(selected)
+    if (baseline?.id === selected.id && (dirty || sameDraft(baseline.draft, next))) return
+    setBaseline({ id: selected.id, draft: next })
+    setDraft(next)
+  }, [selected, baseline, dirty])
+
+  function adoptDraft(item: SettingItem) {
+    const next = toDraft(item)
+    setBaseline({ id: item.id, draft: next })
+    setDraft(next)
+  }
+
+  function discardDraft() {
+    if (selected) adoptDraft(selected)
+  }
 
   const grouped = useMemo(
     () => ({
@@ -185,7 +218,7 @@ export function BiblePage() {
   }
 
   async function handleSave() {
-    if (!selected || !draft) return
+    if (!selected || !draft || busy) return
     setError(null)
     setMessage(null)
     try {
@@ -209,7 +242,7 @@ export function BiblePage() {
           tags,
         },
       })
-      setDraft(toDraft(item))
+      adoptDraft(item)
       setMessage('已保存')
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '保存失败')
@@ -217,23 +250,53 @@ export function BiblePage() {
   }
 
   async function handleGenerate() {
-    if (!selected) return
+    if (!selected || dirty || busy) return
     setError(null)
     setMessage(null)
     try {
       const result = await generateItem.mutateAsync({ itemId: selected.id })
-      setDraft(toDraft(result.item))
-      setMessage(
-        `AI 已生成（${result.meta.model}，${result.meta.completion_tokens ?? 0} tokens）`,
-      )
+      setPreview(result)
+      setChosen(AI_FIELDS.filter(([field]) =>
+        JSON.stringify(result.base_item[field]) !== JSON.stringify(result.item[field])).map(([field]) => field))
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '生成失败')
     }
   }
 
+  async function handleApplyPreview() {
+    if (!preview || dirty || !chosen.length || busy) return
+    setError(null)
+    try {
+      const result = await applyPreview.mutateAsync({
+        itemId: preview.item.id, fingerprint: preview.base_fingerprint,
+        fields: pickAIFields(preview.item, chosen),
+      })
+      setUndo({ itemId: result.item.id, fingerprint: result.fingerprint,
+        fields: pickAIFields(result.previous_fields, chosen) })
+      adoptDraft(result.item)
+      setPreview(null)
+      setMessage('选中的 AI 设定已采用并保存（可撤销本次采用）')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '采用失败')
+    }
+  }
+
+  async function handleUndo() {
+    if (!undo || selected?.id !== undo.itemId || dirty || busy) return
+    setError(null)
+    try {
+      const result = await applyPreview.mutateAsync({ ...undo, undo: true })
+      adoptDraft(result.item)
+      setUndo(null)
+      setMessage('已撤销本次采用')
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '撤销失败')
+    }
+  }
+
   async function handleUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0]
-    if (!selected || !file) return
+    if (!selected || !file || busy || dirty) return
     setError(null)
     setMessage(null)
     try {
@@ -241,7 +304,7 @@ export function BiblePage() {
         itemId: selected.id,
         file,
       })
-      setDraft(toDraft(item))
+      adoptDraft(item)
       setMessage('参考图已上传')
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '上传失败')
@@ -251,7 +314,7 @@ export function BiblePage() {
   }
 
   async function handleDeleteReference(image: ReferenceImage) {
-    if (!selected) return
+    if (!selected || busy || dirty) return
     const filename = image.path.split('/').pop() ?? ''
     if (!filename) return
     if (!window.confirm(`删除参考图「${image.name}」？该操作不能撤销。`)) return
@@ -262,7 +325,7 @@ export function BiblePage() {
         itemId: selected.id,
         filename,
       })
-      setDraft(toDraft(result.item))
+      adoptDraft(result.item)
       setMessage(
         result.unbound_shots.length > 0
           ? `参考图已删除，已解除 ${result.unbound_shots.length} 个镜头的绑定`
@@ -284,7 +347,7 @@ export function BiblePage() {
             filename,
             force: true,
           })
-          setDraft(toDraft(result.item))
+          adoptDraft(result.item)
           setMessage(
             `参考图已删除，已解除 ${result.unbound_shots.length} 个镜头的绑定`,
           )
@@ -298,7 +361,7 @@ export function BiblePage() {
   }
 
   async function handleDelete() {
-    if (!selected) return
+    if (!selected || busy || dirty) return
     if (!window.confirm(`删除「${selected.name}」？该操作不能撤销。`)) return
     setError(null)
     try {
@@ -311,6 +374,7 @@ export function BiblePage() {
   }
 
   const openCreate = (type: ItemType) => {
+    if (dirty || busy) return
     setCreateType(type)
     setCreateName('')
     setCreateOpen(true)
@@ -344,23 +408,23 @@ export function BiblePage() {
         meta={<Badge variant="secondary">共 {items.length} 张</Badge>}
         actions={
           <>
-            <Button size="sm" variant="outline" onClick={() => openCreate('character')}>
+            <Button size="sm" variant="outline" disabled={dirty || busy} onClick={() => openCreate('character')}>
               <Plus aria-hidden="true" />
               人物
             </Button>
-            <Button size="sm" variant="outline" onClick={() => openCreate('scene')}>
+            <Button size="sm" variant="outline" disabled={dirty || busy} onClick={() => openCreate('scene')}>
               <Plus aria-hidden="true" />
               场景
             </Button>
-            <Button size="sm" variant="outline" onClick={() => openCreate('prop')}>
+            <Button size="sm" variant="outline" disabled={dirty || busy} onClick={() => openCreate('prop')}>
               <Plus aria-hidden="true" />
               道具
             </Button>
-            <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
+            <Button size="sm" variant="outline" disabled={dirty || busy} onClick={() => setImportOpen(true)}>
               <ListPlus aria-hidden="true" />
               从台账导入
             </Button>
-            <Button size="sm" variant="outline" onClick={() => setCleanupOpen(true)}>
+            <Button size="sm" variant="outline" disabled={dirty || busy} onClick={() => setCleanupOpen(true)}>
               <Trash2 aria-hidden="true" />
               清理孤儿附件
             </Button>
@@ -399,6 +463,7 @@ export function BiblePage() {
                       <button
                         key={item.id}
                         type="button"
+                        disabled={dirty || busy || !!preview}
                         onClick={() => setSelectedId(item.id)}
                         className={cn(
                           'w-full rounded-md border px-3 py-2 text-left transition-colors',
@@ -438,7 +503,7 @@ export function BiblePage() {
                         type="button"
                         size="sm"
                         variant="outline"
-                        disabled={generateItem.isPending}
+                        disabled={busy || dirty || !!preview}
                         onClick={() => void handleGenerate()}
                       >
                         {generateItem.isPending ? (
@@ -446,7 +511,7 @@ export function BiblePage() {
                         ) : (
                           <Sparkles aria-hidden="true" />
                         )}
-                        {generateItem.isPending ? '生成中…' : 'AI 生成设定'}
+                        {generateItem.isPending ? '生成中…' : 'AI 生成预览'}
                       </Button>
                       <HelpButton
                         section="bible"
@@ -457,7 +522,7 @@ export function BiblePage() {
                     <Button
                       type="button"
                       size="sm"
-                      disabled={updateItem.isPending}
+                      disabled={busy || !dirty || !!preview}
                       onClick={() => void handleSave()}
                     >
                       {updateItem.isPending ? (
@@ -469,6 +534,15 @@ export function BiblePage() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
+                {dirty ? <Callout>
+                  有未保存的手工修改，请先保存或放弃，再生成预览或切换卡片。
+                  <Button size="sm" variant="outline" disabled={busy} onClick={discardDraft}>放弃手工修改</Button>
+                </Callout> : null}
+                {undo?.itemId === selected.id ? <Button size="sm" variant="outline"
+                  disabled={dirty || busy || !!preview} onClick={() => void handleUndo()}>
+                  撤销本次 AI 采用
+                </Button> : null}
+                <fieldset disabled={busy || !!preview} className="space-y-4">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="setting-name">名称</Label>
@@ -582,7 +656,7 @@ export function BiblePage() {
                         <button
                           type="button"
                           aria-label={`删除参考图 ${image.name}`}
-                          disabled={deleteReference.isPending}
+                          disabled={busy || dirty}
                           onClick={() => void handleDeleteReference(image)}
                           className="absolute -top-1.5 -right-1.5 rounded-full border bg-background p-1 text-muted-foreground shadow-sm transition-colors hover:text-destructive disabled:opacity-50"
                         >
@@ -601,7 +675,7 @@ export function BiblePage() {
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         className="sr-only"
-                        disabled={uploadReference.isPending}
+                        disabled={busy || dirty}
                         onChange={(event) => void handleUpload(event)}
                       />
                     </label>
@@ -614,18 +688,47 @@ export function BiblePage() {
                     size="sm"
                     variant="outline"
                     className="text-destructive"
-                    disabled={deleteItem.isPending}
+                    disabled={busy || dirty}
                     onClick={() => void handleDelete()}
                   >
                     <Trash2 aria-hidden="true" />
                     删除设定卡
                   </Button>
                 </div>
+                </fieldset>
               </CardContent>
             </Card>
           ) : null}
         </div>
       )}
+
+      <Dialog open={!!preview} onOpenChange={(open) => { if (!open && !applyPreview.isPending) setPreview(null) }}
+        title="AI 生成设定预览" description="对照已保存设定，只勾选想采用的字段；取消不会修改设定卡。" className="max-w-3xl">
+        {preview ? <div className="space-y-3">
+          {error ? <Callout tone="danger">{error}</Callout> : null}
+          {AI_FIELDS.filter(([field]) => JSON.stringify(preview.base_item[field]) !== JSON.stringify(preview.item[field])).map(([field, label]) =>
+            <div key={field} className="space-y-2 rounded-md border p-3">
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+                <input type="checkbox" checked={chosen.includes(field)} disabled={applyPreview.isPending}
+                  onChange={(event) => setChosen((current) => event.target.checked
+                    ? [...current, field] : current.filter((value) => value !== field))} />{label}
+              </label>
+              <div className="grid gap-2 md:grid-cols-2 text-xs">
+                <div><p className="text-muted-foreground">已保存</p>
+                  <pre className="whitespace-pre-wrap break-words">{fieldText(preview.base_item[field])}</pre></div>
+                <div><p className="text-primary">AI 建议</p>
+                  <pre className="whitespace-pre-wrap break-words">{fieldText(preview.item[field])}</pre></div>
+              </div>
+            </div>)}
+          {chosen.length === 0 ? <p className="text-sm text-muted-foreground">没有选中的变化。</p> : null}
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" disabled={applyPreview.isPending} onClick={() => { setPreview(null); setError(null) }}>取消</Button>
+            <Button disabled={!chosen.length || busy || dirty} onClick={() => void handleApplyPreview()}>
+              {applyPreview.isPending ? '保存中…' : '采用并保存'}
+            </Button>
+          </div>
+        </div> : null}
+      </Dialog>
 
       <ImportCandidatesDialog
         open={importOpen}

@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 D:/故事编织机/.git/dot-takeover/remediation-20261229/work/frontend
+
+
+ Test Files  8 passed (8)
+      Tests  37 passed (37)
+   Start at  07:27:34
+   Duration  425ms (import 46%, transform 23%, tests 17%, worker 14%, environment 1%)
+

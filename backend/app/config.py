@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -28,8 +29,14 @@ class Settings(BaseSettings):
     # W2：模型 provider。默认 fake，避免测试/本地误触发真实计费。
     llm_provider: str = "fake"
     llm_model: str = "deepseek-chat"
+    # 只有管理员显式配置任务→模型映射才改变默认模型；空映射完全兼容。
+    llm_task_models: dict[str, str] = {}
+    # 可选的美元/百万 token 未缓存输入、输出价格；不自动请求价格或改生产配置。
+    llm_model_unit_prices_usd: dict[str, tuple[float, float]] = {}
     deepseek_api_key: str | None = None
     deepseek_base_url: str = "https://api.deepseek.com"
+    minimax_api_key: SecretStr | None = None
+    minimax_base_url: str = "https://api.minimax.cn/v1"
     llm_timeout_seconds: float = 60.0
     # 起草输出上限：3000 约 3000–5000 汉字，长章容易截断；默认提到 8000，
     # 仍被截断时由调用层自动重试一次（见 tree._generate_text）。
@@ -40,8 +47,13 @@ class Settings(BaseSettings):
     # 润色只改语言、不改情节，温度比起草更收敛，减少无谓改写。
     polish_temperature: float = 0.8
     content_thinking: bool = False
-    # 可删内容（前 3 章全文 + 参考材料）的预算；P0/P1 不计入、不报 overflow。
+    # 续写中可裁剪的台账、原文、摘要和参考材料共享此额度。
     context_budget_chars: int = 20000
+    # 真实 system+user 输入的字符软上限；显式作者边界超长时保留并报告降级。
+    context_total_budget_chars: int = 30000
+    # 正文起草默认按需检索，legacy 可用于显式回退，shadow 用于对照。
+    continuation_strategy: str = "candidate"
+    content_model_windows: dict[str,int] = {}
     # 长章节润色：超过阈值按段落分段，每段目标 2500 字，段间衔接上下文 200 字。
     polish_chunk_threshold_chars: int = 6000
     polish_chunk_chars: int = 2500

@@ -8,10 +8,12 @@ import secrets
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from app.config import get_settings
 from app.db import get_db
 from app.errors import AppError
+from app.models import AppConfig
 from app.services import accounts
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -39,6 +41,7 @@ class MeRead(BaseModel):
     auth_mode: str
     user: UserRead | None
     site: SitePublicRead
+    storage_instance: str | None = None
 
 
 class RegisterRequest(BaseModel):
@@ -95,6 +98,26 @@ def site_info(session: Session = Depends(get_db)) -> SitePublicRead:
     return _site_read(session)
 
 
+def _storage_instance(session: Session) -> str:
+    """Stable per-server database ID. No secrets, no account data; never in project archive."""
+    key = "browser_storage_instance:v1"
+    row = session.get(AppConfig, key)
+    if row is not None:
+        return row.value
+    candidate = secrets.token_hex(16)
+    try:
+        session.add(AppConfig(key=key, value=candidate))
+        session.commit()
+        return candidate
+    except IntegrityError:
+        # Another tab/worker initialized it simultaneously.
+        session.rollback()
+        row = session.get(AppConfig, key)
+        if row is None:
+            raise
+        return row.value
+
+
 @router.get("/me", response_model=MeRead)
 def me(
     request: Request,
@@ -109,6 +132,7 @@ def me(
         auth_mode="multi_user" if accounts.is_multi_user() else "local",
         user=_user_read(current) if current else None,
         site=_site_read(session),
+        storage_instance=_storage_instance(session) if current else None,
     )
 
 

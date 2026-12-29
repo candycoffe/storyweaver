@@ -38,6 +38,7 @@ EXPECTED_TABLES = {
     "narrative_facts",
     "character_relations",
     "narrative_events",
+    "ledger_state_changes",
     # 12.12 台账同步任务
     "ledger_sync_jobs",
     # 多 worker 取消标记

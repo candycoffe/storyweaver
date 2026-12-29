@@ -743,8 +743,9 @@ def apply_proposal(
         job = ledger_sync.find_job_by_idempotency(
             session, node.id, payload.idempotency_key
         )
-        if job is not None:
-            ledger_sync.submit_job(job.id, session_factory_for(session))
+        if job is not None and not duplicate:
+            from app.services.content_save import ContentSaveResult, schedule_background
+            schedule_background(session, ContentSaveResult(node, job, background_pending=True))
     except AppError as exc:
         session.rollback()
         if exc.code == "AGENT_PROPOSAL_STALE":

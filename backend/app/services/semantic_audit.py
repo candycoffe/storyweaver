@@ -9,15 +9,17 @@ from __future__ import annotations
 from typing import Any
 
 from app.errors import AppError
+from app.config import get_settings
+from app.services import exact_review_cache as cache
+from app.llm.providers import FakeProvider, DeepSeekProvider, MiniMaxProvider
 from app.llm.service import LLMService
 from app.models import (
-    CharacterRelation,
-    NarrativeEvent,
     NarrativeFact,
     Node,
     Project,
 )
 from app.schemas import load_json, load_json_value
+from app.services.review_state import AuditFact, ReviewEvent, ReviewRelation
 
 SEMANTIC_RULES = {
     "semantic.hollow_assertion": "空洞断言",
@@ -35,15 +37,15 @@ MAX_FINDINGS = 12
 MAX_TEXT_CHARS = 20000
 
 
-def _fact_line(fact: NarrativeFact) -> str:
+def _fact_line(fact: NarrativeFact | AuditFact) -> str:
     confidence = "（推断）" if fact.confidence == "inferred" else ""
     return f"- {fact.subject_name}｜{fact.predicate}：{fact.value}{confidence}"
 
 
-def _relation_line(relation: CharacterRelation) -> str:
+def _relation_line(relation: ReviewRelation) -> str:
     known = load_json(relation.known_by_json) or {}
     known_text = "、".join(
-        f"{name}{'知' if bool(value) else '不知'}"
+        f"{name}{'知' if value is True else '部分知情，不能据此断定' if value == 'partial' else '不知'}"
         for name, value in known.items()
     )
     parts = [f"- {relation.a_name} → {relation.b_name}"]
@@ -59,7 +61,7 @@ def _relation_line(relation: CharacterRelation) -> str:
     return line
 
 
-def _event_line(event: NarrativeEvent) -> str:
+def _event_line(event: ReviewEvent) -> str:
     keywords = load_json_value(event.keywords_json)
     keyword_text = (
         "、".join(str(item) for item in keywords)
@@ -98,9 +100,9 @@ def build_semantic_prompt(
     project: Project,
     node: Node,
     text: str,
-    facts: list[NarrativeFact],
-    relations: list[CharacterRelation],
-    events: list[NarrativeEvent],
+    facts: list[NarrativeFact | AuditFact],
+    relations: list[ReviewRelation],
+    events: list[ReviewEvent],
     mode: str = "generate",
     active_path: list[Node] | None = None,
 ) -> tuple[str, str]:
@@ -212,11 +214,13 @@ def run_semantic_audit(
     project: Project,
     node: Node,
     text: str,
-    facts: list[NarrativeFact],
-    relations: list[CharacterRelation],
-    events: list[NarrativeEvent],
+    facts: list[NarrativeFact | AuditFact],
+    relations: list[ReviewRelation],
+    events: list[ReviewEvent],
     mode: str = "generate",
     active_path: list[Node] | None = None,
+    reuse_success: bool = False,
+    overlay_hash: str | None = None,
 ) -> dict[str, Any]:
     """调模型做语义体检；任何模型错误都降级为 error，不阻塞。"""
     system, user = build_semantic_prompt(
@@ -237,8 +241,19 @@ def run_semantic_audit(
         result["truncated"] = raw_len > MAX_TEXT_CHARS
         return result
 
+    key = None
+    if reuse_success and type(service.provider) in (FakeProvider, DeepSeekProvider, MiniMaxProvider) and len(text.strip()) <= MAX_TEXT_CHARS:
+        settings = get_settings()
+        key = cache.fingerprint("semantic:v1", project.id, project.user_id, node.id, text, mode,
+                                cache.node_scope(active_path or []),
+                                cache.row_scope(facts), cache.row_scope(relations), cache.row_scope(events),
+                                overlay_hash, system, user, cache.config_identity(settings,"content:semantic"),
+                                service.max_output_tokens)
+        previous = cache.get(key)
+        if previous is not None:
+            return previous
     try:
-        parsed, _ = service.generate_json(
+        parsed, result = service.generate_json(
             endpoint="content:semantic",
             system=system,
             user=user,
@@ -253,4 +268,17 @@ def run_semantic_audit(
         return with_coverage(
             {"status": "error", "findings": [], "message": str(exc)}
         )
-    return with_coverage(normalize_semantic(parsed))
+    # JSON 恰好完整不能证明审稿完成。截断、中止等结果必须标记为失败，
+    # 否则空 findings 会被当成通过，重复复检还可能直接读到这份缓存。
+    if getattr(result, "finish_reason", None) not in (None, "stop"):
+        return with_coverage(
+            {"status": "error", "findings": [], "message": "语义体检未完成，请重试。"}
+        )
+    normalized = with_coverage(normalize_semantic(parsed))
+    raw = parsed.get("findings") if isinstance(parsed, dict) else None
+    # No malformed or partially discarded response may be remembered as pass.
+    if (key is not None and normalized["status"] in ("pass", "fail") and isinstance(raw, list)
+            and len(raw) == len(normalized["findings"])
+            and all(item["excerpt"] in text for item in normalized["findings"])):
+        cache.put(key, normalized)
+    return normalized

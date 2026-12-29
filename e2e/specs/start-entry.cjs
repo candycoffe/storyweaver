@@ -123,6 +123,10 @@ runSpec('start-entry', async ({ base, api, browser, checks }) => {
 
   const typeGroup = dialog.getByRole('group', { name: '作品类型' })
   const guideGroup = dialog.getByRole('group', { name: '创作经验' })
+  check('主旨、作品类型和引导默认折叠', !(await typeGroup.isVisible()) && !(await guideGroup.isVisible()))
+  check('空灵感不会误触 AI', await dialog.getByRole('button', { name: '直接写开篇' }).isDisabled())
+  // 额外检查可选设置。正常创建无需展开，不计入最短步骤。
+  await dialog.getByText(/更多设置 · 主旨/).click()
   check('弹窗有作品类型选择器', await typeGroup.isVisible())
   check('弹窗有创作经验选择器', await guideGroup.isVisible())
   check(
@@ -135,6 +139,7 @@ runSpec('start-entry', async ({ base, api, browser, checks }) => {
     (await dialog.getByText('可跳过').count()) >= 2,
     String(await dialog.getByText('可跳过').count()),
   )
+  await dialog.getByText(/更多设置 · 主旨/).click()
 
   // 熟练作者路径：什么都不选，直接建。
   steps += 1
@@ -246,6 +251,7 @@ runSpec('start-entry', async ({ base, api, browser, checks }) => {
   check('长篇提示支线', (await longBox.getByText('支线').count()) > 0)
 
   // --- 设置页可改类型；有正文后提示退场 --------------------------------
+  await ui.getByText('篇幅与引导', { exact: true }).click()
   await ui.getByRole('group', { name: '作品类型' }).getByRole('button', { name: '短篇' }).click()
   await ui.getByRole('button', { name: '保存', exact: true }).click()
   await ui.waitForTimeout(1200)

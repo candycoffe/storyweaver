@@ -125,6 +125,7 @@ async function startServer(options = {}) {
     STORYWEAVER_LLM_PROVIDER: 'fake',
     // 清掉可能从 .env 漏进来的 key，避免「以为在用 fake，其实在花钱」。
     STORYWEAVER_DEEPSEEK_API_KEY: '',
+    STORYWEAVER_MINIMAX_API_KEY: '',
     // 后台任务在请求内同步执行，避免「等一下再看」这类不确定等待。
     STORYWEAVER_LEDGER_SYNC_INLINE: 'true',
     STORYWEAVER_AGENT_INLINE: 'true',

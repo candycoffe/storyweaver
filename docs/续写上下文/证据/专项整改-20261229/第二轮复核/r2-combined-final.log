@@ -1,0 +1,21 @@
+.....F.................................................................. [ 32%]
+........................................................................ [ 65%]
+........................................................................ [ 98%]
+....                                                                     [100%]
+================================== FAILURES ===================================
+_ test_required_literal_scope_is_directional[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e00\u7ae0\u300c\u7532\u300d\u4ee5\u53ca\u4e0d\u9650\u7ae0\u8282\u7684\u539f\u6587\u300c\u4e59\u300d-expected5] _
+tests\test_required_multiple_scope.py:37: in test_required_literal_scope_is_directional
+    assert parse_required_sources(instruction)==tuple(RequiredSource(*x) for x in expected)
+E   AssertionError: assert () == (RequiredSour..., anchor='乙'))
+E     
+E     Right contains 2 more items, first extra item: RequiredSource(ordinal=1, anchor='甲')
+E     Use -v to get more diff
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_required_multiple_scope.py::test_required_literal_scope_is_directional[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e00\u7ae0\u300c\u7532\u300d\u4ee5\u53ca\u4e0d\u9650\u7ae0\u8282\u7684\u539f\u6587\u300c\u4e59\u300d-expected5]
+1 failed, 219 passed, 1 warning in 16.73s

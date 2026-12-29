@@ -22,7 +22,7 @@ from app.llm.context_pack import (
     render_relation_block,
 )
 from app.models import LedgerSyncJob, Node, Project
-from app.path_service import compute_active_path
+from app.path_service import compute_active_path, compute_path_to_node
 from app.schemas import (
     ConflictRead,
     LedgerExtractRead,
@@ -39,14 +39,14 @@ from app.schemas import (
     ledger_sync_job_to_read,
     relation_to_read,
 )
-from app.services import ledger, ledger_sync
+from app.services import ledger, ledger_sync, exact_review_cache as cache
+from app.llm.ledger_extraction import extraction_is_empty, validate_confirmed_extraction
 from app.services.consistency_audit import Conflict, audit_ledger_update
 from app.services.ledger_patch import (
     build_overlay,
     clear_committed_patch,
     extraction_note_for_patch,
-    filter_extraction_for_patch,
-    load_committed_patch,
+    patch_hash,
 )
 
 router = APIRouter(tags=["ledger"])
@@ -95,40 +95,23 @@ def _read_ledger(
     if current_id:
         node = _get_node_or_404(session, project.id, current_id)
         current_id = node.id
-    indexes = ledger.path_index(path)
-    current_index = (
-        indexes[current_id]
-        if current_id and current_id in indexes
-        else (len(path) - 1 if path else -1)
-    )
-
-    facts: list[LedgerFactRead] = [
-        fact_to_read(
-            fact,
-            ledger.valid_at_node(fact, indexes, current_index),
-        )
-        for fact in ledger.list_facts(
-            session, project.id, include_superseded=include_superseded
-        )
-    ]
-    relations: list[LedgerRelationRead] = [
-        relation_to_read(
-            relation,
-            ledger.valid_at_node(relation, indexes, current_index),
-        )
-        for relation in ledger.list_relations(
-            session, project.id, include_superseded=include_superseded
-        )
-    ]
-    events = [
-        event_to_read(event)
-        for event in ledger.list_events(session, project.id)
-    ]
+        path = compute_path_to_node(session,project,node)
+    valid_facts, valid_relations, visible_events = ledger.collect_valid(
+        session,project.id,path,current_id,include_recovered=True)
+    valid_fact_ids={row.id for row in valid_facts}
+    valid_relation_ids={row.id for row in valid_relations}
+    facts,relations=valid_facts,valid_relations
+    if include_superseded:
+        facts,relations,_=ledger.collect_valid(session,project.id,path,current_id,include_recovered=True,include_inactive=True)
+    facts=[fact_to_read(row,row.id in valid_fact_ids) for row in facts]
+    relations=[relation_to_read(row,row.id in valid_relation_ids) for row in relations]
+    events=[event_to_read(event) for event in visible_events]
     return LedgerRead(
         node_id=current_id,
         facts=facts,
         relations=relations,
         events=events,
+        pending_review=ledger.list_pending_scope_reviews(session,project.id),
     )
 
 
@@ -161,57 +144,101 @@ def extract_ledger(
     """确认正文后自动提取并写入台账（无二次确认）。"""
     project = _get_project_or_404(session, project_id)
     node = _get_node_or_404(session, project.id, payload.node_id)
-    text = (payload.text if payload.text is not None else node.content or "").strip()
-    if not text:
+    raw = node.content
+    generation = node.content_generation
+    if payload.text is not None and payload.text != (raw or ""):
+        raise AppError(409, "LEDGER_UNSAVED_TEXT", "只能正式抽取已确认正文", False)
+    text = raw or ""
+    if payload.source != "confirmed_text":
+        raise AppError(422, "LEDGER_SOURCE_INVALID", "正式抽取的来源须为确认正文", False)
+    if not text.strip():
         raise AppError(
             422, "LEDGER_TEXT_REQUIRED", "节点正文为空，无法提取台账", False
         )
 
-    committed_patch = payload.ledger_patch or load_committed_patch(session, node.id)
+    replay_patch_hash = patch_hash(payload.ledger_patch) if payload.ledger_patch is not None else None
     context = ledger_sync.build_extraction_context(
         session,
         project,
         node,
-        patch=committed_patch,
-        use_committed_marker=False,
+        replay_patch_hash=replay_patch_hash,
     )
+    committed_patch = context.patch
     # 与后台同步共用同一套编排：严格 schema、修复 prompt、空提取判定。
     project_id = project.id
     project_title = project.title
     node_title = node.title
     node_summary = node.summary
+    # Explicit extraction only: key includes exact input, target, active and
+    # target lineage, full valid ledger state and patch, routing configuration.
+    # Background/gate saves intentionally stay on their own transaction path.
+    lineage = compute_path_to_node(session, project, node)
+    facts, relations, events = ledger.collect_valid(session, project.id, lineage, node.id, phase="before")
+    key = cache.fingerprint("ledger:explicit:v1", project.id, project.user_id, node.id,
+                            payload.text if payload.text is not None else node.content,
+                            project_title,node_title,node_summary,text,
+                            generation, context.fingerprint,cache.node_scope(lineage),
+                            cache.row_scope(facts),cache.row_scope(relations),cache.row_scope(events),
+                            context.existing_summary, payload.source,
+                            committed_patch.model_dump() if committed_patch is not None else None,
+                            cache.config_identity(get_settings(),"ledger:extract"))
     session.rollback()
-    outcome = ledger_sync.run_ledger_extraction(
-        project_id=project_id,
-        project_title=project_title,
-        node_title=node_title,
-        node_summary=node_summary,
-        text=text,
-        existing_summary=context.existing_summary,
-        strict=True,
-        allow_empty=True,
-        session_factory=session_factory_for(session),
-    )
-    parsed = outcome.parsed
+    outcome = cache.get(key)
+    reused = outcome is not None
+    if outcome is None:
+        outcome = ledger_sync.run_ledger_extraction(
+            project_id=project_id,
+            project_title=project_title,
+            node_title=node_title,
+            node_summary=node_summary,
+            text=text,
+            existing_summary=context.existing_summary,
+            strict=True,
+            allow_empty=True,
+            session_factory=session_factory_for(session),
+        )
+    session.rollback()
+    node = ledger_sync.lock_manuscript(session, payload.node_id, project_id, generation, raw)
+    project = session.get(Project, project_id, populate_existing=True)
+    current_context = ledger_sync.require_context(session, project, node, context, replay_patch_hash=replay_patch_hash)
+    ledger.validate_extraction_scope(session, project, node, outcome.parsed)
+    parsed = validate_confirmed_extraction(outcome.parsed, raw or "", strict=True)
 
-    dropped = 0
-    if committed_patch is not None:
-        # 12.11：补丁解释过的伏笔性出场不能提取成「存活/复活」事实。
-        parsed, dropped = filter_extraction_for_patch(parsed, committed_patch)
+    parsed, dropped = ledger_sync.filter_extraction_with_context(
+        session, project, node, parsed, current_context)
 
-    conflicts = audit_ledger_update(session, project, parsed)
+    conflicts = audit_ledger_update(session, project, parsed, node=node)
     counts = ledger.apply_extraction(
         session, project, node, parsed, source=payload.source
     )
+    # Expected patch suppression is not invalid/partial extraction; preserve
+    # its user-visible skipped count without mistaking success for a failure.
+    actual_skipped = sum(int(part.get("skipped", 0)) for part in counts.values())
     if dropped:
         counts["facts"]["skipped"] += dropped
     deferred = ledger.mark_due_events_deferred(
         session, project.id, node.id
     )
     if committed_patch is not None and payload.ledger_patch is None:
-        # 标记只服务紧挨着保存的那次提取；避免后续手改被旧补丁长期豁免。
-        clear_committed_patch(session, node.id)
+        # A matching unsynced background job still needs this immutable marker.
+        latest_job=ledger_sync.latest_job_for_node(session,node.id)
+        marker_still_required=(latest_job is not None
+            and latest_job.status in ledger_sync.UNSYNCED_STATUSES
+            and latest_job.content_generation==node.content_generation
+            and latest_job.content_hash==ledger_sync.content_hash(node.content)
+            and latest_job.patch_hash==patch_hash(committed_patch))
+        if not marker_still_required and not actual_skipped and not outcome.accepted_empty:
+            ledger_sync.save_confirmed_patch_snapshot(session, node.id, committed_patch, patch_hash(committed_patch))
+            clear_committed_patch(session, node.id)
     session.commit()
+    # Cache only a clearly declared no-change extraction with no ledger changes,
+    # no retry/error/ambiguous empty/patch. Actual apply and audit always run.
+    if (not reused and committed_patch is None and outcome.attempts == 1
+            and outcome.no_changes and not outcome.accepted_empty
+            and isinstance(outcome.reason, str) and outcome.reason
+            and extraction_is_empty(outcome.parsed) and not conflicts and not deferred
+            and all(not any(part.values()) for part in counts.values())):
+        cache.put(key, outcome)
 
     result = _read_ledger(session, project, node_id=node.id)
     return LedgerExtractRead(
@@ -241,7 +268,7 @@ def update_ledger(
 
     if payload.id:
         ledger.update_entry(
-            session, project.id, payload.kind, payload.id, payload.data
+            session, project.id, payload.kind, payload.id, payload.data, node_id=payload.node_id
         )
     else:
         ledger.create_entry(

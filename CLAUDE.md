@@ -70,12 +70,12 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 安装后跑 `npm ls` 看 peer 警告；React 19 下优先升级库，不要直接 `--force`。
 
-## 当前状态（2026-12-15）
+## 当前状态（2026-12-29）
 
-- **版本**：v2.2.0（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致）。
-- **数据库**：schema **v8**（自定义迁移链，见 `backend/app/migrations.py`）。
+- **版本**：v3.0.0（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致）。
+- **数据库**：schema **v11**（自定义迁移链，见 `backend/app/migrations.py`；v9–v11 迁移旧台账分支范围、稿件身份与范围凭证）。
 - **线上**：https://cuijincheng.cn/loom/（`multi_user`）；`/health/ready` 于 2026-12-11 返回 `schema_version: 8`。
-- **验证基线**：后端 `uv run pytest -q` → **965 passed / 1 skipped / 2 deselected**（2026-12-15 实测）；前端 `pnpm test` 28 passed；浏览器 23 个 spec（2026-12-15 由 CI 全量跑通）；`pnpm build` 通过、`pnpm lint` 0 error / 9 warning。
+- **验证基线**：后端 `uv run pytest -q` → **1517 passed / 1 skipped / 2 deselected**（2026-12-29 实测）；前端 `pnpm test` 37 passed；浏览器 35 个 spec（本轮定向验收通过，全套未全量复跑）；`pnpm build` 通过、`pnpm lint` 0 error / 11 warning。
 - **对外能力清单**：见 `README.md`「现在能做什么」；V1 基线见设计说明，V1.1+ 见设计说明 §12。
 - **未完成 / 风险 / 下一步**：见 `HANDOFF.md` §4 与 §7。
 - **历史进度（2026-11-25 – 2026-12-10）**：已归档到 [`docs/历史进度日志-2026-11-25至12-10.md`](docs/历史进度日志-2026-11-25至12-10.md)。
@@ -96,8 +96,8 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 ## 协作规则
 
-- 版本号（2026-12-01 起）：当前 **v2.2.0**（四处 2.2.0：`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json`；schema **v8**）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
-- 版本轨迹：v1.1.0 → v1.2.0（上下文契约）→ … → v2.0.0（多用户 + SSE）→ v2.1.0（可观测性、多 worker 边界、性能基线）→ v2.2.0（改稿冲突对照、检查后文、按日调用上限、长篇上下文预算）。逐版本说明见 `docs/历史进度日志-2026-11-25至12-10.md` 与 git tag。
+- 版本号（2026-12-01 起）：当前 **v3.0.0**（四处 3.0.0：`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json`；schema **v11**）。版本号同时写在 `backend/pyproject.toml`、`backend/uv.lock`（改完跑 `uv lock`）和 `frontend/package.json`，三处必须一致。以后每次功能更新都要改版本号再 commit，并打同名 tag：修 bug / 小调整 → 末位 +1（1.1.1）；新功能（如大纲第二版）→ 中间位 +1（1.2.0）；大改且旧数据要迁移 → 首位 +1（2.0.0）。FastAPI 的 `app.version` 由 `app/version.py` 从 `pyproject.toml` 读取，不要另写硬编码；改版本后跑 `pnpm gen:api` 同步 `openapi.json`。
+- 版本轨迹：v1.1.0 → v1.2.0（上下文契约）→ … → v2.0.0（多用户 + SSE）→ v2.1.0（可观测性、多 worker 边界、性能基线）→ v2.2.0（改稿冲突对照、检查后文、按日调用上限、长篇上下文预算）→ v3.0.0（续写上下文默认按需检索、台账分支范围与稿件身份迁移、文学审稿、作者偏好与片段库、快捷创作、MiniMax 接入）。逐版本说明见 `docs/历史进度日志-2026-11-25至12-10.md` 与 git tag。
 - 用户确认后才 commit；未确认的改动留在工作区。
 - 动手前先读 `HANDOFF.md`、本文件与相关设计说明章节；先给计划，确认后再改代码。
 - 不自行扩大范围；要加功能先问。

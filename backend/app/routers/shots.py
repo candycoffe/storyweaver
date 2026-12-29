@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from typing import Any
+import hashlib
+import json
 
 from fastapi import APIRouter, Depends, Query, Response, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -19,13 +21,14 @@ from app.llm.context import (
 )
 from app.llm.prompt_assembler import BLOCK_ORDER, assemble_shot
 from app.models import Node, Project, SettingItem, Shot, ShotPlanJob, utc_now_iso
-from app.path_service import compute_active_path
+from app.path_service import compute_active_path, compute_path_to_node
 from app.services import shot_plan_job
 from app.services.reference_binding import derive_bindings
 from app.services.shot_check import Report, check_shots, needs_review
 from app.schemas import (
     GenerationMeta,
     NarrationRewriteRequest,
+    NarrationApplyRequest,
     ShotCreate,
     ShotGenerateRead,
     ShotGenerateRequest,
@@ -48,6 +51,7 @@ from app.schemas import (
     dump_json_value,
     load_json_value,
     shot_to_read,
+    project_revision,
 )
 
 router = APIRouter(tags=["shots"])
@@ -278,6 +282,21 @@ def plan_shots(
     `llm_timeout_seconds=60`；同步接口在长路径上必然超时。
     """
     project = _get_project_or_404(session, project_id)
+    # 同一作品只有一个活动拆镜任务；重载或并发点击复用它，不再增加模型调用。
+    session.execute(update(Project).where(Project.id == project_id).values(updated_at=Project.updated_at))
+    existing = session.scalars(select(ShotPlanJob).where(
+        ShotPlanJob.project_id == project_id, ShotPlanJob.status.in_(['pending', 'running']),
+    ).order_by(ShotPlanJob.created_at.desc())).first()
+    if existing is not None:
+        session.commit()
+        return _plan_job_read(existing)
+    if payload.preview:
+        recent = session.scalars(select(ShotPlanJob).where(ShotPlanJob.project_id==project_id)
+                    .order_by(ShotPlanJob.created_at.desc(), ShotPlanJob.id.desc()).limit(20)).all()
+        for item in recent:
+            if shot_plan_job.preview_info(item)[0] == "ready":
+                session.commit()
+                return _plan_job_read(item)
     path_nodes = compute_active_path(session, project_id)
     if not path_nodes:
         raise AppError(409, "EMPTY_PATH", "当前路径没有节点，先写正文再拆镜")
@@ -290,6 +309,7 @@ def plan_shots(
         mode=payload.mode,
         instruction=payload.instruction,
         token_budget=payload.token_budget,
+        preview=payload.preview,
     )
     session.commit()
 
@@ -321,7 +341,7 @@ def list_plan_jobs(
         .order_by(ShotPlanJob.created_at.desc())
         .limit(limit)
     ).all()
-    return [_plan_job_read(job) for job in rows]
+    return [_plan_job_read(job, include_preview=False) for job in rows]
 
 
 @router.post("/shots-jobs/{job_id}/cancel", response_model=ShotPlanJobRead)
@@ -335,7 +355,17 @@ def cancel_plan_job(
     return _plan_job_read(job)
 
 
-def _plan_job_read(job: ShotPlanJob) -> ShotPlanJobRead:
+@router.post("/shots-jobs/{job_id}/preview/{action}", response_model=ShotPlanJobRead)
+def change_plan_preview(job_id: str, action: str, session: Session=Depends(get_db)) -> ShotPlanJobRead:
+    if action not in {"apply","discard","undo"}:
+        raise AppError(422,"PLAN_PREVIEW_ACTION","未知预览操作")
+    job=session.get(ShotPlanJob,job_id)
+    if job is None:
+        raise AppError(404,"JOB_NOT_FOUND","拆镜任务不存在")
+    return _plan_job_read(shot_plan_job.preview_action(session,job,action))
+
+
+def _plan_job_read(job: ShotPlanJob, *, include_preview: bool=True) -> ShotPlanJobRead:
     return ShotPlanJobRead(
         id=job.id,
         project_id=job.project_id,
@@ -352,6 +382,9 @@ def _plan_job_read(job: ShotPlanJob) -> ShotPlanJobRead:
         heartbeat_at=job.heartbeat_at,
         created_at=job.created_at,
         finished_at=job.finished_at,
+        preview_state=shot_plan_job.preview_info(job)[0],
+        preview_shots=shot_plan_job.preview_info(job)[1] if include_preview else [],
+        replace_existing=job.replace_existing,
     )
 
 
@@ -686,7 +719,10 @@ def generate_shots(
         mode=payload.mode,
         instruction=payload.instruction,
     )
-    user = apply_generation_settings(user, session, project, payload.settings)
+    user = apply_generation_settings(
+        user, session, project, payload.settings,
+        allowed_node_ids={node.id for node in active_path},
+    )
     parsed, meta = _generate_json(
         project_id=project_id,
         session=session,
@@ -774,6 +810,25 @@ def generate_shots(
     )
 
 
+def _narration_revision(shot:Shot,project:Project,node:Node|None)->str:
+    source= [shot_plan_job._shot_fingerprint(shot), project_revision(project), node.content if node else None]
+    return hashlib.sha256(json.dumps(source,ensure_ascii=False).encode()).hexdigest()
+
+
+@router.post("/shots/{shot_id}/narration:apply", response_model=ShotRead)
+def apply_narration(shot_id:str,payload:NarrationApplyRequest,session:Session=Depends(get_db))->ShotRead:
+    shot=_get_shot_or_404(session,shot_id)
+    session.execute(update(Shot).where(Shot.id==shot_id).values(updated_at=Shot.updated_at).execution_options(synchronize_session=False))
+    session.refresh(shot)
+    project=session.get(Project,shot.project_id,populate_existing=True)
+    node=session.get(Node,shot.node_id,populate_existing=True) if shot.node_id else None
+    if project is None or shot.approved_at or _narration_revision(shot,project,node)!=payload.base_revision:
+        raise AppError(409,"SHOT_CHANGED","镜头或原稿已有变化，未覆盖已有旁白")
+    shot.narration=payload.narration
+    session.commit()
+    return shot_to_read(shot).model_copy(update={"narration_revision":_narration_revision(shot,project,node)})
+
+
 @router.post("/shots/{shot_id}/narration:rewrite", response_model=ShotRead)
 def rewrite_narration(
     shot_id: str,
@@ -789,11 +844,16 @@ def rewrite_narration(
             "该镜头已锁定，改写会覆盖审过的旁白；先解锁",
             False,
         )
+    initial = (shot.node_id, shot.narration, shot.visual_description, shot.mood, shot.updated_at)
     node = session.get(Node, shot.node_id) if shot.node_id else None
+    source_content = node.content if node else None
+    base_revision = _narration_revision(shot,project,node)
     system, user = build_narration_prompt(
         project=project, node=node, shot=shot, instruction=payload.instruction
     )
-    user = apply_generation_settings(user, session, project, payload.settings)
+    user = apply_generation_settings(
+        user, session, project, payload.settings, allowed_node_ids=set(),
+    )
     parsed, _ = _generate_json(
         project_id=shot.project_id,
         session=session,
@@ -805,9 +865,19 @@ def rewrite_narration(
     narration = _str_or_none(parsed.get("narration"))
     if not narration:
         raise AppError(502, "LLM_INVALID_SCHEMA", "模型未返回旁白", True)
-    shot.narration = narration
+    if payload.preview:
+        return shot_to_read(shot).model_copy(update={"narration":narration,"narration_revision":base_revision})
+    # 模型等待时可能有手工编辑或锁定；写前拿锁并检查基线。
+    session.execute(update(Shot).where(Shot.id == shot_id).values(updated_at=Shot.updated_at))
+    latest = session.get(Shot, shot_id, populate_existing=True)
+    current_node = session.get(Node, initial[0], populate_existing=True) if initial[0] else None
+    if latest is None or latest.approved_at or (
+        latest.node_id, latest.narration, latest.visual_description, latest.mood, latest.updated_at
+    ) != initial or (current_node.content if current_node else None) != source_content:
+        raise AppError(409, "SHOT_CHANGED", "镜头或原稿已被修改，本次改写未保存", False)
+    latest.narration = narration
     session.commit()
-    return shot_to_read(shot)
+    return shot_to_read(latest)
 
 
 def _assemble_context(
@@ -889,12 +959,13 @@ def assemble_shot_prompt(
         )
 
     characters, scenes, pool = _assemble_context(session, shot, project)
-    result = assemble_shot(
+    assemble_shot(
         project=project,
         shot=shot,
         characters=characters,
         scenes=scenes,
         locks_pool=pool,
+        block=block,
     )
     # 装配同时也刷新参考图绑定：引用变了，贴哪些图就该跟着变。
     # 只在没有人工增删过时覆盖——用户调过的绑定不该被装配悄悄改回去。
@@ -907,19 +978,6 @@ def assemble_shot_prompt(
                     item.id: item for item in [*characters, *scenes]
                 },
             )
-        )
-
-    if block:
-        # 单块重生成：用新装配结果覆盖该块，其余块保持旧值。
-        stored = load_json_value(getattr(shot, "prompt_blocks_json", None))
-        stored = stored if isinstance(stored, dict) else {}
-        stored[block] = result["blocks"].get(block)
-        shot.prompt_blocks_json = dump_json_value(stored)
-        # 单块改动也要同步回拼好的正向词，否则两处不一致
-        shot.positive_prompt = "，".join(
-            str(stored.get(key) or "").strip()
-            for key in BLOCK_ORDER
-            if key != "exclusions" and str(stored.get(key) or "").strip()
         )
 
     session.commit()

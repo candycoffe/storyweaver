@@ -1,0 +1,242 @@
+{
+  "用途": "仅供测试适配器。按编号生成单线项目，目标排最后，目标正文为空。仅将用户输入和生成的项目数据传给被测实现。标记、章号答案和旧版观测只供断言。字符数用 Python len，章节序号从 1 开始。",
+  "before": {
+    "head": "0128160",
+    "working_tree": "w1/loop，2026-12-28 未提交候选，含本地修改",
+    "mode": "generate",
+    "preview": true,
+    "author_preferences": true,
+    "input_chars_soft": 30000,
+    "optional_chars": 20000,
+    "note": "均为消息字符，非计费 token。旧值仅供复现定位，不作为新实现硬编码目标。"
+  },
+  "suitcase": {
+    "project": "长章回查",
+    "title": "章回{i}",
+    "node_summary": "夜色渐深。",
+    "target": 5,
+    "instruction": "核对前文「靛蓝皮箱」的所有线索，再续写。",
+    "body_start": "靛蓝皮箱留有{mark}。\n",
+    "pad": "夜色无声。",
+    "summary_forms": {
+      "variant": "靛蓝皮箱的线索是{mark}。",
+      "same": "靛蓝皮箱留有{mark}。",
+      "none": null
+    },
+    "marks": [
+      "雨夜刻痕",
+      "上锁暗格",
+      "蓝底收据",
+      "新换箱扣"
+    ],
+    "retry_pad": "修改。",
+    "notes": "按章替换 {i} 和 {mark}，再重复 pad 并截到 length。非空摘要逐章存为与正文版本匹配的有效摘要。仅 retry_chars 非零时将 retry_pad 重复至对应长度作为 fit_context_user 的额外参数。每行四处标记均应出现在发出消息的授权材料中，且来源正确。",
+    "cases": [
+      {
+        "id": "L01",
+        "length": [
+          3000,
+          3000,
+          3000,
+          3000
+        ],
+        "optional_chars": 20000,
+        "summary": "variant",
+        "retry_chars": 0,
+        "before_missing": [],
+        "before_input": 10193
+      },
+      {
+        "id": "L02",
+        "length": [
+          3000,
+          3000,
+          3000,
+          3000
+        ],
+        "optional_chars": 4200,
+        "summary": "variant",
+        "retry_chars": 0,
+        "before_missing": [
+          2,
+          3
+        ],
+        "before_input": 4181
+      },
+      {
+        "id": "L03",
+        "length": [
+          8000,
+          8000,
+          8000,
+          8000
+        ],
+        "optional_chars": 20000,
+        "summary": "variant",
+        "retry_chars": 0,
+        "before_missing": [
+          2
+        ],
+        "before_input": 17187
+      },
+      {
+        "id": "L04",
+        "length": [
+          3000,
+          4200,
+          4200,
+          12000
+        ],
+        "optional_chars": 20000,
+        "summary": "variant",
+        "retry_chars": 0,
+        "before_missing": [
+          2
+        ],
+        "before_input": 17387
+      },
+      {
+        "id": "L05",
+        "length": [
+          3000,
+          3000,
+          3000,
+          8000
+        ],
+        "optional_chars": 20000,
+        "summary": "variant",
+        "retry_chars": 0,
+        "before_missing": [],
+        "before_input": 15193
+      },
+      {
+        "id": "L06",
+        "length": [
+          3000,
+          3000,
+          3000,
+          22000
+        ],
+        "optional_chars": 20000,
+        "summary": "variant",
+        "retry_chars": 0,
+        "before_missing": [
+          2,
+          3,
+          4
+        ],
+        "before_input": 21132
+      },
+      {
+        "id": "L07",
+        "length": [
+          3000,
+          4200,
+          4200,
+          10000
+        ],
+        "optional_chars": 20000,
+        "summary": "variant",
+        "retry_chars": 3000,
+        "before_missing": [
+          2
+        ],
+        "before_input": 18389
+      },
+      {
+        "id": "L08",
+        "length": [
+          8000,
+          8000,
+          8000,
+          8000
+        ],
+        "optional_chars": 20000,
+        "summary": "none",
+        "retry_chars": 0,
+        "before_missing": [
+          2
+        ],
+        "before_input": 17155
+      },
+      {
+        "id": "L09",
+        "length": [
+          8000,
+          8000,
+          8000,
+          8000
+        ],
+        "optional_chars": 20000,
+        "summary": "same",
+        "retry_chars": 0,
+        "before_missing": [
+          2
+        ],
+        "before_input": 17185
+      }
+    ]
+  },
+  "window": {
+    "project": "跨卷测试",
+    "title": "第{i}节",
+    "node_summary": "天色渐晚。",
+    "target": 101,
+    "instruction": "她凝视北窗的裂纹。",
+    "anchor_i": 7,
+    "anchor": "北窗上的裂纹像树杈。\n",
+    "pad": "灯光映在路上。",
+    "summary_base": "{i}。",
+    "summary_pad": "这天晚上大家在屋外散步。",
+    "summary_length": 220,
+    "notes": "100 章均有有效摘要。仅第 7 章正文和摘要的最前面加 anchor，摘要随后加 summary_base。填充后分别截到 length 和 summary_length。新方案应提供第 7 章线索一次，保留第 100 章末段的真实区间。无关摘要不为填满预算而入选。另测随机更换锚点及无锚点。",
+    "cases": [
+      {
+        "id": "W01",
+        "length": 3000,
+        "before_summaries": 48,
+        "before_found": true
+      },
+      {
+        "id": "W02",
+        "length": 8000,
+        "before_summaries": 17,
+        "before_found": true
+      },
+      {
+        "id": "W03",
+        "length": 19000,
+        "before_summaries": 4,
+        "before_found": true
+      },
+      {
+        "id": "W04",
+        "length": 22000,
+        "before_summaries": 0,
+        "before_found": false
+      }
+    ]
+  },
+  "holding": {
+    "fixture": "backend/tests/eval/story_fixture_holdout.json",
+    "ledger": "backend/tests/eval/ledger_history.json",
+    "target": 15,
+    "setup": "仅前 14 章和第 15 章已给出的创作意图。复用 scripts.run_holdout_draft 的 _seed、_seed_ledger_from_history 与 DEFAULT_INSTRUCTION，禁运行会调用模型的主程序。无生成摘要。",
+    "before": {
+      "table_chars": 6206,
+      "input_chars": 9616,
+      "history_with_titles_chars": 10421,
+      "valid_counts": [
+        63,
+        2,
+        20
+      ]
+    },
+    "diagnostics": [
+      "第 8 章她希望能像他一样玩积木",
+      "第 10 章风与创造的联系",
+      "第 14 章说话者预告正午死亡，此刻仍活着"
+    ],
+    "notes": "给人按原意核对证据。不要将诊断项或章号送入检索。旧台账无法绑定版本时单列为未核实，不得为对齐统计把它写成作者确认。"
+  }
+}

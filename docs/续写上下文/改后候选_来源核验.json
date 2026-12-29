@@ -1,0 +1,1151 @@
+[
+  {
+    "id": "L01",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 1,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "784525a1bde52bd6c4454bac1a18d8ce5009e26bf4a2ea6b485965728da2cc48",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "ec420beaff3fa7f5faf439f1276a1b44046e9a8078a8ae4ee5490d59ec99ff26",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "27db1f308df367aba25ea8e5a07f300b038bd5aa222d24308a47504ea9a26dfb",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "14fd386722b15bc1213439d4cc72cda676bda10dc2b5442485c19e9d94e23266",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 1,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "43af02db8b313e6b0bd67a50a3fa65267071960d3548374afd842e6d5cb1591a",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "13cee64210a3508fd3dc536a447bc287e9011c0213986a091aed40a14e81f8a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "5020f1c712b60a4806d38a950b2d187a49112d62ffdaede1d9c0d1fd63793eea",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "0f000074e63fe9e5c8d81f4568fbc6906335b06e76ab01419f7896ea7d2d00a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 1200,
+        "end": 3000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "c12ea907d5a7f7d5875258a83881fd1f564799729d680cf00c3f44976f8ded07",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_body_marker_chapters": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "L02",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 1,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "784525a1bde52bd6c4454bac1a18d8ce5009e26bf4a2ea6b485965728da2cc48",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "ec420beaff3fa7f5faf439f1276a1b44046e9a8078a8ae4ee5490d59ec99ff26",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "27db1f308df367aba25ea8e5a07f300b038bd5aa222d24308a47504ea9a26dfb",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "14fd386722b15bc1213439d4cc72cda676bda10dc2b5442485c19e9d94e23266",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 1,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "43af02db8b313e6b0bd67a50a3fa65267071960d3548374afd842e6d5cb1591a",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "13cee64210a3508fd3dc536a447bc287e9011c0213986a091aed40a14e81f8a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "5020f1c712b60a4806d38a950b2d187a49112d62ffdaede1d9c0d1fd63793eea",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "0f000074e63fe9e5c8d81f4568fbc6906335b06e76ab01419f7896ea7d2d00a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 1200,
+        "end": 3000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "c12ea907d5a7f7d5875258a83881fd1f564799729d680cf00c3f44976f8ded07",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_body_marker_chapters": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "L03",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 1,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "784525a1bde52bd6c4454bac1a18d8ce5009e26bf4a2ea6b485965728da2cc48",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "ec420beaff3fa7f5faf439f1276a1b44046e9a8078a8ae4ee5490d59ec99ff26",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "27db1f308df367aba25ea8e5a07f300b038bd5aa222d24308a47504ea9a26dfb",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "14fd386722b15bc1213439d4cc72cda676bda10dc2b5442485c19e9d94e23266",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 1,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "43af02db8b313e6b0bd67a50a3fa65267071960d3548374afd842e6d5cb1591a",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "13cee64210a3508fd3dc536a447bc287e9011c0213986a091aed40a14e81f8a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "5020f1c712b60a4806d38a950b2d187a49112d62ffdaede1d9c0d1fd63793eea",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "0f000074e63fe9e5c8d81f4568fbc6906335b06e76ab01419f7896ea7d2d00a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 6200,
+        "end": 8000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "c12ea907d5a7f7d5875258a83881fd1f564799729d680cf00c3f44976f8ded07",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_body_marker_chapters": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "L04",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 1,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "784525a1bde52bd6c4454bac1a18d8ce5009e26bf4a2ea6b485965728da2cc48",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "ec420beaff3fa7f5faf439f1276a1b44046e9a8078a8ae4ee5490d59ec99ff26",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "27db1f308df367aba25ea8e5a07f300b038bd5aa222d24308a47504ea9a26dfb",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "14fd386722b15bc1213439d4cc72cda676bda10dc2b5442485c19e9d94e23266",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 1,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "43af02db8b313e6b0bd67a50a3fa65267071960d3548374afd842e6d5cb1591a",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "13cee64210a3508fd3dc536a447bc287e9011c0213986a091aed40a14e81f8a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "5020f1c712b60a4806d38a950b2d187a49112d62ffdaede1d9c0d1fd63793eea",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "0f000074e63fe9e5c8d81f4568fbc6906335b06e76ab01419f7896ea7d2d00a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 10200,
+        "end": 12000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "c12ea907d5a7f7d5875258a83881fd1f564799729d680cf00c3f44976f8ded07",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_body_marker_chapters": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "L05",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 1,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "784525a1bde52bd6c4454bac1a18d8ce5009e26bf4a2ea6b485965728da2cc48",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "ec420beaff3fa7f5faf439f1276a1b44046e9a8078a8ae4ee5490d59ec99ff26",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "27db1f308df367aba25ea8e5a07f300b038bd5aa222d24308a47504ea9a26dfb",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "14fd386722b15bc1213439d4cc72cda676bda10dc2b5442485c19e9d94e23266",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 1,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "43af02db8b313e6b0bd67a50a3fa65267071960d3548374afd842e6d5cb1591a",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "13cee64210a3508fd3dc536a447bc287e9011c0213986a091aed40a14e81f8a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "5020f1c712b60a4806d38a950b2d187a49112d62ffdaede1d9c0d1fd63793eea",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "0f000074e63fe9e5c8d81f4568fbc6906335b06e76ab01419f7896ea7d2d00a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 6200,
+        "end": 8000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "c12ea907d5a7f7d5875258a83881fd1f564799729d680cf00c3f44976f8ded07",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_body_marker_chapters": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "L06",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 1,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "784525a1bde52bd6c4454bac1a18d8ce5009e26bf4a2ea6b485965728da2cc48",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "ec420beaff3fa7f5faf439f1276a1b44046e9a8078a8ae4ee5490d59ec99ff26",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "27db1f308df367aba25ea8e5a07f300b038bd5aa222d24308a47504ea9a26dfb",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "14fd386722b15bc1213439d4cc72cda676bda10dc2b5442485c19e9d94e23266",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 1,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "43af02db8b313e6b0bd67a50a3fa65267071960d3548374afd842e6d5cb1591a",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "13cee64210a3508fd3dc536a447bc287e9011c0213986a091aed40a14e81f8a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "5020f1c712b60a4806d38a950b2d187a49112d62ffdaede1d9c0d1fd63793eea",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "0f000074e63fe9e5c8d81f4568fbc6906335b06e76ab01419f7896ea7d2d00a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 20200,
+        "end": 22000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "c12ea907d5a7f7d5875258a83881fd1f564799729d680cf00c3f44976f8ded07",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_body_marker_chapters": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "L07",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 1,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "784525a1bde52bd6c4454bac1a18d8ce5009e26bf4a2ea6b485965728da2cc48",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "ec420beaff3fa7f5faf439f1276a1b44046e9a8078a8ae4ee5490d59ec99ff26",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "27db1f308df367aba25ea8e5a07f300b038bd5aa222d24308a47504ea9a26dfb",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "summary",
+        "start": 0,
+        "end": 13,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "14fd386722b15bc1213439d4cc72cda676bda10dc2b5442485c19e9d94e23266",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 1,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "43af02db8b313e6b0bd67a50a3fa65267071960d3548374afd842e6d5cb1591a",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "13cee64210a3508fd3dc536a447bc287e9011c0213986a091aed40a14e81f8a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "5020f1c712b60a4806d38a950b2d187a49112d62ffdaede1d9c0d1fd63793eea",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "0f000074e63fe9e5c8d81f4568fbc6906335b06e76ab01419f7896ea7d2d00a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 8200,
+        "end": 10000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "c12ea907d5a7f7d5875258a83881fd1f564799729d680cf00c3f44976f8ded07",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_body_marker_chapters": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "L08",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 1,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "43af02db8b313e6b0bd67a50a3fa65267071960d3548374afd842e6d5cb1591a",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "13cee64210a3508fd3dc536a447bc287e9011c0213986a091aed40a14e81f8a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "5020f1c712b60a4806d38a950b2d187a49112d62ffdaede1d9c0d1fd63793eea",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "0f000074e63fe9e5c8d81f4568fbc6906335b06e76ab01419f7896ea7d2d00a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 6200,
+        "end": 8000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "c12ea907d5a7f7d5875258a83881fd1f564799729d680cf00c3f44976f8ded07",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_body_marker_chapters": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "L09",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 1,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "43af02db8b313e6b0bd67a50a3fa65267071960d3548374afd842e6d5cb1591a",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 2,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "13cee64210a3508fd3dc536a447bc287e9011c0213986a091aed40a14e81f8a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 3,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "5020f1c712b60a4806d38a950b2d187a49112d62ffdaede1d9c0d1fd63793eea",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 0,
+        "end": 507,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "0f000074e63fe9e5c8d81f4568fbc6906335b06e76ab01419f7896ea7d2d00a6",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 6200,
+        "end": 8000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "c12ea907d5a7f7d5875258a83881fd1f564799729d680cf00c3f44976f8ded07",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_body_marker_chapters": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "W01",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 7,
+        "source": "body",
+        "start": 0,
+        "end": 513,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "be8fb0a52bf3b7e5a0168d9d0d6d66d82f93bb6a281d9f4caa8ebe03ab82d03e",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 100,
+        "source": "body",
+        "start": 1200,
+        "end": 3000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "39410b7cccdde192859c8c09bd17a9d15c52683c5c715262df4700e56be50c93",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_anchor": true,
+    "proof_latest_tail": true,
+    "irrelevant_summary_fragments": 0
+  },
+  {
+    "id": "W02",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 7,
+        "source": "body",
+        "start": 0,
+        "end": 513,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "be8fb0a52bf3b7e5a0168d9d0d6d66d82f93bb6a281d9f4caa8ebe03ab82d03e",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 100,
+        "source": "body",
+        "start": 6200,
+        "end": 8000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "41308a90f6359f01c8dd31954041cb48e18f3396a3a6c5b6319f8e1314690aa7",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_anchor": true,
+    "proof_latest_tail": true,
+    "irrelevant_summary_fragments": 0
+  },
+  {
+    "id": "W03",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 7,
+        "source": "body",
+        "start": 0,
+        "end": 513,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "be8fb0a52bf3b7e5a0168d9d0d6d66d82f93bb6a281d9f4caa8ebe03ab82d03e",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 100,
+        "source": "body",
+        "start": 17200,
+        "end": 19000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "f973eb9e0d2de493ecf4f9b03f8e5881d6c977bb4993ea5d8972a4e2799cd177",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_anchor": true,
+    "proof_latest_tail": true,
+    "irrelevant_summary_fragments": 0
+  },
+  {
+    "id": "W04",
+    "pass": true,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 7,
+        "source": "body",
+        "start": 0,
+        "end": 513,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "be8fb0a52bf3b7e5a0168d9d0d6d66d82f93bb6a281d9f4caa8ebe03ab82d03e",
+        "marker_in_fragment": true,
+        "full_tail": false
+      },
+      {
+        "chapter": 100,
+        "source": "body",
+        "start": 20200,
+        "end": 22000,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "41308a90f6359f01c8dd31954041cb48e18f3396a3a6c5b6319f8e1314690aa7",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_anchor": true,
+    "proof_latest_tail": true,
+    "irrelevant_summary_fragments": 0
+  },
+  {
+    "id": "VAR-1",
+    "pass": false,
+    "all_ranges_verified": true,
+    "refs": [
+      {
+        "chapter": 4,
+        "source": "body",
+        "start": 12600,
+        "end": 14400,
+        "range_valid": true,
+        "hash_valid": true,
+        "actual_text_present": true,
+        "snippet_sha": "c57b153c4e55ae76ae1d6b8d60cf48abff60602ad1cb1e80b2b9064394c4be35",
+        "marker_in_fragment": false,
+        "full_tail": true
+      }
+    ],
+    "proof_body_marker_chapters": []
+  }
+]

@@ -1,0 +1,20 @@
+准备跑 1 个 spec：continuation-source-kinds.cjs
+
+
+============================================================
+continuation-source-kinds
+============================================================
+WIRE_PROOF {"excluded":false,"farGen":"1","farRange":[0,510],"farHash":"1a23447f2512e3520ee2d72d380456a57e1fd00b802cd7e1428a911d3c57a41e","farCopies":1,"inputChars":2901,"inputHash":"7fb30226e4c86ee6f0b5cb7000f1adf8828bd50dfb5256ff7a4f10364235cf55"}
+PASS  真实首稿：近章结尾和远章原句分列，各区间取自正确原稿
+WIRE_PROOF {"excluded":true,"farGen":"1","farRange":[0,517],"farHash":"1a23447f2512e3520ee2d72d380456a57e1fd00b802cd7e1428a911d3c57a41e","farCopies":1,"inputChars":1065,"inputHash":"d92ce75f464464caf8f36867a708fe0cf40435e9b81548c6d175a2e70bdcd0be"}
+PASS  真实再生成：排除近期正文不删除远章原句，也不伪造近期来源
+PASS  取消不改变正文
+
+[continuation-source-kinds] 用时 5s
+
+3/3 通过
+
+[continuation-source-kinds] 通过，用时 5s
+
+============================================================
+全部 1 个 spec 通过

@@ -47,7 +47,7 @@ runSpec('outline', async ({ base, api, browser, checks }) => {
     (await ui.locator('nav[aria-label="项目步骤"] a').count()) === 10,
   )
 
-  await ui.getByRole('button', { name: 'AI 生成大纲' }).first().click()
+  await ui.getByRole('button', { name: '生成要求', exact:true }).first().click()
   await ui.getByLabel('内容边界').fill('不要新增主要人物')
   await ui.getByRole('button', { name: '开始生成' }).click()
   // 用 h3 定位标题而不是 getByRole('dialog')：原生 <dialog> 有隐式 role，

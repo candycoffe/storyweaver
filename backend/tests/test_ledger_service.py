@@ -107,7 +107,7 @@ def test_validity_filters_by_current_path(db_session: Session) -> None:
         predicate="mood",
         value="紧张",
     )
-    expired.valid_to_node = second.id
+    ledger.update_entry(db_session, project.id, "fact", expired.id, {"valid_to_node":second.id}, node_id=root.id)
     db_session.commit()
 
     facts_at_root, _, _ = ledger.collect_valid(
@@ -322,7 +322,7 @@ def test_due_event_marks_deferred(db_session: Session) -> None:
     assert event.last_reviewed_at
     assert event.defer_reason == "本章评估未回收"
 
-    event.state = "recovered"
+    ledger.resolve_entry(db_session,project.id,"event",event.id,"recover",node_id=current.id)
     db_session.commit()
     assert (
         ledger.mark_due_events_deferred(db_session, project.id, current.id)
@@ -427,3 +427,14 @@ def test_apply_extraction_dedupes_repeated_predicate_in_one_batch(
     assert counts["facts"]["superseded"] == 1
     active = ledger.list_facts(db_session, project.id)
     assert [item.value for item in active] == ["柜台"]
+
+
+def test_relationship_temporal_state_is_branch_specific(db_session):
+    project=_project(db_session); root=_node(db_session,project,"起点"); one=_node(db_session,project,"甲支",root); two=_node(db_session,project,"乙支",root)
+    entries=[]
+    for node,surface in [(root,"陌生"),(one,"信任"),(two,"争执")]:
+        row,_,_=ledger.write_relation(db_session,project,node,{"a_name":"甲","b_name":"乙","surface":surface},source="author")
+        db_session.commit();entries.append(row)
+    for node,path,expected in zip([root,one,two],[[root],[root,one],[root,two]],entries):
+        _,actual,_=ledger.collect_valid(db_session,project.id,path,node.id)
+        assert [x.id for x in actual]==[expected.id]

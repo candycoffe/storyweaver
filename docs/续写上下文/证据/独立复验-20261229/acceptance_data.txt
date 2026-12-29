@@ -1,0 +1,21 @@
+S03 relation before/after [[0, 1, 1, 1], [0, 1, 1, 0]]
+FV04 same payload replay (HTTP,events,jobs) [(200, 1, 0), (200, 2, 0)]
+FS04 mixed gate (200, '林诚把玉牌放回口袋。', ['玉牌'], ['partial'])
+FV03 supersede 200 [('last_error_code', 'LEDGER_PATCH_INVALID'), ('last_error_message', 'supersede_fact 目标不存在：65c669b0-4506-48e3-81f5-fd5445607f01'), ('status', 'failed')]
+FS06 deleted old source -> root None None ['废弃支线的码头']
+FP06 legacy False 200 writer/audit old+new [(True, False)] [(True, False)]
+trace ['- 临时覆盖：小周｜location：琥珀渡口'] ['- 小周｜location：琥珀渡口']
+FP06 candidate False 200 writer/audit old+new [(True, False)] [(True, False)]
+trace ['- 临时覆盖：小周｜location：琥珀渡口'] ['- 小周｜location：琥珀渡口']
+E   AttributeError: 'OverlayFact' object has no attribute 'subject_id'. Did you mean: 'subject_name'?
+E   AttributeError: 'OverlayFact' object has no attribute 'subject_id'. Did you mean: 'subject_name'?
+FAILED tests/acceptance_data.py::test_cutoff - assert [[0, 1, 1, 1], [0, 1, 1...
+FAILED tests/acceptance_data.py::test_duplicate - assert 2 == 1
+FAILED tests/acceptance_data.py::test_mixed - assert (200 >= 400)
+FAILED tests/acceptance_data.py::test_supersede - AssertionError: assert 'fai...
+FAILED tests/acceptance_data.py::test_orphan - AssertionError: assert ['废弃...
+FAILED tests/acceptance_data.py::test_audit_patch[False-legacy] - assert False
+FAILED tests/acceptance_data.py::test_audit_patch[False-candidate] - assert F...
+FAILED tests/acceptance_data.py::test_audit_patch[True-legacy] - AttributeErr...
+FAILED tests/acceptance_data.py::test_audit_patch[True-candidate] - Attribute...
+9 failed, 1 warning in 1.80s

@@ -20,7 +20,9 @@
  *    本地草稿失败就挡住保存。
  */
 
-const DB_NAME = 'storyweaver-drafts'
+import { isLocalStorageScope } from '@/api/auth'
+const LEGACY_DB_NAME = 'storyweaver-drafts'
+const DB_PREFIX = 'storyweaver-drafts-v2:'
 const DB_VERSION = 1
 const STORE = 'drafts'
 const TAB_KEY = 'storyweaver-tab-session'
@@ -33,6 +35,7 @@ export type DraftStatus = 'saved' | 'unavailable' | 'too-large' | 'quota'
 export interface DraftRecord {
   /** 主键：project_id + node_id + tab_session_id 的确定性拼接。 */
   key: string
+  scope?: string  // absent only in quarantined v1 history
   projectId: string
   nodeId: string
   tabSessionId: string
@@ -82,13 +85,16 @@ export function currentTabSessionId(): string {
   }
 }
 
-function openDb(): Promise<IDBDatabase> {
+export function draftDatabaseName(scope: string | null): string | null {
+  return scope ? DB_PREFIX + scope : null
+}
+function openDbByName(name: string): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
       reject(new Error('IndexedDB unavailable'))
       return
     }
-    const request = indexedDB.open(DB_NAME, DB_VERSION)
+    const request = indexedDB.open(name, DB_VERSION)
     request.onupgradeneeded = () => {
       const db = request.result
       if (!db.objectStoreNames.contains(STORE)) {
@@ -105,6 +111,26 @@ function openDb(): Promise<IDBDatabase> {
   })
 }
 
+function openDb(scope: string | null): Promise<IDBDatabase> {
+  const name=draftDatabaseName(scope)
+  return name ? openDbByName(name) : Promise.reject(new Error('Storage identity unavailable'))
+}
+
+/** No v1 read for authenticated users. Explicit local-only recovery; no writes or deletion. */
+export async function loadLegacyDrafts(scope: string | null, projectId: string, nodeId: string): Promise<DraftRecord[]> {
+  if (!isLocalStorageScope(scope)) return []
+  try {
+    const db=await openDbByName(LEGACY_DB_NAME)
+    const rows=await new Promise<DraftRecord[]>((resolve,reject)=>{
+      const request=db.transaction(STORE,'readonly').objectStore(STORE).index('byNode').getAll([projectId,nodeId])
+      request.onsuccess=()=>resolve((request.result as DraftRecord[])??[])
+      request.onerror=()=>reject(request.error)
+    })
+    db.close()
+    return rows.filter(row=>!row.scope && row.projectId===projectId && row.nodeId===nodeId)
+  } catch { return [] }
+}
+
 function isQuotaError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false
   const name = (error as { name?: string }).name ?? ''
@@ -113,6 +139,7 @@ function isQuotaError(error: unknown): boolean {
 
 /** 写入草稿；任何失败都返回状态，不抛错。 */
 export async function saveDraft(input: {
+  scope: string | null
   projectId: string
   nodeId: string
   content: string
@@ -120,6 +147,7 @@ export async function saveDraft(input: {
   baseContentHash?: string | null
   baseChars?: number
 }): Promise<DraftWriteResult> {
+  if (!input.scope) return {status:"unavailable",record:null,message:"身份尚未确认，未暂存到其他账号；请稍后重试。"}
   if (input.content.length > MAX_DRAFT_CHARS) {
     return {
       status: 'too-large',
@@ -130,6 +158,7 @@ export async function saveDraft(input: {
   const tabSessionId = input.tabSessionId ?? currentTabSessionId()
   const record: DraftRecord = {
     key: draftKey(input.projectId, input.nodeId, tabSessionId),
+    scope: input.scope,
     projectId: input.projectId,
     nodeId: input.nodeId,
     tabSessionId,
@@ -139,7 +168,7 @@ export async function saveDraft(input: {
     baseChars: input.baseChars ?? 0,
   }
   try {
-    const db = await openDb()
+    const db = await openDb(input.scope)
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE, 'readwrite')
       tx.objectStore(STORE).put(record)
@@ -167,13 +196,14 @@ export async function saveDraft(input: {
 
 /** 读取某节点在本标签页的草稿。 */
 export async function loadDraft(
+  scope: string | null,
   projectId: string,
   nodeId: string,
   tabSessionId?: string,
 ): Promise<DraftRecord | null> {
   const tab = tabSessionId ?? currentTabSessionId()
   try {
-    const db = await openDb()
+    const db = await openDb(scope)
     const record = await new Promise<DraftRecord | null>((resolve, reject) => {
       const tx = db.transaction(STORE, 'readonly')
       const request = tx.objectStore(STORE).get(draftKey(projectId, nodeId, tab))
@@ -182,7 +212,7 @@ export async function loadDraft(
       request.onerror = () => reject(request.error ?? new Error('get failed'))
     })
     db.close()
-    return record
+    return record?.scope === scope ? record : null
   } catch {
     return null
   }
@@ -195,13 +225,14 @@ export async function loadDraft(
  * 写的那一份；当前标签页自己的单独返回，UI 不必重复展示。
  */
 export async function loadOtherTabDrafts(
+  scope: string | null,
   projectId: string,
   nodeId: string,
   tabSessionId?: string,
 ): Promise<DraftRecord[]> {
   const tab = tabSessionId ?? currentTabSessionId()
   try {
-    const db = await openDb()
+    const db = await openDb(scope)
     const rows = await new Promise<DraftRecord[]>((resolve, reject) => {
       const tx = db.transaction(STORE, 'readonly')
       const index = tx.objectStore(STORE).index('byNode')
@@ -210,7 +241,7 @@ export async function loadOtherTabDrafts(
       request.onerror = () => reject(request.error ?? new Error('getAll failed'))
     })
     db.close()
-    return rows.filter((row) => row.tabSessionId !== tab)
+    return rows.filter((row) => row.scope === scope && row.tabSessionId !== tab)
   } catch {
     return []
   }
@@ -218,13 +249,14 @@ export async function loadOtherTabDrafts(
 
 /** 删除一条草稿；保存成功或作者选择丢弃时调用。 */
 export async function clearDraft(
+  scope: string | null,
   projectId: string,
   nodeId: string,
   tabSessionId?: string,
 ): Promise<void> {
   const tab = tabSessionId ?? currentTabSessionId()
   try {
-    const db = await openDb()
+    const db = await openDb(scope)
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE, 'readwrite')
       tx.objectStore(STORE).delete(draftKey(projectId, nodeId, tab))
@@ -249,6 +281,7 @@ export async function clearDraft(
  * 「项目还在不在」判断。
  */
 export async function pruneOrphanDrafts(
+  scope: string | null,
   liveProjectIds: readonly string[],
   liveNodeIdsByProject: Readonly<Record<string, readonly string[]>>,
 ): Promise<number> {
@@ -257,7 +290,7 @@ export async function pruneOrphanDrafts(
     Object.entries(liveNodeIdsByProject).map(([id, ids]) => [id, new Set(ids)]),
   )
   try {
-    const db = await openDb()
+    const db = await openDb(scope)
     const rows = await new Promise<DraftRecord[]>((resolve, reject) => {
       const tx = db.transaction(STORE, 'readonly')
       const request = tx.objectStore(STORE).getAll()
@@ -265,8 +298,8 @@ export async function pruneOrphanDrafts(
       request.onerror = () => reject(request.error ?? new Error('getAll failed'))
     })
     const doomed = rows.filter((row) => {
-      // 项目已不存在：整个项目的草稿都是孤儿。
-      if (!projects.has(row.projectId)) return true
+      // 权限变化/转让/不同服务不能证明删除；保留缺席项目的草稿。
+      if (row.scope !== scope || !projects.has(row.projectId)) return false
       const nodes = nodesByProject.get(row.projectId)
       // 给了清单才按节点判；没给就只按项目判，不猜。
       return Boolean(nodes) && !nodes.has(row.nodeId)
@@ -287,6 +320,20 @@ export async function pruneOrphanDrafts(
   } catch {
     return 0
   }
+}
+
+/** 仅当当前账号通过界面明确确认永久删除项目且服务端成功后清理。 */
+export async function clearConfirmedProjectDrafts(scope:string|null,projectId:string):Promise<void>{
+  if(!scope)return
+  try{
+    const db=await openDb(scope)
+    await new Promise<void>((resolve,reject)=>{
+      const tx=db.transaction(STORE,'readwrite'),store=tx.objectStore(STORE)
+      const cursor=store.index('byProject').openCursor(IDBKeyRange.only(projectId))
+      cursor.onsuccess=()=>{const row=cursor.result;if(!row)return;if((row.value as DraftRecord).scope===scope)row.delete();row.continue()}
+      cursor.onerror=()=>reject(cursor.error);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error)
+    });db.close()
+  }catch{/* 无法清理时保留比误删更安全 */}
 }
 
 /** 草稿与正式正文是否一致；用来决定"要不要提示可恢复"。 */

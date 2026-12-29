@@ -267,6 +267,8 @@ def delete_user(
     # 会话由外键 ON DELETE CASCADE 一并清理。这里不先手动删：同一事务里
     # 删两次会触发 SQLAlchemy 的 confirm_deleted_rows 警告（期望删 1 行、
     # 实际 0 行），而结果是一样的。
+    from app.services.author_preferences import purge_account
+    purge_account(session, user.id)
     session.delete(user)
     session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

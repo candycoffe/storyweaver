@@ -106,7 +106,7 @@ def save_outline(
 ) -> OutlineList:
     """整体保存：带 id 更新、不带 id 新增、缺席删除；节点归属随 `node_ids`。"""
     project = _get_project_or_404(session, project_id)
-    return outline.save_outline(session, project, payload.items)
+    return outline.save_outline(session, project, payload.items, payload.base_version)
 
 
 @router.post(

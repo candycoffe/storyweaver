@@ -1,0 +1,193 @@
+........................................................................ [ 28%]
+........................................................................ [ 57%]
+........................................................................ [ 86%]
+........FFFFFFFF.FFFF.............                                       [100%]
+================================== FAILURES ===================================
+__________________ test_search_paths_returns_current_matches __________________
+tests\test_retrieval_service.py:59: in test_search_paths_returns_current_matches
+    project = _seed(session)
+              ^^^^^^^^^^^^^^
+tests\test_retrieval_service.py:17: in _seed
+    raw = json.loads((EVAL_DIR / "story_fixture.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\eval\\story_fixture.json'
+___________________ test_search_paths_does_not_cross_branch ___________________
+tests\test_retrieval_service.py:77: in test_search_paths_does_not_cross_branch
+    project = _seed(session)
+              ^^^^^^^^^^^^^^
+tests\test_retrieval_service.py:17: in _seed
+    raw = json.loads((EVAL_DIR / "story_fixture.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\eval\\story_fixture.json'
+_________ test_search_paths_surfaces_historical_revision_with_warning _________
+tests\test_retrieval_service.py:101: in test_search_paths_surfaces_historical_revision_with_warning
+    project = _seed(session)
+              ^^^^^^^^^^^^^^
+tests\test_retrieval_service.py:17: in _seed
+    raw = json.loads((EVAL_DIR / "story_fixture.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\eval\\story_fixture.json'
+__________ test_search_paths_prefers_current_over_same_node_revision __________
+tests\test_retrieval_service.py:125: in test_search_paths_prefers_current_over_same_node_revision
+    project = _seed(session)
+              ^^^^^^^^^^^^^^
+tests\test_retrieval_service.py:17: in _seed
+    raw = json.loads((EVAL_DIR / "story_fixture.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\eval\\story_fixture.json'
+______________ test_search_paths_returns_empty_for_unknown_query ______________
+tests\test_retrieval_service.py:142: in test_search_paths_returns_empty_for_unknown_query
+    project = _seed(session)
+              ^^^^^^^^^^^^^^
+tests\test_retrieval_service.py:17: in _seed
+    raw = json.loads((EVAL_DIR / "story_fixture.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\eval\\story_fixture.json'
+____________ test_search_paths_handles_empty_scope_and_empty_query ____________
+tests\test_retrieval_service.py:156: in test_search_paths_handles_empty_scope_and_empty_query
+    project = _seed(session)
+              ^^^^^^^^^^^^^^
+tests\test_retrieval_service.py:17: in _seed
+    raw = json.loads((EVAL_DIR / "story_fixture.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\eval\\story_fixture.json'
+_____________ test_search_paths_respects_limit_and_excerpt_window _____________
+tests\test_retrieval_service.py:167: in test_search_paths_respects_limit_and_excerpt_window
+    project = _seed(session)
+              ^^^^^^^^^^^^^^
+tests\test_retrieval_service.py:17: in _seed
+    raw = json.loads((EVAL_DIR / "story_fixture.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\eval\\story_fixture.json'
+____________ test_search_match_as_dict_keeps_optional_field_shape _____________
+tests\test_retrieval_service.py:185: in test_search_match_as_dict_keeps_optional_field_shape
+    project = _seed(session)
+              ^^^^^^^^^^^^^^
+tests\test_retrieval_service.py:17: in _seed
+    raw = json.loads((EVAL_DIR / "story_fixture.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\eval\\story_fixture.json'
+_____________ test_search_paths_finds_alias_hits_and_marks_terms ______________
+tests\test_retrieval_service.py:212: in test_search_paths_finds_alias_hits_and_marks_terms
+    project = _seed(session)
+              ^^^^^^^^^^^^^^
+tests\test_retrieval_service.py:17: in _seed
+    raw = json.loads((EVAL_DIR / "story_fixture.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\eval\\story_fixture.json'
+________________ test_search_paths_dedupes_overlapping_windows ________________
+tests\test_retrieval_service.py:228: in test_search_paths_dedupes_overlapping_windows
+    project = _seed(session)
+              ^^^^^^^^^^^^^^
+tests\test_retrieval_service.py:17: in _seed
+    raw = json.loads((EVAL_DIR / "story_fixture.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\eval\\story_fixture.json'
+__________________ test_search_paths_narrows_to_policy_paths __________________
+tests\test_retrieval_service.py:248: in test_search_paths_narrows_to_policy_paths
+    project = _seed(session)
+              ^^^^^^^^^^^^^^
+tests\test_retrieval_service.py:17: in _seed
+    raw = json.loads((EVAL_DIR / "story_fixture.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\eval\\story_fixture.json'
+_________________ test_search_paths_respects_excluded_sources _________________
+tests\test_retrieval_service.py:262: in test_search_paths_respects_excluded_sources
+    project = _seed(session)
+              ^^^^^^^^^^^^^^
+tests\test_retrieval_service.py:17: in _seed
+    raw = json.loads((EVAL_DIR / "story_fixture.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+..\..\..\..\..\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357\\prechange\\backend\\tests\\eval\\story_fixture.json'
+============================== warnings summary ===============================
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_retrieval_service.py::test_search_paths_returns_current_matches
+FAILED tests/test_retrieval_service.py::test_search_paths_does_not_cross_branch
+FAILED tests/test_retrieval_service.py::test_search_paths_surfaces_historical_revision_with_warning
+FAILED tests/test_retrieval_service.py::test_search_paths_prefers_current_over_same_node_revision
+FAILED tests/test_retrieval_service.py::test_search_paths_returns_empty_for_unknown_query
+FAILED tests/test_retrieval_service.py::test_search_paths_handles_empty_scope_and_empty_query
+FAILED tests/test_retrieval_service.py::test_search_paths_respects_limit_and_excerpt_window
+FAILED tests/test_retrieval_service.py::test_search_match_as_dict_keeps_optional_field_shape
+FAILED tests/test_retrieval_service.py::test_search_paths_finds_alias_hits_and_marks_terms
+FAILED tests/test_retrieval_service.py::test_search_paths_dedupes_overlapping_windows
+FAILED tests/test_retrieval_service.py::test_search_paths_narrows_to_policy_paths
+FAILED tests/test_retrieval_service.py::test_search_paths_respects_excluded_sources
+12 failed, 238 passed, 1 warning in 23.61s

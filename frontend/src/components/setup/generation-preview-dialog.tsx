@@ -47,6 +47,7 @@ interface GenerationPreviewDialogProps {
   evidence?: Record<string, string>
   /** 只把勾选字段写回表单；由调用方关闭弹窗。 */
   onApply: (selected: Record<string, unknown>) => void
+  onAdopt?: (selected: Record<string, unknown>) => void
   /** 重新跑一次同样的生成；新结果会替换本弹窗内容，弹窗保持打开。 */
   onRegenerate?: () => void | Promise<void>
   /** 重新生成进行中：禁用全部操作，避免用旧结果写表单。 */
@@ -68,6 +69,7 @@ export function GenerationPreviewDialog({
   oldData,
   evidence,
   onApply,
+  onAdopt,
   onRegenerate,
   isRegenerating = false,
   regenerateError,
@@ -83,6 +85,7 @@ export function GenerationPreviewDialog({
       oldData={oldData}
       evidence={evidence}
       onApply={onApply}
+      onAdopt={onAdopt}
       onRegenerate={onRegenerate}
       isRegenerating={isRegenerating}
       regenerateError={regenerateError}
@@ -97,6 +100,7 @@ interface PreviewSessionProps {
   oldData?: Record<string, string>
   evidence?: Record<string, string>
   onApply: (selected: Record<string, unknown>) => void
+  onAdopt?: (selected: Record<string, unknown>) => void
   onRegenerate?: () => void | Promise<void>
   isRegenerating: boolean
   regenerateError?: string | null
@@ -110,6 +114,7 @@ function PreviewSession({
   oldData,
   evidence,
   onApply,
+  onAdopt,
   onRegenerate,
   isRegenerating,
   regenerateError,
@@ -143,14 +148,15 @@ function PreviewSession({
     )
   }
 
-  function applySelected() {
+  function applySelected(save = false) {
     const result: Record<string, unknown> = {}
     for (const field of fields) {
       if (selected[field.key]) {
         result[field.key] = edited[field.key] ?? ''
       }
     }
-    onApply(result)
+    if (save && onAdopt) onAdopt(result)
+    else onApply(result)
   }
 
   return (
@@ -308,11 +314,13 @@ function PreviewSession({
             <Button
               type="button"
               disabled={isRegenerating}
-              onClick={applySelected}
+              variant={onAdopt ? "outline" : "default"}
+              onClick={() => applySelected()}
             >
               应用所选（{selectedCount}/{fields.length}）
             </Button>
           ) : null}
+          {onAdopt && selectedCount > 0 ? <Button type="button" disabled={isRegenerating} onClick={() => applySelected(true)}>采用并保存</Button> : null}
         </div>
       </div>
     </Dialog>

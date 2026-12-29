@@ -1,0 +1,438 @@
+[
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/backend-safe-final.log",
+    "sha256": "0151425ECD53A112C8A9656337E9202FBAFA7E25A5CCA5F3C861493A04EA055E"
+  },
+  {
+    "path": "backend/app/llm/context.py",
+    "sha256": "299D93CC0392959E122F1CE6D8C7AF428FDE5DAE7B50109E88EEEDD4B247346E"
+  },
+  {
+    "path": "backend/app/schemas.py",
+    "sha256": "0655D0DDC042462182EBE75D3360F1F5BB27D92FD83013A4B9F70401FD96BE20"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-browser-content-policy-preview.log",
+    "sha256": "BFD48FB3B5ABC4066B44A9ECA650F44223ECFE27F1E2AEAF496C59B7F33C39FA"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/save-sync-boundary-before.log",
+    "sha256": "2C459C9A4CF1AEA1E5439957D64CCAE55A05EF6777DD73E789594618EC48389B"
+  },
+  {
+    "path": "backend/app/services/direction_audit.py",
+    "sha256": "0B2EF24D18C322716309A769E32D61A0244EF01DCAC496B6C1D6A6405E2EBAC4"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/browser-all.log",
+    "sha256": "EE79587AE84B7560AB4B78D713EAC661A305C74BF3F5D3D06AFC30D4CEF08873"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/required-span-red.log",
+    "sha256": "50A1732D26174BFB4E1FBC03B29AB8BFE60B43F7BA87D8122D9BCA61923407D1"
+  },
+  {
+    "path": "backend/app/llm/generation_settings.py",
+    "sha256": "8193F5962603FCDB9B34292094AD82911BB15CDAC940262AB233C39A3BE78F08"
+  },
+  {
+    "path": "backend/app/llm/context_budget.py",
+    "sha256": "39AC5AF6A695A9A7240A61E6DC253DB5EE8C59D9F78E5A18FA34B3E3DEDB6E26"
+  },
+  {
+    "path": "frontend/openapi.json",
+    "sha256": "F703D703666A1C6E16C721B5922DEEA72757A8BE784CC4D585488BC709B90E8A"
+  },
+  {
+    "path": "backend/app/services/semantic_audit.py",
+    "sha256": "AAADB47AF64BF44930680C19DF7D7C9373294DB11A4A37DF4A96DA1B0C79B53B"
+  },
+  {
+    "path": "backend/app/services/consistency_audit.py",
+    "sha256": "F3AE592611430F5ED125DFD8DA87D0BE613B3E5B45B3E3EFCCCBD139E32869FA"
+  },
+  {
+    "path": "e2e/specs/ledger-pending-review.cjs",
+    "sha256": "AEAA772C412A8E54EDC0C9D65342AB8882C9C4D290F6D95B7420AC94D5E80D72"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/legacy-final-perf.json",
+    "sha256": "D25661F97C82C0FC2E25F94A8C0711999841F4718E085BA7E4DC1577FEFBFE30"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/candidate-final-perf.json",
+    "sha256": "917CF8574EDCFAF87987AE932F51C2972CE5782A6D545823BDD25E27B5FAD413"
+  },
+  {
+    "path": "backend/tests/test_remediation_ledger_state.py",
+    "sha256": "4782BC5FA920AC70753F5DB1270527FDEB975679CA50362C550C95B178597870"
+  },
+  {
+    "path": "backend/tests/test_required_span_terminal.py",
+    "sha256": "1D0D4B07E8FE415A2994F1BCA37A064A427D97752671E3F21DAFA7D2E8EDE13C"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/selection-cpu-equivalence.json",
+    "sha256": "DEF4FC4F68F5E99DF80F6347050C60514F2D744F7328DBB08F5EB86B32801120"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-i04-candidate-calls.jsonl",
+    "sha256": "BC731D1547A5B0393D95409CC6C143D9A4149C15A8A91B579817B643879EA44F"
+  },
+  {
+    "path": "backend/tests/test_project_archive.py",
+    "sha256": "4B09771513114919B684F4B263C831093D7F66DE9B0666E25D2ED9BF413E7449"
+  },
+  {
+    "path": "backend/app/services/content_review.py",
+    "sha256": "9161E82A55FAAAB61112B9D5B1D8393281E137B03ED23FF8CA430A52990EFAE2"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/browser-final-source-wire.log",
+    "sha256": "34D0C225C2841908254A4DC4F30B133B02E32A6E938EB2BEEE941119B98C1407"
+  },
+  {
+    "path": "frontend/src/api/schema.d.ts",
+    "sha256": "E4443EE65EF25F68BA78A7516AAF032927BE30DD476FEC70C5FD60DF4B3DC42D"
+  },
+  {
+    "path": "backend/app/agent/runtime.py",
+    "sha256": "ED9913DD0C0F3A0A6ED672419BA40E16E43FB1802B402AA6639EDE0B5A66F064"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/browser-final-all.log",
+    "sha256": "BEEC256D1CB60E97957732C2E71FA84B9989304D5AEC07CE9CB15F6546B34861"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/i04-candidate-calls.jsonl",
+    "sha256": "892413EDFCBF6A7553C182F4E9B112160C1A541BC4702FBCEAB4447D4331D2A4"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-probes.log",
+    "sha256": "BD6761C3A7BA514999BDA68C32AA581B9634F20966912F72C79CB7B047204B2E"
+  },
+  {
+    "path": "backend/app/services/ledger_sync.py",
+    "sha256": "A8DC2AB46A49A46D689DD85769CE18E17836C0B6F96110AB453E4E689B7074F6"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-multi-red.log",
+    "sha256": "71F885B2C7DB62ECC7A6E29F76404FA9A5B025A820DF23A892F4A57AEB24C492"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-legacy-perf.json",
+    "sha256": "269DC946ED5661D632444C8148C40B9586A0E7E56ADBD469FC2E712DCD640280"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-candidate-perf.json",
+    "sha256": "F1D3F92BE1E61BF6738F97A1D8A40DB11F6B13C8EE95B6ED28B7FF01C6B950EB"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/material-messages.log",
+    "sha256": "6318598552397D07D56C6504D64834B41114B4B2B238E1524158B993ED9770A3"
+  },
+  {
+    "path": "backend/tests/test_remediation_visibility.py",
+    "sha256": "D5AEB6F9F3F2E80C5E9AA83D022C142AB2D42FCF9EAD0732358A916A6A3B159A"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/search-perf.log",
+    "sha256": "ACCBC716B9DCE4366556B87D9780C6B1346B4C2629BAF0FCD2B5FEF5418C1FCE"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/required-span-green.log",
+    "sha256": "B3A38093A7A898D4DE53A2763E5BAA78661CDD6B90DBFD805ED29D65AE0267E7"
+  },
+  {
+    "path": "backend/scripts/eval_continuation_remediation_messages.py",
+    "sha256": "533C0A5A1B77D4D9E04104C0150B581B2C04403900BC9C49F0E6730B89599B81"
+  },
+  {
+    "path": "backend/tests/test_continuation_state.py",
+    "sha256": "9359355B877BDC868026641D3872E9E085A106BD8490821FDDF2AD5C8A9D19DF"
+  },
+  {
+    "path": "backend/app/services/exact_review_cache.py",
+    "sha256": "DE735374AB5EADE4E7A690B5D24EA13CB9547B644D289D50763994D48D12041F"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-multi-combined-red.log",
+    "sha256": "A6639F2C1CC76D2EB12E7F545C0C4A68D9239AC51DD4FDEF9D885B9AF8AB86B1"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-browser-content-policy-preview-legacy.log",
+    "sha256": "76972F59CF5C1C351565AAF878BF59704E6EC2CF832972342BA9BA8D07EEB838"
+  },
+  {
+    "path": "frontend/src/pages/ledger-page.tsx",
+    "sha256": "35F75B8655A7366369CFDEF074A9D6F942B2BF708A6E0853E30D7665BB52B815"
+  },
+  {
+    "path": "backend/app/services/review_state.py",
+    "sha256": "75E60957DC8AB000C896B3FBD361A1C52C8266E40D25D00974E7C8236F6D5085"
+  },
+  {
+    "path": "backend/tests/test_remediation_selection_cross_review.py",
+    "sha256": "E63D481A5E4DB490554DE4394D2852EFC7CB000683828C0640B57754BF9F7E63"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-backend-final.log",
+    "sha256": "F219D1C45DAACC1880A7DC612B8AB10B20F0D5E4FFA0E9D94C1180B01CEA77F4"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/最终49源码清单.json",
+    "sha256": "E670DFF9BF40D7C4A8DC32034DDA7CBFB1827847FB1ADA1D9FAC1F9606125CE3"
+  },
+  {
+    "path": "backend/app/llm/continuation_required.py",
+    "sha256": "B5459947F01AA6C6AF1703838C4699960C7DBC34F48D3ED16282AA795C55F3C5"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/frontend-contract-2.log",
+    "sha256": "1E9374B6F7396B8B476499846E4D75B5C520A9D26A222FCDD66EA412309F41F0"
+  },
+  {
+    "path": "backend/tests/test_required_multiple_scope.py",
+    "sha256": "D62B740C2C75182E31E5E7AC815DDDC1D9D606617965E4A0D0C326ACE1C7832F"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/i04-candidate-journey.log",
+    "sha256": "99926471426129EDAD5B2D5380C99BDEF8B770FA89EE40F0BEEA5CA0FA1BA33A"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/frontend-build.log",
+    "sha256": "FD133367BABA3680D29136C085F4DE1D59D513CC3E2C34FD2775B28226F091E8"
+  },
+  {
+    "path": "backend/tests/test_remediation_save_sync.py",
+    "sha256": "6DC8504A60C05244511D236643D3015D3C9FE5BFBA7D8918286AB4E688706504"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/整改实施记录_首轮快照.md",
+    "sha256": "6A71724BF5D0DF854C4ABF6E5653AC65679A509A5F6460FAB300D926DCB82A13"
+  },
+  {
+    "path": "e2e/specs/continuation-source-kinds.cjs",
+    "sha256": "10B7F57CBD05D7A34B45C34BE821758F0F9B11241619A5C1666F334CF6FE5597"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/证据索引.md",
+    "sha256": "A72E2A0F2C165F10931653D7B95A3193E9142135E1FD6E0F1653E4733CF38553"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/ledger-red.txt",
+    "sha256": "7B1F2C57F4707D5750C0770560A4191BE09F0645A58510D3F5905A1450DE2C91"
+  },
+  {
+    "path": "backend/app/services/content_save.py",
+    "sha256": "780548753574B3F2AB41C956BFDE3070A0657CE9D79D8A891DBEADDB04849672"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/visibility-red.log",
+    "sha256": "DD339955E1082A629257C08DD70D664C478B5F2F9E7BD7A785B039A50DB45E7F"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-browser-context-policy.log",
+    "sha256": "33DEBAE8FE5AAD0A900827DEA3DAA645705519B4EF02C362C2F80B567A68378B"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-special-final.log",
+    "sha256": "B430FF2088DD8C7F83890FC7E0DF9A9E790CF801BCF16812DD4EFCFA6252D398"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/frontend-lint.log",
+    "sha256": "0A194555584E152AC4C8F826FD62B0C252B51A61577671FD07EDD443A7ABF0C2"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/i04-legacy-journey.log",
+    "sha256": "C0F03C3B5CA85BC71BD7B8EB8B2BE5EA9F5438F954C09E4C5A72A52E74FB04DE"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-search-perf.log",
+    "sha256": "A2ED1833C7EB4F639E62199E8D0E7984F11D012CD178B86818DFAFF5CBAD0290"
+  },
+  {
+    "path": "backend/scripts/eval_continuation_remediation_perf.py",
+    "sha256": "B9AA7061AA7BC530D9FDF72251E1F570E0636C3CA0B60F1C97B47D19976DF65E"
+  },
+  {
+    "path": "backend/tests/test_remediation_selection.py",
+    "sha256": "24A57D299C2D1A09F742D4938567F39DB3A404CBB93F798785FE81C43FAF2991"
+  },
+  {
+    "path": "backend/app/routers/ledger.py",
+    "sha256": "550AD288050BB8FB25A61BF650CB6FE3C5FFD64E4C042404F2681A247B92623A"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/frontend-test.log",
+    "sha256": "F4AB18581AF43A8737CF0C4B057EB05C1280041B493FC377121F491481674866"
+  },
+  {
+    "path": "backend/app/llm/continuation_selection.py",
+    "sha256": "DE08321C6C1004DD88345249DDDFAADB0811B4A0F4D6F664540EF9738D12B578"
+  },
+  {
+    "path": "docs/续写上下文/整改实施记录.md",
+    "sha256": "61CC503A10D23F8ACE575690490F3F9B7C2F24D7660833A11E5F8836D184797B"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/browser-old-legacy.log",
+    "sha256": "E76B3336269AEB9C9266D652094D4D8C336E19E53E9720DDF0E5E5EFAB687CA2"
+  },
+  {
+    "path": "backend/app/agent/tools.py",
+    "sha256": "09277E431136BD7C0416A6CCD169AECEBA3C9289F63FA6C0A43D80DA57BE98F2"
+  },
+  {
+    "path": "backend/tests/test_required_reveal_veto.py",
+    "sha256": "73E5E4BA75597EB7BF9382C37F6B4D15B5B2DC402AC43363798E96E2CC79765E"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/selection-interim-perf.json",
+    "sha256": "FDB15FCB2988AA52E23A0E8ABCAFB3AE31D0A83BE4DAE4887E067E5FC0D84CE6"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/legacy-before-perf.json",
+    "sha256": "E0EB6F9A1342032AB4C326C81F5E16C08787E646E1A28460934D13313FB108F6"
+  },
+  {
+    "path": "e2e/lib/source-probe/sitecustomize.py",
+    "sha256": "7A684B1B3C41D866E5E819C01ACF373441C6184913CC0522144B4CA7B3D7DDB2"
+  },
+  {
+    "path": "backend/app/migrations.py",
+    "sha256": "190C326628D6DADA6B90A883B7FF3125E964DAF2CD959DC340E1F5B039F944EA"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-material.log",
+    "sha256": "6318598552397D07D56C6504D64834B41114B4B2B238E1524158B993ED9770A3"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/independent-probes.log",
+    "sha256": "17662CD423099E7C2902199BD4D69460C9227DE99145A75492E094B2E41FCEAA"
+  },
+  {
+    "path": "backend/app/llm/continuation_fit.py",
+    "sha256": "8256C6FFAD1A837EA21900D060B883B79AE3B537B9AF377059DEC8EB582A3AE0"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/selection-before-perf.json",
+    "sha256": "A9507553C9259B671642695E244A1367534B51A260DD45B02133C2578987DF35"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/selection-red.log",
+    "sha256": "AD2C0F33D072BDF22414ACB4F23BBC4E8385EE9F0B4508C58B145B3D5E407E79"
+  },
+  {
+    "path": "backend/app/services/ledger.py",
+    "sha256": "E28420735F0774712842FB730147DA05F00D3907A49A19E7B72CC9956383A015"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/review-overlay-before.log",
+    "sha256": "9980B00B1443CFCB9422F1F2C3E0460B8B5E9EBC37A2A07D2D51203B0B1FD772"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-i04-candidate-journey.log",
+    "sha256": "36E2644C992834A53612EFD12AA3462ED581BA647DAEB308A343EACA6ADE46A4"
+  },
+  {
+    "path": "backend/app/services/project_archive.py",
+    "sha256": "732DEED68452C9BD44A7B5C8CCC9CBB48E037F2E4B04E9BDC649847F1ABAAF17"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/i04-legacy-calls.jsonl",
+    "sha256": "5E407BEFD8BD019517A921D0DBC97116E0385D508B9696BA9F8BB61F9652D407"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-i04-legacy-calls.jsonl",
+    "sha256": "3E562EBF146DE9867B75047076C474D9562FEE8E7B0F6D88878A239995538B0C"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/隔离复跑说明.md",
+    "sha256": "CBE7F5738CBEDFDF8DE3A79BCB78EBE262B047924BB15B15BEA2CE0C3BA99C8B"
+  },
+  {
+    "path": "backend/app/llm/ledger_extraction.py",
+    "sha256": "9862176C39F8A6D253AE93D31AE29F5C125F31FEF5A3E14878FF3174458651C7"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/source-manifest.json",
+    "sha256": "AA382DE50F5CD516DC522216EA43409C27BDB872F96F7A3721688ECD3C661360"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-browser-ledger-pending-review.log",
+    "sha256": "A8B7B50A0C478D1052F7A2EF1850C4FA918B1046957CECF6669C09218829C192"
+  },
+  {
+    "path": "backend/tests/test_continuation_scope_http.py",
+    "sha256": "F3E991E653DAD381E3D6D701B596D8FC9DEAEAAA020541E0440437096A1ABD6A"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-veto-red.log",
+    "sha256": "119AD12E12C9FFC91DD1A2A32BDCAA658A2C519762A7312E2A283155CB1F5820"
+  },
+  {
+    "path": "backend/tests/test_remediation_review_overlay.py",
+    "sha256": "CB69621FD18F8D5F747A406A223D6465ABC25BF3A117882FD933B758B496376E"
+  },
+  {
+    "path": "backend/app/llm/style_contract.py",
+    "sha256": "6618D9263BE926BD55EC8F0CEE3A25A0850C1EF4A37FFF5D0C45BE32A1F0D864"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/frontend-contract.log",
+    "sha256": "0301DB060109C8911139E327BE71926FA732FE99B18A6415F0430362FDD8546F"
+  },
+  {
+    "path": "backend/app/routers/tree.py",
+    "sha256": "158074282C4A00C133662270DCD1125B37E03D4DD97A0FE0758ED33810374344"
+  },
+  {
+    "path": "backend/app/llm/context_pack.py",
+    "sha256": "6E450C046CAF44D99320E80B7A2EEBDD73A3C8913340CA058D52DB67824D41B6"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-i04-legacy-journey.log",
+    "sha256": "716A47E425DC7C51124DA8ED9A5BC997D0991173995BB0629C796D37FF8E4F39"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/independent-evidence-original-sha.json",
+    "sha256": "9F0491B0315B41B67774A37E23E2E1E6C6B37951C1151DAB0EF54081C9498231"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-browser-continuation-source-kinds.log",
+    "sha256": "FA1DBD41522C514DFCF2D0B1C5E78A4B135E2B0255C8C6293F9078D9AA95E951"
+  },
+  {
+    "path": "backend/app/services/ledger_patch.py",
+    "sha256": "82FCD9C77AB195DD0E928271E9E3F2336B4E15788202F043F9EE564FE821955A"
+  },
+  {
+    "path": "backend/app/services/text_import.py",
+    "sha256": "3D5129766787F509048B9B4B556FE829E7DB090C54C3D6051B9CE99265C95809"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/Fake审计/sitecustomize.py",
+    "sha256": "BAFC08107793096BCB6307ACC8C012CE98FB61F7C63170229172F2C06D1F9E57"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/第二轮复核/r2-combined-final.log",
+    "sha256": "008A1F848C9AC7323F0E80AA0D4F18C4F2F7493B651C7A3DF85ED1813697260E"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/frontend-tsc.log",
+    "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+  },
+  {
+    "path": "backend/tests/test_remediation_cross_ledger.py",
+    "sha256": "28870F35C508D59D08A88FD0CCC0537C3793EE04D53F558A1902BCB50163E0B3"
+  },
+  {
+    "path": "backend/app/llm/continuation_visibility.py",
+    "sha256": "A5003C169B723A1E7ED5D2A985D093EE3F807E1272416B4706998CD8B0F44D71"
+  },
+  {
+    "path": "docs/续写上下文/证据/专项整改-20261229/visibility-extension-red.log",
+    "sha256": "F40A4DFC8042E971B26E3AF4BD3D075B6A63493296613812F9913DDFB23560FE"
+  }
+]

@@ -1,0 +1,468 @@
+FFFFFFFF                                                                 [100%]
+================================== FAILURES ===================================
+_________ test_r04_key_limitation_in_unnamed_continuation[none-None] __________
+tests\test_remediation_selection.py:43: in test_r04_key_limitation_in_unnamed_continuation
+    assert "宸﹁厱楠ㄦ姌锛屼笉鑳芥彁閲嶇墿" in text
+E   AssertionError: assert '宸﹁厱楠ㄦ姌锛屼笉鑳芥彁閲嶇墿' in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛岃礋璐ｈ捣鑽夊崟涓晠浜嬭妭鐐圭殑姝ｆ枃銆傘€愯緭鍑恒€戝彧杈撳嚭姝ｆ枃鏈韩锛屼笉瑕佹爣棰樸€佽В閲娿€丮arkdown 浠ｇ爜鍧楁垨 JSON銆傘€愭湰娆′换鍔°€慭n璇锋妸褰撳墠鑺傜偣鍐欐垚涓€涓畬鏁村満鏅紝鐩爣绾?250鈥?30 瀛楋紙涓庡墠鍑犵珷浣撻噺鐩稿綋锛夈€傛寜 2鈥? ...n杈涚鐙嚜璧拌繘杞︾珯锛屼几鎵嬪幓鎷夐棬銆俓n\n銆愬綋鍓嶈妭鐐广€慭n鏍囬锛氱3绔燶n鏈妭鐐逛簨浠堕摼锛氬ス鎷庤捣鍦颁笂鐨勫寘锛岃蛋鍚戝€欒溅瀹ゃ€俓n缁撴潫鏃剁姸鎬佸彉鍖栵細锛堜綔鑰呮湭鎸囧畾鈥斺€旇鎸変簨浠堕摼鑷劧鎺ㄨ繘锛屽苟璁╄繖涓€绔犵粨鏉熸椂浜虹墿/灞€闈㈢殑鐘舵€佷笌寮€澶翠笉鍚岋級\n\n闄勫姞鎸囦护锛氱画鍐?
+___________ test_r04_key_limitation_in_unnamed_continuation[fact-0] ___________
+tests\test_remediation_selection.py:43: in test_r04_key_limitation_in_unnamed_continuation
+    assert "宸﹁厱楠ㄦ姌锛屼笉鑳芥彁閲嶇墿" in text
+E   AssertionError: assert '宸﹁厱楠ㄦ姌锛屼笉鑳芥彁閲嶇墿' in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛岃礋璐ｈ捣鑽夊崟涓晠浜嬭妭鐐圭殑姝ｆ枃銆傘€愯緭鍑恒€戝彧杈撳嚭姝ｆ枃鏈韩锛屼笉瑕佹爣棰樸€佽В閲娿€丮arkdown 浠ｇ爜鍧楁垨 JSON銆傘€愭湰娆′换鍔°€慭n璇锋妸褰撳墠鑺傜偣鍐欐垚涓€涓畬鏁村満鏅紝鐩爣绾?250鈥?30 瀛楋紙涓庡墠鍑犵珷浣撻噺鐩稿綋锛夈€傛寜 2鈥? ...鎷嶅啿绐侊級鎵嶅厑璁搞€俓n\n\n\n\n\n銆愬綋鍓嶈妭鐐广€慭n鏍囬锛氱3绔燶n鏈妭鐐逛簨浠堕摼锛氬ス鎷庤捣鍦颁笂鐨勫寘锛岃蛋鍚戝€欒溅瀹ゃ€俓n缁撴潫鏃剁姸鎬佸彉鍖栵細锛堜綔鑰呮湭鎸囧畾鈥斺€旇鎸変簨浠堕摼鑷劧鎺ㄨ繘锛屽苟璁╄繖涓€绔犵粨鏉熸椂浜虹墿/灞€闈㈢殑鐘舵€佷笌寮€澶翠笉鍚岋級\n\n闄勫姞鎸囦护锛氱画鍐?
+__________________ test_r04_retrieve_separated_action_result __________________
+tests\test_remediation_selection.py:51: in test_r04_retrieve_separated_action_result
+    assert "澶辫釜浜虹殑鐗欏嵃" in result.adjacent
+E   AssertionError: assert '澶辫釜浜虹殑鐗欏嵃' in '銆愬墠鏂囧師鏂囷綔鎸夋椂闂存帓鍒楋紱鑺傞€変笉浠ｈ〃鍏ㄦ枃銆慭n鏃т簨锛堣妭閫?0:513锛塡n浠栨帴杩囬泚绾规紗鍖ｏ紝鎵撶畻寮€閿併€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ...鏄犵潃鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€俓n\n鏈€鏂帮紙鍏ㄦ枃 0:4锛塡n涓欑寮€銆?
+E    +  where '銆愬墠鏂囧師鏂囷綔鎸夋椂闂存帓鍒楋紱鑺傞€変笉浠ｈ〃鍏ㄦ枃銆慭n鏃т簨锛堣妭閫?0:513锛塡n浠栨帴杩囬泚绾规紗鍖ｏ紝鎵撶畻寮€閿併€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ...鏄犵潃鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€俓n\n鏈€鏂帮紙鍏ㄦ枃 0:4锛塡n涓欑寮€銆? = Selection(fragments=(Fragment(passage=Passage(node_id='a', title='鏃т簨', text='浠栨帴杩囬泚绾规紗鍖ｏ紝鎵撶畻寮€閿併€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ鍏夈€傜焊绐楁槧鐫€鐏扮櫧鐨勫ぉ..._id': 'b', 'source_kind': 'node', 'start': 0, 'end': 4, 'reason': 'included_continuity'}), over_budget=False, rounds=1).adjacent
+_______ test_c05_explicit_missing_quotation_never_calls_writer[legacy] ________
+tests\test_remediation_selection.py:60: in test_c05_explicit_missing_quotation_never_calls_writer
+    response=client.post(f"/api/v1/nodes/{path[-1].id}/content:generate",json={
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:1144: in post
+    return self.request(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\testclient.py:518: in request
+    return super().request(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:928: in send
+    raise exc
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:922: in send
+    response.read()
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\testclient.py:384: in iter_body
+    exit_stack.close()
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:618: in close
+    self.__exit__(None, None, None)
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:610: in __exit__
+    raise exc_details[1]
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\testclient.py:399: in close_app
+    raise exception
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\anyio\from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\applications.py:1224: in __call__
+    await super().__call__(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\errors.py:186: in __call__
+    raise exc
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+app\observability.py:204: in __call__
+    await self.app(scope, receive, send_wrapper)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\auth_guard.py:93: in auth_guard
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:2929: in app
+    await route.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1930: in _handle_selected
+    await route.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1945: in _handle_selected
+    await original_route.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1373: in handle
+    await effective_context.app(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:175: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:161: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:762: in app
+    raw_response = await run_endpoint_function(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:383: in run_endpoint_function
+    return await run_in_threadpool(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\anyio\to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\telemetry\_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+app\routers\tree.py:1750: in generate_node_content
+    _run_content_pipeline(
+app\routers\tree.py:415: in _run_content_pipeline
+    draft = generate()
+            ^^^^^^^^^^
+app\routers\tree.py:409: in generate
+    text, meta = _generate_text(**call_kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\routers\tree.py:228: in _generate_text
+    generated = content_generation.generate_once(
+app\services\content_generation.py:117: in generate_once
+    text = sanitize_generated_content(result.text)
+                                      ^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'text'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:54Z","event":"request","request_id":"309bd71985b44e21","method":"POST","path":"/api/v1/nodes/91fbfb0d-e125-4a29-8226-90fe1887e1b8/content:generate","status":500,"duration_ms":68,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:54Z","event":"request","request_id":"309bd71985b44e21","method":"POST","path":"/api/v1/nodes/91fbfb0d-e125-4a29-8226-90fe1887e1b8/content:generate","status":500,"duration_ms":68,"project_id":null,"user":null}
+_______ test_c05_explicit_missing_quotation_never_calls_writer[shadow] ________
+tests\test_remediation_selection.py:60: in test_c05_explicit_missing_quotation_never_calls_writer
+    response=client.post(f"/api/v1/nodes/{path[-1].id}/content:generate",json={
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:1144: in post
+    return self.request(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\testclient.py:518: in request
+    return super().request(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:928: in send
+    raise exc
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:922: in send
+    response.read()
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\testclient.py:384: in iter_body
+    exit_stack.close()
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:618: in close
+    self.__exit__(None, None, None)
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:610: in __exit__
+    raise exc_details[1]
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\testclient.py:399: in close_app
+    raise exception
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\anyio\from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\applications.py:1224: in __call__
+    await super().__call__(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\errors.py:186: in __call__
+    raise exc
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+app\observability.py:204: in __call__
+    await self.app(scope, receive, send_wrapper)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\auth_guard.py:93: in auth_guard
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:2929: in app
+    await route.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1930: in _handle_selected
+    await route.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1945: in _handle_selected
+    await original_route.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1373: in handle
+    await effective_context.app(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:175: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:161: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:762: in app
+    raw_response = await run_endpoint_function(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:383: in run_endpoint_function
+    return await run_in_threadpool(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\anyio\to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\telemetry\_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+app\routers\tree.py:1750: in generate_node_content
+    _run_content_pipeline(
+app\routers\tree.py:415: in _run_content_pipeline
+    draft = generate()
+            ^^^^^^^^^^
+app\routers\tree.py:409: in generate
+    text, meta = _generate_text(**call_kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\routers\tree.py:228: in _generate_text
+    generated = content_generation.generate_once(
+app\services\content_generation.py:117: in generate_once
+    text = sanitize_generated_content(result.text)
+                                      ^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'text'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:55Z","event":"request","request_id":"7210da3d65714ea5","method":"POST","path":"/api/v1/nodes/9dec7359-55c1-46fb-b557-8b32a26cb70e/content:generate","status":500,"duration_ms":22,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:55Z","event":"request","request_id":"7210da3d65714ea5","method":"POST","path":"/api/v1/nodes/9dec7359-55c1-46fb-b557-8b32a26cb70e/content:generate","status":500,"duration_ms":22,"project_id":null,"user":null}
+______ test_c05_explicit_missing_quotation_never_calls_writer[candidate] ______
+tests\test_remediation_selection.py:60: in test_c05_explicit_missing_quotation_never_calls_writer
+    response=client.post(f"/api/v1/nodes/{path[-1].id}/content:generate",json={
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:1144: in post
+    return self.request(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\testclient.py:518: in request
+    return super().request(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:928: in send
+    raise exc
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:922: in send
+    response.read()
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\httpx\_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\testclient.py:384: in iter_body
+    exit_stack.close()
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:618: in close
+    self.__exit__(None, None, None)
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:610: in __exit__
+    raise exc_details[1]
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\testclient.py:399: in close_app
+    raise exception
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\anyio\from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\applications.py:1224: in __call__
+    await super().__call__(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\errors.py:186: in __call__
+    raise exc
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+app\observability.py:204: in __call__
+    await self.app(scope, receive, send_wrapper)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\auth_guard.py:93: in auth_guard
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:2929: in app
+    await route.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1930: in _handle_selected
+    await route.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1945: in _handle_selected
+    await original_route.handle(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:1373: in handle
+    await effective_context.app(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:175: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:161: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:762: in app
+    raw_response = await run_endpoint_function(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\routing.py:383: in run_endpoint_function
+    return await run_in_threadpool(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\starlette\concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\anyio\to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\telemetry\_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+app\routers\tree.py:1750: in generate_node_content
+    _run_content_pipeline(
+app\routers\tree.py:415: in _run_content_pipeline
+    draft = generate()
+            ^^^^^^^^^^
+app\routers\tree.py:409: in generate
+    text, meta = _generate_text(**call_kwargs)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\routers\tree.py:228: in _generate_text
+    generated = content_generation.generate_once(
+app\services\content_generation.py:117: in generate_once
+    text = sanitize_generated_content(result.text)
+                                      ^^^^^^^^^^^
+E   AttributeError: 'NoneType' object has no attribute 'text'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:55Z","event":"request","request_id":"cea47f57c99f457f","method":"POST","path":"/api/v1/nodes/d4046af7-aa0b-4def-b1c8-42d2c924bb95/content:generate","status":500,"duration_ms":14,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:55Z","event":"request","request_id":"cea47f57c99f457f","method":"POST","path":"/api/v1/nodes/d4046af7-aa0b-4def-b1c8-42d2c924bb95/content:generate","status":500,"duration_ms":14,"project_id":null,"user":null}
+_________ test_c04_excluded_adjacent_retains_traceable_distant_source _________
+tests\test_remediation_selection.py:70: in test_c04_excluded_adjacent_retains_traceable_distant_source
+    assert any(path[0].content[r["start"]:r["end"]] in text for r in refs)
+E   assert False
+E    +  where False = any(<generator object test_c04_excluded_adjacent_retains_traceable_distant_source.<locals>.<genexpr> at 0x0000020421CC7F10>)
+______________ test_i02_selection_type_error_uses_safe_fallback _______________
+tests\test_remediation_selection.py:78: in test_i02_selection_type_error_uses_safe_fallback
+    ctx,text=assemble(db_session,p,path,monkeypatch)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_remediation_selection.py:33: in assemble
+    ctx=build_content_context(session=session,project=p,node=path[-1],active_path=path,
+app\llm\context_pack.py:1271: in build_content_context
+    candidate=_assemble_context(strategy="candidate",**kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\llm\context_pack.py:912: in _assemble_context
+    fit = fit_budget(budget)
+          ^^^^^^^^^^^^^^^^^^
+app\llm\context_pack.py:827: in fit_budget
+    fit_cache[available]=pack(passages=passages,parts=parts,hints=hints+" "+beat_text,aliases=alias_map,available=max(0,available),pinned=frozenset(pinned))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\llm\continuation_fit.py:103: in pack
+    picked = select_continuation(passages=passages, hints=hints, budget=max(0, available-cost-4),
+tests\test_remediation_selection.py:76: in fail
+    def fail(**kwargs): raise TypeError("synthetic selector failure")
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: synthetic selector failure
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_remediation_selection.py::test_r04_key_limitation_in_unnamed_continuation[none-None]
+FAILED tests/test_remediation_selection.py::test_r04_key_limitation_in_unnamed_continuation[fact-0]
+FAILED tests/test_remediation_selection.py::test_r04_retrieve_separated_action_result
+FAILED tests/test_remediation_selection.py::test_c05_explicit_missing_quotation_never_calls_writer[legacy]
+FAILED tests/test_remediation_selection.py::test_c05_explicit_missing_quotation_never_calls_writer[shadow]
+FAILED tests/test_remediation_selection.py::test_c05_explicit_missing_quotation_never_calls_writer[candidate]
+FAILED tests/test_remediation_selection.py::test_c04_excluded_adjacent_retains_traceable_distant_source
+FAILED tests/test_remediation_selection.py::test_i02_selection_type_error_uses_safe_fallback
+8 failed, 1 warning in 1.37s

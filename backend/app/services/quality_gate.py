@@ -149,8 +149,6 @@ def build_report(
 
 def _previous_block(draft: str) -> str:
     text = (draft or "").strip()
-    if len(text) > MAX_PREVIOUS_CHARS:
-        text = text[:MAX_PREVIOUS_CHARS] + "\n（上一稿已截断）"
     return f"【上一稿｜只作修改底稿，不要解释】\n{text}"
 
 
@@ -271,6 +269,10 @@ def run_gate(
             if isinstance(exc, AppError) and exc.code == "AI_CANCELLED":
                 raise
             reason = _failure_reason(exc)
+            if isinstance(exc,AppError) and exc.code == "CONTEXT_HARD_WINDOW":
+                degraded_reason = f"{stage}所需完整上一稿超过模型窗口；未覆盖原稿，须缩小修改范围。"
+                notes.append(degraded_reason)
+                return None
             try:
                 candidate = generate(
                     f"{instruction}\n\n【上次失败原因】{reason}\n"

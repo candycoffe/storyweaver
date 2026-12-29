@@ -4,7 +4,8 @@ import { AlertTriangle, Clock, HardDriveDownload } from 'lucide-react'
 import { TextDiffView } from '@/components/common/text-diff-view'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { clearDraft, draftDiffersFrom, type DraftRecord } from '@/lib/draft-store'
+import { clearDraft, draftDiffersFrom, loadLegacyDrafts, type DraftRecord } from '@/lib/draft-store'
+import { isLocalStorageScope, useStorageScope } from '@/api/auth'
 import { cn } from '@/lib/utils'
 
 interface DraftRecoveryProps {
@@ -58,6 +59,10 @@ export function DraftRecovery({
   storageNotice,
   className,
 }: DraftRecoveryProps) {
+  const scope=useStorageScope()
+  const local=isLocalStorageScope(scope)
+  const [history,setHistory]=useState<{scope:string;projectId:string;nodeId:string;items:DraftRecord[]}|null>(null)
+  const legacy=local && history?.scope===scope && history.projectId===projectId && history.nodeId===nodeId ? history.items : null
   const [showDiff, setShowDiff] = useState(false)
   const [busy, setBusy] = useState(false)
   // 记住「已经为哪个草稿自动展开过」，避免每次输入都重置作者的手动选择。
@@ -84,7 +89,7 @@ export function DraftRecovery({
     }
   }, [differs, draftKeyId])
 
-  if (!draft && otherTabs.length === 0 && !storageNotice) return null
+  if (!scope || (!draft && otherTabs.length === 0 && !storageNotice && !local)) return null
 
   async function handleDiscard() {
     if (
@@ -95,7 +100,7 @@ export function DraftRecovery({
       return
     }
     setBusy(true)
-    await clearDraft(projectId, nodeId)
+    await clearDraft(scope, projectId, nodeId)
     setBusy(false)
     onDiscarded?.()
   }
@@ -124,6 +129,12 @@ export function DraftRecovery({
     onRecover(record.content)
   }
 
+  async function inspectLegacy() {
+    if (!local || !scope || !window.confirm('旧版草稿未标记账号和服务归属。仅在确认本机该作品旧草稿属于你本人时查看；不会迁移或删除旧草稿。继续？')) return
+    const items=await loadLegacyDrafts(scope,projectId,nodeId)
+    setHistory({scope,projectId,nodeId,items})
+  }
+
   const delta = draft
     ? draft.content.trim().length - (officialContent ?? '').trim().length
     : 0
@@ -140,7 +151,7 @@ export function DraftRecovery({
           aria-hidden="true"
           className="size-3.5 text-warning-foreground"
         />
-        <span className="font-medium text-warning-foreground">发现本地草稿</span>
+        <span className="font-medium text-warning-foreground">{draft || otherTabs.length ? "发现本地草稿" : "本地草稿恢复"}</span>
         {draft ? (
           <>
             <span className="text-muted-foreground">
@@ -225,6 +236,18 @@ export function DraftRecovery({
           afterLabel="本地草稿"
         />
       ) : null}
+
+      {local ? <div className="space-y-1 border-t pt-1.5">
+        <Button size="sm" variant="ghost" className="h-6 px-2 text-[11px]" onClick={()=>void inspectLegacy()}>
+          查看旧版本历史草稿（本机单用户）
+        </Button>
+        {legacy ? legacy.length ? <ul className="space-y-1">{legacy.map(item=>
+          <li key={item.key} className="flex items-center gap-2">
+            <span>{formatTime(item.updatedAt)} · {item.content.length} 字</span>
+            <Button size="sm" variant="outline" onClick={()=>handleRecover(item)}>恢复此旧草稿副本</Button>
+          </li>)}</ul> : <p>当前章节未找到旧版本草稿。</p> : null}
+        <p className="text-[11px] text-muted-foreground">旧记录不会自动归属、迁移或删除。恢复只填到编辑器，确认保存前不覆盖正文。</p>
+      </div> : null}
 
       {otherTabs.length > 0 ? (
         <div className="space-y-1 border-t pt-1.5">

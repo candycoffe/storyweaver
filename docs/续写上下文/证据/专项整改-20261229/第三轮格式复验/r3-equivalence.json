@@ -1,0 +1,19 @@
+{
+  "path": "backend/app/services/ledger_sync.py",
+  "line": 234,
+  "offset": 9021,
+  "size_before": 38763,
+  "size_after": 38759,
+  "delta_bytes_hex": "20202020",
+  "line_endings": "CRLF unchanged",
+  "before_sha256": "A8DC2AB46A49A46D689DD85769CE18E17836C0B6F96110AB453E4E689B7074F6",
+  "after_sha256": "CFF28D74EFA549995967C1450DF9218A4E5D2C2CB2328B95AAA5B31FE7817C60",
+  "raw_ast_equal": false,
+  "docstring_only_ast_difference": true,
+  "after_normalizing_one_docstring_value_ast_equal": true,
+  "tokens_count": 6235,
+  "only_changed_token_type": "STRING docstring",
+  "all_other_token_type_text_positions_equal": true,
+  "compiled_optimized_without_docstrings_bytes_equal": true,
+  "compiled_optimize2_sha256": "8157CBD05136338514050FF4A841AA4100ACBE3D4AA21502B9554878B812124E"
+}

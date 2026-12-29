@@ -22,9 +22,8 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.errors import AppError
 from app.models import AppConfig, Node, NodeSummary, Project, utc_now_iso
-from app.revisions import list_revisions
 from app.schemas import GenerationMeta
-from app.services.ledger_sync import content_hash
+from app.services.ledger_sync import content_hash, lock_manuscript
 
 # 摘要长度分档（方案 §4.5）：按正文长度决定目标字数区间。
 _TIERS: tuple[tuple[int, int, int], ...] = (
@@ -66,7 +65,8 @@ def latest_summary(session: Session, node_id: str) -> NodeSummary | None:
 
 def is_fresh(summary: NodeSummary, node: Node) -> bool:
     """摘要是否仍对应当前正文。"""
-    return summary.status == "active" and summary.source_hash == content_hash(node.content)
+    return (summary.status == "active" and summary.source_hash == content_hash(node.content)
+            and summary.content_generation == node.content_generation)
 
 
 def mark_stale(session: Session, node_id: str) -> int:
@@ -104,7 +104,7 @@ def build_prompt(node: Node, *, low: int, high: int) -> tuple[str, str]:
             "",
             "要求：",
             f"- {low}–{high} 字，一段话，不分点；",
-            "- 只写：谁做了什么、局面变成什么样、留下了什么未解决；",
+            "- 只写正文确证的因果、行动、结果、态度变化与未决事项；创作计划不算事实；",
             "- 不写评价（「精彩」「紧张」）、不写主题总结、不抄原句；",
             "- 不虚构正文里没有的信息；不确定就不写。",
         ]
@@ -144,6 +144,7 @@ def store(
         node_id=node.id,
         revision_id=revision_id,
         source_hash=content_hash(node.content),
+        content_generation=node.content_generation,
         summary=summary,
         source_refs_json=json.dumps(source_refs or [], ensure_ascii=False),
         status="active",
@@ -179,6 +180,7 @@ DAILY_LIMIT_PER_PROJECT = 10
 _executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="summary-refresh")
 _pending_lock = threading.Lock()
 _pending: set[str] = set()
+_dirty: set[str] = set()
 
 
 def quota_key(project_id: str, day: str | None = None) -> str:
@@ -233,6 +235,8 @@ def generate_for_node(
         )
     low, high = target_range(len(body))
     system, user = build_prompt(node, low=low, high=high)
+    identity = (node.id, project.id, node.content_generation, node.content)
+    session.rollback()
     settings = get_settings()
     factory = provider_factory or build_provider
     provider = factory(settings)
@@ -240,7 +244,7 @@ def generate_for_node(
         service = LLMService(
             provider=provider,
             session=session,
-            project_id=project.id,
+            project_id=identity[1],
             max_output_tokens=min(settings.max_output_tokens, 1200),
             deadline=time.monotonic() + settings.ai_request_deadline_seconds,
         )
@@ -256,13 +260,19 @@ def generate_for_node(
             close()
 
     text, warnings = normalize(parsed, low=low, high=high)
-    revisions = list_revisions(session, node.id, limit=1)
+    session.rollback()
+    node = lock_manuscript(session, *identity)
+    project = session.get(Project, identity[1], populate_existing=True)
+    existing = latest_summary(session, node.id)
+    if existing is not None and is_fresh(existing, node):
+        session.commit()
+        return existing, warnings, GenerationMeta(model=result.model, prompt_tokens=result.prompt_tokens, completion_tokens=result.completion_tokens)
     row = store(
         session,
         project,
         node,
         summary=text,
-        revision_id=revisions[0].id if revisions else None,
+        revision_id=None,
     )
     session.commit()
     meta = GenerationMeta(
@@ -286,9 +296,7 @@ def _refresh_once(node_id: str, factory) -> None:
         if existing is None:
             # 不首建：没有摘要说明作者还没点过，后台不该替他花钱。
             return
-        if existing.status == "active" and existing.source_hash == content_hash(
-            node.content
-        ):
+        if is_fresh(existing, node):
             return
         if len((node.content or "").strip()) < MIN_CONTENT_CHARS:
             return
@@ -308,15 +316,24 @@ def schedule_refresh(node_id: str, factory) -> None:
     """
     with _pending_lock:
         if node_id in _pending:
+            _dirty.add(node_id)
             return
         _pending.add(node_id)
 
     def worker() -> None:
-        try:
-            _refresh_once(node_id, factory)
-        finally:
+        while True:
+            try:
+                _refresh_once(node_id, factory)
+            except Exception:
+                with _pending_lock:
+                    _pending.discard(node_id)
+                    _dirty.discard(node_id)
+                raise
             with _pending_lock:
-                _pending.discard(node_id)
+                if node_id not in _dirty:
+                    _pending.discard(node_id)
+                    return
+                _dirty.discard(node_id)
 
     if get_settings().ledger_sync_inline:
         # 测试与本地内联模式：同步跑，避免线程与临时库生命周期竞态。

@@ -18,7 +18,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, Request, Response, status
 from fastapi.responses import StreamingResponse
 from pydantic import ValidationError
-from sqlalchemy import exists, func, select
+from sqlalchemy import exists, func, select, update
 from sqlalchemy.orm import Session, aliased
 
 from app.config import get_settings
@@ -39,6 +39,7 @@ from app.llm.context_pack import (
     render_event_block,
     render_fact_block,
     render_relation_block,
+    select_ledger_evidence,
 )
 from app.llm.direction_patch import (
     build_direction_patch_prompt,
@@ -47,6 +48,8 @@ from app.llm.direction_patch import (
 from app.llm.generation_settings import (
     apply_generation_settings,
     render_generation_settings,
+    render_author_constraints,
+    resolve_generation_settings,
 )
 from app.llm.long_polish import (
     MIN_OUTPUT_RATIO,
@@ -76,6 +79,7 @@ from app.services import (
     outline,
 )
 from app.services.consistency_audit import Conflict, audit_draft
+from app.services.review_state import ReviewState, load_review_state
 from app.services.direction_audit import audit_direction
 from app.services.ledger_patch import (
     LedgerOverlay,
@@ -174,6 +178,13 @@ def _ensure_node_on_active_path(node: Node, active_path: list[Node]) -> None:
         )
 
 
+def _writing_path(session: Session, project: Project, node: Node) -> list[Node]:
+    """已确认过的旧支线按目标取祖先；从未采用的候选仍保留旧门禁。"""
+    if node.status == "candidate":
+        _ensure_node_on_active_path(node, compute_active_path(session, project.id))
+    return compute_path_to_node(session, project, node)
+
+
 def _remove_unselected_ai_siblings(session: Session, node: Node) -> int:
     """选中一个孩子后，清除同父级下未选、无子分支的其他 AI 候选。
 
@@ -263,6 +274,8 @@ def _semantic_check(
     active_path: list[Node],
     text: str,
     mode: str,
+    reuse_success: bool = False,
+    state: ReviewState | None = None,
 ) -> dict[str, Any]:
     """语义体检：模型失败降级为 error，不打断生成。"""
     return content_review.review_once(
@@ -273,6 +286,8 @@ def _semantic_check(
         text=text,
         mode=mode,
         provider_factory=build_provider,
+        reuse_success=reuse_success,
+        state=state,
     ).review
 
 
@@ -358,6 +373,7 @@ def _run_content_pipeline(
         settings=payload.settings,
         overlay=overlay,
         policy=_content_policy(project, node, active_path, payload),
+        use_author_preferences=True,
     )
     base_contract = compile_style_contract(project)
     contract = relax_contract(base_contract, payload.relaxed_rule_ids)
@@ -399,12 +415,13 @@ def _run_content_pipeline(
         meta_box["meta"] = meta
         return text
 
+    state = load_review_state(session, project, node, overlay)
     draft = generate()
     text, audit, conflicts, report = run_gate(
         draft=draft,
         generate=generate,
         check_conflicts=lambda candidate: audit_draft(
-            session, project, node, candidate, active_path, overlay=overlay
+            session, project, node, candidate, active_path, overlay=overlay, state=state
         ),
         check_lint=lambda candidate: audit_text(
             candidate, contract, suppressed_checks=suppressed
@@ -416,6 +433,7 @@ def _run_content_pipeline(
             active_path=active_path,
             text=candidate,
             mode=mode,
+            state=state,
         ),
     )
     meta = meta_box.get("meta")
@@ -529,6 +547,19 @@ def _run_long_polish_pipeline(
     prompt_tokens = 0
     completion_tokens = 0
     model = settings.llm_model
+    # 长文走独立分段链，也必须保留作者本次的指令、方向与硬边界；不注入历史剧情。
+    author_requirements = "\n".join(part for part in (
+        render_author_constraints(resolve_generation_settings(project, payload.settings)),
+        payload.direction or "", payload.instruction or "",
+    ) if part)
+    from app.services.author_preferences import for_writing
+    pref_policy = _content_policy(project, node, active_path, payload)
+    prefs = for_writing(session, project, node, "polish") if (
+        pref_policy.source_allowed("generation_settings")
+        and "author_preferences" not in pref_policy.author_excludes
+    ) else []
+    if prefs:
+        author_requirements += "\n【已确认审美偏好（软参考，本次要求优先）】\n" + "\n".join(item.text for item in prefs)
     for chunk in chunks:
         if ai_cancel.is_cancelled(payload.request_id):
             raise AppError(499, "AI_CANCELLED", "润色已取消", False)
@@ -537,6 +568,7 @@ def _run_long_polish_pipeline(
             relaxed_labels=labels,
             chunk=chunk,
             total=total,
+            author_requirements=author_requirements,
         )
         try:
             text, meta = _generate_text(
@@ -726,10 +758,12 @@ def _content_result(
             )
         if not (report.degraded and text == (node.content or "")):
             _save_generated(session, node, text, payload, base_hash)
+    if context and context.degraded:
+        report.notes.append("部分非必要上下文因预算已筛选，作者要求保留；可展开上下文清单核对。")
     direction = payload.direction
     ledger_patch = payload.ledger_patch
     diff = (
-        describe_patch(session, node.project_id, ledger_patch)
+        describe_patch(session, node.project_id, ledger_patch,node_id=node.id)
         if ledger_patch is not None
         else None
     )
@@ -761,7 +795,7 @@ def _parse_candidate_drafts(
 ) -> tuple[list[CandidateDraft], int]:
     """清洗模型返回的候选：保留合法条目，跳过非法/重复/过短条目。
 
-    候选必须是能支撑 1000 字正文的场景/小章节，因此 summary 至少 80 字、
+    快捷起草允许精简事件链，手动多选保留原有长度要求。
     core（状态变化）至少 5 字；不合格条目计入 skipped，不整批失败。
     """
     raw_candidates = parsed.get("candidates") if isinstance(parsed, dict) else None
@@ -782,7 +816,7 @@ def _parse_candidate_drafts(
         core = (draft.core or "").strip()
         if (
             not title
-            or len(summary) < MIN_CANDIDATE_SUMMARY_CHARS
+            or len(summary) < (25 if count == 1 else MIN_CANDIDATE_SUMMARY_CHARS)
             or len(core) < MIN_CANDIDATE_CORE_CHARS
             or title in titles
         ):
@@ -908,6 +942,7 @@ def create_node(
         summary=payload.summary,
         core=payload.core,
         content=payload.content,
+        content_generation=1 if payload.content else 0,
         writing_mode=payload.writing_mode,
         status="candidate",
         source="human",
@@ -926,6 +961,38 @@ def create_node(
         project.active_node_id = node.id
     session.commit()
     return node_to_read(node)
+
+
+def _quick_write_guard(session: Session, project_id: str) -> None:
+    """先取得 SQLite 写锁，再复查树。等待模型时不持有写锁。"""
+    session.execute(
+        update(Project).where(Project.id == project_id)
+        .values(updated_at=Project.updated_at)
+        .execution_options(synchronize_session=False)
+    )
+
+
+def _quick_conflict() -> AppError:
+    return AppError(409, "QUICK_WRITE_CHANGED", "故事已有变化，请查看现有分支后再选择")
+
+
+def _guard_auto_select(session: Session, node: Node) -> None:
+    _quick_write_guard(session, node.project_id)
+    session.refresh(node)
+    if not node.parent_id:
+        raise _quick_conflict()
+    parent = session.get(Node, node.parent_id, populate_existing=True)
+    project = session.get(Project, node.project_id, populate_existing=True)
+    if (
+        node.status != "candidate" or node.source != "ai"
+        or parent is None or project is None or parent.is_ending
+        or (parent.is_placeholder and project.active_node_id is not None)
+        or (not parent.is_placeholder and project.active_node_id != parent.id)
+        or session.scalar(select(Node.id).where(
+            Node.parent_id == node.parent_id, Node.id != node.id
+        ).limit(1))
+    ):
+        raise _quick_conflict()
 
 
 @router.post("/nodes/{node_id}/candidates:generate", response_model=CandidateListRead)
@@ -949,10 +1016,22 @@ def generate_candidates_for_node(
         if grandparent is not None and grandparent.is_placeholder:
             raise AppError(409, "OPENING_CANDIDATE_INVALID", "请先选中一个开篇候选")
     siblings = session.scalars(select(Node).where(Node.parent_id == parent.id)).all()
+    quick = payload.count == 1
+    if quick and (siblings or project.active_node_id != parent.id or parent.is_ending):
+        raise _quick_conflict()
+    parent_version = (
+        parent.updated_at, parent.content, parent.title, parent.summary, parent.core,
+        parent.is_ending, parent.status,
+    )
     # 父节点可能在当前活动路径之外（从候选继续分支），按它自己的祖先链取上下文。
     path_to_parent = compute_path_to_node(session, project, parent)
     valid_facts, valid_relations, open_events = ledger.collect_valid(
         session, project.id, path_to_parent, parent.id
+    )
+    valid_facts, valid_relations, open_events = select_ledger_evidence(
+        valid_facts, valid_relations, open_events, path_to_parent, parent,
+        hints=" ".join(filter(None, [parent.title, parent.summary, parent.core, payload.instruction])),
+        budget=6000,
     )
     ledger_block = "\n\n".join(
         part
@@ -1009,7 +1088,10 @@ def generate_candidates_for_node(
         recent_chapters=recent_chapters,
         outline_block=outline_block,
     )
-    user = apply_generation_settings(user, session, project, payload.settings)
+    user = apply_generation_settings(
+        user, session, project, payload.settings,
+        allowed_node_ids={item.id for item in path_to_parent},
+    )
 
     settings = get_settings()
     provider = build_provider(settings)
@@ -1032,6 +1114,18 @@ def generate_candidates_for_node(
             close()
 
     drafts, skipped = _parse_candidate_drafts(parsed, payload.count)
+
+    if quick:
+        _quick_write_guard(session, project.id)
+        latest_parent = session.get(Node, node_id, populate_existing=True)
+        session.refresh(project)
+        if latest_parent is None or project.active_node_id != node_id or parent_version != (
+            latest_parent.updated_at, latest_parent.content, latest_parent.title,
+            latest_parent.summary, latest_parent.core, latest_parent.is_ending, latest_parent.status,
+        ):
+            raise _quick_conflict()
+        if session.scalar(select(Node.id).where(Node.parent_id == parent.id).limit(1)):
+            raise _quick_conflict()
 
     child = aliased(Node)
     child_exists = exists(select(child.id).where(child.parent_id == Node.id))
@@ -1141,6 +1235,9 @@ def generate_opening_candidates(
     if root is not None and not root.is_placeholder:
         raise AppError(409, "TREE_EXISTS", "项目已有故事树，请用「生成分支」")
     placeholder = root
+    if payload.count == 1 and placeholder is not None:
+        raise _quick_conflict()
+    opening_basis = (project.title, project.inspiration, project.updated_at)
 
     batch = (
         int(
@@ -1170,7 +1267,9 @@ def generate_opening_candidates(
         instruction=payload.instruction,
         outline_block=opening_block,
     )
-    user = apply_generation_settings(user, session, project, payload.settings)
+    user = apply_generation_settings(
+        user, session, project, payload.settings, allowed_node_ids=set(),
+    )
 
     settings = get_settings()
     provider = build_provider(settings)
@@ -1193,6 +1292,14 @@ def generate_opening_candidates(
             close()
 
     drafts, skipped = _parse_candidate_drafts(parsed, payload.count)
+
+    if payload.count == 1:
+        _quick_write_guard(session, project_id)
+        session.refresh(project)
+        if get_root(session, project_id) is not None or opening_basis != (
+            project.title, project.inspiration, project.updated_at,
+        ):
+            raise _quick_conflict()
 
     if placeholder is None:
         placeholder = Node(
@@ -1283,7 +1390,7 @@ def generate_opening_candidates(
 
 @router.post("/nodes/{node_id}/opening:select", response_model=SelectNodeResult)
 def select_opening_candidate(
-    node_id: str, session: Session = Depends(get_db)
+    node_id: str, session: Session = Depends(get_db), only_candidate: bool = False
 ) -> SelectNodeResult:
     """把选中开篇的内容并入临时根，使其成为正式根，并删除其余候选。
 
@@ -1291,6 +1398,8 @@ def select_opening_candidate(
     同一事务里仍然存在。把内容并入临时根既满足约束，也不丢用户编辑。
     """
     node = _get_node_or_404(session, node_id)
+    if only_candidate:
+        _guard_auto_select(session, node)
     if node.parent_id is None:
         raise AppError(422, "NOT_OPENING_CANDIDATE", "该节点不是开篇候选")
     placeholder = session.get(Node, node.parent_id)
@@ -1303,10 +1412,14 @@ def select_opening_candidate(
     ).all()
     remaining = [item for item in siblings if item.id != node.id]
 
-    placeholder.title = node.title
-    placeholder.summary = node.summary
-    placeholder.core = node.core
-    placeholder.content = node.content
+    from app.services.content_save import ContentSaveCommand, save_content, schedule_background
+    adopted = save_content(session, ContentSaveCommand(
+        node_id=placeholder.id,
+        data={"title": node.title, "summary": node.summary, "core": node.core,
+              "content": node.content},
+        commit=False,
+    ))
+    placeholder = adopted.node
     placeholder.writing_mode = node.writing_mode
     placeholder.is_placeholder = 0
     placeholder.status = "selected"
@@ -1321,6 +1434,7 @@ def select_opening_candidate(
 
     project.active_node_id = placeholder.id
     session.commit()
+    schedule_background(session, adopted)
 
     return SelectNodeResult(
         active_node_id=placeholder.id,
@@ -1358,8 +1472,7 @@ def content_brief(
     project = _get_project_or_404(session, node.project_id)
     contract = compile_style_contract(project)
     has_content = bool((node.content or "").strip())
-    active_path = compute_active_path(session, node.project_id)
-    _ensure_node_on_active_path(node, active_path)
+    active_path = _writing_path(session, project, node)
     meta: GenerationMeta | None = None
     ledger_conflicts = (
         audit_direction(
@@ -1381,9 +1494,14 @@ def content_brief(
             )
         else:
             valid_facts, valid_relations, open_events = ledger.collect_valid(
-                session, project.id, active_path, node.id
+                session, project.id, active_path, node.id, phase="before"
             )
-            # 与正文生成同一套完整台账渲染：推断/知情/计划回收全部保留，不截断。
+            # 方向建议与起草使用相同的证据筛选。后续章节只留给独立的影响检查。
+            prior_ids = {item.id for item in active_path[:active_path.index(node)]}
+            valid_facts, valid_relations, open_events = select_ledger_evidence(
+                valid_facts, valid_relations, open_events, active_path, node,
+                hints=" ".join(filter(None, [node.title, node.summary, node.core, payload.direction])),
+            )
             ledger_block = "\n\n".join(
                 part
                 for part in (
@@ -1404,7 +1522,9 @@ def content_brief(
                 mode="generate",
                 active_path=active_path,
                 ledger_block=ledger_block,
-                settings_block=render_generation_settings(session, project),
+                settings_block=render_generation_settings(
+                    session, project, allowed_node_ids=prior_ids,
+                ),
             )
         if ai_cancel.is_cancelled(payload.request_id):
             raise AppError(499, "AI_CANCELLED", "方向建议已取消", False)
@@ -1524,7 +1644,7 @@ def create_content_direction_patch(
     """
     node = _get_node_or_404(session, node_id)
     project = _get_project_or_404(session, node.project_id)
-    active_path = compute_active_path(session, node.project_id)
+    active_path = _writing_path(session, project, node)
     conflicts = audit_direction(
         session, project, node, payload.direction, active_path
     )
@@ -1535,7 +1655,7 @@ def create_content_direction_patch(
         )
 
     valid_facts, valid_relations, open_events = ledger.collect_valid(
-        session, project.id, active_path, node.id
+        session, project.id, active_path, node.id, phase="before"
     )
     setting_items = session.scalars(
         select(SettingItem).where(SettingItem.project_id == project.id)
@@ -1610,7 +1730,7 @@ def create_content_direction_patch(
             conflicts=_conflict_reads(remaining),
         )
 
-    diff = describe_patch(session, project.id, patch)
+    diff = describe_patch(session, project.id, patch,node_id=node.id)
     return DirectionPatchRead(
         status="ok",
         patch=patch,
@@ -1628,8 +1748,7 @@ def generate_node_content(
     """AI 起草正文；先过台账冲突，再过去 AI 味门禁。"""
     node = _get_node_or_404(session, node_id)
     project = _get_project_or_404(session, node.project_id)
-    active_path = compute_active_path(session, node.project_id)
-    _ensure_node_on_active_path(node, active_path)
+    active_path = _writing_path(session, project, node)
     base_hash = ledger_sync.content_hash(node.content)
     with ai_cancel.track(payload.request_id):
         text, meta, audit, conflicts, report, context, _ = (
@@ -1685,8 +1804,7 @@ async def _content_stream_response(
     if mode == "polish" and not (node.content or "").strip():
         raise AppError(422, "CONTENT_REQUIRED", "正文为空，先写一段再来润色", False)
     project = _get_project_or_404(session, node.project_id)
-    active_path = compute_active_path(session, node.project_id)
-    _ensure_node_on_active_path(node, active_path)
+    active_path = _writing_path(session, project, node)
 
     loop = asyncio.get_running_loop()
     queue: asyncio.Queue[dict[str, Any] | None] = asyncio.Queue()
@@ -1713,8 +1831,7 @@ async def _content_stream_response(
             if current is None or current_project is None:
                 raise AppError(404, "NODE_NOT_FOUND", "节点不存在")
             base_hash = ledger_sync.content_hash(current.content)
-            path = compute_active_path(worker, node.project_id)
-            _ensure_node_on_active_path(current, path)
+            path = _writing_path(worker, current_project, current)
 
             settings = get_settings()
             long_polish = (
@@ -1803,8 +1920,10 @@ async def _content_stream_response(
             worker.close()
             loop.call_soon_threadsafe(queue.put_nowait, None)
 
+    from contextvars import copy_context
+    worker_context = copy_context()
     threading.Thread(
-        target=run_pipeline,
+        target=lambda: worker_context.run(run_pipeline),
         daemon=True,
         name=f"content-stream-{node_id[:8]}",
     ).start()
@@ -1889,8 +2008,7 @@ def polish_node_content(
         raise AppError(422, "CONTENT_REQUIRED", "正文为空，先写一段再来润色", False)
 
     project = _get_project_or_404(session, node.project_id)
-    active_path = compute_active_path(session, node.project_id)
-    _ensure_node_on_active_path(node, active_path)
+    active_path = _writing_path(session, project, node)
     settings = get_settings()
     base_hash = ledger_sync.content_hash(node.content)
     with ai_cancel.track(payload.request_id):
@@ -1948,8 +2066,7 @@ def diagnose_node_content(
     if payload.base_content_hash and payload.base_content_hash != ledger_sync.content_hash(node.content):
         raise AppError(409, "NODE_CONTENT_STALE", "正文已变化，请重新打开最新章节再选择片段")
     project = _get_project_or_404(session, node.project_id)
-    active_path = compute_active_path(session, node.project_id)
-    _ensure_node_on_active_path(node, active_path)
+    active_path = _writing_path(session, project, node)
 
     with ai_cancel.track(payload.request_id):
         result = local_edit.run_local_diagnose(
@@ -2001,8 +2118,7 @@ def local_edit_node_content(
     if payload.base_content_hash and payload.base_content_hash != ledger_sync.content_hash(node.content):
         raise AppError(409, "NODE_CONTENT_STALE", "正文已变化，请重新打开最新章节再选择片段")
     project = _get_project_or_404(session, node.project_id)
-    active_path = compute_active_path(session, node.project_id)
-    _ensure_node_on_active_path(node, active_path)
+    active_path = _writing_path(session, project, node)
 
     with ai_cancel.track(payload.request_id):
         result = local_edit.run_local_edit(
@@ -2065,8 +2181,7 @@ def audit_node_content(
     """对预览里手动编辑后的草稿复检冲突 + lint；不写库。"""
     node = _get_node_or_404(session, node_id)
     project = _get_project_or_404(session, node.project_id)
-    active_path = compute_active_path(session, node.project_id)
-    _ensure_node_on_active_path(node, active_path)
+    active_path = _writing_path(session, project, node)
     contract = compile_style_contract(project)
     audit = audit_text(payload.content, contract)
     overlay = (
@@ -2074,8 +2189,9 @@ def audit_node_content(
         if payload.ledger_patch is not None
         else None
     )
+    state = load_review_state(session, project, node, overlay)
     conflicts = audit_draft(
-        session, project, node, payload.content, active_path, overlay=overlay
+        session, project, node, payload.content, active_path, overlay=overlay, state=state
     )
     semantic = _semantic_check(
         project=project,
@@ -2084,6 +2200,8 @@ def audit_node_content(
         active_path=active_path,
         text=payload.content,
         mode="generate",
+        reuse_success=True,
+        state=state,
     )
     report = build_report(
         audit,
@@ -2208,10 +2326,12 @@ def remove_node(node_id: str, session: Session = Depends(get_db)) -> Response:
 
 @router.post("/nodes/{node_id}/select", response_model=SelectNodeResult)
 def select_current_node(
-    node_id: str, session: Session = Depends(get_db)
+    node_id: str, session: Session = Depends(get_db), only_candidate: bool = False
 ) -> SelectNodeResult:
     """选中节点，切换当前路径；旧路径回到 `branch`。"""
     node = _get_node_or_404(session, node_id)
+    if only_candidate:
+        _guard_auto_select(session, node)
     project = _get_project_or_404(session, node.project_id)
     switched_from, active_path = select_node(session, project, node)
     removed = _remove_unselected_ai_siblings(session, node)

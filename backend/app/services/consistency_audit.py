@@ -25,16 +25,14 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import (
-    CharacterRelation,
-    NarrativeEvent,
-    NarrativeFact,
     Node,
     Project,
     SettingItem,
 )
-from app.path_service import compute_active_path
+from app.path_service import compute_path_to_node
 from app.schemas import load_json, load_json_value
 from app.services import ledger
+from app.services.review_state import AuditFact, ReviewEvent, ReviewRelation, ReviewState, load_review_state
 from app.services.setting_derive import extract_aliases
 
 DEATH_PREDICATES = {"状态", "status", "生死", "存活", "结局", "state"}
@@ -223,9 +221,9 @@ def load_entities(
     session: Session,
     project_id: str,
     *,
-    overlay: "LedgerOverlay | None" = None,
+    scoped_state: ReviewState | None = None,
 ) -> list[Entity]:
-    """从设定卡 + 台账实体名构建词典；overlay 的临时实体一并加入。"""
+    """从设定卡 + 已解析的有效台账构建实体词典。"""
     entities: dict[str, Entity] = {}
     items = session.scalars(
         select(SettingItem).where(SettingItem.project_id == project_id)
@@ -239,7 +237,7 @@ def load_entities(
             setting_id=item.id,
         )
 
-    for fact in ledger.list_facts(session, project_id):
+    for fact in (scoped_state.facts if scoped_state else tuple(AuditFact.from_fact(f) for f in ledger.list_facts(session, project_id))):
         entities.setdefault(
             fact.subject_name,
             Entity(
@@ -248,22 +246,13 @@ def load_entities(
                 setting_id=fact.subject_id,
             ),
         )
-    for relation in ledger.list_relations(session, project_id):
+    for relation in (scoped_state.relations if scoped_state is not None else ledger.list_relations(session, project_id)):
         for name in (relation.a_name, relation.b_name):
             entities.setdefault(name, Entity(name=name, type="character"))
-    for event in ledger.list_events(session, project_id):
+    for event in (scoped_state.events if scoped_state is not None else ledger.list_events(session, project_id)):
         for name in _keyword_list(event.related_json):
             entities.setdefault(name, Entity(name=name, type="unknown"))
 
-    if overlay is not None:
-        for fact in overlay.added_facts:
-            entities.setdefault(
-                fact.subject_name,
-                Entity(name=fact.subject_name, type=fact.subject_type),
-            )
-        for event in overlay.added_events:
-            for name in _keyword_list(event.related_json):
-                entities.setdefault(name, Entity(name=name, type="unknown"))
     return list(entities.values())
 
 
@@ -364,8 +353,8 @@ def _conflict(
     )
 
 
-def _dead_names(facts: list[NarrativeFact]) -> dict[str, NarrativeFact]:
-    names: dict[str, NarrativeFact] = {}
+def _dead_names(facts: tuple[AuditFact, ...]) -> dict[str, AuditFact]:
+    names: dict[str, AuditFact] = {}
     for fact in facts:
         if fact.predicate in DEATH_PREDICATES and _has_any(
             fact.value, DEATH_WORDS
@@ -377,7 +366,7 @@ def _dead_names(facts: list[NarrativeFact]) -> dict[str, NarrativeFact]:
 def _check_dead_characters(
     sentences: list[tuple[int, int, str]],
     entities: list[Entity],
-    valid_facts: list[NarrativeFact],
+    valid_facts: tuple[AuditFact, ...],
 ) -> list[Conflict]:
     dead = _dead_names(valid_facts)
     if not dead:
@@ -469,14 +458,14 @@ ACTIVE_MOVEMENT = (
 def _check_incapacitated(
     sentences: list[tuple[int, int, str]],
     entities: list[Entity],
-    valid_facts: list[NarrativeFact],
+    valid_facts: tuple[AuditFact, ...],
 ) -> list[Conflict]:
     """台账写明某人卧床不起，正文却让他照常行动 → 硬冲突。
 
     只看 status 类事实；且事实里必须出现「卧床/不能动」这类明确措辞——
     「他很虚弱」不算，「他起不来」才算。误报一次，作者就会不再信任这条规则。
     """
-    restricted: dict[str, NarrativeFact] = {}
+    restricted: dict[str, AuditFact] = {}
     for fact in valid_facts:
         if fact.predicate not in INCAPACITATED_PREDICATES:
             continue
@@ -526,15 +515,15 @@ def _check_incapacitated(
 def _check_knowledge(
     sentences: list[tuple[int, int, str]],
     entities: list[Entity],
-    valid_relations: list[CharacterRelation],
+    valid_relations: tuple[ReviewRelation, ...],
 ) -> list[Conflict]:
-    rules: list[tuple[CharacterRelation, str]] = []
+    rules: list[tuple[ReviewRelation, str]] = []
     for relation in valid_relations:
         if not relation.facade or not relation.true_relation:
             continue
         known = load_json(relation.known_by_json) or {}
         for person, knows in known.items():
-            if knows is False:
+            if knows is False or knows in ("partial","部分","部分知情"):
                 rules.append((relation, str(person)))
     if not rules:
         return []
@@ -581,7 +570,7 @@ def _check_knowledge(
 
 def _check_events(
     sentences: list[tuple[int, int, str]],
-    events: list[NarrativeEvent],
+    events: tuple[ReviewEvent, ...],
 ) -> list[Conflict]:
     if not events:
         return []
@@ -646,7 +635,7 @@ def _check_events(
 def _check_location(
     sentences: list[tuple[int, int, str]],
     entities: list[Entity],
-    valid_facts: list[NarrativeFact],
+    valid_facts: tuple[AuditFact, ...],
 ) -> list[Conflict]:
     location_facts = [
         fact for fact in valid_facts if fact.predicate in LOCATION_PREDICATES
@@ -827,6 +816,7 @@ def audit_draft(
     path: list[Node] | None = None,
     *,
     overlay: "LedgerOverlay | None" = None,
+    state: ReviewState | None = None,
 ) -> list[Conflict]:
     """草稿审核：生成后、确认前跑；返回全部冲突。
 
@@ -835,16 +825,9 @@ def audit_draft(
     """
     if not (text or "").strip():
         return []
-    path = path if path is not None else compute_active_path(session, project.id)
-    valid_facts, valid_relations, _ = ledger.collect_valid(
-        session, project.id, path, node.id
-    )
-    all_events = ledger.list_events(session, project.id, include_recovered=True)
-    if overlay is not None:
-        valid_facts = overlay.apply_facts(valid_facts)
-        valid_relations = overlay.apply_relations(valid_relations)
-        all_events = overlay.apply_events(all_events)
-    entities = load_entities(session, project.id, overlay=overlay)
+    state = state or load_review_state(session, project, node, overlay)
+    valid_facts, valid_relations, all_events = state.facts, state.relations, state.events
+    entities = load_entities(session, project.id, scoped_state=state)
     sentences = _sentences(text)
 
     conflicts: list[Conflict] = []
@@ -868,6 +851,7 @@ def audit_ledger_update(
     session: Session,
     project: Project,
     parsed: dict[str, Any],
+    *, node: Node | None = None,
 ) -> list[Conflict]:
     """确认后提取时的台账比对；只报告版本变化，不阻塞写入。
 
@@ -877,6 +861,13 @@ def audit_ledger_update(
     if not isinstance(parsed, dict):
         return []
     conflicts: list[Conflict] = []
+    # 自动抽取必须提供确认目标。无目标的作者全局比对只看明确的全局状态。
+    if node is not None:
+        path = compute_path_to_node(session, project, node)
+        facts, relations, _ = ledger.collect_valid(session, project.id, path, node.id, phase="before")
+    else:
+        facts = [r for r in ledger.list_facts(session, project.id) if r.valid_from_node is None and r.source == "author"]
+        relations = [r for r in ledger.list_relations(session, project.id) if r.valid_from_node is None and r.source == "author"]
 
     for payload in (
         parsed.get("facts") if isinstance(parsed.get("facts"), list) else []
@@ -888,14 +879,7 @@ def audit_ledger_update(
         value = str(payload.get("value") or "").strip()
         if not subject_name or not predicate or not value:
             continue
-        existing = session.scalar(
-            select(NarrativeFact).where(
-                NarrativeFact.project_id == project.id,
-                NarrativeFact.status == "active",
-                NarrativeFact.subject_name == subject_name,
-                NarrativeFact.predicate == predicate,
-            )
-        )
+        existing = next((r for r in facts if r.subject_name == subject_name and r.predicate == predicate), None)
         if existing is not None and existing.value != value:
             conflicts.append(
                 _conflict(
@@ -922,16 +906,7 @@ def audit_ledger_update(
         b_name = str(payload.get("b_name") or "").strip()
         if not a_name or not b_name:
             continue
-        existing = session.scalar(
-            select(CharacterRelation).where(
-                CharacterRelation.project_id == project.id,
-                CharacterRelation.status == "active",
-                (
-                    ((CharacterRelation.a_name == a_name) & (CharacterRelation.b_name == b_name))
-                    | ((CharacterRelation.a_name == b_name) & (CharacterRelation.b_name == a_name))
-                ),
-            )
-        )
+        existing = next((r for r in relations if {r.a_name,r.b_name} == {a_name,b_name}), None)
         if existing is None:
             continue
         new_surface = str(payload.get("surface") or "").strip()

@@ -17,15 +17,17 @@ import json
 from dataclasses import dataclass, field
 from typing import Annotated, Any, Literal, Union
 
-from pydantic import BaseModel, Field, ValidationError, model_validator
+from pydantic import BaseModel, Field, ValidationError, model_validator, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.errors import AppError
-from app.models import AppConfig, CharacterRelation, NarrativeEvent, NarrativeFact, Node, Project, utc_now_iso
+from app.knowledge import KnowledgeState, knowledge_dict, knowledge_label
+from app.models import AppConfig, CharacterRelation, LedgerSyncJob, NarrativeEvent, NarrativeFact, Node, Project, utc_now_iso
 
 PATCH_MAX_OPERATIONS = 5
 PATCH_COMMIT_KEY_PREFIX = "ledger_patch_commit:"
+PATCH_SNAPSHOT_KEY_PREFIX = "ledger_patch_snapshot:"
 
 STATUS_PREDICATES = {"状态", "status", "生死", "存活", "结局", "state"}
 ALIVE_WORDS = ("活着", "存活", "未死", "没死", "生还", "健在", "安然无恙", "复活")
@@ -75,8 +77,14 @@ class SupersedeFactOperation(BaseModel):
 class UpdateKnownByOperation(BaseModel):
     type: Literal["update_known_by"] = "update_known_by"
     relation_id: str = Field(min_length=1, max_length=100)
-    known_by: dict[str, bool] = Field(min_length=1)
+    known_by: dict[str, KnowledgeState] = Field(min_length=1)
     evidence: PatchEvidence
+
+    @field_validator("known_by",mode="before")
+    @classmethod
+    def _normalize_knowledge(cls,value):
+        return knowledge_dict(value)
+
 
 
 class FramingOperation(BaseModel):
@@ -137,6 +145,7 @@ class OverlayFact:
     valid_to_node: str | None = None
     confidence: str = "fact"
     evidence: str | None = None
+    subject_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -167,6 +176,16 @@ class OverlayRelation:
     true_relation: str | None = None
     known_by_json: str | None = None
     facade: int = 0
+    # Keep provenance of the original relation when only its knowledge changes.
+    valid_from_node: str | None = None
+    valid_to_node: str | None = None
+    _resolved_scope: str | None = None
+    _resolved_source: str | None = None
+    _resolved_generation: int | None = None
+    _resolved_hash: str | None = None
+    _resolved_seq: int | None = None
+    _resolved_evidence_start: int | None = None
+    _resolved_evidence_end: int | None = None
 
 
 @dataclass
@@ -177,17 +196,15 @@ class LedgerOverlay:
     added_facts: list[OverlayFact] = field(default_factory=list)
     added_events: list[OverlayEvent] = field(default_factory=list)
     superseded_fact_ids: set[str] = field(default_factory=set)
-    known_by_updates: dict[str, dict[str, bool]] = field(default_factory=dict)
+    known_by_updates: dict[str, dict[str, KnowledgeState]] = field(default_factory=dict)
     framed_notes: list[str] = field(default_factory=list)
     # 给前端 diff 用的可读标签；构建 overlay 时由数据库补全。
     superseded_labels: list[str] = field(default_factory=list)
     known_by_labels: list[str] = field(default_factory=list)
 
     def apply_facts(self, facts: list[Any]) -> list[Any]:
-        kept = [
-            fact for fact in facts if getattr(fact, "id", None) not in self.superseded_fact_ids
-        ]
-        return kept + list(self.added_facts)
+        excluded = self.superseded_fact_ids | {fact.id for fact in self.added_facts}
+        return [fact for fact in facts if fact.id not in excluded] + list(self.added_facts)
 
     def apply_relations(self, relations: list[Any]) -> list[Any]:
         result: list[Any] = []
@@ -205,19 +222,24 @@ class LedgerOverlay:
                     true_relation=relation.true_relation,
                     known_by_json=json.dumps(update, ensure_ascii=False),
                     facade=relation.facade,
+                    valid_from_node=relation.valid_from_node,
+                    valid_to_node=relation.valid_to_node,
+                    _resolved_scope=getattr(relation, "_resolved_scope", None),
+                    _resolved_source=getattr(relation, "_resolved_source", None),
+                    _resolved_generation=getattr(relation, "_resolved_generation", None),
+                    _resolved_hash=getattr(relation, "_resolved_hash", None),
+                    _resolved_seq=getattr(relation, "_resolved_seq", None),
+                    _resolved_evidence_start=getattr(relation, "_resolved_evidence_start", None),
+                    _resolved_evidence_end=getattr(relation, "_resolved_evidence_end", None),
                 )
             )
         return result
 
     def apply_events(self, events: list[Any]) -> list[Any]:
-        added_keys = {(event.kind, event.description) for event in self.added_events}
-        kept = [
-            event
-            for event in events
-            if (getattr(event, "kind", ""), getattr(event, "description", ""))
-            not in added_keys
-        ]
-        return kept + list(self.added_events)
+        # add_event creates a new author entry. Equal description/kind does not
+        # identify the same event; only the temporary operation ID is unique.
+        added_ids = {event.id for event in self.added_events}
+        return [event for event in events if event.id not in added_ids] + list(self.added_events)
 
     def allows(self, rule_id: str, entity: str) -> bool:
         """`allow_conflicts` 命中：rule_id 与实体都相同才放行。"""
@@ -269,16 +291,8 @@ def _string_list(raw: str | None) -> list[str]:
     return [str(item).strip() for item in value if str(item).strip()]
 
 
-def _bool_dict(raw: str | None) -> dict[str, bool]:
-    if not raw:
-        return {}
-    try:
-        value = json.loads(raw)
-    except (TypeError, ValueError):
-        return {}
-    if not isinstance(value, dict):
-        return {}
-    return {str(key): bool(item) for key, item in value.items()}
+def _bool_dict(raw: str | None) -> dict[str, KnowledgeState]:
+    return knowledge_dict(raw)
 
 
 def _fact_label(fact: NarrativeFact) -> str:
@@ -319,12 +333,19 @@ def build_overlay(
     node_id: str | None = None,
 ) -> LedgerOverlay:
     """校验补丁并构造一次性 overlay；非法操作一律 422。"""
+    from app.services import ledger
+    if node_id is None:
+        node_id=project.active_node_id
+    facts,relations,_=ledger.collect_valid(session,project.id,[],node_id,phase="before")
+    visible_facts={row.id:row for row in facts}
+    visible_relations={row.id:row for row in relations}
     overlay = LedgerOverlay(patch=patch)
     operation_index = 0
     for operation in patch.operations:
         operation_index += 1
         _validate_evidence(operation, direction)
         if isinstance(operation, AddEventOperation):
+            ledger._validate_scope(session,project.id,node_id,{"planned_reveal_node":operation.planned_reveal_node})
             overlay.added_events.append(
                 OverlayEvent(
                     id=f"patch-event-{operation_index}",
@@ -360,7 +381,7 @@ def build_overlay(
                 )
             )
         elif isinstance(operation, SupersedeFactOperation):
-            fact = session.get(NarrativeFact, operation.target_fact_id)
+            fact = visible_facts.get(operation.target_fact_id)
             if fact is None or fact.project_id != project.id:
                 raise _invalid(
                     f"supersede_fact 目标不存在：{operation.target_fact_id}"
@@ -376,18 +397,18 @@ def build_overlay(
             overlay.superseded_fact_ids.add(fact.id)
             overlay.superseded_labels.append(_fact_label(fact))
         elif isinstance(operation, UpdateKnownByOperation):
-            relation = session.get(CharacterRelation, operation.relation_id)
+            relation = visible_relations.get(operation.relation_id)
             if relation is None or relation.project_id != project.id:
                 raise _invalid(
                     f"update_known_by 目标关系不存在：{operation.relation_id}"
                 )
-            merged = _bool_dict(relation.known_by_json)
+            merged = dict(overlay.known_by_updates.get(relation.id, _bool_dict(relation.known_by_json)))
             merged.update(
-                {str(key): bool(value) for key, value in operation.known_by.items()}
+                knowledge_dict(operation.known_by)
             )
             overlay.known_by_updates[relation.id] = merged
             known_text = "、".join(
-                f"{name}{'知' if value else '不知'}"
+                f"{name}{knowledge_label(value)}"
                 for name, value in operation.known_by.items()
             )
             overlay.known_by_labels.append(
@@ -416,33 +437,20 @@ def commit_overlay(
         "facts": {"created": 0, "superseded": 0},
         "relations": {"updated": 0},
     }
+    from app.services import ledger
     for fact_id in overlay.superseded_fact_ids:
-        fact = session.get(NarrativeFact, fact_id)
-        if fact is None or fact.project_id != project.id or fact.status != "active":
-            continue
-        fact.status = "superseded"
-        fact.valid_to_node = node.id
-        fact.updated_at = utc_now_iso()
-        counts["facts"]["superseded"] += 1
-    if overlay.superseded_fact_ids:
-        # autoflush=False；先落库，后面的 add_fact 才能查到「已无 active 旧值」。
-        session.flush()
-
+        ledger.resolve_entry(session,project.id,"fact",fact_id,"void",node_id=node.id,source="author")
+        counts["facts"]["superseded"]+=1
     for operation in overlay.patch.operations:
         if isinstance(operation, AddFactOperation):
             _, created, replaced = _write_patch_fact(session, project, node, operation)
             counts["facts"]["created"] += int(created)
             counts["facts"]["superseded"] += int(replaced)
         elif isinstance(operation, UpdateKnownByOperation):
-            relation = session.get(CharacterRelation, operation.relation_id)
-            if relation is None or relation.project_id != project.id:
-                continue
-            merged = _bool_dict(relation.known_by_json)
-            merged.update(
-                {str(key): bool(value) for key, value in operation.known_by.items()}
-            )
-            relation.known_by_json = json.dumps(merged, ensure_ascii=False)
-            relation.updated_at = utc_now_iso()
+            relation,_=ledger._visible_entry(session,project.id,"relation",operation.relation_id,node.id)
+            merged=_bool_dict(relation.known_by_json)
+            merged.update(operation.known_by)
+            ledger.update_entry(session,project.id,"relation",relation.id,{"known_by_json":merged},node_id=node.id,source="author")
             counts["relations"]["updated"] += 1
         elif isinstance(operation, AddEventOperation):
             _, created = _write_patch_event(session, project, node, operation)
@@ -471,7 +479,7 @@ def _write_patch_fact(
             "confidence": operation.confidence,
             "evidence": operation.evidence.ledger_entry,
         },
-        source="model_declared",
+        source="author",
     )
 
 
@@ -496,7 +504,7 @@ def _write_patch_event(
             "planned_reveal_node": operation.planned_reveal_node,
             "evidence": operation.evidence.ledger_entry,
         },
-        source="model_declared",
+        source="author",
     )
 
 
@@ -504,8 +512,15 @@ def describe_patch(
     session: Session,
     project_id: str,
     patch: LedgerPatch,
+    node_id: str | None = None,
 ) -> dict[str, Any]:
-    """把补丁压成前端可读 diff；不写库。"""
+    """把补丁压成前端可读 diff；按明确目标章读取，不写库。"""
+    from app.services import ledger
+    project=session.get(Project,project_id)
+    target=node_id or (project.active_node_id if project else None)
+    facts,relations,_=ledger.collect_valid(session,project_id,[],target,phase="before")
+    facts_by_id={row.id:row for row in facts}
+    relations_by_id={row.id:row for row in relations}
     added_events: list[str] = []
     added_facts: list[str] = []
     superseded_facts: list[str] = []
@@ -521,16 +536,16 @@ def describe_patch(
                 f"新增事实：{operation.subject_name}｜{operation.predicate}：{operation.value}"
             )
         elif isinstance(operation, SupersedeFactOperation):
-            fact = session.get(NarrativeFact, operation.target_fact_id)
+            fact = facts_by_id.get(operation.target_fact_id)
             if fact is not None and fact.project_id == project_id:
                 superseded_facts.append(f"覆盖事实：{_fact_label(fact)}")
             else:
                 superseded_facts.append(f"覆盖事实：{operation.target_fact_id}")
         elif isinstance(operation, UpdateKnownByOperation):
-            relation = session.get(CharacterRelation, operation.relation_id)
+            relation = relations_by_id.get(operation.relation_id)
             if relation is not None and relation.project_id == project_id:
                 known_text = "、".join(
-                    f"{name}{'知' if value else '不知'}"
+                    f"{name}{knowledge_label(value)}"
                     for name, value in operation.known_by.items()
                 )
                 known_by_updates.append(
@@ -614,9 +629,28 @@ def extraction_note_for_patch(patch: LedgerPatch) -> str:
     return "\n".join(lines)
 
 
+def resolve_patch_revoked_facts(
+    session: Session, project: Project, node: Node, patch: LedgerPatch,
+) -> tuple[NarrativeFact, ...]:
+    """Read the exact target on the authorised path, even after adopting its void."""
+    from app.services import ledger
+
+    ids = {op.target_fact_id for op in patch.operations if isinstance(op, SupersedeFactOperation)}
+    if not ids:
+        return ()
+    rows, _, _ = ledger.collect_valid(
+        session, project.id, [], node.id, phase="before", include_inactive=True,
+    )
+    return tuple(row for row in rows if row.id in ids)
+
+
 def filter_extraction_for_patch(
     parsed: dict[str, Any],
     patch: LedgerPatch,
+    *,
+    revoked_facts: tuple[NarrativeFact, ...] = (),
+    apply_temporary_rules: bool = True,
+    apply_durable_rules: bool = True,
 ) -> tuple[dict[str, Any], int]:
     """确认后提取的确定性防误写：补丁解释的出场不写成存活事实。
 
@@ -643,7 +677,7 @@ def filter_extraction_for_patch(
         if isinstance(operation, FramingOperation)
     ]
     patch_facts = {
-        (_norm(operation.subject_name), _norm(operation.predicate)): _norm(operation.value)
+        (operation.subject_type, _norm(operation.subject_name), _norm(operation.predicate)): _norm(operation.value)
         for operation in patch.operations
         if isinstance(operation, AddFactOperation)
     }
@@ -668,13 +702,30 @@ def filter_extraction_for_patch(
             framed = bool(subject) and any(
                 subject in text for text in framing_texts
             )
-            if is_status_fact and is_alive and (
+            if apply_temporary_rules and is_status_fact and is_alive and (
                 subject in related_entities or framed
             ):
                 dropped += 1
                 continue
-            patch_value = patch_facts.get((subject, predicate))
-            if patch_value is not None and patch_value != value:
+            subject_type = item.get("subject_type") or "character"
+            subject_id = _norm(item.get("subject_id"))
+            explicitly_replaced = any(
+                _norm(row.predicate) == predicate and _norm(row.value) == value
+                and row.subject_type == subject_type
+                and (
+                    (subject_id and row.subject_id == subject_id)
+                    or (not subject_id and subject == _norm(row.subject_name))
+                )
+                for row in revoked_facts
+            )
+            # A patch may explicitly re-add the same assertion. Its new author
+            # value is authoritative. An explicit different entity ID is never
+            # collapsed into an unrelated name-only AddFact operation.
+            patch_value = patch_facts.get((subject_type, subject, predicate)) if not subject_id else None
+            if apply_durable_rules and explicitly_replaced and patch_value != value:
+                dropped += 1
+                continue
+            if apply_durable_rules and patch_value is not None and patch_value != value:
                 dropped += 1
                 continue
             kept.append(item)
@@ -746,18 +797,81 @@ def cleanup_orphan_committed_patches(session: Session) -> int:
     """启动补跑时清理节点已不存在的提交标记；返回删除条数。"""
     rows = session.scalars(
         select(AppConfig).where(
-            AppConfig.key.like(f"{PATCH_COMMIT_KEY_PREFIX}%")
+            AppConfig.key.startswith(PATCH_COMMIT_KEY_PREFIX, autoescape=True)
+            | AppConfig.key.startswith(PATCH_SNAPSHOT_KEY_PREFIX, autoescape=True)
         )
     ).all()
     removed = 0
     for row in rows:
-        node_id = row.key[len(PATCH_COMMIT_KEY_PREFIX) :]
+        prefix = PATCH_COMMIT_KEY_PREFIX if row.key.startswith(PATCH_COMMIT_KEY_PREFIX) else PATCH_SNAPSHOT_KEY_PREFIX
+        node_id = row.key[len(prefix) :]
         if not node_id or session.get(Node, node_id) is None:
             session.delete(row)
             removed += 1
     if removed:
         session.flush()
     return removed
+
+
+def load_confirmed_patch_snapshots(session: Session, node_id: str) -> tuple[LedgerPatch, ...]:
+    """Read only adopted patches of this exact current confirmed manuscript."""
+    row = session.get(AppConfig, f"{PATCH_SNAPSHOT_KEY_PREFIX}{node_id}")
+    if row is None:
+        return ()
+    node = session.get(Node, node_id)
+    if node is None:
+        return ()
+    try:
+        payload = json.loads(row.value)
+        digest = hashlib.sha256((node.content or "").encode("utf-8")).hexdigest()
+        if (
+            payload.get("node_id") != node.id
+            or payload.get("project_id") != node.project_id
+            or payload.get("generation") != node.content_generation
+            or payload.get("content_hash") != digest
+        ):
+            return ()
+        models = []
+        for entry in payload["patches"]:
+            model = LedgerPatch.model_validate(entry["patch"])
+            if entry["patch_hash"] != patch_hash(model):
+                raise ValueError("invalid patch digest")
+            models.append(model)
+        return tuple(models)
+    except (AttributeError, KeyError, TypeError, ValueError, ValidationError):
+        # Do not silently apply damaged history to an actual confirmed draft.
+        raise AppError(409, "LEDGER_PATCH_SNAPSHOT_STALE",
+                       "已采用补丁的历史快照无法确认，请核对后重新保存", False)
+
+
+def save_confirmed_patch_snapshot(
+    session: Session, node_id: str, patch: LedgerPatch, digest: str,
+) -> None:
+    """Atomically retain adopted patch sequence independently of pending work."""
+    node = session.get(Node, node_id)
+    if node is None:
+        return  # orphan cleanup/tests; not a confirmed manuscript
+    if digest != patch_hash(patch):
+        raise _invalid("已采用补丁摘要不一致")
+    previous = load_confirmed_patch_snapshots(session, node_id)
+    if digest in {patch_hash(model) for model in previous}:
+        return
+    models = (*previous, patch)
+    payload = {
+        "node_id": node.id, "project_id": node.project_id,
+        "generation": node.content_generation,
+        "content_hash": hashlib.sha256((node.content or "").encode("utf-8")).hexdigest(),
+        "patches": [{"patch_hash": patch_hash(model), "patch": model.model_dump(mode="json", exclude_none=True)}
+                    for model in models],
+    }
+    key = f"{PATCH_SNAPSHOT_KEY_PREFIX}{node_id}"
+    row = session.get(AppConfig, key)
+    value = json.dumps(payload, ensure_ascii=False)
+    if row is None:
+        session.add(AppConfig(key=key, value=value))
+    else:
+        row.value = value
+    session.flush()
 
 
 def save_committed_patch(
@@ -767,12 +881,16 @@ def save_committed_patch(
     digest: str,
 ) -> None:
     """记录「补丁已随正文提交」；供同节点的 ledger:extract 读取。"""
+    save_confirmed_patch_snapshot(session, node_id, patch, digest)
     key = f"{PATCH_COMMIT_KEY_PREFIX}{node_id}"
+    node = session.get(Node, node_id)
     value = json.dumps(
         {
             "patch_hash": digest,
             "patch": patch.model_dump(mode="json", exclude_none=True),
             "committed_at": utc_now_iso(),
+            "generation": node.content_generation if node is not None else None,
+            "content_hash": hashlib.sha256((node.content or "").encode("utf-8")).hexdigest() if node is not None else None,
         },
         ensure_ascii=False,
     )
@@ -783,13 +901,41 @@ def save_committed_patch(
         row.value = value
 
 
-def load_committed_patch(session: Session, node_id: str) -> LedgerPatch | None:
+def load_committed_patch(
+    session: Session, node_id: str, *, require_current_version: bool = False,
+    legacy_job: LedgerSyncJob | None = None,
+) -> LedgerPatch | None:
+    """Read the persisted marker for audit; extraction must require its version."""
     row = session.get(AppConfig, f"{PATCH_COMMIT_KEY_PREFIX}{node_id}")
     if row is None:
         return None
     try:
         payload = json.loads(row.value)
-        return LedgerPatch.model_validate(payload.get("patch"))
+        if require_current_version:
+            node = session.get(Node, node_id)
+            # Unknown legacy provenance is preserved, not silently reused
+            # against another confirmed draft.
+            if node is None:
+                return None
+            digest = hashlib.sha256((node.content or "").encode("utf-8")).hexdigest()
+            if "generation" not in payload and "content_hash" not in payload:
+                # The caller supplies only the latest non-terminal job. A
+                # pre-version marker can be tied to the same confirmed draft
+                # only by exact job provenance; do not guess lost provenance.
+                if (
+                    legacy_job is None
+                    or legacy_job.node_id != node.id
+                    or legacy_job.project_id != node.project_id
+                    or legacy_job.status not in ("pending", "running", "failed", "partial")
+                    or legacy_job.patch_hash != payload.get("patch_hash")
+                    or legacy_job.content_generation != node.content_generation
+                    or legacy_job.content_hash != digest
+                ):
+                    return None
+            elif payload.get("generation") != node.content_generation or payload.get("content_hash") != digest:
+                return None
+        patch = LedgerPatch.model_validate(payload.get("patch"))
+        return patch if payload.get("patch_hash") == patch_hash(patch) else None
     except (AttributeError, TypeError, ValueError, ValidationError):
         return None
 

@@ -341,3 +341,142 @@ def test_plan_replace_true_keeps_locked_shots(client: TestClient) -> None:
     orders = [shot["order_index"] for shot in after]
     assert len(orders) == len(set(orders))
     assert keep["order_index"] == min(orders)
+
+
+def test_replace_preserves_old_shots_if_generation_fails(client: TestClient, monkeypatch) -> None:
+    from app.errors import AppError
+    from app.services import shot_plan_job
+    project_id, node_ids = _project_with_nodes(client, count=1)
+    manual = client.post(f"{PROJECTS_URL}/{project_id}/shots", json={
+        "node_id": node_ids[0], "narration": "保留手工镜", "shot_type": "全景",
+    }).json()
+
+    def fail(**kwargs):
+        raise AppError(502, "TEST_FAKE_FAILURE", "模拟失败")
+    monkeypatch.setattr(shot_plan_job, "_run_batch", fail)
+    job = client.post(f"{PROJECTS_URL}/{project_id}/shots:plan", json={"replace_existing": True}).json()
+    final = client.get(f"/api/v1/shots-jobs/{job['id']}").json()
+    assert final["status"] == "partial", final
+    assert manual["id"] in {item["id"] for item in client.get(f"{PROJECTS_URL}/{project_id}/shots").json()["items"]}
+
+
+def test_replace_preserves_shot_edited_while_model_waits(client: TestClient, session_factory, monkeypatch) -> None:
+    from app.models import Shot
+    from app.services import shot_plan_job
+    project_id, node_ids = _project_with_nodes(client, count=1)
+    manual = client.post(f"{PROJECTS_URL}/{project_id}/shots", json={
+        "node_id": node_ids[0], "narration": "原镜", "shot_type": "全景",
+    }).json()
+    original = shot_plan_job._run_batch
+
+    def edit_then_generate(**kwargs):
+        with session_factory() as session:
+            shot = session.get(Shot, manual["id"])
+            shot.narration = "生成期间手工修改"
+            session.commit()
+        return original(**kwargs)
+
+    monkeypatch.setattr(shot_plan_job, "_run_batch", edit_then_generate)
+    job = client.post(f"{PROJECTS_URL}/{project_id}/shots:plan", json={"replace_existing": True}).json()
+    final = client.get(f"/api/v1/shots-jobs/{job['id']}").json()
+    assert final["status"] == "succeeded", final
+    shots = client.get(f"{PROJECTS_URL}/{project_id}/shots").json()["items"]
+    assert any(item["id"] == manual["id"] and item["narration"] == "生成期间手工修改" for item in shots)
+
+
+def test_repeated_pending_plan_reuses_same_job(client, monkeypatch):
+    from app.services import shot_plan_job
+    project_id, _ = _project_with_nodes(client, count=1)
+    calls = []
+    monkeypatch.setattr(shot_plan_job, "submit_job", lambda job_id, factory: calls.append(job_id))
+    url = f"{PROJECTS_URL}/{project_id}/shots:plan"
+    first = client.post(url,json={})
+    second = client.post(url,json={})
+    assert first.status_code == second.status_code == 202
+    assert first.json()["id"] == second.json()["id"]
+    assert calls == [first.json()["id"]]
+
+
+def _preview(client, project_id, replace=True):
+    url=f"{PROJECTS_URL}/{project_id}/shots:plan"
+    response=client.post(url,json={"preview":True,"replace_existing":replace})
+    assert response.status_code==202,response.text
+    job=client.get(f"/api/v1/shots-jobs/{response.json()['id']}").json()
+    assert job["preview_state"]=="ready",job
+    return job
+
+
+def _preview_action(client, job_id, action):
+    return client.post(f"/api/v1/shots-jobs/{job_id}/preview/{action}")
+
+
+def test_preview_full_path_no_writes_apply_and_undo_preserves_exact_old(client):
+    p,nodes=_project_with_nodes(client,8)
+    url=f"{PROJECTS_URL}/{p}/shots"
+    old=client.post(url,json={"node_id":nodes[0],"narration":"handwritten old"}).json()
+    locked=client.post(url,json={"node_id":nodes[1],"narration":"locked old"}).json()
+    client.post(f"/api/v1/shots/{locked['id']}/lock")
+    before=client.get(url).json()
+    preview=_preview(client,p)
+    assert set(x["node_id"] for x in preview["preview_shots"])==set(nodes)
+    assert all(x["positive_prompt"] for x in preview["preview_shots"])
+    assert client.get(url).json()==before
+    assert _preview(client,p)["id"]==preview["id"]  # Reload/repeat cannot re-charge.
+    result=_preview_action(client,preview['id'],'apply')
+    assert result.status_code==200,result.text
+    adopted=client.get(url).json()
+    assert any(x['id']==locked['id'] for x in adopted['items'])
+    assert all(x['id']!=old['id'] for x in adopted['items'])
+    assert len(adopted['items'])==preview['total_shots']+1
+    assert _preview_action(client,preview['id'],'apply').status_code==200
+    assert client.get(url).json()==adopted
+    undo=_preview_action(client,preview['id'],'undo')
+    assert undo.status_code==200,undo.text
+    assert client.get(url).json()==before
+    assert _preview_action(client,preview['id'],'undo').status_code==200
+
+
+def test_preview_stale_source_and_old_shots_never_overwritten(client):
+    p,nodes=_project_with_nodes(client,1)
+    url=f"{PROJECTS_URL}/{p}/shots"
+    old=client.post(url,json={"node_id":nodes[0],"narration":"before"}).json()
+    preview=_preview(client,p)
+    client.patch(f"/api/v1/shots/{old['id']}",json={"narration":"concurrent same second"})
+    changed=client.get(url).json()
+    assert _preview_action(client,preview['id'],'apply').status_code==409
+    assert client.get(url).json()==changed
+    assert _preview_action(client,preview['id'],'discard').status_code==200
+    next_preview=_preview(client,p,False)
+    client.patch(f"/api/v1/nodes/{nodes[0]}",json={"content":"author changed content"})
+    assert _preview_action(client,next_preview['id'],'apply').status_code==409
+    assert client.get(url).json()==changed
+
+
+def test_preview_undo_rejects_manual_changes(client):
+    p,nodes=_project_with_nodes(client,1)
+    url=f"{PROJECTS_URL}/{p}/shots"
+    preview=_preview(client,p,False)
+    assert _preview_action(client,preview['id'],'apply').status_code==200
+    row=client.get(url).json()['items'][0]
+    client.patch(f"/api/v1/shots/{row['id']}",json={"narration":"author refined shot"})
+    changed=client.get(url).json()
+    assert _preview_action(client,preview['id'],'undo').status_code==409
+    assert client.get(url).json()==changed
+
+
+def test_preview_partial_never_saves_and_discard_cleans_staged(client,monkeypatch):
+    from app.services import shot_plan_job
+    from app.errors import AppError
+    p,_=_project_with_nodes(client,4)
+    original=shot_plan_job._run_batch
+    def partial(**kwargs):
+        if kwargs['start_index']>1:raise AppError(502,'FIXTURE_FAILURE','anonymous second batch')
+        return original(**kwargs)
+    monkeypatch.setattr(shot_plan_job,'_run_batch',partial)
+    response=client.post(f"{PROJECTS_URL}/{p}/shots:plan",json={"preview":True})
+    job=client.get(f"/api/v1/shots-jobs/{response.json()['id']}").json()
+    assert job['status']=='partial' and job['preview_state']=='incomplete' and job['preview_shots']
+    assert client.get(f"{PROJECTS_URL}/{p}/shots").json()['total']==0
+    assert _preview_action(client,job['id'],'apply').status_code==409
+    discarded=_preview_action(client,job['id'],'discard').json()
+    assert discarded['preview_state']=='discarded' and not discarded['preview_shots']

@@ -1,0 +1,16 @@
+E   AttributeError: 'NoneType' object has no attribute 'source_refs'
+FAILED tests/test_context_assembly.py::test_writing_does_not_reveal_future_or_sibling_ledger
+FAILED tests/test_context_assembly.py::test_source_filter_removes_chapters_but_keeps_canon
+FAILED tests/test_context_assembly.py::test_included_blocks_really_appear_in_prompt
+FAILED tests/test_context_assembly.py::test_older_chapter_summaries_enter_context
+FAILED tests/test_context_assembly.py::test_summary_survives_when_full_chapters_are_dropped
+FAILED tests/test_context_assembly.py::test_summary_dropped_last_when_nothing_fits
+FAILED tests/test_context_assembly.py::test_long_story_budget_keeps_recent_text_and_relevant_history
+FAILED tests/test_context_assembly.py::test_context_tasks_use_different_material_and_scope
+FAILED tests/test_context_pack.py::test_context_injects_ledger_and_last_three_chapters
+FAILED tests/test_context_pack.py::test_reveal_context_injects_true_relation
+FAILED tests/test_context_pack.py::test_budget_drops_oldest_chapter_first - A...
+FAILED tests/test_context_pack.py::test_oversized_settings_leave_room_for_adjacent_chapters
+FAILED tests/test_context_pack.py::test_p0_p1_not_counted_in_budget_and_no_overflow
+FAILED tests/test_context_pack.py::test_fit_context_user_refits_rewrite_and_updates_manifest
+14 failed, 45 passed, 1 warning in 6.59s

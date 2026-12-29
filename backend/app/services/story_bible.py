@@ -225,61 +225,49 @@ def record_retcon_versions(
     new_bible: dict[str, str],
 ) -> None:
     """把 retcon 字段写成台账版本：旧事实截止当前节点，新事实从当前节点生效。"""
+    from app.services import ledger
     for field in fields:
-        old_value = old_bible.get(field, "").strip()
-        new_value = new_bible.get(field, "").strip()
-        if old_value == new_value:
+        old_value=old_bible.get(field,"").strip()
+        new_value=new_bible.get(field,"").strip()
+        if old_value==new_value:
             continue
-        subject_name = _story_fact_subject(field)
-        predicate = "设定"
-        active = session.scalar(
-            select(NarrativeFact).where(
-                NarrativeFact.project_id == project.id,
-                NarrativeFact.status == "active",
-                NarrativeFact.subject_type == "world",
-                NarrativeFact.subject_name == subject_name,
-                NarrativeFact.predicate == predicate,
-            )
-        )
-        if active is not None and active.value.strip() == new_value:
+        subject_name=_story_fact_subject(field)
+        payload={"subject_type":"world","subject_name":subject_name,"predicate":"设定","confidence":"fact"}
+        facts,_,_=ledger.collect_valid(session,project.id,[],node.id)
+        active=next((row for row in facts if row.subject_type=="world" and row.subject_name==subject_name and row.predicate=="设定"),None)
+        if active is not None and active.value.strip()==new_value:
             continue
-        if active is not None:
-            active.status = "superseded"
-            active.valid_to_node = node.id
-            active.updated_at = utc_now_iso()
-        elif old_value:
-            # 没有对应台账记录时，把旧值也留成一条已截止的历史版本。
-            session.add(
-                NarrativeFact(
-                    project_id=project.id,
-                    subject_type="world",
-                    subject_name=subject_name,
-                    predicate=predicate,
-                    value=old_value,
-                    valid_from_node=None,
-                    valid_to_node=node.id,
-                    status="superseded",
-                    confidence="fact",
-                    evidence="故事事实旧值（retcon 保留）",
-                    source="author",
-                )
-            )
+        if active is None and old_value:
+            active,_,_=ledger.write_fact(session,project,None,{**payload,"value":old_value,
+                "evidence":"故事事实旧值（retcon 保留）"},source="author")
         if new_value:
-            session.add(
-                NarrativeFact(
-                    project_id=project.id,
-                    subject_type="world",
-                    subject_name=subject_name,
-                    predicate=predicate,
-                    value=new_value,
-                    valid_from_node=node.id,
-                    valid_to_node=None,
-                    status="active",
-                    confidence="fact",
-                    evidence="故事事实重设（retcon），只从当前节点起生效",
-                    source="author",
-                )
-            )
+            ledger.write_fact(session,project,node,{**payload,"value":new_value,
+                "evidence":"故事事实重设（retcon），只从当前节点起生效"},source="author")
+        elif active is not None:
+            ledger.resolve_entry(session,project.id,"fact",active.id,"void",node_id=node.id,source="author")
+
+
+def scoped_story_bible(session: Session, project: Project, node: Node, *, phase: str = "before", resolved_facts=None) -> dict[str,str]:
+    """Resolve retcon-backed project fields against the requested branch.
+
+    The project JSON remains the author's current editor value, not a
+    historical truth source after a forward-only retcon.
+    """
+    from app.services import ledger
+    bible=normalize_story_bible(load_json(project.story_bible_json) or {})
+    field_by_subject={_story_fact_subject(field):field for field in STORY_BIBLE_FIELDS}
+    registry=set(session.scalars(select(NarrativeFact.subject_name).where(
+        NarrativeFact.project_id==project.id,NarrativeFact.subject_type=="world",
+        NarrativeFact.subject_name.in_(field_by_subject),NarrativeFact.predicate=="设定")))
+    if not registry: return bible
+    facts=resolved_facts
+    if facts is None: facts,_,_=ledger.collect_valid(session,project.id,[],node.id,phase=phase)
+    values={row.subject_name:row.value for row in facts if row.subject_type=="world" and row.predicate=="设定"}
+    for name in registry:
+        field=field_by_subject[name]
+        if name in values: bible[field]=values[name]
+        else: bible.pop(field,None)
+    return bible
 
 
 def apply_story_bible_meta(

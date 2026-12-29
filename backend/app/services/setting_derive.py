@@ -219,7 +219,7 @@ def _sources(
 
 
 def derive_candidates(
-    session: Session, project: Project
+    session: Session, project: Project, *, path_ids: set[str] | None = None,
 ) -> tuple[list[SettingCandidate], SettingCandidateStats]:
     """从台账推导建卡候选。不调模型、不写库，结果确定。"""
     buckets: dict[str, _Bucket] = {}
@@ -227,8 +227,37 @@ def derive_candidates(
     def bucket_for(name: str) -> _Bucket:
         return buckets.setdefault(normalize_name(name), _Bucket())
 
+    from app.path_service import compute_active_path, compute_path_to_node
+    if path_ids is None:
+        path=compute_active_path(session,project.id)
+    elif path_ids:
+        possible=[n for n in _project_nodes(session,project.id) if n.id in path_ids]
+        parents={n.parent_id for n in possible}
+        leaves=[n for n in possible if n.id not in parents]
+        if len(leaves)!=1:
+            from app.errors import AppError
+            raise AppError(422,"INVALID_TREE","无法确定台账目标分支")
+        path=compute_path_to_node(session,project,leaves[0])
+        if not path_ids.issubset({n.id for n in path}):
+            from app.errors import AppError
+            raise AppError(422,"INVALID_TREE","台账路径不一致")
+    else:
+        path=[]
+    facts,relations,events=ledger.collect_valid(session,project.id,path,path[-1].id if path else None,include_recovered=True)
+    if path_ids is None:
+        nodes=_project_nodes(session,project.id)
+        parents={n.parent_id for n in nodes}
+        selected_ids={n.id for n in path}
+        for leaf in sorted((n for n in nodes if n.id not in parents and n.id not in selected_ids),key=lambda n:n.id):
+            others=ledger.collect_valid(session,project.id,[],leaf.id,include_recovered=True)
+            for selected, candidates in zip((facts,relations,events),others):
+                ids={row.id for row in selected}
+                selected.extend(row for row in candidates if row.id not in ids)
+
     # ① 事实：唯一能提供类型与有效计数的来源。
-    for fact in ledger.list_facts(session, project.id):
+    for fact in facts:
+        if path_ids is not None and fact.valid_from_node is not None and fact.valid_from_node not in path_ids:
+            continue
         if not (fact.subject_name or "").strip():
             continue
         bucket = bucket_for(fact.subject_name)
@@ -237,7 +266,9 @@ def derive_candidates(
         bucket.type_votes[fact.subject_type] += 1
 
     # ② 关系：只补人物，两端一定都是人物。
-    for relation in ledger.list_relations(session, project.id):
+    for relation in relations:
+        if path_ids is not None and relation.valid_from_node is not None and relation.valid_from_node not in path_ids:
+            continue
         for name in (relation.a_name, relation.b_name):
             if not (name or "").strip():
                 continue
@@ -248,7 +279,9 @@ def derive_candidates(
 
     # ③ 事件：只加计数、不投票。`related_json` 是纯名字数组，
     #    没有类型；给它投票会让「雨夜归店」这类事件里的地点被投成人物。
-    for event in ledger.list_events(session, project.id):
+    for event in events:
+        if path_ids is not None and event.planted_node is not None and event.planted_node not in path_ids:
+            continue
         for name in _string_list(event.related_json):
             if not name.strip():
                 continue

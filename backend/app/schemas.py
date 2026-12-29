@@ -25,6 +25,7 @@ from app.models import (
     Shot,
 )
 from app.services.ledger_patch import LedgerPatch
+from app.knowledge import KnowledgeState, knowledge_dict
 
 WritingMode = Literal["ai", "human", "polish"]
 NodeStatus = Literal["candidate", "selected", "branch"]
@@ -283,6 +284,7 @@ class ProjectRead(BaseModel):
     guidance: str = ""
     created_at: str
     updated_at: str
+    revision: str | None = None
 
 
 class ProjectListItem(ProjectRead):
@@ -460,6 +462,7 @@ class OutlineItemInput(BaseModel):
 
 class OutlineSaveRequest(BaseModel):
     items: list[OutlineItemInput] = Field(max_length=60)
+    base_version: str | None = Field(default=None, max_length=64)
 
 
 class OutlineNodeRef(BaseModel):
@@ -486,6 +489,7 @@ class OutlineList(BaseModel):
     items: list[OutlineItemRead]
     total: int
     active_path: list[str] = Field(default_factory=list)
+    revision: str | None = None
 
 
 
@@ -657,7 +661,7 @@ class StorylineRelationRead(BaseModel):
     surface: str = ""
     true_relation: str = ""
     facade: bool = False
-    known_by: dict[str, bool] = Field(default_factory=dict)
+    known_by: dict[str, KnowledgeState] = Field(default_factory=dict)
     valid_from_node: str | None = None
     valid_from_index: int | None = None
     on_path: bool = True
@@ -1237,11 +1241,37 @@ class AttachmentCleanupRead(BaseModel):
 class SettingGenerateRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
     settings: GenerationSettings | None = None
+    preview: bool = False
 
 
 class SettingGenerateRead(BaseModel):
     item: SettingItemRead
     meta: GenerationMeta
+    preview: bool = False
+    base_item: SettingItemRead | None = None
+    base_fingerprint: str | None = None
+
+
+class SettingAIFields(BaseModel):
+    description: str | None = None
+    appearance: str | None = None
+    outfit: str | None = None
+    three_view_prompt: str | None = None
+    traits: dict[str, Any] | None = None
+    view_prompts: dict[str, Any] | None = None
+    tags: list[str] | None = None
+
+
+class SettingApplyRequest(BaseModel):
+    base_fingerprint: str = Field(min_length=64, max_length=64)
+    fields: SettingAIFields
+    undo: bool = False
+
+
+class SettingApplyRead(BaseModel):
+    item: SettingItemRead
+    fingerprint: str
+    previous_fields: SettingAIFields
 
 
 class SettingCandidateSources(BaseModel):
@@ -1385,6 +1415,7 @@ class ShotPlanRequest(BaseModel):
     """后台拆镜入参。"""
 
     replace_existing: bool = True
+    preview: bool = False
     mode: ShotGenerateMode = "handoff"
     instruction: str | None = Field(default=None, max_length=500)
     # 给默认值，前端不必关心这个数字；只在特殊场景（如小批量试跑）才传。
@@ -1409,6 +1440,9 @@ class ShotPlanJobRead(BaseModel):
     heartbeat_at: str | None = None
     created_at: str
     finished_at: str | None = None
+    preview_state: str | None = None
+    preview_shots: list[dict[str, Any]] = Field(default_factory=list)
+    replace_existing: bool = True
 
 
 class ShotRead(BaseModel):
@@ -1440,6 +1474,7 @@ class ShotRead(BaseModel):
     checks: ShotChecks | None = None
     reference_bindings: list[ReferenceBinding] = Field(default_factory=list)
     approved_at: str | None = None
+    narration_revision: str | None = None
     created_at: str
     updated_at: str
 
@@ -1517,6 +1552,12 @@ class ShotGenerateRead(BaseModel):
 class NarrationRewriteRequest(BaseModel):
     instruction: str | None = Field(default=None, max_length=500)
     settings: GenerationSettings | None = None
+    preview: bool = False
+
+
+class NarrationApplyRequest(BaseModel):
+    base_revision: str = Field(min_length=64,max_length=64)
+    narration: str | None = Field(default=None,max_length=12000)
 
 
 class ShotPromptRequest(BaseModel):
@@ -1661,6 +1702,12 @@ def dump_json_value(value: Any) -> str | None:
     return json.dumps(value, ensure_ascii=False)
 
 
+def project_revision(project: Project) -> str:
+    """全行内容指纹，避免秒级时间戳无法区分并发变更。"""
+    values = {col.name: getattr(project, col.name) for col in Project.__table__.columns}
+    return hashlib.sha256(json.dumps(values, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+
+
 def project_to_read(project: Project) -> ProjectRead:
     return ProjectRead(
         id=project.id,
@@ -1679,6 +1726,7 @@ def project_to_read(project: Project) -> ProjectRead:
         guidance=project.guidance or "",
         created_at=project.created_at,
         updated_at=project.updated_at,
+        revision=project_revision(project),
     )
 
 
@@ -1817,9 +1865,9 @@ class NodeEndingUpdate(BaseModel):
 
 
 class CandidateGenerateRequest(BaseModel):
-    """生成候选分支（设计说明 3.2 / 5.6）：一次 3–5 个。"""
+    """1 为无覆盖的直接创作，3–5 为手动选择候选。"""
 
-    count: int = Field(default=3, ge=3, le=5)
+    count: Literal[1, 3, 4, 5] = 3
     instruction: str | None = Field(default=None, max_length=500)
     settings: GenerationSettings | None = None
 
@@ -2331,7 +2379,7 @@ class LedgerRelationRead(BaseModel):
     b_name: str
     surface: str | None
     true_relation: str | None
-    known_by: dict[str, bool]
+    known_by: dict[str, KnowledgeState]
     facade: bool
     evidence: str | None
     valid_from_node: str | None
@@ -2361,11 +2409,20 @@ class LedgerEventRead(BaseModel):
     updated_at: str
 
 
+class LedgerPendingReviewRead(BaseModel):
+    id: str
+    kind: LedgerKind
+    reason: str
+    summary: str
+    can_confirm: bool
+
+
 class LedgerRead(BaseModel):
     node_id: str | None = None
     facts: list[LedgerFactRead] = Field(default_factory=list)
     relations: list[LedgerRelationRead] = Field(default_factory=list)
     events: list[LedgerEventRead] = Field(default_factory=list)
+    pending_review: list[LedgerPendingReviewRead] = Field(default_factory=list)
 
 
 class LedgerExtractRequest(BaseModel):
@@ -2403,11 +2460,8 @@ class LedgerResolveRequest(BaseModel):
     reason: str | None = Field(default=None, max_length=500)
 
 
-def _bool_dict(raw: str | None) -> dict[str, bool]:
-    value = load_json_value(raw)
-    if not isinstance(value, dict):
-        return {}
-    return {str(key): bool(item) for key, item in value.items()}
+def _bool_dict(raw: str | None) -> dict[str, KnowledgeState]:
+    return knowledge_dict(raw)
 
 
 def _string_list(raw: str | None) -> list[str]:

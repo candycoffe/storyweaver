@@ -132,6 +132,13 @@ def test_storyline_does_not_leak_other_branch(
     assert "只在右分支的人" not in on_path_subjects
     # 筛选维度也不能串线：岔路上的名字不该出现在角色清单里。
     assert "只在右分支的人" not in body["characters"], body["characters"]
+    specific_left=client.get(PROJECTS_URL+"/"+project_id+"/storyline",params={"node_id":left["id"]}).json()
+    specific_right=client.get(PROJECTS_URL+"/"+project_id+"/storyline",params={"node_id":right["id"]}).json()
+    assert "只在右分支的人" not in {x["subject_name"] for x in specific_left["facts"]}
+    assert specific_right["path"][-1]["id"]==right["id"]
+    assert "只在右分支的人" in specific_right["characters"]
+    assert all(x["on_path"] for x in specific_right["facts"])
+
 
 
 def test_storyline_fact_carries_source_node(

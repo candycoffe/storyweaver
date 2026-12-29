@@ -114,11 +114,15 @@ def test_long_polish_uses_multiple_chunks(
 
     monkeypatch.setattr(tree_router, "_generate_text", fake_generate_text)
     response = client.post(
-        f"{NODES_URL}/{node['id']}/content:polish", json={"preview": True}
+        f"{NODES_URL}/{node['id']}/content:polish", json={
+            "preview": True, "instruction": "把长句改为短句",
+            "settings": {"constraints": "保持叙事视角"},
+        }
     )
     assert response.status_code == 200, response.text
     body = response.json()
     assert len(calls) >= 3
+    assert all("把长句改为短句" in call["user"] and "保持叙事视角" in call["user"] for call in calls)
     assert all("【文风合同】" in call["system"] for call in calls)
     assert all("【本段正文】" in call["user"] for call in calls)
     assert all("不得压缩" in call["user"] for call in calls)

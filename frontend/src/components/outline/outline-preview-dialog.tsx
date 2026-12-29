@@ -21,6 +21,9 @@ interface OutlinePreviewDialogProps {
   warnings: string[]
   /** 只把勾选并编辑后的条目回填草稿；由调用方关闭弹窗。 */
   onApply: (selected: OutlineGeneratedItem[]) => void
+  onSave?: (selected: OutlineGeneratedItem[]) => void
+  saving?: boolean
+  error?: string | null
 }
 
 /**
@@ -33,7 +36,7 @@ export function OutlinePreviewDialog({
   current,
   items,
   warnings,
-  onApply,
+  onApply, onSave, saving, error,
 }: OutlinePreviewDialogProps) {
   if (!open) {
     return null
@@ -45,6 +48,9 @@ export function OutlinePreviewDialog({
       items={items}
       warnings={warnings}
       onApply={onApply}
+      onSave={onSave}
+      saving={saving}
+      error={error}
     />
   )
 }
@@ -55,6 +61,9 @@ interface PreviewSessionProps {
   items: OutlineGeneratedItem[]
   warnings: string[]
   onApply: (selected: OutlineGeneratedItem[]) => void
+  onSave?: (selected: OutlineGeneratedItem[]) => void
+  saving?: boolean
+  error?: string | null
 }
 
 /** 单次打开期间的预览：编辑值、勾选状态随弹窗卸载自然清空。 */
@@ -63,7 +72,7 @@ function PreviewSession({
   current,
   items,
   warnings,
-  onApply,
+  onApply, onSave, saving = false, error,
 }: PreviewSessionProps) {
   const initialTexts = items.map((item) => item.text)
   const [edited, setEdited] = useState<string[]>(() => [...initialTexts])
@@ -77,21 +86,22 @@ function PreviewSession({
     setSelected(items.map(() => checked))
   }
 
-  function applySelected() {
+  function applySelected(save = false) {
     const chosen = items.flatMap((item, index) =>
       selected[index]
         ? [{ ...item, text: (edited[index] ?? '').trim() }]
         : [],
     )
-    onApply(chosen)
+    if (save && onSave) onSave(chosen)
+    else onApply(chosen)
   }
 
   return (
     <Dialog
       open
-      onOpenChange={onOpenChange}
+      onOpenChange={(open) => { if (!saving) onOpenChange(open) }}
       title="AI 生成大纲"
-      description="左：当前大纲；右：AI 新大纲。勾选要采用的条目；应用后回填草稿，保存后才落库。"
+      description="勾选并编辑要采用的条目，可直接保存，也可先回到编辑页调整。"
       className="max-w-5xl"
     >
       <div className="space-y-3">
@@ -204,16 +214,19 @@ function PreviewSession({
         </div>
 
         <div className="flex flex-wrap justify-end gap-2">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+          {error ? <p role="alert" className="w-full text-sm text-destructive">{error}</p> : null}
+          <Button type="button" disabled={saving} variant="outline" onClick={() => onOpenChange(false)}>
             取消
           </Button>
           <Button
             type="button"
-            disabled={selectedCount === 0}
-            onClick={applySelected}
+            variant={onSave ? 'outline' : 'default'}
+            disabled={selectedCount === 0 || saving}
+            onClick={() => applySelected()}
           >
             应用所选（{selectedCount}/{items.length}）
           </Button>
+          {onSave ? <Button type="button" disabled={selectedCount === 0 || saving} onClick={() => applySelected(true)}>{saving ? '保存中…' : '采用并保存'}</Button> : null}
         </div>
       </div>
     </Dialog>

@@ -1,0 +1,8 @@
+warning: in the working copy of 'backend/app/agent/tools.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/llm/context.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/llm/generation_settings.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/llm/style_contract.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/openapi.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/api/schema.d.ts', LF will be replaced by CRLF the next time Git touches it
+
+exit=0

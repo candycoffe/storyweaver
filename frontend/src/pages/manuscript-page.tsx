@@ -1,3 +1,4 @@
+import { useStorageScope } from '@/api/auth'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   FileText,
@@ -31,9 +32,13 @@ import type {
 } from '@/api/types'
 import { HelpButton } from '@/components/help/help-button'
 import { AiContentPreviewDialog } from '@/components/generation/ai-content-preview-dialog'
+import {AuthorPreferencesDialog} from '@/components/generation/author-preference-dialog'
+import {LiteraryReviewDialog} from '@/components/manuscript/literary-review-dialog'
+import {GenerationUsageDialog} from '@/components/generation/generation-usage-dialog'
 import { PatchNotAppliedDialog } from '@/components/generation/patch-not-applied-dialog'
 import { SaveConflict } from '@/components/tree/save-conflict'
 import { DraftRecovery } from '@/components/tree/draft-recovery'
+import { QuickChapter } from '@/components/tree/quick-chapter'
 import { ImpactReview } from '@/components/manuscript/impact-review'
 import { checkImpact } from '@/lib/chapter-impact'
 import { ReferencePanel } from '@/components/manuscript/reference-panel'
@@ -55,6 +60,8 @@ import {
 import { UNSYNCED_LABELS, findNodeJob } from '@/lib/ledger-sync'
 import { useChapterNavigation } from '@/lib/use-chapter-navigation'
 import { useNodeDraft } from '@/lib/use-node-draft'
+import { currentTabSessionId, loadDraft } from '@/lib/draft-store'
+import { readWritingResume, writeWritingResume } from '@/lib/writing-resume'
 import { countCharacters } from '@/lib/word-count'
 import { cn } from '@/lib/utils'
 
@@ -67,7 +74,7 @@ type PendingIntent =
 /** 正文页：左目录 + 右全篇正文；默认阅读态，单章编辑，手动保存（设计说明 2.x）。 */
 export function ManuscriptPage() {
   const { projectId = '' } = useParams()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const focusNodeId = searchParams.get('node')
   const treeQuery = useStoryTree(projectId)
   const updateNode = useUpdateNode(projectId)
@@ -86,6 +93,17 @@ export function ManuscriptPage() {
   const [reviewId, setReviewId] = useState<string | null>(null)
   const [impact, setImpact] = useState<{ id: string; count: number } | null>(null)
   const [aiSession, setAiSession] = useState(0)
+  const [preferencesOpen,setPreferencesOpen]=useState(false)
+  const [literaryNodeId,setLiteraryNodeId]=useState<string|null>(null)
+  const [usageOpen,setUsageOpen]=useState(false)
+  const [quickParent, setQuickParent] = useState<StoryNode | null>(null)
+  const [quickExisting, setQuickExisting] = useState<StoryNode | null>(null)
+  const [quickCandidate, setQuickCandidate] = useState<string | null>(null)
+  const storageScope=useStorageScope()
+  const resumeIdentity=projectId+'|'+(storageScope??'')
+  const [resume, setResume] = useState(() => readWritingResume(storageScope,projectId))
+  const [resumeReady, setResumeReady] = useState(false)
+  const resumeProjectRef = useRef(resumeIdentity)
   // AI 预览应用的台账补丁：只随本章草稿保存提交，取消编辑/放弃草稿即丢弃。
   const [appliedPatch, setAppliedPatch] = useState<{
     nodeId: string
@@ -168,10 +186,46 @@ export function ManuscriptPage() {
       dirty && currentLocation.pathname !== nextLocation.pathname,
   )
 
+  // 路由参数优先；落在旧分支的已记录位置不可复用，回到当前路径末章。
+  const previousTarget = focusNodeId ?? resume?.nodeId ?? null
+  const target = previousTarget && pathNodes.some(n => n.id === previousTarget) ? previousTarget
+    : previousTarget && pathNodes.length ? pathNodes.at(-1)!.id : null
   const { activeChapterId, scrollToChapter, contentsRef } = useChapterNavigation(
-    pathNodes.map((node) => node.id).join('|'),
-    focusNodeId,
+    pathNodes.map((node) => node.id).join('|'), target,
   )
+
+  useEffect(() => {
+    if (resumeProjectRef.current !== resumeIdentity) {
+      resumeProjectRef.current = resumeIdentity
+      setResume(readWritingResume(storageScope,projectId))
+      setResumeReady(false)
+      return
+    }
+    if (!storageScope || !treeQuery.isSuccess || resumeReady) return
+    let cancelled = false
+    const restore = async () => {
+      const node = resume?.mode === 'edit' && (!focusNodeId || focusNodeId === resume.nodeId)
+        ? pathNodes.find(item => item.id === resume.nodeId) : undefined
+      if (node) {
+        const saved = await loadDraft(storageScope, projectId, node.id, currentTabSessionId())
+        if (cancelled) return
+        setEditingNode(node)
+        // 同标签页、同服务端基线才自动恢复；旧版与其他标签页交给现有恢复提示。
+        setDraft(saved?.baseContentHash === node.content_hash ? saved.content : (node.content ?? ''))
+        setToastMessage(saved?.baseContentHash === node.content_hash ? '已恢复上次编辑的本地草稿' : '已恢复上次编辑位置')
+      }
+      if (!cancelled) setResumeReady(true)
+    }
+    void restore()
+    return () => { cancelled = true }
+    // 这里只恢复一次，服务端刷新不能强制重开编辑器。
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [treeQuery.isSuccess, projectId, resumeReady,resumeIdentity,storageScope])
+
+  useEffect(() => {
+    if (!resumeReady || !activeChapterId) return
+    writeWritingResume(storageScope,projectId, editingId ?? activeChapterId, editingId ? 'edit' : 'read')
+  }, [resumeReady, projectId, editingId, activeChapterId,storageScope])
 
   useEffect(() => {
     if (!dirty) {
@@ -289,6 +343,7 @@ export function ManuscriptPage() {
     if (syncFailure && syncFailure.nodeId !== nodeId) {
       setSyncFailure(null)
     }
+    setSearchParams(current => { const next = new URLSearchParams(current); next.set('node', nodeId); return next }, {replace:true})
     window.requestAnimationFrame(() => scrollToChapter(nodeId))
   }
 
@@ -315,6 +370,7 @@ export function ManuscriptPage() {
       openAi(intent.nodeId)
     } else if (intent.kind === 'scroll') {
       // 先让旧章退出编辑，避免按编辑器展开时的高度定位下一章。
+      setSearchParams(current => { const next = new URLSearchParams(current); next.set('node', intent.nodeId); return next }, {replace:true})
       window.requestAnimationFrame(() => scrollToChapter(intent.nodeId))
     } else {
       stopEditing()
@@ -561,6 +617,12 @@ export function ManuscriptPage() {
   }
 
   const isEmpty = pathNodes.length === 0
+  const lastChapter = pathNodes.at(-1)
+  const leaves = lastChapter ? nodes.filter((item) => item.parent_id === lastChapter.id) : []
+  const canContinue = Boolean(lastChapter?.content?.trim() && !lastChapter.is_ending &&
+    lastChapter.id === treeQuery.data?.active_node_id && !leaves.length)
+  const canRetry = Boolean(lastChapter && !lastChapter.content?.trim() && lastChapter.id === treeQuery.data?.active_node_id)
+  const retryCandidate = lastChapter?.content?.trim() && leaves.length === 1 && leaves[0].status === 'candidate' && leaves[0].source === 'ai' ? leaves[0] : null
   const syncJobs = syncJobsQuery.data?.jobs ?? []
   const focus = focusPrefs.focus
   // 参考栏的落点：优先正在编辑的章；保存后编辑态会退出，此时退到
@@ -1064,6 +1126,41 @@ export function ManuscriptPage() {
         </div>
       )}
 
+      {!isEmpty && !editingId ? (
+        <div className="flex flex-wrap justify-center gap-2 rounded-lg border bg-card p-3">
+          {canRetry && lastChapter ? <Button type="button" onClick={() => setQuickExisting(lastChapter)}>
+            <Sparkles aria-hidden="true" /> 继续试写本章
+          </Button> : null}
+          {retryCandidate && lastChapter ? <Button type="button" variant="outline" onClick={() => { setQuickCandidate(retryCandidate.id); setQuickParent(lastChapter) }}>
+            继续试写已有方向
+          </Button> : null}
+          {canContinue && lastChapter ? <Button type="button" onClick={() => setQuickParent(lastChapter)}>
+            <Sparkles aria-hidden="true" /> 接着写
+          </Button> : null}
+          {pathNodes.some((item) => item.content?.trim()) ? <Button asChild variant="outline">
+            <Link to={`/projects/${projectId}/shots`}>制作分镜</Link>
+          </Button> : null}
+        </div>
+      ) : null}
+      {!isEmpty ? <details className="rounded-lg border p-3 text-sm">
+        <summary className="cursor-pointer text-muted-foreground">作者工具 · 偏好、文学审稿、生成记录</summary>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={()=>setPreferencesOpen(true)}>作者偏好</Button>
+          <Button size="sm" variant="outline" disabled={Boolean(editingId) || !referenceNode?.content?.trim()} onClick={()=>setLiteraryNodeId(referenceNode?.id??null)}>文学审稿</Button>
+          <Button size="sm" variant="outline" onClick={()=>setUsageOpen(true)}>生成记录</Button>
+        </div>
+      </details> : null}
+      {quickParent || quickExisting ? <QuickChapter projectId={projectId} parent={quickParent}
+        existingNode={quickExisting ?? undefined} candidateId={quickCandidate ?? undefined}
+        onClose={() => {setQuickParent(null); setQuickExisting(null); setQuickCandidate(null)}}
+        onSaved={(node) => {
+          setQuickParent(null)
+          setQuickExisting(null)
+          setQuickCandidate(null)
+          void treeQuery.refetch().then(() => window.requestAnimationFrame(() => scrollToChapter(node.id)))
+        }}
+      /> : null}
+
       {/* 窄屏参考栏走抽屉：方案验收要求「窄屏可切换为抽屉模式」。 */}
       {showReference ? (
         <div className="lg:hidden">
@@ -1135,6 +1232,15 @@ export function ManuscriptPage() {
         title={aiNode ? aiActionLabel(aiNode) : undefined}
         onApply={handleAiApply}
       />
+
+      <AuthorPreferencesDialog open={preferencesOpen} onOpenChange={setPreferencesOpen} projectId={projectId} nodeId={editingId??activeChapterId??undefined} contextText={[referenceNode?.title,referenceNode?.summary,referenceNode?.core].filter(Boolean).join(' ')}/>
+      <GenerationUsageDialog open={usageOpen} onOpenChange={setUsageOpen} projectId={projectId}/>
+      {literaryNodeId && nodeMap.has(literaryNodeId)? <LiteraryReviewDialog key={literaryNodeId} open node={nodeMap.get(literaryNodeId)!}
+        onOpenChange={open=>{if(!open)setLiteraryNodeId(null)}} onAdopt={text=>{
+          const base=nodeMap.get(literaryNodeId)
+          if(!base || editingId) return
+          setLiteraryNodeId(null);beginEditing(base.id);setDraft(text);setAiDraftNodeId(base.id)
+        }}/>:null}
 
       <PatchNotAppliedDialog
         open={patchNotApplied !== null}

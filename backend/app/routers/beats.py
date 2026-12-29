@@ -26,6 +26,7 @@ from app.db import get_db
 from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.beats import BEATS_MAX_OUTPUT_TOKENS, BEATS_MIN_COUNT, build_beats_prompt
+from app.llm.generation_settings import apply_generation_settings
 from app.models import BeatCard, Node, Project
 from app.path_service import compute_path_to_node
 from app.schemas import (
@@ -209,6 +210,9 @@ def generate_beats(
         active_path=path,
         instruction=payload.instruction,
         existing=existing,
+    )
+    user = apply_generation_settings(
+        user, session, project, allowed_node_ids={item.id for item in path if item.id != node.id},
     )
 
     with ai_cancel.track(payload.request_id):

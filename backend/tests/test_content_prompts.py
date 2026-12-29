@@ -170,6 +170,16 @@ def test_both_modes_include_current_content() -> None:
         assert CONTENT in user
 
 
+def test_direction_prompt_stops_at_the_chapter_being_edited():
+    path = _path()
+    path.append(Node(id="future", title="后文泄露", summary="不应提前揭露"))
+    _, user = build_content_directions_prompt(
+        project=_project(), node=path[1], mode="generate", active_path=path,
+    )
+    assert "01 起床" in user
+    assert "后文泄露" not in user
+
+
 def test_generate_injects_facts_path_and_full_ledger() -> None:
     _, user = build_content_directions_prompt(
         project=_project(),
@@ -556,7 +566,26 @@ def test_candidates_prompt_injects_ledger_recent_and_state_change() -> None:
     assert "## 第一章 雨夜" in user
     assert "## 第二章 獠牙" in user
     assert "状态变化" in user
-    assert "1000 字" in user
-    assert "150–300 字" in user
+    assert "至少 1000 字" not in user
+    assert "80–140 字" in user
+    assert "彼此差异明显" in user
     assert "正文节选" not in user
     assert "本节点事件链" in user
+
+
+def test_quick_opening_and_continuation_ask_for_one_compact_plan():
+    from app.llm.context import build_opening_candidates_prompt
+    project = _project()
+    parent = _node()
+    opening = build_opening_candidates_prompt(project=project, count=1, batch=1)
+    continuation = build_candidates_prompt(
+        project=project, parent=parent, active_path=[parent],
+        sibling_titles=[], count=1, batch=2,
+        recent_chapters=[("前章", "开头标记" + "雨" * 30000 + "结尾标记")],
+    )
+    for system, user in (opening, continuation):
+        assert "彼此差异" not in system + user
+        assert "1000 字" not in system + user
+        assert "40–90 字" in user
+    assert "结尾标记" in continuation[1] and "开头标记" not in continuation[1]
+    assert len(continuation[1]) < 12000

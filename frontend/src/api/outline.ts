@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { useGenerationSettingsOverride } from '@/lib/generation-settings'
+import { useTakeGenerationSettings } from '@/lib/generation-settings'
 
 import { apiFetch } from './http'
 import { treeQueryKey } from './tree'
@@ -29,10 +29,10 @@ export function useSaveOutline(projectId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (items: OutlineItemInput[]) =>
+    mutationFn: ({ items, baseVersion }: {items: OutlineItemInput[]; baseVersion?: string | null}) =>
       apiFetch<OutlineList>(`/projects/${projectId}/outline`, {
         method: 'PUT',
-        body: JSON.stringify({ items }),
+        body: JSON.stringify({ items, base_version: baseVersion ?? null }),
       }),
     onSuccess: (data) => {
       queryClient.setQueryData(outlineQueryKey(projectId), data)
@@ -52,14 +52,14 @@ interface GenerateOutlineVariables {
 
 /** AI 生成整部故事的大纲；只是预览，由大纲页「应用所选」后再保存。 */
 export function useGenerateOutline() {
-  const override = useGenerationSettingsOverride()
+  const takeSettings = useTakeGenerationSettings()
 
   return useMutation({
     mutationFn: ({ projectId, settings }: GenerateOutlineVariables) =>
       apiFetch<OutlineGenerate>(`/projects/${projectId}/outline:generate`, {
         method: 'POST',
         body: JSON.stringify({
-          settings: settings === undefined ? override : settings,
+          settings: settings === undefined ? takeSettings() : (takeSettings(), settings),
         }),
       }),
   })

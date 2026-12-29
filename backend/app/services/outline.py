@@ -6,10 +6,12 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from collections.abc import Iterable
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.errors import AppError
@@ -59,7 +61,10 @@ def item_nodes(session: Session, project_id: str) -> list[Node]:
 def read_outline(session: Session, project: Project) -> OutlineList:
     items = list_items(session, project.id)
     path = compute_active_path(session, project.id)
-    return outline_to_list(items, item_nodes(session, project.id), path)
+    result = outline_to_list(items, item_nodes(session, project.id), path)
+    rows = [[item.id, item.text, item.order_index, sorted(node.id for node in item.nodes)] for item in result.items]
+    result.revision = hashlib.sha256(json.dumps([rows, result.active_path], ensure_ascii=False).encode()).hexdigest()
+    return result
 
 
 def node_counts(items: list[OutlineItem], nodes: Iterable[Node]) -> dict[str, int]:
@@ -229,13 +234,18 @@ def with_node_titles(
 
 
 def save_outline(
-    session: Session, project: Project, entries: list[OutlineItemInput]
+    session: Session, project: Project, entries: list[OutlineItemInput], base_version: str | None = None
 ) -> OutlineList:
     """整体保存：带 id 更新、不带 id 新增、缺席删除。
 
     节点归属：`node_ids` 列出的节点设为该条，未列的不变；被删条目下的节点
     显式置为未归属（与 ORM 状态一致，不依赖数据库层的 SET NULL）。
     """
+    if base_version is not None:
+        # 同 SQLite 写事务校验基线，避免预览等待期间覆盖作者在另一窗口的修改。
+        session.execute(update(Project).where(Project.id == project.id).values(updated_at=Project.updated_at))
+        if read_outline(session, project).revision != base_version:
+            raise AppError(409, 'OUTLINE_STALE', '大纲或活动路径已变化，预览尚未保存，请核对最新版本')
     existing = {item.id: item for item in list_items(session, project.id)}
     project_nodes = {
         node.id: node

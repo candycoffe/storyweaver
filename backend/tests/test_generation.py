@@ -230,6 +230,7 @@ def test_style_prompt_prefers_current_unsaved_form_context() -> None:
     assert "灯亮着" in user
     assert "必须保留用户已选预设" in user
     assert "旧预设" not in user
+    assert "旧画风" not in user
     assert "旧梗概" in user
     assert "只用于提炼文笔/视觉特征" in user
     assert "严禁写入人物姓名" in user

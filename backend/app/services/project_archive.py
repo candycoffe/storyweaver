@@ -90,6 +90,7 @@ PROJECT_TABLES: tuple[str, ...] = (
     "projects",
     "agent_conversations",
     "inspiration_cards",
+    "ledger_state_changes",
     "llm_calls",
     "outline_items",
     "setting_items",
@@ -677,6 +678,8 @@ def _check_columns(
     declared_tables = manifest.get("tables") or {}
 
     for table_name, rows in tables.items():
+        if table_name=="ledger_state_changes" and table_name not in declared_tables and source_version<9:
+            continue
         table = Base.metadata.tables[table_name]
         current_columns = {column.name for column in table.columns}
         declared = declared_tables.get(table_name) or {}
@@ -962,6 +965,9 @@ def _build_id_map(
                 f"{table_name} 是复合主键，本版本不支持 remap",
             )
         key = primary[0]
+        if table_name=="ledger_state_changes":
+            mapping[table_name]={}
+            continue
         mapping[table_name] = {
             str(row[key]): new_id()
             for row in rows
@@ -1023,7 +1029,41 @@ def _remap_embedded_json(
     里的块引用不翻译，原因：那是审计数据，本来就是用来和原包核对的；
     猜错会把审计改坏，而保留旧 ID 至少还能对上原包。
     """
-    if table_name == "setting_items":
+    if table_name=="ledger_state_changes":
+        snapshot=_loads_dict(row.get("snapshot_json"))
+        kind_table={"fact":"narrative_facts","relation":"character_relations","event":"narrative_events"}.get(row.get("kind"))
+        old_entry=str(row.get("entry_id") or "")
+        entry=mapping.get(kind_table or "",{}).get(old_entry)
+        if snapshot is None or snapshot.get("id")!=old_entry or str(snapshot.get("project_id")) not in mapping.get("projects",{}) or entry is None:
+            row["quarantine_reason"]=row.get("quarantine_reason") or "archive_unverified_entry"
+            row["entry_id"]=entry or "archived-missing:"+old_entry
+            if snapshot is None: return
+        else:
+            row["entry_id"]=entry
+        snapshot["id"]=row["entry_id"]
+        snapshot["project_id"]=project_id
+        row["project_id"]=project_id
+        def remap_ref(data,key,target):
+            if data.get(key):
+                original=str(data[key])
+                mapped=mapping.get(target,{}).get(original)
+                if mapped: data[key]=mapped
+                else:
+                    # Preserve non-null historical marker; never turn a deleted
+                    # scope into a global state.
+                    data[key]="archived-missing:"+original
+                    if target=="nodes":
+                        row["quarantine_reason"]=row.get("quarantine_reason") or "archive_unverified_node"
+        remap_ref(row,"scope_node","nodes")
+        for key in ("valid_from_node","valid_to_node","planted_node","planned_reveal_node","recovered_node"):
+            remap_ref(snapshot,key,"nodes")
+        # Stable subject identity may be a user-defined opaque ID; only rewrite
+        # if it refers to a real archived setting card.
+        subject=snapshot.get("subject_id")
+        if subject and str(subject) in mapping.get("setting_items",{}):
+            snapshot["subject_id"]=mapping["setting_items"][str(subject)]
+        row["snapshot_json"]=canonical_json(snapshot)
+    elif table_name == "setting_items":
         images = _loads_list(row.get("reference_images_json"))
         if images is not None:
             changed = False
@@ -1473,6 +1513,8 @@ def restore_archive(
             if not rows:
                 continue
             prepared: list[dict[str, Any]] = []
+            if table_name=="ledger_state_changes":
+                rows=sorted(rows,key=lambda row:int(row["seq"]))
             for row in rows:
                 remapped = (
                     dict(row)
@@ -1484,6 +1526,10 @@ def restore_archive(
                         project_id=new_project_id,
                     )
                 )
+                if table_name=="ledger_state_changes":
+                    remapped.pop("seq",None)
+                if table_name=="ledger_sync_jobs":
+                    remapped["claim_token"]=None
                 if table_name == "projects":
                     remapped["id"] = new_project_id
                     remapped["title"] = restored_title
@@ -1502,6 +1548,10 @@ def restore_archive(
                 continue
             insert_rows_two_pass(session, table_name, prepared)
             total_rows += len(prepared)
+        if int(loaded.manifest.get("schema_version",0))<9:
+            migrations._v9_ledger_state(session.connection(),project_id=new_project_id)
+        if int(loaded.manifest.get("schema_version",0))<11:
+            migrations._v11_ledger_scope_proof(session.connection(),project_id=new_project_id)
         session.commit()
     except Exception as exc:
         session.rollback()

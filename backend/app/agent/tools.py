@@ -177,8 +177,6 @@ def _context_node(context: ToolContext, node_id: str | None) -> Node:
 
 
 def _context_path(context: ToolContext, node: Node) -> list[Node]:
-    if context.target is not None and node.id == context.target.id:
-        return context.path
     return compute_path_to_node(context.session, context.project, node)
 
 
@@ -206,6 +204,53 @@ def run_policy(context: ToolContext, node: Node | None = None) -> ContextPolicy:
         target_node_id=target.id if target is not None else None,
         path_ids=[item.id for item in path],
     )
+
+
+def writing_visibility(context: ToolContext, scope_node: Node | None = None):
+    """The trusted goal and target, not generated tool arguments, grant access."""
+    from app.llm.continuation_visibility import Visibility
+    from app.llm.generation_settings import render_author_constraints, resolve_generation_settings
+    target = context.target
+    node = scope_node or target
+    policy = run_policy(context, target)
+    excluded = set(policy.author_excludes)
+    if target is not None and node is not None and node.id != target.id:
+        if node.id in {item.id for item in _context_path(context,target)}:
+            # An ancestor can be read with the current writing target's
+            # permission, rather than its historical disclosure decision.
+            return writing_visibility(context)
+    _, relations, events = ledger.collect_valid(
+        context.session, context.project.id, _context_path(context,node) if node is not None else [],
+        node.id if node is not None else None, phase="before"
+    )
+
+    def keep(row):
+        return not ({row.id, getattr(row,"_resolved_scope",None),
+                     getattr(row,"valid_from_node",None),getattr(row,"planted_node",None)} & excluded)
+
+    eligible = [r.id for r in relations if keep(r)] if (
+        "ledger_relations" not in excluded and policy.source_allowed("character_relation")
+    ) else []
+    allowed_events = [r for r in events if keep(r)] if (
+        "open_events" not in excluded and policy.source_allowed("narrative_event")
+    ) else []
+    visibility = Visibility.for_scene(
+        relations, allowed_events, node, context.run.user_goal or "",
+        constraints=render_author_constraints(resolve_generation_settings(context.project)),
+        allow_reveal=target is not None and node is not None and target.id == node.id, eligible_ids=eligible,
+    )
+    if target is not None and node.id != target.id:
+        # A tool may explicitly inspect another branch for review, but that
+        # branch must not authorize a secret for this writing run.
+        target_visibility = writing_visibility(context)
+        forbidden = tuple(sorted(set(visibility.forbidden) | set(target_visibility.forbidden),
+                                 key=lambda term: (-len(term),term)))
+        return Visibility(forbidden)
+    return visibility
+
+
+def _safe_agent_result(context: ToolContext, result, scope_node=None, *, visibility=None):
+    return (visibility if visibility is not None else writing_visibility(context, scope_node)).safe_value(result)
 
 
 def _record_context_snapshot(
@@ -268,14 +313,14 @@ def get_project_snapshot(args: SnapshotArgs, context: ToolContext) -> dict[str, 
     cross_scope = _outside_policy_path(node, policy)
     path = _context_path(context, node)
     facts, relations, events = ledger.collect_valid(
-        context.session, context.project.id, path, node.id
+        context.session, context.project.id, path, node.id, phase="before"
     )
     outline_item = (
         context.session.get(OutlineItem, node.outline_item_id)
         if node.outline_item_id
         else None
     )
-    return {
+    return _safe_agent_result(context, {
         "status": "success",
         "summary": f"{context.project.title} · 当前目标「{node.title}」",
         "data": {
@@ -302,7 +347,7 @@ def get_project_snapshot(args: SnapshotArgs, context: ToolContext) -> dict[str, 
         "source_refs": [_ref_node(node)],
         "warnings": [_out_of_scope_warning(node)] if cross_scope else [],
         "error": None,
-    }
+    }, node)
 
 
 def _outside_policy_path(node: Node, policy: ContextPolicy) -> bool:
@@ -330,6 +375,7 @@ def search_story(args: SearchArgs, context: ToolContext) -> dict[str, Any]:
     """在目标分支内检索正文；检索逻辑全在 `services.retrieval.search_paths`。"""
     policy = run_policy(context)
     path = context.path
+    scope_node = context.target
     cross_scope = False
     if args.node_id:
         scope_node = _context_node(context, args.node_id)
@@ -370,22 +416,32 @@ def search_story(args: SearchArgs, context: ToolContext) -> dict[str, Any]:
         policy=None if cross_scope else policy,
         context_node_id=args.node_id or (context.target.id if context.target else None),
     )
+    visibility = writing_visibility(context, scope_node)
+    safe_matches = []
+    for match in result.matches:
+        source = (context.session.get(NodeRevision, match.revision_id) if match.historical and match.revision_id
+                  else context.session.get(Node, match.node_id))
+        if source is None or visibility.restricted(source.content or "") or visibility.restricted(match.excerpt):
+            continue
+        safe_matches.append(match)
     warnings = list(result.warnings)
+    if len(safe_matches) != len(result.matches):
+        warnings.append("部分来源含本章不可揭示信息，已略去原文")
     if cross_scope:
         warnings.append(
             "本次检索指定了目标路径之外的章节；结果仅作参考，引用前需确认分支"
         )
-    return {
+    return _safe_agent_result(context, {
         "status": "success",
-        "summary": f"在目标分支找到 {len(result.matches)} 条匹配",
+        "summary": f"在目标分支找到 {len(safe_matches)} 条匹配",
         "data": {
             "query": args.query,
-            "matches": [item.as_dict() for item in result.matches],
+            "matches": [item.as_dict() for item in safe_matches],
         },
-        "source_refs": result.source_refs,
+        "source_refs": [ref for ref in result.source_refs if ref.get("node_id") in {item.node_id for item in safe_matches}],
         "warnings": warnings,
         "error": None,
-    }
+    }, scope_node, visibility=visibility)
 
 
 def read_source(args: ReadArgs, context: ToolContext) -> dict[str, Any]:
@@ -393,8 +449,17 @@ def read_source(args: ReadArgs, context: ToolContext) -> dict[str, Any]:
     policy = run_policy(context, node)
     cross_scope = _outside_policy_path(node, policy)
     text = node.content or ""
+    visibility = writing_visibility(context, node)
+    if visibility.restricted(text):
+        return _safe_agent_result(context, {
+            "status": "success", "summary": "本章不可揭示此来源的内容",
+            "data": {"node_id": node.id, "content": "", "restricted": True,
+                     "start": args.start, "end": args.start, "total_chars": len(text),
+                     "cross_scope": cross_scope},
+            "source_refs": [], "warnings": ["原文因可见性边界已略去"], "error": None,
+        }, node, visibility=visibility)
     chunk = text[args.start : args.start + args.limit]
-    return {
+    return _safe_agent_result(context, {
         "status": "success",
         "summary": (
             f"读取路径外「{node.title}」第 {args.start}-{args.start + len(chunk)} 字"
@@ -414,7 +479,7 @@ def read_source(args: ReadArgs, context: ToolContext) -> dict[str, Any]:
         "source_refs": [_ref_node(node)],
         "warnings": [_out_of_scope_warning(node)] if cross_scope else [],
         "error": None,
-    }
+    }, node, visibility=visibility)
 
 
 def get_story_state(args: StateArgs, context: ToolContext) -> dict[str, Any]:
@@ -423,22 +488,29 @@ def get_story_state(args: StateArgs, context: ToolContext) -> dict[str, Any]:
     cross_scope = _outside_policy_path(node, policy)
     path = _context_path(context, node)
     facts, relations, events = ledger.collect_valid(
-        context.session, context.project.id, path, node.id
+        context.session, context.project.id, path, node.id, phase="before"
     )
-    return {
+    visibility = writing_visibility(context, node)
+    excluded=set(policy.author_excludes)
+    def keep(row):
+        return not ({row.id,getattr(row,"_resolved_scope",None),getattr(row,"valid_from_node",None),getattr(row,"planted_node",None)} & excluded)
+    facts=[r for r in facts if keep(r)] if "ledger_facts" not in excluded and policy.source_allowed("narrative_fact") else []
+    relations=[r for r in relations if keep(r)] if "ledger_relations" not in excluded and policy.source_allowed("character_relation") else []
+    events=[r for r in events if keep(r)] if "open_events" not in excluded and policy.source_allowed("narrative_event") else []
+    return _safe_agent_result(context, {
         "status": "success",
         "summary": f"目标节点有效事实 {len(facts)}、关系 {len(relations)}、未回收伏笔 {len(events)}",
         "data": {
             "node_id": node.id,
-            "facts": render_fact_block(facts, path),
-            "relations": render_relation_block(relations, path, events=events, node=node),
-            "events": render_event_block(events, path, node=node),
+            "facts": visibility.safe(render_fact_block(facts, path,include_evidence=policy.source_allowed("node_revision"),visibility=visibility)),
+            "relations": visibility.safe(render_relation_block(relations,path,events=events,node=node,visibility=visibility)),
+            "events": visibility.safe(render_event_block(events,path,node=node,visibility=visibility)),
             "cross_scope": cross_scope,
         },
         "source_refs": [_ref_node(node)],
         "warnings": [_out_of_scope_warning(node)] if cross_scope else [],
         "error": None,
-    }
+    }, node, visibility=visibility)
 
 
 def list_setting_items(args: SettingArgs, context: ToolContext) -> dict[str, Any]:
@@ -450,7 +522,7 @@ def list_setting_items(args: SettingArgs, context: ToolContext) -> dict[str, Any
     if args.item_type:
         statement = statement.where(SettingItem.type == args.item_type)
     rows = context.session.scalars(statement.limit(args.limit)).all()
-    return {
+    return _safe_agent_result(context, {
         "status": "success",
         "summary": f"读取到 {len(rows)} 张设定卡",
         "data": {
@@ -471,7 +543,7 @@ def list_setting_items(args: SettingArgs, context: ToolContext) -> dict[str, Any
         ],
         "warnings": [],
         "error": None,
-    }
+    })
 
 
 def run_handoff_text(context: ToolContext) -> str | None:
@@ -507,6 +579,8 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str
         active_path=path,
         mode="generate",
         instruction=args.instruction or context.run.user_goal,
+        direction=context.run.user_goal if args.instruction else None,
+        reveal_author_request=context.run.user_goal or "",
         policy=policy,
         handoff_text=run_handoff_text(context),
     )
@@ -521,7 +595,8 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str
         session=context.session,
         endpoint="agent:generate:content",
         system=content_context.system,
-        user=fit_context_user(content_context, args.instruction),
+        # 作者指令已由 build_content_context 写入，首稿不再当成重写指令重复追加。
+        user=fit_context_user(content_context),
         mode="generate",
         retry_truncated=False,
         run_id=context.run.id,
@@ -544,15 +619,19 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str
             "author_excludes": list(policy.author_excludes),
         },
     )
+    actual_refs = {}
+    for block in content_context.blocks:
+        if not block.included:
+            continue
+        for ref in block.source_refs:
+            actual_refs[json.dumps(ref,ensure_ascii=False,sort_keys=True)] = ref
     draft = AgentDraft(
         run_id=context.run.id,
         node_id=node.id,
         content=text,
         base_content_hash=content_hash(node.content),
         manifest_json=manifest_json,
-        source_refs_json=json.dumps(
-            [_ref_node(item) for item in path[-3:]], ensure_ascii=False
-        ),
+        source_refs_json=json.dumps(list(actual_refs.values()), ensure_ascii=False),
     )
     context.session.add(draft)
     # 快照与草稿同事务落库：草稿一旦存在，就必须有可回看的上下文依据。
@@ -608,14 +687,14 @@ def check_content_draft(args: CheckArgs, context: ToolContext) -> dict[str, Any]
         {"audit": audit, "conflicts": errors}, ensure_ascii=False
     )
     context.session.commit()
-    return {
+    return _safe_agent_result(context, {
         "status": "success" if not errors else "needs_input",
         "summary": f"检查发现 {len(errors)} 个阻断冲突、{len(audit.get('issues', []))} 个语言问题",
         "data": {"draft_id": draft.id, "conflicts": errors, "audit": audit},
         "source_refs": [_ref_node(node)],
         "warnings": [],
         "error": None,
-    }
+    }, node)
 
 
 def review_content_draft(args: ReviewArgs, context: ToolContext) -> dict[str, Any]:
@@ -640,14 +719,14 @@ def review_content_draft(args: ReviewArgs, context: ToolContext) -> dict[str, An
     context.run.prompt_tokens += reviewed.prompt_tokens or 0
     context.run.completion_tokens += reviewed.completion_tokens or 0
     context.session.commit()
-    return {
+    return _safe_agent_result(context, {
         "status": "success",
         "summary": f"语义评审完成：{review.get('status', 'unknown')}",
         "data": {"draft_id": draft.id, "review": review},
         "source_refs": [_ref_node(node)],
         "warnings": [],
         "error": None,
-    }
+    }, node)
 
 
 def revise_content_draft(args: ReviseArgs, context: ToolContext) -> dict[str, Any]:
@@ -662,8 +741,8 @@ def revise_content_draft(args: ReviseArgs, context: ToolContext) -> dict[str, An
     old = context.session.get(AgentDraft, generated["data"]["draft_id"])
     if old is not None:
         old.revision = current.revision + 1
-        old.source_refs_json = current.source_refs_json
-        old.manifest_json = current.manifest_json
+        # Generation already persisted this revision's own actual source
+        # manifest and matching immutable snapshot. Never replace with prior.
         context.session.commit()
     return {
         **generated,

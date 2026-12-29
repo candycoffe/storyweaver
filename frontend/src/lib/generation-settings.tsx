@@ -1,43 +1,43 @@
-import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
-
+import { createContext, useContext, useMemo, useState, useRef, useCallback, type ReactNode } from 'react'
 import type { GenerationSettings } from '@/api/types'
 
+type OverrideKind = 'general' | 'writing'
+interface WritingSnippetSelection { id:string; title:string; base:GenerationSettings|null }
+interface PendingSetting {settings:GenerationSettings; kind:OverrideKind; snippet?:WritingSnippetSelection}
 interface GenerationSettingsContextValue {
   override: GenerationSettings | null
-  setOverride: (settings: GenerationSettings | null) => void
+  overrideKind: OverrideKind | null
+  writingSnippet: WritingSnippetSelection | null
+  setOverride: (settings: GenerationSettings | null, kind?:OverrideKind, snippet?:WritingSnippetSelection) => void
   clearOverride: () => void
+  takeOverride: (kind?:OverrideKind) => GenerationSettings | null
 }
+const GenerationSettingsContext = createContext<GenerationSettingsContextValue>({override:null,overrideKind:null,writingSnippet:null,setOverride:()=>{},clearOverride:()=>{},takeOverride:()=>null})
 
-const GenerationSettingsContext = createContext<GenerationSettingsContextValue>({
-  override: null,
-  setOverride: () => {},
-  clearOverride: () => {},
-})
-
-/** 本次会话的临时设置；不写回项目，刷新后消失。 */
-export function GenerationSettingsProvider({ children }: { children: ReactNode }) {
-  const [override, setOverride] = useState<GenerationSettings | null>(null)
-  const value = useMemo(
-    () => ({
-      override,
-      setOverride,
-      clearOverride: () => setOverride(null),
-    }),
-    [override],
-  )
-  return (
-    <GenerationSettingsContext.Provider value={value}>
-      {children}
-    </GenerationSettingsContext.Provider>
-  )
+/** 只用于下一轮；同一项目同步领取，按任务隔离写作专用片段。 */
+export function GenerationSettingsProvider({children}:{children:ReactNode}) {
+  const [state,setState]=useState<PendingSetting|null>(null)
+  const pending=useRef<PendingSetting|null>(null)
+  const setOverride=useCallback((settings:GenerationSettings|null,kind:OverrideKind='general',snippet?:WritingSnippetSelection)=>{
+    const value=settings===null?null:{settings,kind,snippet}
+    pending.current=value;setState(value)
+  },[])
+  const clearOverride=useCallback(()=>setOverride(null),[setOverride])
+  const takeOverride=useCallback((kind:OverrideKind='general')=>{
+    const value=pending.current
+    if(value===null || (value.kind==='writing'&&kind!=='writing'))return null
+    clearOverride();return value.settings
+  },[clearOverride])
+  const value=useMemo(()=>({override:state?.settings??null,overrideKind:state?.kind??null,writingSnippet:state?.snippet??null,setOverride,clearOverride,takeOverride}),[state,setOverride,clearOverride,takeOverride])
+  return <GenerationSettingsContext.Provider value={value}>{children}</GenerationSettingsContext.Provider>
 }
 
 // oxlint-disable-next-line react/only-export-components
 export function useGenerationSettingsOverride(): GenerationSettings | null {
-  return useContext(GenerationSettingsContext).override
+  const state=useContext(GenerationSettingsContext)
+  return state.overrideKind==='general'?state.override:null
 }
-
 // oxlint-disable-next-line react/only-export-components
-export function useGenerationSettingsActions(): GenerationSettingsContextValue {
-  return useContext(GenerationSettingsContext)
-}
+export function useGenerationSettingsActions(): GenerationSettingsContextValue {return useContext(GenerationSettingsContext)}
+// oxlint-disable-next-line react/only-export-components
+export function useTakeGenerationSettings(): (kind?:OverrideKind)=>GenerationSettings|null {return useContext(GenerationSettingsContext).takeOverride}

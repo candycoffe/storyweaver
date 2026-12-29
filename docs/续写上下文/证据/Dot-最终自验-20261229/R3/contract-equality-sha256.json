@@ -1,0 +1,18 @@
+[
+  {
+    "name": "OpenAPI",
+    "declared_sha256": "F703D703666A1C6E16C721B5922DEEA72757A8BE784CC4D585488BC709B90E8A",
+    "generated_sha256": "F703D703666A1C6E16C721B5922DEEA72757A8BE784CC4D585488BC709B90E8A",
+    "identical": true,
+    "declared": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\frontend\\openapi.json",
+    "regenerated": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\openapi-actual.json"
+  },
+  {
+    "name": "TS API contract",
+    "declared_sha256": "E4443EE65EF25F68BA78A7516AAF032927BE30DD476FEC70C5FD60DF4B3DC42D",
+    "generated_sha256": "E4443EE65EF25F68BA78A7516AAF032927BE30DD476FEC70C5FD60DF4B3DC42D",
+    "identical": true,
+    "declared": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\frontend\\src\\api\\schema.d.ts",
+    "regenerated": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-independent-b7508e9b17114aa1aaba979799872357-r2\\frontend\\schema-temporary.d.ts"
+  }
+]

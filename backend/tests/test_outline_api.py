@@ -152,11 +152,9 @@ def _tree_node(client: TestClient, project_id: str, node_id: str) -> dict[str, A
 def test_outline_starts_empty_and_roundtrips(client: TestClient) -> None:
     project_id = _create_project(client)["id"]
 
-    assert _outline(client, project_id) == {
-        "items": [],
-        "total": 0,
-        "active_path": [],
-    }
+    empty = _outline(client, project_id)
+    assert {key:empty[key] for key in ('items','total','active_path')} == {"items": [], "total": 0, "active_path": []}
+    assert len(empty['revision']) == 64
 
     saved = _save_texts(client, project_id, OUTLINE_TEXTS)
     body = _outline(client, project_id)
@@ -709,3 +707,17 @@ def test_outline_block_adds_stall_hint_only_when_current_item_is_long() -> None:
     assert "（已写 3 个节点）  ← 当前条" in hinted
     # 最后一条即使写了很多，也没有下一条可进，不给 advance 提示。
     assert "【提示】" not in render_outline_block(items, {"c": 5}, items[2])
+
+
+def test_outline_revision_rejects_stale_approval(client: TestClient) -> None:
+    project_id = _create_project(client)["id"]
+    base = _outline(client, project_id)["revision"]
+    url = f"/api/v1/projects/{project_id}/outline"
+    first = client.put(url,json={"items":[{"text":"作者改过的大纲"}],"base_version":base})
+    assert first.status_code == 200, first.text
+    stale = client.put(url,json={"items":[{"text":"过期AI方案"}],"base_version":base})
+    assert stale.status_code == 409, stale.text
+    assert stale.json()["error"]["code"] == "OUTLINE_STALE"
+    assert _outline(client,project_id)["items"][0]["text"] == "作者改过的大纲"
+    after = client.put(url,json={"items":[],"base_version":first.json()["revision"]})
+    assert after.status_code == 200 and after.json()["total"] == 0

@@ -73,6 +73,7 @@ def walk_active_path(
 
 def _ancestor_chain(session: Session, node: Node, project: Project) -> list[Node]:
     """返回 `[node, parent, ..., root]`；父链断裂或成环时报错。"""
+    nodes={item.id:item for item in session.scalars(select(Node).where(Node.project_id==project.id))}
     chain: list[Node] = []
     seen: set[str] = set()
     current: Node | None = node
@@ -83,13 +84,13 @@ def _ancestor_chain(session: Session, node: Node, project: Project) -> list[Node
         chain.append(current)
         if current.parent_id is None:
             break
-        parent = session.get(Node, current.parent_id)
+        parent = nodes.get(current.parent_id)
         if parent is None:
             raise AppError(409, "INVALID_TREE", "节点父链不完整")
         current = parent
 
-    root = get_root(session, project.id)
-    if root is None or chain[-1].id != root.id:
+    roots=[item for item in nodes.values() if item.parent_id is None]
+    if len(roots)!=1 or chain[-1].id!=roots[0].id:
         raise AppError(409, "INVALID_TREE", "节点不在项目根链上")
     return chain
 

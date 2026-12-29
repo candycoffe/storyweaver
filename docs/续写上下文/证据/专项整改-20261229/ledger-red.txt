@@ -1,0 +1,154 @@
+FFFFFFFFFF.F.FF                                                          [100%]
+================================== FAILURES ===================================
+_________________________________ test_cutoff _________________________________
+tests\acceptance_data.py:29: in test_cutoff
+    assert a==[[0,1,1,0]]*2
+           ^^^^^^^^^^^^^^^^
+E   AssertionError
+---------------------------- Captured stdout call -----------------------------
+S03 relation before/after [[0, 1, 1, 1], [0, 1, 1, 0]]
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:40Z","event":"request","request_id":"9ec14ba346fa4669","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":100,"project_id":null,"user":null}
+{"ts":"2026-12-28T22:04:40Z","event":"request","request_id":"9b8176219da64385","method":"POST","path":"/api/v1/projects/8e3f4bc1-f25e-405c-ad88-335e8aee69ce/nodes","status":201,"duration_ms":54,"project_id":"8e3f4bc1-f25e-405c-ad88-335e8aee69ce","user":null}
+{"ts":"2026-12-28T22:04:40Z","event":"request","request_id":"4e234025352041f9","method":"POST","path":"/api/v1/projects/8e3f4bc1-f25e-405c-ad88-335e8aee69ce/nodes","status":201,"duration_ms":7,"project_id":"8e3f4bc1-f25e-405c-ad88-335e8aee69ce","user":null}
+{"ts":"2026-12-28T22:04:40Z","event":"request","request_id":"29e2be6382284ffc","method":"POST","path":"/api/v1/projects/8e3f4bc1-f25e-405c-ad88-335e8aee69ce/nodes","status":201,"duration_ms":5,"project_id":"8e3f4bc1-f25e-405c-ad88-335e8aee69ce","user":null}
+{"ts":"2026-12-28T22:04:40Z","event":"request","request_id":"ad25dad53cb94dad","method":"POST","path":"/api/v1/projects/8e3f4bc1-f25e-405c-ad88-335e8aee69ce/nodes","status":201,"duration_ms":5,"project_id":"8e3f4bc1-f25e-405c-ad88-335e8aee69ce","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:40Z","event":"request","request_id":"9ec14ba346fa4669","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":100,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:40Z","event":"request","request_id":"9b8176219da64385","method":"POST","path":"/api/v1/projects/8e3f4bc1-f25e-405c-ad88-335e8aee69ce/nodes","status":201,"duration_ms":54,"project_id":"8e3f4bc1-f25e-405c-ad88-335e8aee69ce","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:40Z","event":"request","request_id":"4e234025352041f9","method":"POST","path":"/api/v1/projects/8e3f4bc1-f25e-405c-ad88-335e8aee69ce/nodes","status":201,"duration_ms":7,"project_id":"8e3f4bc1-f25e-405c-ad88-335e8aee69ce","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:40Z","event":"request","request_id":"29e2be6382284ffc","method":"POST","path":"/api/v1/projects/8e3f4bc1-f25e-405c-ad88-335e8aee69ce/nodes","status":201,"duration_ms":5,"project_id":"8e3f4bc1-f25e-405c-ad88-335e8aee69ce","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:40Z","event":"request","request_id":"ad25dad53cb94dad","method":"POST","path":"/api/v1/projects/8e3f4bc1-f25e-405c-ad88-335e8aee69ce/nodes","status":201,"duration_ms":5,"project_id":"8e3f4bc1-f25e-405c-ad88-335e8aee69ce","user":null}
+_________________________________ test_mixed __________________________________
+tests\acceptance_data.py:57: in test_mixed
+    assert state[0]>=400 and state[1]=='海面平静。' and not state[2]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError
+---------------------------- Captured stdout call -----------------------------
+S04 mixed gate (200, '林诚把玉牌放回口袋。', ['玉牌'], ['partial'])
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"e6fe52f4284c46c0","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"46742c4cbf5e486b","method":"POST","path":"/api/v1/projects/5b8ae6ce-7fac-43cc-9c78-171d1663fac5/nodes","status":201,"duration_ms":9,"project_id":"5b8ae6ce-7fac-43cc-9c78-171d1663fac5","user":null}
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"091848dcbd884cba","method":"POST","path":"/api/v1/projects/5b8ae6ce-7fac-43cc-9c78-171d1663fac5/nodes","status":201,"duration_ms":6,"project_id":"5b8ae6ce-7fac-43cc-9c78-171d1663fac5","user":null}
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"28f1648862fa430a","method":"POST","path":"/api/v1/projects/5b8ae6ce-7fac-43cc-9c78-171d1663fac5/nodes","status":201,"duration_ms":4,"project_id":"5b8ae6ce-7fac-43cc-9c78-171d1663fac5","user":null}
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"0a4a6bb8fe66412a","method":"PATCH","path":"/api/v1/nodes/c71b1701-1870-45b0-bf6c-773861fbbd41","status":200,"duration_ms":32,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"e6fe52f4284c46c0","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"46742c4cbf5e486b","method":"POST","path":"/api/v1/projects/5b8ae6ce-7fac-43cc-9c78-171d1663fac5/nodes","status":201,"duration_ms":9,"project_id":"5b8ae6ce-7fac-43cc-9c78-171d1663fac5","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"091848dcbd884cba","method":"POST","path":"/api/v1/projects/5b8ae6ce-7fac-43cc-9c78-171d1663fac5/nodes","status":201,"duration_ms":6,"project_id":"5b8ae6ce-7fac-43cc-9c78-171d1663fac5","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"28f1648862fa430a","method":"POST","path":"/api/v1/projects/5b8ae6ce-7fac-43cc-9c78-171d1663fac5/nodes","status":201,"duration_ms":4,"project_id":"5b8ae6ce-7fac-43cc-9c78-171d1663fac5","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"0a4a6bb8fe66412a","method":"PATCH","path":"/api/v1/nodes/c71b1701-1870-45b0-bf6c-773861fbbd41","status":200,"duration_ms":32,"project_id":null,"user":null}
+_________________________________ test_orphan _________________________________
+tests\acceptance_data.py:97: in test_orphan
+    assert vals==[]
+           ^^^^^^^^
+E   AssertionError
+---------------------------- Captured stdout call -----------------------------
+S06 deleted old source -> root None None ['废弃支线的码头']
+_ test_v02_negative_claims_never_become_confirmed_state[\u6797\u9ed8\u4e0d\u5728\u7801\u5934\u3002] _
+tests\test_remediation_ledger_state.py:18: in test_v02_negative_claims_never_become_confirmed_state
+    with pytest.raises(AppError, match="LEDGER_EVIDENCE_UNCERTAIN"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AppError
+_ test_v02_negative_claims_never_become_confirmed_state[\u6709\u4eba\u8bf4\u6797\u9ed8\u5728\u7801\u5934\u3002] _
+tests\test_remediation_ledger_state.py:18: in test_v02_negative_claims_never_become_confirmed_state
+    with pytest.raises(AppError, match="LEDGER_EVIDENCE_UNCERTAIN"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AppError
+_ test_v02_negative_claims_never_become_confirmed_state[\u6797\u9ed8\u6ca1\u53bb\u7801\u5934\u3002] _
+tests\test_remediation_ledger_state.py:18: in test_v02_negative_claims_never_become_confirmed_state
+    with pytest.raises(AppError, match="LEDGER_EVIDENCE_UNCERTAIN"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AppError
+_ test_v02_negative_claims_never_become_confirmed_state[\u6797\u9ed8\u6216\u8bb8\u5728\u7801\u5934\u3002] _
+tests\test_remediation_ledger_state.py:18: in test_v02_negative_claims_never_become_confirmed_state
+    with pytest.raises(AppError, match="LEDGER_EVIDENCE_UNCERTAIN"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AppError
+_ test_v02_negative_claims_never_become_confirmed_state[\u6797\u9ed8\u8bf4\u660e\u5929\u5230\u7801\u5934\u3002] _
+tests\test_remediation_ledger_state.py:18: in test_v02_negative_claims_never_become_confirmed_state
+    with pytest.raises(AppError, match="LEDGER_EVIDENCE_UNCERTAIN"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'LEDGER_EVIDENCE_UNCERTAIN'
+E     Actual message: '该片段为否定、转述、计划或推测，不作当前客观状态'
+_ test_v02_negative_claims_never_become_confirmed_state[\u5982\u679c\u6797\u9ed8\u5728\u7801\u5934\uff0c\u5927\u5bb6\u5c31\u51fa\u53d1\u3002] _
+tests\test_remediation_ledger_state.py:18: in test_v02_negative_claims_never_become_confirmed_state
+    with pytest.raises(AppError, match="LEDGER_EVIDENCE_UNCERTAIN"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'LEDGER_EVIDENCE_UNCERTAIN'
+E     Actual message: '该片段为否定、转述、计划或推测，不作当前客观状态'
+_ test_v02_negative_claims_never_become_confirmed_state[\u6797\u9ed8\u81ea\u79f0\u5728\u7801\u5934\u3002] _
+tests\test_remediation_ledger_state.py:18: in test_v02_negative_claims_never_become_confirmed_state
+    with pytest.raises(AppError, match="LEDGER_EVIDENCE_UNCERTAIN"):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: Regex pattern did not match.
+E     Expected regex: 'LEDGER_EVIDENCE_UNCERTAIN'
+E     Actual message: '该片段为否定、转述、计划或推测，不作当前客观状态'
+_ test_v02_actual_claim_not_blocked_by_unrelated_temporal_modifier[\u6797\u9ed8\u7ad9\u5728\u7801\u5934\uff0c\u770b\u7740\u660e\u5929\u7684\u822a\u73ed\u8868\u3002] _
+tests\test_remediation_ledger_state.py:28: in test_v02_actual_claim_not_blocked_by_unrelated_temporal_modifier
+    parsed = validate_confirmed_extraction(
+app\llm\ledger_extraction.py:119: in validate_confirmed_extraction
+    result.append(validate_confirmed_evidence(item, body))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\llm\ledger_extraction.py:101: in validate_confirmed_evidence
+    raise AppError(422, "LEDGER_EVIDENCE_UNCERTAIN", "该片段为否定、转述、计划或推测，不作当前客观状态")
+E   app.errors.AppError: 该片段为否定、转述、计划或推测，不作当前客观状态
+________________ test_s03_author_moves_effective_date_reloaded ________________
+tests\test_remediation_ledger_state.py:46: in test_s03_author_moves_effective_date_reloaded
+    assert [[len(ledger.collect_valid(db,pid,[],i,phase=phase)[0]) for i in ids] for phase in ("before","after")] == [[0,1,1,1,1]] * 2
+E   assert [[0, 0, 1, 1,..., 0, 1, 1, 1]] == [[0, 1, 1, 1,..., 1, 1, 1, 1]]
+E     
+E     At index 0 diff: [0, 0, 1, 1, 1] != [0, 1, 1, 1, 1]
+E     Use -v to get more diff
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"73b35dd28ac14b6b","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"262c9d1688e945ba","method":"POST","path":"/api/v1/projects/f607ba5b-9266-4996-a4cd-32826f8bfada/nodes","status":201,"duration_ms":8,"project_id":"f607ba5b-9266-4996-a4cd-32826f8bfada","user":null}
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"7b4fe144dc194718","method":"POST","path":"/api/v1/projects/f607ba5b-9266-4996-a4cd-32826f8bfada/nodes","status":201,"duration_ms":5,"project_id":"f607ba5b-9266-4996-a4cd-32826f8bfada","user":null}
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"83bdd7088f524dc7","method":"POST","path":"/api/v1/projects/f607ba5b-9266-4996-a4cd-32826f8bfada/nodes","status":201,"duration_ms":4,"project_id":"f607ba5b-9266-4996-a4cd-32826f8bfada","user":null}
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"b3b8ea01102849fd","method":"POST","path":"/api/v1/projects/f607ba5b-9266-4996-a4cd-32826f8bfada/nodes","status":201,"duration_ms":4,"project_id":"f607ba5b-9266-4996-a4cd-32826f8bfada","user":null}
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"33e754880beb47f3","method":"POST","path":"/api/v1/projects/f607ba5b-9266-4996-a4cd-32826f8bfada/nodes","status":201,"duration_ms":3,"project_id":"f607ba5b-9266-4996-a4cd-32826f8bfada","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"73b35dd28ac14b6b","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"262c9d1688e945ba","method":"POST","path":"/api/v1/projects/f607ba5b-9266-4996-a4cd-32826f8bfada/nodes","status":201,"duration_ms":8,"project_id":"f607ba5b-9266-4996-a4cd-32826f8bfada","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"7b4fe144dc194718","method":"POST","path":"/api/v1/projects/f607ba5b-9266-4996-a4cd-32826f8bfada/nodes","status":201,"duration_ms":5,"project_id":"f607ba5b-9266-4996-a4cd-32826f8bfada","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"83bdd7088f524dc7","method":"POST","path":"/api/v1/projects/f607ba5b-9266-4996-a4cd-32826f8bfada/nodes","status":201,"duration_ms":4,"project_id":"f607ba5b-9266-4996-a4cd-32826f8bfada","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"b3b8ea01102849fd","method":"POST","path":"/api/v1/projects/f607ba5b-9266-4996-a4cd-32826f8bfada/nodes","status":201,"duration_ms":4,"project_id":"f607ba5b-9266-4996-a4cd-32826f8bfada","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"33e754880beb47f3","method":"POST","path":"/api/v1/projects/f607ba5b-9266-4996-a4cd-32826f8bfada/nodes","status":201,"duration_ms":3,"project_id":"f607ba5b-9266-4996-a4cd-32826f8bfada","user":null}
+_________ test_s04_strict_batch_scope_rejects_without_any_side_effect _________
+tests\test_remediation_ledger_state.py:52: in test_s04_strict_batch_scope_rejects_without_any_side_effect
+    sibling = client.post(f"/api/v1/projects/{pid}/nodes", json={"title":"旁支", "summary":"", "parent_id":ids[0]}).json()["id"]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'id'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"ef67ff01159f4fca","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":5,"project_id":null,"user":null}
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"614306e0ca4846e1","method":"POST","path":"/api/v1/projects/42740361-4df2-45b7-97fd-3f21e479d18b/nodes","status":201,"duration_ms":8,"project_id":"42740361-4df2-45b7-97fd-3f21e479d18b","user":null}
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"d87bd6a7252e4070","method":"POST","path":"/api/v1/projects/42740361-4df2-45b7-97fd-3f21e479d18b/nodes","status":201,"duration_ms":7,"project_id":"42740361-4df2-45b7-97fd-3f21e479d18b","user":null}
+{"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"aa113bdc74ce41f1","method":"POST","path":"/api/v1/projects/42740361-4df2-45b7-97fd-3f21e479d18b/nodes","status":422,"duration_ms":3,"project_id":"42740361-4df2-45b7-97fd-3f21e479d18b","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"ef67ff01159f4fca","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":5,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"614306e0ca4846e1","method":"POST","path":"/api/v1/projects/42740361-4df2-45b7-97fd-3f21e479d18b/nodes","status":201,"duration_ms":8,"project_id":"42740361-4df2-45b7-97fd-3f21e479d18b","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"d87bd6a7252e4070","method":"POST","path":"/api/v1/projects/42740361-4df2-45b7-97fd-3f21e479d18b/nodes","status":201,"duration_ms":7,"project_id":"42740361-4df2-45b7-97fd-3f21e479d18b","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:04:41Z","event":"request","request_id":"aa113bdc74ce41f1","method":"POST","path":"/api/v1/projects/42740361-4df2-45b7-97fd-3f21e479d18b/nodes","status":422,"duration_ms":3,"project_id":"42740361-4df2-45b7-97fd-3f21e479d18b","user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_remediation_ledger_state.py::test_cutoff - AssertionError
+FAILED tests/test_remediation_ledger_state.py::test_mixed - AssertionError
+FAILED tests/test_remediation_ledger_state.py::test_orphan - AssertionError
+FAILED tests/test_remediation_ledger_state.py::test_v02_negative_claims_never_become_confirmed_state[\u6797\u9ed8\u4e0d\u5728\u7801\u5934\u3002]
+FAILED tests/test_remediation_ledger_state.py::test_v02_negative_claims_never_become_confirmed_state[\u6709\u4eba\u8bf4\u6797\u9ed8\u5728\u7801\u5934\u3002]
+FAILED tests/test_remediation_ledger_state.py::test_v02_negative_claims_never_become_confirmed_state[\u6797\u9ed8\u6ca1\u53bb\u7801\u5934\u3002]
+FAILED tests/test_remediation_ledger_state.py::test_v02_negative_claims_never_become_confirmed_state[\u6797\u9ed8\u6216\u8bb8\u5728\u7801\u5934\u3002]
+FAILED tests/test_remediation_ledger_state.py::test_v02_negative_claims_never_become_confirmed_state[\u6797\u9ed8\u8bf4\u660e\u5929\u5230\u7801\u5934\u3002]
+FAILED tests/test_remediation_ledger_state.py::test_v02_negative_claims_never_become_confirmed_state[\u5982\u679c\u6797\u9ed8\u5728\u7801\u5934\uff0c\u5927\u5bb6\u5c31\u51fa\u53d1\u3002]
+FAILED tests/test_remediation_ledger_state.py::test_v02_negative_claims_never_become_confirmed_state[\u6797\u9ed8\u81ea\u79f0\u5728\u7801\u5934\u3002]
+FAILED tests/test_remediation_ledger_state.py::test_v02_actual_claim_not_blocked_by_unrelated_temporal_modifier[\u6797\u9ed8\u7ad9\u5728\u7801\u5934\uff0c\u770b\u7740\u660e\u5929\u7684\u822a\u73ed\u8868\u3002]
+FAILED tests/test_remediation_ledger_state.py::test_s03_author_moves_effective_date_reloaded
+FAILED tests/test_remediation_ledger_state.py::test_s04_strict_batch_scope_rejects_without_any_side_effect
+13 failed, 2 passed, 1 warning in 0.87s

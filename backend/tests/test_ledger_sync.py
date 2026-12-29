@@ -215,7 +215,7 @@ def test_gate_commits_patch_in_same_transaction_and_clears_marker(
     saved = save_node(
         client,
         node["id"],
-        "林默把断剑收进抽屉，没有解释来历。",
+        "林默在旧书店里擦杯子。林默把断剑收进抽屉，没有解释来历。",
         ledger_sync="gate",
         ledger_patch=patch,
     )
@@ -308,7 +308,7 @@ def test_gate_success_clears_marker_so_later_extract_ignores_patch(
     saved = save_node(
         client,
         node["id"],
-        "林默把杯子放下，推门出去。",
+        "林默在旧书店里擦杯子。林默把杯子放下。林默推门出去。",
         ledger_sync="gate",
         ledger_patch=marker_patch_payload(),
     )
@@ -369,7 +369,7 @@ def test_background_success_clears_marker_so_later_extract_ignores_patch(
     saved = save_node(
         client,
         node["id"],
-        "林默把杯子放下，推门出去。",
+        "林默在旧书店里擦杯子。林默把杯子放下。林默推门出去。",
         ledger_sync="background",
         ledger_patch=marker_patch_payload(),
     )
@@ -407,7 +407,7 @@ def test_background_failure_keeps_marker_until_successful_retry(
     saved = save_node(
         client,
         node["id"],
-        "林默把杯子放下，推门出去。",
+        "林默在旧书店里擦杯子。林默把杯子放下。林默推门出去。",
         ledger_sync="background",
         ledger_patch=marker_patch_payload(),
     )
@@ -441,7 +441,7 @@ def test_gate_timeout_then_success_on_second_attempt(
     install_provider(monkeypatch, provider)
 
     saved = save_node(
-        client, node["id"], "新正文：林默擦杯子。", ledger_sync="gate"
+        client, node["id"], "新正文：林默在旧书店里擦杯子。", ledger_sync="gate"
     )
     assert saved.status_code == 200, saved.text
     body = saved.json()
@@ -460,7 +460,7 @@ def test_gate_bad_json_then_repair_succeeds(
     install_provider(monkeypatch, provider)
 
     saved = save_node(
-        client, node["id"], "新正文：林默擦杯子。", ledger_sync="gate"
+        client, node["id"], "新正文：林默在旧书店里擦杯子。", ledger_sync="gate"
     )
     assert saved.status_code == 200, saved.text
     assert saved.json()["ledger_sync"]["attempts"] == 2
@@ -531,7 +531,7 @@ def test_gate_auth_error_fails_fast_without_retry(
     assert get_jobs_all(client, project_id) == []
 
 
-def test_long_text_empty_extraction_succeeds_without_confirmation(
+def test_long_text_ambiguous_empty_extraction_is_partial(
     client: TestClient, session_factory: sessionmaker, monkeypatch
 ) -> None:
     project_id = make_project(client)
@@ -544,8 +544,8 @@ def test_long_text_empty_extraction_succeeds_without_confirmation(
     saved = save_node(client, node["id"], LONG_TEXT, ledger_sync="gate")
     assert saved.status_code == 200, saved.text
     body = saved.json()
-    assert body["ledger_sync"]["status"] == "succeeded"
-    assert body["ledger_sync"]["result"]["no_changes"] is True
+    assert body["ledger_sync"]["status"] == "partial"
+    assert body["ledger_sync"]["result"]["no_changes"] is False
     assert body["ledger_sync"]["result"]["accepted_empty"] is True
     ledger = client.get(f"{PROJECTS_URL}/{project_id}/ledger").json()
     assert ledger["facts"] == []
@@ -618,6 +618,7 @@ def test_background_partial_success_records_skipped(
                     "predicate": "location",
                     "value": "旧书店",
                     "confidence": "fact",
+                    "evidence": "林默在旧书店里擦杯子",
                 },
                 # 缺 predicate/value：非严格模式跳过。
                 {"subject_name": "坏条目"},
@@ -657,7 +658,7 @@ def test_background_failure_visible_and_manual_retry(
     install_provider(monkeypatch, provider)
 
     saved = save_node(
-        client, node["id"], "新正文：林默擦杯子。", ledger_sync="background"
+        client, node["id"], "新正文：林默在旧书店里擦杯子。", ledger_sync="background"
     )
     assert saved.status_code == 200, saved.text
     jobs = get_jobs(client, project_id)
@@ -934,7 +935,7 @@ def test_startup_recovery_reruns_running_jobs(
     with session_factory() as session:
         node = session.get(Node, node_data["id"])
         assert node is not None
-        node.content = "待补跑正文"
+        node.content = "待补跑正文：林默在旧书店里擦杯子。"
         job = ledger_sync.create_job(
             session,
             project_id=project_id,
@@ -973,7 +974,7 @@ def test_content_brief_reports_unsynced_chapters(
     install_provider(monkeypatch, provider)
 
     saved = save_node(
-        client, node["id"], "新正文：林默擦杯子。", ledger_sync="background"
+        client, node["id"], "新正文：林默在旧书店里擦杯子。", ledger_sync="background"
     )
     assert saved.status_code == 200, saved.text
 

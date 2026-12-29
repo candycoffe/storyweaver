@@ -314,3 +314,15 @@ def test_generate_preview_returns_manifest_and_blocked_conflicts(
     )
     assert write.status_code == 409
     assert write.json()["error"]["code"] == "CONTENT_CONFLICTS_UNRESOLVED"
+
+def test_read_historical_node_exposes_its_effective_state(client):
+    p=client.post('/api/v1/projects',json={'title':'anonymous temporal fixture'}).json()['id']
+    base=f'/api/v1/projects/{p}'
+    root=client.post(base+'/nodes',json={'title':'root','summary':'root'}).json()['id']
+    child=client.post(base+'/nodes',json={'title':'next','summary':'next','parent_id':root}).json()['id']
+    for node,value in [(root,'before'),(child,'after')]:
+        r=client.post(base+'/ledger:update',json={'kind':'fact','node_id':node,'data':{'subject_type':'character','subject_name':'A','predicate':'state','value':value}})
+        assert r.status_code==200,r.text
+    for node,value in [(root,'before'),(child,'after')]:
+        response=client.get(base+'/ledger',params={'node_id':node}).json()
+        assert [f['value'] for f in response['facts'] if f['valid_at_node']]==[value]

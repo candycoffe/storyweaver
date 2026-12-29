@@ -1,0 +1,12 @@
+{
+  "source": {
+    "path": "backend/app/services/ledger_sync.py",
+    "before_sha256": "A8DC2AB46A49A46D689DD85769CE18E17836C0B6F96110AB453E4E689B7074F6",
+    "candidate_sha256": "CFF28D74EFA549995967C1450DF9218A4E5D2C2CB2328B95AAA5B31FE7817C60"
+  },
+  "backup": "D:\\故事编织机\\.git\\dot-takeover\\remediation-20261229\\backups\\r62-r3-writeback-20261229T080632",
+  "pre_existing_final_targets": 109,
+  "unchanged_original_evidence": 16,
+  "git_diff_check_exit": 0,
+  "verified_source": true
+}

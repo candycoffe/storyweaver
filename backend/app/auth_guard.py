@@ -20,8 +20,8 @@ from fastapi.responses import JSONResponse
 
 from app.config import get_settings
 from app.db import SessionLocal
-from app.models import Node, Project, Shot
-from app.services import accounts
+from app.models import Node, Project, Shot, ShotPlanJob
+from app.services import accounts, author_preferences
 
 # 测试可替换成临时库的 session factory。
 session_factory = SessionLocal
@@ -44,6 +44,7 @@ _PUBLIC_PREFIXES = ("/api/v1/auth/", "/api/v1/admin/")
 _PROJECT_RE = re.compile(r"^/api/v1/projects/([^/]+)(?:/|$)")
 _NODE_RE = re.compile(r"^/api/v1/nodes/([^/]+)(?:/|$)")
 _SHOT_RE = re.compile(r"^/api/v1/shots/([^/]+)(?:/|$)")
+_SHOT_JOB_RE = re.compile(r"^/api/v1/shots-jobs/([^/]+)(?:/|$)")
 _UPLOAD_RE = re.compile(r"^/uploads/([^/]+)/")
 
 
@@ -72,6 +73,10 @@ def _project_id_for(session, path: str) -> str | None:
     if match:
         shot = session.get(Shot, match.group(1))
         return shot.project_id if shot is not None else None
+    match = _SHOT_JOB_RE.match(path)
+    if match:
+        job = session.get(ShotPlanJob, match.group(1))
+        return job.project_id if job is not None else None
     return None
 
 
@@ -83,7 +88,11 @@ def _may_access(project: Project, user: accounts.CurrentUser) -> bool:
 
 async def auth_guard(request: Request, call_next):
     if get_settings().auth_mode != "multi_user":
-        return await call_next(request)
+        marker = author_preferences.actor.set(author_preferences.owner(accounts.LOCAL_USER))
+        try:
+            return await call_next(request)
+        finally:
+            author_preferences.actor.reset(marker)
 
     path = request.url.path
     if path in _PUBLIC_PATHS or path.startswith(_PUBLIC_PREFIXES):
@@ -102,12 +111,15 @@ async def auth_guard(request: Request, call_next):
         request.state.user = current
 
         project_id = _project_id_for(session, path)
-        if project_id is None:
-            return await call_next(request)
-        project = session.get(Project, project_id)
-        if project is None:
-            return _error(404, "PROJECT_NOT_FOUND", "项目不存在")
-        if not _may_access(project, current):
-            return _error(404, "PROJECT_NOT_FOUND", "项目不存在")
+        if project_id is not None:
+            project = session.get(Project, project_id)
+            if project is None:
+                return _error(404, "PROJECT_NOT_FOUND", "项目不存在")
+            if not _may_access(project, current):
+                return _error(404, "PROJECT_NOT_FOUND", "项目不存在")
 
-    return await call_next(request)
+    marker = author_preferences.actor.set(author_preferences.owner(current))
+    try:
+        return await call_next(request)
+    finally:
+        author_preferences.actor.reset(marker)

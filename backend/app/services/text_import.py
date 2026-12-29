@@ -25,6 +25,7 @@ from app.models import Node, Project, new_id
 from app.path_service import compute_active_path, select_node
 from app.services import ledger_sync
 from app.services.ledger_sync import content_hash
+from app.services.ledger_patch import patch_hash
 
 # 单章上限：与 `LedgerExtractRequest.text` 一致，超出截断并写进 warnings。
 CHAPTER_MAX_CHARS = 20000
@@ -247,6 +248,7 @@ def apply_chapters(
                 summary=_summary_of(content),
                 core=None,
                 content=content,
+                content_generation=1 if content else 0,
                 # 写作模式字段保留兼容，导入不表达「谁来写」。
                 writing_mode="human",
                 status="selected" if mode == "append" else "branch",
@@ -323,7 +325,13 @@ def queue_ledger_sync(
                 }
             )
             continue
-        key = f"import:{node.id}:{content_hash(node.content)}"
+        # 用确认稿写锁保护检查 + 建任务，不能给已同步或正在同步的同稿再
+        # 排一次模型调用，更不能使用不匹配当前已采用补丁的任务标记。
+        node = ledger_sync.lock_manuscript(
+            session, node.id, project.id, node.content_generation, node.content
+        )
+        digest = content_hash(node.content)
+        key = f"import:{node.id}:{node.content_generation}:{digest}"
         if ledger_sync.find_job_by_idempotency(session, node.id, key) is not None:
             skipped.append(
                 {
@@ -333,14 +341,30 @@ def queue_ledger_sync(
                 }
             )
             continue
+        latest = ledger_sync.latest_job_for_node(session, node.id)
+        if (latest is not None and latest.content_generation == node.content_generation
+                and latest.content_hash == digest
+                and (latest.status != "succeeded" or latest.attempts > 0)):
+            skipped.append({"node_id": node.id, "title": node.title, "reason":
+                "这一版正文已经提取过" if latest.status == "succeeded"
+                else "这一版正文已有未完成同步任务，请在台账中重试"})
+            continue
+        try:
+            committed = ledger_sync.committed_patch_for_extraction(session, node)
+        except AppError as exc:
+            if exc.code != "LEDGER_PATCH_SNAPSHOT_STALE":
+                raise
+            skipped.append({"node_id": node.id, "title": node.title, "reason": exc.message})
+            continue
         jobs.append(
             ledger_sync.create_job(
                 session,
                 project_id=project.id,
                 node_id=node.id,
-                content_hash_value=content_hash(node.content),
+                content_hash_value=digest,
                 mode="background",
                 idempotency_key=key,
+                patch_hash_value=patch_hash(committed) if committed is not None else None,
             )
         )
     if len(node_ids) > IMPORT_LEDGER_MAX_CHAPTERS:

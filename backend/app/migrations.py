@@ -48,7 +48,7 @@ APPLIED_TABLE = "applied_migrations"
 # 版本 6：V2 多用户——users / user_sessions 两张表 + projects.user_id。
 # 版本 7：多 worker 取消标记——ai_cancel_flags（request_id + 过期时间）。
 # 版本 8：多 worker AI 并发槽位——ai_slots（固定行 + 租约）。
-CURRENT_SCHEMA_VERSION = 8
+CURRENT_SCHEMA_VERSION = 11
 
 
 @dataclass(frozen=True)
@@ -426,6 +426,115 @@ def _v7_ai_cancel_flags(connection: Connection) -> None:
     )
 
 
+def _v9_ledger_state(connection: Connection, project_id: str | None = None) -> None:
+    """Map old records without modifying the source tables."""
+    import json
+    from app.models import LedgerStateChange, utc_now_iso
+    LedgerStateChange.__table__.create(connection, checkfirst=True)
+    nodes={r["id"]:dict(r) for r in connection.execute(text("SELECT id,project_id,parent_id FROM nodes")).mappings()}
+    def ancestral(start,end):
+        seen=set()
+        while end and end in nodes and end not in seen:
+            if end==start: return True
+            seen.add(end); end=nodes[end]["parent_id"]
+        return False
+    for kind,table in (("fact","narrative_facts"),("relation","character_relations"),("event","narrative_events")):
+        statement="SELECT * FROM "+table
+        if project_id is not None: statement+=" WHERE project_id=:project_id"
+        for raw in connection.execute(text(statement), {"project_id":project_id} if project_id is not None else {}).mappings():
+            row=dict(raw)
+            origin=row.get("valid_from_node") if kind!="event" else row.get("planted_node")
+            source=row.get("source") or "legacy"
+            refs=[row.get(k) for k in ("valid_from_node","valid_to_node","planted_node","recovered_node","planned_reveal_node") if row.get(k)]
+            reason=None
+            if any(r not in nodes or nodes[r]["project_id"]!=row["project_id"] for r in refs):
+                reason="legacy_invalid_reference"
+            elif not origin:
+                # v8's nullable chapter FK cannot distinguish explicit global
+                # authorship from a deleted local scope. Keep original records.
+                reason="legacy_ambiguous_author_scope" if source=="author" else "legacy_unknown_origin"
+            elif origin and any(not (ancestral(origin,r) or ancestral(r,origin)) for r in refs):
+                reason="legacy_cross_branch"
+            elif origin and source!="author":
+                reason="legacy_unverified_manuscript"
+            connection.execute(LedgerStateChange.__table__.insert().values(project_id=row["project_id"],kind=kind,
+                entry_id=row["id"],scope_node=origin,source=source,snapshot_json=json.dumps(row,ensure_ascii=False),
+                quarantine_reason=reason,created_at=utc_now_iso()))
+
+
+def _v10_manuscript_identity(connection: Connection) -> None:
+    from sqlalchemy import inspect
+    inspector=inspect(connection)
+    for table, definitions in (("nodes",(("content_generation","INTEGER NOT NULL DEFAULT 0"),)),
+        ("node_summaries",(("content_generation","INTEGER NOT NULL DEFAULT 0"),)),
+        ("ledger_sync_jobs",(("content_generation","INTEGER NOT NULL DEFAULT 0"),("claim_token","TEXT")))):
+        if table not in inspector.get_table_names(): continue
+        cols={c["name"] for c in inspector.get_columns(table)}
+        for col, ddl in definitions:
+            if col not in cols: connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {col} {ddl}"))
+
+
+def _v11_ledger_scope_proof(connection: Connection, project_id: str | None = None) -> None:
+    """Quarantine legacy author-global snapshots whose origin is unprovable.
+
+    v9 accepted null author sources even when chapter deletion caused the null.
+    New explicit global writes record positive scope proof in the snapshot. No
+    timestamp or subject type can reconstruct that distinction in older data.
+    """
+    import json
+    from app.models import LedgerStateChange
+    query = (
+        "SELECT seq, project_id, kind, entry_id, scope_node, source, snapshot_json "
+        "FROM ledger_state_changes WHERE invalidated=0 AND quarantine_reason IS NULL"
+    )
+    params = {}
+    if project_id is not None:
+        query += " AND project_id=:project_id"
+        params["project_id"] = project_id
+    # Batch metadata-only lookups; old rows remain available for author review.
+    nodes={r["id"]:dict(r) for r in connection.execute(text(
+        "SELECT id,project_id,parent_id FROM nodes")).mappings()}
+    settings={r["id"]:r["project_id"] for r in connection.execute(text(
+        "SELECT id,project_id FROM setting_items")).mappings()}
+    def ancestral(start,end):
+        seen=set()
+        while end and end in nodes and end not in seen:
+            if start==end: return True
+            seen.add(end)
+            end=nodes[end]["parent_id"]
+        return False
+    def comparable(a,b):
+        return ancestral(a,b) or ancestral(b,a)
+    for row in connection.execute(text(query),params).mappings():
+        snapshot = json.loads(row["snapshot_json"])
+        scope=row["scope_node"]
+        pid=row["project_id"]
+        refs=[value for value in (scope,*(snapshot.get(k) for k in (
+            "valid_from_node","valid_to_node","planted_node","recovered_node","planned_reveal_node"))) if value]
+        subject=snapshot.get("subject_id")
+        start,cutoff=snapshot.get("valid_from_node"),snapshot.get("valid_to_node")
+        planted=snapshot.get("planted_node")
+        planned,recovered=snapshot.get("planned_reveal_node"),snapshot.get("recovered_node")
+        reason=None
+        if snapshot.get("project_id")!=pid or snapshot.get("id")!=row["entry_id"] or row["kind"] not in {"fact","relation","event"}:
+            reason="legacy_invalid_reference"
+        elif any(ref not in nodes or nodes[ref]["project_id"]!=pid for ref in refs) or (
+                subject in settings and settings[subject]!=pid):
+            reason="legacy_invalid_reference"
+        elif (scope and any(not comparable(scope,ref) for ref in refs)
+              or start and cutoff and (not ancestral(start,cutoff) or start==cutoff and snapshot.get("status")!="superseded")
+              or planted and any(endpoint and not ancestral(planted,endpoint) for endpoint in (planned,recovered))
+              or planned and recovered and not comparable(planned,recovered)):
+            reason="legacy_cross_branch"
+        elif scope is None and row["source"]=="author" and snapshot.get("_scope_explicit") is not True:
+            reason="legacy_ambiguous_author_scope"
+        elif scope is None and row["source"]!="author":
+            reason="legacy_unknown_origin"
+        if reason:
+            connection.execute(LedgerStateChange.__table__.update().where(
+                LedgerStateChange.seq == row["seq"]).values(quarantine_reason=reason))
+
+
 MIGRATIONS: list[Migration] = [
     Migration(version=1, name="baseline", apply=_baseline),
     Migration(
@@ -463,6 +572,9 @@ MIGRATIONS: list[Migration] = [
         name="ai_slots",
         apply=_v8_ai_slots,
     ),
+    Migration(version=9,name="ledger_scoped_state",apply=_v9_ledger_state),
+    Migration(version=10,name="manuscript_identity",apply=_v10_manuscript_identity),
+    Migration(version=11,name="ledger_scope_proof",apply=_v11_ledger_scope_proof),
 ]
 
 

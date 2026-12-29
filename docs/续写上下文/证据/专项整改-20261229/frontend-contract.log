@@ -1,0 +1,33 @@
+OpenAPI 已写入 D:\故事编织机\.git\dot-takeover\remediation-20261229\r62-verification\openapi-actual.json
+✨ openapi-typescript 7.13.0
+D:\故事编织机\.git\dot-takeover\remediation-20261229\work\frontend\node_modules\@redocly\openapi-core\lib\resolve.js:113
+            throw new ResolveError(error);
+                  ^
+
+ResolveError: ENOENT: no such file or directory 'd:\%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA\.git\dot-takeover\remediation-20261229\r62-verification\openapi-actual.json'
+    at BaseResolver.loadExternalRef (D:\故事编织机\.git\dot-takeover\remediation-20261229\work\frontend\node_modules\@redocly\openapi-core\lib\resolve.js:113:19)
+    at BaseResolver.resolveDocument (D:\故事编织机\.git\dot-takeover\remediation-20261229\work\frontend\node_modules\@redocly\openapi-core\lib\resolve.js:140:26)
+    at parseSchema (file:///D:/%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA/.git/dot-takeover/remediation-20261229/work/frontend/node_modules/openapi-typescript/dist/lib/redoc.mjs:13:35)
+    at validateAndBundle (file:///D:/%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA/.git/dot-takeover/remediation-20261229/work/frontend/node_modules/openapi-typescript/dist/lib/redoc.mjs:87:26)
+    at openapiTS (file:///D:/%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA/.git/dot-takeover/remediation-20261229/work/frontend/node_modules/openapi-typescript/dist/index.mjs:40:24)
+    at generateSchema (file:///D:/%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA/.git/dot-takeover/remediation-20261229/work/frontend/node_modules/openapi-typescript/bin/cli.js:143:11)
+    at main (file:///D:/%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA/.git/dot-takeover/remediation-20261229/work/frontend/node_modules/openapi-typescript/bin/cli.js:280:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  originalError: Error: ENOENT: no such file or directory 'd:\%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA\.git\dot-takeover\remediation-20261229\r62-verification\openapi-actual.json'
+      at Object.lstatSync (node:fs:1770:25)
+      at BaseResolver.loadExternalRef (D:\故事编织机\.git\dot-takeover\remediation-20261229\work\frontend\node_modules\@redocly\openapi-core\lib\resolve.js:103:24)
+      at BaseResolver.resolveDocument (D:\故事编织机\.git\dot-takeover\remediation-20261229\work\frontend\node_modules\@redocly\openapi-core\lib\resolve.js:140:26)
+      at parseSchema (file:///D:/%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA/.git/dot-takeover/remediation-20261229/work/frontend/node_modules/openapi-typescript/dist/lib/redoc.mjs:13:35)
+      at validateAndBundle (file:///D:/%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA/.git/dot-takeover/remediation-20261229/work/frontend/node_modules/openapi-typescript/dist/lib/redoc.mjs:87:26)
+      at openapiTS (file:///D:/%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA/.git/dot-takeover/remediation-20261229/work/frontend/node_modules/openapi-typescript/dist/index.mjs:40:24)
+      at generateSchema (file:///D:/%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA/.git/dot-takeover/remediation-20261229/work/frontend/node_modules/openapi-typescript/bin/cli.js:143:11)
+      at main (file:///D:/%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA/.git/dot-takeover/remediation-20261229/work/frontend/node_modules/openapi-typescript/bin/cli.js:280:26)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+    errno: -4058,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: 'd:\\%E6%95%85%E4%BA%8B%E7%BC%96%E7%BB%87%E6%9C%BA\\.git\\dot-takeover\\remediation-20261229\\r62-verification\\openapi-actual.json'
+  }
+}
+
+Node.js v24.21.0

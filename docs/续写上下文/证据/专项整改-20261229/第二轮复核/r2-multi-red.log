@@ -1,0 +1,150 @@
+F..FFFFF..FFFFFFFFFF............                                         [100%]
+================================== FAILURES ===================================
+_ test_required_literal_scope_is_directional[\u5fc5\u987b\u9010\u5b57\u5f15\u7528\u524d\u6587\u539f\u8bdd\u300c\u7b49\u7b2c\u5341\u7ae0\u5f00\u95e8\u3002\u300d\u4ee5\u53ca\u7b2c\u4e8c\u7ae0\u539f\u8bdd\u300c\u6700\u540e\u4e00\u8f86\u8f66\u8d76\u4e0a\u4e86\u3002\u300d-expected0] _
+tests\test_required_multiple_scope.py:31: in test_required_literal_scope_is_directional
+    assert parse_required_sources(instruction)==tuple(RequiredSource(*x) for x in expected)
+E   AssertionError: assert (RequiredSour...='最后一辆车赶上了。')) == (RequiredSour...='最后一辆车赶上了。'))
+E     
+E     At index 0 diff: RequiredSource(ordinal=2, anchor='等第十章开门。') != RequiredSource(ordinal=None, anchor='等第十章开门。')
+E     Use -v to get more diff
+_ test_required_literal_scope_is_directional[\u5fc5\u987b\u9010\u5b57\u5f15\u7528\u7b2c\u4e8c\u7ae0\u7684\u539f\u6587\u300c\u7532\u300d\uff0c\u4ee5\u53ca\u300c\u4e59\u300d-expected3] _
+tests\test_required_multiple_scope.py:31: in test_required_literal_scope_is_directional
+    assert parse_required_sources(instruction)==tuple(RequiredSource(*x) for x in expected)
+E   AssertionError: assert (RequiredSour... anchor='甲'),) == (RequiredSour..., anchor='乙'))
+E     
+E     Right contains one more item: RequiredSource(ordinal=2, anchor='乙')
+E     Use -v to get more diff
+_ test_required_literal_scope_is_directional[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e8c\u7ae0\u7684\u539f\u8bdd\u300c\u7532\u300d\u4ee5\u53ca\u524d\u6587\u4e2d\u7684\u539f\u8bdd\u300c\u4e59\u300d-expected4] _
+tests\test_required_multiple_scope.py:31: in test_required_literal_scope_is_directional
+    assert parse_required_sources(instruction)==tuple(RequiredSource(*x) for x in expected)
+E   AssertionError: assert (RequiredSour..., anchor='乙')) == (RequiredSour..., anchor='乙'))
+E     
+E     At index 1 diff: RequiredSource(ordinal=2, anchor='乙') != RequiredSource(ordinal=None, anchor='乙')
+E     Use -v to get more diff
+_ test_required_literal_scope_is_directional[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e00\u7ae0\u300c\u7532\u300d\u4ee5\u53ca\u4e0d\u9650\u7ae0\u8282\u7684\u539f\u6587\u300c\u4e59\u300d-expected5] _
+tests\test_required_multiple_scope.py:31: in test_required_literal_scope_is_directional
+    assert parse_required_sources(instruction)==tuple(RequiredSource(*x) for x in expected)
+E   AssertionError: assert (RequiredSour..., anchor='乙')) == (RequiredSour..., anchor='乙'))
+E     
+E     At index 1 diff: RequiredSource(ordinal=1, anchor='乙') != RequiredSource(ordinal=None, anchor='乙')
+E     Use -v to get more diff
+_ test_required_literal_scope_is_directional[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e00\u7ae0\u300c\u7532\u300d\u539f\u6587\uff0c\u548c\u7b2c\u4e8c\u7ae0\u539f\u6587-expected6] _
+tests\test_required_multiple_scope.py:31: in test_required_literal_scope_is_directional
+    assert parse_required_sources(instruction)==tuple(RequiredSource(*x) for x in expected)
+E   AssertionError: assert (RequiredSour... anchor='甲'),) == (RequiredSour... anchor=None))
+E     
+E     Right contains one more item: RequiredSource(ordinal=2, anchor=None)
+E     Use -v to get more diff
+_ test_required_literal_scope_is_directional[\u5fc5\u987b\u9010\u5b57\u5f15\u7528\u524d\u6587\u539f\u8bdd\u300c\u7532\u300d\uff0c\u4ee5\u53ca\u7b2c\u4e8c\u7ae0\u300c\u4e59\u300d\u539f\u8bdd\uff0c\u548c\u300c\u4e19\u300d-expected7] _
+tests\test_required_multiple_scope.py:31: in test_required_literal_scope_is_directional
+    assert parse_required_sources(instruction)==tuple(RequiredSource(*x) for x in expected)
+E   AssertionError: assert (RequiredSour..., anchor='乙')) == (RequiredSour..., anchor='丙'))
+E     
+E     Right contains one more item: RequiredSource(ordinal=2, anchor='丙')
+E     Use -v to get more diff
+_ test_required_literal_scope_is_directional[\u5fc5\u987b\u9010\u5b57\u5f15\u7528\u524d\u6587\u539f\u8bdd\u300c\u4ed6\u8bf4\u300e\u7b2c\u5341\u7ae0\u518d\u89c1\u300f\uff0c\u5c31\u8d70\u4e86\u3002\u300d\u4ee5\u53ca\u7b2c\u4e8c\u7ae0\u539f\u8bdd\u300c\u4e59\u300d-expected10] _
+tests\test_required_multiple_scope.py:31: in test_required_literal_scope_is_directional
+    assert parse_required_sources(instruction)==tuple(RequiredSource(*x) for x in expected)
+E   AssertionError: assert (RequiredSour..., anchor='乙')) == (RequiredSour..., anchor='乙'))
+E     
+E     At index 0 diff: RequiredSource(ordinal=2, anchor='他说『第十章再见') != RequiredSource(ordinal=None, anchor='他说『第十章再见』，就走了。')
+E     Use -v to get more diff
+_ test_ambiguous_chapter_scope_requires_clarification[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e00\u7ae0\u548c\u7b2c\u4e8c\u7ae0\u539f\u8bdd\u300c\u7532\u300d] _
+tests\test_required_multiple_scope.py:40: in test_ambiguous_chapter_scope_requires_clarification
+    with pytest.raises(AppError) as exc:
+         ^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AppError
+_ test_ambiguous_chapter_scope_requires_clarification[\u5fc5\u987b\u5f15\u7528\u524d\u6587\u539f\u8bdd\u300c\u7532\u300d\u4ee5\u53ca\u300c\u4e59\u300d\u7684\u7b2c\u4e8c\u7ae0\u539f\u8bdd] _
+tests\test_required_multiple_scope.py:40: in test_ambiguous_chapter_scope_requires_clarification
+    with pytest.raises(AppError) as exc:
+         ^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AppError
+_ test_ambiguous_chapter_scope_requires_clarification[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e00\u7ae0\u7684\u539f\u8bdd\u300c\u7532\u300d\u7684\u7b2c\u4e8c\u7ae0\u539f\u6587] _
+tests\test_required_multiple_scope.py:40: in test_ambiguous_chapter_scope_requires_clarification
+    with pytest.raises(AppError) as exc:
+         ^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AppError
+__ test_multiple_required_quotes_use_authorized_actual_sources[mixed-legacy] __
+tests\test_required_multiple_scope.py:76: in test_multiple_required_quotes_use_authorized_actual_sources
+    assert res.status_code==200,res.text
+E   AssertionError: {"error":{"code":"CONTEXT_REQUIRED_SOURCE_MISSING","message":"作者指定的必需原文不在已授权且可见的前文中；本次未发送，请核对章节、引文或排除项。","retryable":false}}
+E   assert 422 == 200
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:43:51Z","event":"request","request_id":"257e50e74efb4a72","method":"POST","path":"/api/v1/nodes/6154b4c2-a0ae-4b92-b947-c2e861f67efd/content:generate","status":422,"duration_ms":79,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:43:51Z","event":"request","request_id":"257e50e74efb4a72","method":"POST","path":"/api/v1/nodes/6154b4c2-a0ae-4b92-b947-c2e861f67efd/content:generate","status":422,"duration_ms":79,"project_id":null,"user":null}
+__ test_multiple_required_quotes_use_authorized_actual_sources[mixed-shadow] __
+tests\test_required_multiple_scope.py:76: in test_multiple_required_quotes_use_authorized_actual_sources
+    assert res.status_code==200,res.text
+E   AssertionError: {"error":{"code":"CONTEXT_REQUIRED_SOURCE_MISSING","message":"作者指定的必需原文不在已授权且可见的前文中；本次未发送，请核对章节、引文或排除项。","retryable":false}}
+E   assert 422 == 200
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:43:52Z","event":"request","request_id":"9873706019c448c9","method":"POST","path":"/api/v1/nodes/afcdc531-bb25-4e81-8f76-79f6308281d0/content:generate","status":422,"duration_ms":16,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:43:52Z","event":"request","request_id":"9873706019c448c9","method":"POST","path":"/api/v1/nodes/afcdc531-bb25-4e81-8f76-79f6308281d0/content:generate","status":422,"duration_ms":16,"project_id":null,"user":null}
+_ test_multiple_required_quotes_use_authorized_actual_sources[mixed-candidate] _
+tests\test_required_multiple_scope.py:76: in test_multiple_required_quotes_use_authorized_actual_sources
+    assert res.status_code==200,res.text
+E   AssertionError: {"error":{"code":"CONTEXT_REQUIRED_SOURCE_MISSING","message":"作者指定的必需原文不在已授权且可见的前文中；本次未发送，请核对章节、引文或排除项。","retryable":false}}
+E   assert 422 == 200
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:43:52Z","event":"request","request_id":"d4b11d4e85454ade","method":"POST","path":"/api/v1/nodes/62d1100d-6115-44dd-b5c6-3fc3fba33eb9/content:generate","status":422,"duration_ms":17,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:43:52Z","event":"request","request_id":"d4b11d4e85454ade","method":"POST","path":"/api/v1/nodes/62d1100d-6115-44dd-b5c6-3fc3fba33eb9/content:generate","status":422,"duration_ms":17,"project_id":null,"user":null}
+__ test_multiple_required_quotes_use_authorized_actual_sources[reset-legacy] __
+tests\test_required_multiple_scope.py:76: in test_multiple_required_quotes_use_authorized_actual_sources
+    assert res.status_code==200,res.text
+E   AssertionError: {"error":{"code":"CONTEXT_REQUIRED_SOURCE_MISSING","message":"作者指定的必需原文不在已授权且可见的前文中；本次未发送，请核对章节、引文或排除项。","retryable":false}}
+E   assert 422 == 200
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:43:52Z","event":"request","request_id":"10f60056f35d44f5","method":"POST","path":"/api/v1/nodes/6e8103f8-acbc-4c6c-9cef-a511804155e0/content:generate","status":422,"duration_ms":17,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:43:52Z","event":"request","request_id":"10f60056f35d44f5","method":"POST","path":"/api/v1/nodes/6e8103f8-acbc-4c6c-9cef-a511804155e0/content:generate","status":422,"duration_ms":17,"project_id":null,"user":null}
+__ test_multiple_required_quotes_use_authorized_actual_sources[reset-shadow] __
+tests\test_required_multiple_scope.py:76: in test_multiple_required_quotes_use_authorized_actual_sources
+    assert res.status_code==200,res.text
+E   AssertionError: {"error":{"code":"CONTEXT_REQUIRED_SOURCE_MISSING","message":"作者指定的必需原文不在已授权且可见的前文中；本次未发送，请核对章节、引文或排除项。","retryable":false}}
+E   assert 422 == 200
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:43:52Z","event":"request","request_id":"8375fe12e18041c2","method":"POST","path":"/api/v1/nodes/9e6a762e-48b4-436a-828e-ee34739b1581/content:generate","status":422,"duration_ms":14,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:43:52Z","event":"request","request_id":"8375fe12e18041c2","method":"POST","path":"/api/v1/nodes/9e6a762e-48b4-436a-828e-ee34739b1581/content:generate","status":422,"duration_ms":14,"project_id":null,"user":null}
+_ test_multiple_required_quotes_use_authorized_actual_sources[reset-candidate] _
+tests\test_required_multiple_scope.py:76: in test_multiple_required_quotes_use_authorized_actual_sources
+    assert res.status_code==200,res.text
+E   AssertionError: {"error":{"code":"CONTEXT_REQUIRED_SOURCE_MISSING","message":"作者指定的必需原文不在已授权且可见的前文中；本次未发送，请核对章节、引文或排除项。","retryable":false}}
+E   assert 422 == 200
+E    +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-28T22:43:52Z","event":"request","request_id":"e94b342282d44fc9","method":"POST","path":"/api/v1/nodes/10b9bdf1-0647-4cfe-a9ad-eb51b304e606/content:generate","status":422,"duration_ms":14,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-28T22:43:52Z","event":"request","request_id":"e94b342282d44fc9","method":"POST","path":"/api/v1/nodes/10b9bdf1-0647-4cfe-a9ad-eb51b304e606/content:generate","status":422,"duration_ms":14,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_required_multiple_scope.py::test_required_literal_scope_is_directional[\u5fc5\u987b\u9010\u5b57\u5f15\u7528\u524d\u6587\u539f\u8bdd\u300c\u7b49\u7b2c\u5341\u7ae0\u5f00\u95e8\u3002\u300d\u4ee5\u53ca\u7b2c\u4e8c\u7ae0\u539f\u8bdd\u300c\u6700\u540e\u4e00\u8f86\u8f66\u8d76\u4e0a\u4e86\u3002\u300d-expected0]
+FAILED tests/test_required_multiple_scope.py::test_required_literal_scope_is_directional[\u5fc5\u987b\u9010\u5b57\u5f15\u7528\u7b2c\u4e8c\u7ae0\u7684\u539f\u6587\u300c\u7532\u300d\uff0c\u4ee5\u53ca\u300c\u4e59\u300d-expected3]
+FAILED tests/test_required_multiple_scope.py::test_required_literal_scope_is_directional[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e8c\u7ae0\u7684\u539f\u8bdd\u300c\u7532\u300d\u4ee5\u53ca\u524d\u6587\u4e2d\u7684\u539f\u8bdd\u300c\u4e59\u300d-expected4]
+FAILED tests/test_required_multiple_scope.py::test_required_literal_scope_is_directional[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e00\u7ae0\u300c\u7532\u300d\u4ee5\u53ca\u4e0d\u9650\u7ae0\u8282\u7684\u539f\u6587\u300c\u4e59\u300d-expected5]
+FAILED tests/test_required_multiple_scope.py::test_required_literal_scope_is_directional[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e00\u7ae0\u300c\u7532\u300d\u539f\u6587\uff0c\u548c\u7b2c\u4e8c\u7ae0\u539f\u6587-expected6]
+FAILED tests/test_required_multiple_scope.py::test_required_literal_scope_is_directional[\u5fc5\u987b\u9010\u5b57\u5f15\u7528\u524d\u6587\u539f\u8bdd\u300c\u7532\u300d\uff0c\u4ee5\u53ca\u7b2c\u4e8c\u7ae0\u300c\u4e59\u300d\u539f\u8bdd\uff0c\u548c\u300c\u4e19\u300d-expected7]
+FAILED tests/test_required_multiple_scope.py::test_required_literal_scope_is_directional[\u5fc5\u987b\u9010\u5b57\u5f15\u7528\u524d\u6587\u539f\u8bdd\u300c\u4ed6\u8bf4\u300e\u7b2c\u5341\u7ae0\u518d\u89c1\u300f\uff0c\u5c31\u8d70\u4e86\u3002\u300d\u4ee5\u53ca\u7b2c\u4e8c\u7ae0\u539f\u8bdd\u300c\u4e59\u300d-expected10]
+FAILED tests/test_required_multiple_scope.py::test_ambiguous_chapter_scope_requires_clarification[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e00\u7ae0\u548c\u7b2c\u4e8c\u7ae0\u539f\u8bdd\u300c\u7532\u300d]
+FAILED tests/test_required_multiple_scope.py::test_ambiguous_chapter_scope_requires_clarification[\u5fc5\u987b\u5f15\u7528\u524d\u6587\u539f\u8bdd\u300c\u7532\u300d\u4ee5\u53ca\u300c\u4e59\u300d\u7684\u7b2c\u4e8c\u7ae0\u539f\u8bdd]
+FAILED tests/test_required_multiple_scope.py::test_ambiguous_chapter_scope_requires_clarification[\u5fc5\u987b\u5f15\u7528\u7b2c\u4e00\u7ae0\u7684\u539f\u8bdd\u300c\u7532\u300d\u7684\u7b2c\u4e8c\u7ae0\u539f\u6587]
+FAILED tests/test_required_multiple_scope.py::test_multiple_required_quotes_use_authorized_actual_sources[mixed-legacy]
+FAILED tests/test_required_multiple_scope.py::test_multiple_required_quotes_use_authorized_actual_sources[mixed-shadow]
+FAILED tests/test_required_multiple_scope.py::test_multiple_required_quotes_use_authorized_actual_sources[mixed-candidate]
+FAILED tests/test_required_multiple_scope.py::test_multiple_required_quotes_use_authorized_actual_sources[reset-legacy]
+FAILED tests/test_required_multiple_scope.py::test_multiple_required_quotes_use_authorized_actual_sources[reset-shadow]
+FAILED tests/test_required_multiple_scope.py::test_multiple_required_quotes_use_authorized_actual_sources[reset-candidate]
+16 failed, 16 passed, 1 warning in 1.64s

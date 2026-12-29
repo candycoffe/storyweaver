@@ -116,7 +116,7 @@ function ProjectShell() {
   const { projectId = '' } = useParams()
   const location = useLocation()
   const { data: project, isError, isFetching } = useProject(projectId)
-  const { override } = useGenerationSettingsActions()
+  const { override,overrideKind } = useGenerationSettingsActions()
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [agentOpen, setAgentOpen] = useState(false)
   const { openHelp } = useHelp()
@@ -188,7 +188,7 @@ function ProjectShell() {
             <div className="hidden shrink-0 items-center gap-2 border-l pl-3 empty:border-0 empty:pl-0 sm:flex">
               {override ? (
                 <Badge variant="outline" className="font-normal">
-                  临时设置
+                  {overrideKind==='writing'?'待试写片段':'临时设置'}
                 </Badge>
               ) : null}
               {config?.llm_provider === 'fake' ? (

@@ -22,7 +22,7 @@ from app.agent.transcript import (
     transcript_at_limit,
     transcript_usage,
 )
-from app.agent.tools import ToolContext, ToolRegistry, build_registry
+from app.agent.tools import ToolContext, ToolRegistry, build_registry, writing_visibility
 from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.service import parse_json_text
@@ -370,13 +370,17 @@ def run_agent(
     deadline = time.monotonic() + max(1, settings.ai_request_deadline_seconds)
 
     # 模型上下文只由完整协议消息重建；步骤表仅用于 UI。
+    def visibility_for_run():
+        return writing_visibility(ToolContext(session=session, project=project, run=run, path=[]))
+
+    visibility = None
     messages = _load_messages(session, run)
     if not messages:
         initial_message = _append_protocol_message(
             session,
             run,
             "user",
-            {"role": "user", "content": run.user_goal},
+            {"role": "user", "content": visibility_for_run().safe(run.user_goal)},
         )
         if initial_message.rejected or initial_message.limit_reached:
             stop_for_transcript_limit(session, run)
@@ -449,17 +453,20 @@ def run_agent(
             )
             started = time.perf_counter()
             try:
+                visibility = visibility_for_run()
                 payload, llm_result = service.generate_agent_decision(
                     endpoint="agent:decide",
                     system=f"{prompt}\n\n【工具目录】\n{json.dumps(tool_catalog, ensure_ascii=False)}",
-                    messages=messages,
+                    messages=visibility.safe_value(messages),
                     step_id=decision_step.id,
                 )
+                payload = visibility.safe_value(payload)
                 decision = AgentDecision.from_payload(payload)
             except Exception as exc:
                 stop_reason = _external_stop_reason(session, run)
                 step_code = getattr(exc, "code", "AGENT_PROTOCOL")
-                step_message = getattr(exc, "message", str(exc))[:500]
+                step_message = (visibility.safe(getattr(exc, "message", str(exc)))[:500]
+                                if visibility is not None else "无法核验本轮写作可见性")
                 decision_step.status = "error"
                 decision_step.error_code = step_code
                 decision_step.result_summary = step_message
@@ -634,6 +641,7 @@ def run_agent(
                     tool_result = registry.execute(
                         decision.tool_name, decision.arguments, tool_context
                     )
+                    tool_result = visibility.safe_value(tool_result)
                     tool_step.status = "success"
                     tool_step.result_summary = str(
                         tool_result.get("summary") or ""
@@ -657,7 +665,7 @@ def run_agent(
                     }
                     tool_step.status = "error"
                     tool_step.error_code = exc.code
-                    tool_step.result_summary = exc.message[:500]
+                    tool_step.result_summary = visibility.safe(exc.message)[:500]
                 except Exception as exc:  # noqa: BLE001
                     tool_result = {
                         "status": "terminal_error",
@@ -673,7 +681,8 @@ def run_agent(
                     }
                     tool_step.status = "error"
                     tool_step.error_code = "AGENT_TOOL_ERROR"
-                    tool_step.result_summary = str(exc)[:500]
+                    tool_step.result_summary = visibility.safe(str(exc))[:500]
+            tool_result = visibility.safe_value(tool_result)
             tool_step.finished_at = utc_now_iso()
             tool_message = _append_protocol_message(
                 session,
@@ -712,7 +721,8 @@ def run_agent(
         if run is not None:
             run.status = "failed"
             run.error_code = getattr(exc, "code", "AGENT_RUNTIME_ERROR")
-            run.error_message = getattr(exc, "message", str(exc))[:500]
+            run.error_message = (visibility.safe(getattr(exc, "message", str(exc)))[:500]
+                                 if visibility is not None else "无法核验本轮写作可见性")
             run.finished_at = utc_now_iso()
             _touch_run(run)
             session.commit()

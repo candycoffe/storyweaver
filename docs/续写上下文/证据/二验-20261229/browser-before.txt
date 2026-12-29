@@ -1,0 +1,7 @@
+FAIL  候选真实选材包含远章独立来源 :: [{"chapter":"测试第4章","reason":"continuity","start":1580,"end":3380}]
+FAIL  候选真实选材包含远章独立来源 :: [{"chapter":"测试第4章","reason":"continuity","start":1580,"end":3380}]
+FAIL  候选真实选材包含远章独立来源 :: [{"chapter":"测试第4章","reason":"continuity","start":1580,"end":3380}]
+21/24 通过
+ - 候选真实选材包含远章独立来源 :: [{"chapter":"测试第4章","reason":"continuity","start":1580,"end":3380}]
+ - 候选真实选材包含远章独立来源 :: [{"chapter":"测试第4章","reason":"continuity","start":1580,"end":3380}]
+ - 候选真实选材包含远章独立来源 :: [{"chapter":"测试第4章","reason":"continuity","start":1580,"end":3380}]

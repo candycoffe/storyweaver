@@ -10,7 +10,7 @@ V2 补上两块：**多用户账号与管理员页**，以及**正文起草 / �
 
 线上演示：https://cuijincheng.cn/loom/ （`multi_user`，需要登录或游客进入）
 
-## 现在能做什么（v2.2.0）
+## 现在能做什么（v3.0.0）
 
 按一条真实工作流走，10 个工作流页面，加上登录与站点管理：
 
@@ -26,7 +26,27 @@ V2 补上两块：**多用户账号与管理员页**，以及**正文起草 / �
 10. **导出** —— 检查 → Markdown 预览 → 导出 md / json / **交接包 zip**；另有完整备份与恢复、TXT / Markdown 导入（先预览章节映射，落库后可显式「纳入台账」）。
 11. **账号与站点管理** —— 注册 / 登录 / 一键游客；管理员页可管理账号（角色、停用、改密、删除）、查看全部账号的作品、修改站点标题 / 公告 / 注册与游客开关。
 
+此外还有：**快捷创作与断流恢复**（一句灵感直接生成开篇、末章「接着写」、重载后恢复未完成的试稿）、**作者偏好与优秀片段库**、**长章文学审稿**（每条意见须能在原文唯一定位）、**生成用量统计**，以及正文、流式与 Agent 起草默认启用的**新版按需检索续写上下文**（可回退 legacy）。
+
 还有一条横线：**创作 Agent**（项目级面板）。任务 → 工具调用 → 待确认提案；正式正文只在作者确认后写入，取消 / 恢复 / 上下文快照对比 / 跨 Run 交接都在里面。
+
+## 续写怎么选取前文
+
+正文起草、流式起草和 Agent 起草默认启用新版检索。系统在当前分支和授权范围内选取近期原文、版本有效的章节摘要、相关台账与必要的远章片段。没有摘要时仍可检索原文。默认可裁剪材料共享 20,000 字符，完整输入软上限为 30,000 字符。润色沿用原稿优先的专用流程。
+
+生成后展开上下文清单中当前节点的来源，可以看到「新版按需检索」或「新版选材异常，已回退旧版」。只有选材器发生可恢复异常时才自动回退。来源校验失败、缺少指定原文或必需内容超出模型窗口时停止发送。模型鉴权或额度错误不会切换供应商。需要手动回退时，在 `backend/.env` 设置 `STORYWEAVER_CONTINUATION_STRATEGY=legacy` 并重启后端，恢复新版设为 `candidate`。
+
+## 本地使用 MiniMax 的 DeepSeek V4.1 Flash（1214）
+
+在 `backend/.env` 中配置以下变量，密钥仅填入本地的 `STORYWEAVER_MINIMAX_API_KEY`，然后重启后端。模板默认使用离线的 `fake`。模型名和窗口见 [MiniMax 中国区 OpenAI 兼容接口文档](https://platform.minimax.cn/docs/api-reference/text-openai-api)。
+
+```dotenv
+STORYWEAVER_LLM_PROVIDER=minimax
+STORYWEAVER_LLM_MODEL=DeepSeek-Flash
+STORYWEAVER_MINIMAX_BASE_URL=https://api.minimax.cn/v1
+STORYWEAVER_MINIMAX_API_KEY=
+STORYWEAVER_CONTENT_MODEL_WINDOWS='{"DeepSeek-Flash":1000000}'
+```
 
 ## 改稿后怎么检查后文
 
@@ -58,17 +78,17 @@ V2 补上两块：**多用户账号与管理员页**，以及**正文起草 / �
 
 | 项 | 结果 |
 |---|---|
-| 后端 | `cd backend && uv run pytest -q` → **965 passed / 1 skipped**（另有 2 条 perf 手动：`pytest -m perf`） |
-| 浏览器回归 | `e2e/` 下 **23 个 spec**（fake provider + 临时库），含改稿冲突、后文检查与阅读布局；2026-12-15 由 CI 全量跑通（`ebb3590`） |
-| 前端单测 | `cd frontend && pnpm test` → **28 passed**（SSE 跨 chunk 解析 / 行级 diff / 字数口径 / 后文检查） |
+| 后端 | `cd backend && uv run pytest -q` → **1517 passed / 1 skipped**（另有 2 条 perf 手动：`pytest -m perf`） |
+| 浏览器回归 | `e2e/` 下 **35 个 spec**（fake provider + 临时库）；2026-12-29 定向验收通过（默认策略 25/25、旧版 22/22、近远来源 3/3、作者流程 42/42），未一次性全量复跑 |
+| 前端单测 | `cd frontend && pnpm test` → **37 passed**（SSE / 行级 diff / 字数口径 / 后文检查 / 续写恢复 / 片段推荐 / 标题推导） |
 | 接口契约 | `pnpm gen:api` 连跑两次输出 hash 一致；CI 用 `git diff --exit-code` 卡住漂移 |
 | 并发压测 | 读 ~100–200 req/s；SSE 首字 p95 **5.0 s**（AI 上限 2）/ **1.1 s**（上限 8）；20 并发 0 错误；见 `docs/性能压测-2026-12-10.md` |
 | 监控 | `/api/v1/metrics`（Bearer token，未配置则 404）+ 5 条告警规则；见 `docs/监控告警.md` |
 | 检索对照 | 词法向量基线：标准 100% / 难例 95.6% / 负例 0%（tau=0）；见 `docs/检索对照实验.md` |
 | 多进程 | 2 个真实进程共享库：`ai_max=1` 时并发 3.46 s ≈ 2×单次；跨进程取消 0.57 s；见 `docs/多进程实测-2026-12-10.md` |
 | Web Vitals | 作品库 LCP 616 ms / CLS 0.000；树页 592 ms / 0.001（1 次 70 ms 长任务）；见 `docs/WebVitals-2026-12-10.md` |
-| 前端 | `pnpm build` 通过；`pnpm lint` 0 error / 9 warning |
-| 数据库 | schema **v8**；项目表随归档冻结 |
+| 前端 | `pnpm build` 通过；`pnpm lint` 0 error / 11 warning |
+| 数据库 | schema **v11**；项目表随归档冻结 |
 | 线上 | `multi_user`；`/health/ready` 返回 schema 8（2026-12-11 核对）；起草首段 0.50s、润色首段 0.49s（真实 DeepSeek + nginx） |
 
 CI 分两条：`.github/workflows/ci.yml`（push / PR：pytest、前端单测与 build、OpenAPI 漂移）；`.github/workflows/e2e.yml`（每天北京时间 03:00 + 手动触发，跑全套 23 个 spec，用 fake provider 与临时库）。
@@ -91,7 +111,7 @@ CI 分两条：`.github/workflows/ci.yml`（push / PR：pytest、前端单测与
 
 - 前端：Vite + React + TypeScript + Tailwind + shadcn/ui 风格组件（源码在 `components/ui`）+ React Flow + dagre + TanStack Query + react-hook-form/zod
 - 后端：FastAPI + SQLite（SQLAlchemy）· 统一错误码 · pytest
-- 模型：DeepSeek（provider 可换；测试默认 `fake`，不联网、不花钱）
+- 模型支持 DeepSeek 直连和 MiniMax，测试默认使用离线的 `fake`。
 - 流式：SSE（`text/event-stream`）+ fetch ReadableStream
 - 回归：Playwright（浏览器 spec 自己起临时后端 + 临时库）· vitest（纯逻辑单测，node 环境）
 

@@ -1,0 +1,27 @@
+FF..
+================================== FAILURES ===================================
+______ test_retention_keeps_patch_receipt_after_new_same_manuscript_save ______
+tests\test_remediation_save_sync.py:144: in test_retention_keeps_patch_receipt_after_new_same_manuscript_save
+    assert replay.status_code == 200 and replay.json()["ledger_sync"]["id"] == first_id
+E   AssertionError: assert (200 == 200 and 'd304824b-085...-6a23981a7f69' == '25dea0b5-bb8...-eda3e253025f'
+E    +  where 200 = <Response [200 OK]>.status_code
+E     
+E     - 25dea0b5-bb8f-4d57-ba11-eda3e253025f
+E     + d304824b-085c-4aad-b3cb-6a23981a7f69)
+___________ test_import_queue_uses_current_committed_patch_snapshot ___________
+tests\test_remediation_save_sync.py:165: in test_import_queue_uses_current_committed_patch_snapshot
+    assert job.status == "succeeded" and job.patch_hash
+E   AssertionError: assert ('failed' == 'succeeded'
+E     
+E     - succeeded
+E     + failed)
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_remediation_save_sync.py::test_retention_keeps_patch_receipt_after_new_same_manuscript_save
+FAILED tests/test_remediation_save_sync.py::test_import_queue_uses_current_committed_patch_snapshot
+2 failed, 2 passed, 3 deselected, 1 warning in 0.78s

@@ -40,14 +40,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Dialog } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PageHeader } from '@/components/ui/page-header'
 import { InspirationGarden } from '@/components/setup/inspiration-garden'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
-import { useGenerationSettingsOverride } from '@/lib/generation-settings'
+import { useGenerationSettingsOverride,useTakeGenerationSettings } from '@/lib/generation-settings'
 import {
   STORY_BIBLE_FIELD_KEYS,
   type StoryBibleFieldKey,
@@ -58,7 +57,7 @@ import { countCharacters } from '@/lib/word-count'
 
 const setupSchema = z.object({
   title: z.string().trim().min(1, '请输入项目标题').max(200, '标题最多 200 字'),
-  inspiration: z.string().trim().min(1, '请输入灵感 / 一句话故事'),
+  inspiration: z.string().trim(),
   theme: z.string(),
   // 3.1：起步方式。空串 = 未表态（可跳过），不是「默认短篇」。
   workType: z.string(),
@@ -264,15 +263,21 @@ interface GenerationPreview {
   oldData?: Record<string, string>
   evidence?: Record<string, string>
   onApply: (edited: Record<string, unknown>) => void
+  baseProject: Project
   /** 就地重跑同一个生成；结果只替换弹窗内容，不写库。 */
   onRegenerate?: () => Promise<void>
 }
 
+type AfterSave = false | 'outline' | 'opening'
+interface BibleSaveIntent { base: Project; adoption?: boolean; rawRestore?: Project['story_bible'] }
+function projectRevision(project: Project): string | undefined { return (project as Project & {revision?: string | null}).revision ?? undefined }
+
 interface PendingConflict {
   fields: StoryBibleAuditField[]
   values: SetupFormValues
-  navigateAfter: boolean
+  navigateAfter: AfterSave
   auditedAt: string | null
+  intent?: BibleSaveIntent
 }
 
 function SetupForm({ project }: { project: Project }) {
@@ -284,6 +289,7 @@ function SetupForm({ project }: { project: Project }) {
   const styleOptionsQuery = useStyleOptions()
   const treeQuery = useStoryTree(project.id)
   const generationSettingsOverride = useGenerationSettingsOverride()
+  const takeGenerationSettings = useTakeGenerationSettings()
 
   const [saveError, setSaveError] = useState<string | null>(null)
   const [generationError, setGenerationError] = useState<string | null>(null)
@@ -291,14 +297,14 @@ function SetupForm({ project }: { project: Project }) {
     null,
   )
   const [preview, setPreview] = useState<GenerationPreview | null>(null)
+  const [bibleUndo, setBibleUndo] = useState<{before: Project; afterVersion: string | undefined} | null>(null)
   // 预览弹窗里「重新生成」的状态；与页面级 generationError 分开，弹窗打开时仍可见。
   const [regenerateError, setRegenerateError] = useState<string | null>(null)
   // 每重新生成一次 +1，用作弹窗 key，让编辑值与勾选重置为默认。
   const [previewVersion, setPreviewVersion] = useState(0)
   const [bibleDialogOpen, setBibleDialogOpen] = useState(false)
-  const [syncConfirmOpen, setSyncConfirmOpen] = useState(false)
   const [conflict, setConflict] = useState<PendingConflict | null>(null)
-  const [shouldNavigate, setShouldNavigate] = useState(false)
+  const [destination, setDestination] = useState<AfterSave>(false)
   const [storyFactsOpen, setStoryFactsOpen] = useState(false)
 
   const {
@@ -366,6 +372,8 @@ function SetupForm({ project }: { project: Project }) {
   const hasContent = contentNodes.length > 0
   const canPlan = Boolean(title.trim() && inspiration.trim())
   const treeReady = !treeQuery.isPending && !treeQuery.isError
+  const canStartOpening =
+    treeReady && treeQuery.data?.node_count === 0 && !treeQuery.data.opening_candidates?.length
   const generationBusy =
     generateBible.isPending || syncBible.isPending || auditBible.isPending
 
@@ -395,11 +403,13 @@ function SetupForm({ project }: { project: Project }) {
   }, [isDirty])
 
   useEffect(() => {
-    if (shouldNavigate && !isDirty) {
-      // 12.14：设置之后是大纲，再到故事树。
+    if (!destination || isDirty) return
+    if (destination === 'opening') {
+      navigate(`/projects/${project.id}/tree?start=opening`, { state: { startOpening: true } })
+    } else {
       navigate(`/projects/${project.id}/outline`)
     }
-  }, [shouldNavigate, isDirty, navigate, project.id])
+  }, [destination, isDirty, navigate, project.id])
 
   function validateStyle(values: SetupFormValues): boolean {
     const options = styleOptionsQuery.data
@@ -430,30 +440,62 @@ function SetupForm({ project }: { project: Project }) {
     setPreview(null)
   }
 
+  function adoptBibleSelection(edited: Record<string, unknown>) {
+    if (!preview || isDirty || updateProject.isPending || auditBible.isPending) return
+    const revision = projectRevision(preview.baseProject)
+    if (!revision || revision !== projectRevision(project)) {
+      setRegenerateError('项目已发生变化，取消后重新生成或同步，避免覆盖别处的修改。')
+      return
+    }
+    const intent = {base: preview.baseProject, adoption:true}
+    applyBibleSelection(edited)
+    void handleSave(getValues(), false, intent)
+  }
+
+  function undoBibleAdoption() {
+    if (!bibleUndo || isDirty || updateProject.isPending || auditBible.isPending) return
+    if (!bibleUndo.afterVersion || bibleUndo.afterVersion !== projectRevision(project)) {
+      setGenerationError('项目已有更新，不能直接覆盖；请重新核对故事事实。')
+      return
+    }
+    const previous = bibleFromProject(bibleUndo.before)
+    applyBibleSelection(previous)
+    // 已有正文时撤回仍须经过正文冲突审核；空项目则精确恢复原 JSON。
+    const intent: BibleSaveIntent = hasContent ? {base:project} : {base:project,rawRestore:bibleUndo.before.story_bible}
+    void handleSave(getValues(), false, intent)
+  }
+
   async function performSave(
     values: SetupFormValues,
-    navigateAfter: boolean,
+    navigateAfter: AfterSave,
     meta?: StoryBibleMetaUpdate,
+    intent?: BibleSaveIntent,
   ) {
-    const payload: ProjectUpdate = buildUpdatePayload(project, values)
+    const payload: ProjectUpdate = buildUpdatePayload(intent?.base ?? project, values)
+    if (intent && 'rawRestore' in intent) payload.story_bible = intent.rawRestore
     if (meta) {
       payload.story_bible_meta = meta
     }
     const updated = await updateProject.mutateAsync({
       projectId: project.id,
       payload,
+      expectedRevision: intent ? projectRevision(intent.base) : undefined,
     })
     reset(toFormValues(updated))
+    setBibleUndo(intent?.adoption ? {before:intent.base,afterVersion:projectRevision(updated)} : null)
+    if (intent?.adoption) setGenerationMessage('故事事实已采用并保存')
+    else if (intent) setGenerationMessage('已恢复采用前的故事事实')
     setPreview(null)
     setConflict(null)
     if (navigateAfter) {
-      setShouldNavigate(true)
+      setDestination(navigateAfter)
     }
   }
 
   async function handleSave(
     values: SetupFormValues,
-    navigateAfter: boolean,
+    navigateAfter: AfterSave,
+    intent?: BibleSaveIntent,
   ) {
     if (!validateStyle(values)) {
       return
@@ -461,7 +503,7 @@ function SetupForm({ project }: { project: Project }) {
     const changedFields = changedBibleFields(project, values)
     if (!hasContent || Object.keys(changedFields).length === 0) {
       try {
-        await performSave(values, navigateAfter)
+        await performSave(values, navigateAfter, undefined, intent)
       } catch (error) {
         setSaveError(readableError(error, '保存失败，请稍后重试'))
       }
@@ -483,6 +525,7 @@ function SetupForm({ project }: { project: Project }) {
           values,
           navigateAfter,
           auditedAt: audit.audited_at ?? null,
+          intent,
         })
         return
       }
@@ -490,7 +533,7 @@ function SetupForm({ project }: { project: Project }) {
         planned_fields: [],
         retcon_fields: [],
         last_audited_at: audit.audited_at ?? null,
-      })
+      }, intent)
     } catch (error) {
       // 审计依赖模型；模型不可用时允许直接保存，避免故事事实完全存不进去。
       const modelUnavailable =
@@ -502,7 +545,7 @@ function SetupForm({ project }: { project: Project }) {
             planned_fields: [],
             retcon_fields: [],
             last_audited_at: null,
-          })
+          }, intent)
           setSaveError(null)
           setGenerationMessage(
             '审计服务暂不可用，已直接保存；本次未完成冲突审计。',
@@ -517,7 +560,15 @@ function SetupForm({ project }: { project: Project }) {
   }
 
   const saveOnly = handleSubmit((values) => handleSave(values, false))
-  const saveAndGo = handleSubmit((values) => handleSave(values, true))
+  const saveAndGo = handleSubmit((values) => handleSave(values, 'outline'))
+  const saveAndWrite = handleSubmit((values) => {
+    if (!canStartOpening || !canPlan) return
+    if (!isDirty) {
+      setDestination('opening')
+      return
+    }
+    return handleSave(values, 'opening')
+  })
 
   async function handleConflictChoice(action: StoryBibleConflictAction) {
     if (!conflict) {
@@ -546,7 +597,7 @@ function SetupForm({ project }: { project: Project }) {
           planned_fields: [],
           retcon_fields: [],
           last_audited_at: conflict.auditedAt,
-        })
+        }, conflict.intent)
         return
       }
 
@@ -555,7 +606,7 @@ function SetupForm({ project }: { project: Project }) {
         planned_fields: action === 'plan' ? fields : [],
         retcon_fields: action === 'retcon' ? fields : [],
         last_audited_at: conflict.auditedAt,
-      })
+      }, conflict.intent)
     } catch (error) {
       setSaveError(readableError(error, '保存失败，请稍后重试'))
     }
@@ -579,18 +630,23 @@ function SetupForm({ project }: { project: Project }) {
       const updated = await updateProject.mutateAsync({
         projectId: project.id,
         payload: buildUpdatePayload(project, values),
+        expectedRevision: projectRevision(project),
       })
       reset(toFormValues(updated))
+      setBibleUndo(null)
+      const pending=takeGenerationSettings()
+      const roundSettings=settings===undefined?pending:settings
       const result = await generateBible.mutateAsync({
         projectId: project.id,
-        ...(settings ? { settings } : {}),
+        settings: roundSettings,
       })
       setPreview({
         title: '生成故事事实',
         data: result.story_bible as Record<string, unknown>,
         oldData: oldBible,
+        baseProject: updated,
         onApply: applyBibleSelection,
-        onRegenerate: handleRegenerateBible,
+        onRegenerate: () => handleRegenerateBible(roundSettings),
       })
     } catch (error) {
       setGenerationError(readableError(error, '生成故事事实失败，请稍后重试'))
@@ -598,7 +654,6 @@ function SetupForm({ project }: { project: Project }) {
   }
 
   async function handleSyncBible() {
-    setSyncConfirmOpen(false)
     setGenerationError(null)
     setGenerationMessage(null)
     try {
@@ -612,6 +667,7 @@ function SetupForm({ project }: { project: Project }) {
         title: '同步正文',
         data: additions as Record<string, unknown>,
         oldData: bibleFromValues(getValues()),
+        baseProject: project,
         evidence: result.evidence as Record<string, string>,
         onApply: applyBibleSelection,
         onRegenerate: handleRegenerateSync,
@@ -625,12 +681,12 @@ function SetupForm({ project }: { project: Project }) {
    * 预览弹窗里的「重新生成」：结果只替换弹窗内容，不碰表单。
    * 失败留在弹窗内提示，不退出，避免辛苦写的内容被一次网络抖动赶走。
    */
-  async function handleRegenerateBible() {
+  async function handleRegenerateBible(settings: GenerationSettings | null) {
     setRegenerateError(null)
     try {
       // 重新生成前不再保存表单：用户可能已经在预览里改了值，
       // 这里只按已保存的故事事实重跑，避免弹窗内容与保存值互相打架。
-      const result = await generateBible.mutateAsync({ projectId: project.id })
+      const result = await generateBible.mutateAsync({ projectId: project.id, settings })
       setPreview((current) =>
         current
           ? {
@@ -710,6 +766,7 @@ function SetupForm({ project }: { project: Project }) {
             </Button>
             <Button
               type="submit"
+              variant={canStartOpening ? 'outline' : 'default'}
               disabled={isSubmitting || generationBusy || updateProject.isPending}
             >
               {isSubmitting ? (
@@ -762,93 +819,107 @@ function SetupForm({ project }: { project: Project }) {
             ) : null}
           </div>
 
-          {/* 3.2 灵感花园：先记零散点子，再谈结构。
-              「设为灵感」只回填上面的输入框，仍要作者点保存——
-              方案明确要求「未经作者选择不写入正式故事事实」。 */}
-          <div className="space-y-1.5">
-            <Label>灵感花园</Label>
-            <InspirationGarden
-              projectId={project.id}
-              currentInspiration={inspiration}
-              currentBible={currentBible}
-              workType={workType}
-              onUseAsInspiration={(text) =>
-                setValue('inspiration', text, { shouldDirty: true })
-              }
-              // 与「生成故事事实」走同一个写回函数：两套语义迟早会不一致。
-              onApplyBible={applyBibleSelection}
-            />
-          </div>
+          {canStartOpening ? (
+            <Button
+              type="button"
+              className="w-full sm:w-auto"
+              disabled={isSubmitting || generationBusy || updateProject.isPending || !canPlan}
+              onClick={() => void saveAndWrite()}
+            >
+              <Sparkles aria-hidden="true" />
+              {isDirty ? '保存并写开篇' : '直接写开篇'}
+            </Button>
+          ) : null}
 
-          {/*
-            3.1：作品类型与创作经验放在这里而不是新建弹窗里就算完。
-            方案要求「随时可跳过」，跳过之后又反悔是常事——没有地方改，
-            就等于把一次性选择变成了永久标签。
-          */}
-          <div className="grid gap-4 rounded-lg border bg-muted/30 p-3.5 md:grid-cols-2 md:gap-8">
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="text-xs font-medium">这是多长的故事？</p>
-                <span className="text-[11px] text-muted-foreground">可跳过</span>
+          <details>
+            <summary className="cursor-pointer py-1 text-sm font-medium">灵感花园</summary>
+            <div className="mt-2">
+              <InspirationGarden
+                projectId={project.id}
+                currentInspiration={inspiration}
+                currentBible={currentBible}
+                workType={workType}
+                onUseAsInspiration={(text) =>
+                  setValue('inspiration', text, { shouldDirty: true })
+                }
+                // 与「生成故事事实」走同一个写回函数：两套语义迟早会不一致。
+                onApplyBible={applyBibleSelection}
+              />
+            </div>
+          </details>
+
+          <details>
+            <summary className="cursor-pointer py-1 text-sm font-medium">
+              <span>篇幅与引导</span>
+              <span className="ml-2 text-xs font-normal text-muted-foreground">
+                {[selectedWorkType?.label, GUIDANCES.find((item) => item.value === guidance)?.label].filter(Boolean).join(' · ')}
+              </span>
+            </summary>
+            <div className="grid gap-4 rounded-lg border bg-muted/30 p-3.5 md:grid-cols-2 md:gap-8">
+              <div className="space-y-2">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-xs font-medium">这是多长的故事？</p>
+                  <span className="text-[11px] text-muted-foreground">可跳过</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="作品类型">
+                  {WORK_TYPES.map((meta) => (
+                    <Button
+                      key={meta.value}
+                      type="button"
+                      size="sm"
+                      variant={workType === meta.value ? 'default' : 'outline'}
+                      aria-pressed={workType === meta.value}
+                      title={meta.hint}
+                      onClick={() =>
+                        setValue('workType', workType === meta.value ? '' : meta.value, {
+                          shouldDirty: true,
+                        })
+                      }
+                    >
+                      {meta.label}
+                    </Button>
+                  ))}
+                </div>
+                {selectedWorkType ? (
+                  <p className="text-[11px] leading-relaxed text-muted-foreground">
+                    {selectedWorkType.hint}
+                  </p>
+                ) : null}
               </div>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="作品类型">
-                {WORK_TYPES.map((meta) => (
-                  <Button
-                    key={meta.value}
-                    type="button"
-                    size="sm"
-                    variant={workType === meta.value ? 'default' : 'outline'}
-                    aria-pressed={workType === meta.value}
-                    title={meta.hint}
-                    onClick={() =>
-                      setValue('workType', workType === meta.value ? '' : meta.value, {
-                        shouldDirty: true,
-                      })
-                    }
-                  >
-                    {meta.label}
-                  </Button>
-                ))}
-              </div>
-              {selectedWorkType ? (
+
+              <div className="space-y-2">
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-xs font-medium">需要我提示下一步吗？</p>
+                  <span className="text-[11px] text-muted-foreground">可跳过</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="创作经验">
+                  {GUIDANCES.map((meta) => (
+                    <Button
+                      key={meta.value}
+                      type="button"
+                      size="sm"
+                      variant={guidance === meta.value ? 'default' : 'outline'}
+                      aria-pressed={guidance === meta.value}
+                      title={meta.hint}
+                      onClick={() =>
+                        setValue(
+                          'guidance',
+                          guidance === meta.value ? '' : meta.value,
+                          { shouldDirty: true },
+                        )
+                      }
+                    >
+                      {meta.label}
+                    </Button>
+                  ))}
+                </div>
                 <p className="text-[11px] leading-relaxed text-muted-foreground">
-                  {selectedWorkType.hint}
+                  {GUIDANCES.find((meta) => meta.value === guidance)?.hint ??
+                    '不选就不提示。改完记得保存。'}
                 </p>
-              ) : null}
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between gap-2">
-                <p className="text-xs font-medium">需要我提示下一步吗？</p>
-                <span className="text-[11px] text-muted-foreground">可跳过</span>
               </div>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="创作经验">
-                {GUIDANCES.map((meta) => (
-                  <Button
-                    key={meta.value}
-                    type="button"
-                    size="sm"
-                    variant={guidance === meta.value ? 'default' : 'outline'}
-                    aria-pressed={guidance === meta.value}
-                    title={meta.hint}
-                    onClick={() =>
-                      setValue(
-                        'guidance',
-                        guidance === meta.value ? '' : meta.value,
-                        { shouldDirty: true },
-                      )
-                    }
-                  >
-                    {meta.label}
-                  </Button>
-                ))}
-              </div>
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
-                {GUIDANCES.find((meta) => meta.value === guidance)?.hint ??
-                  '不选就不提示。改完记得保存。'}
-              </p>
             </div>
-          </div>
+          </details>
 
           <div className="rounded-lg border bg-muted/30 p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -856,7 +927,7 @@ function SetupForm({ project }: { project: Project }) {
                 <p className="text-sm font-medium">故事事实</p>
                 <HelpButton section="setup" block="story-facts" label="故事事实" />
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
                   type="button"
                   size="sm"
@@ -865,13 +936,25 @@ function SetupForm({ project }: { project: Project }) {
                 >
                   {storyFactsOpen ? '收起' : '展开编辑'}
                 </Button>
+                {bibleUndo ? <Button type="button" variant="ghost" size="sm" disabled={isDirty || updateProject.isPending || auditBible.isPending} onClick={undoBibleAdoption}>撤销上次故事事实采用</Button> : null}
+                {!hasContent ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    disabled={generationBusy || updateProject.isPending || !treeReady || !canPlan}
+                    onClick={() => setBibleDialogOpen(true)}
+                  >
+                    补充要求
+                  </Button>
+                ) : null}
                 {hasContent ? (
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
                     disabled={syncBible.isPending || updateProject.isPending || !treeReady}
-                    onClick={() => setSyncConfirmOpen(true)}
+                    onClick={() => void handleSyncBible()}
                   >
                     {syncBible.isPending ? (
                       <Loader2 className="animate-spin" aria-hidden="true" />
@@ -892,7 +975,7 @@ function SetupForm({ project }: { project: Project }) {
                       !canPlan
                     }
                     title={!canPlan ? '请先填写标题和灵感' : undefined}
-                    onClick={() => setBibleDialogOpen(true)}
+                    onClick={() => void handleGenerateBible()}
                   >
                     {generateBible.isPending ? (
                       <Loader2 className="animate-spin" aria-hidden="true" />
@@ -905,6 +988,11 @@ function SetupForm({ project }: { project: Project }) {
               </div>
             </div>
 
+            {hasContent ? (
+              <p className="mt-2 text-xs text-muted-foreground">
+                从当前路径的 {contentNodes.length} 章（{contentChars} 字）补充新事实，先预览再采用。
+              </p>
+            ) : null}
             {storyFactsOpen ? (
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 <div className="space-y-1.5 md:col-span-2">
@@ -958,7 +1046,7 @@ function SetupForm({ project }: { project: Project }) {
               </div>
             ) : (
               <p className="mt-3 line-clamp-2 text-xs text-muted-foreground">
-                {textValue((project.story_bible ?? {}).logline) || '还没有故事事实。'}
+                {currentBible.logline || '可直接写作，稍后从正文补充。'}
               </p>
             )}
           </div>
@@ -967,6 +1055,7 @@ function SetupForm({ project }: { project: Project }) {
 
       <StyleProfileCard
         project={project}
+        lastChapter={contentNodes.at(-1)?.content}
         options={styleOptionsQuery.data}
         optionsError={
           styleOptionsQuery.isError
@@ -1029,38 +1118,12 @@ function SetupForm({ project }: { project: Project }) {
           oldData={preview.oldData}
           evidence={preview.evidence}
           onApply={preview.onApply}
+          onAdopt={!isDirty ? adoptBibleSelection : undefined}
           onRegenerate={preview.onRegenerate}
           isRegenerating={generateBible.isPending || syncBible.isPending}
           regenerateError={regenerateError}
         />
       ) : null}
-
-      <Dialog
-        open={syncConfirmOpen}
-        onOpenChange={setSyncConfirmOpen}
-        title="同步正文"
-        description={`当前路径 ${pathNodes.length} 章，正文 ${contentChars} 字。只从正文补充新事实，不改已有内容。`}
-      >
-        <div className="flex justify-end gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => setSyncConfirmOpen(false)}
-          >
-            取消
-          </Button>
-          <Button
-            type="button"
-            disabled={syncBible.isPending}
-            onClick={() => void handleSyncBible()}
-          >
-            {syncBible.isPending ? (
-              <Loader2 className="animate-spin" aria-hidden="true" />
-            ) : null}
-            开始同步
-          </Button>
-        </div>
-      </Dialog>
 
       <StoryBibleConflictDialog
         open={Boolean(conflict)}

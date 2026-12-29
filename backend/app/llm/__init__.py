@@ -5,7 +5,7 @@ from __future__ import annotations
 from app.config import Settings
 from app.errors import AppError
 from app.llm.base import LLMProvider, LLMResult
-from app.llm.providers import DeepSeekProvider, FakeProvider
+from app.llm.providers import DeepSeekProvider, FakeProvider, MiniMaxProvider
 from app.llm.service import LLMService, parse_json_text
 
 
@@ -14,6 +14,13 @@ def build_provider(settings: Settings) -> LLMProvider:
     provider = settings.llm_provider.strip().lower()
     if provider == "fake":
         return FakeProvider(model=settings.llm_model)
+    if provider == "minimax":
+        return MiniMaxProvider(
+            api_key=settings.minimax_api_key.get_secret_value() if settings.minimax_api_key else None,
+            base_url=settings.minimax_base_url,
+            model=settings.llm_model,
+            timeout_seconds=settings.llm_timeout_seconds,
+        )
     if provider == "deepseek":
         return DeepSeekProvider(
             api_key=settings.deepseek_api_key,
@@ -32,6 +39,7 @@ def build_provider(settings: Settings) -> LLMProvider:
 __all__ = [
     "DeepSeekProvider",
     "FakeProvider",
+    "MiniMaxProvider",
     "LLMProvider",
     "LLMResult",
     "LLMService",

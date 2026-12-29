@@ -38,6 +38,8 @@ runSpec('inspirations', async ({ base, api, browser, checks }) => {
 
   await ui.goto(`${base}/projects/${projectId}/setup`, { waitUntil: 'networkidle' })
   await ui.getByText('灵感花园', { exact: true }).waitFor({ timeout: 20000 })
+  check('默认不用填写灵感卡', !(await ui.getByLabel('灵感内容').isVisible()))
+  await ui.getByText('灵感花园', { exact: true }).click()
   check('设置页有灵感花园区块', await ui.getByText('还没有灵感卡').isVisible())
 
   // ① 记卡不碰模型：只调灵感卡接口，不调模型
@@ -55,6 +57,7 @@ runSpec('inspirations', async ({ base, api, browser, checks }) => {
 
   // ② 中断后灵感仍保存：直接重开页面
   await ui.goto(`${base}/projects/${projectId}/setup`, { waitUntil: 'networkidle' })
+  await ui.getByText('灵感花园', { exact: true }).click()
   await ui.getByText('镇上的钟停在午夜').first().waitFor({ timeout: 20000 })
   check('刷新后灵感还在', (await cards()).total === 2)
 

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { useGenerationSettingsOverride } from '@/lib/generation-settings'
+import { useTakeGenerationSettings } from '@/lib/generation-settings'
 
 import { apiFetch } from './http'
 import type {
@@ -96,7 +96,7 @@ interface GenerateVariables {
 
 export function useGenerateShots(projectId: string) {
   const invalidate = useInvalidateShots(projectId)
-  const settings = useGenerationSettingsOverride()
+  const takeSettings = useTakeGenerationSettings()
   return useMutation({
     mutationFn: ({ mode, instruction, replaceExisting }: GenerateVariables) =>
       apiFetch<ShotGenerate>(`/projects/${projectId}/shots:generate`, {
@@ -104,7 +104,7 @@ export function useGenerateShots(projectId: string) {
         body: JSON.stringify({
           mode,
           instruction: instruction?.trim() || null,
-          settings,
+          settings: takeSettings(),
           replace_existing: replaceExisting ?? true,
         }),
       }),
@@ -126,24 +126,33 @@ export function useReorderShots(projectId: string) {
 
 export function useRewriteNarration(projectId: string) {
   const invalidate = useInvalidateShots(projectId)
-  const settings = useGenerationSettingsOverride()
+  const takeSettings = useTakeGenerationSettings()
   return useMutation({
     mutationFn: ({
       shotId,
       instruction,
+      preview = false,
     }: {
       shotId: string
       instruction?: string
+      preview?: boolean
     }) =>
       apiFetch<Shot>(`/shots/${shotId}/narration:rewrite`, {
         method: 'POST',
         body: JSON.stringify({
           instruction: instruction?.trim() || null,
-          settings,
+          settings: takeSettings(),
+          preview,
         }),
       }),
-    onSuccess: invalidate,
+    onSuccess: (_result,variables) => {if(!variables.preview)invalidate()},
   })
+}
+
+export function useApplyNarration(projectId:string) {
+  const invalidate=useInvalidateShots(projectId)
+  return useMutation({mutationFn:({shotId,revision,narration}:{shotId:string;revision:string;narration:string|null})=>
+    apiFetch<Shot>(`/shots/${shotId}/narration:apply`,{method:'POST',body:JSON.stringify({base_revision:revision,narration})}),onSuccess:invalidate})
 }
 
 /** 创建后台拆镜任务；立即返回，进度靠轮询。 */
@@ -157,6 +166,7 @@ export function usePlanShots(projectId: string) {
         // 也避免因省略字段而让后端行为随默认值变化而悄悄改变。
         body: JSON.stringify({
           replace_existing: payload.replace_existing ?? true,
+          preview: payload.preview ?? false,
           mode: payload.mode ?? 'handoff',
           instruction: payload.instruction ?? null,
           token_budget: payload.token_budget ?? 60_000,
@@ -169,6 +179,10 @@ export function usePlanShots(projectId: string) {
 const ACTIVE_PLAN_STATUSES = new Set(['pending', 'running'])
 
 /** 轮询拆镜进度；任务终态后自动停止。 */
+export function usePlanJobs(projectId: string) {
+  return useQuery({ queryKey: ['projects',projectId,'shots-jobs'], queryFn: () => apiFetch<ShotPlanJob[]>(`/projects/${projectId}/shots-jobs`), staleTime:0, retry:false })
+}
+
 export function usePlanJob(projectId: string, jobId: string | null) {
   return useQuery({
     queryKey: ['projects', projectId, 'shots-job', jobId],
@@ -194,6 +208,18 @@ export function useCancelPlan(projectId: string) {
       })
     },
   })
+}
+
+export function usePlanPreviewAction(projectId:string) {
+  const queryClient=useQueryClient()
+  const invalidate=useInvalidateShots(projectId)
+  return useMutation({mutationFn:({jobId,action}:{jobId:string;action:'apply'|'discard'|'undo'})=>
+    apiFetch<ShotPlanJob>(`/shots-jobs/${jobId}/preview/${action}`,{method:'POST'}),
+    onSuccess:job=>{
+      queryClient.setQueryData(['projects',projectId,'shots-job',job.id],job)
+      void queryClient.invalidateQueries({queryKey:['projects',projectId,'shots-jobs']})
+      invalidate()
+    }})
 }
 
 /** 纯代码装配 8 块提示词；不传 block 时整镜重装。 */

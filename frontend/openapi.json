@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "2.2.0"
+    "version": "3.0.0"
   },
   "paths": {
     "/api/v1/auth/site": {
@@ -163,6 +163,306 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          }
+        }
+      }
+    },
+    "/api/v1/author-preferences": {
+      "get": {
+        "tags": [
+          "author preferences"
+        ],
+        "summary": "List Preferences",
+        "operationId": "list_preferences_api_v1_author_preferences_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Preference"
+                  },
+                  "type": "array",
+                  "title": "Response List Preferences Api V1 Author Preferences Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "author preferences"
+        ],
+        "summary": "Create Preference",
+        "operationId": "create_preference_api_v1_author_preferences_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Candidate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preference"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/author-preferences/{preference_id}": {
+      "patch": {
+        "tags": [
+          "author preferences"
+        ],
+        "summary": "Decide Preference",
+        "operationId": "decide_preference_api_v1_author_preferences__preference_id__patch",
+        "parameters": [
+          {
+            "name": "preference_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Preference Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Preference"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "author preferences"
+        ],
+        "summary": "Delete Preference",
+        "operationId": "delete_preference_api_v1_author_preferences__preference_id__delete",
+        "parameters": [
+          {
+            "name": "preference_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Preference Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/author-preferences/snippets": {
+      "get": {
+        "tags": [
+          "author preferences"
+        ],
+        "summary": "List Snippets",
+        "operationId": "list_snippets_api_v1_author_preferences_snippets_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Snippet"
+                  },
+                  "type": "array",
+                  "title": "Response List Snippets Api V1 Author Preferences Snippets Get"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "author preferences"
+        ],
+        "summary": "Create Snippet",
+        "operationId": "create_snippet_api_v1_author_preferences_snippets_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SnippetInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snippet"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/author-preferences/snippets/{snippet_id}": {
+      "delete": {
+        "tags": [
+          "author preferences"
+        ],
+        "summary": "Delete Snippet",
+        "operationId": "delete_snippet_api_v1_author_preferences_snippets__snippet_id__delete",
+        "parameters": [
+          {
+            "name": "snippet_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Snippet Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/nodes/{node_id}/literary-review": {
+      "post": {
+        "tags": [
+          "literary review"
+        ],
+        "summary": "Literary Review",
+        "operationId": "literary_review_api_v1_nodes__node_id__literary_review_post",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
           }
         }
       }
@@ -581,6 +881,62 @@
         }
       }
     },
+    "/api/v1/projects/{project_id}/generation-usage": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Generation Usage",
+        "operationId": "generation_usage_api_v1_projects__project_id__generation_usage_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 5000,
+              "minimum": 1,
+              "default": 1000,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "title": "Response Generation Usage Api V1 Projects  Project Id  Generation Usage Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects": {
       "get": {
         "tags": [
@@ -789,6 +1145,24 @@
             "schema": {
               "type": "string",
               "title": "Project Id"
+            }
+          },
+          {
+            "name": "expected_revision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Revision"
             }
           }
         ],
@@ -2247,6 +2621,22 @@
               "type": "string",
               "title": "Project Id"
             }
+          },
+          {
+            "name": "node_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Node Id"
+            }
           }
         ],
         "responses": {
@@ -2891,6 +3281,16 @@
             "schema": {
               "type": "string",
               "title": "Node Id"
+            }
+          },
+          {
+            "name": "only_candidate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Only Candidate"
             }
           }
         ],
@@ -3585,6 +3985,16 @@
               "type": "string",
               "title": "Node Id"
             }
+          },
+          {
+            "name": "only_candidate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Only Candidate"
+            }
           }
         ],
         "responses": {
@@ -3647,6 +4057,58 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NodeRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/setting-items/{item_id}/apply-preview": {
+      "post": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Apply Setting Preview",
+        "operationId": "apply_setting_preview_api_v1_setting_items__item_id__apply_preview_post",
+        "parameters": [
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Item Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingApplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingApplyRead"
                 }
               }
             }
@@ -3878,6 +4340,16 @@
             "schema": {
               "type": "string",
               "title": "Project Id"
+            }
+          },
+          {
+            "name": "active_path_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Active Path Only"
             }
           }
         ],
@@ -4509,6 +4981,57 @@
         }
       }
     },
+    "/api/v1/shots-jobs/{job_id}/preview/{action}": {
+      "post": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "Change Plan Preview",
+        "operationId": "change_plan_preview_api_v1_shots_jobs__job_id__preview__action__post",
+        "parameters": [
+          {
+            "name": "job_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Job Id"
+            }
+          },
+          {
+            "name": "action",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Action"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShotPlanJobRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects/{project_id}/shots/checks": {
       "get": {
         "tags": [
@@ -5002,6 +5525,58 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ShotGenerateRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/shots/{shot_id}/narration:apply": {
+      "post": {
+        "tags": [
+          "shots"
+        ],
+        "summary": "Apply Narration",
+        "operationId": "apply_narration_api_v1_shots__shot_id__narration_apply_post",
+        "parameters": [
+          {
+            "name": "shot_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Shot Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NarrationApplyRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShotRead"
                 }
               }
             }
@@ -8922,12 +9497,73 @@
         ],
         "title": "Body_upload_reference_image_api_v1_setting_items__item_id__references_post"
       },
+      "Candidate": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global",
+              "project",
+              "scene"
+            ],
+            "title": "Scope",
+            "default": "project"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Id"
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "generate",
+              "polish",
+              "both"
+            ],
+            "title": "Task",
+            "default": "both"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "title": "Candidate"
+      },
       "CandidateGenerateRequest": {
         "properties": {
           "count": {
             "type": "integer",
-            "maximum": 5.0,
-            "minimum": 3.0,
+            "enum": [
+              1,
+              3,
+              4,
+              5
+            ],
             "title": "Count",
             "default": 3
           },
@@ -8956,7 +9592,7 @@
         },
         "type": "object",
         "title": "CandidateGenerateRequest",
-        "description": "生成候选分支（设计说明 3.2 / 5.6）：一次 3–5 个。"
+        "description": "1 为无覆盖的直接创作，3–5 为手动选择候选。"
       },
       "CandidateListRead": {
         "properties": {
@@ -9804,6 +10440,23 @@
           "updated_at"
         ],
         "title": "ConversationRead"
+      },
+      "Decision": {
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "ignored"
+            ],
+            "title": "Decision"
+          }
+        },
+        "type": "object",
+        "required": [
+          "decision"
+        ],
+        "title": "Decision"
       },
       "DirectionConflictRead": {
         "properties": {
@@ -11414,6 +12067,44 @@
         "title": "LedgerPatchDiffRead",
         "description": "补丁 diff；由后端确定性拼接，不用模型写说明。"
       },
+      "LedgerPendingReviewRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "relation",
+              "event"
+            ],
+            "title": "Kind"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "can_confirm": {
+            "type": "boolean",
+            "title": "Can Confirm"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "reason",
+          "summary",
+          "can_confirm"
+        ],
+        "title": "LedgerPendingReviewRead"
+      },
       "LedgerRead": {
         "properties": {
           "node_id": {
@@ -11447,6 +12138,13 @@
             },
             "type": "array",
             "title": "Events"
+          },
+          "pending_review": {
+            "items": {
+              "$ref": "#/components/schemas/LedgerPendingReviewRead"
+            },
+            "type": "array",
+            "title": "Pending Review"
           }
         },
         "type": "object",
@@ -11494,7 +12192,15 @@
           },
           "known_by": {
             "additionalProperties": {
-              "type": "boolean"
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "const": "partial"
+                }
+              ]
             },
             "type": "object",
             "title": "Known By"
@@ -12281,6 +12987,17 @@
           },
           "site": {
             "$ref": "#/components/schemas/SitePublicRead"
+          },
+          "storage_instance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Instance"
           }
         },
         "type": "object",
@@ -12348,6 +13065,33 @@
         "title": "MetricsRead",
         "description": "管理页「运行状态」。进程内指标与模型调用分开看。"
       },
+      "NarrationApplyRequest": {
+        "properties": {
+          "base_revision": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Base Revision"
+          },
+          "narration": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 12000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narration"
+          }
+        },
+        "type": "object",
+        "required": [
+          "base_revision"
+        ],
+        "title": "NarrationApplyRequest"
+      },
       "NarrationRewriteRequest": {
         "properties": {
           "instruction": {
@@ -12371,6 +13115,11 @@
                 "type": "null"
               }
             ]
+          },
+          "preview": {
+            "type": "boolean",
+            "title": "Preview",
+            "default": false
           }
         },
         "type": "object",
@@ -13466,6 +14215,17 @@
             },
             "type": "array",
             "title": "Active Path"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
           }
         },
         "type": "object",
@@ -13518,6 +14278,18 @@
             "type": "array",
             "maxItems": 60,
             "title": "Items"
+          },
+          "base_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Version"
           }
         },
         "type": "object",
@@ -13601,6 +14373,78 @@
         ],
         "title": "PatchEvidence",
         "description": "一条操作的理由证据：方向原文 + 台账条目。"
+      },
+      "Preference": {
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 400,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global",
+              "project",
+              "scene"
+            ],
+            "title": "Scope",
+            "default": "project"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "node_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Id"
+          },
+          "task": {
+            "type": "string",
+            "enum": [
+              "generate",
+              "polish",
+              "both"
+            ],
+            "title": "Task",
+            "default": "both"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "confirmed",
+              "ignored"
+            ],
+            "title": "Status",
+            "default": "pending"
+          }
+        },
+        "type": "object",
+        "required": [
+          "text",
+          "id"
+        ],
+        "title": "Preference"
       },
       "PremiseDraft": {
         "properties": {
@@ -14091,6 +14935,17 @@
             "type": "string",
             "title": "Updated At"
           },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
           "node_count": {
             "type": "integer",
             "title": "Node Count"
@@ -14282,6 +15137,17 @@
           "updated_at": {
             "type": "string",
             "title": "Updated At"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
           }
         },
         "type": "object",
@@ -15229,6 +16095,69 @@
         ],
         "title": "ReplacePreviewRequest"
       },
+      "ReviewRequest": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "rules",
+              "model"
+            ],
+            "title": "Mode",
+            "default": "rules"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          }
+        },
+        "type": "object",
+        "title": "ReviewRequest"
+      },
+      "ReviewResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "rules",
+              "model"
+            ],
+            "title": "Mode"
+          },
+          "content_hash": {
+            "type": "string",
+            "title": "Content Hash"
+          },
+          "notices": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Notices"
+          },
+          "suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "type": "array",
+            "title": "Suggestions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "content_hash"
+        ],
+        "title": "ReviewResponse"
+      },
       "RevisionRestore": {
         "properties": {
           "idempotency_key": {
@@ -15536,6 +16465,139 @@
         ],
         "title": "SemanticFindingRead",
         "description": "语义体检的一条问题；FAIL 会触发重写，WARN 只提示。"
+      },
+      "SettingAIFields": {
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "appearance": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Appearance"
+          },
+          "outfit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outfit"
+          },
+          "three_view_prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Three View Prompt"
+          },
+          "traits": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Traits"
+          },
+          "view_prompts": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "View Prompts"
+          },
+          "tags": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tags"
+          }
+        },
+        "type": "object",
+        "title": "SettingAIFields"
+      },
+      "SettingApplyRead": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/SettingItemRead"
+          },
+          "fingerprint": {
+            "type": "string",
+            "title": "Fingerprint"
+          },
+          "previous_fields": {
+            "$ref": "#/components/schemas/SettingAIFields"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "fingerprint",
+          "previous_fields"
+        ],
+        "title": "SettingApplyRead"
+      },
+      "SettingApplyRequest": {
+        "properties": {
+          "base_fingerprint": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 64,
+            "title": "Base Fingerprint"
+          },
+          "fields": {
+            "$ref": "#/components/schemas/SettingAIFields"
+          },
+          "undo": {
+            "type": "boolean",
+            "title": "Undo",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "base_fingerprint",
+          "fields"
+        ],
+        "title": "SettingApplyRequest"
       },
       "SettingBulkItem": {
         "properties": {
@@ -15859,6 +16921,32 @@
           },
           "meta": {
             "$ref": "#/components/schemas/GenerationMeta"
+          },
+          "preview": {
+            "type": "boolean",
+            "title": "Preview",
+            "default": false
+          },
+          "base_item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SettingItemRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "base_fingerprint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Fingerprint"
           }
         },
         "type": "object",
@@ -15891,6 +16979,11 @@
                 "type": "null"
               }
             ]
+          },
+          "preview": {
+            "type": "boolean",
+            "title": "Preview",
+            "default": false
           }
         },
         "type": "object",
@@ -17041,6 +18134,30 @@
               }
             ],
             "title": "Finished At"
+          },
+          "preview_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Preview State"
+          },
+          "preview_shots": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Preview Shots"
+          },
+          "replace_existing": {
+            "type": "boolean",
+            "title": "Replace Existing",
+            "default": true
           }
         },
         "type": "object",
@@ -17065,6 +18182,11 @@
             "type": "boolean",
             "title": "Replace Existing",
             "default": true
+          },
+          "preview": {
+            "type": "boolean",
+            "title": "Preview",
+            "default": false
           },
           "mode": {
             "type": "string",
@@ -17394,6 +18516,17 @@
               }
             ],
             "title": "Approved At"
+          },
+          "narration_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Narration Revision"
           },
           "created_at": {
             "type": "string",
@@ -18050,6 +19183,112 @@
           "context_fingerprint"
         ],
         "title": "SnapshotRefRead"
+      },
+      "Snippet": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1200,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global",
+              "project"
+            ],
+            "title": "Scope",
+            "default": "project"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "own_work": {
+            "type": "boolean",
+            "const": true,
+            "title": "Own Work"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "text",
+          "own_work",
+          "id",
+          "created_at"
+        ],
+        "title": "Snippet"
+      },
+      "SnippetInput": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Title"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 1200,
+            "minLength": 1,
+            "title": "Text"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global",
+              "project"
+            ],
+            "title": "Scope",
+            "default": "project"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "own_work": {
+            "type": "boolean",
+            "const": true,
+            "title": "Own Work"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "text",
+          "own_work"
+        ],
+        "title": "SnippetInput"
       },
       "StepRead": {
         "properties": {
@@ -18962,7 +20201,15 @@
           },
           "known_by": {
             "additionalProperties": {
-              "type": "boolean"
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "const": "partial"
+                }
+              ]
             },
             "type": "object",
             "title": "Known By"
@@ -19532,6 +20779,56 @@
         ],
         "title": "StyleRuleRead"
       },
+      "Suggestion": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "character",
+              "pace",
+              "dialogue",
+              "emotion"
+            ],
+            "title": "Category"
+          },
+          "quote": {
+            "type": "string",
+            "title": "Quote"
+          },
+          "start": {
+            "type": "integer",
+            "title": "Start"
+          },
+          "end": {
+            "type": "integer",
+            "title": "End"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "replacement": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replacement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category",
+          "quote",
+          "start",
+          "end",
+          "reason"
+        ],
+        "title": "Suggestion"
+      },
       "SummaryGenerateRead": {
         "properties": {
           "summary": {
@@ -19925,7 +21222,15 @@
           },
           "known_by": {
             "additionalProperties": {
-              "type": "boolean"
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "string",
+                  "const": "partial"
+                }
+              ]
             },
             "type": "object",
             "minProperties": 1,

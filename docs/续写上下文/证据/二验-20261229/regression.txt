@@ -1,0 +1,110 @@
+allui
+21/21 通过
+[accounts] 通过，用时 10s
+23/23 通过
+[agent-handoff] 通过，用时 7s
+35/35 通过
+[attachment-cleanup] 通过，用时 19s
+42/42 通过
+[author-journey] 通过，用时 18s
+31/31 通过
+[backup-restore] 通过，用时 8s
+29/29 通过
+[beats] 通过，用时 9s
+13/13 通过
+[chapter-impact] 通过，用时 9s
+8/8 通过
+[content-policy-preview] 通过，用时 7s
+7/7 通过
+[context-policy] 通过，用时 7s
+24/24 通过
+[continuation-materials] 通过，用时 11s
+3/3 通过
+[continuation-source-kinds] 通过，用时 7s
+13/13 通过
+[diagnose] 通过，用时 7s
+8/8 通过
+[draft-account-isolation] 通过，用时 17s
+40/40 通过
+[draft-recovery] 通过，用时 29s
+33/33 通过
+[focus-mode] 通过，用时 12s
+36/36 通过
+[inspirations] 通过，用时 10s
+9/9 通过
+[interrupted-writing] 通过，用时 10s
+10/10 通过
+[ledger-pending-review] 通过，用时 9s
+37/37 通过
+[local-edit] 通过，用时 12s
+5/5 通过
+[narration-adoption] 通过，用时 6s
+10/10 通过
+[node-proposals] 通过，用时 6s
+8/8 通过
+[one-shot-reference] 通过，用时 9s
+28/28 通过
+[outline-template] 通过，用时 9s
+29/29 通过
+[outline] 通过，用时 10s
+42/42 通过
+[project-library] 通过，用时 13s
+21/21 通过
+[quick-writing] 通过，用时 10s
+17/17 通过
+[reading-layout] 通过，用时 9s
+21/21 通过
+[search-replace] 通过，用时 7s
+8/8 通过
+[snippet-reference] 通过，用时 7s
+38/38 通过
+[start-entry] 通过，用时 12s
+5/5 通过
+[story-adoption] 通过，用时 6s
+37/37 通过
+[storyline] 通过，用时 7s
+13/13 通过
+[summary] 通过，用时 9s
+18/18 通过
+[text-import] 通过，用时 6s
+11/11 通过
+[visual-adoption] 通过，用时 9s
+全部 35 个 spec 通过
+lastui
+24/24 通过
+[continuation-materials] 通过，用时 11s
+3/3 通过
+[continuation-source-kinds] 通过，用时 6s
+全部 2 个 spec 通过
+lastlegacy
+21/21 通过
+[continuation-materials] 通过，用时 11s
+全部 1 个 spec 通过
+legacy-journey2
+42/42 通过
+[author-journey] 通过，用时 19s
+全部 1 个 spec 通过
+candidate-journey2
+42/42 通过
+[author-journey] 通过，用时 20s
+全部 1 个 spec 通过
+round2-end
+109 passed, 1 warning in 9.06s
+search
+当前路径：P95 22.9ms｜中位 15.3ms
+全分支+历史：P95 54.9ms｜中位 46.7ms｜扫描 2000 节点｜命中 4200
+2 passed, 1 warning in 2.52s
+front
+ Test Files  8 passed (8)
+      Tests  37 passed (37)
+lint
+SKIPPED [1] tests\test_attachment_cleanup.py:524: 当前环境不允许创建软链接
+1482 passed, 1 skipped, 20 deselected, 1 warning in 147.95s (0:02:27)
+pnpm lint exit 0, 11 warnings
+tsc -b exit 0, vite build exit 0
+openapi.json and schema.d.ts byte comparisons True
+git diff --check exit 0
+search (second pass)
+当前路径：P95 14.7ms｜中位 12.5ms
+全分支+历史：P95 44.1ms｜中位 37.1ms｜扫描 2000 节点｜命中 4200
+2 passed, 1 warning in 2.02s

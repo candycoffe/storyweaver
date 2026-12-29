@@ -247,7 +247,7 @@ def _lock_words_for_item(
         if lock is None:
             continue
         owner = _text(lock.get("owner_id"))
-        if item_ids and owner not in item_ids:
+        if owner not in item_ids:
             continue
         value = _text(lock.get("words"))
         if value:
@@ -266,17 +266,29 @@ def _subject_block(
     explicit = _strip_noise(
         _text(getattr(shot, "visual_description", None)), action=True
     )
-    names = [
-        _text(getattr(item, "name", None))
-        for item in characters
-        if _text(getattr(item, "name", None))
-    ]
     prefix = _join(lock_words)
+    people = []
+    for item in characters:
+        name = _text(getattr(item, "name", None))
+        if not name:
+            continue
+        details = [
+            _clip(value, 24)
+            for key in ("appearance", "outfit")
+            if (value := _text(getattr(item, key, None)))
+            and value not in explicit and value not in prefix
+        ]
+        if details:
+            people.append(f"{name}（{'，'.join(details)}）")
+        elif name not in explicit:
+            people.append(name)
+    for word in lock_words:
+        explicit = explicit.replace(word, "").strip("，。、 ")
     # 预算是给「除锁定词以外」的部分。锁定词超长时整块超预算，
     # 此时宁可让门禁报 E06 由人决定，也不动手改锁定词。
     # -1 是给锁定词与尾巴之间的那个分隔符留位，否则拼接后正好超 1 字。
     room = max(BLOCK_BUDGETS["subject"] - len(prefix) - (1 if prefix else 0), 0)
-    tail = _clip(_join([*names, explicit]), room) if room else ""
+    tail = _clip(_join([*people, explicit]), room) if room else ""
     return _join([prefix, tail])
 
 
@@ -333,7 +345,11 @@ def _light_block(shot: Any, scenes: Iterable[Any]) -> str:
 
 def _merge_blocks(blocks: dict[str, str]) -> str:
     """按固定顺序拼成一段正向提示词；空块不占位、不留空标点。"""
-    return _join([blocks.get(key, "") for key in BLOCK_ORDER if key != "exclusions"])
+    return _join([
+        blocks.get(key, "") for key in BLOCK_ORDER if key != "exclusions"
+        # 无场景卡时环境块的兜底画面已在主体中，成品只拼一次。
+        and not (key == "environment" and blocks.get(key, "") in blocks.get("subject", ""))
+    ])
 
 
 def _truncate_to_limit(
@@ -382,7 +398,16 @@ def assemble_prompt_blocks(
     scenes = list(scenes)
     pool = list(locks_pool)
 
-    referenced = getattr(shot, "lock_ids", None) or []
+    referenced = getattr(shot, "lock_ids", None)
+    if referenced is None:
+        # 旧镜头没有单独的 lock_ids 列。从上一版装配文本恢复已采用的锁，
+        # 既不把整个项目的锁强加给本镜，也不因重生成而丢掉锁。
+        old = _json_obj(getattr(shot, "prompt_blocks_json", None))
+        prior = " ".join(_text(old.get(k)) for k in ("subject", "environment"))
+        referenced = [
+            lock["id"] for lock in pool if lock.get("id")
+            and (word := _text(lock.get("words"))) and word in prior
+        ]
     if isinstance(referenced, str):
         referenced = [referenced]
     referenced_ids = [_text(value) for value in referenced if _text(value)]
@@ -473,6 +498,7 @@ def assemble_shot(
     scenes: Iterable[Any] = (),
     locks_pool: Iterable[Mapping[str, Any]] = (),
     extra_negative: Iterable[str] = (),
+    block: str | None = None,
 ) -> dict[str, Any]:
     """装配并把 8 块写回 ORM 对象（不提交，由调用方决定事务边界）。"""
     result = assemble_prompt_blocks(
@@ -485,6 +511,16 @@ def assemble_shot(
     )
     from app.schemas import dump_json_value
 
+    existing = _json_obj(getattr(shot, "prompt_blocks_json", None))
+    if block and existing:
+        existing[block] = result["blocks"][block]
+        result["blocks"] = existing
+        if block == "exclusions":
+            result["positive"] = shot.positive_prompt
+        else:
+            result["positive"] = _merge_blocks(existing)
+            result["negative"] = shot.negative_prompt
+        result["length"] = len(result["positive"] or "")
     shot.prompt_blocks_json = dump_json_value(result["blocks"])
     shot.positive_prompt = result["positive"]
     shot.negative_prompt = result["negative"]

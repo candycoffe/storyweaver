@@ -15,13 +15,14 @@ import hashlib
 import json
 import logging
 import threading
+from uuid import uuid4
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from sqlalchemy import delete, func, literal_column, select, update
+from sqlalchemy import case, delete, func, literal_column, select, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -31,18 +32,24 @@ from app.llm.context_pack import (
     render_fact_block,
     render_relation_block,
 )
-from app.llm.ledger_extraction import run_ledger_extraction
-from app.models import LedgerSyncJob, Node, Project, utc_now_iso
-from app.path_service import compute_active_path
-from app.services import ledger
+from app.llm.ledger_extraction import run_ledger_extraction, validate_confirmed_extraction
+from app.models import AppConfig, LedgerSyncJob, Node, Project, utc_now_iso
+from app.path_service import compute_path_to_node
+from app.services import ledger, exact_review_cache as cache
 from app.services.ledger_patch import (
     LedgerOverlay,
+    OverlayFact,
+    PATCH_COMMIT_KEY_PREFIX,
     build_overlay,
     cleanup_orphan_committed_patches,
     clear_committed_patch_if_matches,
     extraction_note_for_patch,
     filter_extraction_for_patch,
+    resolve_patch_revoked_facts,
     load_committed_patch,
+    load_confirmed_patch_snapshots,
+    save_confirmed_patch_snapshot,
+    patch_hash,
 )
 
 UNSYNCED_STATUSES = ("pending", "running", "failed", "partial")
@@ -121,14 +128,6 @@ def _parse_iso(value: str | None) -> datetime | None:
     return parsed
 
 
-def _touch(job: LedgerSyncJob, *, started: bool = False) -> None:
-    """更新任务心跳；running 期间看门狗据此判断是否卡死。"""
-    now = utc_now_iso()
-    job.heartbeat_at = now
-    if started and job.started_at is None:
-        job.started_at = now
-
-
 def content_hash(text: str | None) -> str:
     """正文快照 hash；用于任务完成时判断结果是否已过期。"""
     return hashlib.sha256((text or "").encode("utf-8")).hexdigest()
@@ -141,6 +140,9 @@ class ExtractionContext:
     existing_summary: str
     patch: Any | None = None
     overlay: LedgerOverlay | None = None
+    fingerprint: str = ""
+    adopted_patches: tuple = ()
+    effective_author_facts: frozenset = frozenset()
 
 
 def build_extraction_context(
@@ -150,19 +152,40 @@ def build_extraction_context(
     *,
     patch: Any | None = None,
     use_committed_marker: bool = True,
+    include_confirmed_history: bool = True,
+    replay_patch_hash: str | None = None,
 ) -> ExtractionContext:
     """与 `ledger:extract` 相同的台账摘要构造；gate 时显式忽略旧提交标记。"""
     effective_patch = patch
+    adopted_patches = load_confirmed_patch_snapshots(session, node.id) if include_confirmed_history else ()
     if effective_patch is None and use_committed_marker:
-        effective_patch = load_committed_patch(session, node.id)
+        effective_patch = committed_patch_for_extraction(session, node)
+        if replay_patch_hash is not None:
+            if effective_patch is not None and patch_hash(effective_patch) != replay_patch_hash:
+                raise AppError(409, "LEDGER_PATCH_UNCONFIRMED", "当前仍有其他待同步补丁", False)
+            effective_patch = effective_patch or next(
+                (item for item in adopted_patches if patch_hash(item) == replay_patch_hash), None
+            )
+            if effective_patch is None:
+                raise AppError(409, "LEDGER_PATCH_UNCONFIRMED", "提取补丁尚未采用", False)
+    # 显式 patch 是 gate 的尚未采用的临时覆盖；提交标记则已由保存事务写入
+    # 作者版本。后者在 phase=before 中有效，不能再套 overlay（撤销目标已不存在，
+    # 新增事件也会重复）。marker 仅为提取理由/过滤保留。
     overlay = (
-        build_overlay(session, project, effective_patch, node_id=node.id)
-        if effective_patch is not None
+        build_overlay(session, project, patch, node_id=node.id)
+        if patch is not None
         else None
     )
-    path = compute_active_path(session, project.id)
+    path = compute_path_to_node(session, project, node)
     valid_facts, valid_relations, open_events = ledger.collect_valid(
-        session, project.id, path, node.id
+        session, project.id, path, node.id, phase="before"
+    )
+    signature = cache.fingerprint(
+        project.id, project.title,
+        [(n.id, n.parent_id, n.title, n.summary, n.content_generation, content_hash(n.content)) for n in path],
+        cache.row_scope(valid_facts), cache.row_scope(valid_relations), cache.row_scope(open_events),
+        effective_patch.model_dump() if effective_patch is not None else None,
+        [item.model_dump() for item in adopted_patches],
     )
     if overlay is not None:
         valid_facts = overlay.apply_facts(valid_facts)
@@ -182,11 +205,109 @@ def build_extraction_context(
         )
         if part
     )
+    author_facts = frozenset(
+        _fact_key(row) for row in valid_facts
+        if isinstance(row, OverlayFact) or (getattr(row, "_resolved_source", None) or getattr(row, "source", None)) == "author"
+    )
     return ExtractionContext(
         existing_summary=existing_summary,
         patch=effective_patch,
         overlay=overlay,
+        fingerprint=signature,
+        adopted_patches=adopted_patches,
+        effective_author_facts=author_facts,
     )
+
+
+def _fact_key(row):
+    getter = row.get if isinstance(row, dict) else lambda key, default=None: getattr(row, key, default)
+    def norm(value):
+        return str(value or "").strip().casefold()
+    subject_id = norm(getter("subject_id"))
+    return (norm(getter("subject_type") or "character"),
+            "id:" + subject_id if subject_id else "name:" + norm(getter("subject_name")),
+            norm(getter("predicate")), norm(getter("value")))
+
+
+def filter_extraction_with_context(session, project, node, parsed, context):
+    """Keep durable author edits effective for same confirmed manuscript.
+
+    Temporary framing/review waivers expire when the pending marker is
+    consumed; explicit, exact adopted-patch replay may opt into them again.
+    """
+    dropped = 0
+    patches = list(context.adopted_patches)
+    active_digest = patch_hash(context.patch) if context.patch is not None else None
+    if context.patch is not None and active_digest not in {patch_hash(item) for item in patches}:
+        patches.append(context.patch)
+
+    facts = parsed.get("facts") if isinstance(parsed, dict) else None
+    if patches and isinstance(facts, list):
+        # A later author correction in this same confirmed chapter overrides a
+        # formerly adopted AddFact/void. Base this on precise current effective
+        # author identity and value, never on the older patch order alone.
+        protected = {id(item) for item in facts
+                     if isinstance(item, dict) and _fact_key(item) in context.effective_author_facts}
+        filtered = {**parsed, "facts": [item for item in facts if id(item) not in protected]}
+        for adopted in patches:
+            filtered, count = filter_extraction_for_patch(
+                filtered, adopted, revoked_facts=resolve_patch_revoked_facts(session, project, node, adopted),
+                apply_temporary_rules=False,
+            )
+            dropped += count
+        kept = {id(item) for item in filtered["facts"]} | protected
+        parsed = {**filtered, "facts": [item for item in facts if id(item) in kept]}
+
+    if context.patch is not None:
+        # Only the active/requested patch supplies one-time framing; author
+        # facts were already resolved against the full adopted sequence above.
+        parsed, count = filter_extraction_for_patch(
+            parsed, context.patch, apply_durable_rules=False,
+        )
+        dropped += count
+    return parsed, dropped
+
+
+def require_context(session, project, node, expected, **kwargs):
+    """写锁内再次计算完整目标依赖，不相信进程内旧 ORM 快照。"""
+    session.expire_all()
+    current = build_extraction_context(session, project, node, **kwargs)
+    if current.fingerprint != expected.fingerprint:
+        raise AppError(409, "LEDGER_CONTEXT_STALE", "正文或依赖的台账已变化，请重试", True)
+    return current
+
+
+def lock_manuscript(session, node_id, project_id, generation, expected_content):
+    """SQLite 条件写：锁持续到事务完成，因此读依赖后不能被另一个写事务抢先修改。"""
+    result = session.execute(
+        update(Node).where(Node.id == node_id, Node.project_id == project_id,
+                           Node.content_generation == generation, Node.content == expected_content)
+        .values(updated_at=Node.updated_at).execution_options(synchronize_session=False)
+    )
+    if result.rowcount != 1:
+        raise AppError(409, "NODE_CONTENT_STALE", "正文已变化，请重新读取", True)
+    return session.get(Node, node_id, populate_existing=True)
+
+
+def get_request_fingerprint(job: LedgerSyncJob) -> str | None:
+    """Read the immutable request receipt, independent of attempt/result status."""
+    try:
+        result = json.loads(job.result_json or "{}")
+        value = result.get("request_fingerprint")
+        return value if isinstance(value, str) else None
+    except (AttributeError, ValueError, TypeError):
+        return None
+
+
+def store_job_result(job: LedgerSyncJob, result: dict | None) -> None:
+    fingerprint = get_request_fingerprint(job)
+    if fingerprint is None and result is None:
+        job.result_json = None
+    else:
+        data = dict(result or {})
+        if fingerprint is not None:
+            data["request_fingerprint"] = fingerprint
+        job.result_json = json.dumps(data, ensure_ascii=False)
 
 
 def create_job(
@@ -199,18 +320,24 @@ def create_job(
     revision_id: str | None = None,
     idempotency_key: str | None = None,
     patch_hash_value: str | None = None,
+    request_fingerprint: str | None = None,
 ) -> LedgerSyncJob:
     """创建 pending 任务；调用方负责与正文同一事务提交。"""
+    node = session.get(Node, node_id)
+    if node is None or node.project_id != project_id:
+        raise AppError(404, "NODE_NOT_FOUND", "节点不存在或不属于项目")
     job = LedgerSyncJob(
         project_id=project_id,
         node_id=node_id,
         revision_id=revision_id,
         content_hash=content_hash_value,
+        content_generation=node.content_generation,
         patch_hash=patch_hash_value,
         mode=mode,
         status="pending",
         attempts=0,
         idempotency_key=idempotency_key,
+        result_json=json.dumps({"request_fingerprint": request_fingerprint}) if request_fingerprint else None,
     )
     session.add(job)
     session.flush()
@@ -227,6 +354,52 @@ def find_job_by_idempotency(
             LedgerSyncJob.idempotency_key == idempotency_key,
         )
     )
+
+
+def _is_sync_job():
+    """Metadata/no-op receipts shouldn't mask the actual latest sync task."""
+    reason = case(
+        (func.json_valid(LedgerSyncJob.result_json), func.json_extract(LedgerSyncJob.result_json, "$.reason")),
+        else_=None,
+    )
+    # reason 也可能来自模型，不能让它单独决定任务是否隐藏。纯元数据收据
+    # 在保存事务内直接完成，无提取尝试，也不携带方向补丁。
+    return ~(
+        (LedgerSyncJob.mode == "background")
+        & (LedgerSyncJob.status == "succeeded")
+        & (LedgerSyncJob.attempts == 0)
+        & LedgerSyncJob.patch_hash.is_(None)
+        & (func.coalesce(reason, "") == "metadata_only")
+    )
+
+
+def latest_job_for_node(session: Session, node_id: str) -> LedgerSyncJob | None:
+    """按任务同秒插入顺序查询最新收据，不允许旧版或旧补丁重新认领。"""
+    return session.scalar(
+        select(LedgerSyncJob).where(LedgerSyncJob.node_id == node_id, _is_sync_job()).order_by(
+            LedgerSyncJob.created_at.desc(),
+            literal_column("ledger_sync_jobs.rowid").desc(),
+        ).limit(1)
+    )
+
+
+def committed_patch_for_extraction(session: Session, node: Node):
+    """Resolve the single current manuscript marker, with a proven legacy-job fallback."""
+    # No marker means nothing to apply. If one exists but cannot be verified,
+    # preserve it for audit and refuse the model call instead of silently losing
+    # authors' confirmed patch semantics.
+    if session.get(AppConfig, f"{PATCH_COMMIT_KEY_PREFIX}{node.id}") is None:
+        return None
+    patch = load_committed_patch(session, node.id, require_current_version=True)
+    if patch is None:
+        patch = load_committed_patch(
+            session, node.id, require_current_version=True,
+            legacy_job=latest_job_for_node(session, node.id),
+        )
+    if patch is None:
+        raise AppError(409, "LEDGER_PATCH_SNAPSHOT_STALE",
+                       "已提交补丁的稿件来源无法确认，请核对后重新保存", False)
+    return patch
 
 
 def cancel_open_jobs(
@@ -268,7 +441,7 @@ def _latest_ids_select(
             ),
         )
         .label("rn"),
-    )
+    ).where(_is_sync_job())
     if project_id is not None:
         ranked = ranked.where(LedgerSyncJob.project_id == project_id)
     if node_ids is not None:
@@ -294,8 +467,26 @@ def latest_jobs_by_node(
         ),
     )
     if statuses is not None:
-        statement = statement.where(LedgerSyncJob.status.in_(statuses))
+        # 清空正文不产生提取任务。旧稿的失败收据仍留档，不能再向作者
+        # 提示重试已经过期的任务。
+        statement = statement.join(Node, Node.id == LedgerSyncJob.node_id).where(
+            LedgerSyncJob.status.in_(statuses),
+            LedgerSyncJob.content_generation == Node.content_generation,
+        )
     return list(session.scalars(statement).all())
+
+
+def _hold_job_snapshot(session: Session, job: LedgerSyncJob) -> bool:
+    """Read-then-decide maintenance must not overwrite a newer worker/heartbeat."""
+    matched = session.execute(update(LedgerSyncJob).where(
+        LedgerSyncJob.id == job.id,
+        LedgerSyncJob.status == job.status,
+        LedgerSyncJob.claim_token == job.claim_token,
+        LedgerSyncJob.heartbeat_at == job.heartbeat_at,
+        LedgerSyncJob.started_at == job.started_at,
+        LedgerSyncJob.attempts == job.attempts,
+    ).values(heartbeat_at=LedgerSyncJob.heartbeat_at).execution_options(synchronize_session=False))
+    return matched.rowcount == 1
 
 
 def recover_interrupted_jobs(session: Session) -> list[str]:
@@ -317,6 +508,8 @@ def recover_interrupted_jobs(session: Session) -> list[str]:
         if stamp is not None and stamp > stale_before:
             # 心跳还新鲜：另一个进程正在跑，启动恢复不能抢。
             continue
+        if not _hold_job_snapshot(session, job):
+            continue
         if int(job.attempts or 0) >= MAX_SYNC_ATTEMPTS:
             _finish(
                 job,
@@ -326,6 +519,7 @@ def recover_interrupted_jobs(session: Session) -> list[str]:
             )
         else:
             job.status = "pending"
+            job.claim_token = None
             job.next_retry_at = now
             job.started_at = None
             job.heartbeat_at = None
@@ -333,7 +527,7 @@ def recover_interrupted_jobs(session: Session) -> list[str]:
         select(LedgerSyncJob).where(LedgerSyncJob.status == "pending")
     ).all()
     for job in pending:
-        if int(job.attempts or 0) >= MAX_SYNC_ATTEMPTS:
+        if int(job.attempts or 0) >= MAX_SYNC_ATTEMPTS and _hold_job_snapshot(session, job):
             _finish(
                 job,
                 "failed",
@@ -367,7 +561,7 @@ def process_pending_jobs(
         try:
             run_job(job_id, session_factory)
         except Exception:  # noqa: BLE001 - 一条任务失败不能中断整批
-            logger.exception("ledger sync job %s failed before run_job", job_id)
+            logger.error("ledger sync job %s failed before run_job", job_id)
 
 
 def retry_job(session: Session, job: LedgerSyncJob) -> LedgerSyncJob:
@@ -378,22 +572,25 @@ def retry_job(session: Session, job: LedgerSyncJob) -> LedgerSyncJob:
             "LEDGER_SYNC_JOB_NOT_RETRYABLE",
             "只有未同步完成或已取消的任务可以手动重试",
         )
-    newer = session.scalar(
-        select(LedgerSyncJob)
-        .where(
-            LedgerSyncJob.node_id == job.node_id,
-            LedgerSyncJob.id != job.id,
-            LedgerSyncJob.status.in_(("pending", "running")),
-        )
-        .limit(1)
-    )
-    if newer is not None:
+    node = session.get(Node, job.node_id)
+    if node is None or node.project_id != job.project_id or node.content_generation != job.content_generation or content_hash(node.content) != job.content_hash:
+        raise AppError(409, "LEDGER_SYNC_JOB_SUPERSEDED", "任务稿件已过期")
+    # 获取当前稿写锁后重新判断状态和最新任务，防止别人保存新稿/新补丁
+    # 或重复点击重试时，把旧任务从 cancelled/failed 又改成 pending。
+    lock_manuscript(session, node.id, job.project_id, job.content_generation, node.content)
+    session.expire_all()
+    if job.status not in ("failed", "partial", "cancelled"):
+        raise AppError(409, "LEDGER_SYNC_JOB_NOT_RETRYABLE",
+                       "只有未同步完成或已取消的任务可以手动重试")
+    newest = latest_job_for_node(session, job.node_id)
+    if newest is not None and newest.id != job.id:
         raise AppError(
             409,
             "LEDGER_SYNC_JOB_SUPERSEDED",
             "该章节已有更新的同步任务，请刷新后重试",
         )
     job.status = "pending"
+    job.claim_token = None
     job.last_error_code = None
     job.last_error_message = None
     job.next_retry_at = None
@@ -401,7 +598,7 @@ def retry_job(session: Session, job: LedgerSyncJob) -> LedgerSyncJob:
     job.started_at = None
     job.heartbeat_at = None
     job.skipped = 0
-    job.result_json = None
+    store_job_result(job, None)
     session.commit()
     return job
 
@@ -422,6 +619,8 @@ def fail_stale_running_jobs(
     ).all():
         stamp = _parse_iso(job.heartbeat_at or job.started_at or job.created_at)
         if stamp is None or stamp > cutoff:
+            continue
+        if not _hold_job_snapshot(session, job):
             continue
         _finish(
             job,
@@ -460,11 +659,11 @@ def watchdog_loop(
             with session_factory() as session:
                 fail_stale_running_jobs(session, timeout)
         except Exception:  # noqa: BLE001 - 看门狗不能因单次失败退出
-            logger.exception("ledger sync watchdog tick failed")
+            logger.error("ledger sync watchdog tick failed")
 
 
 def cleanup_old_jobs(session: Session, retention_days: int | None = None) -> int:
-    """删除超过保留期、且不是该节点最新一条的终态任务。"""
+    """清理旧的无幂等键任务；带键收据保留至节点删除，避免历史补丁再次应用。"""
     days = (
         retention_days
         if retention_days is not None
@@ -476,6 +675,7 @@ def cleanup_old_jobs(session: Session, retention_days: int | None = None) -> int
         delete(LedgerSyncJob).where(
             LedgerSyncJob.created_at < cutoff,
             LedgerSyncJob.status.in_(TERMINAL_STATUSES),
+            LedgerSyncJob.idempotency_key.is_(None),
             LedgerSyncJob.id.not_in(_latest_ids_select()),
         )
     )
@@ -506,26 +706,29 @@ def _mark_unexpected_failure(
     try:
         with session_factory() as session:
             job = session.get(LedgerSyncJob, job_id)
-            if job is None or job.status not in ("pending", "running"):
+            # 无认领令牌的异常兜底不得覆盖别的 worker 正在持有的任务。
+            if job is None or job.status != "pending" or not _hold_job_snapshot(session, job):
                 return
             _finish(
                 job,
                 "failed",
                 code="LEDGER_SYNC_UNEXPECTED",
-                message=f"台账同步异常：{exc}",
+                message=f"台账同步异常（{type(exc).__name__}）",
             )
             job.heartbeat_at = utc_now_iso()
             session.commit()
     except Exception:  # noqa: BLE001 - 兜底不能再抛
-        logger.exception("failed to mark ledger sync job %s failed", job_id)
+        logger.error("failed to mark ledger sync job %s failed", job_id)
 
 
 def run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
     """执行一条后台同步任务；异常只落任务状态，不影响已保存正文或整批补跑。"""
     try:
-        _run_job(job_id, session_factory)
+        for _ in range(MAX_SYNC_ATTEMPTS):
+            if not _run_job(job_id, session_factory):
+                break
     except Exception as exc:  # noqa: BLE001 - 单条任务异常不能中断整批
-        logger.exception("ledger sync job %s crashed", job_id)
+        logger.error("ledger sync job %s crashed (%s)", job_id, type(exc).__name__)
         _mark_unexpected_failure(job_id, session_factory, exc)
 
 
@@ -537,6 +740,7 @@ def _claim_job(session: Session, job_id: str) -> bool:
     这里用一条 UPDATE 的 rowcount 做裁决，谁改到 1 行谁执行。
     """
     now = utc_now_iso()
+    token = uuid4().hex
     result = session.execute(
         update(LedgerSyncJob)
         .where(
@@ -545,6 +749,7 @@ def _claim_job(session: Session, job_id: str) -> bool:
         )
         .values(
             status="running",
+            claim_token=token,
             next_retry_at=None,
             # 重试时保留第一次进入 running 的时间，与旧 _touch 的语义一致。
             started_at=func.coalesce(LedgerSyncJob.started_at, now),
@@ -556,7 +761,17 @@ def _claim_job(session: Session, job_id: str) -> bool:
     return claimed
 
 
-def _run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
+def _hold_running_claim(session: Session, job_id: str, claim: str) -> bool:
+    """条件写取得当前认领权和 SQLite 写锁；调用方处理 commit/rollback。"""
+    result = session.execute(update(LedgerSyncJob).where(
+        LedgerSyncJob.id == job_id,
+        LedgerSyncJob.status == "running",
+        LedgerSyncJob.claim_token == claim,
+    ).values(heartbeat_at=utc_now_iso()).execution_options(synchronize_session=False))
+    return result.rowcount == 1
+
+
+def _run_job(job_id: str, session_factory: Callable[[], Session]) -> bool | None:
     with session_factory() as session:
         # 先认领再干活：认领失败说明另一个进程已经接手，直接退出。
         if not _claim_job(session, job_id):
@@ -574,15 +789,15 @@ def _run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
             session.commit()
             return
 
-        if content_hash(node.content) != job.content_hash:
+        claim = job.claim_token
+        generation = job.content_generation
+        patch_digest = job.patch_hash
+        if node.project_id != job.project_id or node.content_generation != generation or content_hash(node.content) != job.content_hash:
             _finish(
                 job,
                 "cancelled",
                 code="LEDGER_SYNC_STALE",
                 message="正文已变化，旧提取结果丢弃",
-            )
-            clear_committed_patch_if_matches(
-                session, job.node_id, job.patch_hash
             )
             session.commit()
             return
@@ -601,81 +816,61 @@ def _run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
         error: AppError | None = None
         try:
             context = build_extraction_context(session, project, node)
+            context_digest = patch_hash(context.patch) if context.patch is not None else None
+            if context_digest != patch_digest:
+                raise AppError(409, "LEDGER_PATCH_SNAPSHOT_STALE",
+                               "本任务的已提交补丁缺失或已变化，请核对当前稿件", False)
             prompt_project_id = project.id
             prompt_project_title = project.title
             prompt_node_title = node.title
             prompt_node_summary = node.summary
-            prompt_text = node.content or ""
+            raw_content = node.content
+            prompt_text = raw_content or ""
             # 提取期间不持有 SQLite 读事务：独立日志 session 需要写入
             # llm_calls；这里的 rollback 不撤销任何业务写入（只提交过 running 状态）。
-            _touch(job)
+            if not _hold_running_claim(session, job_id, claim):
+                session.rollback()
+                return
             session.commit()
             session.rollback()
 
             def keep_going() -> bool:
                 """取消检查 + 心跳；每次模型尝试前调用。"""
                 with session_factory() as check:
-                    row = check.get(LedgerSyncJob, job_id)
-                    if row is None or row.status != "running":
-                        return False
-                    row.heartbeat_at = utc_now_iso()
+                    owned = _hold_running_claim(check, job_id, claim)
                     check.commit()
-                    return True
+                    return owned
 
-            # 同一节点只允许一个提取任务并行；重复任务直接取消。
-            with _RUNNING_LOCK:
-                if job.node_id in _RUNNING_NODES:
-                    _finish(
-                        job,
-                        "cancelled",
-                        code="LEDGER_SYNC_SUPERSEDED",
-                        message="该章节已有运行中的同步任务",
-                    )
-                    session.commit()
-                    return
-                _RUNNING_NODES.add(job.node_id)
-            try:
-                with _sync_semaphore():
-                    outcome = run_ledger_extraction(
-                        project_id=prompt_project_id,
-                        project_title=prompt_project_title,
-                        node_title=prompt_node_title,
-                        node_summary=prompt_node_summary,
-                        text=prompt_text,
-                        existing_summary=context.existing_summary,
-                        strict=False,
-                        allow_empty=True,
-                        session_factory=session_factory,
-                        should_continue=keep_going,
-                    )
-            finally:
-                with _RUNNING_LOCK:
-                    _RUNNING_NODES.discard(job.node_id)
-            # 提取期间可能有新保存：重新读库后再决定是否落库。
-            session.expire_all()
-            node_now = session.get(Node, job.node_id)
-            job_now = session.get(LedgerSyncJob, job.id)
-            if job_now is None or job_now.status != "running":
-                return
-            if node_now is None or content_hash(node_now.content) != job.content_hash:
-                _finish(
-                    job_now,
-                    "cancelled",
-                    code="LEDGER_SYNC_STALE",
-                    message="正文已变化，旧提取结果丢弃",
+            # 旧任务即使还在等待模型，也不能吞掉新代次任务。
+            with _sync_semaphore():
+                outcome = run_ledger_extraction(
+                    project_id=prompt_project_id,
+                    project_title=prompt_project_title,
+                    node_title=prompt_node_title,
+                    node_summary=prompt_node_summary,
+                    text=prompt_text,
+                    existing_summary=context.existing_summary,
+                    strict=False,
+                    allow_empty=True,
+                    session_factory=session_factory,
+                    should_continue=keep_going,
                 )
-                clear_committed_patch_if_matches(
-                    session, job_now.node_id, job_now.patch_hash
-                )
-                session.commit()
+            session.rollback()
+            # 原子认领所有权 + 持有 SQLite 写锁；后续依赖重算和业务写入一起提交。
+            if not _hold_running_claim(session, job_id, claim):
+                session.rollback()
                 return
+            job_now = session.get(LedgerSyncJob, job_id, populate_existing=True)
+            node_now = lock_manuscript(session, job_now.node_id, prompt_project_id, generation, raw_content)
+            project = session.get(Project, prompt_project_id, populate_existing=True)
+            require_context(session, project, node_now, context)
+            if job_now.patch_hash != patch_digest:
+                raise AppError(409, "LEDGER_CONTEXT_STALE", "任务补丁已变更", True)
 
-            parsed = outcome.parsed
-            dropped = 0
-            if context.patch is not None:
-                parsed, dropped = filter_extraction_for_patch(
-                    parsed, context.patch
-                )
+            ledger.validate_extraction_scope(session, project, node_now, outcome.parsed,
+                                             source="confirmed_text")
+            parsed = validate_confirmed_extraction(outcome.parsed, node_now.content or "", strict=False)
+            parsed, dropped = filter_extraction_with_context(session, project, node_now, parsed, context)
             counts = ledger.apply_extraction(
                 session, project, node_now, parsed, source="confirmed_text"
             )
@@ -690,28 +885,27 @@ def _run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
             )
             job_now.attempts += outcome.attempts
             job_now.skipped = skipped
-            job_now.result_json = json.dumps(
-                {
+            store_job_result(job_now, {
                     "counts": counts,
                     "deferred_count": deferred,
                     "no_changes": outcome.no_changes,
                     "reason": outcome.reason,
                     "accepted_empty": outcome.accepted_empty,
                     "skipped": skipped,
-                },
-                ensure_ascii=False,
-            )
+                })
             job_now.last_error_code = None
             job_now.last_error_message = None
             job_now.next_retry_at = None
             job_now.heartbeat_at = utc_now_iso()
             job_now.finished_at = utc_now_iso()
-            job_now.status = "partial" if skipped > 0 else "succeeded"
-            # 提取成功（含 partial）后补丁已消费；只清属于自己的 marker，
-            # 避免误删并发新保存写入的另一个补丁。失败/回滚时保留。
-            clear_committed_patch_if_matches(
-                session, node_now.id, job_now.patch_hash
-            )
+            job_now.status = "partial" if skipped > 0 or outcome.accepted_empty else "succeeded"
+            # 只有完整成功才消费 marker。partial 重试同稿仍需保留过滤语义；
+            # 同一个任务认领/版本/hash 在写锁内核验后才可清除。
+            if job_now.status == "succeeded":
+                if context.patch is not None:
+                    # A verified old pending marker may predate durable snapshots.
+                    save_confirmed_patch_snapshot(session, node_now.id, context.patch, patch_hash(context.patch))
+                clear_committed_patch_if_matches(session, node_now.id, job_now.patch_hash)
             session.commit()
             return
         except AppError as exc:
@@ -720,17 +914,29 @@ def _run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
             error = AppError(
                 500,
                 "LEDGER_SYNC_UNEXPECTED",
-                f"台账同步异常：{exc}",
+                f"台账同步异常（{type(exc).__name__}）",
                 True,
                 details={"attempts": 1},
             )
 
         session.rollback()
-        job_now = session.get(LedgerSyncJob, job_id)
-        if job_now is None or job_now.status != "running":
+        # 失败结算同样要持有认领权；不能在 SELECT 后另一个 worker 已经
+        # 认领的窗口覆盖其 running/succeeded 状态。
+        if not _hold_running_claim(session, job_id, claim):
+            session.rollback()
             return
+        job_now = session.get(LedgerSyncJob, job_id, populate_existing=True)
         attempts = int(error.details.get("attempts") or 1)
         job_now.attempts += attempts
+        # 祖先或作者状态在本次提取期间变了，但当前稿仍有效：重新认领、
+        # 重新构造依赖并限次补跑，而不是吞掉最后一版任务。
+        if error.code == "LEDGER_CONTEXT_STALE" and job_now.attempts < MAX_SYNC_ATTEMPTS:
+            job_now.status = "pending"
+            job_now.claim_token = None
+            job_now.started_at = None
+            job_now.heartbeat_at = None
+            session.commit()
+            return True
         last_code = str(error.details.get("last_error_code") or error.code)
         last_message = str(
             error.details.get("last_error_message") or error.message

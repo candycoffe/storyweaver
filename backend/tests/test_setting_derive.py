@@ -364,3 +364,20 @@ def test_new_item_has_empty_fields(client: TestClient) -> None:
     assert item["description"] is None
     assert item["lock_words"] == []
     assert item["reference_images"] == []
+
+def test_derive_active_path_excludes_entities_from_other_branches(client, db_session):
+    from app.models import Node
+    project_id = _project(client)
+    root = Node(project_id=project_id, title="起", summary="开篇")
+    db_session.add(root)
+    db_session.flush()
+    branch = Node(project_id=project_id, title="岔路", summary="别的剧本", parent_id=root.id)
+    db_session.add(branch)
+    db_session.flush()
+    _fact(db_session, project_id, name="主线角色", node_id=root.id)
+    _fact(db_session, project_id, name="岔路角色", node_id=branch.id)
+    db_session.commit()
+    scoped = client.get(f"{PROJECTS_URL}/{project_id}/setting-items:derive?active_path_only=true")
+    assert scoped.status_code == 200, scoped.text
+    assert {item["name"] for item in scoped.json()["items"]} == {"主线角色"}
+    assert {item["name"] for item in _derive(client, project_id)["items"]} == {"主线角色", "岔路角色"}

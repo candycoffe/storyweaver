@@ -73,7 +73,7 @@ def _slot_options_block() -> str:
 
 
 def _path_block(
-    nodes: list[Any], *, start_index: int = 1, char_budget: int = 900
+    nodes: list[Any], *, start_index: int = 1, char_budget: int = 3600
 ) -> str:
     lines: list[str] = []
     for offset, node in enumerate(nodes):
@@ -81,9 +81,11 @@ def _path_block(
         detail = (getattr(node, "content", None) or getattr(node, "summary", None) or "")
         detail = detail.strip()
         if len(detail) > char_budget:
-            # 长节点砍中间保两头：开头交代场景，结尾交代结果，中间是被省略的动作。
-            half = char_budget // 2
-            detail = f"{detail[:half]}…（中略）…{detail[-half:]}"
+            # 保留起因、过程与结果，避免只看首尾导致中间重要动作整段丢失。
+            marker = "…（节选）…"
+            size = (char_budget - 2 * len(marker)) // 3
+            mid = len(detail) // 2
+            detail = marker.join((detail[:size], detail[mid-size//2:mid-size//2+size], detail[-size:]))
         lines.append(f"{index}. {getattr(node, 'title', '')}｜{detail or '（无正文）'}")
     return "\n".join(lines) or "（本批没有节点）"
 
@@ -155,6 +157,7 @@ def build_plan_prompt(
     instruction: str | None = None,
     previous_end_state: str | None = None,
     style_hint: str = "",
+    author_boundary: str = "",
 ) -> tuple[str, str]:
     """一批节点的拆镜 prompt。
 
@@ -205,6 +208,7 @@ def build_plan_prompt(
 【连戏锁】引用了锁，就要把它的词原样体现进 subject 或 environment：
 {_lock_block(locks_by_item, names)}
 
+作者明确的内容限制：{author_boundary or '（无）'}
 附加指令：{instruction or '（无）'}
 
 {OUTPUT_SHAPE}

@@ -640,20 +640,44 @@ class FakeProvider:
         elif task == "semantic_audit":
             payload = {"findings": []}
         elif task == "ledger_extraction":
-            payload = {
-                "facts": [
-                    {
-                        "subject_type": "character",
-                        "subject_name": "主角",
-                        "predicate": "latest_event",
-                        "value": "假模型提取：当前节点发生了一件可用于测试的事。",
-                        "confidence": "inferred",
-                        "evidence": "假模型提取结果",
-                    }
-                ],
-                "relations": [],
-                "events": [],
-            }
+            # Fake 只能选择已确认正文中的完整、明确句子，不能靠切掉否定、
+            # 假设、预告或人物转述，让同一句变成肯定断言。
+            from app.llm.ledger_extraction import validate_confirmed_evidence
+
+            body = user.partition("【已确认正文】\n")[2].partition("\n\n输出 JSON：")[0].strip()
+            uncertain = re.compile(r"不|没|未|无|如果|假如|倘若|听说|据说|传闻|明天|将来|也许|或许|似乎|可能|好像|自认|自称|我觉得|我认为|我很|我是|[？?]")
+            candidates = [match.group().strip() for match in re.finditer(r"[^。！？\n]+[。！？\n]?", body)]
+            # 同句多次出现时不能冒充唯一位置。若完整文本本身短且明确，
+            # 它仍是可以直接定位的独立候选，而非按模型伪造 offset。
+            candidates.append(body)
+            evidence = None
+            for candidate in candidates:
+                if not candidate or len(candidate) > 800 or not re.search(r"\w", candidate) or uncertain.search(candidate):
+                    continue
+                try:
+                    validate_confirmed_evidence({"evidence": candidate}, body)
+                except AppError:
+                    continue
+                evidence = candidate
+                break
+            if evidence is None:
+                payload = {"facts": [], "relations": [], "events": [], "no_changes": True,
+                           "reason": "假模型未找到明确且可定位的正文陈述"}
+            else:
+                payload = {
+                    "facts": [
+                        {
+                            "subject_type": "character",
+                            "subject_name": "主角",
+                            "predicate": "latest_event",
+                            "value": f"假模型提取：{evidence}",
+                            "confidence": "inferred",
+                            "evidence": evidence,
+                        }
+                    ],
+                    "relations": [],
+                    "events": [],
+                }
         elif task == "ledger_patch":
             payload = self._ledger_patch_payload(user)
         elif task == "shot_narration":
@@ -782,6 +806,7 @@ class DeepSeekProvider:
     """DeepSeek / OpenAI 兼容的 `/chat/completions` 客户端。"""
 
     name = "deepseek"
+    supports_json_object = True
 
     def __init__(
         self,
@@ -827,7 +852,7 @@ class DeepSeekProvider:
             "max_tokens": max_tokens,
             "stream": False,
         }
-        if json_mode:
+        if json_mode and self.supports_json_object:
             payload["response_format"] = {"type": "json_object"}
         if temperature is not None:
             payload["temperature"] = temperature
@@ -1126,8 +1151,11 @@ class DeepSeekProvider:
             ],
             "max_tokens": max_tokens,
             "stream": False,
-            "response_format": {"type": "json_object"},
         }
+        if self.supports_json_object:
+            payload["response_format"] = {"type": "json_object"}
+        else:
+            payload["messages"][0]["content"] += "\n\n只输出合法 JSON 对象，不要 Markdown 代码块或额外解释。"
         if temperature is not None:
             payload["temperature"] = temperature
         if thinking is not None:
@@ -1200,3 +1228,10 @@ class DeepSeekProvider:
                 choice.get("finish_reason") if isinstance(choice, dict) else None
             ),
         )
+
+
+class MiniMaxProvider(DeepSeekProvider):
+    """MiniMax 的 OpenAI 兼容接口。DeepSeek-Flash 的 JSON 由提示词和应用校验保证。"""
+
+    name = "minimax"
+    supports_json_object = False
