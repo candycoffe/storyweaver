@@ -1,0 +1,304 @@
+{
+  "code_targets": [
+    {
+      "path": "backend/app/llm/continuation_checks.py",
+      "formal_before_sha256": "80B506AEA08DF72B752DB117FE509BBD9A3B10411C622CB0DE0A9CE735917E62",
+      "identity_after_sha256": "1560431B635C47C7043CB65C0141A1FAE5949EC4311EDDBD8F144A60260302AE",
+      "status": "edited",
+      "changes": [
+        {
+          "old_line": 9,
+          "new_line": 9,
+          "old": "from collections import Counter, defaultdict\n",
+          "new": "from collections import defaultdict\n",
+          "preceding": "from __future__ import annotations\n\n",
+          "following": "from dataclasses import dataclass, field, replace\nimport re\n"
+        },
+        {
+          "old_line": 15,
+          "new_line": 15,
+          "old": "",
+          "new": "from app.llm.continuation_identity import IdentityNames\n",
+          "preceding": "from typing import TYPE_CHECKING\n\n",
+          "following": "from app.llm.continuation_selection import Fragment, Passage\n\n"
+        },
+        {
+          "old_line": 155,
+          "new_line": 156,
+          "old": "    # A renamed author's confirmed card may explicitly retain the old name.\n    # Resolve either the current name or a *unique* retained alias to the\n    # same current identity; never use a shared alias as a bridge.\n    if name in aliases:\n        canonical=name\n    else:\n        owners=[source for source,alts in aliases.items() if name in alts]\n        canonical=owners[0] if len(owners)==1 else name\n    if canonical in query or (canonical in aliases and\n                               any(alt in query for alt in aliases[canonical])):\n        return canonical\n",
+          "new": "    resolver=IdentityNames.coerce(aliases)\n    matched=resolver.match(name,query)\n    if matched:return matched\n",
+          "preceding": "def _same_name(name,query,aliases):\n    if name in _ANONYMOUS:return \"\"\n",
+          "following": "    # Narrative prefixes occasionally precede the confirmed subject.\n    for prefix in (\"当年\",\"其实\",\"原来\",\"从前\",\"当时\"):\n"
+        },
+        {
+          "old_line": 169,
+          "new_line": 162,
+          "old": "            return _same_name(name[len(prefix):],query,aliases)\n",
+          "new": "            return _same_name(name[len(prefix):],query,resolver)\n",
+          "preceding": "    for prefix in (\"当年\",\"其实\",\"原来\",\"从前\",\"当时\"):\n        if name.startswith(prefix):\n",
+          "following": "    return \"\"\n\n"
+        },
+        {
+          "old_line": 173,
+          "new_line": 166,
+          "old": "    return {name for name,alts in aliases.items() if name in text or any(a in text for a in alts)}\n",
+          "new": "    return IdentityNames.coerce(aliases).labels_in_text(text)\n",
+          "preceding": "\ndef _ids_in_query(text, aliases):\n",
+          "following": "\ndef _object_match(text,source):\n"
+        },
+        {
+          "old_line": 267,
+          "new_line": 260,
+          "old": "    aliases=aliases or {}\n    frequency=Counter(a for vals in aliases.values() for a in set(vals))\n    safe_aliases=MappingProxyType({k:tuple(a for a in vals if len(a)>=2 and frequency[a]==1 and\n                                             (a not in aliases or a==k))\n                                  for k,vals in aliases.items()})\n",
+          "new": "    resolver=IdentityNames.coerce(aliases)\n    observed={name for name,_,_ in homes if name not in _ANONYMOUS}\n    # Recognise explicit, text-only actors as additional names without\n    # conflating distinct cards. This also protects prefix names in books\n    # which do not yet have a character-card index.\n    observed.update(a for kind in (\"handover\",\"restore\",\"broken\",\"repair\")\n                    for m in groups.get(kind,()) if not m.uncertain\n                    if (a:=_actor_before_transfer(m.fragment.text)))\n    safe_aliases=resolver.plus_history(observed)\n",
+          "preceding": "                        place=re.split(r\"(?:也是|而非|而不是|那边|当年|因为|后来|并非|不是)\",match[\"place\"])[0]\n                        if place:homes.append((match[\"who\"].removesuffix(\"的\"),place,mark))\n",
+          "following": "    return HistorySnapshot(items,tuple(p for p in parts if p.key in {\"open_events\",\"ledger_facts\",\"ledger_relations\"}),\n        frozenset(recent_ids or ()),safe_aliases,MappingProxyType({k:tuple(v) for k,v in groups.items()}),tuple(homes))\n"
+        },
+        {
+          "old_line": 315,
+          "new_line": 312,
+          "old": "                and actor and (_same_name(actor[1],text,history.aliases) or confirmed)):\n",
+          "new": "                and actor and (_same_name(actor[1],text,history.aliases) or confirmed\n                    or history.aliases.is_unresolved_candidate(actor[1],text))):\n",
+          "preceding": "            actor=re.match(r\"([\\u3400-\\u9fff·]{2,8}?)(?:把|将|答应|曾经?答应|承诺|发誓|立誓|向)\",vow.fragment.text)\n            if (vow.fragment not in confirmed and not vow.uncertain and \"release\" not in vow.kinds\n",
+          "following": "                # After an exact return-home identity is established, a second\n                # person's otherwise similar remote vow cannot be introduced by\n"
+        },
+        {
+          "old_line": 363,
+          "new_line": 361,
+          "old": "",
+          "new": "                identified=set()\n",
+          "preceding": "                if not earlier:continue\n                owners={a for m in earlier if (a:=_actor_before_transfer(m.fragment.text))}\n",
+          "following": "                if len(owners)>1:\n                    # Two holders of equally described items: distinguish only\n"
+        },
+        {
+          "old_line": 367,
+          "new_line": 366,
+          "old": "                    if len(identified)!=1:continue\n",
+          "new": "                    if len(identified)!=1:\n                        unbound.extend(m.fragment for _,m in lines)\n                        continue\n                    # Generic object matching may not reintroduce the other\n                    # holder's optional evidence into the selected scene.\n                    unbound.extend(m.fragment for m in earlier if _actor_before_transfer(m.fragment.text) not in identified)\n",
+          "preceding": "                    # when the current actor actually disambiguates a record.\n                    identified={a for a in owners if _same_name(a,query,history.aliases)}\n",
+          "following": "                    earlier=[m for m in earlier if _actor_before_transfer(m.fragment.text) in identified]\n                old=earlier[-1]\n"
+        },
+        {
+          "old_line": 371,
+          "new_line": 375,
+          "old": "",
+          "new": "                if identified:\n                    unbound.extend(m.fragment for m in later\n                                   if not any(_same_name(a,m.fragment.text,history.aliases) for a in identified))\n                    later=[m for m in later if any(_same_name(a,m.fragment.text,history.aliases) for a in identified)]\n",
+          "preceding": "                old=earlier[-1]\n                later=[m for t,m in lines if t==neg and (m.fragment.passage.order,m.fragment.start)>(old.fragment.passage.order,old.fragment.start)]\n",
+          "following": "                if pos==\"broken\" and _TOUCH.search(query) and not _USE.search(query):continue\n                # Report an open question, not an ownership verdict. Explicit\n"
+        },
+        {
+          "old_line": 375,
+          "new_line": 383,
+          "old": "                actor=next((name for name in sorted(_ids_in_query(query,history.aliases)) if name in old.fragment.text),\n",
+          "new": "                actor=next((name for name in sorted(_ids_in_query(query,history.aliases))\n                            if _same_name(name,old.fragment.text,history.aliases)),\n",
+          "preceding": "                # recovered/loaned/permitted state in this draft needs no advisory.\n                resolved_now=re.search(r\"取回|交还|归还|借来|借用|借看|借给|拿回|修好|修复\",query)\n",
+          "following": "                    _actor_before_transfer(old.fragment.text))\n                add(\"object\",actor,obj,[later[-1],old] if later else [old],status=\"changed\" if later else \"historical\",warn=not later and not resolved_now)\n"
+        },
+        {
+          "old_line": 461,
+          "new_line": 470,
+          "old": "                names=[w for w in words if len(w)>=2 and w!=\"（无关键词）\" and w in text]\n",
+          "new": "                names=[w for w in words if len(w)>=2 and w!=\"（无关键词）\" and _same_name(w,text,history.aliases)]\n",
+          "preceding": "            elif part.key==\"open_events\" and know_task:\n                words=head.partition(\"｜关键词：\")[2].partition(\"｜\")[0].split(\"、\")\n",
+          "following": "                if len(names)>=2:add(\"knowledge\",names[0],names[1],(),parts=(part,))\n    return CheckSelection(tuple(groups[:6]),len(groups)>6,tuple(unbound))\n"
+        }
+      ]
+    },
+    {
+      "path": "backend/app/llm/context_pack.py",
+      "formal_before_sha256": "DE56F39BAA805BAA4A5E695142759830A4D50A3CE4BCC5E51F3314C4D9716742",
+      "identity_after_sha256": "4FB738C4A53B02672AAD0789BA363DB9303C92FE41BB5AFA5E639ABA5C86360F",
+      "status": "edited",
+      "changes": [
+        {
+          "old_line": 31,
+          "new_line": 31,
+          "old": "",
+          "new": "from app.llm.continuation_identity import IdentityNames\n",
+          "preceding": "from app.config import get_settings\nfrom app.llm import continuation_checks as completeness\n",
+          "following": "from app.llm.context import build_content_prompt\nfrom app.llm.context_budget import Fit, Summary, _adjacent_text, select_fit, summary_text\n"
+        },
+        {
+          "old_line": 533,
+          "new_line": 534,
+          "old": "def _alias_map(session,project,excluded=()):\n",
+          "new": "def _alias_map(session,project,excluded=(),*,identity_visibility=None):\n",
+          "preceding": "\n\n",
+          "following": "    from app.models import SettingItem\n    from app.services.setting_derive import extract_aliases\n"
+        },
+        {
+          "old_line": 537,
+          "new_line": 538,
+          "old": "",
+          "new": "    if identity_visibility is not None:\n        return IdentityNames((r.id,r.name,tuple(a for a in extract_aliases(r) if not identity_visibility.restricted(a)))\n                             for r in rows if r.name and r.id not in excluded\n                             and not identity_visibility.restricted(r.name))\n",
+          "preceding": "    from app.services.setting_derive import extract_aliases\n    rows=session.scalars(select(SettingItem).where(SettingItem.project_id==project.id)).all()\n",
+          "following": "    return {r.name:tuple(extract_aliases(r)) for r in rows if r.name and r.id not in excluded}\n\n"
+        },
+        {
+          "old_line": 543,
+          "new_line": 548,
+          "old": "",
+          "new": "    if isinstance(rows,IdentityNames):\n        names=rows.added_labels(hints)\n        return hints+\" \"+\" \".join(sorted(names)) if names else hints\n",
+          "preceding": "    \"\"\"只用于检索/排序提示，不是额外故事事实；多角色共用别名时拒绝猜测归属。\"\"\"\n    rows = _alias_map(session, project) if rows is None else rows\n",
+          "following": "    aliases:dict[str,set[str]]={}\n    for name, values in rows.items():\n"
+        },
+        {
+          "old_line": 552,
+          "new_line": 560,
+          "old": "    session: Session, project: Project, node: Node, *, hints: str | None = None, fallback: bool = True, excluded_ids=()\n",
+          "new": "    session: Session, project: Project, node: Node, *, hints: str | None = None, fallback: bool = True, excluded_ids=(),\n    identities=None,\n",
+          "preceding": "\ndef render_character_cards(\n",
+          "following": ") -> tuple[str, list[dict[str, Any]]]:\n    \"\"\"P0：与本节点相关的人物设定（角色/描述/性格）。\n"
+        },
+        {
+          "old_line": 579,
+          "new_line": 588,
+          "old": "    relevant = [\n        item\n        for item in rows\n        if item.name and item.name in text_hints\n    ]\n",
+          "new": "    if identities is not None:\n        matched=identities.ids_in_text(text_hints)\n        relevant=[item for item in rows if item.id in matched]\n        # A shared spelling is not permission to guess either card.\n        if identities.has_mentions(text_hints):fallback=False\n    else:\n        relevant = [item for item in rows if item.name and item.name in text_hints]\n",
+          "preceding": "        [node.title or \"\", node.summary or \"\", node.core or \"\", node.content or \"\"]\n    ))\n",
+          "following": "    # 目标节点没点名任何人时，给全部人物卡（通常只有一两个主角）。\n    chosen = relevant or (sorted(rows,key=lambda row:(row.created_at,row.id))[:3] if fallback else [])\n"
+        },
+        {
+          "old_line": 769,
+          "new_line": 780,
+          "old": "    alias_map=_alias_map(session,project,excludes) if allowed[\"character_cards\"] else {}\n",
+          "new": "",
+          "preceding": "    )\n    hints = \" \".join(filter(None, [node.title, node.summary, node.core, node.content if mode == \"polish\" else \"\", direction, instruction]))\n",
+          "following": "    if checks_enabled:\n        hints=visibility.safe(hints).replace(\"〔本章不得揭示的信息已略去〕\",\"\")\n"
+        },
+        {
+          "old_line": 772,
+          "new_line": 782,
+          "old": "        alias_map={name:tuple(a for a in aliases if not visibility.restricted(a))\n                   for name,aliases in alias_map.items() if not visibility.restricted(name)}\n",
+          "new": "        alias_map=_alias_map(session,project,excludes,identity_visibility=visibility) if allowed[\"character_cards\"] else IdentityNames()\n    else:\n        alias_map=_alias_map(session,project,excludes) if allowed[\"character_cards\"] else {}\n",
+          "preceding": "    if checks_enabled:\n        hints=visibility.safe(hints).replace(\"〔本章不得揭示的信息已略去〕\",\"\")\n",
+          "following": "    hints = _augment_alias_hints(session,project,hints,alias_map)\n    pinned = set(policy.author_pins if policy else [])\n"
+        },
+        {
+          "old_line": 775,
+          "new_line": 786,
+          "old": "",
+          "new": "    def named(name,text):\n        return bool(name and (alias_map.match(name,text) if checks_enabled else name in text))\n",
+          "preceding": "                   for name,aliases in alias_map.items() if not visibility.restricted(name)}\n    hints = _augment_alias_hints(session,project,hints,alias_map)\n",
+          "following": "    pinned = set(policy.author_pins if policy else [])\n    original_counts = {\"ledger_facts\": len(valid_facts), \"ledger_relations\": len(valid_relations), \"open_events\": len(open_events)}\n"
+        },
+        {
+          "old_line": 891,
+          "new_line": 904,
+          "old": "        session, project, node, hints=hints, fallback=mode != \"polish\", excluded_ids=excludes\n",
+          "new": "        session, project, node, hints=hints, fallback=mode != \"polish\", excluded_ids=excludes,\n        identities=alias_map if checks_enabled else None\n",
+          "preceding": "    # P0：人物设定（正文里此前完全没有人物信息来源）。\n    character_cards_text, character_cards_refs = render_character_cards(\n",
+          "following": "    )\n    path_facts_text = render_path_facts(active_path, node.id) if allowed[\"path_facts\"] else \"\"\n"
+        },
+        {
+          "old_line": 1049,
+          "new_line": 1063,
+          "old": "            active_subject=bool(row.subject_name and (row.subject_name in wordhints or row.subject_name in tail_hints))\n",
+          "new": "            active_subject=named(row.subject_name,wordhints) or named(row.subject_name,tail_hints)\n",
+          "preceding": "        tail_hints=prior[-1].content[-1800:] if prior and prior[-1].id in allowed_ids and allowed[\"adjacent_chapters\"] and not visibility.restricted(prior[-1].content) else \"\"\n        for row in valid_facts:\n",
+          "following": "            subject = constraint_subject(row)\n            origin=getattr(row,\"_resolved_scope\",None) or row.valid_from_node\n"
+        },
+        {
+          "old_line": 1064,
+          "new_line": 1078,
+          "old": "                [{\"type\":\"character_relation\",\"id\":row.id,\"node_id\":row.valid_from_node}],3 if visibility.can_reveal(row) or row.a_name in wordhints or row.b_name in wordhints else 0,\n",
+          "new": "                [{\"type\":\"character_relation\",\"id\":row.id,\"node_id\":row.valid_from_node}],3 if visibility.can_reveal(row) or named(row.a_name,wordhints) or named(row.b_name,wordhints) else 0,\n",
+          "preceding": "        for row in valid_relations:\n            add(\"ledger_relations\",render_relation_block([row],timeline,events=open_events,node=node,author_request=author_request,visibility=visibility),\n",
+          "following": "                forced=visibility.can_reveal(row))\n        for row in open_events:\n"
+        },
+        {
+          "old_line": 1068,
+          "new_line": 1082,
+          "old": "                3 if row.planned_reveal_node==node.id else int(any(w in wordhints for w in _string_list(row.keywords_json) if len(w)>=2)))\n",
+          "new": "                3 if row.planned_reveal_node==node.id else int(any((named(w,wordhints) if checks_enabled and w in alias_map.owners else w in wordhints)\n                                                             for w in _string_list(row.keywords_json) if len(w)>=2)))\n",
+          "preceding": "        for row in open_events:\n            add(\"open_events\",render_event_block([row],timeline,node=node,visibility=visibility),[{\"type\":\"narrative_event\",\"id\":row.id,\"node_id\":row.planted_node}],\n",
+          "following": "        add(\"author_preferences\",preference_text,[{\"type\":\"author_preference\",\"id\":x.id} for x in prefs],2)\n        add(\"character_cards\",character_cards_text,character_cards_refs,1)\n"
+        },
+        {
+          "old_line": 1142,
+          "new_line": 1157,
+          "old": "                    if part.constraint_subject and part.constraint_subject in rewrite else part\n",
+          "new": "                    if named(part.constraint_subject,rewrite) else part\n",
+          "preceding": "                selected_parts = parts if not rewrite else [\n                    replace(part, pinned=True)\n",
+          "following": "                    for part in parts\n                ]\n"
+        }
+      ]
+    },
+    {
+      "path": "backend/app/llm/continuation_selection.py",
+      "formal_before_sha256": "422E18496FE604A4C83584619079E376BF0F88A0F29400356746D30A152B9B77",
+      "identity_after_sha256": "5251C563E846900A0E6A64B2D4BE4871D2982C2AEE0E02179DB316AE5C46D1B8",
+      "status": "edited",
+      "changes": [
+        {
+          "old_line": 305,
+          "new_line": 305,
+          "old": "",
+          "new": "    unmatched_names=set()\n",
+          "preceding": "    selected: list[Fragment] = []\n    decisions: dict[int, str] = {}\n",
+          "following": "    if prepared_search is not None and \"direct\" in prepared_search:\n        explicit,weights,continuity,tail_index,folded,first=prepared_search[\"direct\"]\n"
+        },
+        {
+          "old_line": 307,
+          "new_line": 308,
+          "old": "",
+          "new": "        unmatched_names=prepared_search.get(\"identity_unmatched\",set())\n",
+          "preceding": "    if prepared_search is not None and \"direct\" in prepared_search:\n        explicit,weights,continuity,tail_index,folded,first=prepared_search[\"direct\"]\n",
+          "following": "    else:\n        explicit = {x.lower() for x in _QUOTED.findall(hints)}\n"
+        },
+        {
+          "old_line": 311,
+          "new_line": 313,
+          "old": "        alias_count = Counter(alias.lower() for values in aliases.values() for alias in set(values))\n        lower_hints = hints.lower()\n        for name, values in aliases.items():\n            names = [name.lower(), *(v.lower() for v in values if alias_count[v.lower()] == 1)]\n            if any(name in lower_hints for name in names if len(name) >= 2):\n                strong.update(name for name in names if len(name) >= 2)\n",
+          "new": "        if checks is not None:\n            from app.llm.continuation_identity import IdentityNames\n            resolver=IdentityNames.coerce(aliases)\n            terms=resolver.terms_for(hints)\n            strong.update(n.lower() for n in terms)\n            # A short known name inside the longer author's explicit name\n            # is not a lexical expansion seed for another identity.\n            unmatched_names={n.lower() for n in resolver.owners if n not in terms}\n        else:\n            alias_count = Counter(alias.lower() for values in aliases.values() for alias in set(values))\n            lower_hints = hints.lower()\n            for name, values in aliases.items():\n                names = [name.lower(), *(v.lower() for v in values if alias_count[v.lower()] == 1)]\n                if any(name in lower_hints for name in names if len(name) >= 2):\n                    strong.update(name for name in names if len(name) >= 2)\n",
+          "preceding": "        strong = explicit | {x.lower() for x in required if x}\n        aliases = aliases or {}\n",
+          "following": "        # Latest authorised original tail offers scene clues, but may not license\n        # other material; it is only a weak expansion source.\n"
+        },
+        {
+          "old_line": 321,
+          "new_line": 332,
+          "old": "        query_terms = _ngrams(hints) | strong\n",
+          "new": "        query_terms = (_ngrams(hints)-unmatched_names) | strong\n",
+          "preceding": "        continuity = [i for i, p in enumerate(items) if p.kind == \"node\" and p.continuity]\n        tail_index = max(continuity, key=lambda i: (items[i].order, items[i].end), default=None)\n",
+          "following": "        folded = [_fold(p.text) for p in items]\n        first_frequency: dict[str,set[str]] = {}\n"
+        },
+        {
+          "old_line": 328,
+          "new_line": 339,
+          "old": "        if prepared_search is not None: prepared_search[\"direct\"]=(explicit,weights,continuity,tail_index,folded,first)\n",
+          "new": "        if prepared_search is not None:\n            prepared_search[\"direct\"]=(explicit,weights,continuity,tail_index,folded,first)\n            prepared_search[\"identity_unmatched\"]=unmatched_names\n",
+          "preceding": "                 for hit in _clusters(p,i,{t:w for t,w in weights.items() if p.node_id in first_frequency[t]},1,folded=folded[i])]\n\n",
+          "following": "\n    # A proposal changes at most one source group. Track exact render cost\n"
+        },
+        {
+          "old_line": 475,
+          "new_line": 488,
+          "old": "        expansion -= set(weights)\n",
+          "new": "        expansion -= set(weights) | unmatched_names\n",
+          "preceding": "            p = items[tail_index]\n            expansion.update(_ngrams(p.text[-_TAIL_MIN:]))\n",
+          "following": "        # Favour shared, substantive phrases with two independent chapters;\n        # generic terms recurring across most chapters are weak.\n"
+        }
+      ]
+    },
+    {
+      "path": "backend/app/llm/continuation_identity.py",
+      "formal_before_sha256": null,
+      "identity_after_sha256": "CA166D82A47516C907B0C1D322EE60439A9F7C4456DFDCC6C178D7B42A44307B",
+      "status": "new",
+      "changes": []
+    }
+  ],
+  "original_eight_pass_test_sha256": "A9E33038974677B9821136DBEBC34F4A6AE5D5FB6748570FA430EE2ABB8DB55C",
+  "current_diagnostic_test_sha256": "9A80A8DC8EE9979794728B805D3917DCBBFFB17590E429A1056A9B692FE877B0",
+  "prior_index_sha256": "367515E3A37A5986EB23A3805BAA5B1B956BE435863ABBC9BC680F8E4521768D",
+  "notes": "The original eight boundary cases are retained in prior patch. Product code is frozen. Additional G03 mapping probe requires judgement on intentionally skipped V when authorised material cannot be verified; do not report it as passed or change its assertion silently.",
+  "logs": {
+    "identity-full-related-final.log": "C5ECEE67D0F338EC83297CCEF9488E8EFCE5BE22B401E90FF66012ED74CDA0A5",
+    "identity-full-related-safe.log": "3BA977E57302C0BF35A3EC81EE7CA538E01110B08C75691E8915819F6C41C884",
+    "identity-g03-fixed.log": "10F877ED4F15B795CFE0AF13AC84FBA67D5285663F80CFE6EA951447CA856990",
+    "identity-g03-protocol-final.log": "9E93AA4EF7A82C4E3D359BBA4B9EDC89D1578DBB5AC49761CC583E0E0EB81D51",
+    "identity-g03-protocol-diagnostic2.log": "5D681F756531153C10D08985BB37641F1C7C8A0AEAF06C6D8EBA3057B97AFAAD",
+    "identity-original-red.log": "A04F3887DBCFB87DA66C0C760E00AF55E56CC31BFB4B827F4A4D482F47CA066A",
+    "identity-new-boundary-final.log": "FC3B040CFF4C03116B9203C26F8613DC01B596C93B3C36E04C97CB9A3B6AE31F"
+  }
+}

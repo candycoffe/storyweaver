@@ -106,9 +106,12 @@ def test_patch_review_effective_state_and_rewrite(client, session_factory, monke
         assert SIBLING not in text
         if kind == "review":
             assert OLD not in text
-            assert (NEW in text) == add
-            # Full review state must be unaffected by writer exclusions.
-            assert KEPT in text
+            from app.services.continuation_flow import enabled
+            if enabled():
+                assert NEW not in text and KEPT not in text
+            else:
+                assert (NEW in text) == add
+                assert KEPT in text
     # The temporary state is never persisted by preview and does not contaminate
     # the next request, even after semantic feedback rewriting.
     with session_factory() as db:

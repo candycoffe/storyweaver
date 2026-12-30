@@ -22,6 +22,16 @@ export function ContentConflictPanel({
     return null
   }
 
+  const visibleNotes = [...new Set(quality.notes ?? [])]
+  const notes = visibleNotes.length ? (
+    <details className="mt-2 rounded border p-2 text-muted-foreground">
+      <summary className="cursor-pointer">查看本稿核对说明</summary>
+      <ul className="mt-2 space-y-1">
+        {visibleNotes.map((note) => <li key={note}>{note}</li>)}
+      </ul>
+    </details>
+  ) : null
+
   if (conflicts.length === 0) {
     return (
       <div className="rounded-md border bg-muted/20 p-3 text-xs">
@@ -34,13 +44,7 @@ export function ContentConflictPanel({
             去 AI 味 {quality.lint_rounds}）；冲突清零后才进入去 AI 味。
           </span>
         </div>
-        {quality.notes.length > 0 ? (
-          <ul className="mt-2 space-y-1 text-muted-foreground">
-            {quality.notes.map((note) => (
-              <li key={note}>{note}</li>
-            ))}
-          </ul>
-        ) : null}
+        {notes}
       </div>
     )
   }
@@ -73,6 +77,7 @@ export function ContentConflictPanel({
         已自动重写 {quality.rewrite_rounds} 轮（冲突 {quality.conflict_rounds} / 去 AI
         味 {quality.lint_rounds}）。请按下面证据手动修改冲突句，再点「重新检查冲突」。
       </p>
+      {notes}
       <ul className="mt-3 space-y-2">
         {conflicts.map((conflict, index) => (
           <li

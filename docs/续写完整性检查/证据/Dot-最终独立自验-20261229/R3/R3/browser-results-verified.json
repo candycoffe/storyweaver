@@ -1,0 +1,254 @@
+{
+  "totals": {
+    "off": {
+      "specs": 39,
+      "passed": 38,
+      "assertions_passed": 766,
+      "assertions_total": 766,
+      "failures": [
+        "content-policy-preview"
+      ]
+    },
+    "on": {
+      "specs": 17,
+      "passed": 16,
+      "assertions_passed": 276,
+      "assertions_total": 276,
+      "failures": [
+        "content-policy-preview"
+      ]
+    },
+    "legacy": {
+      "specs": 1,
+      "passed": 1,
+      "assertions_passed": 8,
+      "assertions_total": 8,
+      "failures": []
+    }
+  },
+  "rows": [
+    {
+      "mode": "off",
+      "filter": "all",
+      "log": "ui-off.log",
+      "specs": 39,
+      "passed": 38,
+      "failures": [
+        "content-policy-preview"
+      ],
+      "assertions_passed": 766,
+      "assertions_total": 766,
+      "exit": 1
+    },
+    {
+      "mode": "on",
+      "filter": "continuation-",
+      "log": "ui-on-continuation-.log",
+      "specs": 2,
+      "passed": 2,
+      "failures": [],
+      "assertions_passed": 28,
+      "assertions_total": 28,
+      "exit": 0
+    },
+    {
+      "mode": "on",
+      "filter": "content-policy-preview",
+      "log": "ui-on-content-policy-preview.log",
+      "specs": 1,
+      "passed": 0,
+      "failures": [
+        "content-policy-preview"
+      ],
+      "assertions_passed": 0,
+      "assertions_total": 0,
+      "exit": 1
+    },
+    {
+      "mode": "on",
+      "filter": "context-policy",
+      "log": "ui-on-context-policy.log",
+      "specs": 1,
+      "passed": 1,
+      "failures": [],
+      "assertions_passed": 7,
+      "assertions_total": 7,
+      "exit": 0
+    },
+    {
+      "mode": "on",
+      "filter": "chapter-impact",
+      "log": "ui-on-chapter-impact.log",
+      "specs": 1,
+      "passed": 1,
+      "failures": [],
+      "assertions_passed": 13,
+      "assertions_total": 13,
+      "exit": 0
+    },
+    {
+      "mode": "on",
+      "filter": "quick-writing",
+      "log": "ui-on-quick-writing.log",
+      "specs": 1,
+      "passed": 1,
+      "failures": [],
+      "assertions_passed": 21,
+      "assertions_total": 21,
+      "exit": 0
+    },
+    {
+      "mode": "on",
+      "filter": "interrupted-writing",
+      "log": "ui-on-interrupted-writing.log",
+      "specs": 1,
+      "passed": 1,
+      "failures": [],
+      "assertions_passed": 9,
+      "assertions_total": 9,
+      "exit": 0
+    },
+    {
+      "mode": "on",
+      "filter": "draft-recovery",
+      "log": "ui-on-draft-recovery.log",
+      "specs": 1,
+      "passed": 1,
+      "failures": [],
+      "assertions_passed": 40,
+      "assertions_total": 40,
+      "exit": 0
+    },
+    {
+      "mode": "on",
+      "filter": "draft-account-isolation",
+      "log": "ui-on-draft-account-isolation.log",
+      "specs": 1,
+      "passed": 1,
+      "failures": [],
+      "assertions_passed": 8,
+      "assertions_total": 8,
+      "exit": 0
+    },
+    {
+      "mode": "on",
+      "filter": "one-shot-reference",
+      "log": "ui-on-one-shot-reference.log",
+      "specs": 1,
+      "passed": 1,
+      "failures": [],
+      "assertions_passed": 8,
+      "assertions_total": 8,
+      "exit": 0
+    },
+    {
+      "mode": "on",
+      "filter": "author-journey",
+      "log": "ui-on-author-journey.log",
+      "specs": 1,
+      "passed": 1,
+      "failures": [],
+      "assertions_passed": 42,
+      "assertions_total": 42,
+      "exit": 0
+    },
+    {
+      "mode": "on",
+      "filter": "agent-handoff",
+      "log": "ui-on-agent-handoff.log",
+      "specs": 1,
+      "passed": 1,
+      "failures": [],
+      "assertions_passed": 23,
+      "assertions_total": 23,
+      "exit": 0
+    },
+    {
+      "mode": "on",
+      "filter": "local-edit",
+      "log": "ui-on-local-edit.log",
+      "specs": 1,
+      "passed": 1,
+      "failures": [],
+      "assertions_passed": 37,
+      "assertions_total": 37,
+      "exit": 0
+    },
+    {
+      "mode": "on",
+      "filter": "completeness-",
+      "log": "ui-on-completeness-.log",
+      "specs": 4,
+      "passed": 4,
+      "failures": [],
+      "assertions_passed": 40,
+      "assertions_total": 40,
+      "exit": 0
+    },
+    {
+      "mode": "legacy",
+      "filter": "content-policy-preview",
+      "log": "ui-legacy-content-policy-preview.log",
+      "specs": 1,
+      "passed": 1,
+      "failures": [],
+      "assertions_passed": 8,
+      "assertions_total": 8,
+      "exit": 0
+    }
+  ],
+  "independent_label": [
+    {
+      "strategy": "candidate",
+      "checks": "false",
+      "exit": 0,
+      "log": "ui-label-candidate-false.log",
+      "assertions": [
+        [
+          "3",
+          "3"
+        ]
+      ],
+      "actual_sse": true
+    },
+    {
+      "strategy": "candidate",
+      "checks": "true",
+      "exit": 0,
+      "log": "ui-label-candidate-true.log",
+      "assertions": [
+        [
+          "3",
+          "3"
+        ]
+      ],
+      "actual_sse": true
+    },
+    {
+      "strategy": "legacy",
+      "checks": "false",
+      "exit": 0,
+      "log": "ui-label-legacy-false.log",
+      "assertions": [
+        [
+          "3",
+          "3"
+        ]
+      ],
+      "actual_sse": true
+    },
+    {
+      "strategy": "legacy",
+      "checks": "true",
+      "exit": 0,
+      "log": "ui-label-legacy-true.log",
+      "assertions": [
+        [
+          "3",
+          "3"
+        ]
+      ],
+      "actual_sse": true
+    }
+  ]
+}

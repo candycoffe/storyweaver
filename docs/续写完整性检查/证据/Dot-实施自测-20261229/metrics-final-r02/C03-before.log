@@ -1,0 +1,8 @@
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+gatecase-ordinary 200 True [] [] 1313 {'writer': 1, 'semantic_audit': 1}
+gatecase-soft 200 True [] [] 1313 {'writer': 1, 'semantic_audit': 1}
+gatecase-contradiction 200 True [] [] 1321 {'writer': 2, 'semantic_audit': 1}
+gatecase-review_failure 200 True [] [] 1313 {'writer': 1, 'semantic_audit': 1}
+gatecase-rewrite_failure 200 True [] [] None {'writer': 3}
+gatecase-adaptive_soft 200 True [] [] 1313 {'writer': 1, 'semantic_audit': 1}

@@ -55,7 +55,7 @@ class Passage:
         return self.start + len(self.text)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class Fragment:
     passage: Passage
     start: int
@@ -93,7 +93,7 @@ class Selection:
     rounds: int
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class _Hit:
     index: int
     start: int
@@ -106,14 +106,17 @@ def _fold(text: str) -> str:
     # Unicode lowercasing can expand a code point (e.g. capital dotted I);
     # keep search offsets aligned with Python slicing of the original source.
     lowered = text.lower()
+    if lowered == text:
+        return text
     if len(lowered) == len(text):
         return lowered
     return "".join(c.lower() if len(c.lower()) == 1 else c for c in text)
 
 
 def _ngrams(text: str) -> set[str]:
-    terms = _bigrams(_fold(text))
-    for word in _WORD.findall(_fold(text)):
+    folded = _fold(text)
+    terms = _bigrams(folded)
+    for word in _WORD.findall(folded):
         for size in (3, 4):
             terms.update(word[i:i + size] for i in range(len(word) - size + 1))
         if word.isascii() and 2 <= len(word) <= 24:
@@ -142,27 +145,31 @@ def _weights(passages: Sequence[Passage], terms: set[str], strong: set[str], *, 
     # Document frequency by chapter, not by body/summary count.
     terms = {term for term in terms if len(term) >= 2}
     chapters = {p.node_id for p in passages}
-    frequency: dict[str, set[str]] = defaultdict(set)
     ordered_terms = sorted(terms, key=lambda s: (-len(s), s))[:_MAX_HINTS]
     ordered_terms = sorted(set(ordered_terms) | strong)
-    for i,p in enumerate(passages):
-        text = folded[i] if folded is not None else _fold(p.text)
-        for term in ordered_terms:
-            if term in text:
-                frequency[term].add(p.node_id)
     n = max(1, len(chapters))
+    texts = folded if folded is not None else [_fold(p.text) for p in passages]
+    by_chapter = tuple(zip((p.node_id for p in passages), texts))
     result = {}
-    for term, ids in frequency.items():
-        # Widely repeated two-character matches are weak; explicit references
-        # are allowed to recur in all chapters.
-        if term not in strong and n >= 4 and len(ids) / n > .60 and not (direct and len(term) >= 3):
+    for term in ordered_terms:
+        # Distinct document counts can only increase. Stop tracking a weak
+        # term once it has irreversibly crossed the original 60% cutoff.
+        discardable = n >= 4 and term not in strong and not (direct and len(term) >= 3)
+        ids = set()
+        for node_id, text in by_chapter:
+            if term in text:
+                ids.add(node_id)
+                if discardable and len(ids) > n * .60:
+                    ids.clear()
+                    break
+        if not ids:
             continue
+        if frequency_out is not None:
+            frequency_out[term] = ids
         score = len(term) * (1 + math.log((n + 1) / (len(ids) + 1)))
         if term in strong:
             score *= 3
         result[term] = score
-    if frequency_out is not None:
-        frequency_out.update(frequency)
     return result
 
 
@@ -262,60 +269,83 @@ def select_continuation(*, passages: Sequence[Passage], hints: str, budget: int,
                         recent_ids: set[str] | None = None,
                         aliases: Mapping[str, Sequence[str]] | None = None,
                         required: Sequence[str] = (),
-                        pins: frozenset[str] = frozenset()) -> Selection:
+                        pins: frozenset[str] = frozenset(), checks=None,
+                        prepared_search=None) -> Selection:
     """Two independent rounds of literal evidence retrieval and bounded packing.
 
     Input is a filtered, version-consistent snapshot, not a search scope.
     The caller supplies real latest-tail eligibility and hard requirements.
     Terms and decisions never carry the text of rejected candidates.
     """
-    items = sorted((p for p in passages if p.text and p.kind in ("node", "summary")),
-                   key=lambda p: (p.order, p.node_id, p.kind, p.start))
-    if any(p.start < 0 or (p.source_length is not None and p.end > p.source_length)
-           for p in items):
-        raise SourceIntegrityError("invalid authorised source range")
-    # Reject contradictory versions and overlapping source content before
-    # ranking, even when a contained fragment would otherwise be skipped.
-    identity={}
-    span_groups=defaultdict(list)
-    for passage in items:
-        group=_group_key(passage)
-        slot=(passage.node_id,passage.kind)
-        version=(*group[2:],passage.source_length)
-        if slot in identity and identity[slot]!=version:
-            raise SourceIntegrityError("conflicting authorised source versions")
-        identity[slot]=version
-        span_groups[group].append(passage)
-    for spans in span_groups.values():
-        ordered=sorted(spans,key=lambda p:(p.start,p.end))
-        for i,p in enumerate(ordered):
-            for other in ordered[i+1:]:
-                if other.start>=p.end: break
-                end=min(p.end,other.end)
-                if p.text[other.start-p.start:end-p.start]!=other.text[:end-other.start]:
-                    raise SourceIntegrityError("inconsistent authorised overlap")
+    if prepared_search is not None and "validated" in prepared_search:
+        items=prepared_search["validated"]
+    else:
+        items = sorted((p for p in passages if p.text and p.kind in ("node", "summary")),
+                       key=lambda p: (p.order, p.node_id, p.kind, p.start))
+        if any(p.start < 0 or (p.source_length is not None and p.end > p.source_length)
+               for p in items):
+            raise SourceIntegrityError("invalid authorised source range")
+        # Reject contradictory versions and overlapping source content before
+        # ranking, even when a contained fragment would otherwise be skipped.
+        identity={}
+        span_groups=defaultdict(list)
+        for passage in items:
+            group=_group_key(passage)
+            slot=(passage.node_id,passage.kind)
+            version=(*group[2:],passage.source_length)
+            if slot in identity and identity[slot]!=version:
+                raise SourceIntegrityError("conflicting authorised source versions")
+            identity[slot]=version
+            span_groups[group].append(passage)
+        for spans in span_groups.values():
+            ordered=sorted(spans,key=lambda p:(p.start,p.end))
+            for i,p in enumerate(ordered):
+                for other in ordered[i+1:]:
+                    if other.start>=p.end: break
+                    end=min(p.end,other.end)
+                    if p.text[other.start-p.start:end-p.start]!=other.text[:end-other.start]:
+                        raise SourceIntegrityError("inconsistent authorised overlap")
+        if prepared_search is not None: prepared_search["validated"]=items
     budget = max(0, budget)
     selected: list[Fragment] = []
     decisions: dict[int, str] = {}
-    explicit = {x.lower() for x in _QUOTED.findall(hints)}
-    strong = explicit | {x.lower() for x in required if x}
-    aliases = aliases or {}
-    alias_count = Counter(alias.lower() for values in aliases.values() for alias in set(values))
-    lower_hints = hints.lower()
-    for name, values in aliases.items():
-        names = [name.lower(), *(v.lower() for v in values if alias_count[v.lower()] == 1)]
-        if any(name in lower_hints for name in names if len(name) >= 2):
-            strong.update(name for name in names if len(name) >= 2)
-    # Latest authorised original tail offers scene clues, but may not license
-    # other material; it is only a weak expansion source.
-    continuity = [i for i, p in enumerate(items) if p.kind == "node" and p.continuity]
-    tail_index = max(continuity, key=lambda i: (items[i].order, items[i].end), default=None)
-    query_terms = _ngrams(hints) | strong
-    folded = [_fold(p.text) for p in items]
-    first_frequency: dict[str,set[str]] = {}
-    weights = _weights(items, query_terms, strong, direct=True,frequency_out=first_frequency,folded=folded)
-    first = [hit for i,p in enumerate(items)
-             for hit in _clusters(p,i,{t:w for t,w in weights.items() if p.node_id in first_frequency[t]},1,folded=folded[i])]
+    unmatched_names=set()
+    if prepared_search is not None and "direct" in prepared_search:
+        explicit,weights,continuity,tail_index,folded,first=prepared_search["direct"]
+        unmatched_names=prepared_search.get("identity_unmatched",set())
+    else:
+        explicit = {x.lower() for x in _QUOTED.findall(hints)}
+        strong = explicit | {x.lower() for x in required if x}
+        aliases = aliases or {}
+        if checks is not None:
+            from app.llm.continuation_identity import IdentityNames
+            resolver=IdentityNames.coerce(aliases)
+            terms=resolver.terms_for(hints)
+            strong.update(n.lower() for n in terms)
+            # A short known name inside the longer author's explicit name
+            # is not a lexical expansion seed for another identity.
+            unmatched_names={n.lower() for n in resolver.owners if n not in terms}
+        else:
+            alias_count = Counter(alias.lower() for values in aliases.values() for alias in set(values))
+            lower_hints = hints.lower()
+            for name, values in aliases.items():
+                names = [name.lower(), *(v.lower() for v in values if alias_count[v.lower()] == 1)]
+                if any(name in lower_hints for name in names if len(name) >= 2):
+                    strong.update(name for name in names if len(name) >= 2)
+        # Latest authorised original tail offers scene clues, but may not license
+        # other material; it is only a weak expansion source.
+        continuity = [i for i, p in enumerate(items) if p.kind == "node" and p.continuity]
+        tail_index = max(continuity, key=lambda i: (items[i].order, items[i].end), default=None)
+        query_terms = (_ngrams(hints)-unmatched_names) | strong
+        folded = [_fold(p.text) for p in items]
+        first_frequency: dict[str,set[str]] = {}
+        weights = _weights(items, query_terms, strong, direct=True,frequency_out=first_frequency,folded=folded)
+        first = [hit for i,p in enumerate(items)
+                 for hit in _clusters(p,i,{t:w for t,w in weights.items() if p.node_id in first_frequency[t]},1,folded=folded[i])]
+
+        if prepared_search is not None:
+            prepared_search["direct"]=(explicit,weights,continuity,tail_index,folded,first)
+            prepared_search["identity_unmatched"]=unmatched_names
 
     # A proposal changes at most one source group. Track exact render cost
     # incrementally; never repeatedly sort and render all already-selected
@@ -343,6 +373,11 @@ def select_continuation(*, passages: Sequence[Passage], hints: str, budget: int,
     def choose(f: Fragment, *, forced: bool = False) -> bool:
         nonlocal selected
         key=_group_key(f.passage)
+        # A remote optional scene must not reintroduce a known unrelated
+        # promise or an isolated old vow when a verified release did not fit.
+        if not forced and f.reason not in ("history_evidence", "continuity") and any(
+                _group_key(b.passage)==key and f.start<b.end and b.start<f.end for b in blocked):
+            return False
         old=selected_by_source.get(key,[])
         if any(s.start<=f.start and s.end>=f.end for s in old):
             return True
@@ -362,63 +397,127 @@ def select_continuation(*, passages: Sequence[Passage], hints: str, budget: int,
         selected=[piece for group in selected_by_source.values() for piece in group]
         return True
 
+    blocked=list(checks.unbound) if checks is not None else []
     for i, p in enumerate(items):
         if p.pinned or p.node_id in pins:
             choose(Fragment(p, p.start, p.end, "pinned"), forced=True)
             decisions[i] = "pinned"
 
-    # Reserve latest tail before independent evidence. Short latest chapters
-    # may later expand to full text; long chapters never claim all the allowance.
+    def cost_with(fragments):
+        """Trial the same merged source groups and headers as choose, without new scans."""
+        n=dict(counts);u=dict(units)
+        pending=defaultdict(list)
+        for f in fragments:pending[_group_key(f.passage)].append(f)
+        for key,additions in pending.items():
+            old=selected_by_source.get(key,[])
+            proposal=_merge([*old,*additions])
+            p=additions[0].passage
+            kind="distant" if p.kind=="node" and recent_ids is not None and p.node_id not in recent_ids else p.kind
+            n[kind]+=len(proposal)-len(old)
+            u[kind]+=body_cost(proposal)-body_cost(old)
+        return render_cost(n,u)
+
+    # Reserve latest tail before independent evidence. One clear causal
+    # question needs its reason AND verified result, not just its first mark.
+    # Keep a real (possibly shortened) near tail whenever both fit together.
+    paired=()
     if tail_index is not None:
         p = items[tail_index]
         size = min(len(p.text), _TAIL_MIN, max(1, budget // 3))
+        if checks and checks.groups:
+            permitted={id(q) for q in items}
+            first_group=next((g for g in checks.groups if g.fragments and id(g.fragments[0].passage) in permitted),None)
+            first_soft=first_group.fragments[0] if first_group else None
+            reserve=(first_soft,) if first_soft is not None else ()
+            # Exact literal pins were already handled above, and required
+            # ranges outside items are not charged a second time.
+            if (first_group and first_group.kind=="action" and first_group.status=="historical"
+                    and len(first_group.fragments)==2 and all(id(f.passage) in permitted for f in first_group.fragments)):
+                together=tuple(first_group.fragments)
+                one_tail=Fragment(p,p.end-1,p.end,"continuity")
+                if cost_with((*together,one_tail))<=budget:
+                    reserve=paired=together
+            if paired or (first_soft is not None and first_soft.passage is not p
+                          and _group_key(first_soft.passage) not in selected_by_source):
+                for _ in range(12):
+                    if not size:break
+                    tail=Fragment(p,p.end-size,p.end,"continuity")
+                    if cost_with((*reserve,tail))<=budget:break
+                    if size==1:
+                        # A complete pair which cannot coexist with a real
+                        # tail is not reserved. For the original single
+                        # clue, retain the existing fallback behaviour.
+                        size=0 if cost_with(reserve)<=budget else min(len(p.text),_TAIL_MIN,max(1,budget//3))
+                        break
+                    size=max(1,size//2)
         while size:
             f = Fragment(p, p.end - size, p.end, "continuity")
             if choose(f):
                 decisions[tail_index] = "continuity"
                 break
             size = size // 2
+        # Honor the feasible two-piece reservation before broad soft
+        # allocation. The normal two-layer allocator then accounts for every
+        # group, finds these exact ranges already present, and marks genuine
+        # later gaps. These remain ordinary optional fragments, never pins.
+        if paired and cost_with(paired)<=budget:
+            for f in paired:choose(f)
 
+    # Reserve a compact evidence slice before broad lexical windows. This
+    # is optional material, never promoted to an author pin. A changed state
+    # needs its later change first, even when the old statement costs less.
+    check_missing=[]
+    if checks is not None:
+        from app.llm import continuation_checks
+        try:
+            check_missing, deferred=continuation_checks.allocate_evidence(checks,items,choose)
+            blocked.extend(deferred)
+        except SourceIntegrityError:raise
+        except (TypeError,ValueError,RuntimeError,ArithmeticError,LookupError,AttributeError) as exc:
+            raise continuation_checks.ChecksUnavailable("optional allocation failed") from exc
     # Expand at most one round using specific, discriminative shared words
     # from a small number of strong hits, primarily their navigation/title.
     # No recursive expansion and no use of rejected secret text.
-    seeds = sorted(first, key=lambda h: (-h.score, items[h.index].order, h.start))[:8]
-    seed_nodes = {items[h.index].node_id for h in seeds}
-    expansion: set[str] = set()
-    for h in seeds:
-        p = items[h.index]
-        if h.score >= 5:
-            expansion.update(_ngrams(p.title + " " + p.navigation))
-            expansion.update(_ngrams(p.text[h.start - p.start:h.end - p.start]))
-    if tail_index is not None and not seeds:
-        p = items[tail_index]
-        expansion.update(_ngrams(p.text[-_TAIL_MIN:]))
-    expansion -= set(weights)
-    # Favour shared, substantive phrases with two independent chapters;
-    # generic terms recurring across most chapters are weak.
-    second_frequency: dict[str, set[str]] = {}
-    second_weights = _weights(items, expansion, set(), frequency_out=second_frequency,folded=folded)
-    chapter_count = max(1, len({p.node_id for p in items}))
-    second_terms = sorted(second_weights, key=lambda term: (-second_weights[term], term))
-    second = []
-    selected_terms = {}
-    for term in second_terms:
-        if len(term) < 2:
-            continue
-        found = second_frequency[term]
-        if len(found) >= 2 and len(found) / chapter_count <= .60 and (not seed_nodes or found - seed_nodes):
-            selected_terms[term] = second_weights[term]
-        if len(selected_terms) >= _MAX_SECOND:
-            break
-    if selected_terms:
-        second = [hit for i, p in enumerate(items)
-                  if p.node_id not in seed_nodes
-                  for hit in _clusters(p, i, {t:w for t,w in selected_terms.items() if p.node_id in second_frequency[t]}, 2, folded=folded[i])]
-    # First-pass evidence beats expansion. With no explicit match, use only
-    # bounded recent context instead of claiming a speculative distant recall.
-    if not first:
+    if prepared_search is not None and "expansion" in prepared_search:
+        second,rounds=prepared_search["expansion"]
+    else:
+        seeds = sorted(first, key=lambda h: (-h.score, items[h.index].order, h.start))[:8]
+        seed_nodes = {items[h.index].node_id for h in seeds}
+        expansion: set[str] = set()
+        for h in seeds:
+            p = items[h.index]
+            if h.score >= 5:
+                expansion.update(_ngrams(p.title + " " + p.navigation))
+                expansion.update(_ngrams(p.text[h.start - p.start:h.end - p.start]))
+        if tail_index is not None and not seeds:
+            p = items[tail_index]
+            expansion.update(_ngrams(p.text[-_TAIL_MIN:]))
+        expansion -= set(weights) | unmatched_names
+        # Favour shared, substantive phrases with two independent chapters;
+        # generic terms recurring across most chapters are weak.
+        second_frequency: dict[str, set[str]] = {}
+        second_weights = _weights(items, expansion, set(), frequency_out=second_frequency,folded=folded)
+        chapter_count = max(1, len({p.node_id for p in items}))
+        second_terms = sorted(second_weights, key=lambda term: (-second_weights[term], term))
         second = []
-    rounds = 2 if selected_terms and first else 1
+        selected_terms = {}
+        for term in second_terms:
+            if len(term) < 2:
+                continue
+            found = second_frequency[term]
+            if len(found) >= 2 and len(found) / chapter_count <= .60 and (not seed_nodes or found - seed_nodes):
+                selected_terms[term] = second_weights[term]
+            if len(selected_terms) >= _MAX_SECOND:
+                break
+        if selected_terms:
+            second = [hit for i, p in enumerate(items)
+                      if p.node_id not in seed_nodes
+                      for hit in _clusters(p, i, {t:w for t,w in selected_terms.items() if p.node_id in second_frequency[t]}, 2, folded=folded[i])]
+        # Old lexical expansion needs a direct match. Independent checked
+        # history fragments above are not contingent on a lexical hit.
+        if not first: second=[]
+        rounds=2 if selected_terms and first else 1
+        if prepared_search is not None: prepared_search["expansion"]=(second,rounds)
 
     # Keep original wording when both channels span the same fact. Summaries
     # able to match more strongly are independently eligible, not gated by text.
@@ -554,6 +653,7 @@ def select_continuation(*, passages: Sequence[Passage], hints: str, budget: int,
                             else decisions.get(i, "low_relevance"))
     missing = tuple(term for term in required if not any(term.lower() in f.text.lower() for f in selected))
     if action_gap: missing += ("action_result",)
+    missing += tuple(dict.fromkeys(check_missing))
     if tail_index is not None and not any(
         f.passage == items[tail_index] and f.end == items[tail_index].end
         for f in selected

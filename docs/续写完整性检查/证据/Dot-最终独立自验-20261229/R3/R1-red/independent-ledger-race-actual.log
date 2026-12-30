@@ -1,0 +1,49 @@
+{"ts":"2026-12-29T11:43:41Z","event":"request","request_id":"c9dab2bdd8d3454e","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":82,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"f2825f1adb574e65","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":135,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+{"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"0b87f5eadc8b4960","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":8,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+{"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"6b74bce3acbf44b3","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":9,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+{"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"5ec4bb20509f40bb","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":6,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+{"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"9ed5a5c37b044404","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":6,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+{"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"a5ae5a13d7924239","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":7,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+{"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"d1fbff3dbd784c71","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":8,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+{"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"068ffb8bc2ed49ab","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":6,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+{"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"2f742c61b4124479","method":"POST","path":"/api/v1/nodes/c32b697a-d253-457f-8fab-a65db4dc7d86/select","status":200,"duration_ms":17,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"15c5c4be93684823","method":"POST","path":"/api/v1/nodes/c32b697a-d253-457f-8fab-a65db4dc7d86/content:generate","status":200,"duration_ms":88,"project_id":null,"user":null}
+S06_LEDGER_INTERLEAVE 200 ['W', 'W', 'W'] [True]
+S06_LEDGER_INTERLEAVE payload status True False True 1 True
+F
+================================== FAILURES ===================================
+_ test_s06_ledger_edit_between_writer_preparation_and_local_review_must_not_mix _
+tests\test_independent_ledger_snapshot.py:47: in test_s06_ledger_edit_between_writer_preparation_and_local_review_must_not_mix
+    assert ("正常活动" in first and "已死亡" not in text and not result["quality"]["conflict_count"]) or ("已死亡" in first and "正常活动" not in first)
+E   AssertionError: assert (('正常活动' in '你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体量相当）。按 2–4 ...\n栈桥旁晒着洗净的细木板。\n\n【当前节点】\n标题：船厂札记7\n本节点事件链：清点柜台上的包裹。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：温岚推门进来。' and '已死亡' not in '你是中文小说写作助手，...要标题、解释或检查过程。'
+E     
+E     '已死亡' is contained here:
+E        台账：温岚｜状态：已死亡
+E     ?           +++
+E          处理：不要把已死亡角色写成在场行动；若确实是回忆/幻觉/伪造消息，明确写出这层依据。
+E       
+E       【重写要求】...
+E     
+E     ...Full output truncated, use '-vv' to show) or ('已死亡' in '你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体量相当）。按 2–4 ...\n栈桥旁晒着洗净的细木板。\n\n【当前节点】\n标题：船厂札记7\n本节点事件链：清点柜台上的包裹。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：温岚推门进来。'))
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:43:41Z","event":"request","request_id":"c9dab2bdd8d3454e","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":82,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"f2825f1adb574e65","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":135,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"0b87f5eadc8b4960","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":8,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"6b74bce3acbf44b3","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":9,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"5ec4bb20509f40bb","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":6,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"9ed5a5c37b044404","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":6,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"a5ae5a13d7924239","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":7,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"d1fbff3dbd784c71","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":8,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"068ffb8bc2ed49ab","method":"POST","path":"/api/v1/projects/66944cea-8cde-402c-b52a-e99afe8ec2dd/nodes","status":201,"duration_ms":6,"project_id":"66944cea-8cde-402c-b52a-e99afe8ec2dd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"2f742c61b4124479","method":"POST","path":"/api/v1/nodes/c32b697a-d253-457f-8fab-a65db4dc7d86/select","status":200,"duration_ms":17,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:43:42Z","event":"request","request_id":"15c5c4be93684823","method":"POST","path":"/api/v1/nodes/c32b697a-d253-457f-8fab-a65db4dc7d86/content:generate","status":200,"duration_ms":88,"project_id":null,"user":null}
+============================== warnings summary ===============================
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_independent_ledger_snapshot.py::test_s06_ledger_edit_between_writer_preparation_and_local_review_must_not_mix
+1 failed, 1 warning in 1.18s

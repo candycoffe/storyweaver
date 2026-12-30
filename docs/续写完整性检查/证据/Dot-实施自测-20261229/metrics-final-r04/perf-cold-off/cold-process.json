@@ -1,0 +1,103 @@
+{
+ "size": "300:200",
+ "density": "many",
+ "False": {
+  "pair": -4,
+  "cold": true,
+  "warmup": false,
+  "checks": false,
+  "raw_ms": 304.9627,
+  "local_ms": 298.1051,
+  "stages": {
+   "assemble_ms": 103.1325,
+   "reverse_ms": 0,
+   "semantic_preparation_ms": 0.4437
+  },
+  "timers": {
+   "weight_scan": {
+    "num": 2,
+    "ms": 23.3792
+   },
+   "assemble": {
+    "num": 1,
+    "ms": 103.1325
+   },
+   "state": {
+    "num": 1,
+    "ms": 27.8962
+   },
+   "fit_overall": {
+    "num": 1,
+    "ms": 1.3732
+   },
+   "lastfit": {
+    "num": 1,
+    "ms": 8.5627
+   },
+   "provider": {
+    "num": 2,
+    "ms": 6.8576
+   },
+   "review_legacy": {
+    "num": 1,
+    "ms": 0.4437
+   }
+  },
+  "selects": {
+   "nodes": 8,
+   "projects": 1,
+   "ledger_state_changes": 2,
+   "narrative_facts": 3,
+   "character_relations": 2,
+   "narrative_events": 2,
+   "setting_items": 3,
+   "outline_items": 1,
+   "beat_cards": 1,
+   "app_config": 1,
+   "node_summaries": 1
+  },
+  "select_count": 25,
+  "max_bind_params": {
+   "nodes": 1,
+   "projects": 1,
+   "ledger_state_changes": 1,
+   "narrative_facts": 9,
+   "character_relations": 1,
+   "narrative_events": 1,
+   "setting_items": 2,
+   "outline_items": 1,
+   "beat_cards": 3,
+   "app_config": 1,
+   "node_summaries": 301
+  },
+  "W": 20508,
+  "V": 9427,
+  "calls": 2,
+  "actual_budget": [
+   {
+    "type": "input_budget",
+    "model": "fake-metrics",
+    "strategy": "candidate",
+    "window": 65536,
+    "known_window": true,
+    "reserved_output": 8000,
+    "input_chars": 20508,
+    "estimated_input_tokens": 32106,
+    "retry_with_note": false,
+    "soft_over": false,
+    "material_rounds": 2,
+    "optional_chars": 19986,
+    "fixed_selected_chars": 0,
+    "missing_count": 0,
+    "missing_codes": [],
+    "dropped_count": 0
+   }
+  ],
+  "article_chars": 449115,
+  "content_sha": "fcffe43817effdc42091b070c4467dfa0a963a27428f5fbaa1adfc9033d97cf9",
+  "input_sha": [
+   "e25b19ab6b93e2c4eb235e48add4b2488a694015846b6f54991b5744bfc67ba8",
+   "82b888fd0de84e8ae67a27ae23b4b0f624570b82177836c9658ab8e416a3af9f"
+  ]
+ }
+}

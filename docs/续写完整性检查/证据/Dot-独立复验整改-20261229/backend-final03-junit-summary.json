@@ -1,0 +1,132 @@
+{
+  "xml_sha256": "229CBCBDC772EE6A35EAE3A0BDFB4972CEC469886519FFEBAFDB2D9DC7106A62",
+  "freeze_sha256": "979A9E24A15F15D16860D74CB1D09593DA70DB72CB56A78C6BC5AB8C12EA00A1",
+  "counts": {
+    "passed": 1204,
+    "failed": 9
+  },
+  "failed": [
+    "test_agent_runtime::test_token_budget_stops_before_another_provider_request",
+    "test_content_api::test_semantic_fail_triggers_rewrite",
+    "test_content_api::test_semantic_error_does_not_block",
+    "test_continuation_matrix_entry::test_i01_ordinary_sse_agent_and_gate_rewrite",
+    "test_remediation_review_overlay::test_patch_review_effective_state_and_rewrite[ordinary-False-candidate]",
+    "test_remediation_review_overlay::test_patch_review_effective_state_and_rewrite[ordinary-True-candidate]",
+    "test_remediation_review_overlay::test_patch_review_effective_state_and_rewrite[sse-False-candidate]",
+    "test_remediation_review_overlay::test_patch_review_effective_state_and_rewrite[sse-True-candidate]",
+    "test_remediation_visibility::test_budget_slice_cannot_leak_partial_secret[candidate]"
+  ],
+  "known_old_expected": [
+    "test_agent_runtime::test_token_budget_stops_before_another_provider_request",
+    "test_content_api::test_semantic_error_does_not_block",
+    "test_content_api::test_semantic_fail_triggers_rewrite",
+    "test_continuation_matrix_entry::test_i01_ordinary_sse_agent_and_gate_rewrite",
+    "test_remediation_review_overlay::test_patch_review_effective_state_and_rewrite[ordinary-False-candidate]",
+    "test_remediation_review_overlay::test_patch_review_effective_state_and_rewrite[ordinary-True-candidate]",
+    "test_remediation_review_overlay::test_patch_review_effective_state_and_rewrite[sse-False-candidate]",
+    "test_remediation_review_overlay::test_patch_review_effective_state_and_rewrite[sse-True-candidate]",
+    "test_remediation_visibility::test_budget_slice_cannot_leak_partial_secret[candidate]"
+  ],
+  "unexpected_failures": [],
+  "old_expected_missing": [],
+  "new_FIX01_modules": {
+    "test_completeness_identity_current_states": {
+      "passed": 2
+    },
+    "test_completeness_identity_g03_scope": {
+      "passed": 1
+    },
+    "test_completeness_identity_resolution": {
+      "passed": 8
+    },
+    "test_completeness_object_assertions": {
+      "passed": 15
+    },
+    "test_concurrent_snapshot_boundaries": {
+      "passed": 13
+    },
+    "test_independent_completeness_edges": {
+      "passed": 3
+    },
+    "test_independent_ledger_snapshot": {
+      "passed": 1
+    },
+    "test_independent_named_identity": {
+      "passed": 2
+    },
+    "test_snapshot_refit_send_boundary": {
+      "passed": 1
+    }
+  },
+  "new_FIX01_totals": {
+    "passed": 46
+  },
+  "all_initial_plus_FIX01_new_totals": {
+    "passed": 264
+  },
+  "all_special_modules": {
+    "test_completeness_contract_boundaries": {
+      "passed": 18
+    },
+    "test_completeness_gate": {
+      "passed": 5
+    },
+    "test_completeness_history_delivery": {
+      "passed": 22
+    },
+    "test_completeness_history_lookup": {
+      "passed": 29
+    },
+    "test_completeness_history_pair_budget": {
+      "passed": 11
+    },
+    "test_completeness_history_remaining": {
+      "passed": 7
+    },
+    "test_completeness_history_security": {
+      "passed": 13
+    },
+    "test_completeness_identity_current_states": {
+      "passed": 2
+    },
+    "test_completeness_identity_g03_scope": {
+      "passed": 1
+    },
+    "test_completeness_identity_resolution": {
+      "passed": 8
+    },
+    "test_completeness_object_assertions": {
+      "passed": 15
+    },
+    "test_completeness_pipeline": {
+      "passed": 26
+    },
+    "test_completeness_recovered_authority": {
+      "passed": 24
+    },
+    "test_completeness_review": {
+      "passed": 46
+    },
+    "test_completeness_review_public": {
+      "passed": 4
+    },
+    "test_completeness_review_remaining": {
+      "passed": 13
+    },
+    "test_concurrent_snapshot_boundaries": {
+      "passed": 13
+    },
+    "test_independent_completeness_edges": {
+      "passed": 3
+    },
+    "test_independent_ledger_snapshot": {
+      "passed": 1
+    },
+    "test_independent_named_identity": {
+      "passed": 2
+    },
+    "test_snapshot_refit_send_boundary": {
+      "passed": 1
+    }
+  }
+}

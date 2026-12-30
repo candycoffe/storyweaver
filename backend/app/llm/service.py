@@ -48,7 +48,9 @@ class LLMService:
         deadline: float | None = None,
         run_id: str | None = None,
         step_id: str | None = None,
+        safe_error_detail: bool = False,
     ) -> None:
+        self.safe_error_detail = safe_error_detail
         self.provider = provider
         self.default_model = provider.model
         self.session = session
@@ -116,7 +118,7 @@ class LLMService:
                     result.completion_tokens, get_settings().llm_model_unit_prices_usd) if result else None,
                 latency_ms=latency_ms,
                 status=status,
-                error_message=error_message,
+                error_message=("模型调用未完成" if self.safe_error_detail and error_message else error_message),
             )
         )
         self.session.commit()

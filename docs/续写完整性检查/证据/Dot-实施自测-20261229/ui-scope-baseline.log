@@ -1,0 +1,34 @@
+准备跑 1 个 spec：completeness-review-scope.cjs
+
+
+============================================================
+completeness-review-scope
+============================================================
+PASS  初次打开：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":[],"reason":"included","writer":[{"hash":"6fe6abcd84b72791","chars":588,"marker":true,"method":"generate_text_stream"}]}
+PASS  勾排除但未再生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":[],"status":200,"draftHash":"95492796024b6dbe"}
+PASS  勾排除但未再生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":true,"received":[{"hash":"4804b75c22f85ed8","chars":1041,"marker":true,"method":"generate_json"}],"historyPartial":null,"reviewComplete":null}
+PASS  按排除重新生成：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":["adjacent_chapters"],"reason":"excluded_by_author","writer":[{"hash":"c0c591f2a29cceb9","chars":473,"marker":false,"method":"generate_text_stream"}]}
+FAIL  已按排除重生：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":[],"status":200,"draftHash":"84462d41f9e81403"}
+FAIL  已按排除重生：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":false,"received":[{"hash":"649fde9e03647215","chars":1039,"marker":true,"method":"generate_json"}],"historyPartial":null,"reviewComplete":null}
+FAIL  勾恢复但未再生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":[],"status":200,"draftHash":"199d3933d661aba3"}
+FAIL  勾恢复但未再生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":false,"received":[{"hash":"f92d861a8d889e5d","chars":1039,"marker":true,"method":"generate_json"}],"historyPartial":null,"reviewComplete":null}
+PASS  恢复后另生成：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":[],"reason":"included","writer":[{"hash":"6fe6abcd84b72791","chars":588,"marker":true,"method":"generate_text_stream"}]}
+PASS  恢复后另生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":[],"status":200,"draftHash":"7359670753939c6d"}
+PASS  恢复后另生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":true,"received":[{"hash":"c97aea12da03674d","chars":1041,"marker":true,"method":"generate_json"}],"historyPartial":null,"reviewComplete":null}
+PASS  取消预览不覆盖正式稿
+PASS  初次打开：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":[],"reason":"included","writer":[{"hash":"6fe6abcd84b72791","chars":588,"marker":true,"method":"generate_text_stream"}]}
+PASS  重新打开未受已取消状态影响、没有新增保存
+PASS  无意外浏览器错误 :: [[],[]]
+
+[completeness-review-scope] 用时 6s
+
+11/15 通过
+失败项：
+ - 已按排除重生：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":[],"status":200,"draftHash":"84462d41f9e81403"}
+ - 已按排除重生：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":false,"received":[{"hash":"649fde9e03647215","chars":1039,"marker":true,"method":"generate_json"}],"historyPartial":null,"reviewComplete":null}
+ - 勾恢复但未再生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":[],"status":200,"draftHash":"199d3933d661aba3"}
+ - 勾恢复但未再生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":false,"received":[{"hash":"f92d861a8d889e5d","chars":1039,"marker":true,"method":"generate_json"}],"historyPartial":null,"reviewComplete":null}
+
+============================================================
+1/1 个 spec 失败：
+ - completeness-review-scope（退出码 1，7s）

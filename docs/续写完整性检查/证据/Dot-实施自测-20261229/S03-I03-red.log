@@ -1,0 +1,30 @@
+...FF                                                                    [100%]
+================================== FAILURES ===================================
+__________ test_i03_forged_source_cannot_reach_proposal[source_refs] __________
+tests\test_completeness_pipeline.py:298: in test_i03_forged_source_cannot_reach_proposal
+    with pytest.raises(AppError) as ex:create_content_proposal(ProposalArgs(draft_id=did),ctx)
+         ^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AppError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:13:43Z","event":"request","request_id":"5baeff4c6cef47a0","method":"POST","path":"/api/v1/projects/2aa2213e-acae-429b-b3a8-7da3737b8a06/agent/conversations","status":201,"duration_ms":88,"project_id":"2aa2213e-acae-429b-b3a8-7da3737b8a06","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:13:43Z","event":"request","request_id":"5baeff4c6cef47a0","method":"POST","path":"/api/v1/projects/2aa2213e-acae-429b-b3a8-7da3737b8a06/agent/conversations","status":201,"duration_ms":88,"project_id":"2aa2213e-acae-429b-b3a8-7da3737b8a06","user":null}
+___ test_i03_forged_source_cannot_reach_proposal[source_refs_and_manifest] ____
+tests\test_completeness_pipeline.py:298: in test_i03_forged_source_cannot_reach_proposal
+    with pytest.raises(AppError) as ex:create_content_proposal(ProposalArgs(draft_id=did),ctx)
+         ^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE AppError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:13:43Z","event":"request","request_id":"9395567923b44118","method":"POST","path":"/api/v1/projects/c750c9dc-0e96-4365-950e-bdca495c8daf/agent/conversations","status":201,"duration_ms":4,"project_id":"c750c9dc-0e96-4365-950e-bdca495c8daf","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:13:43Z","event":"request","request_id":"9395567923b44118","method":"POST","path":"/api/v1/projects/c750c9dc-0e96-4365-950e-bdca495c8daf/agent/conversations","status":201,"duration_ms":4,"project_id":"c750c9dc-0e96-4365-950e-bdca495c8daf","user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_pipeline.py::test_i03_forged_source_cannot_reach_proposal[source_refs]
+FAILED tests/test_completeness_pipeline.py::test_i03_forged_source_cannot_reach_proposal[source_refs_and_manifest]
+2 failed, 3 passed, 18 deselected, 1 warning in 0.87s

@@ -1,0 +1,102 @@
+{
+  "phase": "history-selection",
+  "status": "isolated implementation and named tests passed; not full final acceptance",
+  "root": "isolated work",
+  "targets": [
+    {
+      "path": "backend/app/llm/continuation_checks.py",
+      "before": null,
+      "current": null,
+      "candidate": "FB3E8B0741B4A24C8D4B4B3199E21133D810DF79F68BD355CF65817B098C6586",
+      "collision": false
+    },
+    {
+      "path": "backend/app/llm/continuation_selection.py",
+      "before": "70ECEE36F900690329C92439E49915F80557E5C864BAD937C875E5B583875448",
+      "current": "70ECEE36F900690329C92439E49915F80557E5C864BAD937C875E5B583875448",
+      "candidate": "93901D26589587E008B1FB3A7BC4D6A6436E8E1CFB6C1E7876BD278E0ED3F633",
+      "collision": false
+    },
+    {
+      "path": "backend/app/llm/continuation_fit.py",
+      "before": "CF38EBE4EA58C8E8461D9844079E6DAA2182BD71191D81CB7ADDC0947FB6F3F4",
+      "current": "CF38EBE4EA58C8E8461D9844079E6DAA2182BD71191D81CB7ADDC0947FB6F3F4",
+      "candidate": "6223CCC7608E794E43DA9FEACCAC1256080EBD87F226BA9FC61A10EF0B267EC6",
+      "collision": false
+    },
+    {
+      "path": "backend/app/llm/context_pack.py",
+      "before": "565D745B551DF73ED287C289AEC755CE0DDADD606934D208383C28AD03AB0101",
+      "current": "565D745B551DF73ED287C289AEC755CE0DDADD606934D208383C28AD03AB0101",
+      "candidate": "69AB334F0AB65DB2CA1CEA2421555C9EDB915571FEB35001C68682D46AF08086",
+      "collision": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_delivery.py",
+      "before": null,
+      "current": null,
+      "candidate": "8B0F4038E7887908E9724996B4DF547B4C5A8D3D063EBCF1EE1252AC79B3D84B",
+      "collision": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_lookup.py",
+      "before": null,
+      "current": null,
+      "candidate": "2CE78E22EB5183EBEFF4267AFBB1C52135EAB265D6F8531A3E37E072ADADA23F",
+      "collision": false
+    }
+  ],
+  "logs": [
+    {
+      "file": "history-before-w3.log",
+      "sha256": "5C4B8DBA8D32EC266E4B377D0F90EE94706197E00DB98BFF214225B20E068832",
+      "summary": "9 passed, 1 warning in 1.00s"
+    },
+    {
+      "file": "history-wire-second.log",
+      "sha256": "231ED299E7C5482B707DCA580C480F841B8D01DF37D70ECA8A1A29AD9DBB66DE",
+      "summary": "37 passed, 1 warning in 2.52s"
+    },
+    {
+      "file": "history-integrated-r3.log",
+      "sha256": "E3AE0C279B68D23D3BF271C042AE7B7058AAF56AD499B5CBE1EE74891558BB90",
+      "summary": "64 passed, 1 warning in 2.91s"
+    },
+    {
+      "file": "history-w-new-explicit.log",
+      "sha256": "87BE9FC77869F42800E35A480B1B02FEA5C1F767AD39DF978E7E32154342CA70",
+      "summary": "3 failed, 43 passed, 1 warning in 2.20s"
+    },
+    {
+      "file": "history-final-r4.log",
+      "sha256": "5F88CF8C74E9F13576D6057A4789FB6CA2CFDD47FCDC0CF58DCDF2C4D0FD7147",
+      "summary": "187 passed, 1 warning in 9.96s"
+    },
+    {
+      "file": "history-final-r5.log",
+      "sha256": "6689067CEFE018F97F620B70AE4AFDE10E3681A4B957AB4656457F0619C5E438",
+      "summary": "71 passed, 2 deselected, 1 warning in 2.23s"
+    },
+    {
+      "file": "history-final-r6-local-red.log",
+      "sha256": "97F42CC3229C24FFFC60D115C25A92EC28E3B852C3B1911FD394E8B988B25AD1",
+      "summary": "5 failed, 24 deselected, 1 warning in 0.23s"
+    },
+    {
+      "file": "history-freeze-r6.log",
+      "sha256": "D9CDD79A7DDDF7AAFE067DFDD5819A477D7C769A4EEE9EBA8CEBD54BAE4FD588",
+      "summary": "217 passed, 2 deselected, 1 warning in 9.84s"
+    },
+    {
+      "file": "history-freeze-r7.log",
+      "sha256": "E24B4396A866E7D4886D662D7B13E4A23C1334D94B256107F027BF584F65620E",
+      "summary": "217 passed, 2 deselected, 1 warning in 12.82s"
+    },
+    {
+      "file": "history-freeze-r8.log",
+      "sha256": "9121953F852E1048DB8C8CF0D7512B9C124BEF5BF0D1BF11A67BCDD12ADBEB6D",
+      "summary": "217 passed, 2 deselected, 1 warning in 10.39s"
+    }
+  ],
+  "tests": "tests/test_completeness_history_delivery.py tests/test_completeness_history_lookup.py tests/test_remediation_selection.py tests/test_round2_materials.py tests/test_continuation_scope_http.py tests/test_required_multiple_scope.py tests/test_remediation_selection_cross_review.py tests/test_continuation_selection.py -k 'not r03_holdout and not r05_authorized_chain_plan_only_and_removed_text'"
+}

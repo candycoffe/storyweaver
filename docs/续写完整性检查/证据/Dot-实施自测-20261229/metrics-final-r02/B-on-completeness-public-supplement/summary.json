@@ -1,0 +1,2013 @@
+[
+ {
+  "case": "home1-vow-cap100",
+  "status": 200,
+  "signature": [
+   "1354af6c34ac01ef8958407680a3c33b0b6827177b527265c3a953f2c53cf51e",
+   "1354af6c34ac01ef8958407680a3c33b0b6827177b527265c3a953f2c53cf51e"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1780,
+      "end": 1805,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home1-vow-cap170",
+  "status": 200,
+  "signature": [
+   "9197ec881275e7d53b4758b4315a16f661500d76416dd5138e98e840e49892e1",
+   "9197ec881275e7d53b4758b4315a16f661500d76416dd5138e98e840e49892e1"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1780,
+      "end": 1805,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home1-vow-cap275",
+  "status": 200,
+  "signature": [
+   "bc256e56286649c756f7f82727119fb37e32f366e56ab70aed63f63fd65e7171",
+   "bc256e56286649c756f7f82727119fb37e32f366e56ab70aed63f63fd65e7171"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1780,
+      "end": 1805,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home1-vow-cap430",
+  "status": 200,
+  "signature": [
+   "ce65e2a23c4ea9328458906ac9b4850e8576a15a230619b602e46c4b88460c46",
+   "ce65e2a23c4ea9328458906ac9b4850e8576a15a230619b602e46c4b88460c46"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1780,
+      "end": 1805,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home1-vow-cap700",
+  "status": 200,
+  "signature": [
+   "f9684bfbf153a8b90e6d78ae768211ae17b59f797dc5816d3676c7f1cbe9229f",
+   "f9684bfbf153a8b90e6d78ae768211ae17b59f797dc5816d3676c7f1cbe9229f"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1780,
+      "end": 1805,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home1-vow-cap1050",
+  "status": 200,
+  "signature": [
+   "567e7134c2826f754bb041b118716ca43701f2121617dc26678570e4b39fd87b",
+   "567e7134c2826f754bb041b118716ca43701f2121617dc26678570e4b39fd87b"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1707,
+      "end": 1972,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home2-release-cap100",
+  "status": 200,
+  "signature": [
+   "74928e5c8c68fc542ed1cb990d3b047bc43266931138e28f6c948b62e935bf33",
+   "74928e5c8c68fc542ed1cb990d3b047bc43266931138e28f6c948b62e935bf33"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   },
+   {
+    "term": "母亲当面解除了不准顾芃再进临水城的约定，让顾芃安心回家。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 6,
+      "start": 168,
+      "end": 198,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home2-release-cap170",
+  "status": 200,
+  "signature": [
+   "ce66e6d327cf1f25c221ea609be3904d2894b9ea6a68ca14d04864d042ceec57",
+   "ce66e6d327cf1f25c221ea609be3904d2894b9ea6a68ca14d04864d042ceec57"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   },
+   {
+    "term": "母亲当面解除了不准顾芃再进临水城的约定，让顾芃安心回家。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 6,
+      "start": 168,
+      "end": 198,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home2-release-cap275",
+  "status": 200,
+  "signature": [
+   "c47202683d39f520ce9eb329a4db4516df9d51e28d3c51677d1c749c58cee69c",
+   "c47202683d39f520ce9eb329a4db4516df9d51e28d3c51677d1c749c58cee69c"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   },
+   {
+    "term": "母亲当面解除了不准顾芃再进临水城的约定，让顾芃安心回家。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 6,
+      "start": 168,
+      "end": 198,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home2-release-cap430",
+  "status": 200,
+  "signature": [
+   "44757314669349ca483ae5d0f620411e70302ba47b26c0ec4bd895d9835392bf",
+   "44757314669349ca483ae5d0f620411e70302ba47b26c0ec4bd895d9835392bf"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 1780,
+      "end": 1805,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "母亲当面解除了不准顾芃再进临水城的约定，让顾芃安心回家。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 6,
+      "start": 168,
+      "end": 198,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home2-release-cap700",
+  "status": 200,
+  "signature": [
+   "2ef6438d1cce5184f795916b065b4a5e1b45d36d00f9ae00108902440d623767",
+   "2ef6438d1cce5184f795916b065b4a5e1b45d36d00f9ae00108902440d623767"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 1780,
+      "end": 1805,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "母亲当面解除了不准顾芃再进临水城的约定，让顾芃安心回家。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 6,
+      "start": 168,
+      "end": 198,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home2-release-cap1050",
+  "status": 200,
+  "signature": [
+   "238ec67e9b723c7a0bbba36f57c0f0903056a931dacdaab46e303d0bf02c91f1",
+   "238ec67e9b723c7a0bbba36f57c0f0903056a931dacdaab46e303d0bf02c91f1"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 1707,
+      "end": 1972,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "母亲当面解除了不准顾芃再进临水城的约定，让顾芃安心回家。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 6,
+      "start": 168,
+      "end": 198,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-full-cap100",
+  "status": 200,
+  "signature": [
+   "66b55b3d58d3a1f93b7547be42284f1c0dcb92468ca75134dd0477531a7905dd",
+   "66b55b3d58d3a1f93b7547be42284f1c0dcb92468ca75134dd0477531a7905dd"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 22,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-full-cap170",
+  "status": 200,
+  "signature": [
+   "5be6a145dfef1e911e846fb8e114be897766025d2e6bdd1d0a45b579f8ee8aed",
+   "5be6a145dfef1e911e846fb8e114be897766025d2e6bdd1d0a45b579f8ee8aed"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 22,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-full-cap275",
+  "status": 200,
+  "signature": [
+   "6406eaac689888ba3ad61068ae6197d21320b23b68040253a2fb23ded4b79366",
+   "6406eaac689888ba3ad61068ae6197d21320b23b68040253a2fb23ded4b79366"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 22,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 21989,
+      "end": 22023,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-full-cap430",
+  "status": 200,
+  "signature": [
+   "1721f373d382ef832219b23884b593451928be832fa818f7f7fd9f012a37cc2b",
+   "1721f373d382ef832219b23884b593451928be832fa818f7f7fd9f012a37cc2b"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 22,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 21989,
+      "end": 22023,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-full-cap700",
+  "status": 200,
+  "signature": [
+   "0af53ff369382a40d2b22705d321e947fa5019453d8e711bf837829ad0587e0d",
+   "0af53ff369382a40d2b22705d321e947fa5019453d8e711bf837829ad0587e0d"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 22,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 21916,
+      "end": 22212,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-full-cap1050",
+  "status": 200,
+  "signature": [
+   "0dfcac6a2cd27276bd95b60d4af1ee9ebae6399f8a0d9655156f19751552e003",
+   "0dfcac6a2cd27276bd95b60d4af1ee9ebae6399f8a0d9655156f19751552e003"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 189,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 21916,
+      "end": 22212,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-next-cap100",
+  "status": 200,
+  "signature": [
+   "512c967f66c9ec157ab975fdaf1b1d76bbd44d7473dc2a9bfec2acdd20d93a97",
+   "512c967f66c9ec157ab975fdaf1b1d76bbd44d7473dc2a9bfec2acdd20d93a97"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 21,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-next-cap170",
+  "status": 200,
+  "signature": [
+   "d60e2ac2162af3360ce17ada07ce7981db643b55039eca7e20c913583a697eac",
+   "d60e2ac2162af3360ce17ada07ce7981db643b55039eca7e20c913583a697eac"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 21,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-next-cap275",
+  "status": 200,
+  "signature": [
+   "f9465dff4c8923d8e0e74d3f3c7a52fff986b2ce513ba9d3cb7efe1fe06694ef",
+   "f9465dff4c8923d8e0e74d3f3c7a52fff986b2ce513ba9d3cb7efe1fe06694ef"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 21,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 4,
+      "start": 689,
+      "end": 721,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-next-cap430",
+  "status": 200,
+  "signature": [
+   "394b8bb046b011440dbb3b48b5b909df56fcb4b1b79fe5d02a597dbcfc384ff2",
+   "394b8bb046b011440dbb3b48b5b909df56fcb4b1b79fe5d02a597dbcfc384ff2"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 21,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 4,
+      "start": 689,
+      "end": 721,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-next-cap700",
+  "status": 200,
+  "signature": [
+   "33e3c02d925d5c071be20e00d8d1be652d4719603beb33d44bdfc00424b8c78d",
+   "33e3c02d925d5c071be20e00d8d1be652d4719603beb33d44bdfc00424b8c78d"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 209,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 4,
+      "start": 689,
+      "end": 721,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-next-cap1050",
+  "status": 200,
+  "signature": [
+   "144ebbbee219348ca532a0f24ed8a5e3de1ed9b8741000ff9ebc269935956ad4",
+   "144ebbbee219348ca532a0f24ed8a5e3de1ed9b8741000ff9ebc269935956ad4"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 209,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 4,
+      "start": 617,
+      "end": 889,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-centred-cap100",
+  "status": 200,
+  "signature": [
+   "c2d0abba4c680a46e89686e764c0b4f0d34bdeb502bb5df734be314065bd8b0c",
+   "c2d0abba4c680a46e89686e764c0b4f0d34bdeb502bb5df734be314065bd8b0c"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 6997,
+      "end": 7022,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-centred-cap170",
+  "status": 200,
+  "signature": [
+   "830224d6eeb64660fbf7a8309e90255b92fe97e56fbac05b0e494f9ca582a803",
+   "830224d6eeb64660fbf7a8309e90255b92fe97e56fbac05b0e494f9ca582a803"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 6997,
+      "end": 7022,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-centred-cap275",
+  "status": 200,
+  "signature": [
+   "2d27608ac7682d40f0c905b3dc6b4b4e96568cbd85f3ea790e0af12a5c590927",
+   "2d27608ac7682d40f0c905b3dc6b4b4e96568cbd85f3ea790e0af12a5c590927"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 6997,
+      "end": 7022,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 8065,
+      "end": 8092,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-centred-cap430",
+  "status": 200,
+  "signature": [
+   "48bc382ebc0f89bfd1c44dddc8ecca0756f4adcfb07a29c0da732d9ccfd1b973",
+   "48bc382ebc0f89bfd1c44dddc8ecca0756f4adcfb07a29c0da732d9ccfd1b973"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 6997,
+      "end": 7022,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 8065,
+      "end": 8092,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-centred-cap700",
+  "status": 200,
+  "signature": [
+   "ca0bc6ed1934ce6dd592f7f7566276bdb8a6dbfd561d9f25548267287ca13963",
+   "ca0bc6ed1934ce6dd592f7f7566276bdb8a6dbfd561d9f25548267287ca13963"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 6997,
+      "end": 7022,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 7996,
+      "end": 8281,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-centred-cap1050",
+  "status": 200,
+  "signature": [
+   "bab9cec079f57c281bc5ae47eab2f53d95b2d19b19b80b6a3afb2334d7b91e19",
+   "bab9cec079f57c281bc5ae47eab2f53d95b2d19b19b80b6a3afb2334d7b91e19"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 6924,
+      "end": 7190,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 7996,
+      "end": 8281,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-tail-cap100",
+  "status": 200,
+  "signature": [
+   "b96dc5922dc8c6d7c7ab7bf2ac7832eda872f5c5f9eccad5d7ad986ede78a5f6",
+   "b96dc5922dc8c6d7c7ab7bf2ac7832eda872f5c5f9eccad5d7ad986ede78a5f6"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 8511,
+      "end": 8542,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-tail-cap170",
+  "status": 200,
+  "signature": [
+   "d147cf933624116b0c26438fd74d3693401824980c75dc040449a4ff211596f8",
+   "d147cf933624116b0c26438fd74d3693401824980c75dc040449a4ff211596f8"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 8511,
+      "end": 8542,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-tail-cap275",
+  "status": 200,
+  "signature": [
+   "823a67fd9587d9ae64257d2495eed95ef0929b170823dc799be8ef8e2ffc0b8b",
+   "823a67fd9587d9ae64257d2495eed95ef0929b170823dc799be8ef8e2ffc0b8b"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 8511,
+      "end": 8542,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 21,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-tail-cap430",
+  "status": 200,
+  "signature": [
+   "d1b510d30328788fe92e7ca36c8967f38b9e66f49021969c27e35602b48dc84c",
+   "d1b510d30328788fe92e7ca36c8967f38b9e66f49021969c27e35602b48dc84c"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 8511,
+      "end": 8542,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 21,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-tail-cap700",
+  "status": 200,
+  "signature": [
+   "0e1adcd654dfb703d746be78f8b2820fc7aa28724e5006d0b4a48a7b8bdc1a09",
+   "0e1adcd654dfb703d746be78f8b2820fc7aa28724e5006d0b4a48a7b8bdc1a09"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 8511,
+      "end": 8542,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 189,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-tail-cap1050",
+  "status": 200,
+  "signature": [
+   "db1c22df2d38b3bdef818b4ca4d8cf96e586bfc80736474d5ee39eb8784885bc",
+   "db1c22df2d38b3bdef818b4ca4d8cf96e586bfc80736474d5ee39eb8784885bc"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 8441,
+      "end": 8730,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 189,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home1-vow-large18",
+  "status": 200,
+  "signature": [
+   "85b1fe70d88099eb091cf4c0bacd2da9db9771455e2dacfd2cee9a31d8f7263c",
+   "85b1fe70d88099eb091cf4c0bacd2da9db9771455e2dacfd2cee9a31d8f7263c"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1780,
+      "end": 1805,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home1-vow-large40",
+  "status": 200,
+  "signature": [
+   "21f57d974ad689825174509dd3ebd3726a9aea0e613413c1de946bfbce60c815",
+   "21f57d974ad689825174509dd3ebd3726a9aea0e613413c1de946bfbce60c815"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1780,
+      "end": 1805,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-full-large18",
+  "status": 200,
+  "signature": [
+   "1af6cd13be49b3be5961ba590a62630b99edd7a7ba1abe7cb0187613d0f5d86e",
+   "1af6cd13be49b3be5961ba590a62630b99edd7a7ba1abe7cb0187613d0f5d86e"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 509,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 21762,
+      "end": 22532,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-full-large40",
+  "status": 200,
+  "signature": [
+   "a00f191f0a83c65d849d69ec07ab791a79e0413aef10d2b3d6e9c0aea140da08",
+   "a00f191f0a83c65d849d69ec07ab791a79e0413aef10d2b3d6e9c0aea140da08"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 509,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 21762,
+      "end": 22532,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-next-large18",
+  "status": 200,
+  "signature": [
+   "9ee1a0c91b971e00d819f7f51ba7624d8e8de36c232643ae38b54dc56ab2e46e",
+   "9ee1a0c91b971e00d819f7f51ba7624d8e8de36c232643ae38b54dc56ab2e46e"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 529,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 4,
+      "start": 0,
+      "end": 1671,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-next-large40",
+  "status": 200,
+  "signature": [
+   "c89918e7f5cb56f54671308853d23c00cfac7aed8bfb0c232503effa2ca18342",
+   "c89918e7f5cb56f54671308853d23c00cfac7aed8bfb0c232503effa2ca18342"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 529,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 4,
+      "start": 0,
+      "end": 1671,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ }
+]

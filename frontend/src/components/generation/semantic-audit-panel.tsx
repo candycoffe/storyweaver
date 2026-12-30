@@ -9,26 +9,38 @@ interface SemanticAuditPanelProps {
 
 /** 语义体检：6 类模型检查；FAIL 触发重写，2 轮后仍 FAIL 时随报告交付。 */
 export function SemanticAuditPanel({ quality }: SemanticAuditPanelProps) {
-  if (!quality || quality.semantic === 'skipped') {
-    return null
-  }
+  if (!quality) return null
+  const notes = quality.notes ?? []
+  // Old reports predate the structured flags but already disclose clipped text in notes.
+  const limitedText = notes.some((note) => note.startsWith('语义体检仅覆盖前 '))
+  const incomplete = quality.review_complete === false || limitedText
+  const partial = quality.history_partial === true
+  const failed = quality.semantic === 'error'
+  if (quality.semantic === 'skipped' && !incomplete && !partial) return null
 
-  if (quality.semantic === 'error') {
-    return (
-      <p className="flex items-center gap-1 text-xs text-muted-foreground">
-        <Info className="size-3.5" aria-hidden="true" />
-        语义体检调用失败，已跳过；不影响本次交付。
-      </p>
-    )
-  }
-
+  const scope = (incomplete || partial || quality.window_verified === false) ? (
+    <details className="rounded border p-2 text-xs text-muted-foreground"
+      open={(incomplete || partial) ? true : undefined}>
+      <summary className="cursor-pointer">本稿审核范围</summary>
+      {incomplete ? <p>本次审核未完成，不代表整篇正文已经通过。</p> : null}
+      {partial ? <p>部分历史依据尚未核实。</p> : null}
+      {quality.window_verified === false ? <p>模型输入窗口未核实。</p> : null}
+    </details>
+  ) : null
   const findings = quality.semantic_findings ?? []
-  if (findings.length === 0) {
+  if (failed || findings.length === 0) {
+    const limited = quality.semantic !== 'pass' || incomplete || partial || quality.window_verified === false
+    const Icon = limited ? Info : CheckCircle2
     return (
-      <p className="flex items-center gap-1 text-xs text-success-foreground">
-        <CheckCircle2 className="size-3.5" aria-hidden="true" />
-        语义体检：通过
-      </p>
+      <div className="space-y-1">
+        <p className={`flex items-center gap-1 text-xs ${limited ? 'text-muted-foreground' : 'text-success-foreground'}`}>
+          <Icon className="size-3.5" aria-hidden="true" />
+          {failed ? '语义体检调用未完成；请以已有检查结果为准。'
+            : quality.semantic === 'fail' ? '语义体检未通过，当前没有可定位的问题。'
+              : limited ? '当前没有可报告的语义问题。' : '语义体检：通过'}
+        </p>
+        {scope}
+      </div>
     )
   }
 
@@ -50,6 +62,7 @@ export function SemanticAuditPanel({ quality }: SemanticAuditPanelProps) {
           </span>
         ) : null}
       </div>
+      {scope}
       <ul className="mt-3 space-y-2">
         {findings.map((finding, index) => (
           <li

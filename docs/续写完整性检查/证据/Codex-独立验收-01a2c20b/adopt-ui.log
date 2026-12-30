@@ -1,0 +1,9 @@
+AUDIT false true [{"rule_id":"ledger.dead_character","label":"死亡角色出场","severity":"error","start":0,"end":14,"excerpt":"老周推门进来，站在柜台后面。","ledger_entry":"老周｜状态：已死亡","suggestion":"不要把已死亡角色写成在场行动；若确实是回忆/幻觉/伪造消息，明确写出这层依据。","entity":"老周"}]
+SAVE 200 {"content":"老周推门进来，站在柜台后面。","base_content_hash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","ledger_sync":"gate","idempotency_key":"6cf8daa8-0ee1-4d58-b12e-1fd75d1872fe"} STORED 老周推门进来，站在柜台后面。
+FAIL  台账更新后不应保存含死亡冲突的稿件
+
+[check-adopt] 用时 9s
+
+0/1 通过
+失败项：
+ - 台账更新后不应保存含死亡冲突的稿件

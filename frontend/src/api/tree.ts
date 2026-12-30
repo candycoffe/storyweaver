@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { draftReviewScope } from '@/lib/draft-review-scope'
 import { useTakeGenerationSettings } from '@/lib/generation-settings'
 
 import { ApiError, apiFetch, apiStream, type StreamEvent } from './http'
@@ -277,29 +278,6 @@ export function useDiscardOpening(projectId: string) {
   })
 }
 
-function contentBody(
-  instruction?: string,
-  preview = false,
-  settings: GenerationSettings | null = null,
-  direction?: string,
-  relaxedRuleIds?: string[],
-  ledgerPatch?: LedgerPatch | null,
-  requestId?: string,
-  authorExcludes?: string[],
-): string {
-  return JSON.stringify({
-    instruction: instruction?.trim() || null,
-    direction: direction?.trim() || null,
-    relaxed_rule_ids: relaxedRuleIds ?? [],
-    ...(preview ? { preview: true } : {}),
-    settings,
-    ...(ledgerPatch ? { ledger_patch: ledgerPatch } : {}),
-    ...(requestId ? { request_id: requestId } : {}),
-    // F1：作者在预览里排除的块；空数组不发，保持旧请求体不变。
-    ...(authorExcludes?.length ? { author_excludes: authorExcludes } : {}),
-  })
-}
-
 export type ContentPreviewMode = 'generate' | 'polish'
 
 interface ContentPreviewVariables {
@@ -310,87 +288,49 @@ interface ContentPreviewVariables {
   relaxedRuleIds?: string[]
   ledgerPatch?: LedgerPatch | null
   requestId?: string
-  /** F1：本次预览要排除的上下文块 id；只在用户显式排除时传。 */
+  includedSources?: string[]
+  excludedSources?: string[]
+  /** Only the pending selection at the instant this generation started. */
   authorExcludes?: string[]
   signal?: AbortSignal
   roundSettings?: GenerationSettings | null
 }
 
-/**
- * 正文生成/润色预览：只返回模型结果，不写回节点、不新增版本。
- * 正文页确认替换后，再通过 PATCH 手动保存。
- */
-export function usePreviewNodeContent() {
-  const takeSettings = useTakeGenerationSettings()
-
-  return useMutation({
-    mutationFn: ({
-      nodeId,
-      mode,
-      instruction,
-      direction,
-      relaxedRuleIds,
-      ledgerPatch,
-      requestId,
-      authorExcludes,
-      signal,
-      roundSettings,
-    }: ContentPreviewVariables) =>
-      apiFetch<NodeContent>(`/nodes/${nodeId}/content:${mode}`, {
-        method: 'POST',
-        body: contentBody(
-          instruction,
-          true,
-          roundSettings===undefined?takeSettings('writing'):roundSettings,
-          direction,
-          relaxedRuleIds,
-          ledgerPatch,
-          requestId,
-          authorExcludes,
-        ),
-        signal,
-      }),
+function contentBody(variables: ContentPreviewVariables, settings: GenerationSettings | null) {
+  return JSON.stringify({
+    ...draftReviewScope({ ...variables, roundSettings: settings }),
+    preview: true,
+    ...(variables.ledgerPatch ? { ledger_patch: variables.ledgerPatch } : {}),
+    ...(variables.requestId ? { request_id: variables.requestId } : {}),
   })
 }
 
-/**
- * 流式正文起草：边生成边回调 delta，结束由 done 事件给出完整结果。
- *
- * 目前只有起草端点；润色仍在非流式路径上。
- */
+/** 预览始终只读。两种传输共用同一份实际请求范围。 */
+export function usePreviewNodeContent() {
+  const takeSettings = useTakeGenerationSettings()
+  return useMutation({
+    mutationFn: (variables: ContentPreviewVariables) => apiFetch<NodeContent>(
+      `/nodes/${variables.nodeId}/content:${variables.mode}`, {
+        method: 'POST',
+        body: contentBody(variables, variables.roundSettings === undefined ? takeSettings('writing') : variables.roundSettings),
+        signal: variables.signal,
+      },
+    ),
+  })
+}
+
 export function useStreamNodeContent() {
   const takeSettings = useTakeGenerationSettings()
-
   return async function streamNodeContent(
-    {
-      nodeId,
-      mode,
-      instruction,
-      direction,
-      relaxedRuleIds,
-      ledgerPatch,
-      requestId,
-      authorExcludes,
-      signal,
-      roundSettings,
-    }: ContentPreviewVariables,
+    variables: ContentPreviewVariables,
     onEvent: (event: StreamEvent) => void,
   ): Promise<void> {
     await apiStream(
-      `/nodes/${nodeId}/content:${mode}:stream`,
+      `/nodes/${variables.nodeId}/content:${variables.mode}:stream`,
       {
         method: 'POST',
-        body: contentBody(
-          instruction,
-          true,
-          roundSettings===undefined?takeSettings('writing'):roundSettings,
-          direction,
-          relaxedRuleIds,
-          ledgerPatch,
-          requestId,
-          authorExcludes,
-        ),
-        signal,
+        body: contentBody(variables, variables.roundSettings === undefined ? takeSettings('writing') : variables.roundSettings),
+        signal: variables.signal,
       },
       onEvent,
     )

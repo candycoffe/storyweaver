@@ -1,0 +1,30 @@
+{
+  "tag": "owner-unit-03",
+  "start": "2026-12-29T21:48:11.5334605+09:00",
+  "python": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+  "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix02\\work\\backend",
+  "args": [
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "pytest",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix02\\evidence\\pytest-owner-unit-03",
+    "tests/test_completeness_object_owner_bindings.py",
+    "tests/test_r2_independent_cross_identity_object.py",
+    "tests/test_r2_independent_cross_owner_return.py",
+    "tests/test_completeness_history_lookup.py"
+  ],
+  "provider": "fake",
+  "network": "loopback only",
+  "database": "isolated SQLite",
+  "checks": "true",
+  "exit": 0,
+  "end": "2026-12-29T21:48:17.0479135+09:00"
+}

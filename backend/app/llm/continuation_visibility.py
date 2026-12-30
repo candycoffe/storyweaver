@@ -76,7 +76,7 @@ _VETO_VERB = (
 # words, or let a generic “不” veto an unrelated affirmative sentence.
 _NEG = re.compile(
     _VETO_VERB + r".{0,64}?" + _REVEAL
-    + r"|继续隐瞒|保持秘密|保守秘密|继续保密|务必保密|必须保密"
+    + r"|隐瞒|保密|保持秘密|保守秘密|(?:留到|等到|直到|延至|下章|下一章|以后|日后).{0,30}(?:再|才)?"+_REVEAL+"|不要照办|不得照办"
 )
 _POS_VERB = r"(?:本章|此章|这章|在此|请|允许|可以|务必|必须|决定)"
 _POS = re.compile(
@@ -94,6 +94,17 @@ _POLICY_SWITCH = re.compile(
 
 
 def _policy_clauses(text: str, *, affirmative: bool = False):
+    if affirmative:
+        # Quoted policies are evidence of speech, never an author's grant.
+        from app.llm.continuation_scope import _speech_ranges
+        spans = _speech_ranges(text)
+        if spans:
+            pieces = []
+            start = 0
+            for left, right in spans:
+                pieces.extend((text[start:left], "□"))
+                start = right
+            text = "".join(pieces) + text[start:]
     for match in _SENTENCE.finditer(text):
         sentence = match.group()
         # A condition or question across a comma invalidates the positive

@@ -209,8 +209,13 @@ def test_budget_slice_cannot_leak_partial_secret(client,db_session,monkeypatch,m
     prompt="\n".join(c[0]+c[1] for c in calls)
     assert suffix not in prompt
     refs=[ref for block in result["context_manifest"] for ref in block["source_refs"]]
-    assert any(src.get("node_id")==b.id and src.get("reason")=="restricted_visibility"
-               for ref in refs for src in ref.get("skipped_sources",[]))
+    from app.services.continuation_flow import enabled
+    if enabled():
+        assert "restricted_visibility" not in str(refs)
+        assert all(src.get("node_id") != b.id for ref in refs for src in ref.get("skipped_sources",[]))
+    else:
+        assert any(src.get("node_id")==b.id and src.get("reason")=="restricted_visibility"
+                   for ref in refs for src in ref.get("skipped_sources",[]))
 
 @pytest.mark.parametrize("mode",["legacy","shadow","candidate"])
 @pytest.mark.parametrize("source",["fact","defer","reference_text","reference_node"])

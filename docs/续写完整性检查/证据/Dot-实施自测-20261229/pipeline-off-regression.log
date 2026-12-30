@@ -1,0 +1,766 @@
+............................................FFFFF..FFFFF.FF.F.F.FFFFF... [ 84%]
+.......F.....                                                            [100%]
+================================== FAILURES ===================================
+_______ test_agent_dynamic_tools_creates_proposal_without_writing_canon _______
+tests\test_agent_runtime.py:161: in test_agent_dynamic_tools_creates_proposal_without_writing_canon
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"78e6fee1f9eb478a","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"3630a421916f481f","method":"POST","path":"/api/v1/projects/c7ca36b5-98d1-4021-8bba-dd06ff4ed38a/nodes","status":201,"duration_ms":5,"project_id":"c7ca36b5-98d1-4021-8bba-dd06ff4ed38a","user":null}
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"dddefc4b2cad4c4d","method":"POST","path":"/api/v1/projects/c7ca36b5-98d1-4021-8bba-dd06ff4ed38a/agent/conversations","status":201,"duration_ms":14,"project_id":"c7ca36b5-98d1-4021-8bba-dd06ff4ed38a","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"78e6fee1f9eb478a","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"3630a421916f481f","method":"POST","path":"/api/v1/projects/c7ca36b5-98d1-4021-8bba-dd06ff4ed38a/nodes","status":201,"duration_ms":5,"project_id":"c7ca36b5-98d1-4021-8bba-dd06ff4ed38a","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"dddefc4b2cad4c4d","method":"POST","path":"/api/v1/projects/c7ca36b5-98d1-4021-8bba-dd06ff4ed38a/agent/conversations","status":201,"duration_ms":14,"project_id":"c7ca36b5-98d1-4021-8bba-dd06ff4ed38a","user":null}
+______________ test_agent_final_answer_is_persisted_and_exposed _______________
+tests\test_agent_runtime.py:203: in test_agent_final_answer_is_persisted_and_exposed
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"7c485e96501a44f0","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"9d34aac596554133","method":"POST","path":"/api/v1/projects/bead8d37-bc8a-4911-843f-29a74ba851ee/nodes","status":201,"duration_ms":5,"project_id":"bead8d37-bc8a-4911-843f-29a74ba851ee","user":null}
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"f745385715104780","method":"POST","path":"/api/v1/projects/bead8d37-bc8a-4911-843f-29a74ba851ee/agent/conversations","status":201,"duration_ms":2,"project_id":"bead8d37-bc8a-4911-843f-29a74ba851ee","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"7c485e96501a44f0","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"9d34aac596554133","method":"POST","path":"/api/v1/projects/bead8d37-bc8a-4911-843f-29a74ba851ee/nodes","status":201,"duration_ms":5,"project_id":"bead8d37-bc8a-4911-843f-29a74ba851ee","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"f745385715104780","method":"POST","path":"/api/v1/projects/bead8d37-bc8a-4911-843f-29a74ba851ee/agent/conversations","status":201,"duration_ms":2,"project_id":"bead8d37-bc8a-4911-843f-29a74ba851ee","user":null}
+________ test_agent_turn_api_runs_fake_flow_through_check_and_proposal ________
+tests\test_agent_runtime.py:228: in test_agent_turn_api_runs_fake_flow_through_check_and_proposal
+    response = client.post(
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:1144: in post
+    return self.request(
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:518: in request
+    return super().request(
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:928: in send
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:922: in send
+    response.read()
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:384: in iter_body
+    exit_stack.close()
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:618: in close
+    self.__exit__(None, None, None)
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:610: in __exit__
+    raise exc_details[1]
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:399: in close_app
+    raise exception
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\applications.py:1224: in __call__
+    await super().__call__(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\errors.py:186: in __call__
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+app\observability.py:204: in __call__
+    await self.app(scope, receive, send_wrapper)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\auth_guard.py:93: in auth_guard
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:2929: in app
+    await route.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1930: in _handle_selected
+    await route.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1945: in _handle_selected
+    await original_route.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1373: in handle
+    await effective_context.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:175: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:161: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:762: in app
+    raw_response = await run_endpoint_function(
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:383: in run_endpoint_function
+    return await run_in_threadpool(
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\telemetry\_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+app\routers\agent.py:272: in create_turn
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"f91c90e5ba314a12","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"5d8b7fb7d3b94877","method":"POST","path":"/api/v1/projects/2fc6424c-3bca-4742-a178-ef4afb9e334f/nodes","status":201,"duration_ms":5,"project_id":"2fc6424c-3bca-4742-a178-ef4afb9e334f","user":null}
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"f5cf103111bb4549","method":"POST","path":"/api/v1/projects/2fc6424c-3bca-4742-a178-ef4afb9e334f/agent/conversations","status":201,"duration_ms":3,"project_id":"2fc6424c-3bca-4742-a178-ef4afb9e334f","user":null}
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"17946e732c314f17","method":"POST","path":"/api/v1/projects/2fc6424c-3bca-4742-a178-ef4afb9e334f/agent/conversations/99d9cfce-89e3-4796-9d0f-3a71c9b0493c/turns","status":500,"duration_ms":4,"project_id":"2fc6424c-3bca-4742-a178-ef4afb9e334f","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"f91c90e5ba314a12","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"5d8b7fb7d3b94877","method":"POST","path":"/api/v1/projects/2fc6424c-3bca-4742-a178-ef4afb9e334f/nodes","status":201,"duration_ms":5,"project_id":"2fc6424c-3bca-4742-a178-ef4afb9e334f","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"f5cf103111bb4549","method":"POST","path":"/api/v1/projects/2fc6424c-3bca-4742-a178-ef4afb9e334f/agent/conversations","status":201,"duration_ms":3,"project_id":"2fc6424c-3bca-4742-a178-ef4afb9e334f","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"17946e732c314f17","method":"POST","path":"/api/v1/projects/2fc6424c-3bca-4742-a178-ef4afb9e334f/agent/conversations/99d9cfce-89e3-4796-9d0f-3a71c9b0493c/turns","status":500,"duration_ms":4,"project_id":"2fc6424c-3bca-4742-a178-ef4afb9e334f","user":null}
+___________ test_agent_rejects_conflicting_draft_and_unscoped_write ___________
+tests\test_agent_runtime.py:285: in test_agent_rejects_conflicting_draft_and_unscoped_write
+    run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"7757def856354d57","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"2279f4b648ca4cda","method":"POST","path":"/api/v1/projects/9d193cfd-e780-4573-ab72-59a499d8acdf/nodes","status":201,"duration_ms":98,"project_id":"9d193cfd-e780-4573-ab72-59a499d8acdf","user":null}
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"1aa5810a56e8419e","method":"POST","path":"/api/v1/projects/9d193cfd-e780-4573-ab72-59a499d8acdf/agent/conversations","status":201,"duration_ms":3,"project_id":"9d193cfd-e780-4573-ab72-59a499d8acdf","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"7757def856354d57","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"2279f4b648ca4cda","method":"POST","path":"/api/v1/projects/9d193cfd-e780-4573-ab72-59a499d8acdf/nodes","status":201,"duration_ms":98,"project_id":"9d193cfd-e780-4573-ab72-59a499d8acdf","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"1aa5810a56e8419e","method":"POST","path":"/api/v1/projects/9d193cfd-e780-4573-ab72-59a499d8acdf/agent/conversations","status":201,"duration_ms":3,"project_id":"9d193cfd-e780-4573-ab72-59a499d8acdf","user":null}
+__________________ test_agent_requires_check_before_proposal __________________
+tests\test_agent_runtime.py:342: in test_agent_requires_check_before_proposal
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"4fd3b1396c224f36","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"df4727458f984192","method":"POST","path":"/api/v1/projects/a1681b26-3f5b-4427-9f6d-e09be357eeb3/nodes","status":201,"duration_ms":6,"project_id":"a1681b26-3f5b-4427-9f6d-e09be357eeb3","user":null}
+{"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"ac138bcb3a4c40d1","method":"POST","path":"/api/v1/projects/a1681b26-3f5b-4427-9f6d-e09be357eeb3/agent/conversations","status":201,"duration_ms":3,"project_id":"a1681b26-3f5b-4427-9f6d-e09be357eeb3","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"4fd3b1396c224f36","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"df4727458f984192","method":"POST","path":"/api/v1/projects/a1681b26-3f5b-4427-9f6d-e09be357eeb3/nodes","status":201,"duration_ms":6,"project_id":"a1681b26-3f5b-4427-9f6d-e09be357eeb3","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:39Z","event":"request","request_id":"ac138bcb3a4c40d1","method":"POST","path":"/api/v1/projects/a1681b26-3f5b-4427-9f6d-e09be357eeb3/agent/conversations","status":201,"duration_ms":3,"project_id":"a1681b26-3f5b-4427-9f6d-e09be357eeb3","user":null}
+______________ test_unknown_tool_is_rejected_without_side_effect ______________
+tests\test_agent_runtime.py:475: in test_unknown_tool_is_rejected_without_side_effect
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"46ed98e0268e47a2","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"7b51652b54354feb","method":"POST","path":"/api/v1/projects/907f6ebf-85ad-40b9-8764-6dbc680fb54c/nodes","status":201,"duration_ms":6,"project_id":"907f6ebf-85ad-40b9-8764-6dbc680fb54c","user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"3a1d9245870a48f7","method":"POST","path":"/api/v1/projects/907f6ebf-85ad-40b9-8764-6dbc680fb54c/agent/conversations","status":201,"duration_ms":3,"project_id":"907f6ebf-85ad-40b9-8764-6dbc680fb54c","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"46ed98e0268e47a2","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"7b51652b54354feb","method":"POST","path":"/api/v1/projects/907f6ebf-85ad-40b9-8764-6dbc680fb54c/nodes","status":201,"duration_ms":6,"project_id":"907f6ebf-85ad-40b9-8764-6dbc680fb54c","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"3a1d9245870a48f7","method":"POST","path":"/api/v1/projects/907f6ebf-85ad-40b9-8764-6dbc680fb54c/agent/conversations","status":201,"duration_ms":3,"project_id":"907f6ebf-85ad-40b9-8764-6dbc680fb54c","user":null}
+________________ test_known_tool_must_be_in_run_authorization _________________
+tests\test_agent_runtime.py:501: in test_known_tool_must_be_in_run_authorization
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"75cfc3ccb4594c03","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"6dc4bc596bb2408c","method":"POST","path":"/api/v1/projects/94f198bc-1abb-455f-995b-f3e663e732db/nodes","status":201,"duration_ms":5,"project_id":"94f198bc-1abb-455f-995b-f3e663e732db","user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"bfac0784e3744438","method":"POST","path":"/api/v1/projects/94f198bc-1abb-455f-995b-f3e663e732db/agent/conversations","status":201,"duration_ms":2,"project_id":"94f198bc-1abb-455f-995b-f3e663e732db","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"75cfc3ccb4594c03","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"6dc4bc596bb2408c","method":"POST","path":"/api/v1/projects/94f198bc-1abb-455f-995b-f3e663e732db/nodes","status":201,"duration_ms":5,"project_id":"94f198bc-1abb-455f-995b-f3e663e732db","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"bfac0784e3744438","method":"POST","path":"/api/v1/projects/94f198bc-1abb-455f-995b-f3e663e732db/agent/conversations","status":201,"duration_ms":2,"project_id":"94f198bc-1abb-455f-995b-f3e663e732db","user":null}
+__________ test_provider_budget_is_checked_before_tool_provider_call __________
+tests\test_agent_runtime.py:529: in test_provider_budget_is_checked_before_tool_provider_call
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"a5b37d26d6894702","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"683bc91de8b5431d","method":"POST","path":"/api/v1/projects/b0b40cf6-2641-4894-b615-2756d96bd248/nodes","status":201,"duration_ms":5,"project_id":"b0b40cf6-2641-4894-b615-2756d96bd248","user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"1446a3dddb74462b","method":"POST","path":"/api/v1/projects/b0b40cf6-2641-4894-b615-2756d96bd248/agent/conversations","status":201,"duration_ms":3,"project_id":"b0b40cf6-2641-4894-b615-2756d96bd248","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"a5b37d26d6894702","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"683bc91de8b5431d","method":"POST","path":"/api/v1/projects/b0b40cf6-2641-4894-b615-2756d96bd248/nodes","status":201,"duration_ms":5,"project_id":"b0b40cf6-2641-4894-b615-2756d96bd248","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"1446a3dddb74462b","method":"POST","path":"/api/v1/projects/b0b40cf6-2641-4894-b615-2756d96bd248/agent/conversations","status":201,"duration_ms":3,"project_id":"b0b40cf6-2641-4894-b615-2756d96bd248","user":null}
+__________ test_identical_tool_call_is_blocked_after_two_executions ___________
+tests\test_agent_runtime.py:554: in test_identical_tool_call_is_blocked_after_two_executions
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"f13effb9733a40f7","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"d4035e37104447c6","method":"POST","path":"/api/v1/projects/ccc16ca7-efe2-4b0a-8d5f-4d396c24b83b/nodes","status":201,"duration_ms":5,"project_id":"ccc16ca7-efe2-4b0a-8d5f-4d396c24b83b","user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"605e6a7d2e2f4cdf","method":"POST","path":"/api/v1/projects/ccc16ca7-efe2-4b0a-8d5f-4d396c24b83b/agent/conversations","status":201,"duration_ms":3,"project_id":"ccc16ca7-efe2-4b0a-8d5f-4d396c24b83b","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"f13effb9733a40f7","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"d4035e37104447c6","method":"POST","path":"/api/v1/projects/ccc16ca7-efe2-4b0a-8d5f-4d396c24b83b/nodes","status":201,"duration_ms":5,"project_id":"ccc16ca7-efe2-4b0a-8d5f-4d396c24b83b","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"605e6a7d2e2f4cdf","method":"POST","path":"/api/v1/projects/ccc16ca7-efe2-4b0a-8d5f-4d396c24b83b/agent/conversations","status":201,"duration_ms":3,"project_id":"ccc16ca7-efe2-4b0a-8d5f-4d396c24b83b","user":null}
+_______________ test_identical_tool_call_limit_survives_resume ________________
+tests\test_agent_runtime.py:607: in test_identical_tool_call_limit_survives_resume
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"2fb338c2e0c24f6e","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"54c7be354b3e41ef","method":"POST","path":"/api/v1/projects/7ba7152d-9fa8-4b31-8ca6-cae5b2f14574/nodes","status":201,"duration_ms":6,"project_id":"7ba7152d-9fa8-4b31-8ca6-cae5b2f14574","user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"b97ac7b314844b76","method":"POST","path":"/api/v1/projects/7ba7152d-9fa8-4b31-8ca6-cae5b2f14574/agent/conversations","status":201,"duration_ms":3,"project_id":"7ba7152d-9fa8-4b31-8ca6-cae5b2f14574","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"2fb338c2e0c24f6e","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"54c7be354b3e41ef","method":"POST","path":"/api/v1/projects/7ba7152d-9fa8-4b31-8ca6-cae5b2f14574/nodes","status":201,"duration_ms":6,"project_id":"7ba7152d-9fa8-4b31-8ca6-cae5b2f14574","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"b97ac7b314844b76","method":"POST","path":"/api/v1/projects/7ba7152d-9fa8-4b31-8ca6-cae5b2f14574/agent/conversations","status":201,"duration_ms":3,"project_id":"7ba7152d-9fa8-4b31-8ca6-cae5b2f14574","user":null}
+________ test_active_multistep_run_refreshes_heartbeat_before_watchdog ________
+tests\test_agent_runtime.py:737: in test_active_multistep_run_refreshes_heartbeat_before_watchdog
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"fd26be1186ef41f0","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"e04b5a0834394d8f","method":"POST","path":"/api/v1/projects/cb63d140-b4dd-4b9b-bb64-5a3ebf78e96b/nodes","status":201,"duration_ms":6,"project_id":"cb63d140-b4dd-4b9b-bb64-5a3ebf78e96b","user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"c8ec349611c94c68","method":"POST","path":"/api/v1/projects/cb63d140-b4dd-4b9b-bb64-5a3ebf78e96b/agent/conversations","status":201,"duration_ms":4,"project_id":"cb63d140-b4dd-4b9b-bb64-5a3ebf78e96b","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"fd26be1186ef41f0","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"e04b5a0834394d8f","method":"POST","path":"/api/v1/projects/cb63d140-b4dd-4b9b-bb64-5a3ebf78e96b/nodes","status":201,"duration_ms":6,"project_id":"cb63d140-b4dd-4b9b-bb64-5a3ebf78e96b","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"c8ec349611c94c68","method":"POST","path":"/api/v1/projects/cb63d140-b4dd-4b9b-bb64-5a3ebf78e96b/agent/conversations","status":201,"duration_ms":4,"project_id":"cb63d140-b4dd-4b9b-bb64-5a3ebf78e96b","user":null}
+____ test_external_partial_state_stops_old_runtime_before_tool_side_effect ____
+tests\test_agent_runtime.py:789: in test_external_partial_state_stops_old_runtime_before_tool_side_effect
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"5b843911e0cb403a","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"544822eb791c43df","method":"POST","path":"/api/v1/projects/44709955-92a2-4c05-af95-97a3113d16f7/nodes","status":201,"duration_ms":6,"project_id":"44709955-92a2-4c05-af95-97a3113d16f7","user":null}
+{"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"edb0c286cf5b402a","method":"POST","path":"/api/v1/projects/44709955-92a2-4c05-af95-97a3113d16f7/agent/conversations","status":201,"duration_ms":3,"project_id":"44709955-92a2-4c05-af95-97a3113d16f7","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"5b843911e0cb403a","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"544822eb791c43df","method":"POST","path":"/api/v1/projects/44709955-92a2-4c05-af95-97a3113d16f7/nodes","status":201,"duration_ms":6,"project_id":"44709955-92a2-4c05-af95-97a3113d16f7","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:40Z","event":"request","request_id":"edb0c286cf5b402a","method":"POST","path":"/api/v1/projects/44709955-92a2-4c05-af95-97a3113d16f7/agent/conversations","status":201,"duration_ms":3,"project_id":"44709955-92a2-4c05-af95-97a3113d16f7","user":null}
+__________ test_runtime_transcript_limit_stops_before_tool_execution __________
+tests\test_agent_runtime.py:899: in test_runtime_transcript_limit_stops_before_tool_execution
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"fc95a7316b044b69","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"947f8ad045654806","method":"POST","path":"/api/v1/projects/377d6595-6695-442f-9cd5-495d8a7f3a4a/nodes","status":201,"duration_ms":7,"project_id":"377d6595-6695-442f-9cd5-495d8a7f3a4a","user":null}
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"2e72c097d9a746f8","method":"POST","path":"/api/v1/projects/377d6595-6695-442f-9cd5-495d8a7f3a4a/agent/conversations","status":201,"duration_ms":3,"project_id":"377d6595-6695-442f-9cd5-495d8a7f3a4a","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"fc95a7316b044b69","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"947f8ad045654806","method":"POST","path":"/api/v1/projects/377d6595-6695-442f-9cd5-495d8a7f3a4a/nodes","status":201,"duration_ms":7,"project_id":"377d6595-6695-442f-9cd5-495d8a7f3a4a","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"2e72c097d9a746f8","method":"POST","path":"/api/v1/projects/377d6595-6695-442f-9cd5-495d8a7f3a4a/agent/conversations","status":201,"duration_ms":3,"project_id":"377d6595-6695-442f-9cd5-495d8a7f3a4a","user":null}
+___________________ test_agent_write_scopes_are_independent ___________________
+tests\test_agent_runtime.py:994: in test_agent_write_scopes_are_independent
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"7a1ed3ccd7dc4281","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"9711c497e2d143bd","method":"POST","path":"/api/v1/projects/4a6c4384-7b8b-45ce-a299-cfa385c0f44c/nodes","status":201,"duration_ms":6,"project_id":"4a6c4384-7b8b-45ce-a299-cfa385c0f44c","user":null}
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"e672f893a0ed49f1","method":"POST","path":"/api/v1/projects/4a6c4384-7b8b-45ce-a299-cfa385c0f44c/agent/conversations","status":201,"duration_ms":3,"project_id":"4a6c4384-7b8b-45ce-a299-cfa385c0f44c","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"7a1ed3ccd7dc4281","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"9711c497e2d143bd","method":"POST","path":"/api/v1/projects/4a6c4384-7b8b-45ce-a299-cfa385c0f44c/nodes","status":201,"duration_ms":6,"project_id":"4a6c4384-7b8b-45ce-a299-cfa385c0f44c","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"e672f893a0ed49f1","method":"POST","path":"/api/v1/projects/4a6c4384-7b8b-45ce-a299-cfa385c0f44c/agent/conversations","status":201,"duration_ms":3,"project_id":"4a6c4384-7b8b-45ce-a299-cfa385c0f44c","user":null}
+____________ test_failed_decision_request_consumes_provider_budget ____________
+tests\test_agent_runtime.py:1098: in test_failed_decision_request_consumes_provider_budget
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"9cfa2d43cf854ed7","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"acb8844c990a4727","method":"POST","path":"/api/v1/projects/ef0abe10-6eb9-4dc2-81d3-bf1020a3fd63/nodes","status":201,"duration_ms":5,"project_id":"ef0abe10-6eb9-4dc2-81d3-bf1020a3fd63","user":null}
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"cf773db341094b79","method":"POST","path":"/api/v1/projects/ef0abe10-6eb9-4dc2-81d3-bf1020a3fd63/agent/conversations","status":201,"duration_ms":3,"project_id":"ef0abe10-6eb9-4dc2-81d3-bf1020a3fd63","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"9cfa2d43cf854ed7","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"acb8844c990a4727","method":"POST","path":"/api/v1/projects/ef0abe10-6eb9-4dc2-81d3-bf1020a3fd63/nodes","status":201,"duration_ms":5,"project_id":"ef0abe10-6eb9-4dc2-81d3-bf1020a3fd63","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"cf773db341094b79","method":"POST","path":"/api/v1/projects/ef0abe10-6eb9-4dc2-81d3-bf1020a3fd63/agent/conversations","status":201,"duration_ms":3,"project_id":"ef0abe10-6eb9-4dc2-81d3-bf1020a3fd63","user":null}
+___________ test_token_budget_stops_before_another_provider_request ___________
+tests\test_agent_runtime.py:1152: in test_token_budget_stops_before_another_provider_request
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"b64df0d566704cfb","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"4d8ccb4e63ca415d","method":"POST","path":"/api/v1/projects/aa388ef1-56cd-44aa-a726-87f1f5bfdc76/nodes","status":201,"duration_ms":7,"project_id":"aa388ef1-56cd-44aa-a726-87f1f5bfdc76","user":null}
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"c03f7e9a25dd42e8","method":"POST","path":"/api/v1/projects/aa388ef1-56cd-44aa-a726-87f1f5bfdc76/agent/conversations","status":201,"duration_ms":3,"project_id":"aa388ef1-56cd-44aa-a726-87f1f5bfdc76","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"b64df0d566704cfb","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"4d8ccb4e63ca415d","method":"POST","path":"/api/v1/projects/aa388ef1-56cd-44aa-a726-87f1f5bfdc76/nodes","status":201,"duration_ms":7,"project_id":"aa388ef1-56cd-44aa-a726-87f1f5bfdc76","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"c03f7e9a25dd42e8","method":"POST","path":"/api/v1/projects/aa388ef1-56cd-44aa-a726-87f1f5bfdc76/agent/conversations","status":201,"duration_ms":3,"project_id":"aa388ef1-56cd-44aa-a726-87f1f5bfdc76","user":null}
+_________ test_content_and_review_calls_are_attributed_to_tool_steps __________
+tests\test_agent_runtime.py:1187: in test_content_and_review_calls_are_attributed_to_tool_steps
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"f2f83fe7763d422f","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"e58be23dff3b4f5d","method":"POST","path":"/api/v1/projects/9b927c7e-88d9-495a-8042-fe84c9de1283/nodes","status":201,"duration_ms":6,"project_id":"9b927c7e-88d9-495a-8042-fe84c9de1283","user":null}
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"1b065e91983548c4","method":"POST","path":"/api/v1/projects/9b927c7e-88d9-495a-8042-fe84c9de1283/agent/conversations","status":201,"duration_ms":4,"project_id":"9b927c7e-88d9-495a-8042-fe84c9de1283","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"f2f83fe7763d422f","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"e58be23dff3b4f5d","method":"POST","path":"/api/v1/projects/9b927c7e-88d9-495a-8042-fe84c9de1283/nodes","status":201,"duration_ms":6,"project_id":"9b927c7e-88d9-495a-8042-fe84c9de1283","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"1b065e91983548c4","method":"POST","path":"/api/v1/projects/9b927c7e-88d9-495a-8042-fe84c9de1283/agent/conversations","status":201,"duration_ms":4,"project_id":"9b927c7e-88d9-495a-8042-fe84c9de1283","user":null}
+_____________ test_turn_idempotency_key_binds_full_target_payload _____________
+tests\test_agent_runtime.py:1226: in test_turn_idempotency_key_binds_full_target_payload
+    first = client.post(
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:1144: in post
+    return self.request(
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:518: in request
+    return super().request(
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:928: in send
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:922: in send
+    response.read()
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:384: in iter_body
+    exit_stack.close()
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:618: in close
+    self.__exit__(None, None, None)
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:610: in __exit__
+    raise exc_details[1]
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:399: in close_app
+    raise exception
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\applications.py:1224: in __call__
+    await super().__call__(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\errors.py:186: in __call__
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+app\observability.py:204: in __call__
+    await self.app(scope, receive, send_wrapper)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\auth_guard.py:93: in auth_guard
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:2929: in app
+    await route.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1930: in _handle_selected
+    await route.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1945: in _handle_selected
+    await original_route.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1373: in handle
+    await effective_context.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:175: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:161: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:762: in app
+    raw_response = await run_endpoint_function(
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:383: in run_endpoint_function
+    return await run_in_threadpool(
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\telemetry\_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+app\routers\agent.py:272: in create_turn
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"10f70df2c4d74a23","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":5,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:42Z","event":"request","request_id":"8915198fcfa04fa7","method":"POST","path":"/api/v1/projects/671d370e-bd2f-40b8-9f63-bdac4637c00f/nodes","status":201,"duration_ms":6,"project_id":"671d370e-bd2f-40b8-9f63-bdac4637c00f","user":null}
+{"ts":"2026-12-29T10:05:42Z","event":"request","request_id":"7e801833d4ec48e5","method":"POST","path":"/api/v1/projects/671d370e-bd2f-40b8-9f63-bdac4637c00f/agent/conversations","status":201,"duration_ms":3,"project_id":"671d370e-bd2f-40b8-9f63-bdac4637c00f","user":null}
+{"ts":"2026-12-29T10:05:42Z","event":"request","request_id":"c5ae1cb7ed034e80","method":"POST","path":"/api/v1/projects/671d370e-bd2f-40b8-9f63-bdac4637c00f/agent/conversations/2e144d37-9007-4659-8279-c83039af6b62/turns","status":500,"duration_ms":4,"project_id":"671d370e-bd2f-40b8-9f63-bdac4637c00f","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:41Z","event":"request","request_id":"10f70df2c4d74a23","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":5,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:42Z","event":"request","request_id":"8915198fcfa04fa7","method":"POST","path":"/api/v1/projects/671d370e-bd2f-40b8-9f63-bdac4637c00f/nodes","status":201,"duration_ms":6,"project_id":"671d370e-bd2f-40b8-9f63-bdac4637c00f","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:42Z","event":"request","request_id":"7e801833d4ec48e5","method":"POST","path":"/api/v1/projects/671d370e-bd2f-40b8-9f63-bdac4637c00f/agent/conversations","status":201,"duration_ms":3,"project_id":"671d370e-bd2f-40b8-9f63-bdac4637c00f","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:42Z","event":"request","request_id":"c5ae1cb7ed034e80","method":"POST","path":"/api/v1/projects/671d370e-bd2f-40b8-9f63-bdac4637c00f/agent/conversations/2e144d37-9007-4659-8279-c83039af6b62/turns","status":500,"duration_ms":4,"project_id":"671d370e-bd2f-40b8-9f63-bdac4637c00f","user":null}
+___________ test_proposal_apply_rejects_changed_generation_context ____________
+tests\test_agent_runtime.py:1273: in test_proposal_apply_rejects_changed_generation_context
+    result = run_agent(
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:42Z","event":"request","request_id":"cd6dcd3ad27548c5","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:42Z","event":"request","request_id":"32fbc35962364769","method":"POST","path":"/api/v1/projects/41fc5bff-b269-474b-9eb7-2ca205ae917c/nodes","status":201,"duration_ms":5,"project_id":"41fc5bff-b269-474b-9eb7-2ca205ae917c","user":null}
+{"ts":"2026-12-29T10:05:42Z","event":"request","request_id":"8636a77491194872","method":"POST","path":"/api/v1/projects/41fc5bff-b269-474b-9eb7-2ca205ae917c/agent/conversations","status":201,"duration_ms":3,"project_id":"41fc5bff-b269-474b-9eb7-2ca205ae917c","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:42Z","event":"request","request_id":"cd6dcd3ad27548c5","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:42Z","event":"request","request_id":"32fbc35962364769","method":"POST","path":"/api/v1/projects/41fc5bff-b269-474b-9eb7-2ca205ae917c/nodes","status":201,"duration_ms":5,"project_id":"41fc5bff-b269-474b-9eb7-2ca205ae917c","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:42Z","event":"request","request_id":"8636a77491194872","method":"POST","path":"/api/v1/projects/41fc5bff-b269-474b-9eb7-2ca205ae917c/agent/conversations","status":201,"duration_ms":3,"project_id":"41fc5bff-b269-474b-9eb7-2ca205ae917c","user":null}
+________________ test_i01_ordinary_sse_agent_and_gate_rewrite _________________
+tests\test_continuation_matrix_entry.py:152: in test_i01_ordinary_sse_agent_and_gate_rewrite
+    agent_blocks=agent(client,session_factory,project,[root,excluded,near,target],excluded,target,instruction)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests\test_continuation_matrix_entry.py:125: in agent
+    run_agent(session,rid,provider_override=provider,tool_registry=build_registry())
+app\agent\runtime.py:365: in run_agent
+    prompt, prompt_hash = load_prompt()
+                          ^^^^^^^^^^^^^
+app\agent\runtime.py:68: in load_prompt
+    text = PROMPT_PATH.read_text(encoding="utf-8").strip()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\pathlib.py:1013: in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   FileNotFoundError: [Errno 2] No such file or directory: 'D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\app\\agent\\prompts\\v2.md'
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"b46f8684ce914b4a","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"8c51336192bd481b","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/nodes","status":201,"duration_ms":6,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+{"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"1a5b1a9b9dc545cd","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/nodes","status":201,"duration_ms":5,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+{"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"7583bb554fb24c72","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/nodes","status":201,"duration_ms":3,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+{"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"b75000c259aa4c40","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/nodes","status":201,"duration_ms":4,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+{"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"7887eac7be3f42ac","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/nodes","status":201,"duration_ms":4,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+{"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"2d3fe3070c7148ee","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/nodes","status":201,"duration_ms":4,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+{"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"1c171e6ce5a54e1f","method":"POST","path":"/api/v1/nodes/d5d92e8c-b727-4245-b71d-c2ee355cb138/select","status":200,"duration_ms":9,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"3aa72f00f8b44162","method":"POST","path":"/api/v1/nodes/d5d92e8c-b727-4245-b71d-c2ee355cb138/content:generate","status":200,"duration_ms":17,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"260dc4ae7c064432","method":"POST","path":"/api/v1/nodes/d5d92e8c-b727-4245-b71d-c2ee355cb138/content:generate:stream","status":200,"duration_ms":13,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"18ffefd469a0411f","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/agent/conversations","status":201,"duration_ms":3,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"b46f8684ce914b4a","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"8c51336192bd481b","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/nodes","status":201,"duration_ms":6,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"1a5b1a9b9dc545cd","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/nodes","status":201,"duration_ms":5,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"7583bb554fb24c72","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/nodes","status":201,"duration_ms":3,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"b75000c259aa4c40","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/nodes","status":201,"duration_ms":4,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"7887eac7be3f42ac","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/nodes","status":201,"duration_ms":4,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"2d3fe3070c7148ee","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/nodes","status":201,"duration_ms":4,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"1c171e6ce5a54e1f","method":"POST","path":"/api/v1/nodes/d5d92e8c-b727-4245-b71d-c2ee355cb138/select","status":200,"duration_ms":9,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"3aa72f00f8b44162","method":"POST","path":"/api/v1/nodes/d5d92e8c-b727-4245-b71d-c2ee355cb138/content:generate","status":200,"duration_ms":17,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"260dc4ae7c064432","method":"POST","path":"/api/v1/nodes/d5d92e8c-b727-4245-b71d-c2ee355cb138/content:generate:stream","status":200,"duration_ms":13,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:43Z","event":"request","request_id":"18ffefd469a0411f","method":"POST","path":"/api/v1/projects/54344457-0b81-4d2d-9cf9-0476a9ddd17f/agent/conversations","status":201,"duration_ms":3,"project_id":"54344457-0b81-4d2d-9cf9-0476a9ddd17f","user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_agent_runtime.py::test_agent_dynamic_tools_creates_proposal_without_writing_canon
+FAILED tests/test_agent_runtime.py::test_agent_final_answer_is_persisted_and_exposed
+FAILED tests/test_agent_runtime.py::test_agent_turn_api_runs_fake_flow_through_check_and_proposal
+FAILED tests/test_agent_runtime.py::test_agent_rejects_conflicting_draft_and_unscoped_write
+FAILED tests/test_agent_runtime.py::test_agent_requires_check_before_proposal
+FAILED tests/test_agent_runtime.py::test_unknown_tool_is_rejected_without_side_effect
+FAILED tests/test_agent_runtime.py::test_known_tool_must_be_in_run_authorization
+FAILED tests/test_agent_runtime.py::test_provider_budget_is_checked_before_tool_provider_call
+FAILED tests/test_agent_runtime.py::test_identical_tool_call_is_blocked_after_two_executions
+FAILED tests/test_agent_runtime.py::test_identical_tool_call_limit_survives_resume
+FAILED tests/test_agent_runtime.py::test_active_multistep_run_refreshes_heartbeat_before_watchdog
+FAILED tests/test_agent_runtime.py::test_external_partial_state_stops_old_runtime_before_tool_side_effect
+FAILED tests/test_agent_runtime.py::test_runtime_transcript_limit_stops_before_tool_execution
+FAILED tests/test_agent_runtime.py::test_agent_write_scopes_are_independent
+FAILED tests/test_agent_runtime.py::test_failed_decision_request_consumes_provider_budget
+FAILED tests/test_agent_runtime.py::test_token_budget_stops_before_another_provider_request
+FAILED tests/test_agent_runtime.py::test_content_and_review_calls_are_attributed_to_tool_steps
+FAILED tests/test_agent_runtime.py::test_turn_idempotency_key_binds_full_target_payload
+FAILED tests/test_agent_runtime.py::test_proposal_apply_rejects_changed_generation_context
+FAILED tests/test_continuation_matrix_entry.py::test_i01_ordinary_sse_agent_and_gate_rewrite
+20 failed, 65 passed, 1 warning in 10.77s

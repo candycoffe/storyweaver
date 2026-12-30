@@ -1,0 +1,626 @@
+--- a/backend/app/services/continuation_flow.py
++++ b/backend/app/services/continuation_flow.py
+@@ -7,7 +7,7 @@
+ from app.config import get_settings
+ from app.errors import AppError
+ from app.models import Node
+-from sqlalchemy import select
++from sqlalchemy import select, func, literal
+ from app.services.consistency_audit import Conflict
+ 
+ 
+@@ -73,6 +73,56 @@
+                  and len(g.object)>=2 and any(g.subject in item and g.object in item for item in material))[:6]
+ 
+ 
++def input_snapshot(session, project_id):
++    """Private, project-scoped version fence; one SQL statement, no manuscript.
++
++    Public ledger writes append immutable snapshots. Their identity and
++    invalidation/quarantine fields distinguish A->B->A and expired versions.
++    Legacy/import rows with no version need actual field values, not timestamps.
++    Related author/target source metadata includes same-second policy changes.
++    """
++    from app.models import (Project, NarrativeFact, CharacterRelation, NarrativeEvent,
++                            LedgerStateChange, NodeSummary, SettingItem, OutlineItem, BeatCard)
++    def packed(model, names, where, order):
++        table=model.__table__
++        rows=select(func.json_array(*(table.c[n] for n in names)).label("row_stamp")).where(where).order_by(table.c[order]).subquery()
++        return select(func.group_concat(rows.c.row_stamp,literal("\n"))).scalar_subquery()
++    versions=LedgerStateChange.__table__
++    parts=[packed(LedgerStateChange,("seq","kind","entry_id","scope_node","source","generation","content_hash",
++                                    "invalidated","quarantine_reason","evidence_start","evidence_end"),
++                  versions.c.project_id==project_id,"seq")]
++    for kind,model in (("fact",NarrativeFact),("relation",CharacterRelation),("event",NarrativeEvent)):
++        t=model.__table__
++        controlled=select(versions.c.seq).where(versions.c.project_id==project_id,
++                                      versions.c.kind==kind,versions.c.entry_id==t.c.id).exists()
++        parts.append(packed(model,tuple(c.key for c in t.columns),(t.c.project_id==project_id)&~controlled,"id"))
++    parts.append(packed(Project,("id","title","theme","writing_style_json","story_bible_json",
++                 "story_bible_meta_json","generation_settings_json","user_id","status","work_type"),
++                 Project.id==project_id,"id"))
++    parts.append(packed(Node,("id","parent_id","title","summary","core","content_generation",
++                 "outline_item_id","updated_at"),Node.project_id==project_id,"id"))
++    parts.append(packed(NodeSummary,("id","node_id","content_generation","revision_id","source_hash",
++                 "summary","source_refs_json","status"),NodeSummary.project_id==project_id,"id"))
++    parts.append(packed(SettingItem,("id","type","name","role","description","traits_json","tags_json"),
++                 SettingItem.project_id==project_id,"id"))
++    for model in (OutlineItem,BeatCard):
++        parts.append(packed(model,tuple(c.key for c in model.__table__.columns),
++                            model.project_id==project_id,"id"))
++    # Single SELECT gives one SQLite read snapshot. Hash does not leave the
++    # process or go into source refs, diagnostics, or author-visible errors.
++    payload=session.execute(select(*parts)).one()
++    h=hashlib.sha256()
++    for value in payload:
++        raw=(value or "").encode("utf-8")
++        h.update(len(raw).to_bytes(8,"big"));h.update(raw)
++    return h.hexdigest()
++
++
++def verify_input_snapshot(session,project_id,stamp):
++    if input_snapshot(session,project_id)!=stamp:
++        raise AppError(409,"CONTEXT_SOURCE_CHANGED","续写依据已经变化，请重新发起本次请求。")
++
++
+ def source_fingerprint(context):
+     """Hash the server's authorised snapshot, never disclose its hidden content."""
+     if context is None or context.checks_history is None:return None
+@@ -87,6 +137,7 @@
+         h.update(json.dumps(normal(value),ensure_ascii=False,sort_keys=True,default=str,
+                             separators=(",",":")).encode("utf-8"));h.update(b"\n")
+     add(context.source_stamp)
++    add(getattr(context,"input_stamp",None))
+     add(context.policy.as_dict() if context.policy else None)
+     add(tuple(context.visibility.forbidden))
+     for p in history.passages:
+@@ -104,6 +155,8 @@
+     no re-reading source text during window fitting. A subsequent actual
+     generation/review may not mix a changed target ancestry into that snapshot.
+     """
++    validator=getattr(context,"validate_inputs",None)
++    if validator is not None:validator()
+     expected=context.source_stamp[0] if context.source_stamp else ()
+     if not expected:return
+     ids=[item[0] for item in expected]
+--- a/backend/app/llm/context_pack.py
++++ b/backend/app/llm/context_pack.py
+@@ -138,6 +138,8 @@
+     checks_history: completeness.HistorySnapshot | None = field(default=None, repr=False)
+     checks_plan: Callable | None = field(default=None, repr=False)
+     checks_rewrite_evidence: tuple = field(default=(), repr=False)
++    input_stamp: str | None = field(default=None, repr=False)
++    validate_inputs: Callable[[], None] | None = field(default=None, repr=False)
+ 
+     @property
+     def total_chars(self) -> int:
+@@ -1609,22 +1611,35 @@
+         raise AppError(422,"CONTEXT_STRATEGY_INVALID","不支持的续写策略")
+     if kwargs.get("mode") != "generate":
+         mode="legacy"
++    stamp=kwargs.pop("snapshot_token",None)
+     if mode=="legacy":
+         return _assemble_context(strategy="legacy",**kwargs)
++    enhanced=mode=="candidate" and getattr(settings,"continuation_checks",False)
++    if enhanced:
++        from app.services import continuation_flow
++        session=kwargs["session"]
++        project_id=kwargs["project"].id
++        stamp=stamp or continuation_flow.input_snapshot(session,project_id)
++    def bind(ctx):
++        if enhanced:
++            ctx.input_stamp=stamp
++            ctx.validate_inputs=lambda:continuation_flow.verify_input_snapshot(session,project_id,stamp)
++            ctx.validate_inputs()
++        return ctx
+     with kwargs["session"].no_autoflush:
+         try:
+-            candidate=_assemble_context(strategy="candidate",checks_enabled=(mode=="candidate" and getattr(settings,"continuation_checks",False)),**kwargs)
++            candidate=bind(_assemble_context(strategy="candidate",checks_enabled=enhanced,**kwargs))
+         except AppError:
+             raise  # 共同的硬约束错误不可回退。
+         except CandidateSelectionError as exc:
+-            legacy=_assemble_context(strategy="legacy",**kwargs)
++            legacy=bind(_assemble_context(strategy="legacy",**kwargs))
+             legacy.selection_diagnostics.update(fallback=str(exc))
+             legacy.degraded=True
+             return legacy
+         if mode == "candidate":
+             def legacy_factory():
+                 with kwargs["session"].no_autoflush:
+-                    return _assemble_context(strategy="legacy", **kwargs)
++                    return bind(_assemble_context(strategy="legacy", **kwargs))
+             candidate.legacy_factory = legacy_factory
+             return candidate
+         legacy=_assemble_context(strategy="legacy",**kwargs)
+@@ -1728,6 +1743,7 @@
+             context.selection_diagnostics["history_coverage"]=("unavailable" if context.selection_diagnostics.get("checks_fallback")
+                 else "partial" if partial else "no_identified_gap")
+         if model is not None:
++            if context.validate_inputs is not None:context.validate_inputs()
+             budget_record = dict(type="input_budget", model=model, strategy=context.strategy,
+                 window=window, known_window=window is not None, reserved_output=output,
+                 input_chars=context.total_chars, estimated_input_tokens=context.total_estimated_tokens,
+--- a/backend/app/routers/tree.py
++++ b/backend/app/routers/tree.py
+@@ -361,6 +361,8 @@
+     方向补丁的 overlay 同时进入 ContextPack 与冲突检测，保证生成和审核
+     使用同一份临时台账基线。
+     """
++    checks_enabled = continuation_flow.enabled(mode)
++    stamp=continuation_flow.input_snapshot(session,project.id) if checks_enabled else None
+     overlay = (
+         build_overlay(
+             session,
+@@ -385,6 +387,7 @@
+         overlay=overlay,
+         policy=_content_policy(project, node, active_path, payload),
+         use_author_preferences=True,
++        **({"snapshot_token":stamp} if checks_enabled else {}),
+     )
+     base_contract = compile_style_contract(project)
+     contract = relax_contract(base_contract, payload.relaxed_rule_ids)
+@@ -392,7 +395,6 @@
+     meta_box: dict[str, GenerationMeta] = {}
+     deadline = time.monotonic() + get_settings().ai_request_deadline_seconds
+     pending_delta = on_delta
+-    checks_enabled = continuation_flow.enabled(mode)
+     inspections: dict[str, Any] = {}
+     latest_text = ""
+     latest_conflicts = []
+@@ -401,6 +403,10 @@
+     def verify_not_cancelled():
+         if ai_cancel.is_cancelled(payload.request_id) or (should_stop is not None and should_stop()):
+             raise AppError(499, "AI_CANCELLED", "生成已取消", False)
++
++    def verify_before_review():
++        verify_not_cancelled()
++        continuation_flow.validate_timeline(session,context)
+ 
+     def inspect(candidate):
+         if not checks_enabled:return None
+@@ -482,7 +488,7 @@
+         if checks_enabled:
+             verify_not_cancelled()
+             optional=dict(checks_context=context,draft_check=inspect(candidate),checks_enabled=True,
+-                          before_provider_call=verify_not_cancelled)
++                          before_provider_call=verify_before_review)
+         latest_semantic=_semantic_check(project=project,node=node,session=session,
+             active_path=active_path,text=candidate,mode=mode,state=state,**optional)
+         return latest_semantic
+@@ -2248,6 +2254,7 @@
+     active_path = _writing_path(session, project, node)
+     base_contract = compile_style_contract(project)
+     checks_enabled=continuation_flow.enabled()
++    stamp=continuation_flow.input_snapshot(session,project.id) if checks_enabled else None
+     contract=relax_contract(base_contract,payload.relaxed_rule_ids) if checks_enabled else base_contract
+     audit = (audit_text(payload.content,contract,suppressed_checks=relaxed_checks(base_contract,payload.relaxed_rule_ids))
+              if checks_enabled else audit_text(payload.content,contract))
+@@ -2277,11 +2284,14 @@
+         scoped=build_content_context(session=session,project=project,node=node,active_path=active_path,
+             mode="generate",instruction=payload.instruction,direction=payload.direction,
+             settings=payload.settings,relaxed_rule_ids=payload.relaxed_rule_ids,overlay=overlay,
+-            policy=policy,use_author_preferences=True)
++            policy=policy,use_author_preferences=True,snapshot_token=stamp)
++        def verify_before_review():
++            verify_not_cancelled()
++            continuation_flow.validate_timeline(session,scoped)
+         inspection=inspect_draft(scoped,payload.content)
+         conflicts=continuation_flow.visible_conflicts(conflicts,scoped.visibility,scoped)
+         review_options=dict(checks_enabled=True,checks_context=scoped,draft_check=inspection,
+-                            before_provider_call=verify_not_cancelled)
++                            before_provider_call=verify_before_review)
+     semantic = _semantic_check(
+         project=project,
+         node=node,
+@@ -2296,7 +2306,7 @@
+         audit, conflicts, conflict_rounds=0, lint_rounds=0, semantic=semantic,
+     )
+     if checks_enabled:
+-        verify_not_cancelled()
++        verify_before_review()
+         continuation_flow.finish_report(report,inspection)
+     return ContentAuditRead(
+         content=payload.content,
+--- a/backend/app/agent/tools.py
++++ b/backend/app/agent/tools.py
+@@ -653,7 +653,19 @@
+     return stored,previous,marker
+ 
+ 
+-def _enhanced_draft_context(context,draft,node,path):
++def _validate_run_scope(context):
++    # The project fence does not include operational Agent rows. Compare the
++    # actual frozen authority of this Run, not its budget/status counters.
++    fields=("project_id","target_node_id","user_goal","write_scope_json","authorized_tools_json")
++    expected=tuple(getattr(context.run,key) for key in fields)
++    current=context.session.execute(select(*(getattr(AgentRun,key) for key in fields))
++                                    .where(AgentRun.id==context.run.id)).one_or_none()
++    if current is None or tuple(current)!=expected:
++        raise AppError(409,"AGENT_CONTEXT_SCOPE_INVALID","本次运行的授权范围已变化，请重新发起。")
++
++
++def _enhanced_draft_context(context,draft,node,path,*,snapshot_token=None):
++    _validate_run_scope(context)
+     checked=_checked_draft_scope(context,draft,node,path)
+     if checked is None:return None
+     policy,_,marker=checked
+@@ -663,7 +675,8 @@
+     scoped=build_content_context(session=context.session,project=context.project,node=node,
+         active_path=path,mode="generate",instruction=context.run.user_goal,
+         reveal_author_request=context.run.user_goal or "",policy=policy,
+-        handoff_text=run_handoff_text(context))
++        handoff_text=run_handoff_text(context),snapshot_token=snapshot_token)
++    _validate_run_scope(context)
+     current=continuation_flow.source_fingerprint(scoped)
+     if current is None:
+         return None
+@@ -675,14 +688,15 @@
+     return scoped
+ 
+ 
+-def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str, Any]:
++def generate_content_draft(args: GenerateArgs, context: ToolContext, *, snapshot_token=None) -> dict[str, Any]:
+     node = _context_node(context, args.node_id)
+     path = _context_path(context, node)
+     # 方案 C1/C4：装配前先取本次 Run 固定的策略；pin/exclude 在硬过滤之后
+     # 才生效，跨分支范围未授权时不会因子句而放宽。
+     policy = run_policy(context, node)
+     checks_enabled=continuation_flow.enabled()
+-    if not checks_enabled:
++    if checks_enabled:_validate_run_scope(context)
++    else:
+         _begin_provider_call(context)
+     content_context = build_content_context(
+         session=context.session,
+@@ -695,6 +709,7 @@
+         reveal_author_request=context.run.user_goal or "",
+         policy=policy,
+         handoff_text=run_handoff_text(context),
++        **({"snapshot_token":snapshot_token} if checks_enabled else {}),
+     )
+     fingerprint = context_fingerprint(
+         context.session,
+@@ -702,6 +717,10 @@
+         node,
+         path,
+     )
++    def begin_scoped_call():
++        _validate_run_scope(context)
++        continuation_flow.validate_timeline(context.session,content_context)
++        _begin_provider_call(context)
+     prompt=fit_context_user(content_context)
+     generated = content_generation.generate_once(
+         project=context.project,
+@@ -714,10 +733,13 @@
+         retry_truncated=False,
+         run_id=context.run.id,
+         step_id=context.current_step_id,
+-        **({"safe_error_detail":True,"before_provider_call":lambda:_begin_provider_call(context)}
++        **({"safe_error_detail":True,"before_provider_call":begin_scoped_call}
+            if checks_enabled else {}),
+     )
+     text = generated.text
++    if checks_enabled:
++        _validate_run_scope(context)
++        continuation_flow.validate_timeline(context.session,content_context)
+     actual_refs = {}
+     for block in content_context.blocks:
+         if not block.included:
+@@ -803,6 +825,8 @@
+     if node is None:
+         raise AppError(404, "NODE_NOT_FOUND", "草稿目标节点不存在")
+     path = _context_path(context, node)
++    checks_enabled=continuation_flow.enabled()
++    stamp=continuation_flow.input_snapshot(context.session,context.project.id) if checks_enabled else None
+     checked = content_review.check_once(
+         session=context.session,
+         project=context.project,
+@@ -811,12 +835,11 @@
+         text=draft.content,
+     )
+     audit = checked.audit
+-    checks_enabled=continuation_flow.enabled()
+     extras={}
+     conflicts=checked.conflicts
+     if checks_enabled:
+         from app.services.continuation_review import inspect_draft
+-        scoped=_enhanced_draft_context(context,draft,node,path)
++        scoped=_enhanced_draft_context(context,draft,node,path,snapshot_token=stamp)
+         inspected=inspect_draft(scoped,draft.content)
+         visibility=scoped.visibility if scoped is not None else writing_visibility(context,node)
+         conflicts=continuation_flow.visible_conflicts(conflicts,visibility,scoped)
+@@ -833,6 +856,9 @@
+         }
+         for item in conflicts
+     ]
++    if checks_enabled:
++        _validate_run_scope(context)
++        continuation_flow.verify_input_snapshot(context.session,context.project.id,stamp)
+     draft.checks_json = json.dumps(
+         {"audit": audit, "conflicts": errors, **extras}, ensure_ascii=False
+     )
+@@ -858,8 +884,12 @@
+     if checks_enabled:
+         from app.services.continuation_review import inspect_draft
+         scoped=_enhanced_draft_context(context,draft,node,path)
++        def begin_review():
++            _validate_run_scope(context)
++            continuation_flow.validate_timeline(context.session,scoped)
++            _begin_provider_call(context)
+         review_options=dict(checks_enabled=True,checks_context=scoped,
+-            draft_check=inspect_draft(scoped,draft.content),before_provider_call=lambda:_begin_provider_call(context))
++            draft_check=inspect_draft(scoped,draft.content),before_provider_call=begin_review)
+     else:
+         _begin_provider_call(context)
+     reviewed = content_review.review_once(
+@@ -874,6 +904,9 @@
+         **review_options,
+     )
+     review = reviewed.review
++    if checks_enabled and scoped is not None:
++        _validate_run_scope(context)
++        continuation_flow.validate_timeline(context.session,scoped)
+     draft.review_json = json.dumps(review, ensure_ascii=False)
+     context.run.prompt_tokens += reviewed.prompt_tokens or 0
+     context.run.completion_tokens += reviewed.completion_tokens or 0
+@@ -893,16 +926,20 @@
+     # 限制单 Run 自主修订次数；检查与修订分开计入工具次数。
+     if current.revision >= 2:
+         raise AppError(409, "AGENT_REVISION_LIMIT", "草稿已达到修订次数上限", False)
++    stamp=None
+     if continuation_flow.enabled():
+         node=context.session.get(Node,current.node_id)
+         if node is None:raise AppError(404,"NODE_NOT_FOUND","草稿目标节点不存在")
+         if _checked_draft_scope(context,current,node,_context_path(context,node)) is None:
+             raise AppError(409,"AGENT_CONTEXT_STALE","旧草稿的范围凭证不足，请重新起草。")
+-        if _enhanced_draft_context(context,current,node,_context_path(context,node)) is None:
++        scoped=_enhanced_draft_context(context,current,node,_context_path(context,node))
++        if scoped is None:
+             raise AppError(409,"AGENT_CONTEXT_STALE","草稿来源无法完整核验，请重新起草。")
++        stamp=scoped.input_stamp
+     generated = generate_content_draft(
+         GenerateArgs(node_id=current.node_id, instruction=args.instruction),
+         context,
++        **({"snapshot_token":stamp} if stamp is not None else {}),
+     )
+     old = context.session.get(AgentDraft, generated["data"]["draft_id"])
+     if old is not None:
+@@ -954,13 +991,15 @@
+         raise AppError(404, "NODE_NOT_FOUND", "草稿目标节点不存在")
+     if content_hash(node.content) != draft.base_content_hash:
+         raise AppError(409, "AGENT_PROPOSAL_STALE", "正文已变化，草稿已过期", False)
++    scoped=None
+     if continuation_flow.enabled():
+         path=_context_path(context,node)
+         checked_scope=_checked_draft_scope(context,draft,node,path)
+         if (checked_scope is None or checks.get("draft_hash")!=content_hash(draft.content)
+                 or checks.get("context_fingerprint")!=checked_scope[1]):
+             raise AppError(409,"AGENT_CHECK_REQUIRED","当前草稿或来源已变，请重新检查。")
+-        if _enhanced_draft_context(context,draft,node,path) is None:
++        scoped=_enhanced_draft_context(context,draft,node,path)
++        if scoped is None:
+             raise AppError(409,"AGENT_CONTEXT_STALE","草稿来源范围无法完整核验，请重新起草并检查。")
+     stored_fingerprint = fingerprint_from_manifest(draft.manifest_json)
+     if stored_fingerprint:
+@@ -978,6 +1017,9 @@
+                 "生成依据已经变化，请基于最新作品状态重新生成草稿",
+                 False,
+             )
++    if scoped is not None:
++        _validate_run_scope(context)
++        continuation_flow.validate_timeline(context.session,scoped)
+     existing = context.session.scalar(
+         select(AgentProposal).where(
+             AgentProposal.run_id == context.run.id,
+--- /dev/null
++++ b/backend/tests/test_independent_ledger_snapshot.py
+@@ -0,0 +1,48 @@
++import json
++from sqlalchemy import select
++from app.models import Node,Project,NarrativeFact
++from app.services import ledger
++from app.routers import tree
++from app.llm.providers import FakeProvider
++from app.llm.base import LLMResult
++from app.config import get_settings
++from test_completeness_pipeline import capture,set_on
++from test_completeness_history_security import make_project
++from test_completeness_history_remaining import make_chain
++
++def test_s06_ledger_edit_between_writer_preparation_and_local_review_must_not_mix(client,db_session,session_factory,monkeypatch):
++    set_on(monkeypatch)
++    p=make_project(client,"两次作者校正")
++    ids,target=make_chain(client,p,["温岚与售票员聊了几句。"])
++    ancestor=ids[0]
++    item=ledger.write_fact(db_session,db_session.get(Project,p),db_session.get(Node,ancestor),
++        {"subject_type":"character","subject_name":"温岚","predicate":"状态","value":"正常活动"},source="author")[0]
++    fid=item.id
++    db_session.commit()
++    original=tree.load_review_state
++    edits=[]
++    def concurrent_edit(*a,**kw):
++        if not edits:
++            with session_factory() as other:
++                ledger.update_entry(other,p,"fact",fid,{"value":"已死亡"},node_id=ancestor,source="author")
++                other.commit()
++                edits.append(True)
++        return original(*a,**kw)
++    monkeypatch.setattr(tree,"load_review_state",concurrent_edit)
++    draft="温岚推门进来，站到柜台旁。"
++    calls=capture(monkeypatch,draft)
++    response=client.post(f"/api/v1/nodes/{target}/content:generate",json={"preview":True,"instruction":"温岚推门进来。"})
++    print("S06_LEDGER_INTERLEAVE",response.status_code,[x[0] for x in calls],edits)
++    assert edits==[True]
++    if response.status_code==409:
++        assert response.json()["error"]["code"] in {"CONTEXT_SOURCE_CHANGED","AGENT_CONTEXT_STALE"};return
++    assert response.status_code==200,response.text
++    result=response.json()
++    text="\n".join(x[1]+x[2] for x in calls)
++    first=calls[0][1]+calls[0][2] if calls else ""
++    print("S06_LEDGER_INTERLEAVE payload status", "正常活动" in first,"已死亡" in first, "已死亡" in text, result["quality"]["conflict_count"],result["quality"]["blocked"])
++    # Coherent frozen before-state or coherent refreshed after-state, or a
++    # clear stale failure. An old W followed by new local hard-conflict
++    # judgment/rewrite is forbidden mixed generation.
++    assert ("正常活动" in first and "已死亡" not in text and not result["quality"]["conflict_count"]) or ("已死亡" in first and "正常活动" not in first)
++
+--- /dev/null
++++ b/backend/tests/test_concurrent_snapshot_boundaries.py
+@@ -0,0 +1,157 @@
++"""Public actual cross-session writes during author generation/review."""
++import json
++import pytest
++from sqlalchemy import select
++from app.models import Node,Project,LedgerStateChange,AgentDraft
++from app.llm.providers import FakeProvider
++from app.llm.base import LLMResult
++from app.errors import AppError
++from app.services import ledger
++from app.routers import tree
++from test_completeness_pipeline import set_on,make_agent,toolctx
++from test_completeness_history_security import make_project
++from test_completeness_history_remaining import make_chain
++
++DRAFT="温岚和程远在柜台整理来信。"
++OLD_SECRET="翠檐信社旧联络暗记。"
++NEW_SECRET="白鹤门后另有密函。"
++
++
++def seeded(client,db,kind):
++    p=make_project(client,"交错核验")
++    ids,n=make_chain(client,p,["温岚在柜台整理来信。","远处汽笛响了一声。"])
++    project=db.get(Project,p);root=db.get(Node,ids[0])
++    rel=None
++    if kind in ("relation","event"):
++        rel=ledger.write_relation(db,project,root,{"a_name":"温岚","b_name":"程远","surface":"同事",
++              "true_relation":OLD_SECRET,"facade":True,"known_by":{"温岚":"partial","程远":False}},source="author")[0]
++        event=ledger.write_event(db,project,root,{"kind":"reveal","state":"planned","description":"两人核对来信",
++            "related":[rel.id],"planned_reveal_node":n},source="author")[0]
++        item=rel if kind=="relation" else event
++    else:
++        item=ledger.write_fact(db,project,root,{"subject_type":"character","subject_name":"温岚",
++                  "predicate":"状态","value":"正常活动"},source="confirmed_text" if kind=="invalidated" else "author")[0]
++    db.commit()
++    return p,ids,n,item.id
++
++
++def actual_change(factory,p,ids,item,kind):
++    with factory() as other:
++        if kind=="relation":
++            ledger.update_entry(other,p,"relation",item,{"true_relation":NEW_SECRET,"known_by":{"温岚":False,"程远":False}},
++                                node_id=ids[0],source="author")
++        elif kind=="event":
++            ledger.update_entry(other,p,"event",item,{"state":"recovered"},node_id=ids[1],source="author")
++        elif kind=="invalidated":
++            ledger.invalidate_node_state(other,p,ids[0])
++        else:
++            ledger.update_entry(other,p,"fact",item,{"value":"已死亡"},node_id=ids[0],source="author")
++            if kind=="aba":ledger.update_entry(other,p,"fact",item,{"value":"正常活动"},node_id=ids[0],source="author")
++        other.commit()
++
++
++@pytest.mark.parametrize("kind,stage",[("fact","writer"),("relation","writer"),("event","writer"),
++                 ("aba","writer"),("invalidated","writer"),("fact","truncation"),("relation","reviewer"),
++                 ("event","manual_recheck"),("fact","sse"),("fact","direct"),("fact","plan")])
++def test_concurrent_ledger_changes_stop_at_actual_boundary(client,db_session,session_factory,monkeypatch,kind,stage):
++    set_on(monkeypatch)
++    p,ids,target,item=seeded(client,db_session,kind)
++    calls=[];changed=[]
++    def change():
++        if not changed:
++            if stage=="plan":
++                from sqlalchemy import update
++                with session_factory() as other:
++                    n=other.get(Node,target);old_stamp=n.updated_at
++                    other.execute(update(Node).where(Node.id==target).values(
++                        summary="本章严禁揭示两人的隐藏关系。",updated_at=old_stamp))
++                    other.commit()
++            else:actual_change(session_factory,p,ids,item,kind)
++            changed.append(True)
++    def writer(self,*,system,user,**kw):
++        calls.append(("W",system,user))
++        if stage in {"writer","truncation","sse","direct","plan"}:change()
++        if stage=="truncation":raise AppError(502,"LLM_TRUNCATED","模拟输出截断",True)
++        return LLMResult(DRAFT,self.model,8,4,"stop")
++    def stream(self,*,system,user,on_delta,**kw):
++        result=writer(self,system=system,user=user,**kw);on_delta(result.text);return result
++    def review(self,*,task,system,user,**kw):
++        assert task=="semantic_audit"
++        calls.append(("V",system,user))
++        if stage=="reviewer":change()
++        return LLMResult('{"findings":[]}',self.model,8,2,"stop")
++    monkeypatch.setattr(FakeProvider,"generate_text",writer)
++    monkeypatch.setattr(FakeProvider,"generate_text_stream",stream)
++    monkeypatch.setattr(FakeProvider,"generate_json",review)
++    if stage=="manual_recheck":
++        original=tree.load_review_state
++        def old_then_change(*a,**kw):
++            state=original(*a,**kw);change();return state
++        monkeypatch.setattr(tree,"load_review_state",old_then_change)
++        response=client.post(f"/api/v1/nodes/{target}/content:audit",json={"content":DRAFT})
++    elif stage=="sse":
++        response=client.post(f"/api/v1/nodes/{target}/content:generate:stream",json={"preview":True,"instruction":DRAFT})
++    else:
++        response=client.post(f"/api/v1/nodes/{target}/content:generate",json={"preview":stage!="direct","instruction":DRAFT})
++    print("S06 actual",kind,stage,response.status_code,[x[0] for x in calls],changed)
++    assert changed==[True]
++    if stage=="sse":
++        assert "CONTEXT_SOURCE_CHANGED" in response.text and "event: final" not in response.text,response.text
++    else:
++        assert response.status_code==409 and response.json()["error"]["code"]=="CONTEXT_SOURCE_CHANGED",response.text
++    assert [x[0] for x in calls]==([] if stage=="manual_recheck" else ["W","V"] if stage=="reviewer" else ["W"])
++    assert NEW_SECRET not in response.text and OLD_SECRET not in response.text
++    with session_factory() as db:
++        assert not db.get(Node,target).content
++        if kind=="invalidated":
++            assert any(c.invalidated for c in db.scalars(select(LedgerStateChange).where(
++                                        LedgerStateChange.project_id==p,LedgerStateChange.entry_id==item)))
++        if kind=="aba":
++            relevant=db.scalars(select(LedgerStateChange).where(LedgerStateChange.entry_id==item)
++                                .order_by(LedgerStateChange.seq)).all()
++            assert len(relevant)==3 and json.loads(relevant[-1].snapshot_json)["value"]=="正常活动"
++
++
++def test_agent_generation_does_not_store_draft_after_real_concurrent_change(client,db_session,session_factory,monkeypatch):
++    from app.agent.tools import GenerateArgs,generate_content_draft
++    set_on(monkeypatch)
++    p,ids,rid,_=make_agent(client,session_factory,db_session)
++    row=ledger.write_fact(db_session,db_session.get(Project,p),db_session.get(Node,ids[0]),
++            {"subject_type":"character","subject_name":"温岚","predicate":"状态","value":"正常活动"},source="author")[0]
++    item=row.id;db_session.commit()
++    calls=[]
++    def writer(self,*,system,user,**kw):
++        calls.append((system,user));actual_change(session_factory,p,ids,item,"fact")
++        return LLMResult(DRAFT,self.model,8,4,"stop")
++    monkeypatch.setattr(FakeProvider,"generate_text",writer)
++    with session_factory() as db:
++        ctx=toolctx(db,p,ids,rid)
++        with pytest.raises(AppError) as ex:generate_content_draft(GenerateArgs(instruction=DRAFT),ctx)
++        assert ex.value.status_code==409 and ex.value.code=="CONTEXT_SOURCE_CHANGED"
++        assert len(calls)==1
++    with session_factory() as db:
++        assert not db.scalars(select(AgentDraft).where(AgentDraft.run_id==rid)).all()
++
++def test_agent_authority_changed_during_writer_cannot_create_draft(client,db_session,session_factory,monkeypatch):
++    from app.models import AgentRun
++    from app.agent.tools import GenerateArgs,generate_content_draft
++    set_on(monkeypatch)
++    p,ids,rid,_=make_agent(client,session_factory,db_session)
++    calls=[]
++    def writer(self,*,system,user,**kw):
++        calls.append((system,user))
++        with session_factory() as other:
++            row=other.get(AgentRun,rid)
++            scope=json.loads(row.write_scope_json)
++            scope["context_policy"]["included_sources"]=[]
++            row.write_scope_json=json.dumps(scope,ensure_ascii=False)
++            other.commit()
++        return LLMResult(DRAFT,self.model,8,4,"stop")
++    monkeypatch.setattr(FakeProvider,"generate_text",writer)
++    with session_factory() as db:
++        context=toolctx(db,p,ids,rid)
++        with pytest.raises(AppError) as ex:generate_content_draft(GenerateArgs(instruction=DRAFT),context)
++        assert ex.value.status_code==409 and ex.value.code=="AGENT_CONTEXT_SCOPE_INVALID"
++        assert len(calls)==1
++    with session_factory() as db:
++        assert not db.scalars(select(AgentDraft).where(AgentDraft.run_id==rid)).all()

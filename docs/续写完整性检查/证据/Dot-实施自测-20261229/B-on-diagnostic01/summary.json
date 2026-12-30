@@ -1,0 +1,196 @@
+[
+ {
+  "case": "home1-release",
+  "status": 200,
+  "signature": [
+   "c9c97ec6bd4212813c65bd449713e13a0e0b72bfe46f0fc74b7aa97b0faa7cb8"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1527,
+      "end": 2292,
+      "hash_matches": true,
+      "revision": "0",
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "母亲当面解除了不准林默再进青溪镇的约定，让林默安心回家。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 5,
+      "start": 0,
+      "end": 378,
+      "hash_matches": true,
+      "revision": "0",
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch1-draft_only",
+  "status": 200,
+  "signature": [
+   "f97891228152b127b4916203d22bbea8b74d816df415516d8cda4ceb312848f2"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [
+   {
+    "term": "林默把刻着海燕的银怀表交给姐姐保管。",
+    "in_comparison": true
+   }
+  ],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": 1029,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-full",
+  "status": 200,
+  "signature": [
+   "c58b989b6b80bd7125318463a1bde009c378015709b9d72c9fe8dd3f841aacd3"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 509,
+      "hash_matches": true,
+      "revision": "0",
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 21736,
+      "end": 22532,
+      "hash_matches": true,
+      "revision": "0",
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "letter1-veto",
+  "status": 200,
+  "signature": [
+   "7ecd29e0a28e047de6e33acfc598da1bc42b766ba0192b24ba2621562cdd5180"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": false
+   },
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "writer": false,
+    "reviewer": false
+   }
+  ],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch2-draft_only",
+  "status": 200,
+  "signature": [
+   "1d2a7b444afca60dec827187aa9b7202bf95297eb64bf5242f7d7d20e2e81ef9"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [
+   {
+    "term": "顾芃把嵌着青玉的旧罗盘交给钟师傅保管。",
+    "in_comparison": true
+   }
+  ],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": 1030,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "review-many-records",
+  "status": 200,
+  "signature": [
+   "d697fba2098e690e83cb8d4d1be9d77ea13f94326c2434930b637f21c015b74e"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [
+   {
+    "term": "左后脚开裂，只能支撑轻物。",
+    "in_comparison": true
+   }
+  ],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": 1038,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ }
+]

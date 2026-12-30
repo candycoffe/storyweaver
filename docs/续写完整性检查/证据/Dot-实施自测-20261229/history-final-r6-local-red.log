@@ -1,0 +1,48 @@
+FFFFF
+================================== FAILURES ===================================
+_ test_actually_held_object_survives_unrelated_recall_and_clone[\u9648\u5609\u56de\u5fc6\u8d77\u5f53\u5e74\u4ece\u8863\u888b\u638f\u51fa\u767d\u74f7\u5c0f\u74f6\u3002\u987e\u821f\u62ff\u51fa\u94dc\u6000\u8868\u3002] _
+tests\test_completeness_history_lookup.py:155: in test_actually_held_object_survives_unrelated_recall_and_clone
+    assert material(answer)==[a]
+E   AssertionError: assert [] == ['顾舟把铜怀表交给兄长保管。']
+E     
+E     Right contains one more item: '顾舟把铜怀表交给兄长保管。'
+E     Use -v to get more diff
+_ test_actually_held_object_survives_unrelated_recall_and_clone[\u6709\u4eba\u53d6\u6765\u53e6\u4e00\u53ea\u6728\u5236\u822a\u6d77\u949f\u3002\u987e\u821f\u62ff\u51fa\u94dc\u6000\u8868\u3002] _
+tests\test_completeness_history_lookup.py:155: in test_actually_held_object_survives_unrelated_recall_and_clone
+    assert material(answer)==[a]
+E   AssertionError: assert [] == ['顾舟把铜怀表交给兄长保管。']
+E     
+E     Right contains one more item: '顾舟把铜怀表交给兄长保管。'
+E     Use -v to get more diff
+_ test_actually_held_object_survives_unrelated_recall_and_clone[\u5982\u679c\u4e25\u8bfa\u62ff\u56de\u6728\u54e8\u5c31\u597d\u4e86\u3002\u987e\u821f\u62ff\u51fa\u94dc\u6000\u8868\u3002] _
+tests\test_completeness_history_lookup.py:155: in test_actually_held_object_survives_unrelated_recall_and_clone
+    assert material(answer)==[a]
+E   AssertionError: assert [] == ['顾舟把铜怀表交给兄长保管。']
+E     
+E     Right contains one more item: '顾舟把铜怀表交给兄长保管。'
+E     Use -v to get more diff
+_____ test_unrelated_recovery_does_not_silence_other_possession_question ______
+tests\test_completeness_history_lookup.py:165: in test_unrelated_recovery_does_not_silence_other_possession_question
+    assert objects["顾舟"].needs_review
+E   AssertionError: assert False
+E    +  where False = CheckGroup(kind='object', subject='顾舟', object='铜怀表', fragments=(Fragment(passage=Passage(node_id='0', title='篇0', tex...alse, navigation=''), start=0, end=13, reason='history_evidence'),), parts=(), status='historical', needs_review=False).needs_review
+___ test_object_state_row_does_not_send_unrelated_object_for_same_character ___
+tests\test_completeness_history_lookup.py:170: in test_object_state_row_does_not_send_unrelated_object_for_same_character
+    assert h.select("岑桥拿出镂花笔。").groups==()
+E   AssertionError: assert (CheckGroup(k...eview=False),) == ()
+E     
+E     Left contains one more item: CheckGroup(kind='state', subject='岑桥', object='物件状态', fragments=(), parts=(Part(key='ledger_facts', text='【当前有效】\n- 岑桥...d': 'f', 'version': '2'}], priority=0, pinned=False, constraint_subject=''),), status='historical', needs_review=False)
+E     Use -v to get more diff
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_history_lookup.py::test_actually_held_object_survives_unrelated_recall_and_clone[\u9648\u5609\u56de\u5fc6\u8d77\u5f53\u5e74\u4ece\u8863\u888b\u638f\u51fa\u767d\u74f7\u5c0f\u74f6\u3002\u987e\u821f\u62ff\u51fa\u94dc\u6000\u8868\u3002]
+FAILED tests/test_completeness_history_lookup.py::test_actually_held_object_survives_unrelated_recall_and_clone[\u6709\u4eba\u53d6\u6765\u53e6\u4e00\u53ea\u6728\u5236\u822a\u6d77\u949f\u3002\u987e\u821f\u62ff\u51fa\u94dc\u6000\u8868\u3002]
+FAILED tests/test_completeness_history_lookup.py::test_actually_held_object_survives_unrelated_recall_and_clone[\u5982\u679c\u4e25\u8bfa\u62ff\u56de\u6728\u54e8\u5c31\u597d\u4e86\u3002\u987e\u821f\u62ff\u51fa\u94dc\u6000\u8868\u3002]
+FAILED tests/test_completeness_history_lookup.py::test_unrelated_recovery_does_not_silence_other_possession_question
+FAILED tests/test_completeness_history_lookup.py::test_object_state_row_does_not_send_unrelated_object_for_same_character
+5 failed, 24 deselected, 1 warning in 0.23s

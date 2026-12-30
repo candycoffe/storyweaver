@@ -3556,6 +3556,19 @@ export interface components {
             ledger_patch?: components["schemas"]["LedgerPatch"] | null;
             /** Request Id */
             request_id?: string | null;
+            /** Included Sources */
+            included_sources?: string[] | null;
+            /** Excluded Sources */
+            excluded_sources?: string[] | null;
+            /** Author Excludes */
+            author_excludes?: string[] | null;
+            /** Instruction */
+            instruction?: string | null;
+            /** Direction */
+            direction?: string | null;
+            settings?: components["schemas"]["GenerationSettings"] | null;
+            /** Relaxed Rule Ids */
+            relaxed_rule_ids?: string[];
         };
         /** ContentBriefRead */
         ContentBriefRead: {
@@ -5555,6 +5568,14 @@ export interface components {
             degraded: boolean;
             /** Degraded Reason */
             degraded_reason?: string | null;
+            /** History Partial */
+            history_partial?: boolean | null;
+            /** Review Complete */
+            review_complete?: boolean | null;
+            /** Window Verified */
+            window_verified?: boolean | null;
+            /** Comparison Chars */
+            comparison_chars?: number | null;
         };
         /**
          * ReferenceBinding

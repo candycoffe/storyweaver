@@ -1,0 +1,29 @@
+{
+  "tag": "limitation-final-off-r02",
+  "start": "2026-12-29T21:15:42.5917103+09:00",
+  "python": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+  "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix01\\work\\backend",
+  "args": [
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "pytest",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix01\\evidence\\pytest-limitation-final-off-r02",
+    "tests/test_remediation_visibility.py",
+    "-k",
+    "same_name_distinct_stable_ids_not_presented_as_one_person"
+  ],
+  "provider": "fake",
+  "network": "loopback only",
+  "database": "isolated SQLite",
+  "checks": "false",
+  "exit": 0,
+  "end": "2026-12-29T21:15:47.2603174+09:00"
+}

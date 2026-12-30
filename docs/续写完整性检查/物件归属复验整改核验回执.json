@@ -1,0 +1,20 @@
+{
+  "manifest_sha256": "2C709CE8E7A82D9264504BE23549DAF7E2B79AA6EF20DDC053677C79E591DF69",
+  "original_manifest_sha256": "A67A4CB6DF7A8FFBBBFC63CE7687EB7920B41E67F018D04948019914151A6B50",
+  "original_receipt_sha256": "683FE590B35D0CBF7DA877B1AB513700FBEEA2FEAD53363B07E5F7C5DDD0D506",
+  "previous_manifest_sha256": "86C9CD20D32F231A7B236A841804DF29E9E9DE741680DADEC9BF393830EEAE80",
+  "previous_receipt_sha256": "43C553E3F9E560C8638A31F767BAC38B82541A70968C0E8DFED695BD12E5550D",
+  "targets": 965,
+  "delta_source_count": 6,
+  "cumulative_source_count": 75,
+  "previous_valid_except_updated_count": 2281,
+  "sha_mismatch": 0,
+  "collision": 0,
+  "handoff_prefix_unchanged": true,
+  "git_diff_check_before": 0,
+  "git_diff_check_after": 0,
+  "git_diff_check_output": "warning: in the working copy of 'HANDOFF.md', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/agent/tools.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/llm/context_pack.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/services/content_review.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'backend/app/services/semantic_audit.py', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/openapi.json', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/api/ledger.ts', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/api/schema.d.ts', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/api/tree.ts', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/components/generation/ai-content-preview-dialog.tsx', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/components/generation/content-conflict-panel.tsx', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/components/generation/context-manifest-list.tsx', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/components/generation/semantic-audit-panel.tsx', LF will be replaced by CRLF the next time Git touches it\nwarning: in the working copy of 'frontend/src/components/tree/content-audit-panel.tsx', LF will be replaced by CRLF the next time Git touches it\n",
+  "head": "0443766d3cf127e0b6bbe7627771411e7c4276bc",
+  "branch": "w1/loop",
+  "no_commit_or_deploy": true
+}

@@ -1,0 +1,20 @@
+--- a/backend/app/llm/context_pack.py
++++ b/backend/app/llm/context_pack.py
+@@ -1071,7 +1071,7 @@
+             # with its own stable-ID ambiguity label; none becomes an assumed
+             # identity or a bridge to another person's historical promise.
+             unresolved_state=bool(checks_enabled and fact_owner and row.subject_name in ambiguous_names
+-                and row.source=="author" and row.confidence=="fact" and row.status=="active"
++                and getattr(row,"source",None)=="author" and getattr(row,"confidence",None)=="fact" and getattr(row,"status",None)=="active"
+                 and (subject or row.predicate.lower() in {"state","status","condition","当前状态","状态","伤势","健康状况"})
+                 and alias_map.explicit_same_display(fact_owner,row.subject_name,wordhints))
+             active_subject=active_subject or unresolved_state
+@@ -1137,7 +1137,7 @@
+         versions={row.id:(str(getattr(row,"_resolved_seq","") or ""),str(getattr(row,"updated_at","") or ""))
+                   for row in (*valid_facts,*valid_relations,*open_events)}
+         fact_identity={row.id:{"subject_id":getattr(row,"subject_id",None),"subject_type":row.subject_type,
+-                       "author_confirmed":row.source=="author" and row.confidence=="fact" and row.status=="active"}
++                       "author_confirmed":getattr(row,"source",None)=="author" and getattr(row,"confidence",None)=="fact" and getattr(row,"status",None)=="active"}
+                        for row in valid_facts}
+         history_parts=[]
+         for part in parts:

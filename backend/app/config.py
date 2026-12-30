@@ -53,6 +53,8 @@ class Settings(BaseSettings):
     context_total_budget_chars: int = 30000
     # 正文起草默认按需检索，legacy 可用于显式回退，shadow 用于对照。
     continuation_strategy: str = "candidate"
+    # Optional, reversible continuation completeness increment; safe default off.
+    continuation_checks: bool = False
     content_model_windows: dict[str,int] = {}
     # 长章节润色：超过阈值按段落分段，每段目标 2500 字，段间衔接上下文 200 字。
     polish_chunk_threshold_chars: int = 6000

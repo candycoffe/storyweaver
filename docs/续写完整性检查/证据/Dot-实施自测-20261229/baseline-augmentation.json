@@ -1,0 +1,15 @@
+{
+  "reason": "Agent静态提示模板v1/v2是程序运行依赖，非作品、不是盲评语料；初始白名单只收py导致旧Agent回归故障，保留旧日志后逐字节补拷贝。",
+  "files": [
+    {
+      "path": "backend/app/agent/prompts/v1.md",
+      "sha256": "534B14A797671B961EB869DBAD05820B00C657097152C65FA1F0026FD6695923",
+      "bytes": 1496
+    },
+    {
+      "path": "backend/app/agent/prompts/v2.md",
+      "sha256": "43742714A8A0E8061A263CED131B957EBD92D640833A17749803C0CFEC5E6797",
+      "bytes": 2363
+    }
+  ]
+}

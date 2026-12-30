@@ -1,0 +1,74 @@
+
+ RUN  v5.1.2 D:/故事编织机/.git/dot-takeover/completeness-20261229/work/frontend
+
+
+ Test Files  10 passed (10)
+      Tests  43 passed (43)
+   Start at  19:02:22
+   Duration  525ms (import 51%, transform 27%, worker 11%, tests 11%)
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2461 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                    0.69 kB │ gzip:   0.38 kB
+dist/assets/tree-page-DLioOiRN.css                15.41 kB │ gzip:   2.56 kB
+dist/assets/index-D0F8P1vB.css                   105.21 kB │ gzip:  17.83 kB
+dist/assets/word-count-Bhn7DHYN.js                 0.13 kB │ gzip:   0.13 kB
+dist/assets/storyline-qIjzxcvl.js                  0.19 kB │ gzip:   0.17 kB
+dist/assets/lock-sEMP_i3s.js                       0.23 kB │ gzip:   0.21 kB
+dist/assets/circle-check-CMdRfKi2.js               0.23 kB │ gzip:   0.20 kB
+dist/assets/upload-7NOu6MfD.js                     0.25 kB │ gzip:   0.21 kB
+dist/assets/archive-OCuOOsLn.js                    0.28 kB │ gzip:   0.22 kB
+dist/assets/scissors-ogdxK2v4.js                   0.33 kB │ gzip:   0.23 kB
+dist/assets/shield-check-DlLRn375.js               0.34 kB │ gzip:   0.26 kB
+dist/assets/trash-BedO-MzV.js                      0.37 kB │ gzip:   0.24 kB
+dist/assets/story-bible-DAf0iO-U.js                0.38 kB │ gzip:   0.32 kB
+dist/assets/grip-vertical-O32nT3rv.js              0.39 kB │ gzip:   0.21 kB
+dist/assets/not-found-page-BJE48Kpz.js             0.57 kB │ gzip:   0.40 kB
+dist/assets/help-button-CrTeuPdz.js                0.64 kB │ gzip:   0.42 kB
+dist/assets/project-status-rthqmGcg.js             0.69 kB │ gzip:   0.47 kB
+dist/assets/page-header-BSI0MaRl.js                0.71 kB │ gzip:   0.37 kB
+dist/assets/work-type-p72ePEkI.js                  0.82 kB │ gzip:   0.61 kB
+dist/assets/writing-resume-BHmJ7Ehw.js             1.25 kB │ gzip:   0.54 kB
+dist/assets/toast-HSg14ZxT.js                      1.33 kB │ gzip:   0.67 kB
+dist/assets/callout-D7vMzeSD.js                    2.12 kB │ gzip:   0.96 kB
+dist/assets/ledger-sync-BR-UkzET.js                2.29 kB │ gzip:   1.01 kB
+dist/assets/errors-BSLw-saE.js                     2.42 kB │ gzip:   1.26 kB
+dist/assets/text-diff-view-Dq_rArh_.js             3.99 kB │ gzip:   1.84 kB
+dist/assets/generation-brief-dialog-BBwotLiT.js    4.15 kB │ gzip:   1.84 kB
+dist/assets/preset-chips-2yMEYFS5.js               4.76 kB │ gzip:   1.95 kB
+dist/assets/login-page-whAzpa2D.js                 4.82 kB │ gzip:   1.88 kB
+dist/assets/settings-DfVX9Wm3.js                   6.17 kB │ gzip:   1.58 kB
+dist/assets/storyline-page-DitQegO9.js             8.50 kB │ gzip:   2.57 kB
+dist/assets/search-page-DzZbJObc.js               12.12 kB │ gzip:   4.44 kB
+dist/assets/admin-page-lnqrkxx0.js                18.91 kB │ gzip:   4.92 kB
+dist/assets/project-list-page-QytJskjl.js         21.08 kB │ gzip:   7.46 kB
+dist/assets/outline-page-DE-FjtT-.js              21.46 kB │ gzip:   7.96 kB
+dist/assets/ledger-page-DkBRrFbK.js               22.75 kB │ gzip:   6.25 kB
+dist/assets/export-page-sYscIrm8.js               22.86 kB │ gzip:   7.41 kB
+dist/assets/bible-page-kXOxxFvF.js                29.76 kB │ gzip:   8.99 kB
+dist/assets/http-DuwWsd9X.js                      34.31 kB │ gzip:  11.24 kB
+dist/assets/manuscript-page-BcrMURqJ.js           45.15 kB │ gzip:  15.63 kB
+dist/assets/shots-page-DZko5nfJ.js                46.40 kB │ gzip:  14.20 kB
+dist/assets/setup-page-CW45G59d.js                48.40 kB │ gzip:  14.18 kB
+dist/assets/use-node-draft-D-X0kwES.js            68.82 kB │ gzip:  20.34 kB
+dist/assets/schemas-ChWHpLeJ.js                  122.65 kB │ gzip:  37.17 kB
+dist/assets/utils-B7NOrQZ5.js                    134.47 kB │ gzip:  43.98 kB
+dist/assets/tree-page-CopTxRDP.js                291.57 kB │ gzip:  93.91 kB
+dist/assets/index-DTNAnzzM.js                    340.64 kB │ gzip: 105.98 kB
+
+✓ built in 2.80s
+src/components/generation/constraint-chips.tsx:6:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/lib/use-node-draft.tsx:63:55: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+src/components/tree/content-audit-panel.tsx:128:17: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/help/help-dialog.tsx:59:5: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+src/components/shots/visual-style-dialog.tsx:274:17: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/shots/shot-slot-select.tsx:13:14: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/shots/shot-slot-select.tsx:23:17: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/components/shots/shot-slot-select.tsx:89:17: warning react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+src/pages/shots-page.tsx:136:78: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+src/pages/shots-page.tsx:188:7: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+src/pages/bible-page.tsx:161:5: warning react(set-state-in-effect): Calling setState synchronously within an effect can trigger cascading renders help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+exit test=0 tsc=0 vite=0 lint=0

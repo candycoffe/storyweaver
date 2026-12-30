@@ -1,0 +1,1821 @@
+{
+  "calls": [
+    [
+      "W",
+      "你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。",
+      "【本次任务】\n请把当前节点写成一个完整场景，目标约 6400–9600 字（与前几章体量相当）。按 2–4 个节拍展开：\n根据人物当下的处境、动机和已知信息安排动作与对白，不强求反转或悬念。必须写出“本节点事件链”的每个节拍，\n本节点未指定结束状态变化，请让局面在这一章自然改变。可以写与冲突、人物、氛围直接相关的动作/对白/感官细节，\n但不要为了长度补充洗漱、吃饭、通勤等无关过程；不要新增事件链之外的关键事件、\n人物或物件；不要自行收尾整条故事，除非当前节点已标记结尾。不要输出标题。\n让读者从人物的选择或具体变化感受本章作用。前文仅供承接，不重复叙述已经写过的情节。\n\n【篇幅】以「把本节点事件链写完」为准：写不到目标不要注水，超出目标只在必要时（多个节拍冲突）才允许。\n\n【故事事实】\n（暂无故事事实）\n\n\n\n【相关早期原文｜按时间排列；节选不代表全文】\n第7节（节选 0:513）\n北窗上的裂纹像树杈。\n灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路\n\n【前文原文｜按时间排列；节选不代表全文】\n第100节（节选 6200:8000）\n上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上\n\n【当前节点】\n标题：第101节\n本节点事件链：天色渐晚。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：她凝视北窗的裂纹。"
+    ],
+    [
+      "V",
+      "你是中文小说编辑，只做语义体检，不重写正文。只输出合法 JSON 对象，不要 Markdown 代码块或解释。",
+      "项目：合成复验\n当前节点：第101节｜天色渐晚。\n任务：起草\n\n【正文】\n她关上门，坐了下来。\n\n【前文原文摘录｜只对照，不要重写】\n- 第98节：灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯\n- 第99节：灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯\n- 第100节：灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯光映在路上。灯\n\n【注入事实｜只对照，不要求全部写进正文】\n（无）\n\n【注入关系｜只对照】\n（无）\n\n【未回收伏笔与转折｜只对照】\n（无）\n\n输出 JSON：\n{\"findings\": [{\"rule_id\": \"semantic.hollow_assertion\", \"severity\": \"FAIL|WARN\", \"excerpt\": \"正文原句\", \"reason\": \"具体原因\", \"suggestion\": \"可执行改法\"}]}\n\n可用 rule_id：\n- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；\n- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；\n- semantic.false_depth：用大词制造不存在的意义或命运感；\n- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；\n- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；\n- semantic.fact_loss：正文遗漏或写反了注入事实/关系中的关键事实；\n- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指\n  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；\n- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述\n  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。\n\n要求：\n- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。\n- FAIL 只用于确定问题；可疑但不确定用 WARN。\n- fact_loss 只对照注入事实/关系，不要凭空补充背景常识。\n- 不评价故事好坏，不打分，不重写正文。"
+    ]
+  ],
+  "refs": [
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "aaf98595-9f82-49ea-aa18-66faf6e6a629",
+        "title": "第1节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "6d14cd1c-9289-45dc-aca0-27c6fd538267",
+        "title": "第2节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "a03d7d92-0bdb-4410-8dda-25a2b3dced5f",
+        "title": "第3节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "8211cf53-815b-4e3c-a3dd-6556f4755812",
+        "title": "第4节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "5b98ceed-1155-4a54-827b-ddd3f7edabdc",
+        "title": "第5节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "8ef6c393-d706-4db0-b4a1-c555a5d6ac8f",
+        "title": "第6节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "63284a06-3f96-4ce8-8e11-8d7fcdad0759",
+        "title": "第7节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "ccd02223-f13e-4d0a-ae0d-8232af30d2be",
+        "title": "第8节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "aa4ad0b3-2e68-4c25-bd22-5065f8924918",
+        "title": "第9节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "ec0957b5-d109-4965-8299-46ad3dd460c7",
+        "title": "第10节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "0e901173-32e6-4e0a-aa34-0d5b0f48d6d4",
+        "title": "第11节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "b016b284-44b2-48a9-a76c-1605a151c62f",
+        "title": "第12节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "d59b9bce-6124-42c4-be88-f46a8b3bcec6",
+        "title": "第13节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "8d64c39f-38ae-4d10-a5d0-7650b6125c98",
+        "title": "第14节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "080236d5-686f-4fea-a950-17390b9a92ca",
+        "title": "第15节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "4d41de4e-2564-4439-81cb-3c723924c2f0",
+        "title": "第16节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "f9069fa6-4eeb-40b8-b5d0-184079bf9247",
+        "title": "第17节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "2d2902f0-d0c6-4353-bd65-a575bd16f958",
+        "title": "第18节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "67346d26-f687-4876-8bd9-1ffc2f099093",
+        "title": "第19节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "7c9ebdcd-6e78-46e9-bbc2-c8f4160b48f5",
+        "title": "第20节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "fdc97455-836b-4a90-a955-1d1e622d8df0",
+        "title": "第21节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "dce136f4-e1d8-4718-a06f-a884ef65b1cd",
+        "title": "第22节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "aaa68095-7b17-4d84-8497-c8d654143e48",
+        "title": "第23节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "dc952920-bab5-46fb-9732-2ef85141c3a7",
+        "title": "第24节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "88ce7e69-9579-433e-9aeb-546530a54ee2",
+        "title": "第25节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "20fd4600-0e7f-4d73-82a1-0b4d8e6fe6f6",
+        "title": "第26节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "139192bc-d8ef-4678-b017-40eb117e7f9a",
+        "title": "第27节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "7da669f9-7dc8-4b2c-8b75-fc47884b8304",
+        "title": "第28节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "67a2a592-7d5d-47df-965e-066d1864dcea",
+        "title": "第29节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "7ca9d622-389c-4ef1-9669-14f51f917d11",
+        "title": "第30节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "7234354d-f5f0-44fb-b20c-0a3d92356b81",
+        "title": "第31节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "f39ed2bb-065e-45f2-9261-00c2da862f14",
+        "title": "第32节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "e64b3c4e-bed1-42a9-b672-c510fd9df02c",
+        "title": "第33节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "b76d57ac-42e3-4366-b6cb-20067a0528e5",
+        "title": "第34节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "e0989af2-0251-49f3-bc29-9779c711b5de",
+        "title": "第35节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "fe0581cc-4001-4f50-83dc-da7a98ba6334",
+        "title": "第36节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "ca3cde82-b413-48de-b551-f1a28dc83b7b",
+        "title": "第37节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "05c1dec5-2cdc-4e00-8d1b-ab9d21856030",
+        "title": "第38节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "c3e7e13f-e38e-4c2c-81ac-d3517d6def90",
+        "title": "第39节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "5b2516ee-a1e0-4999-8562-6bf339f31bd9",
+        "title": "第40节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "319a0839-1579-40ab-9be4-2c9543b2b6c1",
+        "title": "第41节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "96a33532-7484-4369-9f7b-356c259b359c",
+        "title": "第42节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "d8539f2b-e6a9-42d6-a859-1046cccc590a",
+        "title": "第43节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "83365b10-ed38-4592-a307-a8ec1a890bf4",
+        "title": "第44节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "eeeace90-e916-4302-a076-ade22a6bd700",
+        "title": "第45节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "62acfd21-027c-4636-a1a6-a14ec5d78887",
+        "title": "第46节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "2c5e95d7-0126-4b34-aa45-a9647c311928",
+        "title": "第47节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "d99ce9a6-d60a-4813-a905-895a1c71845d",
+        "title": "第48节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "fbd79775-3b84-4535-98e1-7810d3872963",
+        "title": "第49节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "f1299127-b7be-427a-8da9-e85231dc13fc",
+        "title": "第50节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "3fb385cf-7f69-4c55-bae1-a5c41021f8b4",
+        "title": "第51节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "9b5c0d27-1df3-477c-a39d-c3d91d8f8352",
+        "title": "第52节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "e89aba5f-5ef6-497b-941b-f475adb411b4",
+        "title": "第53节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "8ee6b6b7-9b4f-4158-89d6-3fef73db6f33",
+        "title": "第54节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "f26af7dd-f5f1-43a3-abbb-8d71f009aa9e",
+        "title": "第55节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "0ee53de0-9e25-41b6-a480-31cd45f2a262",
+        "title": "第56节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "b699521f-a6c8-493a-9ef6-b36499b6ef6a",
+        "title": "第57节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "8fed5e38-13c5-43e1-b1c6-0612dbb01f6a",
+        "title": "第58节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "cd38fd7d-0bd8-4820-8049-51c398b63368",
+        "title": "第59节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "6d5fa957-b107-4112-9e27-7077e2cd24a0",
+        "title": "第60节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "2ed43b03-4d05-4fff-80ac-aeaf1f27bd2e",
+        "title": "第61节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "cc6bcf95-f294-4b26-80ce-e935ecf6c2e8",
+        "title": "第62节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "14e8dcc9-672f-4eb8-810f-761a5780168b",
+        "title": "第63节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "be8057db-2fd3-4f8b-8345-371f854bae81",
+        "title": "第64节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "6e71a3a5-4fe1-423b-96ba-3b3f5075aa3f",
+        "title": "第65节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "b842a8bf-2545-4924-97e2-b6b1fa57164d",
+        "title": "第66节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "acc9c85b-4f3b-4d45-b92f-d258cc8f327f",
+        "title": "第67节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "deecd9cd-c883-4b5e-9136-fa20f99a0b10",
+        "title": "第68节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "fe6087c2-b00d-4f26-b817-08c909e7fc0c",
+        "title": "第69节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "a1425b0b-6a9e-4866-8a1f-6b8d8148893a",
+        "title": "第70节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "2221d527-44c3-4d8d-96bb-d67f7a8bf5af",
+        "title": "第71节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "4536cd5b-be49-46c8-b16c-f265fe2794eb",
+        "title": "第72节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "2c53c18a-8bac-4075-9c0a-36ebf98c979e",
+        "title": "第73节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "c169d55b-fa0e-4edd-8b01-2dcf9b2e87de",
+        "title": "第74节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "8a18327e-a35e-4928-ac6b-a04caa08c02b",
+        "title": "第75节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "1e1b5484-a894-4568-a0cc-4515f3cda15c",
+        "title": "第76节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "8579e184-5b0b-4b7c-b618-db311515a8aa",
+        "title": "第77节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "7f3d4f9d-8588-4e36-b114-c92cdf5b0ce7",
+        "title": "第78节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "c8f67b31-9cd1-4bb5-afa1-c9d1472d078c",
+        "title": "第79节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "97b7f7b9-e23f-4bc3-9258-1e37c633c17a",
+        "title": "第80节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "992b497c-c6aa-40b5-b1da-80f79190099a",
+        "title": "第81节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "c7019730-9eb6-44d5-86cb-4cfe1ccedafd",
+        "title": "第82节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "446ea4f0-faf8-4c7f-b411-65c084211acf",
+        "title": "第83节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "41c6f07c-8061-4847-b4f1-3b67ff6bf59a",
+        "title": "第84节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "f838661f-448d-467f-a6cf-d5e5943ff84a",
+        "title": "第85节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "4bd65f94-56ad-4147-b0f7-e50dc23410d4",
+        "title": "第86节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "c6247dc5-852a-40ff-941a-5a6d3fdf17fe",
+        "title": "第87节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "5a6e7853-3907-4672-9db1-dd332bbf8116",
+        "title": "第88节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "8e56e576-0708-403e-b877-8ea5a1a9a9bf",
+        "title": "第89节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "e60c502a-7ad4-40c5-8b4d-4f6f8c7ef763",
+        "title": "第90节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "9cc540a1-19b0-4ad2-a0b0-391fd557115f",
+        "title": "第91节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "4a2c8762-5734-4632-a3c9-884f0092f47d",
+        "title": "第92节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "4e9e78f8-f53b-4f7d-8284-da283f7bb3fd",
+        "title": "第93节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "3c14441d-97a4-4986-ae6d-f0ea1bc9f8f8",
+        "title": "第94节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "caa7a9e5-c0ba-4ba5-9bce-17066b053494",
+        "title": "第95节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "303aa119-2040-45e2-8b47-3c4a03e6380d",
+        "title": "第96节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "17ed906f-6a67-4580-9ded-0dfd1da844e4",
+        "title": "第97节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "32008d2e-8710-4743-807d-84079602a518",
+        "title": "第98节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "51602d53-d006-4959-ae67-7b5866a14745",
+        "title": "第99节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "91aed4a7-1b1c-447a-a80e-925af03624fb",
+        "title": "第100节"
+      }
+    ],
+    [
+      "path_facts",
+      {
+        "type": "node",
+        "node_id": "d766ae92-93de-4f9f-8dc5-60694a7d2a48",
+        "title": "第101节"
+      }
+    ],
+    [
+      "current_node",
+      {
+        "type": "node",
+        "node_id": "d766ae92-93de-4f9f-8dc5-60694a7d2a48",
+        "title": "第101节"
+      }
+    ],
+    [
+      "adjacent_chapters",
+      {
+        "type": "node",
+        "node_id": "91aed4a7-1b1c-447a-a80e-925af03624fb",
+        "title": "第100节",
+        "start": 6200,
+        "end": 8000,
+        "content_hash": "9ae3dc778ca41883b741afc0b99ed76a413cc3f721909a7f3eeb127923d1896f",
+        "revision": "0",
+        "summary_id": null,
+        "source_kind": "node",
+        "reason": "continuity",
+        "partial": true
+      }
+    ],
+    [
+      "related_memory",
+      {
+        "type": "node",
+        "node_id": "63284a06-3f96-4ce8-8e11-8d7fcdad0759",
+        "title": "第7节",
+        "start": 0,
+        "end": 513,
+        "content_hash": "d07dccdffa1a277b620e90a4b4a45d42f2884c6993386784009fb74802edbf2f",
+        "revision": "0",
+        "summary_id": null,
+        "source_kind": "node",
+        "reason": "combined",
+        "partial": true
+      }
+    ]
+  ],
+  "found": [
+    true
+  ],
+  "tail": true,
+  "retry": null,
+  "extra_summary": [],
+  "manifest": [
+    {
+      "id": "story_facts",
+      "priority": 0,
+      "label": "故事事实",
+      "chars": 15,
+      "source": "story_bible",
+      "revision": "2026-12-29T14:37:51Z",
+      "dropped": false,
+      "temporary": false,
+      "kind": "canon",
+      "source_type": "project",
+      "source_id": "db38754f-d833-4057-94ea-fd09f23d7934",
+      "included": true,
+      "truncated": false,
+      "reason": "included",
+      "estimated_tokens": 24,
+      "content_hash": "cf30339eae6f00e0c98af93e2748e39be11b8ff9a778d47f60fdd3c3eea5647c",
+      "path_id": "d79284384720c755",
+      "validity_from": null,
+      "validity_to": null,
+      "source_refs": [
+        {
+          "type": "project",
+          "id": "db38754f-d833-4057-94ea-fd09f23d7934",
+          "field": "story_bible"
+        }
+      ],
+      "excerpt": null
+    },
+    {
+      "id": "path_facts",
+      "priority": 0,
+      "label": "当前路径摘要",
+      "chars": 0,
+      "source": "nodes",
+      "revision": "2026-12-29T14:37:51Z",
+      "dropped": false,
+      "temporary": false,
+      "kind": "canon",
+      "source_type": "node_path",
+      "source_id": "d766ae92-93de-4f9f-8dc5-60694a7d2a48",
+      "included": true,
+      "truncated": false,
+      "reason": "empty_source",
+      "estimated_tokens": 0,
+      "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path_id": "d79284384720c755",
+      "validity_from": null,
+      "validity_to": null,
+      "source_refs": [
+        {
+          "type": "node",
+          "node_id": "aaf98595-9f82-49ea-aa18-66faf6e6a629",
+          "title": "第1节"
+        },
+        {
+          "type": "node",
+          "node_id": "6d14cd1c-9289-45dc-aca0-27c6fd538267",
+          "title": "第2节"
+        },
+        {
+          "type": "node",
+          "node_id": "a03d7d92-0bdb-4410-8dda-25a2b3dced5f",
+          "title": "第3节"
+        },
+        {
+          "type": "node",
+          "node_id": "8211cf53-815b-4e3c-a3dd-6556f4755812",
+          "title": "第4节"
+        },
+        {
+          "type": "node",
+          "node_id": "5b98ceed-1155-4a54-827b-ddd3f7edabdc",
+          "title": "第5节"
+        },
+        {
+          "type": "node",
+          "node_id": "8ef6c393-d706-4db0-b4a1-c555a5d6ac8f",
+          "title": "第6节"
+        },
+        {
+          "type": "node",
+          "node_id": "63284a06-3f96-4ce8-8e11-8d7fcdad0759",
+          "title": "第7节"
+        },
+        {
+          "type": "node",
+          "node_id": "ccd02223-f13e-4d0a-ae0d-8232af30d2be",
+          "title": "第8节"
+        },
+        {
+          "type": "node",
+          "node_id": "aa4ad0b3-2e68-4c25-bd22-5065f8924918",
+          "title": "第9节"
+        },
+        {
+          "type": "node",
+          "node_id": "ec0957b5-d109-4965-8299-46ad3dd460c7",
+          "title": "第10节"
+        },
+        {
+          "type": "node",
+          "node_id": "0e901173-32e6-4e0a-aa34-0d5b0f48d6d4",
+          "title": "第11节"
+        },
+        {
+          "type": "node",
+          "node_id": "b016b284-44b2-48a9-a76c-1605a151c62f",
+          "title": "第12节"
+        },
+        {
+          "type": "node",
+          "node_id": "d59b9bce-6124-42c4-be88-f46a8b3bcec6",
+          "title": "第13节"
+        },
+        {
+          "type": "node",
+          "node_id": "8d64c39f-38ae-4d10-a5d0-7650b6125c98",
+          "title": "第14节"
+        },
+        {
+          "type": "node",
+          "node_id": "080236d5-686f-4fea-a950-17390b9a92ca",
+          "title": "第15节"
+        },
+        {
+          "type": "node",
+          "node_id": "4d41de4e-2564-4439-81cb-3c723924c2f0",
+          "title": "第16节"
+        },
+        {
+          "type": "node",
+          "node_id": "f9069fa6-4eeb-40b8-b5d0-184079bf9247",
+          "title": "第17节"
+        },
+        {
+          "type": "node",
+          "node_id": "2d2902f0-d0c6-4353-bd65-a575bd16f958",
+          "title": "第18节"
+        },
+        {
+          "type": "node",
+          "node_id": "67346d26-f687-4876-8bd9-1ffc2f099093",
+          "title": "第19节"
+        },
+        {
+          "type": "node",
+          "node_id": "7c9ebdcd-6e78-46e9-bbc2-c8f4160b48f5",
+          "title": "第20节"
+        },
+        {
+          "type": "node",
+          "node_id": "fdc97455-836b-4a90-a955-1d1e622d8df0",
+          "title": "第21节"
+        },
+        {
+          "type": "node",
+          "node_id": "dce136f4-e1d8-4718-a06f-a884ef65b1cd",
+          "title": "第22节"
+        },
+        {
+          "type": "node",
+          "node_id": "aaa68095-7b17-4d84-8497-c8d654143e48",
+          "title": "第23节"
+        },
+        {
+          "type": "node",
+          "node_id": "dc952920-bab5-46fb-9732-2ef85141c3a7",
+          "title": "第24节"
+        },
+        {
+          "type": "node",
+          "node_id": "88ce7e69-9579-433e-9aeb-546530a54ee2",
+          "title": "第25节"
+        },
+        {
+          "type": "node",
+          "node_id": "20fd4600-0e7f-4d73-82a1-0b4d8e6fe6f6",
+          "title": "第26节"
+        },
+        {
+          "type": "node",
+          "node_id": "139192bc-d8ef-4678-b017-40eb117e7f9a",
+          "title": "第27节"
+        },
+        {
+          "type": "node",
+          "node_id": "7da669f9-7dc8-4b2c-8b75-fc47884b8304",
+          "title": "第28节"
+        },
+        {
+          "type": "node",
+          "node_id": "67a2a592-7d5d-47df-965e-066d1864dcea",
+          "title": "第29节"
+        },
+        {
+          "type": "node",
+          "node_id": "7ca9d622-389c-4ef1-9669-14f51f917d11",
+          "title": "第30节"
+        },
+        {
+          "type": "node",
+          "node_id": "7234354d-f5f0-44fb-b20c-0a3d92356b81",
+          "title": "第31节"
+        },
+        {
+          "type": "node",
+          "node_id": "f39ed2bb-065e-45f2-9261-00c2da862f14",
+          "title": "第32节"
+        },
+        {
+          "type": "node",
+          "node_id": "e64b3c4e-bed1-42a9-b672-c510fd9df02c",
+          "title": "第33节"
+        },
+        {
+          "type": "node",
+          "node_id": "b76d57ac-42e3-4366-b6cb-20067a0528e5",
+          "title": "第34节"
+        },
+        {
+          "type": "node",
+          "node_id": "e0989af2-0251-49f3-bc29-9779c711b5de",
+          "title": "第35节"
+        },
+        {
+          "type": "node",
+          "node_id": "fe0581cc-4001-4f50-83dc-da7a98ba6334",
+          "title": "第36节"
+        },
+        {
+          "type": "node",
+          "node_id": "ca3cde82-b413-48de-b551-f1a28dc83b7b",
+          "title": "第37节"
+        },
+        {
+          "type": "node",
+          "node_id": "05c1dec5-2cdc-4e00-8d1b-ab9d21856030",
+          "title": "第38节"
+        },
+        {
+          "type": "node",
+          "node_id": "c3e7e13f-e38e-4c2c-81ac-d3517d6def90",
+          "title": "第39节"
+        },
+        {
+          "type": "node",
+          "node_id": "5b2516ee-a1e0-4999-8562-6bf339f31bd9",
+          "title": "第40节"
+        },
+        {
+          "type": "node",
+          "node_id": "319a0839-1579-40ab-9be4-2c9543b2b6c1",
+          "title": "第41节"
+        },
+        {
+          "type": "node",
+          "node_id": "96a33532-7484-4369-9f7b-356c259b359c",
+          "title": "第42节"
+        },
+        {
+          "type": "node",
+          "node_id": "d8539f2b-e6a9-42d6-a859-1046cccc590a",
+          "title": "第43节"
+        },
+        {
+          "type": "node",
+          "node_id": "83365b10-ed38-4592-a307-a8ec1a890bf4",
+          "title": "第44节"
+        },
+        {
+          "type": "node",
+          "node_id": "eeeace90-e916-4302-a076-ade22a6bd700",
+          "title": "第45节"
+        },
+        {
+          "type": "node",
+          "node_id": "62acfd21-027c-4636-a1a6-a14ec5d78887",
+          "title": "第46节"
+        },
+        {
+          "type": "node",
+          "node_id": "2c5e95d7-0126-4b34-aa45-a9647c311928",
+          "title": "第47节"
+        },
+        {
+          "type": "node",
+          "node_id": "d99ce9a6-d60a-4813-a905-895a1c71845d",
+          "title": "第48节"
+        },
+        {
+          "type": "node",
+          "node_id": "fbd79775-3b84-4535-98e1-7810d3872963",
+          "title": "第49节"
+        },
+        {
+          "type": "node",
+          "node_id": "f1299127-b7be-427a-8da9-e85231dc13fc",
+          "title": "第50节"
+        },
+        {
+          "type": "node",
+          "node_id": "3fb385cf-7f69-4c55-bae1-a5c41021f8b4",
+          "title": "第51节"
+        },
+        {
+          "type": "node",
+          "node_id": "9b5c0d27-1df3-477c-a39d-c3d91d8f8352",
+          "title": "第52节"
+        },
+        {
+          "type": "node",
+          "node_id": "e89aba5f-5ef6-497b-941b-f475adb411b4",
+          "title": "第53节"
+        },
+        {
+          "type": "node",
+          "node_id": "8ee6b6b7-9b4f-4158-89d6-3fef73db6f33",
+          "title": "第54节"
+        },
+        {
+          "type": "node",
+          "node_id": "f26af7dd-f5f1-43a3-abbb-8d71f009aa9e",
+          "title": "第55节"
+        },
+        {
+          "type": "node",
+          "node_id": "0ee53de0-9e25-41b6-a480-31cd45f2a262",
+          "title": "第56节"
+        },
+        {
+          "type": "node",
+          "node_id": "b699521f-a6c8-493a-9ef6-b36499b6ef6a",
+          "title": "第57节"
+        },
+        {
+          "type": "node",
+          "node_id": "8fed5e38-13c5-43e1-b1c6-0612dbb01f6a",
+          "title": "第58节"
+        },
+        {
+          "type": "node",
+          "node_id": "cd38fd7d-0bd8-4820-8049-51c398b63368",
+          "title": "第59节"
+        },
+        {
+          "type": "node",
+          "node_id": "6d5fa957-b107-4112-9e27-7077e2cd24a0",
+          "title": "第60节"
+        },
+        {
+          "type": "node",
+          "node_id": "2ed43b03-4d05-4fff-80ac-aeaf1f27bd2e",
+          "title": "第61节"
+        },
+        {
+          "type": "node",
+          "node_id": "cc6bcf95-f294-4b26-80ce-e935ecf6c2e8",
+          "title": "第62节"
+        },
+        {
+          "type": "node",
+          "node_id": "14e8dcc9-672f-4eb8-810f-761a5780168b",
+          "title": "第63节"
+        },
+        {
+          "type": "node",
+          "node_id": "be8057db-2fd3-4f8b-8345-371f854bae81",
+          "title": "第64节"
+        },
+        {
+          "type": "node",
+          "node_id": "6e71a3a5-4fe1-423b-96ba-3b3f5075aa3f",
+          "title": "第65节"
+        },
+        {
+          "type": "node",
+          "node_id": "b842a8bf-2545-4924-97e2-b6b1fa57164d",
+          "title": "第66节"
+        },
+        {
+          "type": "node",
+          "node_id": "acc9c85b-4f3b-4d45-b92f-d258cc8f327f",
+          "title": "第67节"
+        },
+        {
+          "type": "node",
+          "node_id": "deecd9cd-c883-4b5e-9136-fa20f99a0b10",
+          "title": "第68节"
+        },
+        {
+          "type": "node",
+          "node_id": "fe6087c2-b00d-4f26-b817-08c909e7fc0c",
+          "title": "第69节"
+        },
+        {
+          "type": "node",
+          "node_id": "a1425b0b-6a9e-4866-8a1f-6b8d8148893a",
+          "title": "第70节"
+        },
+        {
+          "type": "node",
+          "node_id": "2221d527-44c3-4d8d-96bb-d67f7a8bf5af",
+          "title": "第71节"
+        },
+        {
+          "type": "node",
+          "node_id": "4536cd5b-be49-46c8-b16c-f265fe2794eb",
+          "title": "第72节"
+        },
+        {
+          "type": "node",
+          "node_id": "2c53c18a-8bac-4075-9c0a-36ebf98c979e",
+          "title": "第73节"
+        },
+        {
+          "type": "node",
+          "node_id": "c169d55b-fa0e-4edd-8b01-2dcf9b2e87de",
+          "title": "第74节"
+        },
+        {
+          "type": "node",
+          "node_id": "8a18327e-a35e-4928-ac6b-a04caa08c02b",
+          "title": "第75节"
+        },
+        {
+          "type": "node",
+          "node_id": "1e1b5484-a894-4568-a0cc-4515f3cda15c",
+          "title": "第76节"
+        },
+        {
+          "type": "node",
+          "node_id": "8579e184-5b0b-4b7c-b618-db311515a8aa",
+          "title": "第77节"
+        },
+        {
+          "type": "node",
+          "node_id": "7f3d4f9d-8588-4e36-b114-c92cdf5b0ce7",
+          "title": "第78节"
+        },
+        {
+          "type": "node",
+          "node_id": "c8f67b31-9cd1-4bb5-afa1-c9d1472d078c",
+          "title": "第79节"
+        },
+        {
+          "type": "node",
+          "node_id": "97b7f7b9-e23f-4bc3-9258-1e37c633c17a",
+          "title": "第80节"
+        },
+        {
+          "type": "node",
+          "node_id": "992b497c-c6aa-40b5-b1da-80f79190099a",
+          "title": "第81节"
+        },
+        {
+          "type": "node",
+          "node_id": "c7019730-9eb6-44d5-86cb-4cfe1ccedafd",
+          "title": "第82节"
+        },
+        {
+          "type": "node",
+          "node_id": "446ea4f0-faf8-4c7f-b411-65c084211acf",
+          "title": "第83节"
+        },
+        {
+          "type": "node",
+          "node_id": "41c6f07c-8061-4847-b4f1-3b67ff6bf59a",
+          "title": "第84节"
+        },
+        {
+          "type": "node",
+          "node_id": "f838661f-448d-467f-a6cf-d5e5943ff84a",
+          "title": "第85节"
+        },
+        {
+          "type": "node",
+          "node_id": "4bd65f94-56ad-4147-b0f7-e50dc23410d4",
+          "title": "第86节"
+        },
+        {
+          "type": "node",
+          "node_id": "c6247dc5-852a-40ff-941a-5a6d3fdf17fe",
+          "title": "第87节"
+        },
+        {
+          "type": "node",
+          "node_id": "5a6e7853-3907-4672-9db1-dd332bbf8116",
+          "title": "第88节"
+        },
+        {
+          "type": "node",
+          "node_id": "8e56e576-0708-403e-b877-8ea5a1a9a9bf",
+          "title": "第89节"
+        },
+        {
+          "type": "node",
+          "node_id": "e60c502a-7ad4-40c5-8b4d-4f6f8c7ef763",
+          "title": "第90节"
+        },
+        {
+          "type": "node",
+          "node_id": "9cc540a1-19b0-4ad2-a0b0-391fd557115f",
+          "title": "第91节"
+        },
+        {
+          "type": "node",
+          "node_id": "4a2c8762-5734-4632-a3c9-884f0092f47d",
+          "title": "第92节"
+        },
+        {
+          "type": "node",
+          "node_id": "4e9e78f8-f53b-4f7d-8284-da283f7bb3fd",
+          "title": "第93节"
+        },
+        {
+          "type": "node",
+          "node_id": "3c14441d-97a4-4986-ae6d-f0ea1bc9f8f8",
+          "title": "第94节"
+        },
+        {
+          "type": "node",
+          "node_id": "caa7a9e5-c0ba-4ba5-9bce-17066b053494",
+          "title": "第95节"
+        },
+        {
+          "type": "node",
+          "node_id": "303aa119-2040-45e2-8b47-3c4a03e6380d",
+          "title": "第96节"
+        },
+        {
+          "type": "node",
+          "node_id": "17ed906f-6a67-4580-9ded-0dfd1da844e4",
+          "title": "第97节"
+        },
+        {
+          "type": "node",
+          "node_id": "32008d2e-8710-4743-807d-84079602a518",
+          "title": "第98节"
+        },
+        {
+          "type": "node",
+          "node_id": "51602d53-d006-4959-ae67-7b5866a14745",
+          "title": "第99节"
+        },
+        {
+          "type": "node",
+          "node_id": "91aed4a7-1b1c-447a-a80e-925af03624fb",
+          "title": "第100节"
+        },
+        {
+          "type": "node",
+          "node_id": "d766ae92-93de-4f9f-8dc5-60694a7d2a48",
+          "title": "第101节"
+        }
+      ],
+      "excerpt": null
+    },
+    {
+      "id": "ledger_facts",
+      "priority": 0,
+      "label": "有效事实",
+      "chars": 0,
+      "source": "narrative_facts",
+      "revision": null,
+      "dropped": false,
+      "temporary": false,
+      "kind": "ledger",
+      "source_type": "narrative_fact",
+      "source_id": null,
+      "included": true,
+      "truncated": false,
+      "reason": "empty_source",
+      "estimated_tokens": 0,
+      "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path_id": "d79284384720c755",
+      "validity_from": null,
+      "validity_to": null,
+      "source_refs": [],
+      "excerpt": null
+    },
+    {
+      "id": "ledger_relations",
+      "priority": 0,
+      "label": "人物关系",
+      "chars": 0,
+      "source": "character_relations",
+      "revision": null,
+      "dropped": false,
+      "temporary": false,
+      "kind": "ledger",
+      "source_type": "character_relation",
+      "source_id": null,
+      "included": true,
+      "truncated": false,
+      "reason": "empty_source",
+      "estimated_tokens": 0,
+      "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path_id": "d79284384720c755",
+      "validity_from": null,
+      "validity_to": null,
+      "source_refs": [],
+      "excerpt": null
+    },
+    {
+      "id": "open_events",
+      "priority": 1,
+      "label": "未回收伏笔与转折",
+      "chars": 0,
+      "source": "narrative_events",
+      "revision": null,
+      "dropped": false,
+      "temporary": false,
+      "kind": "ledger",
+      "source_type": "narrative_event",
+      "source_id": null,
+      "included": true,
+      "truncated": false,
+      "reason": "empty_source",
+      "estimated_tokens": 0,
+      "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path_id": "d79284384720c755",
+      "validity_from": null,
+      "validity_to": null,
+      "source_refs": [],
+      "excerpt": null
+    },
+    {
+      "id": "style_contract",
+      "priority": 1,
+      "label": "文风合同",
+      "chars": 64,
+      "source": "writing_style",
+      "revision": "2026-12-29T14:37:51Z",
+      "dropped": false,
+      "temporary": false,
+      "kind": "style",
+      "source_type": "project",
+      "source_id": "db38754f-d833-4057-94ea-fd09f23d7934",
+      "included": true,
+      "truncated": false,
+      "reason": "included",
+      "estimated_tokens": 88,
+      "content_hash": "2ad62d2bb8cff3ac3dd39a732bc584179cf2e1e2b51a6c569c9c92416277d768",
+      "path_id": "d79284384720c755",
+      "validity_from": null,
+      "validity_to": null,
+      "source_refs": [
+        {
+          "type": "project",
+          "id": "db38754f-d833-4057-94ea-fd09f23d7934",
+          "field": "writing_style"
+        }
+      ],
+      "excerpt": null
+    },
+    {
+      "id": "current_node",
+      "priority": 0,
+      "label": "当前节点",
+      "chars": 23,
+      "source": "nodes",
+      "revision": "2026-12-29T14:37:51Z",
+      "dropped": false,
+      "temporary": false,
+      "kind": "target",
+      "source_type": "node",
+      "source_id": "d766ae92-93de-4f9f-8dc5-60694a7d2a48",
+      "included": true,
+      "truncated": false,
+      "reason": "included",
+      "estimated_tokens": 35,
+      "content_hash": "cc8e07d789c31ba82a2c0c2a67e5f76a79a60c225bd87eb817864e8addcabe61",
+      "path_id": "d79284384720c755",
+      "validity_from": null,
+      "validity_to": null,
+      "source_refs": [
+        {
+          "type": "node",
+          "node_id": "d766ae92-93de-4f9f-8dc5-60694a7d2a48",
+          "title": "第101节"
+        },
+        {
+          "type": "input_budget",
+          "model": "fake-test",
+          "strategy": "candidate",
+          "window": null,
+          "known_window": false,
+          "reserved_output": 8000,
+          "input_chars": 2911,
+          "estimated_input_tokens": 4694,
+          "retry_with_note": false,
+          "soft_over": false,
+          "material_rounds": 1,
+          "optional_chars": 2412,
+          "fixed_selected_chars": 0,
+          "missing_count": 0,
+          "missing_codes": [],
+          "dropped_count": 0
+        }
+      ],
+      "excerpt": null
+    },
+    {
+      "id": "intent",
+      "priority": 0,
+      "label": "本次意图/方向/禁令",
+      "chars": 9,
+      "source": "request",
+      "revision": null,
+      "dropped": false,
+      "temporary": false,
+      "kind": "intent",
+      "source_type": "request",
+      "source_id": null,
+      "included": true,
+      "truncated": false,
+      "reason": "included",
+      "estimated_tokens": 15,
+      "content_hash": "a1932542624a7aa56a1f97692bc66c2b7d3fc378a38152c59f827d6d09556a0a",
+      "path_id": "d79284384720c755",
+      "validity_from": null,
+      "validity_to": null,
+      "source_refs": [],
+      "excerpt": null
+    },
+    {
+      "id": "chapter_summaries",
+      "priority": 2,
+      "label": "前情摘要",
+      "chars": 0,
+      "source": "chapter_summaries",
+      "revision": null,
+      "dropped": true,
+      "temporary": false,
+      "kind": "summary",
+      "source_type": "summary",
+      "source_id": null,
+      "included": false,
+      "truncated": false,
+      "reason": "low_relevance",
+      "estimated_tokens": 0,
+      "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path_id": "d79284384720c755",
+      "validity_from": null,
+      "validity_to": null,
+      "source_refs": [],
+      "excerpt": null
+    },
+    {
+      "id": "adjacent_chapters",
+      "priority": 2,
+      "label": "近期原文与节选",
+      "chars": 1841,
+      "source": "nodes",
+      "revision": "2026-12-29T14:37:51Z",
+      "dropped": false,
+      "temporary": false,
+      "kind": "chapter_text",
+      "source_type": "node_revision",
+      "source_id": null,
+      "included": true,
+      "truncated": true,
+      "reason": "truncated_by_limit",
+      "estimated_tokens": 3019,
+      "content_hash": "d3e3c7ed1164194cd0dfbec5422a54b079c6c8d952219702b0ed438b0634006e",
+      "path_id": "d79284384720c755",
+      "validity_from": null,
+      "validity_to": null,
+      "source_refs": [
+        {
+          "type": "node",
+          "node_id": "91aed4a7-1b1c-447a-a80e-925af03624fb",
+          "title": "第100节",
+          "start": 6200,
+          "end": 8000,
+          "content_hash": "9ae3dc778ca41883b741afc0b99ed76a413cc3f721909a7f3eeb127923d1896f",
+          "revision": "0",
+          "summary_id": null,
+          "source_kind": "node",
+          "reason": "continuity",
+          "partial": true
+        }
+      ],
+      "excerpt": null
+    },
+    {
+      "id": "generation_settings",
+      "priority": 3,
+      "label": "本次可选参考",
+      "chars": 0,
+      "source": "generation_settings",
+      "revision": null,
+      "dropped": false,
+      "temporary": false,
+      "kind": "settings",
+      "source_type": "generation_settings",
+      "source_id": null,
+      "included": true,
+      "truncated": false,
+      "reason": "empty_source",
+      "estimated_tokens": 0,
+      "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path_id": "d79284384720c755",
+      "validity_from": null,
+      "validity_to": null,
+      "source_refs": [],
+      "excerpt": null
+    },
+    {
+      "id": "related_memory",
+      "priority": 2,
+      "label": "相关早期正文证据",
+      "chars": 550,
+      "source": "retrieval",
+      "revision": null,
+      "dropped": false,
+      "temporary": false,
+      "kind": "chapter_text",
+      "source_type": "node_revision",
+      "source_id": null,
+      "included": true,
+      "truncated": true,
+      "reason": "truncated_by_limit",
+      "estimated_tokens": 895,
+      "content_hash": "3028749fb7149a6d69f82058ddf2f5b8aa7ac10a08ca035cda86e2415f4d5af5",
+      "path_id": "d79284384720c755",
+      "validity_from": null,
+      "validity_to": null,
+      "source_refs": [
+        {
+          "type": "node",
+          "node_id": "63284a06-3f96-4ce8-8e11-8d7fcdad0759",
+          "title": "第7节",
+          "start": 0,
+          "end": 513,
+          "content_hash": "d07dccdffa1a277b620e90a4b4a45d42f2884c6993386784009fb74802edbf2f",
+          "revision": "0",
+          "summary_id": null,
+          "source_kind": "node",
+          "reason": "combined",
+          "partial": true
+        }
+      ],
+      "excerpt": null
+    }
+  ],
+  "source_ids": [
+    "aaf98595-9f82-49ea-aa18-66faf6e6a629",
+    "6d14cd1c-9289-45dc-aca0-27c6fd538267",
+    "a03d7d92-0bdb-4410-8dda-25a2b3dced5f",
+    "8211cf53-815b-4e3c-a3dd-6556f4755812",
+    "5b98ceed-1155-4a54-827b-ddd3f7edabdc",
+    "8ef6c393-d706-4db0-b4a1-c555a5d6ac8f",
+    "63284a06-3f96-4ce8-8e11-8d7fcdad0759",
+    "ccd02223-f13e-4d0a-ae0d-8232af30d2be",
+    "aa4ad0b3-2e68-4c25-bd22-5065f8924918",
+    "ec0957b5-d109-4965-8299-46ad3dd460c7",
+    "0e901173-32e6-4e0a-aa34-0d5b0f48d6d4",
+    "b016b284-44b2-48a9-a76c-1605a151c62f",
+    "d59b9bce-6124-42c4-be88-f46a8b3bcec6",
+    "8d64c39f-38ae-4d10-a5d0-7650b6125c98",
+    "080236d5-686f-4fea-a950-17390b9a92ca",
+    "4d41de4e-2564-4439-81cb-3c723924c2f0",
+    "f9069fa6-4eeb-40b8-b5d0-184079bf9247",
+    "2d2902f0-d0c6-4353-bd65-a575bd16f958",
+    "67346d26-f687-4876-8bd9-1ffc2f099093",
+    "7c9ebdcd-6e78-46e9-bbc2-c8f4160b48f5",
+    "fdc97455-836b-4a90-a955-1d1e622d8df0",
+    "dce136f4-e1d8-4718-a06f-a884ef65b1cd",
+    "aaa68095-7b17-4d84-8497-c8d654143e48",
+    "dc952920-bab5-46fb-9732-2ef85141c3a7",
+    "88ce7e69-9579-433e-9aeb-546530a54ee2",
+    "20fd4600-0e7f-4d73-82a1-0b4d8e6fe6f6",
+    "139192bc-d8ef-4678-b017-40eb117e7f9a",
+    "7da669f9-7dc8-4b2c-8b75-fc47884b8304",
+    "67a2a592-7d5d-47df-965e-066d1864dcea",
+    "7ca9d622-389c-4ef1-9669-14f51f917d11",
+    "7234354d-f5f0-44fb-b20c-0a3d92356b81",
+    "f39ed2bb-065e-45f2-9261-00c2da862f14",
+    "e64b3c4e-bed1-42a9-b672-c510fd9df02c",
+    "b76d57ac-42e3-4366-b6cb-20067a0528e5",
+    "e0989af2-0251-49f3-bc29-9779c711b5de",
+    "fe0581cc-4001-4f50-83dc-da7a98ba6334",
+    "ca3cde82-b413-48de-b551-f1a28dc83b7b",
+    "05c1dec5-2cdc-4e00-8d1b-ab9d21856030",
+    "c3e7e13f-e38e-4c2c-81ac-d3517d6def90",
+    "5b2516ee-a1e0-4999-8562-6bf339f31bd9",
+    "319a0839-1579-40ab-9be4-2c9543b2b6c1",
+    "96a33532-7484-4369-9f7b-356c259b359c",
+    "d8539f2b-e6a9-42d6-a859-1046cccc590a",
+    "83365b10-ed38-4592-a307-a8ec1a890bf4",
+    "eeeace90-e916-4302-a076-ade22a6bd700",
+    "62acfd21-027c-4636-a1a6-a14ec5d78887",
+    "2c5e95d7-0126-4b34-aa45-a9647c311928",
+    "d99ce9a6-d60a-4813-a905-895a1c71845d",
+    "fbd79775-3b84-4535-98e1-7810d3872963",
+    "f1299127-b7be-427a-8da9-e85231dc13fc",
+    "3fb385cf-7f69-4c55-bae1-a5c41021f8b4",
+    "9b5c0d27-1df3-477c-a39d-c3d91d8f8352",
+    "e89aba5f-5ef6-497b-941b-f475adb411b4",
+    "8ee6b6b7-9b4f-4158-89d6-3fef73db6f33",
+    "f26af7dd-f5f1-43a3-abbb-8d71f009aa9e",
+    "0ee53de0-9e25-41b6-a480-31cd45f2a262",
+    "b699521f-a6c8-493a-9ef6-b36499b6ef6a",
+    "8fed5e38-13c5-43e1-b1c6-0612dbb01f6a",
+    "cd38fd7d-0bd8-4820-8049-51c398b63368",
+    "6d5fa957-b107-4112-9e27-7077e2cd24a0",
+    "2ed43b03-4d05-4fff-80ac-aeaf1f27bd2e",
+    "cc6bcf95-f294-4b26-80ce-e935ecf6c2e8",
+    "14e8dcc9-672f-4eb8-810f-761a5780168b",
+    "be8057db-2fd3-4f8b-8345-371f854bae81",
+    "6e71a3a5-4fe1-423b-96ba-3b3f5075aa3f",
+    "b842a8bf-2545-4924-97e2-b6b1fa57164d",
+    "acc9c85b-4f3b-4d45-b92f-d258cc8f327f",
+    "deecd9cd-c883-4b5e-9136-fa20f99a0b10",
+    "fe6087c2-b00d-4f26-b817-08c909e7fc0c",
+    "a1425b0b-6a9e-4866-8a1f-6b8d8148893a",
+    "2221d527-44c3-4d8d-96bb-d67f7a8bf5af",
+    "4536cd5b-be49-46c8-b16c-f265fe2794eb",
+    "2c53c18a-8bac-4075-9c0a-36ebf98c979e",
+    "c169d55b-fa0e-4edd-8b01-2dcf9b2e87de",
+    "8a18327e-a35e-4928-ac6b-a04caa08c02b",
+    "1e1b5484-a894-4568-a0cc-4515f3cda15c",
+    "8579e184-5b0b-4b7c-b618-db311515a8aa",
+    "7f3d4f9d-8588-4e36-b114-c92cdf5b0ce7",
+    "c8f67b31-9cd1-4bb5-afa1-c9d1472d078c",
+    "97b7f7b9-e23f-4bc3-9258-1e37c633c17a",
+    "992b497c-c6aa-40b5-b1da-80f79190099a",
+    "c7019730-9eb6-44d5-86cb-4cfe1ccedafd",
+    "446ea4f0-faf8-4c7f-b411-65c084211acf",
+    "41c6f07c-8061-4847-b4f1-3b67ff6bf59a",
+    "f838661f-448d-467f-a6cf-d5e5943ff84a",
+    "4bd65f94-56ad-4147-b0f7-e50dc23410d4",
+    "c6247dc5-852a-40ff-941a-5a6d3fdf17fe",
+    "5a6e7853-3907-4672-9db1-dd332bbf8116",
+    "8e56e576-0708-403e-b877-8ea5a1a9a9bf",
+    "e60c502a-7ad4-40c5-8b4d-4f6f8c7ef763",
+    "9cc540a1-19b0-4ad2-a0b0-391fd557115f",
+    "4a2c8762-5734-4632-a3c9-884f0092f47d",
+    "4e9e78f8-f53b-4f7d-8284-da283f7bb3fd",
+    "3c14441d-97a4-4986-ae6d-f0ea1bc9f8f8",
+    "caa7a9e5-c0ba-4ba5-9bce-17066b053494",
+    "303aa119-2040-45e2-8b47-3c4a03e6380d",
+    "17ed906f-6a67-4580-9ded-0dfd1da844e4",
+    "32008d2e-8710-4743-807d-84079602a518",
+    "51602d53-d006-4959-ae67-7b5866a14745",
+    "91aed4a7-1b1c-447a-a80e-925af03624fb",
+    "d766ae92-93de-4f9f-8dc5-60694a7d2a48"
+  ]
+}

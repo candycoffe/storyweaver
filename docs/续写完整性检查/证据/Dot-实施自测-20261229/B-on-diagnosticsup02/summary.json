@@ -1,0 +1,102 @@
+[
+ {
+  "case": "gate1-full-cap430",
+  "status": 200,
+  "signature": [
+   "1721f373d382ef832219b23884b593451928be832fa818f7f7fd9f012a37cc2b"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 22,
+      "hash_matches": true,
+      "revision": "0",
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 21989,
+      "end": 22023,
+      "hash_matches": true,
+      "revision": "0",
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-next-cap700",
+  "status": 200,
+  "signature": [
+   "33e3c02d925d5c071be20e00d8d1be652d4719603beb33d44bdfc00424b8c78d"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 209,
+      "hash_matches": true,
+      "revision": "0",
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 4,
+      "start": 689,
+      "end": 721,
+      "hash_matches": true,
+      "revision": "0",
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ }
+]

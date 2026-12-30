@@ -1,0 +1,10 @@
+Independent evidence directory C:\Users\22284\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{35c34a5b-8824-4924-b346-6a523f2490a0}\Temp\sw-review-lvljvgm1
+delivery 3251
+R3 757
+baseline 488
+actual 539
+replay
+replay 1
+cases 69 failed 27 errors 0
+Log C:\Users\22284\AppData\Local\Packages\OpenAI.Codex_2p2nqsd0c76g0\AC\#!sandbox.{35c34a5b-8824-4924-b346-6a523f2490a0}\Temp\sw-review-lvljvgm1\replay.log
+Matched cases 69 symmetric difference 0

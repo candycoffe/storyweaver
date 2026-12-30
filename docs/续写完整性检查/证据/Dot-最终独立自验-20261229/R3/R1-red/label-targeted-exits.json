@@ -1,0 +1,22 @@
+[
+  {
+    "source": "before",
+    "strategy": "candidate",
+    "exit": 0
+  },
+  {
+    "source": "before",
+    "strategy": "legacy",
+    "exit": 0
+  },
+  {
+    "source": "actual",
+    "strategy": "candidate",
+    "exit": 0
+  },
+  {
+    "source": "actual",
+    "strategy": "legacy",
+    "exit": 0
+  }
+]

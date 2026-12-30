@@ -1,0 +1,38 @@
+{
+  "target_count": 75,
+  "python_ast_ok": 58,
+  "whitespace_review": [
+    {
+      "path": "backend/app/agent/tools.py",
+      "kind": "blank_line_at_eof"
+    },
+    {
+      "path": "backend/app/llm/continuation_fit.py",
+      "kind": "blank_line_at_eof"
+    },
+    {
+      "path": "backend/app/llm/continuation_selection.py",
+      "kind": "blank_line_at_eof"
+    },
+    {
+      "path": "backend/tests/test_independent_completeness_edges.py",
+      "kind": "blank_line_at_eof"
+    },
+    {
+      "path": "backend/tests/test_independent_ledger_snapshot.py",
+      "kind": "blank_line_at_eof"
+    },
+    {
+      "path": "backend/tests/test_independent_named_identity.py",
+      "kind": "blank_line_at_eof"
+    },
+    {
+      "path": "backend/tests/test_r2_independent_cross_identity_object.py",
+      "kind": "blank_line_at_eof"
+    },
+    {
+      "path": "backend/tests/test_r2_independent_cross_owner_return.py",
+      "kind": "blank_line_at_eof"
+    }
+  ]
+}

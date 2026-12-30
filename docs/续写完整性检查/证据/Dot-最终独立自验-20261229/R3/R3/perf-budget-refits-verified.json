@@ -1,0 +1,9 @@
+{
+  "budget_valid": 768,
+  "no_hard_window_exceed": true,
+  "refit_profile_count": 14,
+  "pure_refit_SQL": 0,
+  "repeat_same_window_equal": true,
+  "enhanced_history_and_weight_rescans": 0,
+  "hard_window_denied": true
+}

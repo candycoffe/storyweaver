@@ -59,9 +59,11 @@ runSpec('content-policy-preview', async ({ base, api, browser, checks }) => {
 
   // 展开上下文清单，找到「前几章全文」那一行。
   await ui.getByText('上下文清单', { exact: true }).click()
-  const adjacentRow = ui.locator('li', { hasText: '前 3 章全文' }).first()
+  const strategy = process.env.STORYWEAVER_CONTINUATION_STRATEGY || 'candidate'
+  const label = strategy === 'candidate' ? '近期原文与节选' : '前 3 章全文'
+  const adjacentRow = ui.locator('li', { hasText: label }).first()
   await adjacentRow.waitFor({ timeout: 20000 })
-  check('清单里有前几章全文', true)
+  check('清单中的近期章节标签符合策略', (await adjacentRow.innerText()).includes(label))
 
   await adjacentRow.getByRole('button', { name: '排除' }).click()
   check(

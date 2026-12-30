@@ -1,0 +1,22 @@
+[
+  {
+    "case": "baseline-legacy",
+    "exit": 0
+  },
+  {
+    "case": "on",
+    "exit": 1
+  },
+  {
+    "case": "legacy",
+    "exit": 0
+  },
+  {
+    "case": "current-candidate",
+    "exit": 0
+  },
+  {
+    "case": "current-legacy",
+    "exit": 0
+  }
+]

@@ -1,0 +1,103 @@
+[
+ {
+  "case": "gatecase-ordinary",
+  "status": 200,
+  "signature": [
+   "7ca687d86d6576a09ce17c04fa678c8b0b39063e09ccea95559892abca2659b6"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gatecase-soft",
+  "status": 200,
+  "signature": [
+   "b286f6ac9b14819ee990ebb4cddf5cdeb3eb73a1c5a6d6e1b9367900e300fc1d"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": 1029,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gatecase-contradiction",
+  "status": 200,
+  "signature": [
+   "96a8ca773d73bee6fc1382116a368d370451f5d3bb1dab2005b84d48a3161c1d"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": null,
+  "route_calls": {
+   "writer": 2,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gatecase-review_failure",
+  "status": 200,
+  "signature": [
+   "5d131f1083b59984ba8d2fee41b9ded86a0f748a7518e4a881cf476a94617b6f"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": 1029,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gatecase-rewrite_failure",
+  "status": 200,
+  "signature": [
+   "53bb59eaa0949981052eab5c914c1528d040dbafc7b7c464ca5168123dacf433"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": null,
+  "route_calls": {
+   "writer": 3
+  }
+ },
+ {
+  "case": "gatecase-adaptive_soft",
+  "status": 200,
+  "signature": [
+   "a7df8c2ce6d7995aa05c41261615e2c33d01def6acf6487efec2000074253a6d"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": 1029,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ }
+]

@@ -1,0 +1,96 @@
+--- a/backend/app/llm/context_pack.py
++++ b/backend/app/llm/context_pack.py
+@@ -1743,7 +1743,6 @@
+             context.selection_diagnostics["history_coverage"]=("unavailable" if context.selection_diagnostics.get("checks_fallback")
+                 else "partial" if partial else "no_identified_gap")
+         if model is not None:
+-            if context.validate_inputs is not None:context.validate_inputs()
+             budget_record = dict(type="input_budget", model=model, strategy=context.strategy,
+                 window=window, known_window=window is not None, reserved_output=output,
+                 input_chars=context.total_chars, estimated_input_tokens=context.total_estimated_tokens,
+@@ -1802,5 +1801,12 @@
+             saved = context.last_delivered
+             vars(context).update(saved, last_delivered=saved, blocks=deepcopy(saved["blocks"]),
+                                  attempt_budgets=list(saved["attempt_budgets"]))
++    def validate_for_send():
++        # Window trials are pure; only an imminent provider request checks the
++        # frozen inputs. Resolve dynamically because a legal fallback may
++        # replace context's fields while preserving its original stamp.
++        if context.validate_inputs is not None:
++            context.validate_inputs()
+     result.keep, result.restore = keep, restore
++    result.validate_for_send = validate_for_send
+     return result
+--- a/backend/app/services/content_generation.py
++++ b/backend/app/services/content_generation.py
+@@ -63,6 +63,9 @@
+     def call(max_tokens: int, note: str = ""):
+         from app.llm.continuation_limits import prepare_input
+         actual_user = prepare_input(settings, endpoint, system, user, note, max_tokens)
++        validate = getattr(user, "validate_for_send", None) if isinstance(user, PreparedPrompt) else None
++        if validate is not None:
++            validate()
+         provider = provider_factory(settings)
+         try:
+             if before_provider_call is not None:
+--- /dev/null
++++ b/backend/tests/test_snapshot_refit_send_boundary.py
+@@ -0,0 +1,58 @@
++"""Pure refits remain pure; a real send validates the same frozen inputs."""
++import pytest
++from sqlalchemy import event
++from app.config import get_settings
++from app.errors import AppError
++from app.llm import context_pack
++from app.llm.continuation_limits import prepare_input
++from app.models import Node, Project
++from app.path_service import compute_path_to_node
++from app.services.content_generation import generate_once
++from test_completeness_pipeline import set_on
++from test_concurrent_snapshot_boundaries import actual_change, seeded
++
++
++def test_refits_zero_sql_and_actual_stale_send_rejected_before_creation_or_count(
++    client, db_session, session_factory, monkeypatch
++):
++    set_on(monkeypatch)
++    pid, ids, target, item = seeded(client, db_session, "fact")
++    cfg = get_settings()
++    monkeypatch.setattr(cfg, "max_output_tokens", 100)
++    engine = session_factory.kw["bind"]
++    queries = []
++    def sql(conn, cursor, statement, parameters, context, executemany):
++        if statement.lstrip().upper().startswith("SELECT"):
++            queries.append(statement)
++    event.listen(engine, "before_cursor_execute", sql)
++    try:
++        with session_factory() as db:
++            project, node = db.get(Project, pid), db.get(Node, target)
++            path = compute_path_to_node(db, project, node)
++            ctx = context_pack.build_content_context(
++                session=db, project=project, node=node, active_path=path,
++                mode="generate", instruction="温岚继续整理来信。", use_author_preferences=True)
++            prepared = context_pack.fit_context_user(ctx)
++            # An independent author update must not make speculative sizing
++            # query the DB, nor allow stale material to reach a real call.
++            actual_change(session_factory, pid, ids, item, "fact")
++            queries.clear()
++            endpoint = "nodes:content:generate"
++            for window in (65536, 12000, 8000, 6500):
++                monkeypatch.setattr(cfg, "content_model_windows", {cfg.llm_model: window})
++                assert prepare_input(cfg, endpoint, ctx.system, prepared, "", 100)
++            assert not queries
++            creation, counted = [], []
++            def provider_factory(settings):
++                creation.append(True)
++                pytest.fail("provider created for a request that must be refused")
++            def before_provider_call():
++                counted.append(True)
++            monkeypatch.setattr(cfg, "content_model_windows", {cfg.llm_model: 65536})
++            with pytest.raises(AppError) as exc:
++                generate_once(project=project, session=db, endpoint=endpoint, system=ctx.system,
++                    user=prepared, provider_factory=provider_factory, before_provider_call=before_provider_call)
++            assert exc.value.status_code == 409 and exc.value.code == "CONTEXT_SOURCE_CHANGED"
++            assert len(queries) > 0 and creation == counted == []
++    finally:
++        event.remove(engine, "before_cursor_execute", sql)

@@ -1,0 +1,85 @@
+准备跑 4 个 spec：completeness-draft-lifecycle.cjs, completeness-review-scope.cjs, completeness-source-notes.cjs, completeness-style-rewrite.cjs
+
+
+============================================================
+completeness-draft-lifecycle
+============================================================
+PASS  旧稿审核响应不能令另一稿可采纳
+PASS  手改检查沿用这份稿自己的临时参考
+PASS  失败轮保持原稿和已验版本，不将未完成片段套给上一稿
+PASS  恢复草稿不调用模型
+PASS  恢复草稿复检通过真实请求保留原稿约束
+PASS  显示历史待核，与正文核对分开（快照呈现夹具）
+PASS  未完成正文审核不显示通过（快照呈现夹具）
+PASS  无新增字段旧缓存可打开且不推断隐藏材料
+PASS  无历史范围的旧缓存按独立复检，不从正文或上次方向提升许可
+PASS  只打开缓存和检查说明没有隐式生成或审核 :: {"generators":2,"beforeOpen":2,"rechecks":4}
+PASS  全程预览及重开没有正式写入
+
+[completeness-draft-lifecycle] 用时 8s
+
+11/11 通过
+
+[completeness-draft-lifecycle] 通过，用时 9s
+
+============================================================
+completeness-review-scope
+============================================================
+PASS  初次打开：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":[],"reason":"included","writer":[{"hash":"6fe6abcd84b72791","chars":588,"marker":true,"method":"generate_text_stream"}]}
+PASS  勾排除但未再生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":[],"status":200,"draftHash":"95492796024b6dbe"}
+PASS  勾排除但未再生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":true,"received":[{"hash":"113ee83a41ebe36b","chars":985,"marker":true,"method":"generate_json"}],"historyPartial":false,"reviewComplete":true}
+PASS  按排除重新生成：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":["adjacent_chapters"],"reason":"excluded_by_author","writer":[{"hash":"c0c591f2a29cceb9","chars":473,"marker":false,"method":"generate_text_stream"}]}
+PASS  已按排除重生：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":["adjacent_chapters"],"status":200,"draftHash":"84462d41f9e81403"}
+PASS  已按排除重生：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":false,"received":[{"hash":"86c965c8f51245ef","chars":820,"marker":false,"method":"generate_json"}],"historyPartial":false,"reviewComplete":true}
+PASS  勾恢复但未再生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":["adjacent_chapters"],"status":200,"draftHash":"199d3933d661aba3"}
+PASS  勾恢复但未再生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":false,"received":[{"hash":"6392243ab2978571","chars":820,"marker":false,"method":"generate_json"}],"historyPartial":false,"reviewComplete":true}
+PASS  恢复后另生成：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":[],"reason":"included","writer":[{"hash":"6fe6abcd84b72791","chars":588,"marker":true,"method":"generate_text_stream"}]}
+PASS  恢复后另生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":[],"status":200,"draftHash":"7359670753939c6d"}
+PASS  恢复后另生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":true,"received":[{"hash":"34ed5e3d348761bf","chars":985,"marker":true,"method":"generate_json"}],"historyPartial":false,"reviewComplete":true}
+PASS  取消预览不覆盖正式稿
+PASS  初次打开：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":[],"reason":"included","writer":[{"hash":"6fe6abcd84b72791","chars":588,"marker":true,"method":"generate_text_stream"}]}
+PASS  重新打开未受已取消状态影响、没有新增保存
+PASS  无意外浏览器错误 :: [[],[]]
+
+[completeness-review-scope] 用时 7s
+
+15/15 通过
+
+[completeness-review-scope] 通过，用时 8s
+
+============================================================
+completeness-source-notes
+============================================================
+PASS  原作者方向进入本次生成请求及真正写作消息 :: ["d8cbad1ba50ad34d"]
+PASS  手改稿复检独立携带原方向，实际 V 获得远章原句和当时生效事实 :: {"expected":"深绯色","previous":"釉青色","version":"536405bfe7fb39c4","hasAnchor":true,"hasFact":true,"hasPrevious":false}
+PASS  依据可定位的疑点不阻断作者保存 :: {"notes":["《收盒》曾写「魏禾把刻着雨纹的铜怀表交给姐姐辛茵保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。"],"blocked":false}
+PASS  只展示作者可见来源，不暗示其他分支条目
+PASS  原作者方向进入本次生成请求及真正写作消息 :: ["d8cbad1ba50ad34d"]
+PASS  手改稿复检独立携带原方向，实际 V 获得远章原句和当时生效事实 :: {"expected":"釉青色","previous":"深绯色","version":"4cbce9cbff41013e","hasAnchor":true,"hasFact":true,"hasPrevious":false}
+PASS  依据可定位的疑点不阻断作者保存 :: {"notes":["《收盒》曾写「魏禾把刻着雨纹的铜怀表交给姐姐辛茵保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。"],"blocked":false}
+PASS  只展示作者可见来源，不暗示其他分支条目
+PASS  只有采用没有确认保存仍不写库
+PASS  重新打开后采用及明确保存的是最后审核的手改稿
+
+[completeness-source-notes] 用时 11s
+
+10/10 通过
+
+[completeness-source-notes] 通过，用时 11s
+
+============================================================
+completeness-style-rewrite
+============================================================
+PASS  真实复检返回含未授权字面指令的体检摘句，未改作者输入
+PASS  作者按体检重写不将正文摘句、未经授权的引用请求当成下一次作者指令 :: {"instructionHash":"4297e54d387e7f48","leaked":false,"direction":true,"status":200,"completed":true}
+PASS  本稿文风重写沿用已交付范围，不把待下轮生成的恢复选项提前授权 :: {"scope":["adjacent_chapters"],"completed":true,"writer":[{"sha":"9a00b042805ec4b9","history":false,"injected":false,"direction":true}]}
+PASS  实际工作树正文没有被审稿或重写预览覆盖
+
+[completeness-style-rewrite] 用时 8s
+
+4/4 通过
+
+[completeness-style-rewrite] 通过，用时 9s
+
+============================================================
+全部 4 个 spec 通过

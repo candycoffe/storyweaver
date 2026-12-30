@@ -1,0 +1,79 @@
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2461 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                    0.69 kB │ gzip:   0.38 kB
+dist/assets/tree-page-DLioOiRN.css                15.41 kB │ gzip:   2.56 kB
+dist/assets/index-D0F8P1vB.css                   105.21 kB │ gzip:  17.83 kB
+dist/assets/word-count-Bhn7DHYN.js                 0.13 kB │ gzip:   0.13 kB
+dist/assets/storyline-qIjzxcvl.js                  0.19 kB │ gzip:   0.17 kB
+dist/assets/lock-sEMP_i3s.js                       0.23 kB │ gzip:   0.21 kB
+dist/assets/circle-check-CMdRfKi2.js               0.23 kB │ gzip:   0.20 kB
+dist/assets/upload-7NOu6MfD.js                     0.25 kB │ gzip:   0.21 kB
+dist/assets/archive-OCuOOsLn.js                    0.28 kB │ gzip:   0.22 kB
+dist/assets/scissors-ogdxK2v4.js                   0.33 kB │ gzip:   0.23 kB
+dist/assets/shield-check-DlLRn375.js               0.34 kB │ gzip:   0.26 kB
+dist/assets/trash-BedO-MzV.js                      0.37 kB │ gzip:   0.24 kB
+dist/assets/story-bible-DAf0iO-U.js                0.38 kB │ gzip:   0.32 kB
+dist/assets/grip-vertical-O32nT3rv.js              0.39 kB │ gzip:   0.21 kB
+dist/assets/not-found-page-DKdsHaDy.js             0.57 kB │ gzip:   0.40 kB
+dist/assets/help-button-6XDhCftx.js                0.64 kB │ gzip:   0.42 kB
+dist/assets/project-status-rthqmGcg.js             0.69 kB │ gzip:   0.47 kB
+dist/assets/page-header-BSI0MaRl.js                0.71 kB │ gzip:   0.37 kB
+dist/assets/work-type-p72ePEkI.js                  0.82 kB │ gzip:   0.61 kB
+dist/assets/writing-resume-BHmJ7Ehw.js             1.25 kB │ gzip:   0.54 kB
+dist/assets/toast-Bp36ZgoM.js                      1.33 kB │ gzip:   0.67 kB
+dist/assets/callout-9oss0Eri.js                    2.12 kB │ gzip:   0.96 kB
+dist/assets/ledger-sync-CXi6ugFb.js                2.29 kB │ gzip:   1.01 kB
+dist/assets/errors-BSLw-saE.js                     2.42 kB │ gzip:   1.26 kB
+dist/assets/text-diff-view-ZVSCvik3.js             3.99 kB │ gzip:   1.84 kB
+dist/assets/generation-brief-dialog-BeP485IL.js    4.15 kB │ gzip:   1.84 kB
+dist/assets/preset-chips-B8y29Tq8.js               4.76 kB │ gzip:   1.95 kB
+dist/assets/login-page-B33g8Ap2.js                 4.82 kB │ gzip:   1.88 kB
+dist/assets/settings-7Ygo4zcS.js                   6.17 kB │ gzip:   1.58 kB
+dist/assets/storyline-page-BbDWOwyI.js             8.50 kB │ gzip:   2.57 kB
+dist/assets/search-page-B6c2IRVR.js               12.12 kB │ gzip:   4.44 kB
+dist/assets/admin-page-CdZVTOys.js                18.91 kB │ gzip:   4.92 kB
+dist/assets/project-list-page-AdVh_cp0.js         21.08 kB │ gzip:   7.45 kB
+dist/assets/outline-page-D7mTX4Z6.js              21.46 kB │ gzip:   7.96 kB
+dist/assets/ledger-page-C_crddpz.js               22.75 kB │ gzip:   6.25 kB
+dist/assets/export-page-Ch6sKRTZ.js               22.86 kB │ gzip:   7.41 kB
+dist/assets/bible-page-B2_fpGnK.js                29.76 kB │ gzip:   8.99 kB
+dist/assets/http-DuwWsd9X.js                      34.31 kB │ gzip:  11.24 kB
+dist/assets/manuscript-page-mWJ6j_lB.js           45.15 kB │ gzip:  15.63 kB
+dist/assets/shots-page-DSQ4oNOQ.js                46.40 kB │ gzip:  14.19 kB
+dist/assets/setup-page-BJLYgeWd.js                48.40 kB │ gzip:  14.18 kB
+dist/assets/use-node-draft-Db2knRYi.js            68.89 kB │ gzip:  20.39 kB
+dist/assets/schemas-ChWHpLeJ.js                  122.65 kB │ gzip:  37.17 kB
+dist/assets/utils-B7NOrQZ5.js                    134.47 kB │ gzip:  43.98 kB
+dist/assets/tree-page-B87vIMkX.js                291.57 kB │ gzip:  93.91 kB
+dist/assets/index-D5_NcdIL.js                    340.64 kB │ gzip: 105.98 kB
+
+✓ built in 2.62s
+准备跑 1 个 spec：completeness-draft-lifecycle.cjs
+
+
+============================================================
+completeness-draft-lifecycle
+============================================================
+PASS  旧稿审核响应不能令另一稿可采纳
+PASS  手改检查沿用这份稿自己的临时参考
+PASS  失败轮保持原稿和已验版本，不将未完成片段套给上一稿
+PASS  恢复草稿不调用模型
+PASS  恢复草稿复检通过真实请求保留原稿约束
+PASS  显示历史待核，与正文核对分开（快照呈现夹具）
+PASS  未完成正文审核不显示通过（快照呈现夹具）
+PASS  无新增字段旧缓存可打开且不推断隐藏材料
+PASS  无历史范围的旧缓存按独立复检，不从正文或上次方向提升许可
+PASS  只打开缓存和检查说明没有隐式生成或审核 :: {"generators":2,"beforeOpen":2,"rechecks":4}
+PASS  全程预览及重开没有正式写入
+
+[completeness-draft-lifecycle] 用时 6s
+
+11/11 通过
+
+[completeness-draft-lifecycle] 通过，用时 7s
+
+============================================================
+全部 1 个 spec 通过

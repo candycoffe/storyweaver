@@ -1,0 +1,26 @@
+[
+  {
+    "source": "before",
+    "strategy": "candidate",
+    "old_exit": 1,
+    "witness_exit": 1
+  },
+  {
+    "source": "before",
+    "strategy": "legacy",
+    "old_exit": 0,
+    "witness_exit": 1
+  },
+  {
+    "source": "actual",
+    "strategy": "candidate",
+    "old_exit": 1,
+    "witness_exit": 1
+  },
+  {
+    "source": "actual",
+    "strategy": "legacy",
+    "old_exit": 0,
+    "witness_exit": 1
+  }
+]

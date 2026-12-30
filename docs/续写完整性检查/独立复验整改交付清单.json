@@ -1,0 +1,4104 @@
+{
+  "head": "0443766d3cf127e0b6bbe7627771411e7c4276bc",
+  "branch": "w1/loop",
+  "original_manifest_sha256": "A67A4CB6DF7A8FFBBBFC63CE7687EB7920B41E67F018D04948019914151A6B50",
+  "original_receipt_sha256": "683FE590B35D0CBF7DA877B1AB513700FBEEA2FEAD53363B07E5F7C5DDD0D506",
+  "candidate_freeze_sha256": "979A9E24A15F15D16860D74CB1D09593DA70DB72CB56A78C6BC5AB8C12EA00A1",
+  "original_targets_verified": 1683,
+  "product_and_test_targets": [
+    {
+      "path": "backend/app/agent/tools.py",
+      "before": "09277E431136BD7C0416A6CCD169AECEBA3C9289F63FA6C0A43D80DA57BE98F2",
+      "after": "2045ECC1EA67D38F7996DB14B88860BBB57B1531ACEEE28914D515E9B7DA311C",
+      "bytes": 47362
+    },
+    {
+      "path": "backend/app/config.py",
+      "before": "DD1225E2FCBCCF017912CD9706E7318AD6C8D83CBDA3D0E01507B1A68414BF96",
+      "after": "8F79A325A46E99A1A4D879CE78870BDEC653F2C236D5E5193710D125C0CA4832",
+      "bytes": 6897
+    },
+    {
+      "path": "backend/app/llm/context_manifest.py",
+      "before": "E98910B8700CECAE58EEA6A5466E3701FC3AC8BC27A65664D4296863E82A1D03",
+      "after": "4EDA05B1CA0FBE0F9E52410812DC18F4FC574C4DE3C1D40F75456488A9B066EE",
+      "bytes": 23320
+    },
+    {
+      "path": "backend/app/llm/context_pack.py",
+      "before": "565D745B551DF73ED287C289AEC755CE0DDADD606934D208383C28AD03AB0101",
+      "after": "4120D356222610449C9FB8DE69EF4EC95DF4AA701995F9636D8CBE6D3F746C6E",
+      "bytes": 92945
+    },
+    {
+      "path": "backend/app/llm/continuation_checks.py",
+      "before": null,
+      "after": "85020E622CBF6045F2BF2F31BDE811C21DA04159C73A70B9AB2560C696D91889",
+      "bytes": 38903
+    },
+    {
+      "path": "backend/app/llm/continuation_fit.py",
+      "before": "CF38EBE4EA58C8E8461D9844079E6DAA2182BD71191D81CB7ADDC0947FB6F3F4",
+      "after": "34DFD9984B755744D97D8FF529E4C28B3B999D03C2B85B5B0172654CF09EF4AA",
+      "bytes": 9916
+    },
+    {
+      "path": "backend/app/llm/continuation_identity.py",
+      "before": null,
+      "after": "E1DFCEB8FD29A9C41B81781B38565EDF85F502FA9519F182E74614BF7B4CECDF",
+      "bytes": 4693
+    },
+    {
+      "path": "backend/app/llm/continuation_selection.py",
+      "before": "70ECEE36F900690329C92439E49915F80557E5C864BAD937C875E5B583875448",
+      "after": "5251C563E846900A0E6A64B2D4BE4871D2982C2AEE0E02179DB316AE5C46D1B8",
+      "bytes": 33565
+    },
+    {
+      "path": "backend/app/llm/service.py",
+      "before": "F3CA1B66B4E8B33B1959930411DA8BA43DD07B95A73176DFF7D3832299C023AE",
+      "after": "3499A1414D5A6A248F39EDF0602299ED79384FF38F347CAF32E95FB67299520F",
+      "bytes": 16815
+    },
+    {
+      "path": "backend/app/routers/tree.py",
+      "before": "158074282C4A00C133662270DCD1125B37E03D4DD97A0FE0758ED33810374344",
+      "after": "42255775723F785FA6E9FCC13A703B55CCBE323628D05775FE33B49E0ECCBDCD",
+      "bytes": 91249
+    },
+    {
+      "path": "backend/app/schemas.py",
+      "before": "0655D0DDC042462182EBE75D3360F1F5BB27D92FD83013A4B9F70401FD96BE20",
+      "after": "2EF7C4ABC9BBD4E6CB0727E9E8D5EF23CE801281CB1E23EEDF8BA3293174B4AD",
+      "bytes": 91970
+    },
+    {
+      "path": "backend/app/services/consistency_audit.py",
+      "before": "F3AE592611430F5ED125DFD8DA87D0BE613B3E5B45B3E3EFCCCBD139E32869FA",
+      "after": "A39B1ED8EC70660EB331FA2AF9D20391FB140D2CE918F3A1DF4D5B5F12109458",
+      "bytes": 35208
+    },
+    {
+      "path": "backend/app/services/content_generation.py",
+      "before": "D5C1E496746627B39305C6BDEE42138F8FF9AAFDADC7B4C17726BDE8C64C434A",
+      "after": "D48F804089BF03823A97590A0FE55204863D73750CA2B243B1CAED03A1856B2D",
+      "bytes": 5908
+    },
+    {
+      "path": "backend/app/services/content_review.py",
+      "before": "9161E82A55FAAAB61112B9D5B1D8393281E137B03ED23FF8CA430A52990EFAE2",
+      "after": "A5B8056E6EE69213D3E2751FCD274BBCAD0126B59476CD5B88DC1D978BB556BA",
+      "bytes": 5156
+    },
+    {
+      "path": "backend/app/services/continuation_flow.py",
+      "before": null,
+      "after": "EEFFB04D36ED910CBCBCAC4F35ACBC20A79B016BB3D5335600928FB9501B97B5",
+      "bytes": 10437
+    },
+    {
+      "path": "backend/app/services/continuation_review.py",
+      "before": null,
+      "after": "9F8BD040C135D0152DBF880AAA0D0D66CFA50753A539373EA03A4481A0F91E90",
+      "bytes": 21358
+    },
+    {
+      "path": "backend/app/services/continuation_semantic.py",
+      "before": null,
+      "after": "A03330CB8E63E52CBD90EBCDD864D89925BF673AD43876F2D04262CFABD9F693",
+      "bytes": 15085
+    },
+    {
+      "path": "backend/app/services/ledger.py",
+      "before": "CDA91A595A5244298F81BF0E4271A0BBF1BDAA807D70DB03E69A3F691AEB2292",
+      "after": "B25B35FFB6AD41614DD74C6BE07F79C4CC360DE9C2014389597F6974D11922FC",
+      "bytes": 56588
+    },
+    {
+      "path": "backend/app/services/quality_gate.py",
+      "before": "8DD28E1DFF48C44DF138C0DF71B947994F51AADC6ED370C03AC8100ED94CE6C2",
+      "after": "95DC2AFC0D39A9CDE76D1F9892CFB17157A87081FDB6551A9084A021DF14AB40",
+      "bytes": 18743
+    },
+    {
+      "path": "backend/app/services/semantic_audit.py",
+      "before": "8AEB4F15D366825F58BE908A63DF7C81204DEC8B91248C4AA66B7EC5CEB8ECD3",
+      "after": "E28877428993046EDCEFAE84B2963EC173FDE0C399B9457F8A47EF69884CA0DD",
+      "bytes": 11257
+    },
+    {
+      "path": "backend/scripts/eval_completeness_aggregate.py",
+      "before": null,
+      "after": "85B040B611543B98C1584D3D3AE5603653E1A7DE2DB9E48EB3225A507373F101",
+      "bytes": 5268
+    },
+    {
+      "path": "backend/scripts/eval_completeness_assess.py",
+      "before": null,
+      "after": "6A42F0B2706F362FE908769F58719F3BAB9A004526ABAF0FD6CC735A8AAC6547",
+      "bytes": 8997
+    },
+    {
+      "path": "backend/scripts/eval_completeness_baseline.py",
+      "before": null,
+      "after": "E86A422B40A8468093D40CA5E6AFD9A427D9F88FE4303B2D517E8F6D5516310F",
+      "bytes": 14899
+    },
+    {
+      "path": "backend/scripts/eval_completeness_budget.py",
+      "before": null,
+      "after": "F37A216FCDB4ED9A9498B207234CB29F272C1463999E12F7C5F6D60C7756CC37",
+      "bytes": 2493
+    },
+    {
+      "path": "backend/scripts/eval_completeness_cases.py",
+      "before": null,
+      "after": "25B493401B2EC570ECB1259CADCAF5A333BF8F1F4499158A047D76655475746F",
+      "bytes": 2098
+    },
+    {
+      "path": "backend/scripts/eval_completeness_fixtures.py",
+      "before": null,
+      "after": "BE72A423608046C2936D0693B2852763615E237F2FFE7B6BA758140FFCE5DAD5",
+      "bytes": 9047
+    },
+    {
+      "path": "backend/scripts/eval_completeness_journey_capture.py",
+      "before": null,
+      "after": "F177F3B9BA3565EDD38A3BD2362B820C19258F1BEF22F101BE8491F043E1A84E",
+      "bytes": 9142
+    },
+    {
+      "path": "backend/scripts/eval_completeness_perf.py",
+      "before": null,
+      "after": "9408FE9073FDEF1447C677986667C2ECE2B1BCBF1716914B648F21D06FC2E6E1",
+      "bytes": 10394
+    },
+    {
+      "path": "backend/scripts/eval_completeness_preview.py",
+      "before": null,
+      "after": "2D51ED860EDC9F815A90846B377798990A9FDAA44DFE3AC0D22F40052CB7A64A",
+      "bytes": 4070
+    },
+    {
+      "path": "backend/scripts/eval_completeness_probes.py",
+      "before": null,
+      "after": "34403237D50CD54257C75368D5F96D1A48EE29F80C829CCEBF00BFD56E0C2121",
+      "bytes": 2012
+    },
+    {
+      "path": "backend/scripts/eval_completeness_refits.py",
+      "before": null,
+      "after": "9D9AFE2E7845AFA59CD7BB250D765D198D4F302F61D0B865DE340182241616E0",
+      "bytes": 3800
+    },
+    {
+      "path": "backend/scripts/eval_completeness_timeline.py",
+      "before": null,
+      "after": "00951A56085D7A193D643187C3CB0C8F48E727942FE16F8F77D1EC71221BB9B6",
+      "bytes": 889
+    },
+    {
+      "path": "backend/tests/test_completeness_contract_boundaries.py",
+      "before": null,
+      "after": "4A0E60412AE3A70DBE2C84772C905AD95B96A9E614C41BD66DC996F0C7252CE8",
+      "bytes": 21239
+    },
+    {
+      "path": "backend/tests/test_completeness_gate.py",
+      "before": null,
+      "after": "3EBCDB5AF071462D3D1107AD8F9D1455C880161CAB74DDE41C694A2E0097E078",
+      "bytes": 4271
+    },
+    {
+      "path": "backend/tests/test_completeness_history_delivery.py",
+      "before": null,
+      "after": "8B0F4038E7887908E9724996B4DF547B4C5A8D3D063EBCF1EE1252AC79B3D84B",
+      "bytes": 11985
+    },
+    {
+      "path": "backend/tests/test_completeness_history_lookup.py",
+      "before": null,
+      "after": "2CE78E22EB5183EBEFF4267AFBB1C52135EAB265D6F8531A3E37E072ADADA23F",
+      "bytes": 9515
+    },
+    {
+      "path": "backend/tests/test_completeness_history_pair_budget.py",
+      "before": null,
+      "after": "1BAB52B6DCDB490869A3A5DE94D95A81F6FDAA4676D86DE5AF4DA596DEADF401",
+      "bytes": 5873
+    },
+    {
+      "path": "backend/tests/test_completeness_history_remaining.py",
+      "before": null,
+      "after": "112E493100FBC4DD722815C11AB65AA38EF98596FC0325CBB8C9AEBB978348C4",
+      "bytes": 7488
+    },
+    {
+      "path": "backend/tests/test_completeness_history_security.py",
+      "before": null,
+      "after": "07255DA1337FDFFB2DD93C2021B1E635DD86DE85703967A7B5241EDA552E3789",
+      "bytes": 18465
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_current_states.py",
+      "before": null,
+      "after": "3E154BE842E2EBC69439256C413D16747CF2B1E016CFFCF9E515332B6C6AADC9",
+      "bytes": 2629
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_g03_scope.py",
+      "before": null,
+      "after": "3A1ABCE840FB9170E8D86D7BCEE60A45BCFC27B53B171C1167C618636F3691B5",
+      "bytes": 2830
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_resolution.py",
+      "before": null,
+      "after": "A9E33038974677B9821136DBEBC34F4A6AE5D5FB6748570FA430EE2ABB8DB55C",
+      "bytes": 4211
+    },
+    {
+      "path": "backend/tests/test_completeness_object_assertions.py",
+      "before": null,
+      "after": "0A62D63AD34A8AD876E1D8316268A6394066C959CAE75C2E0FAE0845F6E42894",
+      "bytes": 4458
+    },
+    {
+      "path": "backend/tests/test_completeness_pipeline.py",
+      "before": null,
+      "after": "9F87F8F56D5BD53761E39AAAF11CB4555C9E9BA88647D6C8DDCF0F0B3024350F",
+      "bytes": 19249
+    },
+    {
+      "path": "backend/tests/test_completeness_recovered_authority.py",
+      "before": null,
+      "after": "5375A793D8A920D9B6B8E4123BE55335633A36CE9ECD80D2E5532C0EE9C81F0A",
+      "bytes": 5445
+    },
+    {
+      "path": "backend/tests/test_completeness_review.py",
+      "before": null,
+      "after": "5C146E1F3ACE7BF9EE45B9B2A78E8EAD1DBB357F4CECF59C7427B2C48CB553AC",
+      "bytes": 18461
+    },
+    {
+      "path": "backend/tests/test_completeness_review_public.py",
+      "before": null,
+      "after": "51B73BC0DB280A72C2C5CBF1DB32E1DCBE50AB7BDE404A487D5B5330398687B2",
+      "bytes": 7028
+    },
+    {
+      "path": "backend/tests/test_completeness_review_remaining.py",
+      "before": null,
+      "after": "F21E0D90F7E34C3A4E4AC8DF25E4DC8FFA23187C3CE167E0985C395C2446FEBC",
+      "bytes": 16915
+    },
+    {
+      "path": "backend/tests/test_concurrent_snapshot_boundaries.py",
+      "before": null,
+      "after": "6AB933F98BB14712DE152C15D6505B23E3921AEA1000C9A8FFFF36C429F109DA",
+      "bytes": 8631
+    },
+    {
+      "path": "backend/tests/test_independent_completeness_edges.py",
+      "before": null,
+      "after": "52DC6198F3617B8B3B20C456C6525E5BB6A76F44D9A05E9920D66693F191902A",
+      "bytes": 2798
+    },
+    {
+      "path": "backend/tests/test_independent_ledger_snapshot.py",
+      "before": null,
+      "after": "1B23AC735CB29D09A820ACE7E757F8F92BC360D9D768172B334639D07FC71EEB",
+      "bytes": 2618
+    },
+    {
+      "path": "backend/tests/test_independent_named_identity.py",
+      "before": null,
+      "after": "160FECD4E78139B9C95FD391F92E2DCA5E175351AF172785CA67C71CB9161FCA",
+      "bytes": 1686
+    },
+    {
+      "path": "backend/tests/test_snapshot_refit_send_boundary.py",
+      "before": null,
+      "after": "E163B2E981359EB6AE9FB7C55654CE58261CE60129A4BA40250E985AA14F25EB",
+      "bytes": 3006
+    },
+    {
+      "path": "e2e/specs/completeness-draft-lifecycle.cjs",
+      "before": null,
+      "after": "BCEE64686355B03A822CBD2CCC6D5C66E05604658C734E46F1549B895E651B32",
+      "bytes": 7262
+    },
+    {
+      "path": "e2e/specs/completeness-review-scope.cjs",
+      "before": null,
+      "after": "112FB39BBAF09DCDD6349A62683D4D7F452A3AC513191B82F7573C5F3CA8DF93",
+      "bytes": 6662
+    },
+    {
+      "path": "e2e/specs/completeness-source-notes.cjs",
+      "before": null,
+      "after": "3369010ABA01C509AC95F931B5B5448FCC5434535B836F36B35F8DBD08B12BD2",
+      "bytes": 6410
+    },
+    {
+      "path": "e2e/specs/completeness-style-rewrite.cjs",
+      "before": null,
+      "after": "BDC8C0EDACE26014D5266FD21C3587FA99472314B2A2A6C0A73175A7BF614D14",
+      "bytes": 5478
+    },
+    {
+      "path": "e2e/specs/probes/completeness-scope/sitecustomize.py",
+      "before": null,
+      "after": "2999D7B61648AC9C5BFDBF4A11E6A73A278302037CD679BA95B19B5FD2950B0F",
+      "bytes": 2921
+    },
+    {
+      "path": "frontend/openapi.json",
+      "before": "45EB75478FDAD0A9D43D037F220EF256D80B7B469B860DB57E5103E9DF1F66F8",
+      "after": "80773685F6D9909A78261FB18E5BB6CF26F92CDF0583AC340AEE1C33E01A1C6C",
+      "bytes": 552316
+    },
+    {
+      "path": "frontend/src/api/ledger.ts",
+      "before": "47580A6B6B1B59E935160C2A5AFF0200A59285DFA25FE88ADBDA1820351AD22C",
+      "after": "1D3E08E3A7A9F56D844B84986AD46F3991350A17D9F07114F6CCCB057F367AB6",
+      "bytes": 5924
+    },
+    {
+      "path": "frontend/src/api/schema.d.ts",
+      "before": "E4443EE65EF25F68BA78A7516AAF032927BE30DD476FEC70C5FD60DF4B3DC42D",
+      "after": "1BE82ED7D42B60F195D44ABB765D3B589E3FE94B5E6075DB6E6932B7B58C8695",
+      "bytes": 396732
+    },
+    {
+      "path": "frontend/src/api/tree.ts",
+      "before": "28C53192CD1A94A1410113C9C1F9547D6A32BB588D1929C4F87C3F106E8355AB",
+      "after": "790C4F6936D20B419780AB2D21FE4229037964BB771F265A62078F693CDEEEFE",
+      "bytes": 21709
+    },
+    {
+      "path": "frontend/src/components/generation/ai-content-preview-dialog.tsx",
+      "before": "9F8E7BDC4A9BB847FE080345F96423366E3487F24EAC92FEA45CFAD539C7C910",
+      "after": "31D22EC9CCD68608B1492F40E22B6EBF546E1198310362F05BC5553FD61C1AA0",
+      "bytes": 34193
+    },
+    {
+      "path": "frontend/src/components/generation/content-conflict-panel.tsx",
+      "before": "82F59521AFFF7D7BE2204E20D3FF95E20D886EBD7A2A8F637B1E5A0D6CF6EB08",
+      "after": "15D1005F42F5248396717EADDAFA83F4D3F3613AE4A6F77A9059F78BEE0EAFB9",
+      "bytes": 3681
+    },
+    {
+      "path": "frontend/src/components/generation/context-manifest-list.tsx",
+      "before": "30013FE04D54A5AF4F989F81B901FD5D5FF4BD9AAA86EB772CF604043F0EE804",
+      "after": "689DA40DC3A23E49C1E0392411356944C873CA4AE877D1EE73C9A7A0C67631D7",
+      "bytes": 12954
+    },
+    {
+      "path": "frontend/src/components/generation/semantic-audit-panel.test.ts",
+      "before": null,
+      "after": "D100FC5DE6EAD7C417C2BC5B739EB517DBB0F827DC8E89DF33422F133E796755",
+      "bytes": 2503
+    },
+    {
+      "path": "frontend/src/components/generation/semantic-audit-panel.tsx",
+      "before": "083ED1DE9DF00462181D6D6C062A50833DE7B749CA6954B0A5A7CCAFBDEE775F",
+      "after": "D74C9DAC160445750C531954AB0E9F60ADC58178EBA5A7AF6FB80A22DFC4B04F",
+      "bytes": 4118
+    },
+    {
+      "path": "frontend/src/components/tree/content-audit-panel.test.ts",
+      "before": null,
+      "after": "0370B3D1882190801E0A3A56F57813E646621079B6E4551B9601AEB99A13A7EF",
+      "bytes": 1593
+    },
+    {
+      "path": "frontend/src/components/tree/content-audit-panel.tsx",
+      "before": "B28E17EE4B1047A1292C878D1AC06AEC3611C49B2B6FAF49DD86D36E3521015E",
+      "after": "12FC3F5174EAAD4E8FF57DB9B9DBA3E761D3D4A8729D58DEB9655E8ED7CE9BD6",
+      "bytes": 5475
+    },
+    {
+      "path": "frontend/src/lib/draft-review-scope.test.ts",
+      "before": null,
+      "after": "8E95B123D6FF8104923A80454F773AB16F61456F066D9B9C1C6401E119F2D8F7",
+      "bytes": 1815
+    },
+    {
+      "path": "frontend/src/lib/draft-review-scope.ts",
+      "before": null,
+      "after": "526B023D912DC755057E3FE117513827DFE974EEEAAD1F6FF592E41A36999A7B",
+      "bytes": 1988
+    }
+  ],
+  "delta_targets": [
+    {
+      "path": "backend/app/agent/tools.py",
+      "before": "4CBE345543F26335F51B964AA61A084A30AF76F53B3400722A3BEAC22A2F635D",
+      "after": "2045ECC1EA67D38F7996DB14B88860BBB57B1531ACEEE28914D515E9B7DA311C",
+      "bytes": 47362
+    },
+    {
+      "path": "backend/app/llm/context_pack.py",
+      "before": "DE56F39BAA805BAA4A5E695142759830A4D50A3CE4BCC5E51F3314C4D9716742",
+      "after": "4120D356222610449C9FB8DE69EF4EC95DF4AA701995F9636D8CBE6D3F746C6E",
+      "bytes": 92945
+    },
+    {
+      "path": "backend/app/llm/continuation_checks.py",
+      "before": "80B506AEA08DF72B752DB117FE509BBD9A3B10411C622CB0DE0A9CE735917E62",
+      "after": "85020E622CBF6045F2BF2F31BDE811C21DA04159C73A70B9AB2560C696D91889",
+      "bytes": 38903
+    },
+    {
+      "path": "backend/app/llm/continuation_identity.py",
+      "before": null,
+      "after": "E1DFCEB8FD29A9C41B81781B38565EDF85F502FA9519F182E74614BF7B4CECDF",
+      "bytes": 4693
+    },
+    {
+      "path": "backend/app/llm/continuation_selection.py",
+      "before": "422E18496FE604A4C83584619079E376BF0F88A0F29400356746D30A152B9B77",
+      "after": "5251C563E846900A0E6A64B2D4BE4871D2982C2AEE0E02179DB316AE5C46D1B8",
+      "bytes": 33565
+    },
+    {
+      "path": "backend/app/routers/tree.py",
+      "before": "8904FA67CCC122094D6FD7E28A9EE111B14A6790083B159B344C48FC94B675F6",
+      "after": "42255775723F785FA6E9FCC13A703B55CCBE323628D05775FE33B49E0ECCBDCD",
+      "bytes": 91249
+    },
+    {
+      "path": "backend/app/services/content_generation.py",
+      "before": "6121AE7EEB512898489E4F5707C8F6ADC0589C3ED4B31C56069A80553A9D0261",
+      "after": "D48F804089BF03823A97590A0FE55204863D73750CA2B243B1CAED03A1856B2D",
+      "bytes": 5908
+    },
+    {
+      "path": "backend/app/services/continuation_flow.py",
+      "before": "7DFB96647F42062BCCC527B1F78C8C89101FB16ABE9F291D35CBBD5538B0EC6E",
+      "after": "EEFFB04D36ED910CBCBCAC4F35ACBC20A79B016BB3D5335600928FB9501B97B5",
+      "bytes": 10437
+    },
+    {
+      "path": "backend/app/services/continuation_review.py",
+      "before": "9B03F903A52DE443FD2C013A941263BB28E30F49BE38E42C047702772FE0B8EC",
+      "after": "9F8BD040C135D0152DBF880AAA0D0D66CFA50753A539373EA03A4481A0F91E90",
+      "bytes": 21358
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_current_states.py",
+      "before": null,
+      "after": "3E154BE842E2EBC69439256C413D16747CF2B1E016CFFCF9E515332B6C6AADC9",
+      "bytes": 2629
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_g03_scope.py",
+      "before": null,
+      "after": "3A1ABCE840FB9170E8D86D7BCEE60A45BCFC27B53B171C1167C618636F3691B5",
+      "bytes": 2830
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_resolution.py",
+      "before": null,
+      "after": "A9E33038974677B9821136DBEBC34F4A6AE5D5FB6748570FA430EE2ABB8DB55C",
+      "bytes": 4211
+    },
+    {
+      "path": "backend/tests/test_completeness_object_assertions.py",
+      "before": null,
+      "after": "0A62D63AD34A8AD876E1D8316268A6394066C959CAE75C2E0FAE0845F6E42894",
+      "bytes": 4458
+    },
+    {
+      "path": "backend/tests/test_concurrent_snapshot_boundaries.py",
+      "before": null,
+      "after": "6AB933F98BB14712DE152C15D6505B23E3921AEA1000C9A8FFFF36C429F109DA",
+      "bytes": 8631
+    },
+    {
+      "path": "backend/tests/test_independent_completeness_edges.py",
+      "before": null,
+      "after": "52DC6198F3617B8B3B20C456C6525E5BB6A76F44D9A05E9920D66693F191902A",
+      "bytes": 2798
+    },
+    {
+      "path": "backend/tests/test_independent_ledger_snapshot.py",
+      "before": null,
+      "after": "1B23AC735CB29D09A820ACE7E757F8F92BC360D9D768172B334639D07FC71EEB",
+      "bytes": 2618
+    },
+    {
+      "path": "backend/tests/test_independent_named_identity.py",
+      "before": null,
+      "after": "160FECD4E78139B9C95FD391F92E2DCA5E175351AF172785CA67C71CB9161FCA",
+      "bytes": 1686
+    },
+    {
+      "path": "backend/tests/test_snapshot_refit_send_boundary.py",
+      "before": null,
+      "after": "E163B2E981359EB6AE9FB7C55654CE58261CE60129A4BA40250E985AA14F25EB",
+      "bytes": 3006
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/续写完整性检查/独立复验整改实施记录.md",
+      "before": null,
+      "after": "02EF48C40038F3B02C213B2CD548218381A64CCA24AB0F5E990760AC3A6EFBE6",
+      "bytes": 30119
+    },
+    {
+      "path": "HANDOFF.md",
+      "before": "FB12CBC326B62DF737FD4C0866C52208461528F33829D76197EBEC7D21A6DD91",
+      "after": "B005FE142EA5F424D39421030E98BCD241C382FB6363E9368F18D057BA352290",
+      "bytes": 101324
+    }
+  ],
+  "anonymous_evidence": [
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-combined01-phase-status.json",
+      "before": null,
+      "after": "2142B2963F7D3D024FAF9FC223E1A15D813C520BEFCB5CA63059D28C067B7F6F",
+      "bytes": 486
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-driver-legacy-combined01.log",
+      "before": null,
+      "after": "9B4CAB8188ABF88151FBA19E24EAC1066838B6A1B62D75A30343C5BD8EA0E848",
+      "bytes": 774
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-driver-limitation-final-off.log",
+      "before": null,
+      "after": "A16EFADF3761D7F86CB8D9C226F51685F0D2A0AE45CC06E4A3452F08F3D1C6B0",
+      "bytes": 85
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-driver-off-combined01.log",
+      "before": null,
+      "after": "BFCBA2A6CAA6876546795306BE25E24C3E7D63A368C12A7DF0185F5C4980A3D1",
+      "bytes": 2594
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-driver-on-combined01.log",
+      "before": null,
+      "after": "9D44B482D61E5D89E91E3197F95046C78D7A055EA0FCCC0B25A950DF948C05A4",
+      "bytes": 6972
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-driver-on-final02.log",
+      "before": null,
+      "after": "80E941D93E1E03CB579ED0C3550AE1FBEFB1DEED9968E459BA60B177FABDD22D",
+      "bytes": 8806
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-driver-perf-combined01.log",
+      "before": null,
+      "after": "AFE3B3DB95346FA55F733263E6D511DDDFBECE27436DA94A4725D67F71982C67",
+      "bytes": 609
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-driver-shadow-combined01.log",
+      "before": null,
+      "after": "998491A8CA9FB6D92F1FA77403EC7C46EC40ACB39A80DC17C94275EA50700D0C",
+      "bytes": 774
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-final03-junit-summary.json",
+      "before": null,
+      "after": "23243FAF6ED93864A8474FFA7AA9081E0D64DCA1FAE471540BB398A4B2437F73",
+      "bytes": 4346
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-independent-red-r01-command.json",
+      "before": null,
+      "after": "755E47510B0FBB8A08214F2DA681C1AAFF748DFD25CE9C06A0736CC6A6ADD12F",
+      "bytes": 843
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-independent-red-r01.log",
+      "before": null,
+      "after": "57D23323B06315F0DAF38043C00875CDCCD3DD66B35E9B8B5EC9106BDDAC803E",
+      "bytes": 29740
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-legacy-combined01-command.json",
+      "before": null,
+      "after": "C7879DD47B2E2CEEB09A814A1D3023483ED69039C8679154F940B4791F8DFCAF",
+      "bytes": 1847
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-legacy-combined01.log",
+      "before": null,
+      "after": "F2B09DA67A7C2D84638FC8DD7C4B0A4563C400736A6274329C3C4D4B604AB99F",
+      "bytes": 766
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-limitation-final-off-r02-command.json",
+      "before": null,
+      "after": "37CA5A88C5D60FD33E1405DEA07C3F89B5557B968706659FD217BC883E2AD112",
+      "bytes": 874
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-limitation-final-off-r02.log",
+      "before": null,
+      "after": "3DB5D9858EA9B85CC0544A5823EF12412799487BACA3B048DB812691FA4537BA",
+      "bytes": 1243
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-new-combined01-command.json",
+      "before": null,
+      "after": "3B21C8963FBE1DDC3748765FF23A2C2A65616C49B6AAA4E559AF725A4F707EDB",
+      "bytes": 2048
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-new-combined01.log",
+      "before": null,
+      "after": "6D5A8E178F295F75599ADFD0672C81E11043DA6E07356B8A85B8A5067C188A7F",
+      "bytes": 847
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-correction-scope-before-command.json",
+      "before": null,
+      "after": "92F9E0FF0A88DEA7C25A42D8779CDBD85030A0B3B61675A1A67065167E2DA720",
+      "bytes": 949
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-correction-scope-before.log",
+      "before": null,
+      "after": "22617484CEC3778021AE4672CBD49413C6B30C3E73B324BBEA644F331A07752A",
+      "bytes": 22041
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-expansion-probe-r01.py",
+      "before": null,
+      "after": "72DD21247542462D8BDA8AB86D4C1767BD92B4B105CE319B723FECDA4E7BD867",
+      "bytes": 3764
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-expansion-red-command.json",
+      "before": null,
+      "after": "BC25EE4DD03AC09387196CB56A8E2DD259A365926766C017EF1E1E1A3C128B1F",
+      "bytes": 796
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-expansion-red-r02-command.json",
+      "before": null,
+      "after": "CF5323C8BF68F48397C753CDBBAB8DA50D9725D17F806988D92C1D70716AC8B7",
+      "bytes": 804
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-expansion-red-r02.log",
+      "before": null,
+      "after": "C2D9AF9FC9B5C9E5C259AE36578AB727A63939E7BEF2CE95579052923EC6870B",
+      "bytes": 90395
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-expansion-red.log",
+      "before": null,
+      "after": "19E860F8E91643572BC924CA59800BD28A62D1FCD91A58D45491A1324560EDE7",
+      "bytes": 98227
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-final-green-command.json",
+      "before": null,
+      "after": "268C803C1A010AA0F835ACA4413E020CE1A09DDF7F2ABCDFFB3B95266A2BD43A",
+      "bytes": 1143
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-final-green.log",
+      "before": null,
+      "after": "3772E4E2DD422C2AAB76A6DCE90EFA13A45F396BB8E4F66DA578B006127640F0",
+      "bytes": 169910
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-first-green-command.json",
+      "before": null,
+      "after": "53A77CE3E6001CAE0C6DA08CEF2BE122C2D622CDC034D189A9AF958E5508459D",
+      "bytes": 1143
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-first-green.log",
+      "before": null,
+      "after": "F0757BDB49D7071893F3E49E99D6DCA233933422CEF2521FFB68D0073B8107A9",
+      "bytes": 160646
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-identity-merged-01-command.json",
+      "before": null,
+      "after": "6EF643898C9437F8918CB861DAE2588BA9BF7537E82607859AD1113D1C6E1640",
+      "bytes": 1258
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-object-identity-merged-01.log",
+      "before": null,
+      "after": "FAF084E1E392E4B003611BEFE193B1083B475C6CCA994F9C18959B58D65EA231",
+      "bytes": 246802
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-off-combined01-command.json",
+      "before": null,
+      "after": "F24890045F2D1EFB8C6063B5C413396A7BA171A2E2B488D9C01A88AC58FC84A5",
+      "bytes": 1523
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-off-combined01.log",
+      "before": null,
+      "after": "7FD17ADDC10124294880B620E0BFFD9A7A52B1FC591E7B638A98101DA75A0864",
+      "bytes": 2586
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-on-combined01-command.json",
+      "before": null,
+      "after": "3A8A68FFEB815921797738BC2615BC8D2842C02CCB9D30E79F54D9F08F06F0E3",
+      "bytes": 5411
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-on-combined01.log",
+      "before": null,
+      "after": "7AACB9AB30380D157638F18276C96DE631357B3BBAAC17C026DF6765898CD43E",
+      "bytes": 54206
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-on-final02-command.json",
+      "before": null,
+      "after": "FC3E2367ACE8A4E89E8AC8AADF0EE8AE139BA57F6A8EE6A024AF490BAEA98F3C",
+      "bytes": 5657
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-on-final02.log",
+      "before": null,
+      "after": "47E390A2A0DD2FF258F684F6E49824E7FCDB39E0BEB296FAE834D32E670180E5",
+      "bytes": 194666
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-on-final02.xml",
+      "before": null,
+      "after": "BE4B844203D18AA01D1EB18C4D0C4793681C0275AA3C083916DAB046BE011253",
+      "bytes": 331221
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-on-final03-command.json",
+      "before": null,
+      "after": "2F2CFAB749E2FCEE09506B342F02EDD7E3885B008D8501FCBBF8782450BCDEAA",
+      "bytes": 5657
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-on-final03.log",
+      "before": null,
+      "after": "9A6894CF08BD28EFAD1E87BF2B0C439E0B3E568FADD36383C18013AD2909500E",
+      "bytes": 51176
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-on-final03.xml",
+      "before": null,
+      "after": "229CBCBDC772EE6A35EAE3A0BDFB4972CEC469886519FFEBAFDB2D9DC7106A62",
+      "bytes": 202306
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-perf-combined01-command.json",
+      "before": null,
+      "after": "65B2985751B9A83AF9E4735D13347FAFF46DDD21C01C29BD95B8427BD5DE0295",
+      "bytes": 1142
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-perf-combined01.log",
+      "before": null,
+      "after": "A59250282973883DD247D3550E7DDA8AF4C8F1BDE2C899C5691DECDCABD7EBDB",
+      "bytes": 601
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-refit-merge-direct-off-command.json",
+      "before": null,
+      "after": "BD8DE671B3A374EDEF5CD1CC4786ADE6E9747EE936F195BF39FEA2526F8B07ED",
+      "bytes": 1092
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-refit-merge-direct-off-r02-command.json",
+      "before": null,
+      "after": "83E86CCB0644FC7F4B108A47B32AF20FBC8515801E41038DC050A6A83A85B61F",
+      "bytes": 1115
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-refit-merge-direct-off-r02.log",
+      "before": null,
+      "after": "12A9084695B51A932729E723AA070548660DB4F77B9621DE74A7A01219F4EE29",
+      "bytes": 96106
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-refit-merge-direct-off.log",
+      "before": null,
+      "after": "32E8CEC1E3132B9283756B705C6FA14B47AFC7D1D18A51BBA18EB48A18C0C6D3",
+      "bytes": 582
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-report-append.py",
+      "before": null,
+      "after": "09FC2A6FEE3F03A63BB14D2160EF9AFEEC70FA1E4C0427108A0067E3E2B8E133",
+      "bytes": 7477
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-shadow-combined01-command.json",
+      "before": null,
+      "after": "3EC226C0C8B94ADB63A467FFA06AFCCD57A3E25ED92545A2056341C33E6D387E",
+      "bytes": 1847
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-shadow-combined01.log",
+      "before": null,
+      "after": "48B72BEA7C2CC685AADE036ACDB7EFA072B7D1FD61B9721D07727B54D279D74C",
+      "bytes": 766
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/backend-summarize-junit.py",
+      "before": null,
+      "after": "57654C1ACE49B5E43D1FFCD920742022C3E568DD203CF9D8E1772EE8A27E91FB",
+      "bytes": 2717
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/context-pack-before-limitation-fix.py",
+      "before": null,
+      "after": "C9C3882CBABC8D1EEF51FE7EFA344CB6A921038FBA890ACFF97248E15E6BB432",
+      "bytes": 91108
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/context-pack-before-overlay-compat.py",
+      "before": null,
+      "after": "87682BB6C2EA6FF237984C0CDF018C0DD65DB3C2CEE5DEFAAD7E1A4DB39FC221",
+      "bytes": 92849
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/context-pack-combined-before-refit.py",
+      "before": null,
+      "after": "54F45B063022E043D496B891A4523935FAAA5EA1C5AA35FAADB6FB38F6EF6A2F",
+      "bytes": 92615
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/context-pack-identity-before-snapshot.py",
+      "before": null,
+      "after": "4FB738C4A53B02672AAD0789BA363DB9303C92FE41BB5AFA5E639ABA5C86360F",
+      "bytes": 91849
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/context-pack-limitation-merge-conflict.txt",
+      "before": null,
+      "after": "EE29750EC3D2548CB5756B01D1F4CF3103E9341C02F6B0835D5847EA22985042",
+      "bytes": 276959
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/fix-final-targets-r02.json",
+      "before": null,
+      "after": "727ED1D281F5DB991F55626B3BA4D7311AEB078D9389AFC4C9CCD807DF74743B",
+      "bytes": 4819
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/fix-final-targets-r03.json",
+      "before": null,
+      "after": "979A9E24A15F15D16860D74CB1D09593DA70DB72CB56A78C6BC5AB8C12EA00A1",
+      "bytes": 5004
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/fix-final-targets.json",
+      "before": null,
+      "after": "FA736E682D5224C562F2FC8C1E214370C0B028ED65285AA5FCBDC17968EDE564",
+      "bytes": 3737
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/formal-freeze.json",
+      "before": null,
+      "after": "3EA427FA4E28EE3D2A32886C7D960548A413C60FBFE00497367EFF5AD5192223",
+      "bytes": 97137
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-after-resolver.log",
+      "before": null,
+      "after": "B62D826904805E011B66F17B019ECFDB6AA627A51FC6A21FC9A91A80E8A4B544",
+      "bytes": 77480
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-boundary-original8.py",
+      "before": null,
+      "after": "A9E33038974677B9821136DBEBC34F4A6AE5D5FB6748570FA430EE2ABB8DB55C",
+      "bytes": 4211
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-change-index.json",
+      "before": null,
+      "after": "367515E3A37A5986EB23A3805BAA5B1B956BE435863ABBC9BC680F8E4521768D",
+      "bytes": 24846
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-changes.patch",
+      "before": null,
+      "after": "D5C275A6142B0588CCD230311E7609F8F88DF9373771768432A050EEEF0111A1",
+      "bytes": 28263
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-code-final-receipt.json",
+      "before": null,
+      "after": "D12E9D87BC6568FB551A5B275480AC5C945E5B968E43DA07CAC13312CD802C7C",
+      "bytes": 25459
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-delivery-index.json",
+      "before": null,
+      "after": "9FAB9A8F54C1440BB7F10B8080D4F65ADE2499A2B8683548993038937FB09E3F",
+      "bytes": 27664
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-full-related-final.log",
+      "before": null,
+      "after": "C5ECEE67D0F338EC83297CCEF9488E8EFCE5BE22B401E90FF66012ED74CDA0A5",
+      "bytes": 1848
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-full-related-safe.log",
+      "before": null,
+      "after": "3BA977E57302C0BF35A3EC81EE7CA538E01110B08C75691E8915819F6C41C884",
+      "bytes": 314215
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-full-with-public-fixture.log",
+      "before": null,
+      "after": "1DCD36307046E41C8600B5D55C13258067420BDCE763997FB0F3ECF685389DAB",
+      "bytes": 314101
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-g03-fixed.log",
+      "before": null,
+      "after": "10F877ED4F15B795CFE0AF13AC84FBA67D5285663F80CFE6EA951447CA856990",
+      "bytes": 1945
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-g03-protocol-diagnostic.log",
+      "before": null,
+      "after": "630A977D8462F886BD3311A735BB4ED863891C66D0925A28139A77E53160650A",
+      "bytes": 8134
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-g03-protocol-diagnostic2.log",
+      "before": null,
+      "after": "5D681F756531153C10D08985BB37641F1C7C8A0AEAF06C6D8EBA3057B97AFAAD",
+      "bytes": 8738
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-g03-protocol-final.log",
+      "before": null,
+      "after": "9E93AA4EF7A82C4E3D359BBA4B9EDC89D1578DBB5AC49761CC583E0E0EB81D51",
+      "bytes": 9115
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-g03-protocol-original.py",
+      "before": null,
+      "after": "9A80A8DC8EE9979794728B805D3917DCBBFFB17590E429A1056A9B692FE877B0",
+      "bytes": 6202
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-g03-scope-strict.log",
+      "before": null,
+      "after": "6281CF96FC20A6F018FFA0257D8C1B4B7573A4769DB188B8C3262B4847FA7FF5",
+      "bytes": 3563
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-limitation-final-index.json",
+      "before": null,
+      "after": "DFF8538FC7C844950343B7993A14D17A2CF0D3189C66431D12BEDC99C647129A",
+      "bytes": 12361
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-limitation-final-related-r2.log",
+      "before": null,
+      "after": "537E50D899A3828DB0EC54C58091882550B9C34B4B1167B6A3515E6466871865",
+      "bytes": 188357
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-limitation-final-related.log",
+      "before": null,
+      "after": "DFF29A5B3F5303C7186BF398FCFC74B135529BDC89085C77166126DD6AF68871",
+      "bytes": 207188
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-limitation-final.patch",
+      "before": null,
+      "after": "9C3B5052D28491216AFE20FF14C7EF0F82A9F13B18DBE856D9C9A9205D737D2B",
+      "bytes": 11711
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-limitation-green-first.log",
+      "before": null,
+      "after": "136BEC0685EF0947A16F81F95F2ABDC78D563252CB434C6420F82A0B67007593",
+      "bytes": 758
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-limitation-merged-receipt.json",
+      "before": null,
+      "after": "4E808D22B4B2616B4D2B1FCD6495857A6E62639E178F718C25D65A83FA1E5AB9",
+      "bytes": 1327
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-limitation-new-first.log",
+      "before": null,
+      "after": "B280E0897EF88EC1FBDDC2B6FF8D1A062B051B36D77D5D8D02BA55A4614822D7",
+      "bytes": 10514
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-limitation-old-related.log",
+      "before": null,
+      "after": "1E9731669EFC635F25326A15EF212A4395F028F8012B3D05391843C3FE3B98B6",
+      "bytes": 112924
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-limitation-precheck.json",
+      "before": null,
+      "after": "CF2D259637BA53906E795927F29A16128EB1450C97E1E0D69416DBD5CE6D72CE",
+      "bytes": 10665
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-limitation-red.log",
+      "before": null,
+      "after": "BFD568AF670227C1B9131C5FE60BB49BCBAC89DE3413D548999B91170320AEF3",
+      "bytes": 2314
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-limitation-small.patch",
+      "before": null,
+      "after": "9E250798C0F2A965C9ECEB1AFB481C26804E7C088D10FCF486892A4563DB88C2",
+      "bytes": 11504
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-limitation-wv-green1.log",
+      "before": null,
+      "after": "23DDAC43464E70B0F2CBA69506CBCA376044D393E4D3DB1FC61A578DC26DBE09",
+      "bytes": 6124
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-merged-code-receipt.json",
+      "before": null,
+      "after": "86F2305D6DA5762C5C52F8B76093A96B4004F3B96EBD5469797910196A568442",
+      "bytes": 1396
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-new-boundary-final.log",
+      "before": null,
+      "after": "FC3B040CFF4C03116B9203C26F8613DC01B596C93B3C36E04C97CB9A3B6AE31F",
+      "bytes": 31348
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-new-boundary-first.log",
+      "before": null,
+      "after": "BB7836362D68CB6362C74C440316B33226A2BB27814F9CAB0F43C66391E21B8E",
+      "bytes": 33524
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-original-red.log",
+      "before": null,
+      "after": "A04F3887DBCFB87DA66C0C760E00AF55E56CC31BFB4B827F4A4D482F47CA066A",
+      "bytes": 11247
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-overlay-compat-index.json",
+      "before": null,
+      "after": "535B0EAB6E336B19B6168C82F63458DF5D3C301A1EF05CDB3E783560F801C491",
+      "bytes": 1260
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-overlay-compat.patch",
+      "before": null,
+      "after": "9622FBE6DC20D3DEA051DD6AD66718F9293150948D1CE3559CFE1B1E53591F40",
+      "bytes": 1606
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-overlay-green.log",
+      "before": null,
+      "after": "F34B9602537A707A1E54EB22C19AEF32368DF2D98672BF399ABC7A64869C29B5",
+      "bytes": 6841
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-overlay-merged-receipt.json",
+      "before": null,
+      "after": "D71EE452923EEE3EDB4DA4CE9DC75AAA4500777EE9359B12A188993694A2A447",
+      "bytes": 339
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-overlay-red.log",
+      "before": null,
+      "after": "27C854961D4D071CC4A96BFA3A58C57453B70838F69339D3F669DB31DD42514B",
+      "bytes": 31279
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/identity-overlay-related.log",
+      "before": null,
+      "after": "DA445082A3D6EEBCA8373C56195C9151B019155723E13E36BE8BF1585809D1D9",
+      "bytes": 126226
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/eval_completeness_aggregate.py",
+      "before": null,
+      "after": "85B040B611543B98C1584D3D3AE5603653E1A7DE2DB9E48EB3225A507373F101",
+      "bytes": 5268
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/eval_completeness_assess.py",
+      "before": null,
+      "after": "6A42F0B2706F362FE908769F58719F3BAB9A004526ABAF0FD6CC735A8AAC6547",
+      "bytes": 8997
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/eval_completeness_baseline.py",
+      "before": null,
+      "after": "77327F616AD4CB253979625BB010BBB80A3F0E688AFC03DDAF6FEB288E3ED59A",
+      "bytes": 14974
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/eval_completeness_budget.py",
+      "before": null,
+      "after": "7F28EAA1093E6694E6B4EE7F9492A915EF005C33E6A871A0C41CBAC259A1638A",
+      "bytes": 2572
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/eval_completeness_cases.py",
+      "before": null,
+      "after": "25B493401B2EC570ECB1259CADCAF5A333BF8F1F4499158A047D76655475746F",
+      "bytes": 2098
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/eval_completeness_fixtures.py",
+      "before": null,
+      "after": "BE72A423608046C2936D0693B2852763615E237F2FFE7B6BA758140FFCE5DAD5",
+      "bytes": 9047
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/eval_completeness_journey_capture.py",
+      "before": null,
+      "after": "481632EB69D172ED9C9543A377FE1177E48C9D1503F4E81E051824694E7CCAB8",
+      "bytes": 9221
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/eval_completeness_perf.py",
+      "before": null,
+      "after": "9408FE9073FDEF1447C677986667C2ECE2B1BCBF1716914B648F21D06FC2E6E1",
+      "bytes": 10394
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/eval_completeness_preview.py",
+      "before": null,
+      "after": "2D51ED860EDC9F815A90846B377798990A9FDAA44DFE3AC0D22F40052CB7A64A",
+      "bytes": 4070
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/eval_completeness_probes.py",
+      "before": null,
+      "after": "34403237D50CD54257C75368D5F96D1A48EE29F80C829CCEBF00BFD56E0C2121",
+      "bytes": 2012
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/eval_completeness_refits.py",
+      "before": null,
+      "after": "9D9AFE2E7845AFA59CD7BB250D765D198D4F302F61D0B865DE340182241616E0",
+      "bytes": 3800
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/eval_completeness_timeline.py",
+      "before": null,
+      "after": "00951A56085D7A193D643187C3CB0C8F48E727942FE16F8F77D1EC71221BB9B6",
+      "bytes": 889
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/sitecustomize.py",
+      "before": null,
+      "after": "AF03E0CAD43033720254E52C1F6E42AE738B722FB1FC7BF2309F40A065B33247",
+      "bytes": 683
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/static-assets.json",
+      "before": null,
+      "after": "3DBCEF14A2AAA21F7C1AD9E9DF030D6DAA501BB181027F4E37ECB830D9AADDA9",
+      "bytes": 7308
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/static-copy-validation.json",
+      "before": null,
+      "after": "41C9D2A7881FA96DA4643E5F22A0A673BFC352AF3DDDFFC16ABB22CDFE0AFE65",
+      "bytes": 341
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metric-tooling/tooling-copy-index.json",
+      "before": null,
+      "after": "AB092039197975E6B544E4154D6A26261BFFF131C9846FCE6D392838E63BC754",
+      "bytes": 4147
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-assessment.json",
+      "before": null,
+      "after": "B77668A28A5A768626FE8997EDE80D774D60BB106125DDB9A6F9C9C127520871",
+      "bytes": 612624
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-assessment.log",
+      "before": null,
+      "after": "93D49C297468C6C17B970B51A895CA99DA20A34EB5693D985170EFA28AF9F92B",
+      "bytes": 1302
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement.log",
+      "before": null,
+      "after": "22A2FFE5BC849D649AB3536F295654656915C12D1CC5D77FBB55736604886D36",
+      "bytes": 4490
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/environment.json",
+      "before": null,
+      "after": "7E51DC6AFA85590CEF6FE118E26E31937EF707E1908D5135CE3C480BF3B5E246",
+      "bytes": 636
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-centred-cap100-0.json",
+      "before": null,
+      "after": "E2E55C7F61E5D1E3599FF44D84975247620188F951D7B1172368A7EDBF15FA81",
+      "bytes": 20147
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-centred-cap100-1.json",
+      "before": null,
+      "after": "20064C19B5CA9F5F21F6AC595F7F06AD045ED56CF1E2C9B7DB216472680E57AB",
+      "bytes": 20353
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-centred-cap1050-0.json",
+      "before": null,
+      "after": "C8A879447C0BC9908596D05CA6BD9CC03730B72B43F95AC1A19C5401062706C9",
+      "bytes": 24143
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-centred-cap1050-1.json",
+      "before": null,
+      "after": "CA36C2AE3DCD0A1AD21132E057D7225EA0C42DB5E29A4CB88BC129834DF161F6",
+      "bytes": 24348
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-centred-cap170-0.json",
+      "before": null,
+      "after": "31E0C1EB4BCE8C67A64E2364A169435567A5C018B6E47A45F5A570DF14CD43C5",
+      "bytes": 20217
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-centred-cap170-1.json",
+      "before": null,
+      "after": "55A1BFCD3B357819AFD6A8513FF29D059A9D641B327D927501A1C1A0002D84D2",
+      "bytes": 20422
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-centred-cap275-0.json",
+      "before": null,
+      "after": "8A5B74A775F7514E4A9CE24222C27410AEC13213FE7180B06B82314BE7B27EDD",
+      "bytes": 20324
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-centred-cap275-1.json",
+      "before": null,
+      "after": "6236B1D054ACDF4EA18144F61D3B7BBBC89E781F006A1D448A5A3A405FAF7D78",
+      "bytes": 20529
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-centred-cap430-0.json",
+      "before": null,
+      "after": "1CE45170ABFB754A5A563255207EC0183A2E54BF958E55C99C5F33AC767D998B",
+      "bytes": 21251
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-centred-cap430-1.json",
+      "before": null,
+      "after": "0EA2655E9B4E3C222CDD2EBE80AA322E9B1347A27FD4171B674567F6421015EA",
+      "bytes": 21456
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-centred-cap700-0.json",
+      "before": null,
+      "after": "0101D94C42119F30E3BBF16055C5B5DC7D5962B4BD51CD10425E35234531656B",
+      "bytes": 22337
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-centred-cap700-1.json",
+      "before": null,
+      "after": "EE0719ED30274BA835BBBA133BA773D5FBBA80E9F2E87DEC1FDBF8BA1420F966",
+      "bytes": 22543
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-cap100-0.json",
+      "before": null,
+      "after": "BD838BA815176A0780E0DC6AFD31223156248FA2494B2AF0133969AD9F2E3BB4",
+      "bytes": 20143
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-cap100-1.json",
+      "before": null,
+      "after": "6D95CE737DC0F2CEAB71610A938195FAE4C3E91238C4E5E612B9284B8A2486D8",
+      "bytes": 20350
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-cap1050-0.json",
+      "before": null,
+      "after": "218498B2CF330FE57F6CDD074715C647D8F0F770B26BF2B0624E524F20163893",
+      "bytes": 23937
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-cap1050-1.json",
+      "before": null,
+      "after": "DC5EA45FF4A8E325693AB73795AF38D043A9AC247141E3BBB98395556DE820D6",
+      "bytes": 24143
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-cap170-0.json",
+      "before": null,
+      "after": "D55B0361D33860514B9C33A46BC0652C998D83E50FB305ED816B834F1BDCA284",
+      "bytes": 20214
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-cap170-1.json",
+      "before": null,
+      "after": "8FA8DFA4E66AAEE3025272B83E25F2CB769FC844B10EC3C0DA8B0C59D1600BCA",
+      "bytes": 20419
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-cap275-0.json",
+      "before": null,
+      "after": "EEFC8CE6125C4203350E55FF8C55723C2E99703C0961DAFAAE7C8F87FAA7BAEC",
+      "bytes": 20321
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-cap275-1.json",
+      "before": null,
+      "after": "BD21C5ADD4C99954418464C7B27FDFAE33703039D4E60CF372DCD28768EC9139",
+      "bytes": 20527
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-cap430-0.json",
+      "before": null,
+      "after": "B20F0F62B612F31A7103ABB61ABF5EA225A85A64BC40BAFFBC54E17E3BAF735D",
+      "bytes": 21766
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-cap430-1.json",
+      "before": null,
+      "after": "99E3A7717C22BB652143F8899AA43CF273D738A0CB8A5F4A2ECE1F2680444783",
+      "bytes": 21973
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-cap700-0.json",
+      "before": null,
+      "after": "8CDBA6C0201AE841BAF2AADF9AA72D66EBC69EA0A32FB9A7F4E728AEA78DDAD0",
+      "bytes": 22374
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-cap700-1.json",
+      "before": null,
+      "after": "D6597E3F706D3DA7C8A37E60ED7C63B56C7519E9399F6A6A9E4F77C9E839C965",
+      "bytes": 22581
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-large18-0.json",
+      "before": null,
+      "after": "70C24728DE93081E3BE4F114E3A6547EE7C94293F7845B56D30CBD8C0FC8D5A2",
+      "bytes": 29650
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-large18-1.json",
+      "before": null,
+      "after": "3F126FA4ABD6FA33A195830235C43D0DA811898749429BE2C2DB36BF5B555B6C",
+      "bytes": 29856
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-large40-0.json",
+      "before": null,
+      "after": "639DDA5C5F403D5944FE7A6E26442CB893E49B5BF55105D0872B9C77A0BCFCC9",
+      "bytes": 32466
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate1-full-large40-1.json",
+      "before": null,
+      "after": "B4714D1519A69D5271BB81679A9F8AAF2B0E34E585EB69B6BCF6C302C060B784",
+      "bytes": 32672
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-cap100-0.json",
+      "before": null,
+      "after": "271280752C1D6089D67476AAFC5B7994B299C43392D68E1E3712F6550303F6A8",
+      "bytes": 20143
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-cap100-1.json",
+      "before": null,
+      "after": "5FD607812C58CA60561B7BF8DAB95280D56558948CC1302B0B7477B7E9660588",
+      "bytes": 20350
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-cap1050-0.json",
+      "before": null,
+      "after": "2D26622C22356DCE9A7E466A29132374CF3E81F2EE275DF2B3B3DDDD0BE5A687",
+      "bytes": 23913
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-cap1050-1.json",
+      "before": null,
+      "after": "DFFE07579146D92E449A52DEB36DDD931AA3AB96C44E66B68FB210C354731677",
+      "bytes": 24119
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-cap170-0.json",
+      "before": null,
+      "after": "1A1140C57351FAA148FFC66CCF1B23B4C75238618434F21FD5F10ECAF4CC5B39",
+      "bytes": 20214
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-cap170-1.json",
+      "before": null,
+      "after": "6E22838455AFD93509E8FCAA7F76428F0B645578D3938E1E83F186990F58D0A7",
+      "bytes": 20419
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-cap275-0.json",
+      "before": null,
+      "after": "8168E8EE89C502AAB587D524FD819D091DB7145F8ED1C1F9D0B91D358C17D3BE",
+      "bytes": 20321
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-cap275-1.json",
+      "before": null,
+      "after": "3FD6A7F84EA904FE262009EAE34C3E027A4EAF9D49158D8C8A4F1C32FBED43D0",
+      "bytes": 20527
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-cap430-0.json",
+      "before": null,
+      "after": "6A0084C28705F8BD21EEE8D215427D770A95FC4D86D8C66C890ABDD3E2074220",
+      "bytes": 20475
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-cap430-1.json",
+      "before": null,
+      "after": "F846B3BEBE1DD4CEB867A093FEB6998D0BEEA25B3509088D11A34E32D304801A",
+      "bytes": 20682
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-cap700-0.json",
+      "before": null,
+      "after": "A202958BEE39D8ED16ED5D21109AE4F4FC8A02057138633A5DA7F1438DE210D5",
+      "bytes": 22096
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-cap700-1.json",
+      "before": null,
+      "after": "0069BD3EFFC1434B9B7A4DFC3E4CC59B0263010DAD1838D0E6DC13F1F751CB0A",
+      "bytes": 22302
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-large18-0.json",
+      "before": null,
+      "after": "4C0E416E76FF1E019CE52512693D90736740031DEE0720FA38792FBE4BADE23B",
+      "bytes": 88524
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-large18-1.json",
+      "before": null,
+      "after": "7F18DAE959121A9852A3B3B3ED9E8485856969C88CB8D5509F96E6C27520F466",
+      "bytes": 88730
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-large40-0.json",
+      "before": null,
+      "after": "B8665677B0181B079D2ABF5EC3DEBCA25FA7D89F294A5F33867AF4E7DF85954E",
+      "bytes": 99876
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-next-large40-1.json",
+      "before": null,
+      "after": "DECA763A4ED5A5BCD0D2210D64C633FACA71210FDCB6770A160D568E1D6EE38F",
+      "bytes": 100082
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-tail-cap100-0.json",
+      "before": null,
+      "after": "4FD1DDB32C187B6C40A6A9C537E1C4F6478785900AA1E3467CE4AF787BE391ED",
+      "bytes": 20143
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-tail-cap100-1.json",
+      "before": null,
+      "after": "87867E081F96374D172C62A496D226630109151683A4903C076923B701105A86",
+      "bytes": 20349
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-tail-cap1050-0.json",
+      "before": null,
+      "after": "538753D21930C798254AD85D9E56603552CE1CDC86433F1507F7C327F1024A15",
+      "bytes": 23909
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-tail-cap1050-1.json",
+      "before": null,
+      "after": "F2BF55405D246F095D83F142505B984C93E58103844506E5CC68D5E87AB16A4C",
+      "bytes": 24115
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-tail-cap170-0.json",
+      "before": null,
+      "after": "6CE7DFA970A2F9FB293A0B0CDA0B373AFA6DCCB1CFE2EADF007379C243FEEC9A",
+      "bytes": 20213
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-tail-cap170-1.json",
+      "before": null,
+      "after": "38838F9E46E77FC6CB5742CFD203E7D4F974F4497EF9B1E16734C9B511FFA31A",
+      "bytes": 20420
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-tail-cap275-0.json",
+      "before": null,
+      "after": "8CFFCC1CC47F424E7CED5061D399E969CC70297CDEA96B0F3BABE7C4D359BF41",
+      "bytes": 20320
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-tail-cap275-1.json",
+      "before": null,
+      "after": "CC8502C349A2FD9F3D0DA9682F461571A57C979C6BA31ABFD8128B9B7F2034BA",
+      "bytes": 20526
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-tail-cap430-0.json",
+      "before": null,
+      "after": "7F3338E7B1725709BC5228BAEB9F0D405CBDB0F00193930681839DAE1438A686",
+      "bytes": 21767
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-tail-cap430-1.json",
+      "before": null,
+      "after": "618C02B287A7FA15B37C39BE3941530EA5FAD5AB550C2151D34CA15ECCAECEE3",
+      "bytes": 21972
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-tail-cap700-0.json",
+      "before": null,
+      "after": "D4CD46F31B4E7B6289D141F209D2909E971F33FCF39CD3E5AC3B6552545D4EF4",
+      "bytes": 22035
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/gate2-tail-cap700-1.json",
+      "before": null,
+      "after": "5E10864E5FABBAC6CAEF5B4C21D1C540DD55114D72F4F7D94ED857B0A4CDAF56",
+      "bytes": 22242
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-cap100-0.json",
+      "before": null,
+      "after": "45BE246F6A5D4C0E366B5A8C77D70A65BB4F16A3FF0FE5CB0DF739A8D4A09524",
+      "bytes": 19825
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-cap100-1.json",
+      "before": null,
+      "after": "7BCD3563EB68C80D1F3567B49BFFEAA2DED787EFEE4A1675B65DDF3A2FA90054",
+      "bytes": 20030
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-cap1050-0.json",
+      "before": null,
+      "after": "8FEEC10F16CD31FF26F4E02FF4A700277C56E78A9B116BB9BEA77EF9065DA621",
+      "bytes": 23322
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-cap1050-1.json",
+      "before": null,
+      "after": "EE5F05D5EE50FC97A2D185661306611C3E083EE70216A44ACDB0D2895B8EB9BF",
+      "bytes": 23528
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-cap170-0.json",
+      "before": null,
+      "after": "25DD6D1DD640166557B1013074CB557A61C5A75DD8123A7400447974ABBE1EE6",
+      "bytes": 19895
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-cap170-1.json",
+      "before": null,
+      "after": "4E343CC91FB0749E63C3C29B8C3DC2A27B6E22937F80EDD748C9295F5CFBDA8F",
+      "bytes": 20101
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-cap275-0.json",
+      "before": null,
+      "after": "8C440B46805D29E4B2B4AA465CB7E56F8C79A67630E069E0922F7BC0BCD3257E",
+      "bytes": 19999
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-cap275-1.json",
+      "before": null,
+      "after": "92BACB1BE5085CB2CB28FD9152E41CB86F97254033291F5EA1DC0C4757E375B2",
+      "bytes": 20206
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-cap430-0.json",
+      "before": null,
+      "after": "FB02A29C0CCA54BE3CDA6536904A8DBEBE3B398D1889ACD46642E89376A0A861",
+      "bytes": 21178
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-cap430-1.json",
+      "before": null,
+      "after": "F158DFD9EC8BF3CE02F67B033BD9D1ECA19F7F471F1CE45C5F82992B5BA8405E",
+      "bytes": 21383
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-cap700-0.json",
+      "before": null,
+      "after": "3FE6EB633C14EC99FDF835AE0FE482680120494C943FFB16D97BEC495191CEEF",
+      "bytes": 21521
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-cap700-1.json",
+      "before": null,
+      "after": "EE5681E5543D33A5887DA79D07704EDFB8702AD0C1BB88C325368C9B2534F7D0",
+      "bytes": 21727
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-large18-0.json",
+      "before": null,
+      "after": "E42C6115A40E59B88FDDBC93CE4AB70FD5770CF5785145A7382E45BA10081170",
+      "bytes": 23756
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-large18-1.json",
+      "before": null,
+      "after": "9B3C1F09CC107C4D93CA4EAE3BBD8AED68F088E9BBC036515603703EBDB2734F",
+      "bytes": 23962
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-large40-0.json",
+      "before": null,
+      "after": "8A20E7CE292D8C1DC717F336E8205CE09A1720B516DBAB535AC49D45749473F7",
+      "bytes": 26572
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home1-vow-large40-1.json",
+      "before": null,
+      "after": "0B46F3F7A02F4AAA4F58E1D60211055B257CC742A1BC586D17259B6CBB1156F2",
+      "bytes": 26778
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home2-release-cap100-0.json",
+      "before": null,
+      "after": "E20D826BA1224007F086EC8CF6BE5892A14CF20ADBEAFA5CF20DC88BF358A242",
+      "bytes": 20012
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home2-release-cap100-1.json",
+      "before": null,
+      "after": "8B8F190D227E0B23930CFFEA6565DE39EB90C5F823355C47EF6669C77AF76DF1",
+      "bytes": 20217
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home2-release-cap1050-0.json",
+      "before": null,
+      "after": "E7C4620A66A5D79ADECBCCC07CAB0A4E036CE3B6FE37125FBF5C839DACC20881",
+      "bytes": 23510
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home2-release-cap1050-1.json",
+      "before": null,
+      "after": "AC3ED7A36D7F73B4806F69F0DC852D0A4EFB19DBDA693890106D089A17703E25",
+      "bytes": 23715
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home2-release-cap170-0.json",
+      "before": null,
+      "after": "74879F1E84301ED2B21F56638A5E5CD6E829B170655D74C70A54AB356CC65FE1",
+      "bytes": 20081
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home2-release-cap170-1.json",
+      "before": null,
+      "after": "94CBD73E334194B049B38444CB3B2056EE246FEC51B3AEEA4F0957E24CBC00AB",
+      "bytes": 20287
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home2-release-cap275-0.json",
+      "before": null,
+      "after": "BBC135DB6312458C19489C791167C2B8CE9996779333F9D0ED180FDAF6B8B2C0",
+      "bytes": 20187
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home2-release-cap275-1.json",
+      "before": null,
+      "after": "5A9F4FB389241E0632DE8BCEE254C9C41216EF58F8B3ADB6B0168E8732A60434",
+      "bytes": 20391
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home2-release-cap430-0.json",
+      "before": null,
+      "after": "A7B78DEECC39CC4D29F3DB1C49AE1A1BFF2FFA7DF5D66E43BE6BDE8D0B4F55A9",
+      "bytes": 21365
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home2-release-cap430-1.json",
+      "before": null,
+      "after": "8EBFA10941D57F0F95E9A5CA58913C50A0FF98BC8F432E5A64A09A75F1F59E83",
+      "bytes": 21570
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home2-release-cap700-0.json",
+      "before": null,
+      "after": "D72826F4F1E0AA5FC367660E7111A47F91E370D5AA01A25EC91655322E467CC3",
+      "bytes": 21706
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/home2-release-cap700-1.json",
+      "before": null,
+      "after": "8AD2C243A6917482823AA3308A2262681BD0C3EC3B778221CB75C665094DB09F",
+      "bytes": 21913
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public-supplement/summary.json",
+      "before": null,
+      "after": "3BBC7728A46A0D6A6EA9E1473C13B6134F0A6E785AF5AC85DACAE59DCA7CC7BA",
+      "bytes": 38581
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public.log",
+      "before": null,
+      "after": "ACC2964F65E32AE583D5E1F65AD3D839F78D7E8AC73E611FB5A696F5096843D6",
+      "bytes": 4223
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/environment.json",
+      "before": null,
+      "after": "7E51DC6AFA85590CEF6FE118E26E31937EF707E1908D5135CE3C480BF3B5E246",
+      "bytes": 636
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate1-centred-0.json",
+      "before": null,
+      "after": "658C192E50D8A3B738BDCB57FFBDB2220E074DE6C04392FEA956AE8FEC06ED58",
+      "bytes": 25592
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate1-centred-1.json",
+      "before": null,
+      "after": "D33612514C6FA40FBB11A775DF02E2CC2E370EAFB667C5D5DE12FEEBE3568CEB",
+      "bytes": 25799
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate1-full-0.json",
+      "before": null,
+      "after": "A607341753DB4ABE260C04C3AF64DD5930110756EC75D42E0061D22F288DC574",
+      "bytes": 30134
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate1-full-1.json",
+      "before": null,
+      "after": "E90BB80FD6CEB273FA6C85310151BE70939C13DE011CD3D388082DBC15A9B767",
+      "bytes": 30340
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate1-next-0.json",
+      "before": null,
+      "after": "E51D9F38370B02322BAD5E93979B78666070E341771933179EC9C20F36BAB1CA",
+      "bytes": 32722
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate1-next-1.json",
+      "before": null,
+      "after": "6B0155F094BC52DB20AE389CC3C82289CD5ABE64ADBAD31EE53326B7DE51C7FE",
+      "bytes": 32929
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate1-tail-0.json",
+      "before": null,
+      "after": "619F19F754F7BC7E802BF827C6F3E1B9CE41C85002AD22711819770B2039171D",
+      "bytes": 22238
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate1-tail-1.json",
+      "before": null,
+      "after": "EE6A9B2C75570C9B610321A1CA7B8C7B8E15486F807F833EA032D18217560FFA",
+      "bytes": 22444
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate1-tight-0.json",
+      "before": null,
+      "after": "EB6F444AB53FCF5D6441F297744B5DB5B7120E1DDE0B59B3E55592E49D6701F1",
+      "bytes": 22318
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate1-tight-1.json",
+      "before": null,
+      "after": "EFED5346B7905077BAAC20D01AC5DFCE3F42439EE6217EAD7F130E5DEEF7A338",
+      "bytes": 22524
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate1-unknown-0.json",
+      "before": null,
+      "after": "3E49320324384848DD873050E05947561A5D336536C041B3EA4D370AD3100A0F",
+      "bytes": 26682
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate1-unknown-1.json",
+      "before": null,
+      "after": "BC96719664A50C6735EE508F3A713BA9E35405DB31F6A6D3B42987DD817FAD4B",
+      "bytes": 26890
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate2-centred-0.json",
+      "before": null,
+      "after": "7D13A7F6D84C01B4B9039F2D6C1712BDB423B16462CBD27C7FDFBB0A1196FCFF",
+      "bytes": 25544
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate2-centred-1.json",
+      "before": null,
+      "after": "B8E04F116F8C00F9769CF62275229206EBFF48F6ECF8948DED36AED545B2EEC3",
+      "bytes": 25751
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate2-full-0.json",
+      "before": null,
+      "after": "7A6288D33F2DB0F33C4D4E158EDA1CF326A7D34F4CCD6F6FC75AB2CEFA8E44D1",
+      "bytes": 30147
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate2-full-1.json",
+      "before": null,
+      "after": "8663025DCAB38657A0FD5F697B6D01E9C8FB02E4DEB907906959255206E7075D",
+      "bytes": 30355
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate2-next-0.json",
+      "before": null,
+      "after": "5C5A6B58C368DA9DA8655A372267C9C71D1196A2183826E969F4D9D9402B5C60",
+      "bytes": 32801
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate2-next-1.json",
+      "before": null,
+      "after": "3056D29C04A8AAA7C75D7357C760564A61B160BCC9F739EA3372BEBA3250A40F",
+      "bytes": 33007
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate2-tail-0.json",
+      "before": null,
+      "after": "BA64608D6D4E0C62168AEAB9366209A3C4A84AFE519F20B878714E6ECDEF3AC6",
+      "bytes": 22179
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate2-tail-1.json",
+      "before": null,
+      "after": "0810CDF362D8E48758956C0105712E9BC0BA306A119DC2E34C2BDBAF408719E2",
+      "bytes": 22384
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate2-tight-0.json",
+      "before": null,
+      "after": "E27D915A5CA7764CCBE7235478F61A170F6A10EE7E16967606B25978F6064BC1",
+      "bytes": 22039
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate2-tight-1.json",
+      "before": null,
+      "after": "BA7494CD32B5F1C6DAF120FF6186A2710509BE0ABC84B4A8ED32B3EA97E07093",
+      "bytes": 22246
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate2-unknown-0.json",
+      "before": null,
+      "after": "5C64164236104A61C531686AB4A374C8A5F58CC34DD09371FB2349F57E83E730",
+      "bytes": 26761
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/gate2-unknown-1.json",
+      "before": null,
+      "after": "83D7A0561438D9722682F7DE832578EA12162A6C070287CCA2DB9CFA629A1757",
+      "bytes": 26967
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home1-deliberate-0.json",
+      "before": null,
+      "after": "797A63F071D3DBFF76C043A5DEBE7301AF1ABA37C6B94C31F0866C03935DDA79",
+      "bytes": 26963
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home1-deliberate-1.json",
+      "before": null,
+      "after": "625B5DF20237D7C2994700FC0B040AA686D4D54C6FEA35E0C289C87D41555318",
+      "bytes": 27168
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home1-no_anchor-0.json",
+      "before": null,
+      "after": "A69165780654A658F61630A82DE0DB06F9971255B9DB7085E048210257B4D4F1",
+      "bytes": 21241
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home1-no_anchor-1.json",
+      "before": null,
+      "after": "E7F82AB39372DDBD36DBE386BF2EE75EE6E5ACA3F815EE3DA9C14B1B85F631DB",
+      "bytes": 21448
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home1-release-0.json",
+      "before": null,
+      "after": "02D08BD8A04AA5C7B5E8D765698FF2A17046805BD30F4E06692D2F5CFBF89440",
+      "bytes": 28882
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home1-release-1.json",
+      "before": null,
+      "after": "E6A74E7E51363964B2C0EDEA0AD05D4F4A41F34D416DB2B276FA25C856EA9D3A",
+      "bytes": 29088
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home1-rumor-0.json",
+      "before": null,
+      "after": "DBDF51CED61CF337BDED7BD06CEE6754647EEC55907E82200401EA7BE3732FB0",
+      "bytes": 28476
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home1-rumor-1.json",
+      "before": null,
+      "after": "B8F1CFDEE2B2C4526E057874FD1B0AC01E2277796C61852BAEFCEBAF7886F44E",
+      "bytes": 28684
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home1-summary_ledger-0.json",
+      "before": null,
+      "after": "2F51CC33FCF5FF2FD16141554A2005241334F085E32BC6B17A166C084633AFC0",
+      "bytes": 28404
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home1-summary_ledger-1.json",
+      "before": null,
+      "after": "F83B0DD09581A21BB49BA29176A9530A4AE93FD28B38DEED2001EE69D2A2DBAC",
+      "bytes": 28609
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home1-vow-0.json",
+      "before": null,
+      "after": "107545D262E8C35E2C8BAF3B005C2B98AAF80310478E95C3661A4EC9C5BC2FB7",
+      "bytes": 26919
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home1-vow-1.json",
+      "before": null,
+      "after": "21FDC5694FA072D6ECF4844C3B47C7536497B1AFD131AFFE755C633BEC0000AF",
+      "bytes": 27125
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home2-deliberate-0.json",
+      "before": null,
+      "after": "9A6E6568E48DE64F1D537990208FF88D6476411E34DD6B43D292D41BB77ED4ED",
+      "bytes": 27029
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home2-deliberate-1.json",
+      "before": null,
+      "after": "C369349A6CDE6CCEA5DAA9D627FEF292310CA8F71F215ACA74AC683268ADACC0",
+      "bytes": 27235
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home2-no_anchor-0.json",
+      "before": null,
+      "after": "94697AF108E6B6A33FB78849317630E4921974046044CADABEDBE737717FB962",
+      "bytes": 21241
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home2-no_anchor-1.json",
+      "before": null,
+      "after": "7B75172746C5367C7A231A577D3BE1BF12360405AA4C0EF3804AC75CA15B25FE",
+      "bytes": 21448
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home2-release-0.json",
+      "before": null,
+      "after": "083C8D0B2FCDBA0D35FB158B204172154270FDD04C8125F130B5D999E9FC6AA5",
+      "bytes": 28949
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home2-release-1.json",
+      "before": null,
+      "after": "0B93F721D51AFFD2986D9623C1143738EA8EFF536C403F2A6F606888FAA02D1F",
+      "bytes": 29154
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home2-rumor-0.json",
+      "before": null,
+      "after": "C5441468F22F7F52C6A7FAF9DE639F0791361015701C1E11F08D4CA22C3949B4",
+      "bytes": 28544
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home2-rumor-1.json",
+      "before": null,
+      "after": "246BC4E1D3C6DA39933B56682B07B54168FB56296C94E7B891CB384774739E21",
+      "bytes": 28750
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home2-summary_ledger-0.json",
+      "before": null,
+      "after": "501071ED7ECBF7EE8E93318AFD1D7D305C1FADED0E48D1BD408E0FFC6E99A47D",
+      "bytes": 28469
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home2-summary_ledger-1.json",
+      "before": null,
+      "after": "8D43701A3E4418F637530DBC36C9E0F7749261D51B045D07E721B4F340DFCE43",
+      "bytes": 28676
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home2-vow-0.json",
+      "before": null,
+      "after": "D62E88B47D3301410C21FB3C7F7D881E3A812D12AE612B8E1D297B51F84F19C9",
+      "bytes": 26986
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/home2-vow-1.json",
+      "before": null,
+      "after": "5C96266FBAA98F43D1C2F73C50895A9FC83B8868D180B1AB0D43A54A54AFE391",
+      "bytes": 27192
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter1-due-0.json",
+      "before": null,
+      "after": "7C4DDEEEA6FEF09564D5750DD2D2074FEE6B047C08FE599C43D6BB295BEF9976",
+      "bytes": 22953
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter1-due-1.json",
+      "before": null,
+      "after": "C834F3F041C339938DFE94878AB5088E6C50031450AA459B666ECA940B160BEB",
+      "bytes": 23159
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter1-open-0.json",
+      "before": null,
+      "after": "75F3133F3AE254F2A6A5960DF6FF4127C28ED3EFC0275636144FAE2E0FB2C925",
+      "bytes": 23398
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter1-open-1.json",
+      "before": null,
+      "after": "07605F1D03CD911A20A340FD7742099BCA22B06DEE5EFC798CE557BF26BC149A",
+      "bytes": 23603
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter1-other_branch-0.json",
+      "before": null,
+      "after": "E8AE3CCE536CA48701255C6AF1C4BB52D1ED4F3984D2C17FEC3C010930836563",
+      "bytes": 22892
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter1-other_branch-1.json",
+      "before": null,
+      "after": "CDEF2A87913A55685DD695B9510DB321B26C1B882D6171525F272868A66603CA",
+      "bytes": 23097
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter1-recovered-0.json",
+      "before": null,
+      "after": "B6AB6E0FDAB1956BBD1C03985FE1E320A9CD83155BBA633FB3936DB5BE86493D",
+      "bytes": 22888
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter1-recovered-1.json",
+      "before": null,
+      "after": "3FDAB47038A22F3097F7DD24C6DEE030F6F56D6AC4F98063959E1212509A0C8A",
+      "bytes": 23094
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter1-veto-0.json",
+      "before": null,
+      "after": "F1375AA41A72078102DC4AF72DA65B10697F20BB535481C173E92BE04C27ED31",
+      "bytes": 23336
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter1-veto-1.json",
+      "before": null,
+      "after": "9EFCA1F49ACE9B4EF0DAA905A166CF2103E449D3D7AD8F679184E8EFBCF19F59",
+      "bytes": 23543
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter2-due-0.json",
+      "before": null,
+      "after": "E8CCFC5A710549D2735B38DD99EE79C6F089A6349CB3273DAF17A7461B8D7223",
+      "bytes": 22954
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter2-due-1.json",
+      "before": null,
+      "after": "2DFBF27BD395A8FDFDB712DB68951C929D7FB9A632E0076192A4505CDE28BE99",
+      "bytes": 23159
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter2-open-0.json",
+      "before": null,
+      "after": "981B6C60CD1951F3183706A1EDFFAA6F2B2E661CCE34125E4D9D87B2586E3D96",
+      "bytes": 23398
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter2-open-1.json",
+      "before": null,
+      "after": "6A737BBD20AB417D06275A482CB1F8266DA81DF47F3711F7234D3B6960C89431",
+      "bytes": 23604
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter2-other_branch-0.json",
+      "before": null,
+      "after": "E54F634F85A3D8ABC2BA7E14420993453B3A14D57480158947A1D7AD3F1955D7",
+      "bytes": 22892
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter2-other_branch-1.json",
+      "before": null,
+      "after": "9A452132185A317549C4D2C0C7AD2F491DD6601C5C8F71AF1533BA7DCB228388",
+      "bytes": 23098
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter2-recovered-0.json",
+      "before": null,
+      "after": "3970758AF717DEF36F44BB9698B94699C5C6D806436B9EA92041BF0D2B651487",
+      "bytes": 22888
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter2-recovered-1.json",
+      "before": null,
+      "after": "8C8ADEF20861FED16B5E76ACEF3011251FCCC199CD1B8D8C720F979E0A0DFD42",
+      "bytes": 23095
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter2-veto-0.json",
+      "before": null,
+      "after": "0467324A21FB5D7A96628879E7D9DC97650374B9E0E1DE5F9AD5802604A0F3AF",
+      "bytes": 23336
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/letter2-veto-1.json",
+      "before": null,
+      "after": "0E101971D239E36F0B16A6CE0EF64AEB74BE57505013E0279495B67B9634F8CD",
+      "bytes": 23543
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/review-many-records-0.json",
+      "before": null,
+      "after": "8051CC2575F2A5EAAF469D0580FE46C39F374561704983143CC1BC55C3FBCBA4",
+      "bytes": 189375
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/review-many-records-1.json",
+      "before": null,
+      "after": "1CD97F13122690E1A4D627D4EFA96FDC508F2BE43CD63153BAD99C79B09C4306",
+      "bytes": 189580
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/summary.json",
+      "before": null,
+      "after": "10820FE277933A3E716E34D124D49A376557F977872EC954904423C42531D035",
+      "bytes": 39756
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-borrow-0.json",
+      "before": null,
+      "after": "997B069C4FDAAD16C1530FBFE7B55FB4F7FC3132EDFB90D7CD2C5C1DB4AC2629",
+      "bytes": 21565
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-borrow-1.json",
+      "before": null,
+      "after": "6675B234B1A41A510D9F78E17A2E696548163754A878A5A8837C796476D424E2",
+      "bytes": 21771
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-direct-0.json",
+      "before": null,
+      "after": "610B0575F8FDEEAA771DED7FE7267705C89305D9550C49FB27686A7783928334",
+      "bytes": 27175
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-direct-1.json",
+      "before": null,
+      "after": "70340AE7055062B9DFAD4160E6B8F83EF391E65935659DD570BA9EE26AB5B45E",
+      "bytes": 27381
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-draft_only-0.json",
+      "before": null,
+      "after": "47D33B8C22BB29A72EEC6132CA51B44BB2C8759FBDEBEC4D1CFDE3DEB65BD211",
+      "bytes": 21594
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-draft_only-1.json",
+      "before": null,
+      "after": "F484D9CF4C909A7C73870AEB277433025656336B5C150CFB8CA5469F85844C22",
+      "bytes": 21799
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-memory-0.json",
+      "before": null,
+      "after": "68EA89DCCB5BD64E4FCE81C892B8C7988C2D43A3AA5A30E1F088B887335256B1",
+      "bytes": 21574
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-memory-1.json",
+      "before": null,
+      "after": "9F75E341B3FF19DB4C222AF7CEC3756115BB0678BD819A5D94DB362B9CC986EB",
+      "bytes": 21780
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-other-0.json",
+      "before": null,
+      "after": "8C439173F33A7D6307D7E3957D143CB61B318D1712489EA434F1FF36CB2ADB59",
+      "bytes": 21483
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-other-1.json",
+      "before": null,
+      "after": "AC74A0C8AD202228D930B6B35FC3750AFD5A910115D6C546EDB074B7BAA8A61B",
+      "bytes": 21689
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-planned-0.json",
+      "before": null,
+      "after": "10946EF012657115A828459B1CFE85A36C06E1A8518982E3707C9237C4CC0F05",
+      "bytes": 21476
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-planned-1.json",
+      "before": null,
+      "after": "07867E08944CA4A4C57C2336B318911D069A32704A9084C25A0A81C1B9435795",
+      "bytes": 21682
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-returned-0.json",
+      "before": null,
+      "after": "6EAA243E62F35F938D36F14A2ADD0FA41F1A3C601335F97DDB4DE59D81436C6A",
+      "bytes": 21707
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch1-returned-1.json",
+      "before": null,
+      "after": "666FF847C5DDF7573A7591FB28870D57AABE857799808A5ADCC6F99D9E9E4517",
+      "bytes": 21913
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-borrow-0.json",
+      "before": null,
+      "after": "B69C70B540FBF7B329BEE2913BF713B2F3BBE1789BD87D41ABC82B74B3947B38",
+      "bytes": 21574
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-borrow-1.json",
+      "before": null,
+      "after": "9A8F5816FB81E8EAA169D2A058635B021B2077AEB5F4D5886106AE4286257061",
+      "bytes": 21779
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-direct-0.json",
+      "before": null,
+      "after": "37166A8059998EB945EF9425EB3550C1B1D80377C31C8F4266E359AB2AB9BDDB",
+      "bytes": 27184
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-direct-1.json",
+      "before": null,
+      "after": "55B087E9751FE4BD0F5171B890AB415B8D9328CE6FD0A13A18FD4654447C6AC5",
+      "bytes": 27390
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-draft_only-0.json",
+      "before": null,
+      "after": "AF418D49DCE3F2C2D6C3A4F8C45A26D02FA656F746F01836387479B8FA7F5FBD",
+      "bytes": 21596
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-draft_only-1.json",
+      "before": null,
+      "after": "884B944A874DA98B9B6663555F081F4A7274046AC07CCCE5116FAF1B03E827EB",
+      "bytes": 21802
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-memory-0.json",
+      "before": null,
+      "after": "D0CD05B46CD9551C4DE0BA34C93A7E60CBA3E11AE63AB2895DBA01738EF89DA9",
+      "bytes": 21573
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-memory-1.json",
+      "before": null,
+      "after": "45A35C29E296048C20B5DA01DE8DB7FF986E8E0C7967B1C1EC000861CC53CBB4",
+      "bytes": 21780
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-other-0.json",
+      "before": null,
+      "after": "F803267F56A4CC18DD0B3B1C20DB144FFEAF0633F4B6F246B98FCA02A29B429A",
+      "bytes": 21483
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-other-1.json",
+      "before": null,
+      "after": "DA617D06FBE1358682F1E7A063658A5D8D89D6C1C64A8CB277063E8437F5B2C3",
+      "bytes": 21688
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-planned-0.json",
+      "before": null,
+      "after": "C07B13A33AD2949373911216841B0A44C79FA0DEC0763EABFD3D286003ED85B6",
+      "bytes": 21475
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-planned-1.json",
+      "before": null,
+      "after": "06F63E2A9D12F9884DA670DC48266287EC4EBD49EE95A8FACEFE1C6A768B5642",
+      "bytes": 21681
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-returned-0.json",
+      "before": null,
+      "after": "BFA66F78A3C9909472E039B258B47F3BB04995F4AB901D8431B733756BD40C47",
+      "bytes": 21713
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-public/watch2-returned-1.json",
+      "before": null,
+      "after": "68568C27E12473578E0A66E393AC3CA420236E32E4685EFB4892849CF7CEA7DF",
+      "bytes": 21918
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-timeline.log",
+      "before": null,
+      "after": "E871B6D402511BBA611608304B968EA526542723AD5FF072492326F520222C45",
+      "bytes": 436
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-timeline/environment.json",
+      "before": null,
+      "after": "7E51DC6AFA85590CEF6FE118E26E31937EF707E1908D5135CE3C480BF3B5E246",
+      "bytes": 636
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-timeline/letter1-recovered-valid-timeline-0.json",
+      "before": null,
+      "after": "37980BC6E618716066465809E48890062EDA159F84E5CA7ED9093DC566BF0444",
+      "bytes": 22904
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-timeline/letter1-recovered-valid-timeline-1.json",
+      "before": null,
+      "after": "58B12B498305DC286A9430F87DA8CA624457640F136E34DFB2A5007C70502F37",
+      "bytes": 23109
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-timeline/letter2-recovered-valid-timeline-0.json",
+      "before": null,
+      "after": "F41993E1BD5D60E7F6E39F8F3EEC5478D8065BB62E423908E553D013EB73303A",
+      "bytes": 22904
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-timeline/letter2-recovered-valid-timeline-1.json",
+      "before": null,
+      "after": "4C214821A0EFE02271C6A14FADDCBCB25AF21BF05ACD1DDDEA494E9973235BB0",
+      "bytes": 23109
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-off-completeness-timeline/summary.json",
+      "before": null,
+      "after": "1B82085356EA051B776784BAC6702716D1A6F00B138A76D7DEEAFD6358245842",
+      "bytes": 1455
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement.log",
+      "before": null,
+      "after": "B658051B7088EC82C713DB3794AB80CBBD99A71F36333EA6FA36CD2FCE990375",
+      "bytes": 4400
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/environment.json",
+      "before": null,
+      "after": "757D391BBA8A0F13125C83CAF7D4FC15D2873E000C69C47F78448B62A5D29054",
+      "bytes": 635
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-centred-cap100-0.json",
+      "before": null,
+      "after": "9781061EF58891716518E9620337C937966BB4F8AAB426848E31E9DF3AC39565",
+      "bytes": 17132
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-centred-cap100-1.json",
+      "before": null,
+      "after": "2F6FA546AC0C8804C4A8BBD3CE4F036EBE696AA353F608B68AD9E7966D99F944",
+      "bytes": 17338
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-centred-cap1050-0.json",
+      "before": null,
+      "after": "ECE1AC7B6CF1BD3B9735A07E9E7D8362367A9D8482852B53E91A0EDE267FC27A",
+      "bytes": 20818
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-centred-cap1050-1.json",
+      "before": null,
+      "after": "7D4B70F516FF7A8E2FC7A147B4F1DEA119E2B3099E635A8F477E3AF7C41C7AFA",
+      "bytes": 21024
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-centred-cap170-0.json",
+      "before": null,
+      "after": "4B10FC96BA31570370447EB83649D3D7B15898015DEC0E672319EF2B39DFE37D",
+      "bytes": 18147
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-centred-cap170-1.json",
+      "before": null,
+      "after": "8F1990BD81A46F5A8E10DF22F8D9674A5CC28823F879AF8866569E10D806DFA9",
+      "bytes": 18353
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-centred-cap275-0.json",
+      "before": null,
+      "after": "A3803FD40A9CE37F881979329CD29EA9B115D46F65264EF7162A7EF747B546F5",
+      "bytes": 18572
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-centred-cap275-1.json",
+      "before": null,
+      "after": "D62E33C214176DDCA2BB8856E2B0B309AAA4962649B845DF17D623631D71A212",
+      "bytes": 18780
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-centred-cap430-0.json",
+      "before": null,
+      "after": "4FF9E58253A94FC9486D03CC2A070A7E51F2698A19CB1A53CDC8A85A31A487B6",
+      "bytes": 19259
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-centred-cap430-1.json",
+      "before": null,
+      "after": "826E081BCF9B9C9854ADB72754E27BFCD4BFBD3063C5BB8BBCECB06F90EC3BD2",
+      "bytes": 19465
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-centred-cap700-0.json",
+      "before": null,
+      "after": "6B70004BD2BA35AA7E827758C2F0C86EC4B8AD8BE919386145D9147AE437CC95",
+      "bytes": 19755
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-centred-cap700-1.json",
+      "before": null,
+      "after": "71CA74BEC7852F1E58C3C7F810EFD630AB2ACAB9F853B07DEEA0D9B0E2FBB80D",
+      "bytes": 19962
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-cap100-0.json",
+      "before": null,
+      "after": "389DA4E434B67D567A4BBC0E95D8D40E457A07FCF51C65471519330803CFAF37",
+      "bytes": 17105
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-cap100-1.json",
+      "before": null,
+      "after": "484CECBCE89CE747C4F11D55C19C50FDC6D8E15C13F85BAF3F9E2A06A445173D",
+      "bytes": 17311
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-cap1050-0.json",
+      "before": null,
+      "after": "07923AAEE2CF1D65EC4C7ABA3B28E60ACACCE7229F6B662814B81679AABEC453",
+      "bytes": 20611
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-cap1050-1.json",
+      "before": null,
+      "after": "6616524A3AE699298F00693B460FF0B794421861342171D20C1C4752C8244434",
+      "bytes": 20818
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-cap170-0.json",
+      "before": null,
+      "after": "A86989CB6F544B12BD2546E0F95F3F344437A9D981552830EE982109DF8C6311",
+      "bytes": 18148
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-cap170-1.json",
+      "before": null,
+      "after": "AFC7AF7A97D4C47F57A7D888FD57C7F7A13A7CC92FCB8085BAA7B69F3E001F04",
+      "bytes": 18353
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-cap275-0.json",
+      "before": null,
+      "after": "AC8D57A404923898338725EC081105C775ACC927CD8BD008691DF58DFB059D26",
+      "bytes": 18574
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-cap275-1.json",
+      "before": null,
+      "after": "6A0FCAF652B1B5ACBA302FA00280444A7B3EEC167647FB930F0F88E74EBB49C2",
+      "bytes": 18778
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-cap430-0.json",
+      "before": null,
+      "after": "F67B1E2B6520A027F3F68789D410DEE842A644641E8491981E9A48AD58BEA4DD",
+      "bytes": 18725
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-cap430-1.json",
+      "before": null,
+      "after": "F8B9745DE55B4B99725A8E988D167F6669FFE99F509D076E1862A744C4701889",
+      "bytes": 18930
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-cap700-0.json",
+      "before": null,
+      "after": "E5A0241D2D5FC41DA97B2C35D140B9AEFEEA4006B1F42CB15CA835337BC79128",
+      "bytes": 19769
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-cap700-1.json",
+      "before": null,
+      "after": "C6E779E167C84DDCEB45960B41BF3CFA443F1C9D90DC69CAB9ED19A4A17F08C2",
+      "bytes": 19975
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-large18-0.json",
+      "before": null,
+      "after": "05BEF4897193BDEA0CDADC5D6DCBF126CB5745B19F93EE5E20E1F361F6D90EFF",
+      "bytes": 26310
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-large18-1.json",
+      "before": null,
+      "after": "20EC98DF5DBC75F45417CF68FA536263E430190C6BCD3CD387EC549AE1893911",
+      "bytes": 26517
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-large40-0.json",
+      "before": null,
+      "after": "C9EE5F054B33D7548D7C5E26708FF028F1A269E595775F0B144EF28F27A7F04A",
+      "bytes": 29127
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate1-full-large40-1.json",
+      "before": null,
+      "after": "B52B36A9F1A6EA33715996AF4B2C0A0BC91CD1FFAE382B95841E928EFD57CCFD",
+      "bytes": 29333
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-cap100-0.json",
+      "before": null,
+      "after": "40D83C9AE0ACE99EBE1BCA24429B717248DF2DCC63771464FE7AAC05DBBE9128",
+      "bytes": 17101
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-cap100-1.json",
+      "before": null,
+      "after": "E58ABCE034B6031C09B5220539AAAA0104549F8BE76E49822EC2B914456F559A",
+      "bytes": 17308
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-cap1050-0.json",
+      "before": null,
+      "after": "3B5F60B0D261793826A1CDEB1CA9CA36C0687768FC8357F5E3CDD9A08BE2E1A3",
+      "bytes": 20589
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-cap1050-1.json",
+      "before": null,
+      "after": "79DDF93591C4576A3BC4B28B50A650BAC4B8F8E7922772BFF3D289E53D82466A",
+      "bytes": 20794
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-cap170-0.json",
+      "before": null,
+      "after": "6E1DE765C47F978DA58B280DE44E933E519DA9DA0B149CA19407608A91EBB59A",
+      "bytes": 18138
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-cap170-1.json",
+      "before": null,
+      "after": "3D1A700E8AC99C00D6BDA42E009FF4DB2387301E4E756FD4A20DD6D8D65F8777",
+      "bytes": 18344
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-cap275-0.json",
+      "before": null,
+      "after": "AFF91C05F681FB1698954E34213CEECE215C82B914691AF538192604A44535FD",
+      "bytes": 18552
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-cap275-1.json",
+      "before": null,
+      "after": "629C2A937B167FABD7EB74829DB938F8EDC2B39BF2D039E06670F34B33E5801F",
+      "bytes": 18757
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-cap430-0.json",
+      "before": null,
+      "after": "0C5EE651AADB43AFEF9FD0F6591CA6F2F5E6E99FFE740E2BBF984594C1666DEF",
+      "bytes": 18704
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-cap430-1.json",
+      "before": null,
+      "after": "1809128640D92005208A50CFCDE26140832994B4FB52B8E4A03101B1F6F7474B",
+      "bytes": 18910
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-cap700-0.json",
+      "before": null,
+      "after": "97D81821A9D78F86755AC8AEE13B28BA992F984A2813A527CDFD48A55AA15E47",
+      "bytes": 19530
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-cap700-1.json",
+      "before": null,
+      "after": "C1FA1E462EAF35A1F3FE15EA330BB7E77F6F37CEA4AB85BF132EA205AD4621CB",
+      "bytes": 19736
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-large18-0.json",
+      "before": null,
+      "after": "48A1E09F87E2091434834D1892C0E41A23F73619C756EC548EEF66B7ED769B28",
+      "bytes": 85185
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-large18-1.json",
+      "before": null,
+      "after": "E51BEB55E9F23A8E8AF898B06A2738815EE8DC5581189778AB5D632285AB325C",
+      "bytes": 85391
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-large40-0.json",
+      "before": null,
+      "after": "1FC943D2E811801761042F8826D11EAB57670BCFDD4051304BC08C814E26C864",
+      "bytes": 96537
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-next-large40-1.json",
+      "before": null,
+      "after": "A12143073B6D221DE7CB475F56F9933A97D9A2B2932423B64804846F0EC20952",
+      "bytes": 96744
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-tail-cap100-0.json",
+      "before": null,
+      "after": "774CD07AB2045A120C78376F7CDC61D0D30F0956F26403F55A20454CF67A7BFB",
+      "bytes": 17149
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-tail-cap100-1.json",
+      "before": null,
+      "after": "285B9D374ED8938CB4572B2DCA9DDB871F7A24B113310FB32043B80B1D624223",
+      "bytes": 17355
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-tail-cap1050-0.json",
+      "before": null,
+      "after": "BDC3459F57128DDCB15BE83C77207E1900055AA2695E3EBE374D9CA1C1BA659F",
+      "bytes": 20583
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-tail-cap1050-1.json",
+      "before": null,
+      "after": "AEE7F0772C7ADA4006A4550E03662C93B8B31A291DAD29C71F3BECDB60BEECAE",
+      "bytes": 20790
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-tail-cap170-0.json",
+      "before": null,
+      "after": "FDC961A636426C5B5AEE29180E06A6BC21680A90EF614095E12A0371FF7A4733",
+      "bytes": 18141
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-tail-cap170-1.json",
+      "before": null,
+      "after": "37CC9E12391A9D3726CED82CF3D134A58EE49721DE1BF8FD08EFF63D3AFD81E9",
+      "bytes": 18347
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-tail-cap275-0.json",
+      "before": null,
+      "after": "EB8325E1D3F3C83CFEB42E2D637D83ECD3E1E7BCEB12189969F54A0DBFD4A3C0",
+      "bytes": 18555
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-tail-cap275-1.json",
+      "before": null,
+      "after": "AC63D96E36EA0EB87DA3C9307ABDF3903CA03A40D26CA83819469B7FB47A17A0",
+      "bytes": 18761
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-tail-cap430-0.json",
+      "before": null,
+      "after": "07D6F9F648B48564311ECD6F1C8CBA97DC268D66A97AB6E0B60BF654CDFEE098",
+      "bytes": 18707
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-tail-cap430-1.json",
+      "before": null,
+      "after": "CB1FBDF4FFBCE49F4BF4F65D07D0EE3C29A6343BA77869C0E0EAA8A9C9A251DB",
+      "bytes": 18914
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-tail-cap700-0.json",
+      "before": null,
+      "after": "AEE40373184593D827B57703F89ADF59482B9A4E75E9EA47B49B7DE302300CB5",
+      "bytes": 19473
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/gate2-tail-cap700-1.json",
+      "before": null,
+      "after": "D3AA99E60402D310026DB1A135DEA5459439FF176228590104914702DE2ED398",
+      "bytes": 19679
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-cap100-0.json",
+      "before": null,
+      "after": "36A5B28C617A4DE3CCFF184FBFB2BD03CDD28E97CAEC0884439AE917A7E661B7",
+      "bytes": 17110
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-cap100-1.json",
+      "before": null,
+      "after": "5079B124544FEB9CD69AE880EBC38CD82DBF7C7A8195B7C9BCD8106710ED84E0",
+      "bytes": 17315
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-cap1050-0.json",
+      "before": null,
+      "after": "18D552D38222ACBDE890B6B7F28DEA71A2902EC7985D44204E95D67F4D8F7CB5",
+      "bytes": 20031
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-cap1050-1.json",
+      "before": null,
+      "after": "9A49734E63819A52E9D0894AE01235BF8857AB708CF053D8AFF3847C609A5973",
+      "bytes": 20237
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-cap170-0.json",
+      "before": null,
+      "after": "22D7A9EDD9DC7F3404DBCB36C7D700E70816D6AC8989747C5C809937BF250C81",
+      "bytes": 17410
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-cap170-1.json",
+      "before": null,
+      "after": "821B3E0749B6F2EB4C84139206EAA6EE66FCCAC5C0B2DBE9DE841A7527323BC0",
+      "bytes": 17616
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-cap275-0.json",
+      "before": null,
+      "after": "E6D7D611CE27984521035E75919B58EBF72D7BB9233DA2C1BBF7A56FD4F3F5BF",
+      "bytes": 17991
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-cap275-1.json",
+      "before": null,
+      "after": "7325C9584B506395588692EF687F25E055D05539ECC9A74D8ADFE79C99463BCA",
+      "bytes": 18198
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-cap430-0.json",
+      "before": null,
+      "after": "CF8DA55306879AC2C1A6A057F4B02D1421D53B5A67960B862580D056B95CE519",
+      "bytes": 18147
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-cap430-1.json",
+      "before": null,
+      "after": "87D531DC522384BA21CAD139B3DC2C1731B79A600E67673C5B299F4A6D3F3865",
+      "bytes": 18353
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-cap700-0.json",
+      "before": null,
+      "after": "47F9F49D13B652848F5BB9D9472971A09BA314CCB053ECAAACCA52059D2F23AF",
+      "bytes": 18976
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-cap700-1.json",
+      "before": null,
+      "after": "A12115259E959B7B93C0F1DFFCB0F204D2A20C1681E0E733BF09DFBF7D1147D9",
+      "bytes": 19180
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-large18-0.json",
+      "before": null,
+      "after": "0719B00F679D3C5F7A0494C0DD6AF59D9709F08CBC520F4F20034D13532EAA6F",
+      "bytes": 21745
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-large18-1.json",
+      "before": null,
+      "after": "D66806EB3A6A845641CBD6B9DCE36A19EE12D34C936B34217BF4BA15E39469DD",
+      "bytes": 21951
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-large40-0.json",
+      "before": null,
+      "after": "46DD219017705C592620B5BB9E3102899A375E62CED21B57DD52A9E8FABEF564",
+      "bytes": 24561
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home1-vow-large40-1.json",
+      "before": null,
+      "after": "0373385E59E1D741903F2E8FDE677FC842125C5C443E8A82DFD4200DD2E086AB",
+      "bytes": 24767
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home2-release-cap100-0.json",
+      "before": null,
+      "after": "A657E68669C5BFC94A59DC39C25BD019AE528741410084A0AF42146FA70B537F",
+      "bytes": 17068
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home2-release-cap100-1.json",
+      "before": null,
+      "after": "44469AFCB5289FE4E4D004600D7D9E60CF3BA4409AAAA48C736D7ED403D764F6",
+      "bytes": 17274
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home2-release-cap1050-0.json",
+      "before": null,
+      "after": "F323A623A70FDE0092E502642669C6BF78C54A1A8468AEEABA40986A4F11549A",
+      "bytes": 20969
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home2-release-cap1050-1.json",
+      "before": null,
+      "after": "9AF07607F110BB636A3DC826B425F7778ADC1E27B835F929D9B1FBB5CA64B9AB",
+      "bytes": 21176
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home2-release-cap170-0.json",
+      "before": null,
+      "after": "8AD7E664E569543746348ECE666DF5235719FFCA1805CFE6D9C33FE7859EB40E",
+      "bytes": 17616
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home2-release-cap170-1.json",
+      "before": null,
+      "after": "E6982C59AB5795862BEB02E34D158E4DD7458E9117DD034F731897819E267F23",
+      "bytes": 17822
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home2-release-cap275-0.json",
+      "before": null,
+      "after": "D85F66B4C73C1049FF6A2A04E81FFE71AC90E96234B993C94A6259A33D1E8595",
+      "bytes": 18190
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home2-release-cap275-1.json",
+      "before": null,
+      "after": "2190173058E6D541E0AD7BF9ACBF166192D7AEC8611EC24E99FA9C39120111FB",
+      "bytes": 18395
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home2-release-cap430-0.json",
+      "before": null,
+      "after": "4D43A3CBDE6B2B8F7A31F53AA534356A83BCF6F1CA9F6893DD2620229534F254",
+      "bytes": 19086
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home2-release-cap430-1.json",
+      "before": null,
+      "after": "F42C48CC1E34EC142DE06F03739BF556145E00D23349901E13687A6E26810950",
+      "bytes": 19293
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home2-release-cap700-0.json",
+      "before": null,
+      "after": "E76BD76442BF38CDF26067B2D9C721D49E0CBB1AF09B928F407B14A600351C20",
+      "bytes": 19914
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/home2-release-cap700-1.json",
+      "before": null,
+      "after": "E10E4857AD934834BD594B8146EFEDB608CBDFC29EC48E73B1A1D19F944D92DA",
+      "bytes": 20120
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public-supplement/summary.json",
+      "before": null,
+      "after": "841F019FCE9338FE333976E71A234A3F408F70C7A364CA1A112E4CD8446472A4",
+      "bytes": 48781
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public.log",
+      "before": null,
+      "after": "85F789B5A2B0007FAF7F0C9F5F863965E97BDA9EF8487D5081AA22A824957379",
+      "bytes": 4210
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/environment.json",
+      "before": null,
+      "after": "757D391BBA8A0F13125C83CAF7D4FC15D2873E000C69C47F78448B62A5D29054",
+      "bytes": 635
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate1-centred-0.json",
+      "before": null,
+      "after": "39540BF197B28A9AF7EF1B35F91663FB41ED196E0A93C162D5BEFB0485030BFD",
+      "bytes": 22250
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate1-centred-1.json",
+      "before": null,
+      "after": "CA17644C8403DFA2E8B3D24F145A0602657CF5CE4D8CBAA2F4BDCB0389435E2B",
+      "bytes": 22456
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate1-full-0.json",
+      "before": null,
+      "after": "B7508CBEC9DF803EF2B220A9F8FA88B9BE2D5DE8BD200D1F5F6D7DA337DBA440",
+      "bytes": 26798
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate1-full-1.json",
+      "before": null,
+      "after": "1C81043FF20D722E1CDAA1F4589AB969271077560E77B8B327921A209813D103",
+      "bytes": 27005
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate1-next-0.json",
+      "before": null,
+      "after": "872C7C7C768E50107FD87F89169FEB85EAFA0CF2E496EA4F66CB1F086C1700EB",
+      "bytes": 29388
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate1-next-1.json",
+      "before": null,
+      "after": "82847892227F169BC88510434FFEB8A3563D721C89DFE8162080FA96A4EFAC08",
+      "bytes": 29594
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate1-tail-0.json",
+      "before": null,
+      "after": "F95D4647AC73C29A6028C2A9B68817CA81A874BA1154FF69867C5F5397BB746D",
+      "bytes": 19678
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate1-tail-1.json",
+      "before": null,
+      "after": "9DAB4B6C4CD9D693F118B27BDD19FB7736E04FD7CD0D95F1A87BA089C2C4BA74",
+      "bytes": 19884
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate1-tight-0.json",
+      "before": null,
+      "after": "09A1547D6721E7F8904AB9E280767205E39121543894BF5903B8228F525BF789",
+      "bytes": 19553
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate1-tight-1.json",
+      "before": null,
+      "after": "D75C7A4AB5315AD5ECE3FA5995AD9C55E5FD2BDE2A886DB2CD2011AC27FFB8BA",
+      "bytes": 19760
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate1-unknown-0.json",
+      "before": null,
+      "after": "EF719B5FD838EEED1100C960C5ECDC0C22E9477A251EA9A03E7EFF706E39FE18",
+      "bytes": 23349
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate1-unknown-1.json",
+      "before": null,
+      "after": "8D778CA52623BBE1EE6C8EF8124E315F9E0858AEB9B3C8BD835E749021DDE96C",
+      "bytes": 23555
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate2-centred-0.json",
+      "before": null,
+      "after": "077E2E6FB5FB7D3FECF3839F9D4F7CF7E348D02D24155B1ACE4AC4F04B2D924C",
+      "bytes": 22202
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate2-centred-1.json",
+      "before": null,
+      "after": "5ADF86F4070F7B30BF91AE5BD22B46B8F3F32D5469126A69AF6CF40D12F919D7",
+      "bytes": 22408
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate2-full-0.json",
+      "before": null,
+      "after": "66A20A79BF1E0AF85699E87EA47E2B65F33C756A339F60DB4D344169C0417D4F",
+      "bytes": 26814
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate2-full-1.json",
+      "before": null,
+      "after": "FC075E00E2A01276822304E24CA2F2EB461BF93FC1FC792479BBBA1F85082F53",
+      "bytes": 27020
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate2-next-0.json",
+      "before": null,
+      "after": "B64B3810583C6C1EA8AF986D60958BF4BC09037E058974110EB3A59261844D90",
+      "bytes": 29466
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate2-next-1.json",
+      "before": null,
+      "after": "CFB3184ACC57949447866584EB2C464C70B99CBF907549DC78CB0966E642252A",
+      "bytes": 29672
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate2-tail-0.json",
+      "before": null,
+      "after": "69047460E38A9AA9CB32C556AC49DA8E0873E801F493E537C86C5D5813B4D8A8",
+      "bytes": 19615
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate2-tail-1.json",
+      "before": null,
+      "after": "67A7D0B3CF35711914211333577D4544CBCB254BC377A4E42F94708583002CDF",
+      "bytes": 19820
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate2-tight-0.json",
+      "before": null,
+      "after": "704C2F76D0CDCDFD8DAE06A76AE8E177C16C7D0468D56CA6DCE8B983238B04D6",
+      "bytes": 19497
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate2-tight-1.json",
+      "before": null,
+      "after": "FC481D9B72FFE16413EAA22AB833ADD9E937A92F0D70E3FC9D5D333B0E1A3A3E",
+      "bytes": 19704
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate2-unknown-0.json",
+      "before": null,
+      "after": "06B8866CC4F78593EEC355F5217DBDE69C342389F668942EB96C3E25FE7628C6",
+      "bytes": 23427
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/gate2-unknown-1.json",
+      "before": null,
+      "after": "431C8C9DBC8200E7BFAD867BC05B1D90BE719C1D3279845DE353D168C5A301AA",
+      "bytes": 23632
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home1-deliberate-0.json",
+      "before": null,
+      "after": "429D34F29E4270922515799F484B156FFA83231614800686F5BE5F4FC68B19F4",
+      "bytes": 23680
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home1-deliberate-1.json",
+      "before": null,
+      "after": "51D4F55345A4650D7E2478D8ABF9B31364DF4C1DCC9A863A77AC7B675C7321BC",
+      "bytes": 23885
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home1-no_anchor-0.json",
+      "before": null,
+      "after": "78CF9A58F83D640B7D654AD888CFCC7AA3B15C0B996F5341CD95CE06F2CD28CD",
+      "bytes": 17971
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home1-no_anchor-1.json",
+      "before": null,
+      "after": "900FD04C2EF7CEEC17FF1AB51728982ABB80E79B39D2BE1E5FFB78C2CF234DF7",
+      "bytes": 18177
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home1-release-0.json",
+      "before": null,
+      "after": "A1DE735BD43403F675B307B181A8C83C6BE51634CE7428DC617E36B6ECABD9EF",
+      "bytes": 25599
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home1-release-1.json",
+      "before": null,
+      "after": "CB54422E10D4D0C2DF8CE1EEDCB10009DDA4F801A6F6F621FF54395C22ABEB3E",
+      "bytes": 25804
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home1-rumor-0.json",
+      "before": null,
+      "after": "01406CC022847881C74247ADF041DCEF565AEF4EB463514AA97D0CEE182CE4D6",
+      "bytes": 25194
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home1-rumor-1.json",
+      "before": null,
+      "after": "5D65932CD96CEAC7DC501488F4DD56202E11F1D41049F8E9811CCDCE7B256E7C",
+      "bytes": 25400
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home1-summary_ledger-0.json",
+      "before": null,
+      "after": "EAA6F5C8988BA084A18B24E6A07AEB3A32C380580A391A28289E2A5BCF26150C",
+      "bytes": 22137
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home1-summary_ledger-1.json",
+      "before": null,
+      "after": "AE2E48C1B9ABDF05AA388CBC88DCF093E81EC41CC4BDEEAF37CA36A08CA76F24",
+      "bytes": 22342
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home1-vow-0.json",
+      "before": null,
+      "after": "EF8AD0E1AF6CD0D740DDAE01C466355B19D4CC1CD61ADDF1E97352131C2A43BB",
+      "bytes": 23636
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home1-vow-1.json",
+      "before": null,
+      "after": "114CA6B3F7FAE2AE5DF5B9671D10EF631F55A667EC5454F975E603148D2B7169",
+      "bytes": 23842
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home2-deliberate-0.json",
+      "before": null,
+      "after": "211E7FAF7273ED18AD2234FDF8B376A201E53ABD822F08C28638169ECCC0B674",
+      "bytes": 23745
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home2-deliberate-1.json",
+      "before": null,
+      "after": "6EEA1B2E732BBBB95A3FB98A7815D134C241CC5FA10D8723BBE1DF95AD66235E",
+      "bytes": 23951
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home2-no_anchor-0.json",
+      "before": null,
+      "after": "7677A378DF09866E32F28695C6A98F89AF7239207B31AD1847BFE02446A82BBD",
+      "bytes": 17970
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home2-no_anchor-1.json",
+      "before": null,
+      "after": "3826AA8C059F1FDA9DAE547D96AE3318AC3DB4E65AA14EC67F396AC06D7FE974",
+      "bytes": 18176
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home2-release-0.json",
+      "before": null,
+      "after": "2BBD16A14DDDD90EF3DE4608F2B8D9E0372E337451F104A020355F157485E768",
+      "bytes": 25665
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home2-release-1.json",
+      "before": null,
+      "after": "F254B4C1F8AAEB00AD9FB5D4B1F220682AC03658814443A5D8A7BE722EC0ADD6",
+      "bytes": 25871
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home2-rumor-0.json",
+      "before": null,
+      "after": "FA9A138669BC9DC3A088B527C1F9F257B53266E84D420D020119E414A301F352",
+      "bytes": 25260
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home2-rumor-1.json",
+      "before": null,
+      "after": "C0134AB0FB813183122E67466F50E588E84179FA4DBFA356183401DCEDE23B11",
+      "bytes": 25465
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home2-summary_ledger-0.json",
+      "before": null,
+      "after": "1F4B48C093DAA52B1FE8A39CBC2D937AA65075CA5F6840BB2FE1EE68ED5CEDB6",
+      "bytes": 22230
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home2-summary_ledger-1.json",
+      "before": null,
+      "after": "A262706E7A1E6765664CD0AEFCD6E5C4AB0E252A20F53E7AE46820C6A751EDAE",
+      "bytes": 22435
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home2-vow-0.json",
+      "before": null,
+      "after": "67BB80DD0E3F477090765055BC809429475309FE977B926DFA10ECA441511FEE",
+      "bytes": 23702
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/home2-vow-1.json",
+      "before": null,
+      "after": "66F0465608A4B5B604996FFA0F1F73555D3DE052D958280908AEDC65D1616E35",
+      "bytes": 23909
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter1-due-0.json",
+      "before": null,
+      "after": "DDDA6A1C94AE394E88A19562AE1A564BB4D600BFF36DE6D6B26BFB8CEEF98B14",
+      "bytes": 19151
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter1-due-1.json",
+      "before": null,
+      "after": "480830A1AC1B19818DB4F69F8C45A75D244C35C17934472E2F1DCEA23710BC0F",
+      "bytes": 19357
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter1-open-0.json",
+      "before": null,
+      "after": "37DEF977B2F5FEDAFF84C989E02FBDA06125ADAE8B1D7596CD8C807AAB2FEFBD",
+      "bytes": 19661
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter1-open-1.json",
+      "before": null,
+      "after": "9385D8A11365028067BF7CD901A4F943CC4C8A936B4BFDF2EF6C5E064C723B39",
+      "bytes": 19866
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter1-other_branch-0.json",
+      "before": null,
+      "after": "5CA06F2456FD6FD2E4F374D1107F9F784CE8FAF1A19B28EBA9B523D278D8DBA6",
+      "bytes": 19159
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter1-other_branch-1.json",
+      "before": null,
+      "after": "FCA95D0B80C567DBCAE9E54EB6A467D54B4AC1508A41F1A1FD6D4DD275C2C915",
+      "bytes": 19365
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter1-recovered-0.json",
+      "before": null,
+      "after": "2B69B6471E3AE73C7AFCE57A51AF0BCFC66670876DBB02A8B801BB7A9859BDCD",
+      "bytes": 19156
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter1-recovered-1.json",
+      "before": null,
+      "after": "0E45CBB739C39379981C3916A3322E5BDC448C8259519B8A4978D80A82F4B6D2",
+      "bytes": 19362
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter1-veto-0.json",
+      "before": null,
+      "after": "6FCA000A92AFF75D33A115E513ED9ED947557E866CCE32FE16BF2711EE8EFE7F",
+      "bytes": 19533
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter1-veto-1.json",
+      "before": null,
+      "after": "2826B4EB5955EA9220B7090DDA0955CAEB4056D1A34201CEC3FC4C4B63BFE454",
+      "bytes": 19739
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter2-due-0.json",
+      "before": null,
+      "after": "3DA5903C6E93CDD614CED2670B5248D5E727E33711597F8F35FDC6CF2CE61BC6",
+      "bytes": 19152
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter2-due-1.json",
+      "before": null,
+      "after": "BBAB96A35FBBAF55F2BF53FE39BB78CF0B3C5B5B5A82E52646BCFBB7F8E706D0",
+      "bytes": 19357
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter2-open-0.json",
+      "before": null,
+      "after": "0FD930D3081A849AC2BD6F563D1314161D98A028194324DC50E82A1393021955",
+      "bytes": 19661
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter2-open-1.json",
+      "before": null,
+      "after": "E0E70E64D63DF76D290ACAB04030577BA15646E1E9523860432B6D5B2D816AB7",
+      "bytes": 19867
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter2-other_branch-0.json",
+      "before": null,
+      "after": "CA32608AAC9B262F28A1F324B476884D362E38F35DE3C752C49222BED6AFD721",
+      "bytes": 19159
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter2-other_branch-1.json",
+      "before": null,
+      "after": "67D2AEAAAA2BEDF799F238D4DEE6327ACC354EE265EA1B7CA5336C5F6B154A95",
+      "bytes": 19365
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter2-recovered-0.json",
+      "before": null,
+      "after": "F1B0CDC40DA0DC1C5BAF066AC48C471D0AC37ABC94757B13CB3F805ECC79C1CE",
+      "bytes": 19157
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter2-recovered-1.json",
+      "before": null,
+      "after": "0DCBC79037846E7185A7CDE155C25788C21FC7412C2647485B30BC05E3B1E95D",
+      "bytes": 19363
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter2-veto-0.json",
+      "before": null,
+      "after": "FB765B81DEAA06081889FC5E95F3BD79070039090C01772FAAF9FDB410DDB500",
+      "bytes": 19533
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/letter2-veto-1.json",
+      "before": null,
+      "after": "E48F22B086D0CC9D47CEF0869073449663C79AB6D8D206BCE30AA4ECF9D6CBB9",
+      "bytes": 19739
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/review-many-records-0.json",
+      "before": null,
+      "after": "EF649C2FD1F24C01A9B040DD2314469B6F4428E5984BC1A9A91FB9B40BFB9291",
+      "bytes": 18849
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/review-many-records-1.json",
+      "before": null,
+      "after": "30DF88C920A283B2F31515CE657D6C52D2012A74A16102E6200DB544E0379956",
+      "bytes": 19054
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/summary.json",
+      "before": null,
+      "after": "7749969CA198B94090B139F9F8273CC4A2CD68CE6DE55F31A8123FEF9C9D0F3D",
+      "bytes": 40134
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-borrow-0.json",
+      "before": null,
+      "after": "59109B66389AED115EB54A232CF51836FC4BFF39AB04757826EE8E51C4481AF3",
+      "bytes": 18287
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-borrow-1.json",
+      "before": null,
+      "after": "B8D7D9F41FE2853C3A2B529AEA5032340EE56B25EB880DE32F7B8B9BDE549121",
+      "bytes": 18493
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-direct-0.json",
+      "before": null,
+      "after": "AAD63B54AA699B91842697644F63C1B75789FF0A60CB78D301915E294FBA20AE",
+      "bytes": 24228
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-direct-1.json",
+      "before": null,
+      "after": "A2C7DA86EF1A72EBE4F7DD00D798E1BC166E76D66F87A2C7317163A7C664D052",
+      "bytes": 24433
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-draft_only-0.json",
+      "before": null,
+      "after": "FE12F602E753AA21AC0655C89BFD857ECB98ACE92BBB2483227DF32DDEC6D994",
+      "bytes": 18679
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-draft_only-1.json",
+      "before": null,
+      "after": "380675AE781990DCCECF9ED478995019B0AAAFD56F21D9D53214B93A1EF202C8",
+      "bytes": 18886
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-memory-0.json",
+      "before": null,
+      "after": "6FDE428B00C35D8AFC099D3E13E4E6B386256D69260F62ED308FDFBC76024EF6",
+      "bytes": 18437
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-memory-1.json",
+      "before": null,
+      "after": "BF97936221DA0B8E2B20FD2E2901D195910947F78BB8CF67C9D20A9F1ED24F20",
+      "bytes": 18644
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-other-0.json",
+      "before": null,
+      "after": "F57E92188397E815770291BBE2BF6B7743BD4EF5EA10D48719582B77CF5291F2",
+      "bytes": 18205
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-other-1.json",
+      "before": null,
+      "after": "86B0F6545A33577131EABEB70C5B16E5714B8F519D5304A2D1E651EFEFF588BF",
+      "bytes": 18411
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-planned-0.json",
+      "before": null,
+      "after": "2EA1CEBBEB17A619446DE580BA845B08C2F88775D6A3C9D69F110423E89A0D8E",
+      "bytes": 18461
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-planned-1.json",
+      "before": null,
+      "after": "5AB4A7EF38E0222596ED16C45184F8BA778BF3E3924121367D2DA859279A13C0",
+      "bytes": 18668
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-returned-0.json",
+      "before": null,
+      "after": "3493BB1751EB364DC6ECF00C1522674865A4850EDF497D0E2C47184B8B78462B",
+      "bytes": 18663
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch1-returned-1.json",
+      "before": null,
+      "after": "26701967F020316C33F020892A0F9A6B4683A47D38785E5AC40315E7FD900BF9",
+      "bytes": 18869
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-borrow-0.json",
+      "before": null,
+      "after": "81302BF5A8F265FE4E97828A42DC1F27E8C8A09029B4329E6800E16A595AF15C",
+      "bytes": 18296
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-borrow-1.json",
+      "before": null,
+      "after": "EDD28B01DD2AFEDE98AC7DC3434C22911C7AD7EECC1BB949348550A2E4AB54DA",
+      "bytes": 18502
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-direct-0.json",
+      "before": null,
+      "after": "3FDDE16FD579779784CD920D655297A7FEB784977F0CC3A09EB992B8101D72F9",
+      "bytes": 24243
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-direct-1.json",
+      "before": null,
+      "after": "6EFD840EBB35AF4965E04CCFB172C074C359E5720E4E6A1D9E36B10FC1195020",
+      "bytes": 24449
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-draft_only-0.json",
+      "before": null,
+      "after": "FE7E76FF168F56B4D403CC3D44B4A4ADF629A92609A341D1BD5DC7338F0A5DDB",
+      "bytes": 18690
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-draft_only-1.json",
+      "before": null,
+      "after": "41EC7676BB14C5C74811B52EDDB76036BD308AA057D9776972EEE24266FF410A",
+      "bytes": 18895
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-memory-0.json",
+      "before": null,
+      "after": "21874AB3358BEF00320DF2618EEABA9A0EF3DBE125B5E0957A38BFF184E69E3F",
+      "bytes": 18439
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-memory-1.json",
+      "before": null,
+      "after": "C30693897DACC8D19B6536407ACEB9EB8D86B6257C72D7201AB9E8C1E17AD449",
+      "bytes": 18646
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-other-0.json",
+      "before": null,
+      "after": "B480A277E82EC7DF0AEF7E2C675CB6DD392D7159C954DE07B78703766E89DF7C",
+      "bytes": 18206
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-other-1.json",
+      "before": null,
+      "after": "B1273D9FA7E96FB3C443123EA4B377E421F8873DBD7051FFF02151508620BB59",
+      "bytes": 18411
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-planned-0.json",
+      "before": null,
+      "after": "A93DFBC8CA8F32CF38BBFC2CAE9C366D3907166D12DE5A795DE0A280FBD75A29",
+      "bytes": 18462
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-planned-1.json",
+      "before": null,
+      "after": "EF6D1FE4274FE5D27A6D73221E133025005A1B27AF955D3BD0C978D697297FF5",
+      "bytes": 18667
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-returned-0.json",
+      "before": null,
+      "after": "2790AC73BFC69BA3B018C80B3DEB3D2BE035C4BFD5E7FF73CD66D05094F820DC",
+      "bytes": 18675
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-public/watch2-returned-1.json",
+      "before": null,
+      "after": "B58AD33149C967817D7D88DC8E4D8DF7C8D444ADB49C6E5222CBC5F486772C7A",
+      "bytes": 18881
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-timeline.log",
+      "before": null,
+      "after": "1419E6A4568FBD957F6F835CFFE345F9C4DC7460F5E1A13826C51EBC3E982474",
+      "bytes": 436
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-timeline/environment.json",
+      "before": null,
+      "after": "757D391BBA8A0F13125C83CAF7D4FC15D2873E000C69C47F78448B62A5D29054",
+      "bytes": 635
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-timeline/letter1-recovered-valid-timeline-0.json",
+      "before": null,
+      "after": "86FE9EABB9D7DE836A00383A62CF8D35D1DEC300C58B111834AEA84F0FA381F1",
+      "bytes": 19171
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-timeline/letter1-recovered-valid-timeline-1.json",
+      "before": null,
+      "after": "700C306737663FAA2B6F51066D3D8F5EEF300B7AA79308008D186EC8A53D964F",
+      "bytes": 19377
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-timeline/letter2-recovered-valid-timeline-0.json",
+      "before": null,
+      "after": "3C7E1AF0CF174A6481252F2064E8E9213BD299FC9C7DA27D2F23FA279F6F3AD6",
+      "bytes": 19171
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-timeline/letter2-recovered-valid-timeline-1.json",
+      "before": null,
+      "after": "3787532C05B8E62B0E78BF911CBDEEE3C426C4421338D6244DB9613797A1912D",
+      "bytes": 19377
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/B-on-completeness-timeline/summary.json",
+      "before": null,
+      "after": "00AABD299CCF05DC56C7A1C0A2FFFC4D40A233B66A6398E3233A95797199C7EA",
+      "bytes": 1455
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-off.log",
+      "before": null,
+      "after": "C82F9A1EA878FF6457AB8C7E76AFE8DA0102AED1D6F973EF3526CC217A115C26",
+      "bytes": 700
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-off/environment.json",
+      "before": null,
+      "after": "7E51DC6AFA85590CEF6FE118E26E31937EF707E1908D5135CE3C480BF3B5E246",
+      "bytes": 636
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-off/gatecase-adaptive_soft-0.json",
+      "before": null,
+      "after": "AC287DFB4F9996E006D0476E5405ABFCF44EA728A113C9FB0162581C8274B308",
+      "bytes": 21484
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-off/gatecase-contradiction-0.json",
+      "before": null,
+      "after": "B7112151AB3B0DB7B2D988B2DB3EBC35CF140B91DEE6BE082807C3B14EC55EFF",
+      "bytes": 27858
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-off/gatecase-ordinary-0.json",
+      "before": null,
+      "after": "A6764D1B9277F0B77B021D619257FD06BC7446185B8ABFC4E499C2FEE70C4F06",
+      "bytes": 21388
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-off/gatecase-review_failure-0.json",
+      "before": null,
+      "after": "228DF2F3D27DE51FB7F21906030BFA65A882D3F9E41D563866B495A89E5FBEA0",
+      "bytes": 21427
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-off/gatecase-rewrite_failure-0.json",
+      "before": null,
+      "after": "471E5CCB6FC37FAD97C9545EA4B33240AD89DF53C6B362D28CC98C29B15111C7",
+      "bytes": 25668
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-off/gatecase-soft-0.json",
+      "before": null,
+      "after": "B391EABE178FCF5EF0EDF870F35948A2470C4D082FEAC625CAF1D966F6475CDA",
+      "bytes": 22028
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-off/summary.json",
+      "before": null,
+      "after": "809FCB63F78467059FDCE3ECC30ED09494C29D7D5046852631DD2B78EB3EEA4C",
+      "bytes": 2471
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-on.log",
+      "before": null,
+      "after": "E698B6A9100BE75CB3AA31A44065E7CB18E79E9E1F0E8E19513580231E1E8511",
+      "bytes": 700
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-on/environment.json",
+      "before": null,
+      "after": "757D391BBA8A0F13125C83CAF7D4FC15D2873E000C69C47F78448B62A5D29054",
+      "bytes": 635
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-on/gatecase-adaptive_soft-0.json",
+      "before": null,
+      "after": "5039C8A9DED19738158650574229EE23C9A2E82C2C864F8EFF6AD209EBE97CCE",
+      "bytes": 18963
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-on/gatecase-contradiction-0.json",
+      "before": null,
+      "after": "951C245FF1E2DC2B19578999CF621AB21A80190E30D69FE0FEBDF4304F6B716D",
+      "bytes": 24709
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-on/gatecase-ordinary-0.json",
+      "before": null,
+      "after": "90E172A93E5C5DB18A3240EEA33C90B0F734A1ADBF9BE206D1F3F019FCB51A63",
+      "bytes": 18111
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-on/gatecase-review_failure-0.json",
+      "before": null,
+      "after": "6E5FDCB1319471E8F525EC806E50BFDA36590A14FD81AD1595E00A1D4D3BD2FD",
+      "bytes": 18562
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-on/gatecase-rewrite_failure-0.json",
+      "before": null,
+      "after": "58DCD663D1CEB83B5E1C0012FE7B2E4C8D863DF61120397A41834101CEC617CE",
+      "bytes": 25707
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-on/gatecase-soft-0.json",
+      "before": null,
+      "after": "C1BB75CDEA4EA286C1FC60A030F9DE7C7CEAB444C4A26820DE21529BD998957E",
+      "bytes": 18954
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/C03-on/summary.json",
+      "before": null,
+      "after": "94EED6325DAD8AF0740C09F73691D6AA3E906EDF2D5CF98327E66FA7920091A0",
+      "bytes": 2465
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/aggregate-before-to-on.json",
+      "before": null,
+      "after": "D9A827A6EF57720B49AFC56C39C2F8610DC0B6B98921190F668B59F36DC3B6CA",
+      "bytes": 90860
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/aggregate-before-to-on.log",
+      "before": null,
+      "after": "104AF5B8D729C97705DDBF73023F1702848B0096C23B8021907EE8B5D272E24E",
+      "bytes": 71
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/aggregate-off-to-on.json",
+      "before": null,
+      "after": "01930B6E51D1B8F4E7D2D2F7445DA15969C513573E7EAA80002097326903EE07",
+      "bytes": 93367
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/aggregate-off-to-on.log",
+      "before": null,
+      "after": "104AF5B8D729C97705DDBF73023F1702848B0096C23B8021907EE8B5D272E24E",
+      "bytes": 71
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/journey-off.log",
+      "before": null,
+      "after": "A3CB052FF7F8F81CD1E704241D11295178F9185F05A60198DD5AF7C1BC577852",
+      "bytes": 2055
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/journey-off/events.jsonl",
+      "before": null,
+      "after": "A2D83717F52F3B9E8DFADA086F728209728F7D350C6399430F1D7C91E3FD58A8",
+      "bytes": 321509
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/journey-on.log",
+      "before": null,
+      "after": "57419AD09B9C52B039B9CFC960F4AD8D99A890AA46A5A4D7DE07B3EC85B985B5",
+      "bytes": 2055
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/journey-on/events.jsonl",
+      "before": null,
+      "after": "CFCA37D6456F7E6BD17268CEE5C38D8E8DC462DEFC183EADB233499D18D3023F",
+      "bytes": 304093
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/perf-cold-off.log",
+      "before": null,
+      "after": "7EDDCAC94363A428E37E283E61D86F4E7DCF30A49303110934F7C609B8A3FBBD",
+      "bytes": 308
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/perf-cold-off/cold-process.json",
+      "before": null,
+      "after": "6925A85D6F424717DDC38D930C3512F1B8A1C98B98EBFABE05BD765E10409397",
+      "bytes": 2163
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/perf-cold-off/env.json",
+      "before": null,
+      "after": "F77E6E1BEBB72D27DB51394D35366D86444E8721887621D115210701746F803E",
+      "bytes": 897
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/perf-cold-on.log",
+      "before": null,
+      "after": "E76D52A32515C5D7D2743ACD1DE9684920C56F0F3247123FD2E0CBA8C71738E7",
+      "bytes": 297
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/perf-cold-on/cold-process.json",
+      "before": null,
+      "after": "A4A8ED9645C5BC24AC7AB58B687D576F430264F33FD40DD35696677298E767AC",
+      "bytes": 2565
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/perf-cold-on/env.json",
+      "before": null,
+      "after": "F77E6E1BEBB72D27DB51394D35366D86444E8721887621D115210701746F803E",
+      "bytes": 897
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/perf-paired.log",
+      "before": null,
+      "after": "DC0D49AF995A370ED2240200036883E0BA5B76E4CFFB62EB9E32DAABC5405CBD",
+      "bytes": 1917
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/perf-paired/env.json",
+      "before": null,
+      "after": "F77E6E1BEBB72D27DB51394D35366D86444E8721887621D115210701746F803E",
+      "bytes": 897
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/perf-paired/raw.jsonl",
+      "before": null,
+      "after": "B5ECB3FDD581E0E7F99CA00262BFD06E88DE3B13C9D6EC51E1A5073892F04C10",
+      "bytes": 1422364
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/perf-paired/result.json",
+      "before": null,
+      "after": "38EED0F9F2770E95D5DEF963278977EDB22038F0BFDB0EB338F74AF34FFA57CC",
+      "bytes": 97888
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/perf-refits.json",
+      "before": null,
+      "after": "5662369BEFF07B5A103519139D76F7AC15E4BA0390CFCF54084936F773B74149",
+      "bytes": 4668
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/perf-refits.log",
+      "before": null,
+      "after": "6CB0B2FC4A3C912C7BAC9B5C4A25CF7242F514297424D7F24557ADE28F8DAFD1",
+      "bytes": 164
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/preflight.json",
+      "before": null,
+      "after": "60CD4C0A92CE2BE469046CAED96F9D79027DFAE3E3750D4568590F22B14EA025",
+      "bytes": 22884
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/preview-off.log",
+      "before": null,
+      "after": "D93476BB9F7B937B9B9E18AF50593EC856F8DB7A2FD603F616BD05103221D1CE",
+      "bytes": 338
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/preview-off/events.jsonl",
+      "before": null,
+      "after": "22FC746D8884B64BFA975CFAFDE6C1D95039C754C685F0A04028711E4863B7D1",
+      "bytes": 165155
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/preview-off/preview-responses.json",
+      "before": null,
+      "after": "A5650AE5B3EC9B61248BD7F6F09FF1935D71536647A0D0A68B3E4D7983D649A2",
+      "bytes": 119685
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/preview-off/same-snapshot-identity.json",
+      "before": null,
+      "after": "0DEBB04FA94F9E5D95B79DA1214500CE17E47F9E95199ACABA6A74CB906CEB91",
+      "bytes": 2461
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/preview-on.log",
+      "before": null,
+      "after": "D93476BB9F7B937B9B9E18AF50593EC856F8DB7A2FD603F616BD05103221D1CE",
+      "bytes": 338
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/preview-on/events.jsonl",
+      "before": null,
+      "after": "21359DDCE86A033A5B5CB1FB820C24E91E60AFD65D0F58E19569458777242B83",
+      "bytes": 147732
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/preview-on/preview-responses.json",
+      "before": null,
+      "after": "8CFBD5623E1D08A02DA14BC037FCBCAC546EED01F6739B198309475C84EE1A52",
+      "bytes": 120075
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/preview-on/same-snapshot-identity.json",
+      "before": null,
+      "after": "0DEBB04FA94F9E5D95B79DA1214500CE17E47F9E95199ACABA6A74CB906CEB91",
+      "bytes": 2461
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/source-after.json",
+      "before": null,
+      "after": "FAC08D612FEB35479EC1EEF6C4EF94F214D22EB64CA5F3D2EE044D126812B785",
+      "bytes": 18603
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-final-fix01/statuses.json",
+      "before": null,
+      "after": "C54841D05EA726D598785C9798CB0BC38CEAF4D4A52A29D96A97E5D3EACEE58F",
+      "bytes": 21382
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-fix01-evidence-index.json",
+      "before": null,
+      "after": "1058437A76A93375567A7AB07C7D068EFC8AC0C2CE29ABB158A9F300D27BBDA8",
+      "bytes": 99988
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-fix01-summary.md",
+      "before": null,
+      "after": "94EE3612C01666B06FD4E2FE31DB84D8E7C87872B23D13AA0EE19859B3629B13",
+      "bytes": 8881
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/metrics-report-append.py",
+      "before": null,
+      "after": "AA1BB1B0B1039C7543E5BC579D428B20E90D81BB4AA57131095494C5CA66FE3D",
+      "bytes": 6247
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/network-guard/sitecustomize.py",
+      "before": null,
+      "after": "38A6586ABB3E47FA10A565441E161DF0631E432124EC9F1E714DD277A30514AA",
+      "bytes": 890
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/object-fix-receipt.json",
+      "before": null,
+      "after": "3FEA114E561817940DB66DF48FB1B73BCE5543BB5DB84D6375782C5412874859",
+      "bytes": 1760
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/object-only-changes.patch",
+      "before": null,
+      "after": "A7A191E945E0A5B723EDC12970631BD4B8D459168E53F4AA3E3D9F71FB653F6C",
+      "bytes": 11068
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/object-only-continuation-checks.py",
+      "before": null,
+      "after": "20E8D518077ACF6EFB007285862F8B1DC3C2581C5DC9F087EAB4D17AEEAF6A3D",
+      "bytes": 38229
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/prepare-fix01-delivery.py",
+      "before": null,
+      "after": "D53C319F2FADEE9F729FA01FA08E31A903C65EF1B137E4E37F7FA7CC0D95FAE6",
+      "bytes": 12149
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/reviewer-edges-original.log",
+      "before": null,
+      "after": "732A23AAE816F1D3876F89AB7690B4BC11853269EF35E8338E89E6CB339F224F",
+      "bytes": 19179
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/reviewer-identity-original.log",
+      "before": null,
+      "after": "0FDFA4C8C73ED5AF5139C02B1FCA759B0E8FB9487C18971E09DC2CFC1A5685AF",
+      "bytes": 11246
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/reviewer-ledger-original.log",
+      "before": null,
+      "after": "716849C7EA64BB9BC4BBA2B9F29B4253FE4D163B567339145844CBE77721CDCD",
+      "bytes": 9027
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/run-fix01-backend.ps1",
+      "before": null,
+      "after": "1740973BE2FA48FB6E490C5CEA14FD32C83D38EDA95B2C3F987338DC99E53C3C",
+      "bytes": 2228
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/run-fix01-broad-r02.ps1",
+      "before": null,
+      "after": "09C89BD2A06360C8655ABF06223FD9495845149FDDB5A65E12A456B99E0B4711",
+      "bytes": 5093
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/run-fix01-broad.ps1",
+      "before": null,
+      "after": "D2232B0956A8B2121BF4CE7AA6C79F87D4303C6A5CC04C43B3961A2B3F2061D1",
+      "bytes": 4954
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/run-metrics-fix01.ps1",
+      "before": null,
+      "after": "13DDF09298142F4F3ED5D0ECDF49093DDB20F8DD9C269B2457F315244654C1C4",
+      "bytes": 8585
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-concurrency-delivery.json",
+      "before": null,
+      "after": "B637AF5B44D362D00A10130E0826CE215E0980F838E89AA5CBEFE69BB82AA191",
+      "bytes": 3301
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-concurrency-only.patch",
+      "before": null,
+      "after": "A2556FB3F956C78F2D6D0F4EA6F77615FC9D412678A57DFF2EE13CA3EA448BE9",
+      "bytes": 32738
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-concurrent-final.log",
+      "before": null,
+      "after": "9FA39E2E1E38EE243ECD862403FAAEE44C6578A40ACDB35D35F627692F959EDF",
+      "bytes": 685
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-concurrent-green0.log",
+      "before": null,
+      "after": "780518B51EAD9CDB0EB775B871D11C5AAABC90FAC4E78D6E19CA1F1E301042A7",
+      "bytes": 50231
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-concurrent-round2.log",
+      "before": null,
+      "after": "6DE898FA9CE12BE13E24ADBB1F46E1AA28D40828A2331463453A396F7DFF4D99",
+      "bytes": 684
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-independent-ledger-green0.log",
+      "before": null,
+      "after": "439F4DF77EF3B42E936F343050F9EC8124518298B32C4D3B67AC4376932B859A",
+      "bytes": 3275
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-independent-ledger-red.log",
+      "before": null,
+      "after": "5D8C1C2A44C77E7571E80B1D1982386015A4D23BF5BF2E84FC0B0BB5DCE1FC83",
+      "bytes": 11636
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-merged-receipt.json",
+      "before": null,
+      "after": "A7865CDF2DFDD119825DB50A17219817DFCDC46F406A2F1123F027369CA5A6F9",
+      "bytes": 1749
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refit-merged-receipt.json",
+      "before": null,
+      "after": "3A99CDC7FC0CD662A68BB1FEDE39B71D564286650B2270F0A61A7DF2FDDA4685",
+      "bytes": 660
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refit-send-files.json",
+      "before": null,
+      "after": "3AADBE3E65F4E11540AF321EAD9DD403DC730FBBAA40C930201B040C23134B1E",
+      "bytes": 624
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refit-send-only.patch",
+      "before": null,
+      "after": "ED336B853750DA8A658AB0A3E327AA7EEE45A05942B0294B8A08372320B6CBE1",
+      "bytes": 5181
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refits-green.json",
+      "before": null,
+      "after": "058EA0441DA30B085AC933C8E9B07C1DFCC5D34964E74A555E7B5393148CF9AA",
+      "bytes": 4668
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refits-green.log",
+      "before": null,
+      "after": "6CB0B2FC4A3C912C7BAC9B5C4A25CF7242F514297424D7F24557ADE28F8DAFD1",
+      "bytes": 164
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refits-red.json",
+      "before": null,
+      "after": "D7F4E5EA1D3AE430AECB7E3F5B71C2B12BD50946C1926835BA31EA6D58FA4851",
+      "bytes": 4669
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refits-red.log",
+      "before": null,
+      "after": "64DDCBF026B96774993C134AFDF8E0BEF37B83632BD9102E322E73783ED77E60",
+      "bytes": 2767
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refits-regression.log",
+      "before": null,
+      "after": "FF06904A44820C58E50395228B4FB07F1306546ED993D80FF99100B1BDFBED78",
+      "bytes": 685
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refits-tooling.json",
+      "before": null,
+      "after": "2792A548E66A0C8D398C890E14BAA14B21317CAA35B6E3143B21FD149092DDE1",
+      "bytes": 881
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refits-tooling/eval_completeness_baseline.py",
+      "before": null,
+      "after": "53BBA5125C85F8CCFBBD87387030B3ECB3A8241839648B23A6AD3413954EE443",
+      "bytes": 14983
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refits-tooling/eval_completeness_fixtures.py",
+      "before": null,
+      "after": "BE72A423608046C2936D0693B2852763615E237F2FFE7B6BA758140FFCE5DAD5",
+      "bytes": 9047
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refits-tooling/eval_completeness_perf.py",
+      "before": null,
+      "after": "9408FE9073FDEF1447C677986667C2ECE2B1BCBF1716914B648F21D06FC2E6E1",
+      "bytes": 10394
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/snapshot-refits-tooling/eval_completeness_refits.py",
+      "before": null,
+      "after": "9D9AFE2E7845AFA59CD7BB250D765D198D4F302F61D0B865DE340182241616E0",
+      "bytes": 3800
+    },
+    {
+      "path": "docs/续写完整性检查/证据/Dot-独立复验整改-20261229/archive-sha256.json",
+      "before": null,
+      "after": "32F8F64D5A2851BFC71886E39235CB190E7FD068F3E280D3897682D6B8AA433E",
+      "bytes": 115608
+    }
+  ],
+  "anonymous_evidence_count": 589,
+  "anonymous_evidence_index_sha256": "32F8F64D5A2851BFC71886E39235CB190E7FD068F3E280D3897682D6B8AA433E"
+}

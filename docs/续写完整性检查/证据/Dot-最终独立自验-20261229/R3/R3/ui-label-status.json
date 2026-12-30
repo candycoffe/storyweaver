@@ -1,0 +1,22 @@
+[
+  {
+    "strategy": "candidate",
+    "checks": "false",
+    "exit": 0
+  },
+  {
+    "strategy": "candidate",
+    "checks": "true",
+    "exit": 0
+  },
+  {
+    "strategy": "legacy",
+    "checks": "false",
+    "exit": 0
+  },
+  {
+    "strategy": "legacy",
+    "checks": "true",
+    "exit": 0
+  }
+]

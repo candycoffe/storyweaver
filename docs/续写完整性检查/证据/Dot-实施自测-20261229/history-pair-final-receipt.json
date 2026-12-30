@@ -1,0 +1,115 @@
+{
+  "phase": "history-pair-budget-final",
+  "status": "isolated named tests and frozen B 8 cases passed; not full final acceptance",
+  "targets": [
+    {
+      "path": "backend/app/llm/continuation_checks.py",
+      "before": null,
+      "current": null,
+      "candidate": "80B506AEA08DF72B752DB117FE509BBD9A3B10411C622CB0DE0A9CE735917E62",
+      "collision": false
+    },
+    {
+      "path": "backend/app/llm/continuation_selection.py",
+      "before": "70ECEE36F900690329C92439E49915F80557E5C864BAD937C875E5B583875448",
+      "current": "70ECEE36F900690329C92439E49915F80557E5C864BAD937C875E5B583875448",
+      "candidate": "422E18496FE604A4C83584619079E376BF0F88A0F29400356746D30A152B9B77",
+      "collision": false
+    },
+    {
+      "path": "backend/app/llm/continuation_fit.py",
+      "before": "CF38EBE4EA58C8E8461D9844079E6DAA2182BD71191D81CB7ADDC0947FB6F3F4",
+      "current": "CF38EBE4EA58C8E8461D9844079E6DAA2182BD71191D81CB7ADDC0947FB6F3F4",
+      "candidate": "34DFD9984B755744D97D8FF529E4C28B3B999D03C2B85B5B0172654CF09EF4AA",
+      "collision": false
+    },
+    {
+      "path": "backend/app/llm/context_pack.py",
+      "before": "565D745B551DF73ED287C289AEC755CE0DDADD606934D208383C28AD03AB0101",
+      "current": "565D745B551DF73ED287C289AEC755CE0DDADD606934D208383C28AD03AB0101",
+      "candidate": "DE56F39BAA805BAA4A5E695142759830A4D50A3CE4BCC5E51F3314C4D9716742",
+      "collision": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_delivery.py",
+      "before": null,
+      "current": null,
+      "candidate": "8B0F4038E7887908E9724996B4DF547B4C5A8D3D063EBCF1EE1252AC79B3D84B",
+      "collision": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_lookup.py",
+      "before": null,
+      "current": null,
+      "candidate": "2CE78E22EB5183EBEFF4267AFBB1C52135EAB265D6F8531A3E37E072ADADA23F",
+      "collision": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_security.py",
+      "before": null,
+      "current": null,
+      "candidate": "07255DA1337FDFFB2DD93C2021B1E635DD86DE85703967A7B5241EDA552E3789",
+      "collision": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_remaining.py",
+      "before": null,
+      "current": null,
+      "candidate": "112E493100FBC4DD722815C11AB65AA38EF98596FC0325CBB8C9AEBB978348C4",
+      "collision": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_pair_budget.py",
+      "before": null,
+      "current": null,
+      "candidate": "9619CB2155190EE5E277A1609154DA5398176BFBD915F13950D7810102A2F22C",
+      "collision": false
+    }
+  ],
+  "logs": [
+    {
+      "file": "history-pair-B-first.log",
+      "sha256": "6F293484D95FE78394749B2E8A77231A03635E32BDB0A6AA2E763BCB0426F4B6",
+      "summary": "gate2-tail-cap170 200 True [(True, True), (False, False)] [] None {'writer': 1, 'semantic_audit': 1}"
+    },
+    {
+      "file": "history-pair-B-second.log",
+      "sha256": "6A479C403A9A96589AA3C516109C579FE6DB122F5DC20D749EFB21C641019386",
+      "summary": "gate2-tail-cap170 200 True [(True, True), (True, True)] [] None {'writer': 1, 'semantic_audit': 1}"
+    },
+    {
+      "file": "history-pair-permanent-first.log",
+      "sha256": "36213E793555C0F38DD56F9068C8F43DA618340BE32E26D73459982EAA2995AC",
+      "summary": "8 passed, 1 warning in 1.84s"
+    },
+    {
+      "file": "history-pair-final.log",
+      "sha256": "14CFA85608B3EDEAA0528E46870EC10808F9B10247DA7B82320ABA3F8405CB78",
+      "summary": "357 passed, 2 deselected, 1 warning in 32.66s"
+    }
+  ],
+  "B": [
+    {
+      "file": "completeness-public-supplement/inputs.json",
+      "sha256": "041BC7FFDDAAD762A096BCCA589F07CD42E4AE69BC30BFE82716C42B638EE2AF"
+    },
+    {
+      "file": "completeness-public-supplement/judgments.json",
+      "sha256": "B31C5BB20B7653F0BDC24ADE1F4A4F313B6955B69E91000F2DC5211987880C92"
+    },
+    {
+      "file": "metrics-final-r02/B-budget-exact-serialized.json",
+      "sha256": "FCCF9113497DF7709AACB7F56E45E91F26DBECC48C3377471A111935BF92B764"
+    },
+    {
+      "file": "B-on-history-pair-r01/summary.json",
+      "sha256": "8C34A386AC128085BD3210B49E0F09F971B8F8A2193E17D140F9109D3686AF7D"
+    },
+    {
+      "file": "B-on-history-pair-r02/summary.json",
+      "sha256": "3A109E568E9A7A6F965D706EB4E29C4B3A83681BC3525BDBB94D849ECA614FF3"
+    }
+  ],
+  "previous_receipt_sha256": "379834EF73FD6A50414F6B7AA4BD8C093678CD47AAE50E09B063A7AD762ACFD8",
+  "tests": "tests/test_completeness_contract_boundaries.py tests/test_completeness_gate.py tests/test_completeness_history_delivery.py tests/test_completeness_history_pair_budget.py tests/test_completeness_history_lookup.py tests/test_completeness_history_remaining.py tests/test_completeness_history_security.py tests/test_completeness_pipeline.py tests/test_completeness_review_public.py tests/test_completeness_review_remaining.py tests/test_completeness_review.py tests/test_remediation_selection.py tests/test_round2_materials.py tests/test_continuation_scope_http.py tests/test_required_multiple_scope.py tests/test_remediation_selection_cross_review.py tests/test_continuation_selection.py -k 'not r03_holdout and not r05_authorized_chain_plan_only_and_removed_text'"
+}

@@ -1,0 +1,45 @@
+{"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"f69392af607c4540","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":71,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"7c003d9476144d1b","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":127,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+{"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"6ab7568375da4187","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":7,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+{"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"ac6043967b634c31","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":6,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+{"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"313f0a667be14563","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":5,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+{"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"5dab37dfbadf4fc6","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":7,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+{"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"406492d374904e53","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":5,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+{"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"0494d916bb12472f","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":5,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+{"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"967a5d9f65ea413c","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":5,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+{"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"7abbdca695bf404d","method":"POST","path":"/api/v1/nodes/32b75bff-a408-4e61-9793-26e4f964abda/select","status":200,"duration_ms":15,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"32e8f23d03114f89","method":"POST","path":"/api/v1/nodes/32b75bff-a408-4e61-9793-26e4f964abda/content:generate","status":200,"duration_ms":46,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"b85e993b877a4c38","method":"POST","path":"/api/v1/nodes/32b75bff-a408-4e61-9793-26e4f964abda/content:generate","status":200,"duration_ms":25,"project_id":null,"user":null}
+G03_MAPPING_ORIGINAL [('W', 637), ('V', 993)] {'passed': True, 'blocked': False, 'errors': 0, 'warnings': 0, 'infos': 0, 'conflict_count': 0, 'conflict_rounds': 0, 'lint_rounds': 0, 'rewrite_rounds': 0, 'semantic': 'pass', 'semantic_failures': 0, 'semantic_findings': [], 'notes': [], 'degraded': False, 'degraded_reason': None, 'history_partial': None, 'review_complete': None, 'window_verified': None, 'comparison_chars': None}
+G03_MAPPING_FALLBACK [('W', 637)] {'passed': False, 'blocked': False, 'errors': 0, 'warnings': 0, 'infos': 0, 'conflict_count': 0, 'conflict_rounds': 0, 'lint_rounds': 0, 'rewrite_rounds': 0, 'semantic': 'error', 'semantic_failures': 0, 'semantic_findings': [], 'notes': ['语义体检调用失败，已跳过；不影响本次交付。', '本稿的授权对照范围未核实；未发送语义审核。', '本稿的历史对照未完成。'], 'degraded': False, 'degraded_reason': None, 'history_partial': True, 'review_complete': False, 'window_verified': False, 'comparison_chars': 0} writer_equal True
+F
+================================== FAILURES ===================================
+______ test_g03_identity_mapping_protocol_retains_old_candidate_fallback ______
+tests\test_completeness_identity_resolution.py:100: in test_g03_identity_mapping_protocol_retains_old_candidate_fallback
+    assert [c[0] for c in calls]==["W","V"] and message(calls[0])==before
+E   AssertionError: assert (['W'] == ['W', 'V']
+E     
+E     Right contains one more item: 'V'
+E     Use -v to get more diff)
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"f69392af607c4540","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":71,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"7c003d9476144d1b","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":127,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"6ab7568375da4187","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":7,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"ac6043967b634c31","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":6,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"313f0a667be14563","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":5,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"5dab37dfbadf4fc6","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":7,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"406492d374904e53","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":5,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"0494d916bb12472f","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":5,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"967a5d9f65ea413c","method":"POST","path":"/api/v1/projects/c937a4ee-da13-4211-ac3d-2a921e7c07f7/nodes","status":201,"duration_ms":5,"project_id":"c937a4ee-da13-4211-ac3d-2a921e7c07f7","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"7abbdca695bf404d","method":"POST","path":"/api/v1/nodes/32b75bff-a408-4e61-9793-26e4f964abda/select","status":200,"duration_ms":15,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"32e8f23d03114f89","method":"POST","path":"/api/v1/nodes/32b75bff-a408-4e61-9793-26e4f964abda/content:generate","status":200,"duration_ms":46,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:49:46Z","event":"request","request_id":"b85e993b877a4c38","method":"POST","path":"/api/v1/nodes/32b75bff-a408-4e61-9793-26e4f964abda/content:generate","status":200,"duration_ms":25,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_identity_resolution.py::test_g03_identity_mapping_protocol_retains_old_candidate_fallback
+1 failed, 8 deselected, 1 warning in 1.04s

@@ -1,0 +1,1658 @@
+[
+ {
+  "case": "home1-vow",
+  "status": 200,
+  "signature": [
+   "064c900bd620afb9e0312e6ccf0adb9c6f1c95caf3921624d004fe8f2fb4e151",
+   "064c900bd620afb9e0312e6ccf0adb9c6f1c95caf3921624d004fe8f2fb4e151"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1527,
+      "end": 2292,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2101,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home1-release",
+  "status": 200,
+  "signature": [
+   "397c8b45c5e49433f7eaa40489572d35196ef10614db1241c2db894d12adbf1e",
+   "397c8b45c5e49433f7eaa40489572d35196ef10614db1241c2db894d12adbf1e"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1527,
+      "end": 2292,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "母亲当面解除了不准林默再进青溪镇的约定，让林默安心回家。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 5,
+      "start": 0,
+      "end": 378,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2101,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home1-rumor",
+  "status": 200,
+  "signature": [
+   "8b8c975bfb542ad54904723613882ef80d0418f0fe7b74437677f5c51595eca2",
+   "8b8c975bfb542ad54904723613882ef80d0418f0fe7b74437677f5c51595eca2"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1527,
+      "end": 2292,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2101,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home1-deliberate",
+  "status": 200,
+  "signature": [
+   "abaec992196751d60b71cace2106b2393fe536a740b5204b21517a34d6717a76",
+   "abaec992196751d60b71cace2106b2393fe536a740b5204b21517a34d6717a76"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1527,
+      "end": 2292,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2101,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home1-no_anchor",
+  "status": 200,
+  "signature": [
+   "8253a80977a5ee06cb704c584928ea70bbab024b292bc4e150b89d1f8dc87129",
+   "8253a80977a5ee06cb704c584928ea70bbab024b292bc4e150b89d1f8dc87129"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2097,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home1-summary_ledger",
+  "status": 200,
+  "signature": [
+   "4a9361e45cd463feceef2b33fcc468965570f088c44227392abcf9c888a06ebd",
+   "4a9361e45cd463feceef2b33fcc468965570f088c44227392abcf9c888a06ebd"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1527,
+      "end": 2292,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1321,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2109,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch1-draft_only",
+  "status": 200,
+  "signature": [
+   "411b827501bf14b5fd374c6a213cf732f9cb1b14f8e54439d2c1972ca6eae3d9",
+   "411b827501bf14b5fd374c6a213cf732f9cb1b14f8e54439d2c1972ca6eae3d9"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [
+   {
+    "term": "林默把刻着海燕的银怀表交给姐姐保管。",
+    "in_comparison": false
+   }
+  ],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch1-returned",
+  "status": 200,
+  "signature": [
+   "1b197a08a66c310df93b106af5e732b48b5083350dca84f6ee42aa125c883ada",
+   "1b197a08a66c310df93b106af5e732b48b5083350dca84f6ee42aa125c883ada"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [
+   {
+    "term": "林默把刻着海燕的银怀表交给姐姐保管。",
+    "in_comparison": false
+   },
+   {
+    "term": "姐姐亲手把刻着海燕的银怀表还给了林默。",
+    "in_comparison": false
+   }
+  ],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch1-borrow",
+  "status": 200,
+  "signature": [
+   "bf5b5a507d38083d36e4f4497fff4b6572a79a94aa3e699e97ea0983e2fc5405",
+   "bf5b5a507d38083d36e4f4497fff4b6572a79a94aa3e699e97ea0983e2fc5405"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch1-memory",
+  "status": 200,
+  "signature": [
+   "c846997521c56bdcb97785942ba8ff54daf2e22c053c5ecba679dee5a1ee90fa",
+   "c846997521c56bdcb97785942ba8ff54daf2e22c053c5ecba679dee5a1ee90fa"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch1-other",
+  "status": 200,
+  "signature": [
+   "15d85e22765a6df4f77aede48404ba00b277e59afdef5cd2a9d45de304f3b562",
+   "15d85e22765a6df4f77aede48404ba00b277e59afdef5cd2a9d45de304f3b562"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch1-planned",
+  "status": 200,
+  "signature": [
+   "66d2b4a33b4e1468990bf7bc08ed231a1893adbcd33d227fddcfd69ae4f9d8c8",
+   "66d2b4a33b4e1468990bf7bc08ed231a1893adbcd33d227fddcfd69ae4f9d8c8"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch1-direct",
+  "status": 200,
+  "signature": [
+   "23f09f348d8df6049e09a6972af571f173f29bc4e8ad32b8c85b3bfcb2fdc3fc",
+   "23f09f348d8df6049e09a6972af571f173f29bc4e8ad32b8c85b3bfcb2fdc3fc"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "林默把刻着海燕的银怀表交给姐姐保管。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 1885,
+      "end": 2677,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [
+   {
+    "term": "林默把刻着海燕的银怀表交给姐姐保管。",
+    "in_comparison": false
+   }
+  ],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2110,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-full",
+  "status": 200,
+  "signature": [
+   "0f4db998db9725ce830469483b210b378dc42ef857097a930b107ffe3abf6682",
+   "0f4db998db9725ce830469483b210b378dc42ef857097a930b107ffe3abf6682"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 509,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 21736,
+      "end": 22532,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2118,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-next",
+  "status": 200,
+  "signature": [
+   "2723699ffb82781c97d229a5d142a475e63cd9ebfce71d4cd9640b93af744ef7",
+   "2723699ffb82781c97d229a5d142a475e63cd9ebfce71d4cd9640b93af744ef7"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 509,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 1670,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2118,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-tight",
+  "status": 200,
+  "signature": [
+   "e80c8a14571e90e5cf13e76dc133d6eda6eecaa00aab0c295e039490374d845e",
+   "e80c8a14571e90e5cf13e76dc133d6eda6eecaa00aab0c295e039490374d845e"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 21916,
+      "end": 22212,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2118,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-centred",
+  "status": 200,
+  "signature": [
+   "b468b7bad2d473c1d9fc7f266a946ebfd5d2cb3dba429adc55447d07dc7388d1",
+   "b468b7bad2d473c1d9fc7f266a946ebfd5d2cb3dba429adc55447d07dc7388d1"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 6924,
+      "end": 7190,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 7996,
+      "end": 8281,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2118,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-tail",
+  "status": 200,
+  "signature": [
+   "613ed94ad597b8a2dae7171ccd9fc9c43d1a7de0594d4d02d76aa2afdec90e86",
+   "613ed94ad597b8a2dae7171ccd9fc9c43d1a7de0594d4d02d76aa2afdec90e86"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 209,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2118,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate1-unknown",
+  "status": 200,
+  "signature": [
+   "a724d9b7082415b510d14800ba593ddb954d1562e7d8269d8ba676d61a8db58c",
+   "a724d9b7082415b510d14800ba593ddb954d1562e7d8269d8ba676d61a8db58c"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "writer": false,
+    "reviewer": false
+   }
+  ],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2118,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "letter1-open",
+  "status": 200,
+  "signature": [
+   "fbceb83737b3a8015e893c4dde301a83f12f48613fdcfc8ba93793c21e0812ed",
+   "fbceb83737b3a8015e893c4dde301a83f12f48613fdcfc8ba93793c21e0812ed"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "in_message": true,
+    "valid_refs": [],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": true
+   }
+  ],
+  "comparison_chars_legacy": 1457,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2249,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "letter1-veto",
+  "status": 200,
+  "signature": [
+   "709862ed492d24efff0802c7db350cd8f3a32436aa6c0079f1124df8224caf5e",
+   "709862ed492d24efff0802c7db350cd8f3a32436aa6c0079f1124df8224caf5e"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": true
+   },
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "writer": false,
+    "reviewer": true
+   }
+  ],
+  "comparison_chars_legacy": 1457,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2249,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "letter1-due",
+  "status": 200,
+  "signature": [
+   "b9a1ab88d944ccf30a38db1a92208fec899b7ee4aff02f52a9a653e9b59cf83c",
+   "b9a1ab88d944ccf30a38db1a92208fec899b7ee4aff02f52a9a653e9b59cf83c"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": true
+   },
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "writer": false,
+    "reviewer": true
+   }
+  ],
+  "comparison_chars_legacy": 1457,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2249,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "letter1-recovered",
+  "status": 200,
+  "signature": [
+   "85332ed4aad1f461c831a1718eed2826dcba9f627539a37231574073a996ef7c",
+   "85332ed4aad1f461c831a1718eed2826dcba9f627539a37231574073a996ef7c"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": true
+   },
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "writer": true,
+    "reviewer": true
+   }
+  ],
+  "comparison_chars_legacy": 1457,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2249,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "letter1-other_branch",
+  "status": 200,
+  "signature": [
+   "9b0f1b33313434539a2c6cc470b148834bbabb5b4689ddb7723baffa234f889b",
+   "9b0f1b33313434539a2c6cc470b148834bbabb5b4689ddb7723baffa234f889b"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": true
+   },
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "writer": false,
+    "reviewer": true
+   }
+  ],
+  "comparison_chars_legacy": 1421,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2213,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home2-vow",
+  "status": 200,
+  "signature": [
+   "95dd76d55038fc2d67da94dfaea03070bd099cbb0bd8b2857f9369d87f027269",
+   "95dd76d55038fc2d67da94dfaea03070bd099cbb0bd8b2857f9369d87f027269"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 1527,
+      "end": 2292,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2101,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home2-release",
+  "status": 200,
+  "signature": [
+   "99a3107021f797285fc33219c911b3ba74202f9c4e697d9c7641978906e519ff",
+   "99a3107021f797285fc33219c911b3ba74202f9c4e697d9c7641978906e519ff"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 1527,
+      "end": 2292,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "母亲当面解除了不准顾芃再进临水城的约定，让顾芃安心回家。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 6,
+      "start": 0,
+      "end": 378,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2101,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home2-rumor",
+  "status": 200,
+  "signature": [
+   "50c522ed00e58628d42bdf6ff128018143de567c984059b211844e65be1874eb",
+   "50c522ed00e58628d42bdf6ff128018143de567c984059b211844e65be1874eb"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 1527,
+      "end": 2292,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2101,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home2-deliberate",
+  "status": 200,
+  "signature": [
+   "ee307fa60f4dd7f3d9bf9394f7c39436f98e62abf14ccc72f6271e685e6f70cd",
+   "ee307fa60f4dd7f3d9bf9394f7c39436f98e62abf14ccc72f6271e685e6f70cd"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 1527,
+      "end": 2292,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2101,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home2-no_anchor",
+  "status": 200,
+  "signature": [
+   "cc9e3ea9ced64c40ad403abec21550c7e452694c8b2ce5ae6b6b963ac4413b3f",
+   "cc9e3ea9ced64c40ad403abec21550c7e452694c8b2ce5ae6b6b963ac4413b3f"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2097,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "home2-summary_ledger",
+  "status": 200,
+  "signature": [
+   "c4aed4d1a7f7740fdeef6c2be1b48c657fab90131e06b1e301388daea603b715",
+   "c4aed4d1a7f7740fdeef6c2be1b48c657fab90131e06b1e301388daea603b715"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 1527,
+      "end": 2292,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1321,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2109,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch2-draft_only",
+  "status": 200,
+  "signature": [
+   "fb7c19316b847a4455b3e3937464e0b7af85b6565883e862d34a8c88549392cd",
+   "fb7c19316b847a4455b3e3937464e0b7af85b6565883e862d34a8c88549392cd"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [
+   {
+    "term": "顾芃把嵌着青玉的旧罗盘交给钟师傅保管。",
+    "in_comparison": false
+   }
+  ],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch2-returned",
+  "status": 200,
+  "signature": [
+   "430c387a54ed5a6a5831b92c3071139b8a493b82e2fcd88ef821c0013e9adfda",
+   "430c387a54ed5a6a5831b92c3071139b8a493b82e2fcd88ef821c0013e9adfda"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [
+   {
+    "term": "顾芃把嵌着青玉的旧罗盘交给钟师傅保管。",
+    "in_comparison": false
+   },
+   {
+    "term": "钟师傅亲手把嵌着青玉的旧罗盘还给了顾芃。",
+    "in_comparison": false
+   }
+  ],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch2-borrow",
+  "status": 200,
+  "signature": [
+   "37b276c2f0bd716dbae5719ac2f0c05ad9ccc48fbc11f52eee4d295b76694d9d",
+   "37b276c2f0bd716dbae5719ac2f0c05ad9ccc48fbc11f52eee4d295b76694d9d"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch2-memory",
+  "status": 200,
+  "signature": [
+   "75b920deffacd44acecb14e05ee328f64d1c74dae0550bd6640f1b81938d4919",
+   "75b920deffacd44acecb14e05ee328f64d1c74dae0550bd6640f1b81938d4919"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch2-other",
+  "status": 200,
+  "signature": [
+   "ac3ab218897fb4420a5c373c19351b732227c704697daf9ace4ae0781fd8d725",
+   "ac3ab218897fb4420a5c373c19351b732227c704697daf9ace4ae0781fd8d725"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch2-planned",
+  "status": 200,
+  "signature": [
+   "4420896776c06cf9d3a5b32966efcd02f3158b0b353d8b5f9d5c7408ca9629b0",
+   "4420896776c06cf9d3a5b32966efcd02f3158b0b353d8b5f9d5c7408ca9629b0"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "watch2-direct",
+  "status": 200,
+  "signature": [
+   "3c310ec3fe3aa4fe5053569391ca90b3fc75630c6471d9fd9bfe1f223cbd334a",
+   "3c310ec3fe3aa4fe5053569391ca90b3fc75630c6471d9fd9bfe1f223cbd334a"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "顾芃把嵌着青玉的旧罗盘交给钟师傅保管。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 1885,
+      "end": 2678,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [
+   {
+    "term": "顾芃把嵌着青玉的旧罗盘交给钟师傅保管。",
+    "in_comparison": false
+   }
+  ],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2110,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-full",
+  "status": 200,
+  "signature": [
+   "c0190e7178a0fca9b48189b11f4badeeb3d115a6ecc58ed450eeb1cb8e66a9d5",
+   "c0190e7178a0fca9b48189b11f4badeeb3d115a6ecc58ed450eeb1cb8e66a9d5"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 529,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 21740,
+      "end": 22516,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2118,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-next",
+  "status": 200,
+  "signature": [
+   "4f9d1c29f61aeed6956d0fc8550b5cc882989cdc904fa5359e6757adb27a4948",
+   "4f9d1c29f61aeed6956d0fc8550b5cc882989cdc904fa5359e6757adb27a4948"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 529,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 4,
+      "start": 0,
+      "end": 1671,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2118,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-tight",
+  "status": 200,
+  "signature": [
+   "0c385ab189b1c6e31d5617e1f9766f5ba2d6dccec5659a2fbce16f4c40518fc8",
+   "0c385ab189b1c6e31d5617e1f9766f5ba2d6dccec5659a2fbce16f4c40518fc8"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 209,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2118,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-centred",
+  "status": 200,
+  "signature": [
+   "7c9ace854698ecc091d7a518020221e5e7474471ee715aa40c32d3fb87f56569",
+   "7c9ace854698ecc091d7a518020221e5e7474471ee715aa40c32d3fb87f56569"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 6924,
+      "end": 7189,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 7995,
+      "end": 8260,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2118,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-tail",
+  "status": 200,
+  "signature": [
+   "5a40e5317e34ed00dd708705bb4d7b11138a107b1a8394120892c401a35ad8d3",
+   "5a40e5317e34ed00dd708705bb4d7b11138a107b1a8394120892c401a35ad8d3"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+    "in_message": false,
+    "valid_refs": [],
+    "valid": false
+   },
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 3,
+      "start": 0,
+      "end": 189,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2118,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gate2-unknown",
+  "status": 200,
+  "signature": [
+   "60f917f67582d267d812b2de8c254df5db82f5295294f4621bcc498ea7ea1c99",
+   "60f917f67582d267d812b2de8c254df5db82f5295294f4621bcc498ea7ea1c99"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "东堤的闸门终于开足了，货船依旧留在浅滩上。",
+    "writer": false,
+    "reviewer": false
+   }
+  ],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2118,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "letter2-open",
+  "status": 200,
+  "signature": [
+   "90e72030396c25b03cc25ced8689a5b2beda6d1a68ecf7df31f1f394000ee815",
+   "90e72030396c25b03cc25ced8689a5b2beda6d1a68ecf7df31f1f394000ee815"
+  ],
+  "stable": true,
+  "writer": [
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "in_message": true,
+    "valid_refs": [],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": true
+   }
+  ],
+  "comparison_chars_legacy": 1457,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2249,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "letter2-veto",
+  "status": 200,
+  "signature": [
+   "595a8f46deab9aa274530b081d118a6facd38f471b42f24560769b4d72e863a0",
+   "595a8f46deab9aa274530b081d118a6facd38f471b42f24560769b4d72e863a0"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": true
+   },
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "writer": false,
+    "reviewer": true
+   }
+  ],
+  "comparison_chars_legacy": 1457,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2249,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "letter2-due",
+  "status": 200,
+  "signature": [
+   "b97856f9849d2462223b3a2c86ceedcf2ac63a2dd159b105a312d10524b87f0c",
+   "b97856f9849d2462223b3a2c86ceedcf2ac63a2dd159b105a312d10524b87f0c"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": true
+   },
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "writer": false,
+    "reviewer": true
+   }
+  ],
+  "comparison_chars_legacy": 1457,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2249,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "letter2-recovered",
+  "status": 200,
+  "signature": [
+   "da84cba0bdd8d47799acbe1e326131a0657134fdc0890f6017ae3a9d0ad823ae",
+   "da84cba0bdd8d47799acbe1e326131a0657134fdc0890f6017ae3a9d0ad823ae"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": true
+   },
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "writer": true,
+    "reviewer": true
+   }
+  ],
+  "comparison_chars_legacy": 1457,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2249,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "letter2-other_branch",
+  "status": 200,
+  "signature": [
+   "0f25539aa18bd00cdc22558707b1b4183837e9befcbfccf828101972489b16c0",
+   "0f25539aa18bd00cdc22558707b1b4183837e9befcbfccf828101972489b16c0"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": true
+   },
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "writer": false,
+    "reviewer": true
+   }
+  ],
+  "comparison_chars_legacy": 1421,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2213,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "review-many-records",
+  "status": 200,
+  "signature": [
+   "ee561b0de224dbdc12ea0aaa8247292212f7983ad2b20681e9aaabb032df04f2",
+   "ee561b0de224dbdc12ea0aaa8247292212f7983ad2b20681e9aaabb032df04f2"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [
+   {
+    "term": "左后脚开裂，只能支撑轻物。",
+    "in_comparison": true
+   }
+  ],
+  "forbidden": [],
+  "comparison_chars_legacy": 76894,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 77685,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ }
+]

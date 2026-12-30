@@ -1,0 +1,27 @@
+{
+  "phase": "perf",
+  "tag": "final04freeze",
+  "start": "2026-12-29T20:24:02.5365690+09:00",
+  "python": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+  "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+  "arguments": [
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "--basetemp",
+    "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\evidence\\pytest-perf-final04freeze",
+    "-m",
+    "perf",
+    "tests/test_search_perf.py"
+  ],
+  "strategy": "candidate",
+  "incremental": "false",
+  "provider": "fake",
+  "network": "loopback only",
+  "database": "isolated SQLite",
+  "exclude": "not (test_r03_holdout or xiangyang or test_each_case_set_declares_its_own_story or test_binding_validation_rejects_wrong_story or test_binding_validation_rejects_forged_story_field or test_search_cases_reference_nodes_in_their_own_fixture or test_historical_search_cases_have_revisions or test_lexical_baseline_keeps_its_conclusions)",
+  "exit_code": 0,
+  "end": "2026-12-29T20:24:07.3941849+09:00",
+  "elapsed_seconds": 4.8589919
+}

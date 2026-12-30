@@ -1,0 +1,170 @@
+{
+  "status": "Identity currently effective state and reviewer scoring aligned; exact 136 named tests passed with checks on.",
+  "patch_sha256": "9C3B5052D28491216AFE20FF14C7EF0F82A9F13B18DBE856D9C9A9205D737D2B",
+  "targets": [
+    {
+      "path": "backend/app/llm/context_pack.py",
+      "previous_identity_sha256": "4FB738C4A53B02672AAD0789BA363DB9303C92FE41BB5AFA5E639ABA5C86360F",
+      "identity_after_sha256": "70803A9BE5221568F340818239CD6422A3B42C7BC2F68E6A2E3B37DEAF93CD5E",
+      "status": "edited",
+      "changes": [
+        {
+          "old_line": 1063,
+          "new_line": 1063,
+          "old": "            active_subject=named(row.subject_name,wordhints) or named(row.subject_name,tail_hints)\n",
+          "new": "",
+          "preceding": "        tail_hints=prior[-1].content[-1800:] if prior and prior[-1].id in allowed_ids and allowed[\"adjacent_chapters\"] and not visibility.restricted(prior[-1].content) else \"\"\n        for row in valid_facts:\n",
+          "following": "            subject = constraint_subject(row)\n            origin=getattr(row,\"_resolved_scope\",None) or row.valid_from_node\n"
+        },
+        {
+          "old_line": 1065,
+          "new_line": 1064,
+          "old": "",
+          "new": "            fact_owner=getattr(row,\"subject_id\",None)\n            if checks_enabled and fact_owner in alias_map.record_ids:\n                active_subject=fact_owner in alias_map.ids_in_text(wordhints) or fact_owner in alias_map.ids_in_text(tail_hints)\n            else:\n                active_subject=named(row.subject_name,wordhints) or named(row.subject_name,tail_hints)\n            # An explicit ambiguous *display name* can warrant showing multiple\n            # independent, current authorised author states. Each is rendered\n            # with its own stable-ID ambiguity label; none becomes an assumed\n            # identity or a bridge to another person's historical promise.\n            unresolved_state=bool(checks_enabled and fact_owner and row.subject_name in ambiguous_names\n                and row.source==\"author\" and row.confidence==\"fact\" and row.status==\"active\"\n                and (subject or row.predicate.lower() in {\"state\",\"status\",\"condition\",\"当前状态\",\"状态\",\"伤势\",\"健康状况\"})\n                and alias_map.explicit_same_display(fact_owner,row.subject_name,wordhints))\n            active_subject=active_subject or unresolved_state\n",
+          "preceding": "            active_subject=named(row.subject_name,wordhints) or named(row.subject_name,tail_hints)\n            subject = constraint_subject(row)\n",
+          "following": "            origin=getattr(row,\"_resolved_scope\",None) or row.valid_from_node\n            # A row may be permitted even when its embedded original is not.\n"
+        },
+        {
+          "old_line": 1069,
+          "new_line": 1082,
+          "old": "",
+          "new": "            if unresolved_state:\n                embedded=False  # keep each effective labelled author state; do not imply ambiguous prose identity\n",
+          "preceding": "            # A global/unknown origin cannot authorize a verbatim excerpt.\n            embedded=source_allowed and (not checks_enabled or (origin in allowed_ids and allowed[\"adjacent_chapters\" if origin in recent else \"related_memory\"]))\n",
+          "following": "            if checks_enabled and row.evidence and any(row.evidence[:120] in f.text for f in required_by_node.get(origin,())):\n                embedded=False  # the mandatory original already carries the exact evidence\n"
+        },
+        {
+          "old_line": 1124,
+          "new_line": 1139,
+          "old": "",
+          "new": "        fact_identity={row.id:{\"subject_id\":getattr(row,\"subject_id\",None),\"subject_type\":row.subject_type,\n                       \"author_confirmed\":row.source==\"author\" and row.confidence==\"fact\" and row.status==\"active\"}\n                       for row in valid_facts}\n",
+          "preceding": "        versions={row.id:(str(getattr(row,\"_resolved_seq\",\"\") or \"\"),str(getattr(row,\"updated_at\",\"\") or \"\"))\n                  for row in (*valid_facts,*valid_relations,*open_events)}\n",
+          "following": "        history_parts=[]\n        for part in parts:\n"
+        },
+        {
+          "old_line": 1130,
+          "new_line": 1148,
+          "old": "            history_parts.append(replace(part,text=safe_text,refs=tuple({**r,\"version\":versions.get(r.get(\"id\"),())} for r in part.refs)))\n",
+          "new": "            # Internal, already-authorised row identity. The public writing\n            # manifest and reviewer source citation keep their existing IDs.\n            history_parts.append(replace(part,text=safe_text,refs=tuple({**r,\"version\":versions.get(r.get(\"id\"),()),\n                    **(fact_identity.get(r.get(\"id\"),{}) if part.key==\"ledger_facts\" else {})} for r in part.refs)))\n",
+          "preceding": "            if \"〔本章不得揭示的信息已略去〕\" in part.text:continue\n            safe_text=part.text.split(\"｜演戏中：是（真实关系已隐藏\",1)[0].split(\"｜真实关系已隐藏\",1)[0]\n",
+          "following": "        try:\n            history=completeness.prepare_history((*passages,*forced_spans),history_parts,recent,alias_map)\n"
+        }
+      ]
+    },
+    {
+      "path": "backend/app/llm/continuation_identity.py",
+      "previous_identity_sha256": "CA166D82A47516C907B0C1D322EE60439A9F7C4456DFDCC6C178D7B42A44307B",
+      "identity_after_sha256": "E1DFCEB8FD29A9C41B81781B38565EDF85F502FA9519F182E74614BF7B4CECDF",
+      "status": "edited",
+      "changes": [
+        {
+          "old_line": 15,
+          "new_line": 15,
+          "old": "",
+          "new": "        display_owners=defaultdict(set)\n        self.record_ids=frozenset(key for key,_,_ in self.records)\n",
+          "preceding": "        self.records=tuple((key,name,tuple(dict.fromkeys(alts))) for key,name,alts in records if name)\n        owners=defaultdict(set)\n",
+          "following": "        for key,name,alts in self.records:\n            for spelling in (name,*alts):\n"
+        },
+        {
+          "old_line": 16,
+          "new_line": 18,
+          "old": "",
+          "new": "            display_owners[name].add(key)\n",
+          "preceding": "        owners=defaultdict(set)\n        for key,name,alts in self.records:\n",
+          "following": "            for spelling in (name,*alts):\n                if len(spelling)>=2:owners[spelling].add(key)\n"
+        },
+        {
+          "old_line": 19,
+          "new_line": 22,
+          "old": "",
+          "new": "        self.display_owners={name:frozenset(ids) for name,ids in display_owners.items()}\n",
+          "preceding": "                if len(spelling)>=2:owners[spelling].add(key)\n        self.owner_sets={name:frozenset(ids) for name,ids in owners.items()}\n",
+          "following": "        self.owners={name: next(iter(ids)) if len(ids)==1 else None for name,ids in owners.items()}\n        self.labels={}\n"
+        },
+        {
+          "old_line": 68,
+          "new_line": 72,
+          "old": "",
+          "new": "    def explicit_same_display(self,key,name,text):\n        \"\"\"An ambiguous actual display name, not an ambiguous alias.\"\"\"\n        owners=self.display_owners.get(name,frozenset())\n        return len(owners)>1 and key in owners and any(n==name for n,_,_ in self._matches(text))\n\n",
+          "preceding": "        return bool(self._matches(text))\n\n",
+          "following": "    def is_unresolved_candidate(self,name,text):\n        if self.match(name,text):return False\n"
+        }
+      ]
+    },
+    {
+      "path": "backend/app/services/continuation_review.py",
+      "previous_identity_sha256": "9B03F903A52DE443FD2C013A941263BB28E30F49BE38E42C047702772FE0B8EC",
+      "identity_after_sha256": "9F8BD040C135D0152DBF880AAA0D0D66CFA50753A539373EA03A4481A0F91E90",
+      "status": "edited",
+      "changes": [
+        {
+          "old_line": 87,
+          "new_line": 87,
+          "old": "def _part_evidence(part, draft, forced=False):\n",
+          "new": "def _part_evidence(part, draft, forced=False, identities=None):\n",
+          "preceding": "\n\n",
+          "following": "    # Compare scene data, not the Chinese section heading that every row shares.\n    body = part.text.split(\"\\n\", 1)[-1].strip()\n"
+        },
+        {
+          "old_line": 98,
+          "new_line": 98,
+          "old": "        score = 5 if anchors[0] and anchors[0] in draft else 0\n",
+          "new": "        matched=bool(anchors[0] and anchors[0] in draft)\n        identity_ref=next((r for r in part.refs if r.get(\"subject_type\")==\"character\"),None)\n        if identity_ref:\n            if identities is None:raise ValueError(\"missing authorised identity resolver\")\n            from app.llm.continuation_identity import IdentityNames\n            identities=IdentityNames.coerce(identities)\n            name=anchors[0].split(\"〔同名个体#\",1)[0]\n            owner=identity_ref.get(\"subject_id\")\n            if owner in identities.record_ids:\n                matched=owner in identities.ids_in_text(draft)\n                if (not matched and \"同名个体#\" in anchors[0] and part.constraint_subject\n                        and identity_ref.get(\"author_confirmed\")):\n                    matched=identities.explicit_same_display(owner,name,draft)\n            else:\n                matched=bool(identities.match(name,draft))\n            # Identical words or a shorter name do not turn someone else's\n            # valid state into review evidence. Explicitly chosen groups\n            # remain eligible, as do unchanged non-character fact rules.\n            if not matched and not forced:return None\n        score = 5 if matched else 0\n",
+          "preceding": "            return None\n        anchors = (m[1].strip(),)\n",
+          "following": "        value = m[3].split(\"（自\",1)[0].strip()\n        if len(value)>=3 and value in draft:\n"
+        },
+        {
+          "old_line": 178,
+          "new_line": 197,
+          "old": "            scored=_part_evidence(part,text,id(part) in forced_parts)\n",
+          "new": "            scored=_part_evidence(part,text,id(part) in forced_parts,identities=getattr(history,\"aliases\",None))\n",
+          "preceding": "        ledger=[]\n        for part in history.parts:\n",
+          "following": "            if scored and not vis.restricted(scored[1].body):\n                ledger.append(scored)\n"
+        }
+      ]
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_current_states.py",
+      "previous_identity_sha256": null,
+      "identity_after_sha256": "3E154BE842E2EBC69439256C413D16747CF2B1E016CFFCF9E515332B6C6AADC9",
+      "status": "new",
+      "changes": []
+    }
+  ],
+  "logs": [
+    {
+      "file": "identity-limitation-red.log",
+      "sha256": "BFD568AF670227C1B9131C5FE60BB49BCBAC89DE3413D548999B91170320AEF3",
+      "summary": "1 failed, 1 warning in 0.71s"
+    },
+    {
+      "file": "identity-limitation-green-first.log",
+      "sha256": "136BEC0685EF0947A16F81F95F2ABDC78D563252CB434C6420F82A0B67007593",
+      "summary": "1 passed, 1 warning in 0.55s"
+    },
+    {
+      "file": "identity-limitation-new-first.log",
+      "sha256": "B280E0897EF88EC1FBDDC2B6FF8D1A062B051B36D77D5D8D02BA55A4614822D7",
+      "summary": "1 failed, 1 passed, 1 warning in 1.43s"
+    },
+    {
+      "file": "identity-limitation-wv-green1.log",
+      "sha256": "23DDAC43464E70B0F2CBA69506CBCA376044D393E4D3DB1FC61A578DC26DBE09",
+      "summary": "2 passed, 1 warning in 1.03s"
+    },
+    {
+      "file": "identity-limitation-old-related.log",
+      "sha256": "1E9731669EFC635F25326A15EF212A4395F028F8012B3D05391843C3FE3B98B6",
+      "summary": "46 passed, 1 warning in 9.94s"
+    },
+    {
+      "file": "identity-limitation-final-related.log",
+      "sha256": "DFF29A5B3F5303C7186BF398FCFC74B135529BDC89085C77166126DD6AF68871",
+      "summary": "16 failed, 120 passed, 1 warning in 24.89s"
+    },
+    {
+      "file": "identity-limitation-final-related-r2.log",
+      "sha256": "537E50D899A3828DB0EC54C58091882550B9C34B4B1167B6A3515E6466871865",
+      "summary": "136 passed, 1 warning in 24.63s"
+    }
+  ]
+}

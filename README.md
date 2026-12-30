@@ -36,6 +36,8 @@ V2 补上两块：**多用户账号与管理员页**，以及**正文起草 / �
 
 生成后展开上下文清单中当前节点的来源，可以看到「新版按需检索」或「新版选材异常，已回退旧版」。只有选材器发生可恢复异常时才自动回退。来源校验失败、缺少指定原文或必需内容超出模型窗口时停止发送。模型鉴权或额度错误不会切换供应商。需要手动回退时，在 `backend/.env` 设置 `STORYWEAVER_CONTINUATION_STRATEGY=legacy` 并重启后端，恢复新版设为 `candidate`。
 
+另有一项默认关闭的**续写完整性检查**（`STORYWEAVER_CONTINUATION_CHECKS=false`）：开启后在写前补查会改变当前场景理解的历史依据，并在草稿引入新对象时反查；只作用于 candidate 续写及其对应的规则 / 语义审核，legacy / shadow 与润色不走该增量。受控试用时在 `backend/.env` 设为 `true` 并重启后端即可，设回 `false` 立即回到原有流程。
+
 ## 本地使用 MiniMax 的 DeepSeek V4.1 Flash（1214）
 
 在 `backend/.env` 中配置以下变量，密钥仅填入本地的 `STORYWEAVER_MINIMAX_API_KEY`，然后重启后端。模板默认使用离线的 `fake`。模型名和窗口见 [MiniMax 中国区 OpenAI 兼容接口文档](https://platform.minimax.cn/docs/api-reference/text-openai-api)。
@@ -78,9 +80,9 @@ STORYWEAVER_CONTENT_MODEL_WINDOWS='{"DeepSeek-Flash":1000000}'
 
 | 项 | 结果 |
 |---|---|
-| 后端 | `cd backend && uv run pytest -q` → **1517 passed / 1 skipped**（另有 2 条 perf 手动：`pytest -m perf`） |
-| 浏览器回归 | `e2e/` 下 **35 个 spec**（fake provider + 临时库）；2026-12-29 之前的定向验收通过（默认策略 25/25、旧版 22/22、近远来源 3/3、作者流程 42/42），本次未一次性全量复跑 |
-| 前端单测 | `cd frontend && pnpm test` → **37 passed**（SSE / 行级 diff / 字数口径 / 后文检查 / 续写恢复 / 片段推荐 / 标题推导） |
+| 后端 | `cd backend && uv run pytest -q` → **1882 passed / 1 skipped**（另有 2 条 perf 手动：`pytest -m perf`） |
+| 浏览器回归 | `e2e/` 下 **39 个 spec**（fake provider + 临时库）；2026-12-29 之前的定向验收通过（默认策略 25/25、旧版 22/22、近远来源 3/3、作者流程 42/42），2026-12-31 本轮未一次性全量复跑 |
+| 前端单测 | `cd frontend && pnpm test` → **47 passed**（SSE / 行级 diff / 字数口径 / 后文检查 / 续写恢复 / 片段推荐 / 标题推导 / 完整性检查面板） |
 | 接口契约 | `pnpm gen:api` 连跑两次输出 hash 一致；CI 用 `git diff --exit-code` 卡住漂移 |
 | 并发压测 | 读 ~100–200 req/s；SSE 首字 p95 **5.0 s**（AI 上限 2）/ **1.1 s**（上限 8）；20 并发 0 错误；见 `docs/性能压测-2026-12-10.md` |
 | 监控 | `/api/v1/metrics`（Bearer token，未配置则 404）+ 5 条告警规则；见 `docs/监控告警.md` |

@@ -1,0 +1,48 @@
+
+ RUN  v5.1.2 D:/故事编织机/.git/dot-takeover/completeness-20261229/work/frontend
+
+ ❯ src/components/generation/semantic-audit-panel.test.ts (4 tests | 2 failed) 19ms
+   ❯ final draft review scope (4)
+     × does not present an error or an old clipped report as a complete pass 7ms
+     × never promotes absent findings in a failed or unknown legacy report to a pass 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/generation/semantic-audit-panel.test.ts > final draft review scope > does not present an error or an old clipped report as a complete pass
+AssertionError: expected '<div class="space-y-1"><p class="flex…' not to contain '语义体检：通过'
+
+Expected: "语义体检：通过"
+Received: "<div class="space-y-1"><p class="flex items-center gap-1 text-xs text-success-foreground"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check lucide-check-circle-2 size-3.5" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>语义体检：通过</p><details class="rounded border p-2 text-xs text-muted-foreground"><summary class="cursor-pointer">本稿审核范围</summary><p>模型输入窗口未核实。</p></details></div>"
+
+ ❯ src/components/generation/semantic-audit-panel.test.ts:35:50
+     33|     expect(show({ window_verified: false })).toContain('模型输入窗口未核实')
+     34|     expect(show({ window_verified: false })).not.toContain('<details o…
+     35|     expect(show({ window_verified: false })).not.toContain('语义体检：通过')
+       |                                                  ^
+     36|   })
+     37|   it('never promotes absent findings in a failed or unknown legacy rep…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/generation/semantic-audit-panel.test.ts > final draft review scope > never promotes absent findings in a failed or unknown legacy report to a pass
+AssertionError: expected '<div class="space-y-1"><p class="flex…' to contain '语义体检未通过'
+
+Expected: "语义体检未通过"
+Received: "<div class="space-y-1"><p class="flex items-center gap-1 text-xs text-success-foreground"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check lucide-check-circle-2 size-3.5" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>语义体检：通过</p></div>"
+
+ ❯ src/components/generation/semantic-audit-panel.test.ts:38:86
+     36|   })
+     37|   it('never promotes absent findings in a failed or unknown legacy rep…
+     38|     expect(show({ semantic: 'fail', semantic_findings: [], review_comp…
+       |                                                                                      ^
+     39|     expect(show({ semantic: 'fail', semantic_findings: [], review_comp…
+     40|     expect(show({ semantic: 'future-state', semantic_findings: [] })).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 2 passed (4)
+   Start at  19:16:07
+   Duration  320ms (import 63%, transform 24%, tests 10%, worker 2%)
+

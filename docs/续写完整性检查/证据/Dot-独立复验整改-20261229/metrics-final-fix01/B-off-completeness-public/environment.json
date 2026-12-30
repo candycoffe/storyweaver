@@ -1,0 +1,17 @@
+{
+ "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix01\\work\\backend",
+ "entry": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix01\\work\\backend\\app\\__init__.py",
+ "python": "3.12.15 (main, Oct 14 2026, 01:08:45) [MSC v.1944 64 bit (AMD64)]",
+ "provider": "fake",
+ "model": "fake-metrics",
+ "strategy": "candidate",
+ "incremental": false,
+ "database": "fresh temporary local SQLite only",
+ "net": "external DNS denied in preflight",
+ "budget": 20000,
+ "total_budget": 30000,
+ "windows": {
+  "fake-metrics": 65536
+ },
+ "default_output": 8000
+}

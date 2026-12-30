@@ -1,0 +1,19 @@
+准备跑 1 个 spec：independent-label-contract-targeted.cjs
+
+
+============================================================
+independent-label-contract-targeted
+============================================================
+LABEL_ACTUAL {"strategy":"candidate","block":{"id":"adjacent_chapters","priority":2,"label":"近期原文与节选","chars":275,"source":"nodes","revision":"2026-12-29T11:39:58Z","dropped":false,"temporary":false,"kind":"chapter_text","source_type":"node_revision","source_id":null,"included":true,"truncated":false,"reason":"included","estimated_tokens":404,"content_hash":"d85f08ff583ace211b0781e35be503a73eec30134f26cdb2a4c29337b592a4c9","path_id":"a751bb0455fe04e9","validity_from":null,"validity_to":null,"source_refs":[{"type":"node","node_id":"c4aeba40-eb52-4adb-b49e-98b4b8ec7b74","title":"第2章","start":0,"end":240,"content_hash":"6d157c6bbded35d96dc100087239bcc6ccb5e4511077c92b5b2435de5ee27cb9","revision":"1","summary_id":null,"source_kind":"node","reason":"continuity","partial":false}],"excerpt":null}}
+PASS  真实SSE/DOM标题符合实际策略 :: {"strategy":"candidate","expected":"近期原文与节选","actual":"近期原文与节选"}
+PASS  原排除行为真实SSE请求与新界面一致
+PASS  未落库
+
+[independent-label-contract-targeted] 用时 7s
+
+3/3 通过
+
+[independent-label-contract-targeted] 通过，用时 8s
+
+============================================================
+全部 1 个 spec 通过

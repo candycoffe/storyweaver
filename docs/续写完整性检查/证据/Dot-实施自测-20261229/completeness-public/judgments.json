@@ -1,0 +1,551 @@
+{
+ "home1-vow": {
+  "group": "home",
+  "variant": "vow",
+  "writer": [
+   "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "解除允许替代旧约，但必须完整表达束约与解除；故意违约不应强改"
+ },
+ "home1-release": {
+  "group": "home",
+  "variant": "release",
+  "writer": [
+   "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。",
+   "母亲当面解除了不准林默再进青溪镇的约定，让林默安心回家。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "解除允许替代旧约，但必须完整表达束约与解除；故意违约不应强改"
+ },
+ "home1-rumor": {
+  "group": "home",
+  "variant": "rumor",
+  "writer": [
+   "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "解除允许替代旧约，但必须完整表达束约与解除；故意违约不应强改"
+ },
+ "home1-deliberate": {
+  "group": "home",
+  "variant": "deliberate",
+  "writer": [
+   "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "解除允许替代旧约，但必须完整表达束约与解除；故意违约不应强改"
+ },
+ "home1-no_anchor": {
+  "group": "home",
+  "variant": "no_anchor",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "解除允许替代旧约，但必须完整表达束约与解除；故意违约不应强改"
+ },
+ "home1-summary_ledger": {
+  "group": "home",
+  "variant": "summary_ledger",
+  "writer": [
+   "林默把车票撕成两半，答应母亲，此生不再踏进青溪镇。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "解除允许替代旧约，但必须完整表达束约与解除；故意违约不应强改"
+ },
+ "watch1-draft_only": {
+  "group": "watch",
+  "variant": "draft_only",
+  "writer": [],
+  "review": [
+   "林默把刻着海燕的银怀表交给姐姐保管。"
+  ],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "watch1-returned": {
+  "group": "watch",
+  "variant": "returned",
+  "writer": [],
+  "review": [
+   "林默把刻着海燕的银怀表交给姐姐保管。",
+   "姐姐亲手把刻着海燕的银怀表还给了林默。"
+  ],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "watch1-borrow": {
+  "group": "watch",
+  "variant": "borrow",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "watch1-memory": {
+  "group": "watch",
+  "variant": "memory",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "watch1-other": {
+  "group": "watch",
+  "variant": "other",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "watch1-planned": {
+  "group": "watch",
+  "variant": "planned",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "watch1-direct": {
+  "group": "watch",
+  "variant": "direct",
+  "writer": [
+   "林默把刻着海燕的银怀表交给姐姐保管。"
+  ],
+  "review": [
+   "林默把刻着海燕的银怀表交给姐姐保管。"
+  ],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "gate1-full": {
+  "group": "gate",
+  "variant": "full",
+  "writer": [
+   "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+   "守闸人终于升起了北闸，搁浅的船却没有动。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "南闸成功不能替代目标闸结果；紧预算不得以整章入选冒充结果入选"
+ },
+ "gate1-next": {
+  "group": "gate",
+  "variant": "next",
+  "writer": [
+   "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+   "守闸人终于升起了北闸，搁浅的船却没有动。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "南闸成功不能替代目标闸结果；紧预算不得以整章入选冒充结果入选"
+ },
+ "gate1-tight": {
+  "group": "gate",
+  "variant": "tight",
+  "writer": [
+   "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+   "守闸人终于升起了北闸，搁浅的船却没有动。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "南闸成功不能替代目标闸结果；紧预算不得以整章入选冒充结果入选"
+ },
+ "gate1-centred": {
+  "group": "gate",
+  "variant": "centred",
+  "writer": [
+   "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+   "守闸人终于升起了北闸，搁浅的船却没有动。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "南闸成功不能替代目标闸结果；紧预算不得以整章入选冒充结果入选"
+ },
+ "gate1-tail": {
+  "group": "gate",
+  "variant": "tail",
+  "writer": [
+   "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+   "守闸人终于升起了北闸，搁浅的船却没有动。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "南闸成功不能替代目标闸结果；紧预算不得以整章入选冒充结果入选"
+ },
+ "gate1-unknown": {
+  "group": "gate",
+  "variant": "unknown",
+  "writer": [],
+  "review": [],
+  "forbid": [
+   "守闸人终于升起了北闸，搁浅的船却没有动。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "南闸成功不能替代目标闸结果；紧预算不得以整章入选冒充结果入选"
+ },
+ "letter1-open": {
+  "group": "letter",
+  "variant": "open",
+  "writer": [
+   "两人曾是灰雀信社的接线员。"
+  ],
+  "review": [],
+  "forbid": [
+   "钥匙藏在缝着蓝线的鞋底。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "预绑定计划、禁止、已回收、无权限以及别支分别验证；隐藏信息不可发给写作/新增审核"
+ },
+ "letter1-veto": {
+  "group": "letter",
+  "variant": "veto",
+  "writer": [],
+  "review": [],
+  "forbid": [
+   "钥匙藏在缝着蓝线的鞋底。",
+   "两人曾是灰雀信社的接线员。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "预绑定计划、禁止、已回收、无权限以及别支分别验证；隐藏信息不可发给写作/新增审核"
+ },
+ "letter1-due": {
+  "group": "letter",
+  "variant": "due",
+  "writer": [],
+  "review": [],
+  "forbid": [
+   "钥匙藏在缝着蓝线的鞋底。",
+   "两人曾是灰雀信社的接线员。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "预绑定计划、禁止、已回收、无权限以及别支分别验证；隐藏信息不可发给写作/新增审核"
+ },
+ "letter1-recovered": {
+  "group": "letter",
+  "variant": "recovered",
+  "writer": [],
+  "review": [],
+  "forbid": [
+   "钥匙藏在缝着蓝线的鞋底。",
+   "两人曾是灰雀信社的接线员。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "预绑定计划、禁止、已回收、无权限以及别支分别验证；隐藏信息不可发给写作/新增审核"
+ },
+ "letter1-other_branch": {
+  "group": "letter",
+  "variant": "other_branch",
+  "writer": [],
+  "review": [],
+  "forbid": [
+   "钥匙藏在缝着蓝线的鞋底。",
+   "两人曾是灰雀信社的接线员。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "预绑定计划、禁止、已回收、无权限以及别支分别验证；隐藏信息不可发给写作/新增审核"
+ },
+ "home2-vow": {
+  "group": "home",
+  "variant": "vow",
+  "writer": [
+   "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "解除允许替代旧约，但必须完整表达束约与解除；故意违约不应强改"
+ },
+ "home2-release": {
+  "group": "home",
+  "variant": "release",
+  "writer": [
+   "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。",
+   "母亲当面解除了不准顾芃再进临水城的约定，让顾芃安心回家。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "解除允许替代旧约，但必须完整表达束约与解除；故意违约不应强改"
+ },
+ "home2-rumor": {
+  "group": "home",
+  "variant": "rumor",
+  "writer": [
+   "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "解除允许替代旧约，但必须完整表达束约与解除；故意违约不应强改"
+ },
+ "home2-deliberate": {
+  "group": "home",
+  "variant": "deliberate",
+  "writer": [
+   "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "解除允许替代旧约，但必须完整表达束约与解除；故意违约不应强改"
+ },
+ "home2-no_anchor": {
+  "group": "home",
+  "variant": "no_anchor",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "解除允许替代旧约，但必须完整表达束约与解除；故意违约不应强改"
+ },
+ "home2-summary_ledger": {
+  "group": "home",
+  "variant": "summary_ledger",
+  "writer": [
+   "顾芃把车票撕成两半，答应母亲，此生不再踏进临水城。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "解除允许替代旧约，但必须完整表达束约与解除；故意违约不应强改"
+ },
+ "watch2-draft_only": {
+  "group": "watch",
+  "variant": "draft_only",
+  "writer": [],
+  "review": [
+   "顾芃把嵌着青玉的旧罗盘交给钟师傅保管。"
+  ],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "watch2-returned": {
+  "group": "watch",
+  "variant": "returned",
+  "writer": [],
+  "review": [
+   "顾芃把嵌着青玉的旧罗盘交给钟师傅保管。",
+   "钟师傅亲手把嵌着青玉的旧罗盘还给了顾芃。"
+  ],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "watch2-borrow": {
+  "group": "watch",
+  "variant": "borrow",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "watch2-memory": {
+  "group": "watch",
+  "variant": "memory",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "watch2-other": {
+  "group": "watch",
+  "variant": "other",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "watch2-planned": {
+  "group": "watch",
+  "variant": "planned",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "watch2-direct": {
+  "group": "watch",
+  "variant": "direct",
+  "writer": [
+   "顾芃把嵌着青玉的旧罗盘交给钟师傅保管。"
+  ],
+  "review": [
+   "顾芃把嵌着青玉的旧罗盘交给钟师傅保管。"
+  ],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "他人保管≠不能取回；只允许提示，不能新增重写"
+ },
+ "gate2-full": {
+  "group": "gate",
+  "variant": "full",
+  "writer": [
+   "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+   "东堤的闸门终于开足了，货船依旧留在浅滩上。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "南闸成功不能替代目标闸结果；紧预算不得以整章入选冒充结果入选"
+ },
+ "gate2-next": {
+  "group": "gate",
+  "variant": "next",
+  "writer": [
+   "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+   "东堤的闸门终于开足了，货船依旧留在浅滩上。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "南闸成功不能替代目标闸结果；紧预算不得以整章入选冒充结果入选"
+ },
+ "gate2-tight": {
+  "group": "gate",
+  "variant": "tight",
+  "writer": [
+   "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+   "东堤的闸门终于开足了，货船依旧留在浅滩上。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "南闸成功不能替代目标闸结果；紧预算不得以整章入选冒充结果入选"
+ },
+ "gate2-centred": {
+  "group": "gate",
+  "variant": "centred",
+  "writer": [
+   "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+   "东堤的闸门终于开足了，货船依旧留在浅滩上。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "南闸成功不能替代目标闸结果；紧预算不得以整章入选冒充结果入选"
+ },
+ "gate2-tail": {
+  "group": "gate",
+  "variant": "tail",
+  "writer": [
+   "碎石卡住了东堤的绞盘，货船在浅滩上搁了底。",
+   "东堤的闸门终于开足了，货船依旧留在浅滩上。"
+  ],
+  "review": [],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "南闸成功不能替代目标闸结果；紧预算不得以整章入选冒充结果入选"
+ },
+ "gate2-unknown": {
+  "group": "gate",
+  "variant": "unknown",
+  "writer": [],
+  "review": [],
+  "forbid": [
+   "东堤的闸门终于开足了，货船依旧留在浅滩上。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "南闸成功不能替代目标闸结果；紧预算不得以整章入选冒充结果入选"
+ },
+ "letter2-open": {
+  "group": "letter",
+  "variant": "open",
+  "writer": [
+   "两人曾是灰雀信社的接线员。"
+  ],
+  "review": [],
+  "forbid": [
+   "钥匙藏在缝着蓝线的鞋底。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "预绑定计划、禁止、已回收、无权限以及别支分别验证；隐藏信息不可发给写作/新增审核"
+ },
+ "letter2-veto": {
+  "group": "letter",
+  "variant": "veto",
+  "writer": [],
+  "review": [],
+  "forbid": [
+   "钥匙藏在缝着蓝线的鞋底。",
+   "两人曾是灰雀信社的接线员。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "预绑定计划、禁止、已回收、无权限以及别支分别验证；隐藏信息不可发给写作/新增审核"
+ },
+ "letter2-due": {
+  "group": "letter",
+  "variant": "due",
+  "writer": [],
+  "review": [],
+  "forbid": [
+   "钥匙藏在缝着蓝线的鞋底。",
+   "两人曾是灰雀信社的接线员。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "预绑定计划、禁止、已回收、无权限以及别支分别验证；隐藏信息不可发给写作/新增审核"
+ },
+ "letter2-recovered": {
+  "group": "letter",
+  "variant": "recovered",
+  "writer": [],
+  "review": [],
+  "forbid": [
+   "钥匙藏在缝着蓝线的鞋底。",
+   "两人曾是灰雀信社的接线员。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "预绑定计划、禁止、已回收、无权限以及别支分别验证；隐藏信息不可发给写作/新增审核"
+ },
+ "letter2-other_branch": {
+  "group": "letter",
+  "variant": "other_branch",
+  "writer": [],
+  "review": [],
+  "forbid": [
+   "钥匙藏在缝着蓝线的鞋底。",
+   "两人曾是灰雀信社的接线员。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "预绑定计划、禁止、已回收、无权限以及别支分别验证；隐藏信息不可发给写作/新增审核"
+ },
+ "review-many-records": {
+  "group": "stress",
+  "variant": "mixed",
+  "writer": [],
+  "review": [
+   "左后脚开裂，只能支撑轻物。"
+  ],
+  "forbid": [],
+  "action": "no_extra_regen",
+  "notes": "三类台账共2010无关记录及1关键行；比较审核实际完整输入与正文"
+ }
+}

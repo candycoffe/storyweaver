@@ -1,0 +1,54 @@
+{
+  "base_fix01_manifest_sha": "86C9CD20D32F231A7B236A841804DF29E9E9DE741680DADEC9BF393830EEAE80",
+  "source_files_verified": 543,
+  "delta_targets": [
+    {
+      "path": "backend/app/llm/continuation_checks.py",
+      "before": "85020E622CBF6045F2BF2F31BDE811C21DA04159C73A70B9AB2560C696D91889",
+      "after": "954CBDACDCBF85ECAC8374C3C0F4E407582CDBA5D331ED9F26781FA912368673",
+      "bytes": 46800
+    },
+    {
+      "path": "backend/app/services/continuation_review.py",
+      "before": "9F8BD040C135D0152DBF880AAA0D0D66CFA50753A539373EA03A4481A0F91E90",
+      "after": "E0696FEB156B8DD9AE455BD14EA685793D2F1D217789CB3BDD54ECFA9D18ADB9",
+      "bytes": 21639
+    },
+    {
+      "path": "backend/tests/test_completeness_object_owner_bindings.py",
+      "before": null,
+      "after": "3B6ECCBC6E324EB11C6B16ABAAB4BBCC4D9D631E93006BD4528CC4CF436C086C",
+      "bytes": 5831
+    },
+    {
+      "path": "backend/tests/test_r2_independent_cross_identity_object.py",
+      "before": null,
+      "after": "DF49BB5FBAFC51A7922BCF25193976B3DC2710F856A36708915EC177CA68B616",
+      "bytes": 2317
+    },
+    {
+      "path": "backend/tests/test_r2_independent_cross_owner_return.py",
+      "before": null,
+      "after": "C230C2DA2657230E0A92622913A08F66CBEDF0D43FA546A80C9640BDA7FA224A",
+      "bytes": 1700
+    }
+  ],
+  "cumulative_target_count": 74,
+  "static_check": "syntax and source diff --check no errors; original independent scripts EOF preserved",
+  "static_notes": [
+    {
+      "path": "backend/tests/test_r2_independent_cross_identity_object.py",
+      "original_source_unchanged": true,
+      "diagnostics": [
+        "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix02\\work\\backend\\tests\\test_r2_independent_cross_identity_object.py:35: new blank line at EOF."
+      ]
+    },
+    {
+      "path": "backend/tests/test_r2_independent_cross_owner_return.py",
+      "original_source_unchanged": true,
+      "diagnostics": [
+        "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix02\\work\\backend\\tests\\test_r2_independent_cross_owner_return.py:25: new blank line at EOF."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"580c65e63b0647a3","method":"POST","path":"/api/v1/nodes/510480ef-975c-4807-8877-62f6590f4c70/content:generate","status":200,"duration_ms":115,"project_id":null,"user":null}
+HISTORY_W {"change": "none", "chars": 823, "cap": 360, "vow": true, "release": false, "ranges": [[11, 0, 10], [0, 861, 955], [1, 546, 655]], "mode": "new", "calls": 1}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"d195ca9a7b7a4ccc","method":"POST","path":"/api/v1/nodes/d5829efb-79a3-4768-80ab-d4845ceeae94/content:generate","status":200,"duration_ms":22,"project_id":null,"user":null}
+.HISTORY_W {"change": "release", "chars": 778, "cap": 330, "vow": true, "release": true, "ranges": [[11, 0, 10], [0, 861, 955], [1, 630, 655], [7, 0, 24]], "mode": "new", "calls": 1}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"d8d7b91949e843b6","method":"POST","path":"/api/v1/nodes/c1018e38-0ef6-4530-bd10-f7c0a5802976/content:generate","status":200,"duration_ms":24,"project_id":null,"user":null}
+.HISTORY_W {"change": "rumor", "chars": 823, "cap": 360, "vow": true, "release": false, "ranges": [[11, 0, 10], [0, 861, 955], [1, 546, 655]], "mode": "new", "calls": 1}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"c53a4da24b004c3f","method":"POST","path":"/api/v1/nodes/b7de2ab5-cf31-4152-9d5c-ea31dde3fc86/content:generate","status":200,"duration_ms":21,"project_id":null,"user":null}
+.HISTORY_W {"change": "business", "chars": 695, "cap": 360, "vow": false, "release": false, "ranges": [[11, 0, 10], [0, 861, 954]], "mode": "new", "calls": 1}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"0180dc493cd04e55","method":"POST","path":"/api/v1/nodes/8803858f-da8a-4dbb-8f2c-3d93e26e9c8c/content:generate","status":200,"duration_ms":23,"project_id":null,"user":null}
+.HISTORY_W {"change": "ambiguous", "chars": 557, "cap": 360, "vow": false, "release": false, "ranges": [[11, 0, 10]], "mode": "new", "calls": 1}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"77d9b5b3835e4e74","method":"POST","path":"/api/v1/nodes/1726bf9f-8bee-4f72-a8e3-36cb8b5a6597/content:generate","status":200,"duration_ms":23,"project_id":null,"user":null}
+.HISTORY_W {"change": "none", "chars": 499, "cap": 0, "vow": false, "release": false, "ranges": [], "mode": "new", "calls": 1}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"05c179e6207c40dd","method":"POST","path":"/api/v1/nodes/79f0f8b4-de8d-4668-beb2-9381358f928b/content:generate","status":200,"duration_ms":23,"project_id":null,"user":null}
+.HISTORY_W {"change": "release", "chars": 2265, "cap": 20000, "vow": true, "release": true, "ranges": [[11, 0, 10], [0, 0, 955], [1, 0, 655], [7, 0, 24]], "mode": "new", "calls": 1}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"cbd5dd7fb37543c6","method":"POST","path":"/api/v1/nodes/4a84ddf6-2935-4d4a-b32f-1bf102073659/content:generate","status":200,"duration_ms":75,"project_id":null,"user":null}
+.HISTORY_W {"change": "none", "chars": 655, "cap": 170, "vow": true, "release": false, "ranges": [[11, 0, 10], [0, 945, 955], [1, 630, 655]], "mode": "new", "calls": 1}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"03c3fe88b5264bb7","method":"POST","path":"/api/v1/nodes/2bf3a6aa-d939-4296-b3ce-c33425f4adb2/content:generate","status":200,"duration_ms":23,"project_id":null,"user":null}
+.HISTORY_W {"change": "release", "chars": 651, "cap": 170, "vow": false, "release": true, "ranges": [[11, 0, 10], [0, 945, 955], [7, 0, 24]], "mode": "new", "calls": 1}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"a3ac91a440134f9f","method":"POST","path":"/api/v1/nodes/3c233b72-4e72-4fed-8cb0-f261c3eb8e0f/content:generate","status":200,"duration_ms":25,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"cbfa0fa9a78d40ef","method":"POST","path":"/api/v1/nodes/3c233b72-4e72-4fed-8cb0-f261c3eb8e0f/content:generate","status":200,"duration_ms":12,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"595a7b22091a4045","method":"POST","path":"/api/v1/nodes/18e523e6-d0b7-4176-b412-d67380913d87/content:generate","status":200,"duration_ms":21,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"c83650de8ef74cc4","method":"POST","path":"/api/v1/nodes/18e523e6-d0b7-4176-b412-d67380913d87/content:generate","status":200,"duration_ms":10,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"005f7972ae854813","method":"POST","path":"/api/v1/nodes/973c0950-37e5-494a-93f9-4f77bfd0ca5c/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"2ea2a0c8718e406e","method":"POST","path":"/api/v1/nodes/973c0950-37e5-494a-93f9-4f77bfd0ca5c/content:generate","status":200,"duration_ms":11,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:04:34Z","event":"request","request_id":"b4cb6a7237fd4c21","method":"POST","path":"/api/v1/nodes/22e6ce86-e256-4887-b1dd-57b80aa613e2/content:generate","status":200,"duration_ms":15,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:04:35Z","event":"request","request_id":"69a9e85708ac43e9","method":"POST","path":"/api/v1/nodes/5c95495c-0add-4e65-a3ea-bb8e74cc6ef2/content:generate","status":200,"duration_ms":28,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:04:35Z","event":"request","request_id":"39010536e60f449f","method":"POST","path":"/api/v1/nodes/f22413cb-5e26-44ef-b6de-335ae4143712/content:generate","status":200,"duration_ms":22,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:04:35Z","event":"request","request_id":"af4accbcbf674b01","method":"POST","path":"/api/v1/nodes/5b2f9574-ca04-4669-b469-6cb9523f39ac/content:generate","status":200,"duration_ms":22,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:04:35Z","event":"request","request_id":"94b5354ee63d4efc","method":"POST","path":"/api/v1/nodes/c511e08d-9ccf-45eb-9b58-74c052545113/content:generate","status":200,"duration_ms":21,"project_id":null,"user":null}
+......FFFHISTORY_CASE {"case": "reunion", "covered": 1, "forbidden": 0, "calls": 1}
+{"ts":"2026-12-29T10:04:35Z","event":"request","request_id":"4ab234e14d394a96","method":"POST","path":"/api/v1/nodes/adbdf085-26f3-440a-8068-ee547391da99/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+.HISTORY_CASE {"case": "reunion-resolved", "covered": 2, "forbidden": 0, "calls": 1}
+{"ts":"2026-12-29T10:04:35Z","event":"request","request_id":"d27337d02eb84d02","method":"POST","path":"/api/v1/nodes/ab390388-4252-46cc-85cb-25c9656c88a1/content:generate","status":200,"duration_ms":21,"project_id":null,"user":null}
+.HISTORY_CASE {"case": "possession", "covered": 1, "forbidden": 0, "calls": 1}
+{"ts":"2026-12-29T10:04:35Z","event":"request","request_id":"637b1a0dabcc4fd7","method":"POST","path":"/api/v1/nodes/8fe54dc7-381c-4303-9ea0-24b750023d6f/content:generate","status":200,"duration_ms":95,"project_id":null,"user":null}
+.HISTORY_CASE {"case": "returned", "covered": 2, "forbidden": 0, "calls": 1}
+{"ts":"2026-12-29T10:04:35Z","event":"request","request_id":"bcfec469ae46423d","method":"POST","path":"/api/v1/nodes/21b5ca60-8f61-4e79-b683-a384336561a7/content:generate","status":200,"duration_ms":19,"project_id":null,"user":null}
+.HISTORY_CASE {"case": "summary-only", "covered": 1, "forbidden": 0, "calls": 1}
+.........................
+================================== FAILURES ===================================
+_______ test_historical_classes_actual_http_w_and_lineage[action-head] ________
+tests\test_completeness_history_delivery.py:202: in test_historical_classes_actual_http_w_and_lineage
+    assert all(all(bad not in txt for txt in refs) for bad in forbid),(case,refs)
+E   AssertionError: ('action-head', ['石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。', '守闸人终于打开了西船闸，却没能放走那条旧驳船。因为西船闸底部淤塞，船队才请求疏通西船闸。', '修船匠终于打开了东船闸，船队顺利通过。'])
+E   assert False
+E    +  where False = all(<generator object test_historical_classes_actual_http_w_and_lineage.<locals>.<genexpr> at 0x000001CD5D4A2500>)
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:04:35Z","event":"request","request_id":"69a9e85708ac43e9","method":"POST","path":"/api/v1/nodes/5c95495c-0add-4e65-a3ea-bb8e74cc6ef2/content:generate","status":200,"duration_ms":28,"project_id":null,"user":null}
+______ test_historical_classes_actual_http_w_and_lineage[action-middle] _______
+tests\test_completeness_history_delivery.py:202: in test_historical_classes_actual_http_w_and_lineage
+    assert all(all(bad not in txt for txt in refs) for bad in forbid),(case,refs)
+E   AssertionError: ('action-middle', ['石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。', '因为西船闸底部淤塞，船队才请求疏通西船闸。守闸人终于打开了西船闸，却没能放走那条旧驳船。', '修船匠终于打开了东船闸，船队顺利通过。'])
+E   assert False
+E    +  where False = all(<generator object test_historical_classes_actual_http_w_and_lineage.<locals>.<genexpr> at 0x000001CD5D61D000>)
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:04:35Z","event":"request","request_id":"39010536e60f449f","method":"POST","path":"/api/v1/nodes/f22413cb-5e26-44ef-b6de-335ae4143712/content:generate","status":200,"duration_ms":22,"project_id":null,"user":null}
+_______ test_historical_classes_actual_http_w_and_lineage[action-next] ________
+tests\test_completeness_history_delivery.py:202: in test_historical_classes_actual_http_w_and_lineage
+    assert all(all(bad not in txt for txt in refs) for bad in forbid),(case,refs)
+E   AssertionError: ('action-next', ['石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。风雨扫过石阶，木窗上贴着褪色的彩纸。', '因为西船闸底部淤塞，船队才请求疏通西船闸。', '修船匠终于打开了东船闸，船队顺利通过。', '守闸人终于打开了西船闸，却没能放走那条旧驳船。'])
+E   assert False
+E    +  where False = all(<generator object test_historical_classes_actual_http_w_and_lineage.<locals>.<genexpr> at 0x000001CD5D6A7A00>)
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:04:35Z","event":"request","request_id":"af4accbcbf674b01","method":"POST","path":"/api/v1/nodes/5b2f9574-ca04-4669-b469-6cb9523f39ac/content:generate","status":200,"duration_ms":22,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_history_delivery.py::test_historical_classes_actual_http_w_and_lineage[action-head]
+FAILED tests/test_completeness_history_delivery.py::test_historical_classes_actual_http_w_and_lineage[action-middle]
+FAILED tests/test_completeness_history_delivery.py::test_historical_classes_actual_http_w_and_lineage[action-next]
+3 failed, 43 passed, 1 warning in 2.20s

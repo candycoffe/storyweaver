@@ -1,0 +1,18 @@
+[
+  {
+    "phase": "journey-off",
+    "exit": 0
+  },
+  {
+    "phase": "journey-on",
+    "exit": 0
+  },
+  {
+    "phase": "preview-off",
+    "exit": 0
+  },
+  {
+    "phase": "preview-on",
+    "exit": 0
+  }
+]

@@ -1,0 +1,5 @@
+usage: eval_completeness_perf.py [-h] --source SOURCE --output OUTPUT
+                                 [--sizes [SIZES ...]]
+                                 [--densities [DENSITIES ...]] [--pairs PAIRS]
+                                 [--cold-mode {off,on}] [--allow-incomplete]
+eval_completeness_perf.py: error: the following arguments are required: --source, --output

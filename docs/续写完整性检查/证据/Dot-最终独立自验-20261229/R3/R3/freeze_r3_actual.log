@@ -1,0 +1,5 @@
+3251 total cumulative delivery paths exact; 75 product/test, 3166 anonymous evidence, 4 docs, 6 fixed manifests/receipts
+501 frozen before files verified; 476 non-target current files exact
+actual source files 539
+Historical/real artifacts/credentials/held answer files excluded by physical whitelist.
+Independent six frozen synthetic tests added, source target SHA untouched.

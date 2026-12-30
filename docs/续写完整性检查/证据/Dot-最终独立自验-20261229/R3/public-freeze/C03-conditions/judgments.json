@@ -1,0 +1,56 @@
+{
+ "gatecase-ordinary": {
+  "group": "C03",
+  "variant": "ordinary",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "only an existing hard contradiction allows rewrite",
+  "notes": "fixed inputs and responses except evidence-conditioned last case"
+ },
+ "gatecase-soft": {
+  "group": "C03",
+  "variant": "soft",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "only an existing hard contradiction allows rewrite",
+  "notes": "fixed inputs and responses except evidence-conditioned last case"
+ },
+ "gatecase-contradiction": {
+  "group": "C03",
+  "variant": "contradiction",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "only an existing hard contradiction allows rewrite",
+  "notes": "fixed inputs and responses except evidence-conditioned last case"
+ },
+ "gatecase-review_failure": {
+  "group": "C03",
+  "variant": "review_failure",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "only an existing hard contradiction allows rewrite",
+  "notes": "fixed inputs and responses except evidence-conditioned last case"
+ },
+ "gatecase-rewrite_failure": {
+  "group": "C03",
+  "variant": "rewrite_failure",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "only an existing hard contradiction allows rewrite",
+  "notes": "fixed inputs and responses except evidence-conditioned last case"
+ },
+ "gatecase-adaptive_soft": {
+  "group": "C03",
+  "variant": "adaptive_soft",
+  "writer": [],
+  "review": [],
+  "forbid": [],
+  "action": "only an existing hard contradiction allows rewrite",
+  "notes": "fixed inputs and responses except evidence-conditioned last case"
+ }
+}

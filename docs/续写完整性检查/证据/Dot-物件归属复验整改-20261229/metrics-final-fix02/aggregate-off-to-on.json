@@ -1,0 +1,3164 @@
+{
+  "full_journey": {
+    "baseline": "journey-off",
+    "enhanced": "journey-on",
+    "actual_call_counts": [
+      43,
+      43
+    ],
+    "outputs_identical": true,
+    "groups_before": {
+      "outline": {
+        "calls": 2,
+        "chars": 1194,
+        "tokens": 1612,
+        "failures": 0
+      },
+      "candidates": {
+        "calls": 8,
+        "chars": 18821,
+        "tokens": 26073,
+        "failures": 0
+      },
+      "generate_text_stream": {
+        "calls": 8,
+        "chars": 13078,
+        "tokens": 20162,
+        "failures": 0
+      },
+      "semantic_audit": {
+        "calls": 8,
+        "chars": 15971,
+        "tokens": 21097,
+        "failures": 0
+      },
+      "ledger_extraction": {
+        "calls": 17,
+        "chars": 30072,
+        "tokens": 30478,
+        "failures": 0
+      }
+    },
+    "groups_after": {
+      "outline": {
+        "calls": 2,
+        "chars": 1194,
+        "tokens": 1612,
+        "failures": 0
+      },
+      "candidates": {
+        "calls": 8,
+        "chars": 18821,
+        "tokens": 26073,
+        "failures": 0
+      },
+      "generate_text_stream": {
+        "calls": 8,
+        "chars": 12895,
+        "tokens": 19886,
+        "failures": 0
+      },
+      "semantic_audit": {
+        "calls": 8,
+        "chars": 9947,
+        "tokens": 11538,
+        "failures": 0
+      },
+      "ledger_extraction": {
+        "calls": 17,
+        "chars": 30072,
+        "tokens": 30478,
+        "failures": 0
+      }
+    },
+    "full_chars": [
+      79136,
+      72929
+    ],
+    "full_pct": -7.843,
+    "preview_and_review_chars": [
+      29049,
+      22842
+    ],
+    "preview_pct": -21.367,
+    "categories_before": {
+      "other": {
+        "requests": 35,
+        "calls": 10,
+        "chars": 20015,
+        "tokens": 27685,
+        "SQL": 322
+      },
+      "preview": {
+        "requests": 8,
+        "calls": 16,
+        "chars": 29049,
+        "tokens": 41259,
+        "SQL": 231
+      },
+      "save": {
+        "requests": 17,
+        "calls": 17,
+        "chars": 30072,
+        "tokens": 30478,
+        "SQL": 859
+      }
+    },
+    "categories_after": {
+      "other": {
+        "requests": 35,
+        "calls": 10,
+        "chars": 20015,
+        "tokens": 27685,
+        "SQL": 322
+      },
+      "preview": {
+        "requests": 8,
+        "calls": 16,
+        "chars": 22842,
+        "tokens": 31424,
+        "SQL": 319
+      },
+      "save": {
+        "requests": 17,
+        "calls": 17,
+        "chars": 30072,
+        "tokens": 30478,
+        "SQL": 859
+      }
+    },
+    "provider_usage_prompt": [
+      19769,
+      18219
+    ],
+    "provider_usage_completion": [
+      2352,
+      2352
+    ],
+    "per_chapter": [
+      {
+        "chapter": 1,
+        "baseline": {
+          "chars": 1972,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 702,
+              "tokens": 1057,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1270,
+              "tokens": 1475,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "8fbec15d-f9a9-467b-82b5-9ee6b0b7f8a7"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 702,
+              "estimated_input_tokens": 1057,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 17,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 1738,
+          "calls": 2,
+          "sql": 39,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 702,
+              "tokens": 1057,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1036,
+              "tokens": 1137,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "c2a7075d-cfbc-412f-bf3a-2e93279f5a2a"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 702,
+              "estimated_input_tokens": 1057,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 17,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 0
+          },
+          "HTTP": 200
+        },
+        "delta": -234,
+        "pct": -11.866
+      },
+      {
+        "chapter": 2,
+        "baseline": {
+          "chars": 2815,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1178,
+              "tokens": 1795,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1637,
+              "tokens": 2056,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "08e20688-57e4-4b9b-ab8b-efc4258e5f0d"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1178,
+              "estimated_input_tokens": 1795,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 495,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 2413,
+          "calls": 2,
+          "sql": 40,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1140,
+              "tokens": 1736,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "dd9c2ba8-3ff8-4d6d-bf6e-e601c1d03eb0"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1140,
+              "estimated_input_tokens": 1736,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 457,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -402,
+        "pct": -14.281
+      },
+      {
+        "chapter": 3,
+        "baseline": {
+          "chars": 3428,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1485,
+              "tokens": 2281,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1943,
+              "tokens": 2550,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "b73ac16a-970d-43cf-92be-846c965cafd7"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1485,
+              "estimated_input_tokens": 2281,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 802,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 2730,
+          "calls": 2,
+          "sql": 40,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1457,
+              "tokens": 2239,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "f2f9d32d-d589-4001-bccb-583248e09076"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1457,
+              "estimated_input_tokens": 2239,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 774,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -698,
+        "pct": -20.362
+      },
+      {
+        "chapter": 4,
+        "baseline": {
+          "chars": 3755,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1491,
+              "tokens": 2290,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2264,
+              "tokens": 3069,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "d0d5204d-22f4-4a40-a568-af019ee17322"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1491,
+              "estimated_input_tokens": 2290,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 808,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 2735,
+          "calls": 2,
+          "sql": 40,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1462,
+              "tokens": 2246,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1485,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "7a4e7241-d9a5-4d81-a376-adcbe13c6238"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1462,
+              "estimated_input_tokens": 2246,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 779,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -1020,
+        "pct": -27.164
+      },
+      {
+        "chapter": 5,
+        "baseline": {
+          "chars": 4382,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2146,
+              "tokens": 3328,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2236,
+              "tokens": 3022,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "9f6eeb07-7622-464f-8857-909f14e2a622"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 2146,
+              "estimated_input_tokens": 3328,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 1463,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 3393,
+          "calls": 2,
+          "sql": 40,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2120,
+              "tokens": 3289,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "1e1b3701-61cc-4c52-b6a8-686a47fdf02a"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 2120,
+              "estimated_input_tokens": 3289,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 1437,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -989,
+        "pct": -22.57
+      },
+      {
+        "chapter": 6,
+        "baseline": {
+          "chars": 4341,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2130,
+              "tokens": 3302,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2211,
+              "tokens": 2981,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "2b327452-ad50-4443-ab24-86aafa2d17cf"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 2130,
+              "estimated_input_tokens": 3302,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 2,
+              "optional_chars": 1447,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 3384,
+          "calls": 2,
+          "sql": 40,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2111,
+              "tokens": 3274,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "602a830d-88c0-4786-b326-1ddc3f39cdc6"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 2111,
+              "estimated_input_tokens": 3274,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 2,
+              "optional_chars": 1428,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -957,
+        "pct": -22.046
+      },
+      {
+        "chapter": 7,
+        "baseline": {
+          "chars": 4014,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1812,
+              "tokens": 2799,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2202,
+              "tokens": 2967,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "f9b52c21-f27d-4e48-9b9f-379aead0e9a7"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1812,
+              "estimated_input_tokens": 2799,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 1129,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 3066,
+          "calls": 2,
+          "sql": 40,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1793,
+              "tokens": 2771,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "b6c63b76-9b47-484e-8ea0-82da6ceee7f5"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1793,
+              "estimated_input_tokens": 2771,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 1110,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -948,
+        "pct": -23.617
+      },
+      {
+        "chapter": 8,
+        "baseline": {
+          "chars": 4342,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2134,
+              "tokens": 3310,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2208,
+              "tokens": 2977,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "7f673c85-2651-4f00-8d20-2b299b163fa7"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 2134,
+              "estimated_input_tokens": 3310,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 1451,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 3383,
+          "calls": 2,
+          "sql": 40,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2110,
+              "tokens": 3274,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "b4c08545-a510-46ce-8f03-529aaeeb3d06"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 2110,
+              "estimated_input_tokens": 3274,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 1427,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -959,
+        "pct": -22.087
+      }
+    ],
+    "worst_increase_pct": -11.866,
+    "baseline_business_usage": {
+      "calls": 43,
+      "success": 43,
+      "prompt_tokens": 19769,
+      "completion_tokens": 2352,
+      "usage_known": 43,
+      "p50_ms": 3,
+      "p95_ms": 6,
+      "cost_estimate_usd": null,
+      "cost_known": 0
+    },
+    "enhanced_business_usage": {
+      "calls": 43,
+      "success": 43,
+      "prompt_tokens": 18219,
+      "completion_tokens": 2352,
+      "usage_known": 43,
+      "p50_ms": 2,
+      "p95_ms": 5,
+      "cost_estimate_usd": null,
+      "cost_known": 0
+    }
+  },
+  "preview_only": {
+    "baseline": "preview-off",
+    "enhanced": "preview-on",
+    "actual_call_counts": [
+      16,
+      16
+    ],
+    "outputs_identical": true,
+    "groups_before": {
+      "generate_text_stream": {
+        "calls": 8,
+        "chars": 13078,
+        "tokens": 20162,
+        "failures": 0
+      },
+      "semantic_audit": {
+        "calls": 8,
+        "chars": 15971,
+        "tokens": 21097,
+        "failures": 0
+      }
+    },
+    "groups_after": {
+      "generate_text_stream": {
+        "calls": 8,
+        "chars": 12895,
+        "tokens": 19886,
+        "failures": 0
+      },
+      "semantic_audit": {
+        "calls": 8,
+        "chars": 9947,
+        "tokens": 11538,
+        "failures": 0
+      }
+    },
+    "full_chars": [
+      29049,
+      22842
+    ],
+    "full_pct": -21.367,
+    "preview_and_review_chars": [
+      29049,
+      22842
+    ],
+    "preview_pct": -21.367,
+    "categories_before": {
+      "preview": {
+        "requests": 8,
+        "calls": 16,
+        "chars": 29049,
+        "tokens": 41259,
+        "SQL": 223
+      }
+    },
+    "categories_after": {
+      "preview": {
+        "requests": 8,
+        "calls": 16,
+        "chars": 22842,
+        "tokens": 31424,
+        "SQL": 311
+      }
+    },
+    "provider_usage_prompt": [
+      7256,
+      5706
+    ],
+    "provider_usage_completion": [
+      520,
+      520
+    ],
+    "per_chapter": [
+      {
+        "chapter": 1,
+        "baseline": {
+          "chars": 1972,
+          "calls": 2,
+          "sql": 27,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 702,
+              "tokens": 1057,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1270,
+              "tokens": 1475,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "e35b9315-53c1-4f7e-9f67-9e221a7cf843"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 702,
+              "estimated_input_tokens": 1057,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 17,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 1738,
+          "calls": 2,
+          "sql": 38,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 702,
+              "tokens": 1057,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1036,
+              "tokens": 1137,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "e35b9315-53c1-4f7e-9f67-9e221a7cf843"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 702,
+              "estimated_input_tokens": 1057,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 17,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 0
+          },
+          "HTTP": 200
+        },
+        "delta": -234,
+        "pct": -11.866
+      },
+      {
+        "chapter": 2,
+        "baseline": {
+          "chars": 2815,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1178,
+              "tokens": 1795,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1637,
+              "tokens": 2056,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "9d70e661-77ca-42ea-a512-0de7da048233"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1178,
+              "estimated_input_tokens": 1795,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 495,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 2413,
+          "calls": 2,
+          "sql": 39,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1140,
+              "tokens": 1736,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "9d70e661-77ca-42ea-a512-0de7da048233"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1140,
+              "estimated_input_tokens": 1736,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 457,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -402,
+        "pct": -14.281
+      },
+      {
+        "chapter": 3,
+        "baseline": {
+          "chars": 3428,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1485,
+              "tokens": 2281,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1943,
+              "tokens": 2550,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "be593108-a80b-49fe-981f-1366dd982c37"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1485,
+              "estimated_input_tokens": 2281,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 802,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 2730,
+          "calls": 2,
+          "sql": 39,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1457,
+              "tokens": 2239,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "be593108-a80b-49fe-981f-1366dd982c37"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1457,
+              "estimated_input_tokens": 2239,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 774,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -698,
+        "pct": -20.362
+      },
+      {
+        "chapter": 4,
+        "baseline": {
+          "chars": 3755,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1491,
+              "tokens": 2290,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2264,
+              "tokens": 3069,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "12bc1a4c-b2b7-4316-905a-d718701a4ca1"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1491,
+              "estimated_input_tokens": 2290,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 808,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 2735,
+          "calls": 2,
+          "sql": 39,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1462,
+              "tokens": 2246,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1485,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "12bc1a4c-b2b7-4316-905a-d718701a4ca1"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1462,
+              "estimated_input_tokens": 2246,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 779,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -1020,
+        "pct": -27.164
+      },
+      {
+        "chapter": 5,
+        "baseline": {
+          "chars": 4382,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2146,
+              "tokens": 3328,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2236,
+              "tokens": 3022,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "006271b3-b83e-417f-b43a-85b63f67744c"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 2146,
+              "estimated_input_tokens": 3328,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 1463,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 3393,
+          "calls": 2,
+          "sql": 39,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2120,
+              "tokens": 3289,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "006271b3-b83e-417f-b43a-85b63f67744c"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 2120,
+              "estimated_input_tokens": 3289,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 1437,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -989,
+        "pct": -22.57
+      },
+      {
+        "chapter": 6,
+        "baseline": {
+          "chars": 4341,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2130,
+              "tokens": 3302,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2211,
+              "tokens": 2981,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "2983627c-4a58-4dfd-b5e4-a980bf3cff29"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 2130,
+              "estimated_input_tokens": 3302,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 2,
+              "optional_chars": 1447,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 3384,
+          "calls": 2,
+          "sql": 39,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2111,
+              "tokens": 3274,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "2983627c-4a58-4dfd-b5e4-a980bf3cff29"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 2111,
+              "estimated_input_tokens": 3274,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 2,
+              "optional_chars": 1428,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -957,
+        "pct": -22.046
+      },
+      {
+        "chapter": 7,
+        "baseline": {
+          "chars": 4014,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1812,
+              "tokens": 2799,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2202,
+              "tokens": 2967,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "a6b1727c-fe07-4deb-b59e-87e38301bcc7"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1812,
+              "estimated_input_tokens": 2799,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 1129,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 3066,
+          "calls": 2,
+          "sql": 39,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1793,
+              "tokens": 2771,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "a6b1727c-fe07-4deb-b59e-87e38301bcc7"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 1793,
+              "estimated_input_tokens": 2771,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 1110,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -948,
+        "pct": -23.617
+      },
+      {
+        "chapter": 8,
+        "baseline": {
+          "chars": 4342,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2134,
+              "tokens": 3310,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2208,
+              "tokens": 2977,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "2f0a81a4-bd63-4b2e-907a-7b00746bb26c"
+          },
+          "local_counts": {},
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 2134,
+              "estimated_input_tokens": 3310,
+              "retry_with_note": false,
+              "soft_over": false,
+              "material_rounds": 1,
+              "optional_chars": 1451,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": null,
+            "review_complete": null,
+            "window_verified": null,
+            "comparison_chars": null
+          },
+          "HTTP": 200
+        },
+        "enhanced": {
+          "chars": 3383,
+          "calls": 2,
+          "sql": 39,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2110,
+              "tokens": 3274,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "2f0a81a4-bd63-4b2e-907a-7b00746bb26c"
+          },
+          "local_counts": {
+            "reverse": 1
+          },
+          "actual_budget": [
+            {
+              "type": "input_budget",
+              "model": "fake-metrics",
+              "strategy": "candidate",
+              "window": 65536,
+              "known_window": true,
+              "reserved_output": 8000,
+              "input_chars": 2110,
+              "estimated_input_tokens": 3274,
+              "retry_with_note": false,
+              "soft_over": false,
+              "history_coverage": "no_identified_gap",
+              "material_rounds": 1,
+              "optional_chars": 1427,
+              "fixed_selected_chars": 0,
+              "missing_count": 0,
+              "missing_codes": [],
+              "dropped_count": 0
+            }
+          ],
+          "quality": {
+            "passed": true,
+            "blocked": false,
+            "errors": 0,
+            "warnings": 1,
+            "infos": 0,
+            "conflict_count": 0,
+            "conflict_rounds": 0,
+            "lint_rounds": 0,
+            "rewrite_rounds": 0,
+            "semantic": "pass",
+            "semantic_failures": 0,
+            "semantic_findings": [],
+            "notes": [],
+            "degraded": false,
+            "degraded_reason": null,
+            "history_partial": false,
+            "review_complete": true,
+            "window_verified": true,
+            "comparison_chars": 237
+          },
+          "HTTP": 200
+        },
+        "delta": -959,
+        "pct": -22.087
+      }
+    ],
+    "worst_increase_pct": -11.866
+  },
+  "by_scenario": [
+    {
+      "case": "gatecase-adaptive_soft",
+      "base": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fa6f941c7382d19be0b53f68d7a30c3e0838ed0b6db24b8a4c88df2f5d3845f6",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 2182,
+            "reserve": 1400,
+            "reply": "6e96a492bc9fa40d22212c5be0396a203f3dbd4916cf97ebe2f66b6d54fa4a9a",
+            "error": null
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "pass",
+        "notes": []
+      },
+      "new": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fa6f941c7382d19be0b53f68d7a30c3e0838ed0b6db24b8a4c88df2f5d3845f6",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 1109,
+            "reserve": 1400,
+            "reply": "1ecc1fedca33ad30c00295e1056d9e4573c2149dc87c0f223952277bd5ce9f41",
+            "error": null
+          }
+        ],
+        "SELECTs": 36,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "error",
+        "notes": [
+          "语义体检调用失败，已跳过；不影响本次交付。",
+          "《河岸纪事·3》曾写「巡夜人在钟楼收拾自己的旧木梯，看林默把刻着海燕的银怀表交给姐姐保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。",
+          "部分审核意见无法由本稿和本次对照核实。"
+        ]
+      },
+      "delta": 0
+    },
+    {
+      "case": "gatecase-contradiction",
+      "base": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "76151e4e32d86d77e576f7aec9fdd8543323266967f413d49714e3fd241350f6",
+            "error": null
+          },
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1591,
+            "reserve": 8000,
+            "reply": "95f7a5b14fa62ba597e104a238fb79bc7f576f665e5845a2f320e77d71b1b6b7",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 2188,
+            "reserve": 1400,
+            "reply": "6e96a492bc9fa40d22212c5be0396a203f3dbd4916cf97ebe2f66b6d54fa4a9a",
+            "error": null
+          }
+        ],
+        "SELECTs": 26,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "nodes:content:generate:rewrite",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "pass",
+        "notes": []
+      },
+      "new": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "76151e4e32d86d77e576f7aec9fdd8543323266967f413d49714e3fd241350f6",
+            "error": null
+          },
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1591,
+            "reserve": 8000,
+            "reply": "95f7a5b14fa62ba597e104a238fb79bc7f576f665e5845a2f320e77d71b1b6b7",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 1096,
+            "reserve": 1400,
+            "reply": "6e96a492bc9fa40d22212c5be0396a203f3dbd4916cf97ebe2f66b6d54fa4a9a",
+            "error": null
+          }
+        ],
+        "SELECTs": 41,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "nodes:content:generate:rewrite",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "pass",
+        "notes": []
+      },
+      "delta": 0
+    },
+    {
+      "case": "gatecase-ordinary",
+      "base": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fe897a00c3eace3ba17bdab138c14b3d3e5902aadf8c6824d6f3755f77d7e94c",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 2172,
+            "reserve": 1400,
+            "reply": "6e96a492bc9fa40d22212c5be0396a203f3dbd4916cf97ebe2f66b6d54fa4a9a",
+            "error": null
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "pass",
+        "notes": []
+      },
+      "new": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fe897a00c3eace3ba17bdab138c14b3d3e5902aadf8c6824d6f3755f77d7e94c",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 1047,
+            "reserve": 1400,
+            "reply": "6e96a492bc9fa40d22212c5be0396a203f3dbd4916cf97ebe2f66b6d54fa4a9a",
+            "error": null
+          }
+        ],
+        "SELECTs": 36,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "pass",
+        "notes": []
+      },
+      "delta": 0
+    },
+    {
+      "case": "gatecase-review_failure",
+      "base": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fa6f941c7382d19be0b53f68d7a30c3e0838ed0b6db24b8a4c88df2f5d3845f6",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "error",
+            "chars": 2182,
+            "reserve": 1400,
+            "reply": null,
+            "error": "TimeoutError"
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "error",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "error",
+        "notes": [
+          "语义体检调用失败，已跳过；不影响本次交付。"
+        ]
+      },
+      "new": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fa6f941c7382d19be0b53f68d7a30c3e0838ed0b6db24b8a4c88df2f5d3845f6",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "error",
+            "chars": 1109,
+            "reserve": 1400,
+            "reply": null,
+            "error": "TimeoutError"
+          }
+        ],
+        "SELECTs": 36,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "error",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "error",
+        "notes": [
+          "语义体检调用失败，已跳过；不影响本次交付。",
+          "语义体检未完成，请稍后重试。",
+          "《河岸纪事·3》曾写「巡夜人在钟楼收拾自己的旧木梯，看林默把刻着海燕的银怀表交给姐姐保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。"
+        ]
+      },
+      "delta": 0
+    },
+    {
+      "case": "gatecase-rewrite_failure",
+      "base": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "76151e4e32d86d77e576f7aec9fdd8543323266967f413d49714e3fd241350f6",
+            "error": null
+          },
+          {
+            "task": "writer",
+            "ok": "error",
+            "chars": 1591,
+            "reserve": 8000,
+            "reply": null,
+            "error": "TimeoutError"
+          },
+          {
+            "task": "writer",
+            "ok": "error",
+            "chars": 1642,
+            "reserve": 8000,
+            "reply": null,
+            "error": "TimeoutError"
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "nodes:content:generate:rewrite",
+            "status": "error",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "nodes:content:generate:rewrite",
+            "status": "error",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": true,
+        "degraded": true,
+        "semantic": "skipped",
+        "notes": [
+          "台账冲突重写模型调用失败：LLM_UNEXPECTED: 模型调用失败；已返回上一版可用草稿，可重试。",
+          "模型调用失败，已返回上一版草稿；可重试。",
+          "上一版草稿仍有硬冲突，已禁止确认。"
+        ]
+      },
+      "new": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "76151e4e32d86d77e576f7aec9fdd8543323266967f413d49714e3fd241350f6",
+            "error": null
+          },
+          {
+            "task": "writer",
+            "ok": "error",
+            "chars": 1591,
+            "reserve": 8000,
+            "reply": null,
+            "error": "TimeoutError"
+          },
+          {
+            "task": "writer",
+            "ok": "error",
+            "chars": 1630,
+            "reserve": 8000,
+            "reply": null,
+            "error": "TimeoutError"
+          }
+        ],
+        "SELECTs": 40,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "nodes:content:generate:rewrite",
+            "status": "error",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "nodes:content:generate:rewrite",
+            "status": "error",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": true,
+        "degraded": true,
+        "semantic": "skipped",
+        "notes": [
+          "台账冲突重写模型调用失败：模型或生成步骤未完成；已返回上一版可用草稿，可重试。",
+          "模型调用失败，已返回上一版草稿；可重试。",
+          "上一版草稿仍有硬冲突，已禁止确认。"
+        ]
+      },
+      "delta": 0
+    },
+    {
+      "case": "gatecase-soft",
+      "base": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fa6f941c7382d19be0b53f68d7a30c3e0838ed0b6db24b8a4c88df2f5d3845f6",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 2182,
+            "reserve": 1400,
+            "reply": "1ecc1fedca33ad30c00295e1056d9e4573c2149dc87c0f223952277bd5ce9f41",
+            "error": null
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "pass",
+        "notes": []
+      },
+      "new": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fa6f941c7382d19be0b53f68d7a30c3e0838ed0b6db24b8a4c88df2f5d3845f6",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 1109,
+            "reserve": 1400,
+            "reply": "1ecc1fedca33ad30c00295e1056d9e4573c2149dc87c0f223952277bd5ce9f41",
+            "error": null
+          }
+        ],
+        "SELECTs": 36,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "error",
+        "notes": [
+          "语义体检调用失败，已跳过；不影响本次交付。",
+          "《河岸纪事·3》曾写「巡夜人在钟楼收拾自己的旧木梯，看林默把刻着海燕的银怀表交给姐姐保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。",
+          "部分审核意见无法由本稿和本次对照核实。"
+        ]
+      },
+      "delta": 0
+    }
+  ]
+}

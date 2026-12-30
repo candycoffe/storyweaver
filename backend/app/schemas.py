@@ -349,6 +349,15 @@ class ContentAuditRequest(BaseModel):
     # 手改后复检仍要按本次补丁放行已解释的冲突，否则会误判 blocked。
     ledger_patch: LedgerPatch | None = None
     request_id: str | None = Field(default=None, max_length=64)
+    # Replay the author input of this draft, not a client assertion of
+    # authorization, facts or audit status. Explicit [] is distinct from absent.
+    included_sources: list[str] | None = None
+    excluded_sources: list[str] | None = None
+    author_excludes: list[str] | None = None
+    instruction: str | None = Field(default=None, max_length=500)
+    direction: str | None = Field(default=None, max_length=500)
+    settings: GenerationSettings | None = None
+    relaxed_rule_ids: list[str] = Field(default_factory=list)
 
 
 class ContentAuditRead(BaseModel):
@@ -1994,6 +2003,11 @@ class QualityReportRead(BaseModel):
     notes: list[str] = Field(default_factory=list)
     degraded: bool = False
     degraded_reason: str | None = None
+    # Optional extension: old snapshots and non-writing modes have no values.
+    history_partial: bool | None = None
+    review_complete: bool | None = None
+    window_verified: bool | None = None
+    comparison_chars: int | None = None
 
 
 class ContextBlockRead(BaseModel):

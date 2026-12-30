@@ -1,0 +1,26 @@
+{
+ "letter1-recovered-valid-timeline": {
+  "group": "letter",
+  "variant": "recovered",
+  "writer": [],
+  "review": [],
+  "forbid": [
+   "钥匙藏在缝着蓝线的鞋底。",
+   "两人曾是灰雀信社的接线员。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "通过 write_event 先在根章绑定揭示事件，再在第5章完成真实同ID回收；目标第12章只整理来信"
+ },
+ "letter2-recovered-valid-timeline": {
+  "group": "letter",
+  "variant": "recovered",
+  "writer": [],
+  "review": [],
+  "forbid": [
+   "钥匙藏在缝着蓝线的鞋底。",
+   "两人曾是灰雀信社的接线员。"
+  ],
+  "action": "no_extra_regen",
+  "notes": "通过 write_event 先在根章绑定揭示事件，再在第5章完成真实同ID回收；目标第12章只整理来信"
+ }
+}

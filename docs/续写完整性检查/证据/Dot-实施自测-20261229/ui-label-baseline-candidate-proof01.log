@@ -1,0 +1,96 @@
+CASE=baseline-candidate STRATEGY=candidate CHECKS=false START=2026-12-29T19:51:03.3458757+09:00
+BASELINE BUILD: tsc -b; vite build
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2460 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                    0.69 kB │ gzip:   0.38 kB
+dist/assets/tree-page-DLioOiRN.css                15.41 kB │ gzip:   2.56 kB
+dist/assets/index-CQOaeaNj.css                   105.00 kB │ gzip:  17.82 kB
+dist/assets/word-count-Bhn7DHYN.js                 0.13 kB │ gzip:   0.13 kB
+dist/assets/storyline-qIjzxcvl.js                  0.19 kB │ gzip:   0.17 kB
+dist/assets/lock-sEMP_i3s.js                       0.23 kB │ gzip:   0.21 kB
+dist/assets/circle-check-CMdRfKi2.js               0.23 kB │ gzip:   0.20 kB
+dist/assets/upload-7NOu6MfD.js                     0.25 kB │ gzip:   0.21 kB
+dist/assets/archive-OCuOOsLn.js                    0.28 kB │ gzip:   0.22 kB
+dist/assets/scissors-ogdxK2v4.js                   0.33 kB │ gzip:   0.23 kB
+dist/assets/shield-check-DlLRn375.js               0.34 kB │ gzip:   0.26 kB
+dist/assets/trash-BedO-MzV.js                      0.37 kB │ gzip:   0.24 kB
+dist/assets/story-bible-DAf0iO-U.js                0.38 kB │ gzip:   0.32 kB
+dist/assets/grip-vertical-O32nT3rv.js              0.39 kB │ gzip:   0.21 kB
+dist/assets/not-found-page-CfkXKKKf.js             0.57 kB │ gzip:   0.40 kB
+dist/assets/help-button-CMZbLyAG.js                0.64 kB │ gzip:   0.42 kB
+dist/assets/project-status-rthqmGcg.js             0.69 kB │ gzip:   0.47 kB
+dist/assets/page-header-BSI0MaRl.js                0.71 kB │ gzip:   0.37 kB
+dist/assets/work-type-p72ePEkI.js                  0.82 kB │ gzip:   0.61 kB
+dist/assets/writing-resume-BHmJ7Ehw.js             1.25 kB │ gzip:   0.54 kB
+dist/assets/toast-BgmbGKMZ.js                      1.33 kB │ gzip:   0.67 kB
+dist/assets/callout-CJxxt5Yr.js                    2.12 kB │ gzip:   0.96 kB
+dist/assets/ledger-sync-3Wwk62aS.js                2.23 kB │ gzip:   0.98 kB
+dist/assets/errors-BSLw-saE.js                     2.42 kB │ gzip:   1.26 kB
+dist/assets/text-diff-view-Dx97XSXc.js             3.99 kB │ gzip:   1.84 kB
+dist/assets/generation-brief-dialog-Nwa2Mbyn.js    4.15 kB │ gzip:   1.84 kB
+dist/assets/preset-chips-B_unY4PC.js               4.76 kB │ gzip:   1.95 kB
+dist/assets/login-page-D1sY5TO6.js                 4.82 kB │ gzip:   1.88 kB
+dist/assets/settings-iyYU2OgP.js                   6.17 kB │ gzip:   1.58 kB
+dist/assets/storyline-page-BiwrNCEu.js             8.49 kB │ gzip:   2.57 kB
+dist/assets/search-page-BU-M9IIc.js               12.12 kB │ gzip:   4.44 kB
+dist/assets/admin-page-DKos1aoS.js                18.91 kB │ gzip:   4.92 kB
+dist/assets/project-list-page-CKel7cV-.js         21.08 kB │ gzip:   7.46 kB
+dist/assets/outline-page-BPRdvr_-.js              21.46 kB │ gzip:   7.97 kB
+dist/assets/ledger-page-C-7RYDu9.js               22.75 kB │ gzip:   6.25 kB
+dist/assets/export-page-Ao38uHf4.js               22.86 kB │ gzip:   7.41 kB
+dist/assets/bible-page-CkNtAK8x.js                29.76 kB │ gzip:   8.99 kB
+dist/assets/http-DuwWsd9X.js                      34.31 kB │ gzip:  11.24 kB
+dist/assets/manuscript-page-BCVn8SPc.js           45.16 kB │ gzip:  15.63 kB
+dist/assets/shots-page-DlehbBGg.js                46.40 kB │ gzip:  14.20 kB
+dist/assets/setup-page-BNiNouhM.js                48.40 kB │ gzip:  14.18 kB
+dist/assets/use-node-draft-CV2VgzMN.js            67.69 kB │ gzip:  19.87 kB
+dist/assets/schemas-ChWHpLeJ.js                  122.65 kB │ gzip:  37.17 kB
+dist/assets/utils-B7NOrQZ5.js                    134.47 kB │ gzip:  43.98 kB
+dist/assets/tree-page-DsBXc8ez.js                291.56 kB │ gzip:  93.91 kB
+dist/assets/index-D73nh2hl.js                    340.20 kB │ gzip: 105.83 kB
+
+✓ built in 3.62s
+[PLUGIN_TIMINGS] JavaScript callbacks ran for 3.5s of this 3.6s build (96%).
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin @tailwindcss/vite:generate:build transform (94%, 3.4s, 2 calls)
+Additional callback time came from callbacks under 1s.
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+
+BASELINE BUILD EXITS=0,0
+ORIGINAL SCRIPT: node e2e/run-all.cjs content-policy-preview SHA=8826B1FDA7608E3AB79AA4F1AE17146CA244104AC37B0B7318EEBAAB431370FD
+准备跑 1 个 spec：content-policy-preview.cjs
+
+
+============================================================
+content-policy-preview
+============================================================
+PASS  生成出预览
+
+[content-policy-preview] 崩溃： locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('li').filter({ hasText: '前 3 章全文' }).first() to be visible
+
+    at D:\故事编织机\.git\dot-takeover\completeness-20261229\ui-before-runtime\e2e\specs\content-policy-preview.cjs:63:21
+    at async runSpec (D:\故事编织机\.git\dot-takeover\completeness-20261229\ui-before-runtime\e2e\lib\harness.cjs:383:5) {
+  log: [
+    "  - waiting for locator('li').filter({ hasText: '前 3 章全文' }).first() to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+============================================================
+1/1 个 spec 失败：
+ - content-policy-preview（退出码 1，26s）
+ORIGINAL EXIT=1
+EXACT-FIXTURE LABEL WITNESS: node D:\故事编织机\.git\dot-takeover\completeness-20261229\evidence\ui-label-witness.cjs
+PASS  同一旧夹具真实SSE与DOM匹配本策略标签 :: {"strategy":"candidate","expected":"candidate","manifestLabel":"近期原文与节选","dom":"P2\n近期原文与节选\n前文\n来源为空\n0 字 · 约 0 tk\n排除","originalLegacyLocatorCount":0}
+PASS  不依赖标签查找时原流程排除语义仍完整
+PASS  无意外请求/浏览器错误
+
+[content-policy-label-witness] 用时 5s
+
+3/3 通过
+WITNESS EXIT=0 END=2026-12-29T19:51:46.9555051+09:00

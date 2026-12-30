@@ -1,0 +1,1701 @@
+{
+  "full_journey": {
+    "baseline": "C-journey-before-01",
+    "enhanced": "C-journey-on-diagnostic01",
+    "actual_call_counts": [
+      43,
+      43
+    ],
+    "outputs_identical": true,
+    "groups_before": {
+      "outline": {
+        "calls": 2,
+        "chars": 1194,
+        "tokens": 1612,
+        "failures": 0
+      },
+      "candidates": {
+        "calls": 8,
+        "chars": 18821,
+        "tokens": 26073,
+        "failures": 0
+      },
+      "generate_text_stream": {
+        "calls": 8,
+        "chars": 13078,
+        "tokens": 20162,
+        "failures": 0
+      },
+      "semantic_audit": {
+        "calls": 8,
+        "chars": 15971,
+        "tokens": 21097,
+        "failures": 0
+      },
+      "ledger_extraction": {
+        "calls": 17,
+        "chars": 30072,
+        "tokens": 30478,
+        "failures": 0
+      }
+    },
+    "groups_after": {
+      "outline": {
+        "calls": 2,
+        "chars": 1194,
+        "tokens": 1612,
+        "failures": 0
+      },
+      "candidates": {
+        "calls": 8,
+        "chars": 18821,
+        "tokens": 26073,
+        "failures": 0
+      },
+      "generate_text_stream": {
+        "calls": 8,
+        "chars": 13078,
+        "tokens": 20162,
+        "failures": 0
+      },
+      "semantic_audit": {
+        "calls": 8,
+        "chars": 9947,
+        "tokens": 11538,
+        "failures": 0
+      },
+      "ledger_extraction": {
+        "calls": 17,
+        "chars": 30072,
+        "tokens": 30478,
+        "failures": 0
+      }
+    },
+    "full_chars": [
+      79136,
+      73112
+    ],
+    "full_pct": -7.612,
+    "preview_and_review_chars": [
+      29049,
+      23025
+    ],
+    "preview_pct": -20.737,
+    "categories_before": {
+      "other": {
+        "requests": 35,
+        "calls": 10,
+        "chars": 20015,
+        "tokens": 27685,
+        "SQL": 322
+      },
+      "preview": {
+        "requests": 8,
+        "calls": 16,
+        "chars": 29049,
+        "tokens": 41259,
+        "SQL": 231
+      },
+      "save": {
+        "requests": 17,
+        "calls": 17,
+        "chars": 30072,
+        "tokens": 30478,
+        "SQL": 859
+      }
+    },
+    "categories_after": {
+      "other": {
+        "requests": 35,
+        "calls": 10,
+        "chars": 20015,
+        "tokens": 27685,
+        "SQL": 322
+      },
+      "preview": {
+        "requests": 8,
+        "calls": 16,
+        "chars": 23025,
+        "tokens": 31700,
+        "SQL": 231
+      },
+      "save": {
+        "requests": 17,
+        "calls": 17,
+        "chars": 30072,
+        "tokens": 30478,
+        "SQL": 859
+      }
+    },
+    "per_chapter": [
+      {
+        "chapter": 1,
+        "baseline": {
+          "chars": 1972,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 702,
+              "tokens": 1057,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1270,
+              "tokens": 1475,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "237c5d09-8e43-4c1e-ba02-2fe8e5cdaecd"
+          }
+        },
+        "enhanced": {
+          "chars": 1738,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 702,
+              "tokens": 1057,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1036,
+              "tokens": 1137,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "cc0f3845-05c5-4f4b-bfec-d7f65d124a88"
+          }
+        },
+        "delta": -234,
+        "pct": -11.866
+      },
+      {
+        "chapter": 2,
+        "baseline": {
+          "chars": 2815,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1178,
+              "tokens": 1795,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1637,
+              "tokens": 2056,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "8334dcec-3db3-4c2b-a57d-819ee899675e"
+          }
+        },
+        "enhanced": {
+          "chars": 2451,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1178,
+              "tokens": 1795,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "c33b2362-948d-46e3-986a-d0fe131005b9"
+          }
+        },
+        "delta": -364,
+        "pct": -12.931
+      },
+      {
+        "chapter": 3,
+        "baseline": {
+          "chars": 3428,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1485,
+              "tokens": 2281,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1943,
+              "tokens": 2550,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "313d6bcd-92a6-46e0-96cb-733d08a2e00d"
+          }
+        },
+        "enhanced": {
+          "chars": 2758,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1485,
+              "tokens": 2281,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "1b667c9e-828d-4956-9c00-6fd2c611fe18"
+          }
+        },
+        "delta": -670,
+        "pct": -19.545
+      },
+      {
+        "chapter": 4,
+        "baseline": {
+          "chars": 3755,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1491,
+              "tokens": 2290,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2264,
+              "tokens": 3069,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "d1a3223c-40fa-424f-ae8b-028b2394054b"
+          }
+        },
+        "enhanced": {
+          "chars": 2764,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1491,
+              "tokens": 2290,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1485,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "ed50fcc9-f914-4f4f-90f6-9506ed055e1e"
+          }
+        },
+        "delta": -991,
+        "pct": -26.391
+      },
+      {
+        "chapter": 5,
+        "baseline": {
+          "chars": 4382,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2146,
+              "tokens": 3328,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2236,
+              "tokens": 3022,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "40c1daa5-600e-44d5-b850-e619830c1fb7"
+          }
+        },
+        "enhanced": {
+          "chars": 3419,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2146,
+              "tokens": 3328,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "b2348feb-ff85-4dfd-b8dd-c1cc74f1b15a"
+          }
+        },
+        "delta": -963,
+        "pct": -21.976
+      },
+      {
+        "chapter": 6,
+        "baseline": {
+          "chars": 4341,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2130,
+              "tokens": 3302,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2211,
+              "tokens": 2981,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "05c29199-4f52-4417-a2ca-d397581afeab"
+          }
+        },
+        "enhanced": {
+          "chars": 3403,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2130,
+              "tokens": 3302,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "2e262d2a-37e8-423f-bc2f-3d88804bf114"
+          }
+        },
+        "delta": -938,
+        "pct": -21.608
+      },
+      {
+        "chapter": 7,
+        "baseline": {
+          "chars": 4014,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1812,
+              "tokens": 2799,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2202,
+              "tokens": 2967,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "0bfe78f3-a5d9-4292-ba67-66e3c7e54db0"
+          }
+        },
+        "enhanced": {
+          "chars": 3085,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1812,
+              "tokens": 2799,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "aebde388-8629-40e7-ba61-68ce37c90c35"
+          }
+        },
+        "delta": -929,
+        "pct": -23.144
+      },
+      {
+        "chapter": 8,
+        "baseline": {
+          "chars": 4342,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2134,
+              "tokens": 3310,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2208,
+              "tokens": 2977,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "a8c70017-4939-4060-ab95-954484e33cbe"
+          }
+        },
+        "enhanced": {
+          "chars": 3407,
+          "calls": 2,
+          "sql": 29,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2134,
+              "tokens": 3310,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "settings": null,
+            "preview": true,
+            "request_id": "18cd2f98-c1cf-4f82-bd76-c3dc02c3e89d"
+          }
+        },
+        "delta": -935,
+        "pct": -21.534
+      }
+    ],
+    "worst_increase_pct": -11.866
+  },
+  "preview_only": {
+    "baseline": "C-preview-before-02",
+    "enhanced": "C-preview-on-diagnostic01",
+    "actual_call_counts": [
+      16,
+      16
+    ],
+    "outputs_identical": true,
+    "groups_before": {
+      "generate_text_stream": {
+        "calls": 8,
+        "chars": 13078,
+        "tokens": 20162,
+        "failures": 0
+      },
+      "semantic_audit": {
+        "calls": 8,
+        "chars": 15971,
+        "tokens": 21097,
+        "failures": 0
+      }
+    },
+    "groups_after": {
+      "generate_text_stream": {
+        "calls": 8,
+        "chars": 13078,
+        "tokens": 20162,
+        "failures": 0
+      },
+      "semantic_audit": {
+        "calls": 8,
+        "chars": 9947,
+        "tokens": 11538,
+        "failures": 0
+      }
+    },
+    "full_chars": [
+      29049,
+      23025
+    ],
+    "full_pct": -20.737,
+    "preview_and_review_chars": [
+      29049,
+      23025
+    ],
+    "preview_pct": -20.737,
+    "categories_before": {
+      "preview": {
+        "requests": 8,
+        "calls": 16,
+        "chars": 29049,
+        "tokens": 41259,
+        "SQL": 223
+      }
+    },
+    "categories_after": {
+      "preview": {
+        "requests": 8,
+        "calls": 16,
+        "chars": 23025,
+        "tokens": 31700,
+        "SQL": 223
+      }
+    },
+    "per_chapter": [
+      {
+        "chapter": 1,
+        "baseline": {
+          "chars": 1972,
+          "calls": 2,
+          "sql": 27,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 702,
+              "tokens": 1057,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1270,
+              "tokens": 1475,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "237c5d09-8e43-4c1e-ba02-2fe8e5cdaecd"
+          }
+        },
+        "enhanced": {
+          "chars": 1738,
+          "calls": 2,
+          "sql": 27,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 702,
+              "tokens": 1057,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1036,
+              "tokens": 1137,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "237c5d09-8e43-4c1e-ba02-2fe8e5cdaecd"
+          }
+        },
+        "delta": -234,
+        "pct": -11.866
+      },
+      {
+        "chapter": 2,
+        "baseline": {
+          "chars": 2815,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1178,
+              "tokens": 1795,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1637,
+              "tokens": 2056,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "8334dcec-3db3-4c2b-a57d-819ee899675e"
+          }
+        },
+        "enhanced": {
+          "chars": 2451,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1178,
+              "tokens": 1795,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "8334dcec-3db3-4c2b-a57d-819ee899675e"
+          }
+        },
+        "delta": -364,
+        "pct": -12.931
+      },
+      {
+        "chapter": 3,
+        "baseline": {
+          "chars": 3428,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1485,
+              "tokens": 2281,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1943,
+              "tokens": 2550,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "313d6bcd-92a6-46e0-96cb-733d08a2e00d"
+          }
+        },
+        "enhanced": {
+          "chars": 2758,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1485,
+              "tokens": 2281,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "313d6bcd-92a6-46e0-96cb-733d08a2e00d"
+          }
+        },
+        "delta": -670,
+        "pct": -19.545
+      },
+      {
+        "chapter": 4,
+        "baseline": {
+          "chars": 3755,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1491,
+              "tokens": 2290,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2264,
+              "tokens": 3069,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "d1a3223c-40fa-424f-ae8b-028b2394054b"
+          }
+        },
+        "enhanced": {
+          "chars": 2764,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1491,
+              "tokens": 2290,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1485,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "d1a3223c-40fa-424f-ae8b-028b2394054b"
+          }
+        },
+        "delta": -991,
+        "pct": -26.391
+      },
+      {
+        "chapter": 5,
+        "baseline": {
+          "chars": 4382,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2146,
+              "tokens": 3328,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2236,
+              "tokens": 3022,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "40c1daa5-600e-44d5-b850-e619830c1fb7"
+          }
+        },
+        "enhanced": {
+          "chars": 3419,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2146,
+              "tokens": 3328,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "40c1daa5-600e-44d5-b850-e619830c1fb7"
+          }
+        },
+        "delta": -963,
+        "pct": -21.976
+      },
+      {
+        "chapter": 6,
+        "baseline": {
+          "chars": 4341,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2130,
+              "tokens": 3302,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2211,
+              "tokens": 2981,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "05c29199-4f52-4417-a2ca-d397581afeab"
+          }
+        },
+        "enhanced": {
+          "chars": 3403,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2130,
+              "tokens": 3302,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "05c29199-4f52-4417-a2ca-d397581afeab"
+          }
+        },
+        "delta": -938,
+        "pct": -21.608
+      },
+      {
+        "chapter": 7,
+        "baseline": {
+          "chars": 4014,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1812,
+              "tokens": 2799,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2202,
+              "tokens": 2967,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "0bfe78f3-a5d9-4292-ba67-66e3c7e54db0"
+          }
+        },
+        "enhanced": {
+          "chars": 3085,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 1812,
+              "tokens": 2799,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "0bfe78f3-a5d9-4292-ba67-66e3c7e54db0"
+          }
+        },
+        "delta": -929,
+        "pct": -23.144
+      },
+      {
+        "chapter": 8,
+        "baseline": {
+          "chars": 4342,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2134,
+              "tokens": 3310,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 2208,
+              "tokens": 2977,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "a8c70017-4939-4060-ab95-954484e33cbe"
+          }
+        },
+        "enhanced": {
+          "chars": 3407,
+          "calls": 2,
+          "sql": 28,
+          "task_breakdown": {
+            "generate_text_stream": {
+              "calls": 1,
+              "chars": 2134,
+              "tokens": 3310,
+              "failures": 0
+            },
+            "semantic_audit": {
+              "calls": 1,
+              "chars": 1273,
+              "tokens": 1486,
+              "failures": 0
+            }
+          },
+          "request": {
+            "instruction": null,
+            "direction": null,
+            "relaxed_rule_ids": [],
+            "preview": true,
+            "settings": null,
+            "request_id": "a8c70017-4939-4060-ab95-954484e33cbe"
+          }
+        },
+        "delta": -935,
+        "pct": -21.534
+      }
+    ],
+    "worst_increase_pct": -11.866
+  },
+  "by_scenario": [
+    {
+      "case": "gatecase-adaptive_soft",
+      "base": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fa6f941c7382d19be0b53f68d7a30c3e0838ed0b6db24b8a4c88df2f5d3845f6",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 2182,
+            "reserve": 1400,
+            "reply": "6e96a492bc9fa40d22212c5be0396a203f3dbd4916cf97ebe2f66b6d54fa4a9a",
+            "error": null
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "pass",
+        "notes": []
+      },
+      "new": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fa6f941c7382d19be0b53f68d7a30c3e0838ed0b6db24b8a4c88df2f5d3845f6",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 1109,
+            "reserve": 1400,
+            "reply": "1ecc1fedca33ad30c00295e1056d9e4573c2149dc87c0f223952277bd5ce9f41",
+            "error": null
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "error",
+        "notes": [
+          "语义体检调用失败，已跳过；不影响本次交付。",
+          "《河岸纪事·3》曾写「巡夜人在钟楼收拾自己的旧木梯，看林默把刻着海燕的银怀表交给姐姐保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。",
+          "部分审核意见无法由本稿和本次对照核实。"
+        ]
+      },
+      "delta": 0
+    },
+    {
+      "case": "gatecase-contradiction",
+      "base": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "76151e4e32d86d77e576f7aec9fdd8543323266967f413d49714e3fd241350f6",
+            "error": null
+          },
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1591,
+            "reserve": 8000,
+            "reply": "95f7a5b14fa62ba597e104a238fb79bc7f576f665e5845a2f320e77d71b1b6b7",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 2188,
+            "reserve": 1400,
+            "reply": "6e96a492bc9fa40d22212c5be0396a203f3dbd4916cf97ebe2f66b6d54fa4a9a",
+            "error": null
+          }
+        ],
+        "SELECTs": 26,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "nodes:content:generate:rewrite",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "pass",
+        "notes": []
+      },
+      "new": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "76151e4e32d86d77e576f7aec9fdd8543323266967f413d49714e3fd241350f6",
+            "error": null
+          },
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1591,
+            "reserve": 8000,
+            "reply": "95f7a5b14fa62ba597e104a238fb79bc7f576f665e5845a2f320e77d71b1b6b7",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 1096,
+            "reserve": 1400,
+            "reply": "6e96a492bc9fa40d22212c5be0396a203f3dbd4916cf97ebe2f66b6d54fa4a9a",
+            "error": null
+          }
+        ],
+        "SELECTs": 26,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "nodes:content:generate:rewrite",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "pass",
+        "notes": []
+      },
+      "delta": 0
+    },
+    {
+      "case": "gatecase-ordinary",
+      "base": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fe897a00c3eace3ba17bdab138c14b3d3e5902aadf8c6824d6f3755f77d7e94c",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 2172,
+            "reserve": 1400,
+            "reply": "6e96a492bc9fa40d22212c5be0396a203f3dbd4916cf97ebe2f66b6d54fa4a9a",
+            "error": null
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "pass",
+        "notes": []
+      },
+      "new": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fe897a00c3eace3ba17bdab138c14b3d3e5902aadf8c6824d6f3755f77d7e94c",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 1047,
+            "reserve": 1400,
+            "reply": "6e96a492bc9fa40d22212c5be0396a203f3dbd4916cf97ebe2f66b6d54fa4a9a",
+            "error": null
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "pass",
+        "notes": []
+      },
+      "delta": 0
+    },
+    {
+      "case": "gatecase-review_failure",
+      "base": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fa6f941c7382d19be0b53f68d7a30c3e0838ed0b6db24b8a4c88df2f5d3845f6",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "error",
+            "chars": 2182,
+            "reserve": 1400,
+            "reply": null,
+            "error": "TimeoutError"
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "error",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "error",
+        "notes": [
+          "语义体检调用失败，已跳过；不影响本次交付。"
+        ]
+      },
+      "new": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fa6f941c7382d19be0b53f68d7a30c3e0838ed0b6db24b8a4c88df2f5d3845f6",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "error",
+            "chars": 1109,
+            "reserve": 1400,
+            "reply": null,
+            "error": "TimeoutError"
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "error",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "error",
+        "notes": [
+          "语义体检调用失败，已跳过；不影响本次交付。",
+          "语义体检未完成，请稍后重试。",
+          "《河岸纪事·3》曾写「巡夜人在钟楼收拾自己的旧木梯，看林默把刻着海燕的银怀表交给姐姐保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。"
+        ]
+      },
+      "delta": 0
+    },
+    {
+      "case": "gatecase-rewrite_failure",
+      "base": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "76151e4e32d86d77e576f7aec9fdd8543323266967f413d49714e3fd241350f6",
+            "error": null
+          },
+          {
+            "task": "writer",
+            "ok": "error",
+            "chars": 1591,
+            "reserve": 8000,
+            "reply": null,
+            "error": "TimeoutError"
+          },
+          {
+            "task": "writer",
+            "ok": "error",
+            "chars": 1642,
+            "reserve": 8000,
+            "reply": null,
+            "error": "TimeoutError"
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "nodes:content:generate:rewrite",
+            "status": "error",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "nodes:content:generate:rewrite",
+            "status": "error",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": true,
+        "semantic": "skipped",
+        "notes": [
+          "台账冲突重写模型调用失败：LLM_UNEXPECTED: 模型调用失败；已返回上一版可用草稿，可重试。",
+          "模型调用失败，已返回上一版草稿；可重试。"
+        ]
+      },
+      "new": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "76151e4e32d86d77e576f7aec9fdd8543323266967f413d49714e3fd241350f6",
+            "error": null
+          },
+          {
+            "task": "writer",
+            "ok": "error",
+            "chars": 1591,
+            "reserve": 8000,
+            "reply": null,
+            "error": "TimeoutError"
+          },
+          {
+            "task": "writer",
+            "ok": "error",
+            "chars": 1630,
+            "reserve": 8000,
+            "reply": null,
+            "error": "TimeoutError"
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "nodes:content:generate:rewrite",
+            "status": "error",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "nodes:content:generate:rewrite",
+            "status": "error",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": true,
+        "degraded": true,
+        "semantic": "skipped",
+        "notes": [
+          "台账冲突重写模型调用失败：模型或生成步骤未完成；已返回上一版可用草稿，可重试。",
+          "模型调用失败，已返回上一版草稿；可重试。",
+          "上一版草稿仍有硬冲突，已禁止确认。"
+        ]
+      },
+      "delta": 0
+    },
+    {
+      "case": "gatecase-soft",
+      "base": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fa6f941c7382d19be0b53f68d7a30c3e0838ed0b6db24b8a4c88df2f5d3845f6",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 2182,
+            "reserve": 1400,
+            "reply": "1ecc1fedca33ad30c00295e1056d9e4573c2149dc87c0f223952277bd5ce9f41",
+            "error": null
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "pass",
+        "notes": []
+      },
+      "new": {
+        "HTTP": 200,
+        "calls": [
+          {
+            "task": "writer",
+            "ok": "ok",
+            "chars": 1257,
+            "reserve": 8000,
+            "reply": "fa6f941c7382d19be0b53f68d7a30c3e0838ed0b6db24b8a4c88df2f5d3845f6",
+            "error": null
+          },
+          {
+            "task": "semantic_audit",
+            "ok": "ok",
+            "chars": 1109,
+            "reserve": 1400,
+            "reply": "1ecc1fedca33ad30c00295e1056d9e4573c2149dc87c0f223952277bd5ce9f41",
+            "error": null
+          }
+        ],
+        "SELECTs": 25,
+        "db_records": [
+          {
+            "endpoint": "nodes:content:generate",
+            "status": "success",
+            "model": "fake-metrics"
+          },
+          {
+            "endpoint": "content:semantic",
+            "status": "success",
+            "model": "fake-metrics"
+          }
+        ],
+        "blocked": false,
+        "degraded": false,
+        "semantic": "error",
+        "notes": [
+          "语义体检调用失败，已跳过；不影响本次交付。",
+          "《河岸纪事·3》曾写「巡夜人在钟楼收拾自己的旧木梯，看林默把刻着海燕的银怀表交给姐姐保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。",
+          "部分审核意见无法由本稿和本次对照核实。"
+        ]
+      },
+      "delta": 0
+    }
+  ]
+}

@@ -1,0 +1,2246 @@
+{
+  "off": {
+    "total_collected": 1780,
+    "counts": {
+      "passed": 1779,
+      "skipped": 1
+    },
+    "new_permanent_and_independent_pass": 292,
+    "failures": [],
+    "modules": {
+      "test_accounts": {
+        "passed": 7
+      },
+      "test_agent_context_snapshot": {
+        "passed": 7
+      },
+      "test_agent_contracts": {
+        "passed": 3
+      },
+      "test_agent_eval_assets": {
+        "passed": 9
+      },
+      "test_agent_eval_runner": {
+        "passed": 4
+      },
+      "test_agent_handoff": {
+        "passed": 11
+      },
+      "test_agent_handoff_chain": {
+        "passed": 5
+      },
+      "test_agent_proposals_list": {
+        "passed": 4
+      },
+      "test_agent_retrieval_eval": {
+        "passed": 2
+      },
+      "test_agent_runtime": {
+        "passed": 26
+      },
+      "test_agent_snapshot_diff": {
+        "passed": 11
+      },
+      "test_ai_cancel": {
+        "passed": 7
+      },
+      "test_ai_cancel_db": {
+        "passed": 4
+      },
+      "test_ai_slots": {
+        "passed": 3
+      },
+      "test_attachment_cleanup": {
+        "passed": 20,
+        "skipped": 1
+      },
+      "test_author_preferences": {
+        "passed": 3
+      },
+      "test_author_snippets": {
+        "passed": 3
+      },
+      "test_beats": {
+        "passed": 9
+      },
+      "test_beats_export": {
+        "passed": 5
+      },
+      "test_beats_generate": {
+        "passed": 7
+      },
+      "test_beats_legacy": {
+        "passed": 1
+      },
+      "test_beats_reorder": {
+        "passed": 6
+      },
+      "test_browser_storage_scope": {
+        "passed": 2
+      },
+      "test_candidate_window_exact_isolated": {
+        "passed": 1
+      },
+      "test_candidates_api": {
+        "passed": 17
+      },
+      "test_chapter_impact_gate": {
+        "passed": 7
+      },
+      "test_completeness_contract_boundaries": {
+        "passed": 18
+      },
+      "test_completeness_gate": {
+        "passed": 5
+      },
+      "test_completeness_history_delivery": {
+        "passed": 22
+      },
+      "test_completeness_history_lookup": {
+        "passed": 29
+      },
+      "test_completeness_history_pair_budget": {
+        "passed": 11
+      },
+      "test_completeness_history_remaining": {
+        "passed": 7
+      },
+      "test_completeness_history_security": {
+        "passed": 13
+      },
+      "test_completeness_identity_current_states": {
+        "passed": 2
+      },
+      "test_completeness_identity_g03_scope": {
+        "passed": 1
+      },
+      "test_completeness_identity_resolution": {
+        "passed": 8
+      },
+      "test_completeness_object_assertions": {
+        "passed": 15
+      },
+      "test_completeness_object_owner_bindings": {
+        "passed": 20
+      },
+      "test_completeness_object_owner_local_clause": {
+        "passed": 4
+      },
+      "test_completeness_pipeline": {
+        "passed": 26
+      },
+      "test_completeness_recovered_authority": {
+        "passed": 24
+      },
+      "test_completeness_review": {
+        "passed": 46
+      },
+      "test_completeness_review_public": {
+        "passed": 4
+      },
+      "test_completeness_review_remaining": {
+        "passed": 13
+      },
+      "test_concurrent_snapshot_boundaries": {
+        "passed": 13
+      },
+      "test_confirmed_manuscript": {
+        "passed": 20
+      },
+      "test_consistency_audit": {
+        "passed": 11
+      },
+      "test_content_api": {
+        "passed": 18
+      },
+      "test_content_context_policy": {
+        "passed": 6
+      },
+      "test_content_prompts": {
+        "passed": 20
+      },
+      "test_content_stream": {
+        "passed": 9
+      },
+      "test_context_assembly": {
+        "passed": 20
+      },
+      "test_context_character_cards": {
+        "passed": 5
+      },
+      "test_context_pack": {
+        "passed": 8
+      },
+      "test_context_policy": {
+        "passed": 19
+      },
+      "test_continuation_default": {
+        "passed": 15
+      },
+      "test_continuation_dispatch": {
+        "passed": 3
+      },
+      "test_continuation_matrix_entry": {
+        "passed": 4
+      },
+      "test_continuation_route_selection": {
+        "passed": 2
+      },
+      "test_continuation_scope_http": {
+        "passed": 9
+      },
+      "test_continuation_selection": {
+        "passed": 26
+      },
+      "test_continuation_state": {
+        "passed": 12
+      },
+      "test_continuation_windows": {
+        "passed": 3
+      },
+      "test_db": {
+        "passed": 21
+      },
+      "test_direction_audit": {
+        "passed": 3
+      },
+      "test_direction_patch_api": {
+        "passed": 14
+      },
+      "test_exact_review_cache": {
+        "passed": 2
+      },
+      "test_export_api": {
+        "passed": 7
+      },
+      "test_generation": {
+        "passed": 15
+      },
+      "test_handoff": {
+        "passed": 6
+      },
+      "test_health": {
+        "passed": 2
+      },
+      "test_hybrid_retrieval_eval": {
+        "passed": 1
+      },
+      "test_hybrid_retrieval_hard": {
+        "passed": 1
+      },
+      "test_incapacitated_conflict": {
+        "passed": 6
+      },
+      "test_independent_completeness_edges": {
+        "passed": 3
+      },
+      "test_independent_ledger_snapshot": {
+        "passed": 1
+      },
+      "test_independent_named_identity": {
+        "passed": 2
+      },
+      "test_independent_toggle": {
+        "passed": 1
+      },
+      "test_inspirations": {
+        "passed": 19
+      },
+      "test_ledger_api": {
+        "passed": 7
+      },
+      "test_ledger_patch": {
+        "passed": 10
+      },
+      "test_ledger_raw_determinism": {
+        "passed": 2
+      },
+      "test_ledger_service": {
+        "passed": 11
+      },
+      "test_ledger_sync": {
+        "passed": 28
+      },
+      "test_ledger_sync_hardening": {
+        "passed": 8
+      },
+      "test_length_target": {
+        "passed": 10
+      },
+      "test_lint_rules": {
+        "passed": 8
+      },
+      "test_literary_review": {
+        "passed": 6
+      },
+      "test_llm": {
+        "passed": 15
+      },
+      "test_local_diagnose": {
+        "passed": 9
+      },
+      "test_local_edit": {
+        "passed": 23
+      },
+      "test_long_polish": {
+        "passed": 8
+      },
+      "test_metrics_endpoint": {
+        "passed": 5
+      },
+      "test_migrations": {
+        "passed": 13
+      },
+      "test_model_policy": {
+        "passed": 3
+      },
+      "test_node_read_hash": {
+        "passed": 2
+      },
+      "test_node_revision_restore": {
+        "passed": 6
+      },
+      "test_node_save_version": {
+        "passed": 9
+      },
+      "test_observability": {
+        "passed": 6
+      },
+      "test_opening_api": {
+        "passed": 12
+      },
+      "test_outline_api": {
+        "passed": 20
+      },
+      "test_project_adoption_guard": {
+        "passed": 1
+      },
+      "test_project_archive": {
+        "passed": 37
+      },
+      "test_project_status_tags": {
+        "passed": 24
+      },
+      "test_projects_api": {
+        "passed": 11
+      },
+      "test_prompt_assembler": {
+        "passed": 21
+      },
+      "test_quality_gate": {
+        "passed": 12
+      },
+      "test_r2_independent_cross_identity_object": {
+        "passed": 2
+      },
+      "test_r2_independent_cross_owner_return": {
+        "passed": 1
+      },
+      "test_remediation_cross_ledger": {
+        "passed": 3
+      },
+      "test_remediation_ledger_state": {
+        "passed": 22
+      },
+      "test_remediation_review_overlay": {
+        "passed": 21
+      },
+      "test_remediation_save_sync": {
+        "passed": 13
+      },
+      "test_remediation_selection": {
+        "passed": 28
+      },
+      "test_remediation_selection_cross_review": {
+        "passed": 34
+      },
+      "test_remediation_visibility": {
+        "passed": 57
+      },
+      "test_required_multiple_scope": {
+        "passed": 37
+      },
+      "test_required_reveal_veto": {
+        "passed": 48
+      },
+      "test_required_span_terminal": {
+        "passed": 7
+      },
+      "test_retrieval_service": {
+        "passed": 13
+      },
+      "test_round2_ledger": {
+        "passed": 28
+      },
+      "test_round2_materials": {
+        "passed": 33
+      },
+      "test_round2_save": {
+        "passed": 12
+      },
+      "test_round2_visibility": {
+        "passed": 36
+      },
+      "test_sanitize_content": {
+        "passed": 4
+      },
+      "test_semantic_audit": {
+        "passed": 7
+      },
+      "test_semantic_earlier_text": {
+        "passed": 3
+      },
+      "test_service_limits": {
+        "passed": 5
+      },
+      "test_setting_derive": {
+        "passed": 21
+      },
+      "test_setting_preview": {
+        "passed": 4
+      },
+      "test_settings_api": {
+        "passed": 6
+      },
+      "test_shot_check": {
+        "passed": 33
+      },
+      "test_shot_context": {
+        "passed": 2
+      },
+      "test_shot_plan_job": {
+        "passed": 24
+      },
+      "test_shots_api": {
+        "passed": 24
+      },
+      "test_snapshot_refit_send_boundary": {
+        "passed": 1
+      },
+      "test_snapshot_retention": {
+        "passed": 9
+      },
+      "test_start_entry": {
+        "passed": 10
+      },
+      "test_story_bible": {
+        "passed": 22
+      },
+      "test_storyline": {
+        "passed": 13
+      },
+      "test_style_contract": {
+        "passed": 16
+      },
+      "test_summaries": {
+        "passed": 10
+      },
+      "test_summary_refresh": {
+        "passed": 8
+      },
+      "test_text_import": {
+        "passed": 11
+      },
+      "test_text_import_ledger": {
+        "passed": 6
+      },
+      "test_text_search": {
+        "passed": 16
+      },
+      "test_tree_api": {
+        "passed": 20
+      },
+      "test_v04_atomic_replay": {
+        "passed": 3
+      }
+    }
+  },
+  "on": {
+    "total_collected": 1241,
+    "counts": {
+      "passed": 1232,
+      "failure": 9
+    },
+    "new_permanent_and_independent_pass": 292,
+    "failures": [
+      "test_agent_runtime::test_token_budget_stops_before_another_provider_request",
+      "test_content_api::test_semantic_error_does_not_block",
+      "test_content_api::test_semantic_fail_triggers_rewrite",
+      "test_continuation_matrix_entry::test_i01_ordinary_sse_agent_and_gate_rewrite",
+      "test_remediation_review_overlay::test_patch_review_effective_state_and_rewrite[ordinary-False-candidate]",
+      "test_remediation_review_overlay::test_patch_review_effective_state_and_rewrite[ordinary-True-candidate]",
+      "test_remediation_review_overlay::test_patch_review_effective_state_and_rewrite[sse-False-candidate]",
+      "test_remediation_review_overlay::test_patch_review_effective_state_and_rewrite[sse-True-candidate]",
+      "test_remediation_visibility::test_budget_slice_cannot_leak_partial_secret[candidate]"
+    ],
+    "modules": {
+      "test_agent_context_snapshot": {
+        "passed": 7
+      },
+      "test_agent_contracts": {
+        "passed": 3
+      },
+      "test_agent_handoff": {
+        "passed": 11
+      },
+      "test_agent_handoff_chain": {
+        "passed": 5
+      },
+      "test_agent_proposals_list": {
+        "passed": 4
+      },
+      "test_agent_runtime": {
+        "passed": 25,
+        "failure": 1
+      },
+      "test_agent_snapshot_diff": {
+        "passed": 11
+      },
+      "test_ai_cancel": {
+        "passed": 7
+      },
+      "test_ai_cancel_db": {
+        "passed": 4
+      },
+      "test_author_preferences": {
+        "passed": 3
+      },
+      "test_author_snippets": {
+        "passed": 3
+      },
+      "test_candidate_window_exact_isolated": {
+        "passed": 1
+      },
+      "test_chapter_impact_gate": {
+        "passed": 7
+      },
+      "test_completeness_contract_boundaries": {
+        "passed": 18
+      },
+      "test_completeness_gate": {
+        "passed": 5
+      },
+      "test_completeness_history_delivery": {
+        "passed": 22
+      },
+      "test_completeness_history_lookup": {
+        "passed": 29
+      },
+      "test_completeness_history_pair_budget": {
+        "passed": 11
+      },
+      "test_completeness_history_remaining": {
+        "passed": 7
+      },
+      "test_completeness_history_security": {
+        "passed": 13
+      },
+      "test_completeness_identity_current_states": {
+        "passed": 2
+      },
+      "test_completeness_identity_g03_scope": {
+        "passed": 1
+      },
+      "test_completeness_identity_resolution": {
+        "passed": 8
+      },
+      "test_completeness_object_assertions": {
+        "passed": 15
+      },
+      "test_completeness_object_owner_bindings": {
+        "passed": 20
+      },
+      "test_completeness_object_owner_local_clause": {
+        "passed": 4
+      },
+      "test_completeness_pipeline": {
+        "passed": 26
+      },
+      "test_completeness_recovered_authority": {
+        "passed": 24
+      },
+      "test_completeness_review": {
+        "passed": 46
+      },
+      "test_completeness_review_public": {
+        "passed": 4
+      },
+      "test_completeness_review_remaining": {
+        "passed": 13
+      },
+      "test_concurrent_snapshot_boundaries": {
+        "passed": 13
+      },
+      "test_confirmed_manuscript": {
+        "passed": 20
+      },
+      "test_consistency_audit": {
+        "passed": 11
+      },
+      "test_content_api": {
+        "passed": 16,
+        "failure": 2
+      },
+      "test_content_context_policy": {
+        "passed": 6
+      },
+      "test_content_prompts": {
+        "passed": 20
+      },
+      "test_content_stream": {
+        "passed": 9
+      },
+      "test_context_assembly": {
+        "passed": 20
+      },
+      "test_context_character_cards": {
+        "passed": 5
+      },
+      "test_context_pack": {
+        "passed": 8
+      },
+      "test_context_policy": {
+        "passed": 19
+      },
+      "test_continuation_default": {
+        "passed": 15
+      },
+      "test_continuation_dispatch": {
+        "passed": 3
+      },
+      "test_continuation_matrix_entry": {
+        "failure": 1,
+        "passed": 3
+      },
+      "test_continuation_route_selection": {
+        "passed": 2
+      },
+      "test_continuation_scope_http": {
+        "passed": 9
+      },
+      "test_continuation_selection": {
+        "passed": 26
+      },
+      "test_continuation_state": {
+        "passed": 12
+      },
+      "test_continuation_windows": {
+        "passed": 3
+      },
+      "test_direction_audit": {
+        "passed": 3
+      },
+      "test_direction_patch_api": {
+        "passed": 14
+      },
+      "test_exact_review_cache": {
+        "passed": 2
+      },
+      "test_generation": {
+        "passed": 15
+      },
+      "test_independent_completeness_edges": {
+        "passed": 3
+      },
+      "test_independent_ledger_snapshot": {
+        "passed": 1
+      },
+      "test_independent_named_identity": {
+        "passed": 2
+      },
+      "test_independent_toggle": {
+        "passed": 1
+      },
+      "test_ledger_api": {
+        "passed": 7
+      },
+      "test_ledger_patch": {
+        "passed": 10
+      },
+      "test_ledger_raw_determinism": {
+        "passed": 2
+      },
+      "test_ledger_service": {
+        "passed": 11
+      },
+      "test_ledger_sync": {
+        "passed": 28
+      },
+      "test_ledger_sync_hardening": {
+        "passed": 8
+      },
+      "test_length_target": {
+        "passed": 10
+      },
+      "test_local_diagnose": {
+        "passed": 9
+      },
+      "test_local_edit": {
+        "passed": 23
+      },
+      "test_long_polish": {
+        "passed": 8
+      },
+      "test_migrations": {
+        "passed": 13
+      },
+      "test_model_policy": {
+        "passed": 3
+      },
+      "test_node_read_hash": {
+        "passed": 2
+      },
+      "test_node_revision_restore": {
+        "passed": 6
+      },
+      "test_node_save_version": {
+        "passed": 9
+      },
+      "test_observability": {
+        "passed": 6
+      },
+      "test_quality_gate": {
+        "passed": 12
+      },
+      "test_r2_independent_cross_identity_object": {
+        "passed": 2
+      },
+      "test_r2_independent_cross_owner_return": {
+        "passed": 1
+      },
+      "test_remediation_cross_ledger": {
+        "passed": 3
+      },
+      "test_remediation_ledger_state": {
+        "passed": 22
+      },
+      "test_remediation_review_overlay": {
+        "passed": 17,
+        "failure": 4
+      },
+      "test_remediation_save_sync": {
+        "passed": 13
+      },
+      "test_remediation_selection": {
+        "passed": 28
+      },
+      "test_remediation_selection_cross_review": {
+        "passed": 34
+      },
+      "test_remediation_visibility": {
+        "passed": 56,
+        "failure": 1
+      },
+      "test_required_multiple_scope": {
+        "passed": 37
+      },
+      "test_required_reveal_veto": {
+        "passed": 48
+      },
+      "test_required_span_terminal": {
+        "passed": 7
+      },
+      "test_round2_ledger": {
+        "passed": 28
+      },
+      "test_round2_materials": {
+        "passed": 33
+      },
+      "test_round2_save": {
+        "passed": 12
+      },
+      "test_round2_visibility": {
+        "passed": 36
+      },
+      "test_semantic_audit": {
+        "passed": 7
+      },
+      "test_semantic_earlier_text": {
+        "passed": 3
+      },
+      "test_snapshot_refit_send_boundary": {
+        "passed": 1
+      },
+      "test_snapshot_retention": {
+        "passed": 9
+      },
+      "test_summary_refresh": {
+        "passed": 8
+      },
+      "test_text_import": {
+        "passed": 11
+      },
+      "test_text_import_ledger": {
+        "passed": 6
+      },
+      "test_tree_api": {
+        "passed": 20
+      },
+      "test_v04_atomic_replay": {
+        "passed": 3
+      }
+    },
+    "new_tests_detail": [
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_i03_real_provider_calls_in_token_budget_not_service_stub",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_i03_required_source_rejection_does_not_count_unstarted_provider",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_i01_language_fail_rewrites_with_verified_excerpt_not_free_instruction[ordinary]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_i01_language_fail_rewrites_with_verified_excerpt_not_free_instruction[sse]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_s04_partial_secret_neither_clipped_nor_named_in_enhanced_public_manifest",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_s05_enhanced_review_never_overrides_explicit_ledger_exclusion[False-ordinary]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_s05_enhanced_review_never_overrides_explicit_ledger_exclusion[False-sse]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_s05_enhanced_review_never_overrides_explicit_ledger_exclusion[True-ordinary]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_s05_enhanced_review_never_overrides_explicit_ledger_exclusion[True-sse]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_s05_allow_one_conflict_keeps_other_blocks_preview_and_confirm",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_s02_real_ancestor_aba_clear_and_restore_rechecks_source_generation",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_g04_http_audit_keeps_full_local_hard_gate_when_optional_review_fails[reverse]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_g04_http_audit_keeps_full_local_hard_gate_when_optional_review_fails[packet]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_s04_authored_secret_in_draft_is_not_permission_to_add_hidden_sources",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_a04_language_fail_with_nonexistent_draft_excerpt_does_not_rewrite",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_i04_semantic_error_draft_remains_deliverable_but_not_completely_passed",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_s02_pending_background_rewrite_does_not_reuse_old_source_or_review",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_contract_boundaries",
+        "name": "test_s02_deleted_authorised_summary_not_reused_even_if_node_generation_same",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_gate",
+        "name": "test_g01_hard_conflict_after_rewrite_failure_never_delivered_as_writable[timeout-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_gate",
+        "name": "test_g01_hard_conflict_after_rewrite_failure_never_delivered_as_writable[timeout-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_gate",
+        "name": "test_g01_hard_conflict_after_rewrite_failure_never_delivered_as_writable[window-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_gate",
+        "name": "test_g01_hard_conflict_after_rewrite_failure_never_delivered_as_writable[window-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_gate",
+        "name": "test_g01_clean_draft_failed_language_rewrite_remains_deliverable",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_w_return_home[\\u5cb3\\u8212-\\u5cab\\u6cb3\\u57e0-none-360]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_w_return_home[\\u7b80\\u73c2-\\u671b\\u6cc9\\u4e61-release-330]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_w_return_home[\\u5cb3\\u8212-\\u5cab\\u6cb3\\u57e0-rumor-360]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_w_return_home[\\u7b80\\u73c2-\\u671b\\u6cc9\\u4e61-business-360]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_w_return_home[\\u5cb3\\u8212-\\u5cab\\u6cb3\\u57e0-ambiguous-360]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_w_return_home[\\u7b80\\u73c2-\\u671b\\u6cc9\\u4e61-none-0]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_w_return_home[\\u7b80\\u73c2-\\u671b\\u6cc9\\u4e61-release-20000]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_w_return_home[\\u5cb3\\u8212-\\u5cab\\u6cb3\\u57e0-none-170]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_w_return_home[\\u7b80\\u73c2-\\u671b\\u6cc9\\u4e61-release-170]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_g03_optional_fault_writes_candidate_once_without_error_detail[prepare]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_g03_optional_fault_writes_candidate_once_without_error_detail[rank]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_g03_optional_fault_writes_candidate_once_without_error_detail[extend]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_real_preview_final_refs_s03_excluded_sources_never_seed_w",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_f03_exact_boundary_and_final_coverage_with_large_tail",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_historical_classes_actual_http_w_and_lineage[action-head]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_historical_classes_actual_http_w_and_lineage[action-middle]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_historical_classes_actual_http_w_and_lineage[action-next]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_historical_classes_actual_http_w_and_lineage[reunion]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_historical_classes_actual_http_w_and_lineage[reunion-resolved]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_historical_classes_actual_http_w_and_lineage[possession]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_historical_classes_actual_http_w_and_lineage[returned]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_delivery",
+        "name": "test_historical_classes_actual_http_w_and_lineage[summary-only]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_first_pass_zero_still_gets_history_and_does_not_promote_a_business_visit",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_alias_unique_not_shared_and_distinct_hometowns_are_ambiguous",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_vow_vs_confirmed_change_and_intent[\\u59d0\\u59d0\\u7ed9\\u5468\\u9065\\u5199\\u4fe1\\uff0c\\u89e3\\u9664\\u4e86\\u4e0d\\u518d\\u8e0f\\u8fdb\\u4e30\\u6d25\\u6e2f\\u7684\\u7ea6\\u5b9a\\u3002-changed]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_vow_vs_confirmed_change_and_intent[\\u542c\\u8bf4\\u59d0\\u59d0\\u53d6\\u6d88\\u4e86\\u5468\\u9065\\u4e0d\\u518d\\u8e0f\\u8fdb\\u4e30\\u6d25\\u6e2f\\u7684\\u7ea6\\u5b9a\\u3002-historical]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_vow_vs_confirmed_change_and_intent[\\u5982\\u679c\\u59d0\\u59d0\\u89e3\\u9664\\u4e86\\u5468\\u9065\\u4e0d\\u518d\\u8e0f\\u8fdb\\u4e30\\u6d25\\u6e2f\\u7684\\u7ea6\\u5b9a\\uff0c\\u4ed6\\u624d\\u6562\\u56de\\u5bb6\\u3002-historical]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_vow_vs_confirmed_change_and_intent[\\u59d0\\u59d0\\u5e76\\u672a\\u89e3\\u9664\\u5468\\u9065\\u4e0d\\u518d\\u8e0f\\u8fdb\\u4e30\\u6d25\\u6e2f\\u7684\\u7ea6\\u5b9a\\u3002-historical]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_possession_current_vs_historical[\\u53f8\\u5b81\\u4ece\\u8863\\u888b\\u638f\\u51fa\\u523b\\u7740\\u94f6\\u674f\\u7684\\u9752\\u94dc\\u6000\\u8868\\u3002--True-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_possession_current_vs_historical[\\u53f8\\u5b81\\u4ece\\u8863\\u888b\\u638f\\u51fa\\u523b\\u7740\\u94f6\\u674f\\u7684\\u9752\\u94dc\\u6000\\u8868\\u3002-\\u59d0\\u59d0\\u628a\\u523b\\u7740\\u94f6\\u674f\\u7684\\u9752\\u94dc\\u6000\\u8868\\u4ea4\\u8fd8\\u7ed9\\u53f8\\u5b81\\u3002-True-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_possession_current_vs_historical[\\u53f8\\u5b81\\u56de\\u5fc6\\u8d77\\u5f53\\u5e74\\u4ece\\u8863\\u888b\\u638f\\u51fa\\u523b\\u7740\\u94f6\\u674f\\u7684\\u9752\\u94dc\\u6000\\u8868\\u3002--False-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_possession_current_vs_historical[\\u5047\\u5982\\u53f8\\u5b81\\u4ece\\u8863\\u888b\\u638f\\u51fa\\u523b\\u7740\\u94f6\\u674f\\u7684\\u9752\\u94dc\\u6000\\u8868\\u3002--False-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_possession_current_vs_historical[\\u53f8\\u5b81\\u4ece\\u8863\\u888b\\u638f\\u51fa\\u53e6\\u4e00\\u53ea\\u94dc\\u8868\\u3002--False-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_possession_current_vs_historical[\\u53f8\\u5b81\\u4ece\\u670b\\u53cb\\u90a3\\u501f\\u6765\\u4e00\\u773c\\uff0c\\u518d\\u62ff\\u8d77\\u523b\\u7740\\u94f6\\u674f\\u7684\\u9752\\u94dc\\u6000\\u8868\\u3002--True-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_possession_current_vs_historical[\\u53f8\\u5b81\\u638f\\u51fa\\u4e00\\u679a\\u6728\\u54e8\\u3002--False-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_reunion_requires_both_and_accepts_latest_reconciliation",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_named_cause_and_outcome_long_position[0]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_named_cause_and_outcome_long_position[1]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_named_cause_and_outcome_long_position[2]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_unknown_action_or_different_object_never_establishes_outcome",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_broken_does_not_prevent_touching",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_only_safe_summary_can_supply_past_cause_as_summary_not_body",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_limits_do_not_apply_to_pins_and_clipped_tail_not_coverage",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_recut_is_not_a_second_full_book_scan",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_same_named_objects_and_explicit_different_modifier_do_not_bind",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_source_rows_alone_and_knowledge_requires_both",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_actually_held_object_survives_unrelated_recall_and_clone[\\u9648\\u5609\\u56de\\u5fc6\\u8d77\\u5f53\\u5e74\\u4ece\\u8863\\u888b\\u638f\\u51fa\\u767d\\u74f7\\u5c0f\\u74f6\\u3002\\u987e\\u821f\\u62ff\\u51fa\\u94dc\\u6000\\u8868\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_actually_held_object_survives_unrelated_recall_and_clone[\\u6709\\u4eba\\u53d6\\u6765\\u53e6\\u4e00\\u53ea\\u6728\\u5236\\u822a\\u6d77\\u949f\\u3002\\u987e\\u821f\\u62ff\\u51fa\\u94dc\\u6000\\u8868\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_actually_held_object_survives_unrelated_recall_and_clone[\\u5982\\u679c\\u4e25\\u8bfa\\u62ff\\u56de\\u6728\\u54e8\\u5c31\\u597d\\u4e86\\u3002\\u987e\\u821f\\u62ff\\u51fa\\u94dc\\u6000\\u8868\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_unrelated_recovery_does_not_silence_other_possession_question",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_lookup",
+        "name": "test_object_state_row_does_not_send_unrelated_object_for_same_character",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_pair_budget",
+        "name": "test_f03_complete_cause_and_result_reserve_before_surplus_tail[170-head_tail]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_pair_budget",
+        "name": "test_f03_complete_cause_and_result_reserve_before_surplus_tail[170-centre]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_pair_budget",
+        "name": "test_f03_complete_cause_and_result_reserve_before_surplus_tail[170-next_chapter]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_pair_budget",
+        "name": "test_f03_complete_cause_and_result_reserve_before_surplus_tail[170-tail_head]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_pair_budget",
+        "name": "test_f03_complete_cause_and_result_reserve_before_surplus_tail[100-head_tail]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_pair_budget",
+        "name": "test_f03_complete_cause_and_result_reserve_before_surplus_tail[100-centre]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_pair_budget",
+        "name": "test_f03_complete_cause_and_result_reserve_before_surplus_tail[100-next_chapter]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_pair_budget",
+        "name": "test_f03_complete_cause_and_result_reserve_before_surplus_tail[100-tail_head]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_pair_budget",
+        "name": "test_r03_independent_actual_reason_result_and_unfinished_continuation[reason_only]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_pair_budget",
+        "name": "test_r03_independent_actual_reason_result_and_unfinished_continuation[result_only]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_pair_budget",
+        "name": "test_r03_independent_actual_reason_result_and_unfinished_continuation[unfinished_scene]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_remaining",
+        "name": "test_r05_used_object_actual_w_v_current_vs_uncertain[touch_broken]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_remaining",
+        "name": "test_r05_used_object_actual_w_v_current_vs_uncertain[after_repair]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_remaining",
+        "name": "test_r05_used_object_actual_w_v_current_vs_uncertain[negated]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_remaining",
+        "name": "test_r05_used_object_actual_w_v_current_vs_uncertain[planned]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_remaining",
+        "name": "test_r06_summary_paraphrase_lineage_and_literal_requires_confirmed_body[False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_remaining",
+        "name": "test_r06_summary_paraphrase_lineage_and_literal_requires_confirmed_body[True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_remaining",
+        "name": "test_f01_many_clues_real_partial_and_fixed_no_third_round",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_s01_nonselected_midbranch_two_projects_w_v_l_u[left]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_s01_nonselected_midbranch_two_projects_w_v_l_u[right]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_s03_mutating_excluded_unique_hint_does_not_change_visible_w_v_l_u[character_cards]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_s03_mutating_excluded_unique_hint_does_not_change_visible_w_v_l_u[generation_settings]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_s03_mutating_excluded_unique_hint_does_not_change_visible_w_v_l_u[open_events]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_s06_current_name_and_alias_history_targets_without_guessing[unique_alias]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_s06_current_name_and_alias_history_targets_without_guessing[renamed]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_s06_current_name_and_alias_history_targets_without_guessing[shared_alias]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_f02_same_fixed_recent_ledger_summary_original_delivered_once[True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_f02_same_fixed_recent_ledger_summary_original_delivered_once[False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_r04_actual_writer_does_not_invent_old_rift_for_unrelated_meeting[generic_meeting-\\u6709\\u8bbf\\u5ba2\\u4e0e\\u90bb\\u4eba\\u89c1\\u9762\\uff0c\\u5bd2\\u6684\\u540e\\u7ee7\\u7eed\\u4e70\\u82b1\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_r04_actual_writer_does_not_invent_old_rift_for_unrelated_meeting[same_name_other_party-\\u9b4f\\u5357\\u4e0e\\u9ad8\\u9752\\u4e45\\u522b\\u91cd\\u9022\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_history_security",
+        "name": "test_r04_actual_writer_does_not_invent_old_rift_for_unrelated_meeting[ordinary_daily-\\u5979\\u628a\\u91ce\\u82b1\\u88c5\\u8fdb\\u85e4\\u7bee\\uff0c\\u53bb\\u9644\\u8fd1\\u4e70\\u6c34\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_identity_current_states",
+        "name": "test_current_author_limitations_follow_exact_named_stable_identity[same_display_unique_alias]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_identity_current_states",
+        "name": "test_current_author_limitations_follow_exact_named_stable_identity[distinct_prefix]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_identity_g03_scope",
+        "name": "test_g03_mapping_protocol_and_unavailable_authorised_review_scope",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_identity_resolution",
+        "name": "test_longest_explicit_identity_across_cards_aliases_and_history[both_explicit]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_identity_resolution",
+        "name": "test_longest_explicit_identity_across_cards_aliases_and_history[alias_prefix]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_identity_resolution",
+        "name": "test_longest_explicit_identity_across_cards_aliases_and_history[shared_long_alias]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_identity_resolution",
+        "name": "test_longest_explicit_identity_across_cards_aliases_and_history[renamed_to_new_name]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_identity_resolution",
+        "name": "test_longest_explicit_identity_across_cards_aliases_and_history[same_display_unique_alias]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_identity_resolution",
+        "name": "test_longest_explicit_identity_across_cards_aliases_and_history[same_display_ambiguous]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_identity_resolution",
+        "name": "test_longest_explicit_identity_across_cards_aliases_and_history[no_cards_long_name]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_identity_resolution",
+        "name": "test_prefix_named_objects_do_not_borrow_other_owners_constraint",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[indirect_order-prior0--\\u4ea4\\u7ed9\\u53d4\\u53d4\\u4fdd\\u7ba1]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[directive_after_comma-prior1--\\u6258\\u4ed8\\u53d4\\u53d4]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[quoted_multisentence-prior2--\\u4ea4\\u7ed9\\u53d4\\u53d4\\u4fdd\\u7ba1]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[reported_question-prior3--\\u4ea4\\u7ed9\\u53d4\\u53d4\\u4fdd\\u7ba1]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[mixed_different_object-prior4--\\u4ea4\\u7ed9\\u53d4\\u53d4]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[explicit_actual_after_order-prior5-\\u675c\\u5b81\\u5f53\\u665a\\u679c\\u7136\\u628a\\u523b\\u96c1\\u7eb9\\u7684\\u767d\\u94f6\\u6000\\u8868\\u4ea4\\u7ed9\\u4e86\\u53d4\\u53d4\\u3002-\\u6bcd\\u4eb2\\u5631\\u5490]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[speech_ends_then_act-prior6-\\u675c\\u5b81\\u8bf4\\u5b8c\\u4fbf\\u628a\\u523b\\u96c1\\u7eb9\\u7684\\u767d\\u94f6\\u6000\\u8868\\u4ea4\\u7ed9\\u53d4\\u53d4\\u3002-]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[object_name_quoted_but_act_outside-prior7-\\u675c\\u5b81\\u628a\\u201c\\u523b\\u96c1\\u7eb9\\u7684\\u767d\\u94f6\\u6000\\u8868\\u201d\\u4ea4\\u7ed9\\u53d4\\u53d4\\u3002-]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[actual_and_unrelated_denial-prior8-\\u675c\\u5b81\\u628a\\u523b\\u96c1\\u7eb9\\u7684\\u767d\\u94f6\\u6000\\u8868\\u4ea4\\u7ed9\\u53d4\\u53d4\\uff0c-\\u7d2b\\u6a80\\u6728\\u68b3]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[explicit_same_act_retraction-prior9--\\u4ea4\\u7ed9\\u53d4\\u53d4]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[return_quoted_not_completed-prior10-\\u675c\\u5b81\\u628a\\u523b\\u96c1\\u7eb9\\u7684\\u767d\\u94f6\\u6000\\u8868\\u4ea4\\u7ed9\\u53d4\\u53d4\\u3002-\\u8fd8\\u7ed9\\u4f60]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[actual_return-prior11--]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[quoted_denial_not_correction-prior12-\\u675c\\u5b81\\u628a\\u523b\\u96c1\\u7eb9\\u7684\\u767d\\u94f6\\u6000\\u8868\\u4ea4\\u7ed9\\u53d4\\u53d4\\u3002-\\u6839\\u672c\\u6ca1\\u6709\\u4ea4]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[different_actor_denial_not_correction-prior13-\\u675c\\u5b81\\u628a\\u523b\\u96c1\\u7eb9\\u7684\\u767d\\u94f6\\u6000\\u8868\\u4ea4\\u7ed9\\u53d4\\u53d4\\u3002-\\u6c88\\u821f\\u6839\\u672c\\u6ca1\\u6709\\u4ea4]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_assertions",
+        "name": "test_object_assertion_through_actual_review_and_writer[unexecuted_return_does_not_undo_handover-prior14-\\u675c\\u5b81\\u628a\\u523b\\u96c1\\u7eb9\\u7684\\u767d\\u94f6\\u6000\\u8868\\u4ea4\\u7ed9\\u53d4\\u53d4\\u3002-\\u5e76\\u672a\\u53d6\\u56de]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_object_owner_and_receiving_roles[sources0-\\u9ece\\u5ddd\\u62ff\\u51fa\\u661f\\u7eb9\\u94dc\\u80ce\\u6000\\u8868\\u3002-expected0-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_object_owner_and_receiving_roles[sources1-\\u9ece\\u5ddd\\u5b81\\u62ff\\u51fa\\u81ea\\u5df1\\u7684\\u661f\\u7eb9\\u94dc\\u80ce\\u6000\\u8868\\u3002-expected1-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_object_owner_and_receiving_roles[sources2-\\u5c0f\\u5b81\\u62ff\\u51fa\\u661f\\u7eb9\\u94dc\\u80ce\\u6000\\u8868\\u3002-expected2-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_object_owner_and_receiving_roles[sources3-\\u963f\\u5ddd\\u62ff\\u51fa\\u661f\\u7eb9\\u94dc\\u80ce\\u6000\\u8868\\u3002-expected3-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_object_owner_and_receiving_roles[sources4-\\u65e7\\u53cb\\u62ff\\u51fa\\u661f\\u7eb9\\u94dc\\u80ce\\u6000\\u8868\\u3002-expected4-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_object_owner_and_receiving_roles[sources5-\\u9ece\\u5ddd\\u62ff\\u51fa\\u661f\\u7eb9\\u94dc\\u80ce\\u6000\\u8868\\u3002-expected5-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_object_owner_and_receiving_roles[sources6-\\u963f\\u5ddd\\u62ff\\u51fa\\u661f\\u7eb9\\u94dc\\u80ce\\u6000\\u8868\\u3002-expected6-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_object_owner_and_receiving_roles[sources7-\\u9ece\\u5ddd\\u5b81\\u62ff\\u51fa\\u661f\\u7eb9\\u94dc\\u80ce\\u6000\\u8868\\u3002-expected7-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_object_owner_and_receiving_roles[sources8-\\u987e\\u83b2\\u62ff\\u51fa\\u9ece\\u5ddd\\u7684\\u661f\\u7eb9\\u94dc\\u80ce\\u6000\\u8868\\u3002-expected8-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_object_owner_and_receiving_roles[sources9-\\u9ece\\u5ddd\\u62ff\\u51fa\\u661f\\u7eb9\\u94dc\\u80ce\\u6000\\u8868\\u3002-expected9-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_object_owner_and_receiving_roles[sources10-\\u5468\\u91ce\\u62ff\\u51fa\\u9ece\\u5ddd\\u7684\\u661f\\u7eb9\\u94dc\\u80ce\\u6000\\u8868\\u3002-expected10-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_object_owner_and_receiving_roles[sources11-\\u9ece\\u5ddd\\u62ff\\u51fa\\u661f\\u7eb9\\u94dc\\u80ce\\u6000\\u8868\\u3002-expected11-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_two_equal_display_names_are_only_resolved_by_unique_alias",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_uncarded_explicit_different_actor_and_long_prefix",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_multiple_current_uses_keep_both_target_groups",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_actual_preview_other_owner_recovery_does_not_remove_warning[False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_actual_preview_other_owner_recovery_does_not_remove_warning[True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_damage_and_repair_of_other_same_model[False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_explicit_damage_and_repair_of_other_same_model[True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_bindings",
+        "name": "test_other_explicit_item_cannot_be_returned_to_resolve_own_item",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_local_clause",
+        "name": "test_cross_clause_acquisition_only_resolves_the_matching_owner[False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_local_clause",
+        "name": "test_cross_clause_acquisition_only_resolves_the_matching_owner[True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_local_clause",
+        "name": "test_wv_same_clause_acquisition_cannot_silence_other_owner[False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_object_owner_local_clause",
+        "name": "test_wv_same_clause_acquisition_cannot_silence_other_owner[True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_d01_history_found_by_draft_not_written_into_original_prompt[False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_d01_history_found_by_draft_not_written_into_original_prompt[True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_d03_three_complete_drafts_each_inspected_and_report_final[False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_d03_three_complete_drafts_each_inspected_and_report_final[True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_i02_manual_review_empty_sources_does_not_expand_and_default_revalidates",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_i03_agent_runs_explicit_tools_only_and_keeps_scope[False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_i03_agent_runs_explicit_tools_only_and_keeps_scope[True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_i03_agent_stale_or_incomplete_snapshot_never_reauthorizes[draft]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_i03_agent_stale_or_incomplete_snapshot_never_reauthorizes[missing_scope]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_i03_agent_stale_or_incomplete_snapshot_never_reauthorizes[ancestor_aba]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_g02_enabled_cannot_weaken_blocking_recovery[timeout-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_g02_enabled_cannot_weaken_blocking_recovery[timeout-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_g02_enabled_cannot_weaken_blocking_recovery[window-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_g02_enabled_cannot_weaken_blocking_recovery[window-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_s06_changed_ancestor_after_writer_does_not_mix_reviewer_snapshot",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_g04_writer_provider_failure_keeps_code_without_secret_or_fallback[502-LLM_AUTH_ERROR]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_g04_writer_provider_failure_keeps_code_without_secret_or_fallback[429-LLM_RATE_LIMITED]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_s04_bad_review_provider_detail_not_public_or_stored",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_s03_excluded_hard_fact_not_revived_in_rewrite_or_author_feedback[fact_id]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_s03_excluded_hard_fact_not_revived_in_rewrite_or_author_feedback[ledger_block]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_s03_excluded_hard_fact_not_revived_in_rewrite_or_author_feedback[canon]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_i03_forged_source_cannot_reach_proposal[source_refs]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_i03_forged_source_cannot_reach_proposal[source_refs_and_manifest]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_i03_forged_source_cannot_reach_proposal[source_refs_manifest_and_digest]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_i03_same_second_drafts_are_ordered_by_generation_not_random_id[True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_pipeline",
+        "name": "test_i03_same_second_drafts_are_ordered_by_generation_not_random_id[False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[raw_recovered_no_endpoint-False-legacy]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[raw_recovered_no_endpoint-False-shadow]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[raw_recovered_no_endpoint-False-candidate]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[raw_recovered_no_endpoint-True-legacy]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[raw_recovered_no_endpoint-True-shadow]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[raw_recovered_no_endpoint-True-candidate]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[legal_current_binding-False-legacy]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[legal_current_binding-False-shadow]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[legal_current_binding-False-candidate]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[legal_current_binding-True-legacy]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[legal_current_binding-True-shadow]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[legal_current_binding-True-candidate]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[raw_recovered_existing_other_branch-False-legacy]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[raw_recovered_existing_other_branch-False-shadow]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[raw_recovered_existing_other_branch-False-candidate]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[raw_recovered_existing_other_branch-True-legacy]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[raw_recovered_existing_other_branch-True-shadow]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[raw_recovered_existing_other_branch-True-candidate]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[real_confirmed_recovery-False-legacy]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[real_confirmed_recovery-False-shadow]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[real_confirmed_recovery-False-candidate]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[real_confirmed_recovery-True-legacy]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[real_confirmed_recovery-True-shadow]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_recovered_authority",
+        "name": "test_recovered_state_never_confers_unverified_reveal_authority[real_confirmed_recovery-True-candidate]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_public",
+        "name": "test_http_writer_misses_new_prop_review_recovers_and_hand_edit_respects_boundaries",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_public",
+        "name": "test_public_review_warnings_cannot_become_rewrite_instructions",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_public",
+        "name": "test_confirmed_change_never_revives_older_prose_as_current_fact[False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_public",
+        "name": "test_confirmed_change_never_revives_older_prose_as_current_fact[True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_d02_each_resolved_or_unbound_draft_actual_review_and_no_confirmed_mutation[returned-\\u82cf\\u5c9a\\u4ece\\u8863\\u888b\\u91cc\\u638f\\u51fa\\u523b\\u7740\\u8292\\u8349\\u7684\\u9ec4\\u94dc\\u79d2\\u8868\\u3002-\\u59d0\\u59d0\\u628a\\u523b\\u7740\\u8292\\u8349\\u7684\\u9ec4\\u94dc\\u79d2\\u8868\\u4ea4\\u8fd8\\u7ed9\\u82cf\\u5c9a\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_d02_each_resolved_or_unbound_draft_actual_review_and_no_confirmed_mutation[flashback-\\u82cf\\u5c9a\\u60f3\\u8d77\\u5f53\\u5e74\\u4ece\\u8863\\u888b\\u638f\\u51fa\\u523b\\u7740\\u8292\\u8349\\u7684\\u9ec4\\u94dc\\u79d2\\u8868\\u7684\\u90a3\\u5929\\u3002-]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_d02_each_resolved_or_unbound_draft_actual_review_and_no_confirmed_mutation[other_prop-\\u82cf\\u5c9a\\u4ece\\u8863\\u888b\\u91cc\\u638f\\u51fa\\u53e6\\u4e00\\u53ea\\u94dc\\u8868\\u3002-]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_d02_each_resolved_or_unbound_draft_actual_review_and_no_confirmed_mutation[lie-\\u82cf\\u5c9a\\u6492\\u8c0e\\u8bf4\\u81ea\\u5df1\\u4ece\\u8863\\u888b\\u638f\\u51fa\\u4e86\\u523b\\u7740\\u8292\\u8349\\u7684\\u9ec4\\u94dc\\u79d2\\u8868\\u3002-]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_d02_each_resolved_or_unbound_draft_actual_review_and_no_confirmed_mutation[hypothetical-\\u5047\\u5982\\u82cf\\u5c9a\\u80fd\\u4ece\\u8863\\u888b\\u638f\\u51fa\\u523b\\u7740\\u8292\\u8349\\u7684\\u9ec4\\u94dc\\u79d2\\u8868\\uff0c\\u5979\\u5c31\\u4e0d\\u4f1a\\u8fdf\\u5230\\u3002-]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_d02_each_resolved_or_unbound_draft_actual_review_and_no_confirmed_mutation[new_common-\\u82cf\\u5c9a\\u6253\\u5f00\\u65b0\\u4e70\\u7684\\u94c5\\u7b14\\u76d2\\u3002-]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_d02_each_resolved_or_unbound_draft_actual_review_and_no_confirmed_mutation[draft_explanation-\\u82cf\\u5c9a\\u521a\\u62ff\\u56de\\u523b\\u7740\\u8292\\u8349\\u7684\\u9ec4\\u94dc\\u79d2\\u8868\\u3002\\u82cf\\u5c9a\\u4ece\\u8863\\u888b\\u91cc\\u638f\\u51fa\\u523b\\u7740\\u8292\\u8349\\u7684\\u9ec4\\u94dc\\u79d2\\u8868\\u3002-]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_d04_hard_rewrite_with_two_distinct_soft_queries_and_duplicate_query",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_a01_explicit_writer_selected_material_is_independently_in_review",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_a03_long_internal_audit_does_not_remove_http_limit",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_a06_same_version_material_text_change_invalidates_review_cache",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_a06_same_second_target_plan_changes_and_author_input_never_reuse_old_review",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review_remaining",
+        "name": "test_a02_real_mixed_versioned_pressure_keeps_full_local_rules_and_bounded_v",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_fixed_before_after_watch_and_stress",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_local_explanation_or_ambiguity_not_obligation[\\u4ed6\\u60f3\\u8d77\\u5f53\\u5e74\\u53d6\\u51fa\\u94f6\\u58f3\\u6000\\u8868\\u7684\\u90a3\\u5929\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_local_explanation_or_ambiguity_not_obligation[\\u5047\\u5982\\u7a46\\u79cb\\u80fd\\u53d6\\u51fa\\u94f6\\u58f3\\u6000\\u8868\\u5c31\\u4e0d\\u4f1a\\u8fdf\\u5230\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_local_explanation_or_ambiguity_not_obligation[\\u7a46\\u79cb\\u4ece\\u8863\\u888b\\u53d6\\u51fa\\u53e6\\u4e00\\u5757\\u6000\\u8868\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_local_explanation_or_ambiguity_not_obligation[\\u7a46\\u79cb\\u6492\\u8c0e\\u8bf4\\u81ea\\u5df1\\u5df2\\u53d6\\u51fa\\u94f6\\u58f3\\u6000\\u8868\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_local_explanation_or_ambiguity_not_obligation[\\u7a46\\u79cb\\u53d6\\u51fa\\u501f\\u6765\\u7684\\u94f6\\u58f3\\u6000\\u8868\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_local_explanation_or_ambiguity_not_obligation[\\u7a46\\u79cb\\u521a\\u62ff\\u56de\\u94f6\\u58f3\\u6000\\u8868\\u3002\\u7a46\\u79cb\\u4ece\\u8863\\u888b\\u53d6\\u51fa\\u94f6\\u58f3\\u6000\\u8868\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_local_explanation_or_ambiguity_not_obligation[\\u7a46\\u79cb\\u4ece\\u8863\\u888b\\u53d6\\u51fa\\u94f6\\u58f3\\u6000\\u8868\\u590d\\u5236\\u54c1\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_local_explanation_or_ambiguity_not_obligation[\\u7a46\\u79cb\\u70b9\\u4eae\\u65b0\\u4e70\\u7684\\u684c\\u706f\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_one_draft_no_carryover_or_leak",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_every_claim_grounded_or_language[f0-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_every_claim_grounded_or_language[f1-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_every_claim_grounded_or_language[f2-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_every_claim_grounded_or_language[f3-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_every_claim_grounded_or_language[f4-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_every_claim_grounded_or_language[f5-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_every_claim_grounded_or_language[f6-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_every_claim_grounded_or_language[f7-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_every_claim_grounded_or_language[f8-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_every_claim_grounded_or_language[f9-False]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_every_claim_grounded_or_language[f10-True]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_draft_cannot_grant_or_make_old_transfer_a_fact",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_no_source_pruning_for_language",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_bad_output_uncached[-stop]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_bad_output_uncached[17-stop]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_bad_output_uncached[payload2-stop]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_bad_output_uncached[payload3-stop]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_bad_output_uncached[payload4-length]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_bad_output_uncached[payload5-content_filter]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_bad_output_uncached[payload6-stop]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_bad_output_uncached[payload7-stop]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_provider_errors_do_not_fallback_or_log_secret",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_material_or_inspection_fault_never_expands_scope",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_zero_threshold_labels_and_draft_cover",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_cache_scope_and_callback",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_many_relevant_rows_partial_repeated_and_shrink_to_actual_window",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_retry_cannot_spend_another_agent_step_or_switch_model",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_assertion_with_actor_time_and_same_object_grounded_in_far_prose",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_cache_project_user_overlay_rev_and_noncacheable_default",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_recoverable_failure_only_scoped_legacy_and_once_with_known_window[reverse]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_recoverable_failure_only_scoped_legacy_and_once_with_known_window[crop]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache[malformed0]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache[malformed1]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache[malformed2]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache[malformed3]",
+        "status": "passed"
+      },
+      {
+        "module": "test_completeness_review",
+        "name": "test_old_historical_attribute_cannot_override_current_authorised_fact",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_concurrent_ledger_changes_stop_at_actual_boundary[fact-writer]",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_concurrent_ledger_changes_stop_at_actual_boundary[relation-writer]",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_concurrent_ledger_changes_stop_at_actual_boundary[event-writer]",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_concurrent_ledger_changes_stop_at_actual_boundary[aba-writer]",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_concurrent_ledger_changes_stop_at_actual_boundary[invalidated-writer]",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_concurrent_ledger_changes_stop_at_actual_boundary[fact-truncation]",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_concurrent_ledger_changes_stop_at_actual_boundary[relation-reviewer]",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_concurrent_ledger_changes_stop_at_actual_boundary[event-manual_recheck]",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_concurrent_ledger_changes_stop_at_actual_boundary[fact-sse]",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_concurrent_ledger_changes_stop_at_actual_boundary[fact-direct]",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_concurrent_ledger_changes_stop_at_actual_boundary[fact-plan]",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_agent_generation_does_not_store_draft_after_real_concurrent_change",
+        "status": "passed"
+      },
+      {
+        "module": "test_concurrent_snapshot_boundaries",
+        "name": "test_agent_authority_changed_during_writer_cannot_create_draft",
+        "status": "passed"
+      },
+      {
+        "module": "test_independent_completeness_edges",
+        "name": "test_r03_same_name_gate_in_two_locations_does_not_supply_unrelated_result",
+        "status": "passed"
+      },
+      {
+        "module": "test_independent_completeness_edges",
+        "name": "test_r05_command_or_discussion_not_a_completed_transfer[\\u7956\\u7236\\u5631\\u5490\\u6e29\\u6052\\u628a\\u5d4c\\u6708\\u7eb9\\u7684\\u9752\\u94dc\\u6000\\u8868\\u4ea4\\u7ed9\\u59d1\\u5988\\u4fdd\\u7ba1\\uff0c\\u4f46\\u6e29\\u6052\\u4e00\\u76f4\\u6ca1\\u6709\\u7167\\u505a\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_independent_completeness_edges",
+        "name": "test_r05_command_or_discussion_not_a_completed_transfer[\\u6e29\\u6052\\u5bf9\\u7956\\u7236\\u8bf4\\u8fc7\\uff1a\\u201c\\u628a\\u5d4c\\u6708\\u7eb9\\u7684\\u9752\\u94dc\\u6000\\u8868\\u4ea4\\u7ed9\\u59d1\\u5988\\u4fdd\\u7ba1\\u5427\\u3002\\u201d\\u540e\\u6765\\u6839\\u672c\\u6ca1\\u6709\\u4ea4\\u3002]",
+        "status": "passed"
+      },
+      {
+        "module": "test_independent_ledger_snapshot",
+        "name": "test_s06_ledger_edit_between_writer_preparation_and_local_review_must_not_mix",
+        "status": "passed"
+      },
+      {
+        "module": "test_independent_named_identity",
+        "name": "test_s06_named_cards_prefix_names_are_distinct_stable_identities[positive]",
+        "status": "passed"
+      },
+      {
+        "module": "test_independent_named_identity",
+        "name": "test_s06_named_cards_prefix_names_are_distinct_stable_identities[prefix_overlap]",
+        "status": "passed"
+      },
+      {
+        "module": "test_independent_toggle",
+        "name": "test_i05_toggle_same_state_both_journey_directions_and_save",
+        "status": "passed"
+      },
+      {
+        "module": "test_r2_independent_cross_identity_object",
+        "name": "test_r2_distinct_prefix_names_and_shared_object_do_not_reassign_state[actual_short_transfer]",
+        "status": "passed"
+      },
+      {
+        "module": "test_r2_independent_cross_identity_object",
+        "name": "test_r2_distinct_prefix_names_and_shared_object_do_not_reassign_state[long_unperformed]",
+        "status": "passed"
+      },
+      {
+        "module": "test_r2_independent_cross_owner_return",
+        "name": "test_r2_only_true_handover_owner_cannot_be_resolved_by_other_owners_return",
+        "status": "passed"
+      },
+      {
+        "module": "test_snapshot_refit_send_boundary",
+        "name": "test_refits_zero_sql_and_actual_stale_send_rejected_before_creation_or_count",
+        "status": "passed"
+      }
+    ]
+  }
+}

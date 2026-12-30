@@ -95,57 +95,8 @@ def _earlier_text_lines(active_path: list[Node], node: Node) -> list[str]:
     return lines
 
 
-def build_semantic_prompt(
-    *,
-    project: Project,
-    node: Node,
-    text: str,
-    facts: list[NarrativeFact | AuditFact],
-    relations: list[ReviewRelation],
-    events: list[ReviewEvent],
-    mode: str = "generate",
-    active_path: list[Node] | None = None,
-) -> tuple[str, str]:
-    system = (
-        "你是中文小说编辑，只做语义体检，不重写正文。"
-        "只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
-    )
-    action = "润色" if mode == "polish" else "起草"
-    facts_text = "\n".join(_fact_line(item) for item in facts) or "（无）"
-    relations_text = (
-        "\n".join(_relation_line(item) for item in relations) or "（无）"
-    )
-    events_text = "\n".join(_event_line(item) for item in events) or "（无）"
-    earlier_text = (
-        "\n".join(_earlier_text_lines(active_path, node))
-        if active_path
-        else ""
-    )
-    clipped = text.strip()
-    if len(clipped) > MAX_TEXT_CHARS:
-        clipped = clipped[:MAX_TEXT_CHARS] + "\n（正文已截断）"
-
-    user = f"""项目：{project.title}
-当前节点：{node.title}｜{node.summary}
-任务：{action}
-
-【正文】
-{clipped}
-
-【前文原文摘录｜只对照，不要重写】
-{earlier_text or "（本次没有可对照的前文）"}
-
-【注入事实｜只对照，不要求全部写进正文】
-{facts_text}
-
-【注入关系｜只对照】
-{relations_text}
-
-【未回收伏笔与转折｜只对照】
-{events_text}
-
-输出 JSON：
-{{"findings": [{{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}}]}}
+AUDIT_RULES = """输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
 
 可用 rule_id：
 - semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
@@ -164,6 +115,71 @@ def build_semantic_prompt(
 - FAIL 只用于确定问题；可疑但不确定用 WARN。
 - fact_loss 只对照注入事实/关系，不要凭空补充背景常识。
 - 不评价故事好坏，不打分，不重写正文。"""
+
+
+def build_semantic_prompt(
+    *,
+    project: Project,
+    node: Node,
+    text: str,
+    facts: list[NarrativeFact | AuditFact],
+    relations: list[ReviewRelation],
+    events: list[ReviewEvent],
+    mode: str = "generate",
+    active_path: list[Node] | None = None,
+    visibility=None,
+) -> tuple[str, str]:
+    system = (
+        "你是中文小说编辑，只做语义体检，不重写正文。"
+        "只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
+    )
+    action = "润色" if mode == "polish" else "起草"
+    facts_text = "\n".join(_fact_line(item) for item in facts) or "（无）"
+    relations_text = (
+        "\n".join(_relation_line(item) for item in relations) or "（无）"
+    )
+    events_text = "\n".join(_event_line(item) for item in events) or "（无）"
+    from app.llm.continuation_visibility import Visibility
+    # Older review callers may have no authenticated writing context.
+    vis = visibility or Visibility()
+    earlier_text = (
+        "\n".join(_earlier_text_lines(active_path, node))
+        if active_path
+        else ""
+    )
+    def safe_lines(value):
+        return "\n".join(line for line in value.splitlines() if not vis.restricted(line)) or "（无）"
+    if vis.forbidden:
+        facts_text, relations_text, events_text = map(safe_lines, (facts_text, relations_text, events_text))
+        earlier_text = "\n".join(
+            line for line in _earlier_text_lines(
+                [p for p in (active_path or []) if p.id == node.id or not vis.restricted(p.content)], node
+            ) if not vis.restricted(line)
+        )
+    clipped = text.strip()
+    if len(clipped) > MAX_TEXT_CHARS:
+        clipped = clipped[:MAX_TEXT_CHARS] + "\n（正文已截断）"
+
+    user = f"""项目：{vis.safe(project.title)}
+当前节点：{vis.safe(node.title)}｜{vis.safe(node.summary)}
+任务：{action}
+
+【正文】
+{clipped}
+
+【前文原文摘录｜只对照，不要重写】
+{earlier_text or "（本次没有可对照的前文）"}
+
+【注入事实｜只对照，不要求全部写进正文】
+{facts_text}
+
+【注入关系｜只对照】
+{relations_text}
+
+【未回收伏笔与转折｜只对照】
+{events_text}
+
+{AUDIT_RULES}"""
     return system, user
 
 
@@ -221,8 +237,12 @@ def run_semantic_audit(
     active_path: list[Node] | None = None,
     reuse_success: bool = False,
     overlay_hash: str | None = None,
+    visibility=None,
 ) -> dict[str, Any]:
     """调模型做语义体检；任何模型错误都降级为 error，不阻塞。"""
+    from app.llm.continuation_visibility import Visibility
+    if visibility is None:
+        visibility = Visibility.for_scene(relations, (), node, allow_reveal=False)
     system, user = build_semantic_prompt(
         project=project,
         node=node,
@@ -232,6 +252,7 @@ def run_semantic_audit(
         events=events,
         mode=mode,
         active_path=active_path,
+        visibility=visibility,
     )
 
     def with_coverage(result: dict[str, Any]) -> dict[str, Any]:

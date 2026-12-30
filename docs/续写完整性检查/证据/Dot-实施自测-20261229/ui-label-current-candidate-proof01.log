@@ -1,0 +1,35 @@
+CASE=current-candidate STRATEGY=candidate CHECKS=false START=2026-12-29T19:55:45.5020329+09:00
+ORIGINAL SCRIPT: node e2e/run-all.cjs content-policy-preview SHA=8826B1FDA7608E3AB79AA4F1AE17146CA244104AC37B0B7318EEBAAB431370FD
+准备跑 1 个 spec：content-policy-preview.cjs
+
+
+============================================================
+content-policy-preview
+============================================================
+PASS  生成出预览
+
+[content-policy-preview] 崩溃： locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('li').filter({ hasText: '前 3 章全文' }).first() to be visible
+
+    at D:\故事编织机\.git\dot-takeover\completeness-20261229\work\e2e\specs\content-policy-preview.cjs:63:21
+    at async runSpec (D:\故事编织机\.git\dot-takeover\completeness-20261229\work\e2e\lib\harness.cjs:383:5) {
+  log: [
+    "  - waiting for locator('li').filter({ hasText: '前 3 章全文' }).first() to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+============================================================
+1/1 个 spec 失败：
+ - content-policy-preview（退出码 1，25s）
+ORIGINAL EXIT=1
+EXACT-FIXTURE LABEL WITNESS: node D:\故事编织机\.git\dot-takeover\completeness-20261229\evidence\ui-label-witness.cjs
+PASS  同一旧夹具真实SSE与DOM匹配本策略标签 :: {"strategy":"candidate","expected":"candidate","manifestLabel":"近期原文与节选","dom":"P2\n近期原文与节选\n前文\n来源为空\n0 字 · 约 0 tk\n排除","originalLegacyLocatorCount":0}
+PASS  不依赖标签查找时原流程排除语义仍完整
+PASS  无意外请求/浏览器错误
+
+[content-policy-label-witness] 用时 4s
+
+3/3 通过
+WITNESS EXIT=0 END=2026-12-29T19:56:15.8661064+09:00

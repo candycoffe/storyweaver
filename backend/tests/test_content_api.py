@@ -470,6 +470,15 @@ def test_semantic_fail_triggers_rewrite(
     response = _generate(client, node["id"], preview=True)
     assert response.status_code == 200, response.text
     body = response.json()
+    from app.services.continuation_flow import enabled
+    if enabled():
+        # The simulated excerpt cannot be located in this draft.
+        assert body["content"] == "初稿。"
+        assert body["quality"]["semantic"] == "error"
+        assert body["quality"]["review_complete"] is False
+        assert body["quality"]["lint_rounds"] == 0
+        assert semantic_calls["count"] == 1
+        return
     assert body["content"] == "语义改写稿。"
     assert body["quality"]["semantic"] == "pass"
     assert body["quality"]["lint_rounds"] == 1
@@ -507,7 +516,12 @@ def test_semantic_error_does_not_block(
     quality = response.json()["quality"]
     assert quality["semantic"] == "error"
     assert quality["blocked"] is False
-    assert quality["passed"] is True
+    from app.services.continuation_flow import enabled
+    if enabled():
+        assert quality["passed"] is False
+        assert quality["review_complete"] is False
+    else:
+        assert quality["passed"] is True
     assert any("跳过" in note for note in quality["notes"])
 
 

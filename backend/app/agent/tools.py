@@ -5,10 +5,11 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from pydantic import BaseModel, Field
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.errors import AppError
@@ -45,7 +46,7 @@ from app.models import (
 )
 from app.path_service import compute_path_to_node
 from app.revisions import pin_revision
-from app.services import content_generation, content_review, ledger
+from app.services import content_generation, content_review, ledger, continuation_flow
 from app.services.ledger_sync import content_hash
 from app.services.retrieval import search_paths
 from app.agent.registry import ToolRegistry, ToolSpec
@@ -78,7 +79,11 @@ class ToolContext:
         return self.session.scalars(
             select(AgentDraft)
             .where(AgentDraft.run_id == self.run.id)
-            .order_by(AgentDraft.created_at.desc(), AgentDraft.id.desc())
+            # Existing rows use seconds, new drafts preserve sub-second order.
+            # Remove trailing Z so a same-second fractional stamp sorts after
+            # an old stamp, rather than before it ('.' sorts before 'Z').
+            .order_by(func.rtrim(AgentDraft.created_at, "Z").desc(),
+                      AgentDraft.revision.desc(), AgentDraft.id.desc())
             .limit(1)
         ).first()
 
@@ -565,13 +570,134 @@ def run_handoff_text(context: ToolContext) -> str | None:
     return text if isinstance(text, str) and text.strip() else None
 
 
-def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str, Any]:
+def _normal_ref_set(refs):
+    if not isinstance(refs,list) or any(not isinstance(ref,dict) for ref in refs):
+        raise AppError(422,"AGENT_CONTEXT_SCOPE_INVALID","草稿来源清单无效，请重新生成。")
+    return {json.dumps(r,ensure_ascii=False,sort_keys=True,separators=(",",":"))
+            for r in refs if r.get("type")!="input_budget"}
+
+
+def _ref_digest(refs):
+    return hashlib.sha256("\n".join(sorted(_normal_ref_set(refs))).encode()).hexdigest()
+
+
+def _delivered_draft_refs(draft,manifest,marker):
+    try:
+        refs=json.loads(draft.source_refs_json or "[]")
+        manifest_refs=[r for b in manifest.get("blocks",[]) if b.get("included",not b.get("dropped"))
+                       for r in b.get("source_refs",[])]
+        if _normal_ref_set(refs)!=_normal_ref_set(manifest_refs):
+            raise AppError(409,"AGENT_CONTEXT_STALE","草稿的来源清单已失去一致性，请重新生成。")
+        if marker.get("delivered_refs_hash")!=_ref_digest(refs):
+            raise AppError(409,"AGENT_CONTEXT_STALE","草稿已用来源的完整性校验失败，请重新生成。")
+    except (TypeError,ValueError,AttributeError) as exc:
+        raise AppError(422,"AGENT_CONTEXT_SCOPE_INVALID","草稿来源清单无效，请重新生成。") from exc
+    return refs
+
+
+def _verify_authorized_refs(scoped,refs):
+    """Server-reconstructed authorised snapshot must support each delivered source."""
+    existing=[r for b in scoped.blocks if b.included for r in b.source_refs]
+    history=scoped.checks_history
+    if history is None:return False
+    existing.extend(r for part in history.parts for r in part.refs)
+    existing.extend(scoped.required_refs)
+    signatures=_normal_ref_set(existing)
+    excludes=set(scoped.policy.author_excludes)
+    for ref in refs:
+        if ref.get("type")=="input_budget":continue
+        if excludes.intersection((ref.get("id"),ref.get("node_id"))):return False
+        canonical=json.dumps(ref,ensure_ascii=False,sort_keys=True,separators=(",",":"))
+        if canonical in signatures:continue
+        if all(k in ref for k in ("node_id","start","end","content_hash","revision","source_kind")):
+            if not isinstance(ref["start"],int) or not isinstance(ref["end"],int):return False
+            supported=any(p.node_id==ref["node_id"] and p.kind==ref["source_kind"]
+                and p.revision==ref["revision"] and p.content_hash==ref["content_hash"]
+                and p.summary_id==ref.get("summary_id")
+                and p.start<=ref["start"]<ref["end"]<=p.end
+                for p in history.passages)
+            if supported:continue
+        return False
+    return True
+
+
+def _checked_draft_scope(context: ToolContext,draft: AgentDraft,node: Node,path: list[Node]):
+    manifest=decode_manifest(draft.manifest_json) or {}
+    envelope=manifest.get("policy")
+    raw=envelope.get("context_policy") if isinstance(envelope,dict) else None
+    fields={"project_id","target_node_id","path_ids","scope","included_sources",
+            "excluded_sources","author_pins","author_excludes"}
+    if not isinstance(raw,dict) or not fields.issubset(raw):
+        return None
+    stored=ContextPolicy.from_dict(raw)
+    live=run_policy(context,node)
+    try:
+        if stored is None:return None
+        stored.validate()
+        live.validate()
+    except (ValueError,TypeError) as exc:
+        raise AppError(422,"AGENT_CONTEXT_SCOPE_INVALID","草稿的来源范围无效，请重新生成。") from exc
+    if stored.as_dict()!=live.as_dict():
+        raise AppError(409,"AGENT_CONTEXT_STALE","草稿授权范围已变化，请重新生成。")
+    previous=fingerprint_from_manifest(draft.manifest_json)
+    if not previous:
+        return None
+    current=context_fingerprint(context.session,context.project,node,path)
+    if previous!=current or content_hash(node.content)!=draft.base_content_hash:
+        raise AppError(409,"AGENT_CONTEXT_STALE","生成依据已经变化，请基于最新作品状态重新生成草稿。")
+    marker=envelope.get("continuation_checks")
+    if isinstance(marker,dict):
+        if marker.get("draft_hash")!=content_hash(draft.content):
+            raise AppError(409,"AGENT_DRAFT_STALE","草稿已经变化，请重新生成并检查。")
+        _delivered_draft_refs(draft,manifest,marker)
+    return stored,previous,marker
+
+
+def _validate_run_scope(context):
+    # The project fence does not include operational Agent rows. Compare the
+    # actual frozen authority of this Run, not its budget/status counters.
+    fields=("project_id","target_node_id","user_goal","write_scope_json","authorized_tools_json")
+    expected=tuple(getattr(context.run,key) for key in fields)
+    current=context.session.execute(select(*(getattr(AgentRun,key) for key in fields))
+                                    .where(AgentRun.id==context.run.id)).one_or_none()
+    if current is None or tuple(current)!=expected:
+        raise AppError(409,"AGENT_CONTEXT_SCOPE_INVALID","本次运行的授权范围已变化，请重新发起。")
+
+
+def _enhanced_draft_context(context,draft,node,path,*,snapshot_token=None):
+    _validate_run_scope(context)
+    checked=_checked_draft_scope(context,draft,node,path)
+    if checked is None:return None
+    policy,_,marker=checked
+    # Old/truncated snapshots stay readable; no full external audit fallback.
+    if not isinstance(marker,dict) or not marker.get("source_fingerprint"):
+        return None
+    scoped=build_content_context(session=context.session,project=context.project,node=node,
+        active_path=path,mode="generate",instruction=context.run.user_goal,
+        reveal_author_request=context.run.user_goal or "",policy=policy,
+        handoff_text=run_handoff_text(context),snapshot_token=snapshot_token)
+    _validate_run_scope(context)
+    current=continuation_flow.source_fingerprint(scoped)
+    if current is None:
+        return None
+    if current!=marker["source_fingerprint"]:
+        raise AppError(409,"AGENT_CONTEXT_STALE","历史材料版本已变化，请重新生成并检查。")
+    manifest=decode_manifest(draft.manifest_json) or {}
+    if not _verify_authorized_refs(scoped,_delivered_draft_refs(draft,manifest,marker)):
+        raise AppError(409,"AGENT_CONTEXT_SCOPE_INVALID","草稿含有无法按当前权限核验的来源，请重新生成。")
+    return scoped
+
+
+def generate_content_draft(args: GenerateArgs, context: ToolContext, *, snapshot_token=None) -> dict[str, Any]:
     node = _context_node(context, args.node_id)
     path = _context_path(context, node)
     # 方案 C1/C4：装配前先取本次 Run 固定的策略；pin/exclude 在硬过滤之后
     # 才生效，跨分支范围未授权时不会因子句而放宽。
     policy = run_policy(context, node)
-    _begin_provider_call(context)
+    checks_enabled=continuation_flow.enabled()
+    if checks_enabled:_validate_run_scope(context)
+    else:
+        _begin_provider_call(context)
     content_context = build_content_context(
         session=context.session,
         project=context.project,
@@ -583,6 +709,7 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str
         reveal_author_request=context.run.user_goal or "",
         policy=policy,
         handoff_text=run_handoff_text(context),
+        **({"snapshot_token":snapshot_token} if checks_enabled else {}),
     )
     fingerprint = context_fingerprint(
         context.session,
@@ -590,19 +717,46 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str
         node,
         path,
     )
+    def begin_scoped_call():
+        _validate_run_scope(context)
+        continuation_flow.validate_timeline(context.session,content_context)
+        _begin_provider_call(context)
+    prompt=fit_context_user(content_context)
     generated = content_generation.generate_once(
         project=context.project,
         session=context.session,
         endpoint="agent:generate:content",
         system=content_context.system,
         # 作者指令已由 build_content_context 写入，首稿不再当成重写指令重复追加。
-        user=fit_context_user(content_context),
+        user=prompt,
         mode="generate",
         retry_truncated=False,
         run_id=context.run.id,
         step_id=context.current_step_id,
+        **({"safe_error_detail":True,"before_provider_call":begin_scoped_call}
+           if checks_enabled else {}),
     )
     text = generated.text
+    if checks_enabled:
+        _validate_run_scope(context)
+        continuation_flow.validate_timeline(context.session,content_context)
+    actual_refs = {}
+    for block in content_context.blocks:
+        if not block.included:
+            continue
+        for ref in block.source_refs:
+            actual_refs[json.dumps(ref,ensure_ascii=False,sort_keys=True)] = ref
+    check_marker=None
+    if checks_enabled:
+        from app.services.continuation_review import inspect_draft
+        inspected=inspect_draft(content_context,text)
+        diagnostic=(content_context.attempt_budgets[-1] if content_context.attempt_budgets
+                    else content_context.selection_diagnostics)
+        check_marker=dict(version="continuation-checks:1",draft_hash=content_hash(text),
+            source_fingerprint=continuation_flow.source_fingerprint(content_context),
+            delivered_refs_hash=_ref_digest(list(actual_refs.values())),
+            notes=list(inspected.notes),
+            history_partial=bool(inspected.history_partial or diagnostic.get("history_coverage")=="partial"))
     context.run.prompt_tokens += generated.meta.prompt_tokens or 0
     context.run.completion_tokens += generated.meta.completion_tokens or 0
     manifest_json = encode_manifest(
@@ -617,15 +771,19 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str
             "context_policy": policy.as_dict(),
             "author_pins": list(policy.author_pins),
             "author_excludes": list(policy.author_excludes),
+            **({"continuation_checks":check_marker} if checks_enabled else {}),
         },
     )
-    actual_refs = {}
-    for block in content_context.blocks:
-        if not block.included:
-            continue
-        for ref in block.source_refs:
-            actual_refs[json.dumps(ref,ensure_ascii=False,sort_keys=True)] = ref
+    # A provider can complete several explicit draft tools in one second.
+    # Give each new draft a monotonic timestamp even when the wall clock
+    # resolution or clock adjustment would otherwise leave an ambiguous tie.
+    created_at = datetime.now(timezone.utc)
+    prior = context.draft
+    if prior is not None:
+        previous_time = datetime.fromisoformat(prior.created_at.replace("Z", "+00:00"))
+        created_at = max(created_at, previous_time + timedelta(microseconds=1))
     draft = AgentDraft(
+        created_at=created_at.isoformat(timespec="microseconds").replace("+00:00", "Z"),
         run_id=context.run.id,
         node_id=node.id,
         content=text,
@@ -652,6 +810,8 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext) -> dict[str
             "chars": len(text),
             "content_hash": content_hash(text),
             "manifest": content_context.manifest(),
+            **({"continuation_checks":{k:v for k,v in check_marker.items() if k not in {"source_fingerprint","delivered_refs_hash"}}}
+               if checks_enabled and check_marker is not None else {}),
         },
         "source_refs": [_ref_node(node)],
         "warnings": [],
@@ -665,6 +825,8 @@ def check_content_draft(args: CheckArgs, context: ToolContext) -> dict[str, Any]
     if node is None:
         raise AppError(404, "NODE_NOT_FOUND", "草稿目标节点不存在")
     path = _context_path(context, node)
+    checks_enabled=continuation_flow.enabled()
+    stamp=continuation_flow.input_snapshot(context.session,context.project.id) if checks_enabled else None
     checked = content_review.check_once(
         session=context.session,
         project=context.project,
@@ -673,6 +835,17 @@ def check_content_draft(args: CheckArgs, context: ToolContext) -> dict[str, Any]
         text=draft.content,
     )
     audit = checked.audit
+    extras={}
+    conflicts=checked.conflicts
+    if checks_enabled:
+        from app.services.continuation_review import inspect_draft
+        scoped=_enhanced_draft_context(context,draft,node,path,snapshot_token=stamp)
+        inspected=inspect_draft(scoped,draft.content)
+        visibility=scoped.visibility if scoped is not None else writing_visibility(context,node)
+        conflicts=continuation_flow.visible_conflicts(conflicts,visibility,scoped)
+        extras=dict(draft_hash=content_hash(draft.content),
+            context_fingerprint=context_fingerprint(context.session,context.project,node,path),
+            continuation_notes=list(inspected.notes),history_partial=inspected.history_partial)
     errors = [
         {
             "rule_id": item.rule_id,
@@ -681,16 +854,19 @@ def check_content_draft(args: CheckArgs, context: ToolContext) -> dict[str, Any]
             "detail": item.ledger_entry,
             "suggestion": item.suggestion,
         }
-        for item in checked.conflicts
+        for item in conflicts
     ]
+    if checks_enabled:
+        _validate_run_scope(context)
+        continuation_flow.verify_input_snapshot(context.session,context.project.id,stamp)
     draft.checks_json = json.dumps(
-        {"audit": audit, "conflicts": errors}, ensure_ascii=False
+        {"audit": audit, "conflicts": errors, **extras}, ensure_ascii=False
     )
     context.session.commit()
     return _safe_agent_result(context, {
         "status": "success" if not errors else "needs_input",
         "summary": f"检查发现 {len(errors)} 个阻断冲突、{len(audit.get('issues', []))} 个语言问题",
-        "data": {"draft_id": draft.id, "conflicts": errors, "audit": audit},
+        "data": {"draft_id": draft.id, "conflicts": errors, "audit": audit, **extras},
         "source_refs": [_ref_node(node)],
         "warnings": [],
         "error": None,
@@ -703,7 +879,19 @@ def review_content_draft(args: ReviewArgs, context: ToolContext) -> dict[str, An
     if node is None:
         raise AppError(404, "NODE_NOT_FOUND", "草稿目标节点不存在")
     path = _context_path(context, node)
-    _begin_provider_call(context)
+    checks_enabled=continuation_flow.enabled()
+    review_options={}
+    if checks_enabled:
+        from app.services.continuation_review import inspect_draft
+        scoped=_enhanced_draft_context(context,draft,node,path)
+        def begin_review():
+            _validate_run_scope(context)
+            continuation_flow.validate_timeline(context.session,scoped)
+            _begin_provider_call(context)
+        review_options=dict(checks_enabled=True,checks_context=scoped,
+            draft_check=inspect_draft(scoped,draft.content),before_provider_call=begin_review)
+    else:
+        _begin_provider_call(context)
     reviewed = content_review.review_once(
         session=context.session,
         project=context.project,
@@ -713,8 +901,12 @@ def review_content_draft(args: ReviewArgs, context: ToolContext) -> dict[str, An
         mode="generate",
         run_id=context.run.id,
         step_id=context.current_step_id,
+        **review_options,
     )
     review = reviewed.review
+    if checks_enabled and scoped is not None:
+        _validate_run_scope(context)
+        continuation_flow.validate_timeline(context.session,scoped)
     draft.review_json = json.dumps(review, ensure_ascii=False)
     context.run.prompt_tokens += reviewed.prompt_tokens or 0
     context.run.completion_tokens += reviewed.completion_tokens or 0
@@ -734,9 +926,20 @@ def revise_content_draft(args: ReviseArgs, context: ToolContext) -> dict[str, An
     # 限制单 Run 自主修订次数；检查与修订分开计入工具次数。
     if current.revision >= 2:
         raise AppError(409, "AGENT_REVISION_LIMIT", "草稿已达到修订次数上限", False)
+    stamp=None
+    if continuation_flow.enabled():
+        node=context.session.get(Node,current.node_id)
+        if node is None:raise AppError(404,"NODE_NOT_FOUND","草稿目标节点不存在")
+        if _checked_draft_scope(context,current,node,_context_path(context,node)) is None:
+            raise AppError(409,"AGENT_CONTEXT_STALE","旧草稿的范围凭证不足，请重新起草。")
+        scoped=_enhanced_draft_context(context,current,node,_context_path(context,node))
+        if scoped is None:
+            raise AppError(409,"AGENT_CONTEXT_STALE","草稿来源无法完整核验，请重新起草。")
+        stamp=scoped.input_stamp
     generated = generate_content_draft(
         GenerateArgs(node_id=current.node_id, instruction=args.instruction),
         context,
+        **({"snapshot_token":stamp} if stamp is not None else {}),
     )
     old = context.session.get(AgentDraft, generated["data"]["draft_id"])
     if old is not None:
@@ -788,6 +991,16 @@ def create_content_proposal(args: ProposalArgs, context: ToolContext) -> dict[st
         raise AppError(404, "NODE_NOT_FOUND", "草稿目标节点不存在")
     if content_hash(node.content) != draft.base_content_hash:
         raise AppError(409, "AGENT_PROPOSAL_STALE", "正文已变化，草稿已过期", False)
+    scoped=None
+    if continuation_flow.enabled():
+        path=_context_path(context,node)
+        checked_scope=_checked_draft_scope(context,draft,node,path)
+        if (checked_scope is None or checks.get("draft_hash")!=content_hash(draft.content)
+                or checks.get("context_fingerprint")!=checked_scope[1]):
+            raise AppError(409,"AGENT_CHECK_REQUIRED","当前草稿或来源已变，请重新检查。")
+        scoped=_enhanced_draft_context(context,draft,node,path)
+        if scoped is None:
+            raise AppError(409,"AGENT_CONTEXT_STALE","草稿来源范围无法完整核验，请重新起草并检查。")
     stored_fingerprint = fingerprint_from_manifest(draft.manifest_json)
     if stored_fingerprint:
         path = _context_path(context, node)
@@ -804,6 +1017,9 @@ def create_content_proposal(args: ProposalArgs, context: ToolContext) -> dict[st
                 "生成依据已经变化，请基于最新作品状态重新生成草稿",
                 False,
             )
+    if scoped is not None:
+        _validate_run_scope(context)
+        continuation_flow.validate_timeline(context.session,scoped)
     existing = context.session.scalar(
         select(AgentProposal).where(
             AgentProposal.run_id == context.run.id,

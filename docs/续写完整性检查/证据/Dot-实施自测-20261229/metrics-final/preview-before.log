@@ -1,0 +1,4 @@
+usage: eval_completeness_preview.py [-h] --source SOURCE --history HISTORY
+                                    --snapshots SNAPSHOTS --output OUTPUT
+                                    [--checks CHECKS]
+eval_completeness_preview.py: error: the following arguments are required: --source, --history, --snapshots, --output

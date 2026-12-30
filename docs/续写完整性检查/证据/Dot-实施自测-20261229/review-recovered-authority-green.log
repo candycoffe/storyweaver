@@ -1,0 +1,56 @@
+{"ts":"2026-12-29T11:11:01Z","event":"request","request_id":"34a2482c547c4feb","method":"POST","path":"/api/v1/nodes/7e87f8e9-39ba-4ceb-8fa3-19dbb376fdbf/content:generate","status":200,"duration_ms":98,"project_id":null,"user":null}
+scope legacy False raw_recovered_no_endpoint W_has_truth False V_has_truth True projected recovered open False
+.{"ts":"2026-12-29T11:11:01Z","event":"request","request_id":"e7655c9af28542f1","method":"POST","path":"/api/v1/nodes/afa80520-8b04-4832-ab61-980730557751/content:generate","status":200,"duration_ms":37,"project_id":null,"user":null}
+scope shadow False raw_recovered_no_endpoint W_has_truth False V_has_truth True projected recovered open False
+.{"ts":"2026-12-29T11:11:01Z","event":"request","request_id":"62e8ef42d62149a1","method":"POST","path":"/api/v1/nodes/78ec982a-d746-4157-a243-c9caad0889d8/content:generate","status":200,"duration_ms":32,"project_id":null,"user":null}
+scope candidate False raw_recovered_no_endpoint W_has_truth False V_has_truth True projected recovered open False
+.{"ts":"2026-12-29T11:11:01Z","event":"request","request_id":"43807e52433d4d12","method":"POST","path":"/api/v1/nodes/85458e80-5a62-4e4f-8d98-f7608e992fcf/content:generate","status":200,"duration_ms":29,"project_id":null,"user":null}
+scope legacy True raw_recovered_no_endpoint W_has_truth False V_has_truth True projected recovered open False
+.{"ts":"2026-12-29T11:11:01Z","event":"request","request_id":"f9d3572bca8643fd","method":"POST","path":"/api/v1/nodes/69a02e0e-00fb-4bdf-a976-00ba73dc3482/content:generate","status":200,"duration_ms":33,"project_id":null,"user":null}
+scope shadow True raw_recovered_no_endpoint W_has_truth False V_has_truth True projected recovered open False
+.{"ts":"2026-12-29T11:11:02Z","event":"request","request_id":"4c9b7412495e401a","method":"POST","path":"/api/v1/nodes/6e48696d-3b9e-4109-8ec6-9904a1fefa29/content:generate","status":200,"duration_ms":47,"project_id":null,"user":null}
+scope candidate True raw_recovered_no_endpoint W_has_truth False V_has_truth False projected recovered open False
+.{"ts":"2026-12-29T11:11:02Z","event":"request","request_id":"0c480b04015f4433","method":"POST","path":"/api/v1/nodes/3125d403-0786-4798-96c0-f9f704f539ca/content:generate","status":200,"duration_ms":34,"project_id":null,"user":null}
+scope legacy False legal_current_binding W_has_truth True V_has_truth True projected planned open True
+.{"ts":"2026-12-29T11:11:02Z","event":"request","request_id":"db37f4e6f2204144","method":"POST","path":"/api/v1/nodes/8ed460e4-8f96-4a4a-b5fe-439bdc081831/content:generate","status":200,"duration_ms":34,"project_id":null,"user":null}
+scope shadow False legal_current_binding W_has_truth True V_has_truth True projected planned open True
+.{"ts":"2026-12-29T11:11:02Z","event":"request","request_id":"713df298ed64463e","method":"POST","path":"/api/v1/nodes/f40019a8-accd-4bbf-bd47-8536d12d8019/content:generate","status":200,"duration_ms":33,"project_id":null,"user":null}
+scope candidate False legal_current_binding W_has_truth True V_has_truth True projected planned open True
+.{"ts":"2026-12-29T11:11:02Z","event":"request","request_id":"96dd44f539b24ec8","method":"POST","path":"/api/v1/nodes/1094b10b-c4cf-49fc-bea8-23569085dd81/content:generate","status":200,"duration_ms":34,"project_id":null,"user":null}
+scope legacy True legal_current_binding W_has_truth True V_has_truth True projected planned open True
+.{"ts":"2026-12-29T11:11:02Z","event":"request","request_id":"ef519ae4d7d04e03","method":"POST","path":"/api/v1/nodes/4ed7cc40-8aa9-4f89-a084-cfb40356d200/content:generate","status":200,"duration_ms":38,"project_id":null,"user":null}
+scope shadow True legal_current_binding W_has_truth True V_has_truth True projected planned open True
+.{"ts":"2026-12-29T11:11:02Z","event":"request","request_id":"1d414c328a4b4ca0","method":"POST","path":"/api/v1/nodes/c416d6b9-be79-4591-b539-a09671749760/content:generate","status":200,"duration_ms":30,"project_id":null,"user":null}
+scope candidate True legal_current_binding W_has_truth True V_has_truth True projected planned open True
+.{"ts":"2026-12-29T11:11:02Z","event":"request","request_id":"b50c023a9ed04d90","method":"POST","path":"/api/v1/nodes/ab1ed527-e8a9-47cb-989f-582f1efba272/content:generate","status":200,"duration_ms":28,"project_id":null,"user":null}
+scope legacy False raw_recovered_existing_other_branch W_has_truth True V_has_truth True projected planted open True
+.{"ts":"2026-12-29T11:11:02Z","event":"request","request_id":"aa9c8c21eb7549cf","method":"POST","path":"/api/v1/nodes/d49426be-fced-4710-bbb1-1594816c4c8a/content:generate","status":200,"duration_ms":34,"project_id":null,"user":null}
+scope shadow False raw_recovered_existing_other_branch W_has_truth True V_has_truth True projected planted open True
+.{"ts":"2026-12-29T11:11:02Z","event":"request","request_id":"b169048cc0774c68","method":"POST","path":"/api/v1/nodes/44b7db65-9797-4540-bd16-bd0ff816a9eb/content:generate","status":200,"duration_ms":32,"project_id":null,"user":null}
+scope candidate False raw_recovered_existing_other_branch W_has_truth True V_has_truth True projected planted open True
+.{"ts":"2026-12-29T11:11:03Z","event":"request","request_id":"5118e92e95a1443e","method":"POST","path":"/api/v1/nodes/824d7d62-757e-44a4-8b56-146e243bd108/content:generate","status":200,"duration_ms":33,"project_id":null,"user":null}
+scope legacy True raw_recovered_existing_other_branch W_has_truth True V_has_truth True projected planted open True
+.{"ts":"2026-12-29T11:11:03Z","event":"request","request_id":"e71058aef2924e95","method":"POST","path":"/api/v1/nodes/db955f09-a36d-4f50-9215-47e3b57591e8/content:generate","status":200,"duration_ms":40,"project_id":null,"user":null}
+scope shadow True raw_recovered_existing_other_branch W_has_truth True V_has_truth True projected planted open True
+.{"ts":"2026-12-29T11:11:03Z","event":"request","request_id":"7e7e194be71d4c01","method":"POST","path":"/api/v1/nodes/fa9d2445-adae-4f98-83f8-88041380d086/content:generate","status":200,"duration_ms":36,"project_id":null,"user":null}
+scope candidate True raw_recovered_existing_other_branch W_has_truth True V_has_truth True projected planted open True
+.{"ts":"2026-12-29T11:11:03Z","event":"request","request_id":"b961affa6ac94adc","method":"POST","path":"/api/v1/nodes/42e0779c-9ac2-400c-98d8-d07e8bb451bc/content:generate","status":200,"duration_ms":30,"project_id":null,"user":null}
+scope legacy False real_confirmed_recovery W_has_truth False V_has_truth True projected recovered open False
+.{"ts":"2026-12-29T11:11:03Z","event":"request","request_id":"b5e984603a314d71","method":"POST","path":"/api/v1/nodes/7d2ac03c-0d6d-426b-b40f-406e449f9d0b/content:generate","status":200,"duration_ms":36,"project_id":null,"user":null}
+scope shadow False real_confirmed_recovery W_has_truth False V_has_truth True projected recovered open False
+.{"ts":"2026-12-29T11:11:03Z","event":"request","request_id":"4e778d4f585245fe","method":"POST","path":"/api/v1/nodes/e5b24007-a187-44c0-aad5-89dc5b956ddc/content:generate","status":200,"duration_ms":35,"project_id":null,"user":null}
+scope candidate False real_confirmed_recovery W_has_truth False V_has_truth True projected recovered open False
+.{"ts":"2026-12-29T11:11:03Z","event":"request","request_id":"26359f997aee4356","method":"POST","path":"/api/v1/nodes/762dd768-2109-4ce7-956e-b8574ec39d5c/content:generate","status":200,"duration_ms":133,"project_id":null,"user":null}
+scope legacy True real_confirmed_recovery W_has_truth False V_has_truth True projected recovered open False
+.{"ts":"2026-12-29T11:11:03Z","event":"request","request_id":"2ceb6880667540c7","method":"POST","path":"/api/v1/nodes/81d1e1b2-6a6a-4441-875f-81412812f4c6/content:generate","status":200,"duration_ms":38,"project_id":null,"user":null}
+scope shadow True real_confirmed_recovery W_has_truth False V_has_truth True projected recovered open False
+.{"ts":"2026-12-29T11:11:03Z","event":"request","request_id":"2577880c6d634b02","method":"POST","path":"/api/v1/nodes/4024439f-5846-4099-92ef-bcfbe3e6e574/content:generate","status":200,"duration_ms":32,"project_id":null,"user":null}
+scope candidate True real_confirmed_recovery W_has_truth False V_has_truth False projected recovered open False
+.
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+24 passed, 1 warning in 2.82s

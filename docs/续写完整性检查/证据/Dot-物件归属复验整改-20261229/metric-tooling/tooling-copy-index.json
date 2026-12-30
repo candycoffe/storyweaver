@@ -1,0 +1,122 @@
+{
+  "source_index_sha": "1058437A76A93375567A7AB07C7D068EFC8AC0C2CE29ABB158A9F300D27BBDA8",
+  "tools": [
+    {
+      "name": "eval_completeness_aggregate.py",
+      "source": "evidence/metric-tooling/eval_completeness_aggregate.py",
+      "source_sha": "85b040b611543b98c1584d3d3ae5603653e1a7de2db9e48eb3225a507373f101",
+      "target_sha": "85B040B611543B98C1584D3D3AE5603653E1A7DE2DB9E48EB3225A507373F101",
+      "absolute_path_only_change": false
+    },
+    {
+      "name": "eval_completeness_assess.py",
+      "source": "evidence/metric-tooling/eval_completeness_assess.py",
+      "source_sha": "6a42f0b2706f362fe908769f58719f3bab9a004526abaf0fd6cc735a8aac6547",
+      "target_sha": "6A42F0B2706F362FE908769F58719F3BAB9A004526ABAF0FD6CC735A8AAC6547",
+      "absolute_path_only_change": false
+    },
+    {
+      "name": "eval_completeness_baseline.py",
+      "source": "evidence/metric-tooling/eval_completeness_baseline.py",
+      "source_sha": "77327f616ad4cb253979625bb010bbb80a3f0e688afc03ddaf6feb288e3ed59a",
+      "target_sha": "82BAA72DACA01465E596D7B9B06CEF980DC779FD6A03255A4D4A0BD19F5ABF07",
+      "absolute_path_only_change": true
+    },
+    {
+      "name": "eval_completeness_budget.py",
+      "source": "evidence/metric-tooling/eval_completeness_budget.py",
+      "source_sha": "7f28eaa1093e6694e6b4ee7f9492a915ef005c33e6a871a0c41cbac259a1638a",
+      "target_sha": "A61FCCA45D09903B541F901801BA703ABD19CB77FA203ACE151A071A86BA3A09",
+      "absolute_path_only_change": true
+    },
+    {
+      "name": "eval_completeness_cases.py",
+      "source": "evidence/metric-tooling/eval_completeness_cases.py",
+      "source_sha": "25b493401b2ec570ecb1259cadcaf5a333bf8f1f4499158a047d76655475746f",
+      "target_sha": "25B493401B2EC570ECB1259CADCAF5A333BF8F1F4499158A047D76655475746F",
+      "absolute_path_only_change": false
+    },
+    {
+      "name": "eval_completeness_fixtures.py",
+      "source": "evidence/metric-tooling/eval_completeness_fixtures.py",
+      "source_sha": "be72a423608046c2936d0693b2852763615e237f2ffe7b6ba758140ffce5dad5",
+      "target_sha": "BE72A423608046C2936D0693B2852763615E237F2FFE7B6BA758140FFCE5DAD5",
+      "absolute_path_only_change": false
+    },
+    {
+      "name": "eval_completeness_journey_capture.py",
+      "source": "evidence/metric-tooling/eval_completeness_journey_capture.py",
+      "source_sha": "481632eb69d172ed9c9543a377fe1177e48c9d1503f4e81e051824694e7ccab8",
+      "target_sha": "74314BACA409B864F48A7A1646615725AD944E793F6A234AADE81126FFDE993C",
+      "absolute_path_only_change": true
+    },
+    {
+      "name": "eval_completeness_perf.py",
+      "source": "evidence/metric-tooling/eval_completeness_perf.py",
+      "source_sha": "9408fe9073fdef1447c677986667c2ece2b1bcbf1716914b648f21d06fc2e6e1",
+      "target_sha": "9408FE9073FDEF1447C677986667C2ECE2B1BCBF1716914B648F21D06FC2E6E1",
+      "absolute_path_only_change": false
+    },
+    {
+      "name": "eval_completeness_preview.py",
+      "source": "evidence/metric-tooling/eval_completeness_preview.py",
+      "source_sha": "2d51ed860edc9f815a90846b377798990a9fdaa44dfe3ac0d22f40052cb7a64a",
+      "target_sha": "2D51ED860EDC9F815A90846B377798990A9FDAA44DFE3AC0D22F40052CB7A64A",
+      "absolute_path_only_change": false
+    },
+    {
+      "name": "eval_completeness_probes.py",
+      "source": "evidence/metric-tooling/eval_completeness_probes.py",
+      "source_sha": "34403237d50cd54257c75368d5f96d1a48ee29f80c829ccebf00bfd56e0c2121",
+      "target_sha": "34403237D50CD54257C75368D5F96D1A48EE29F80C829CCEBF00BFD56E0C2121",
+      "absolute_path_only_change": false
+    },
+    {
+      "name": "eval_completeness_refits.py",
+      "source": "evidence/metric-tooling/eval_completeness_refits.py",
+      "source_sha": "9d9afe2e7845afa59cd7bb250d765d198d4f302f61d0b865de340182241616e0",
+      "target_sha": "9D9AFE2E7845AFA59CD7BB250D765D198D4F302F61D0B865DE340182241616E0",
+      "absolute_path_only_change": false
+    },
+    {
+      "name": "eval_completeness_timeline.py",
+      "source": "evidence/metric-tooling/eval_completeness_timeline.py",
+      "source_sha": "00951a56085d7a193d643187c3cb0c8f48e727942fe16f8f77d1ec71221bb9b6",
+      "target_sha": "00951A56085D7A193D643187C3CB0C8F48E727942FE16F8F77D1EC71221BB9B6",
+      "absolute_path_only_change": false
+    },
+    {
+      "name": "sitecustomize.py",
+      "source": "evidence/metric-tooling/sitecustomize.py",
+      "source_sha": "af03e0cad43033720254e52c1f6e42ae738b722fb1fc7bf2309f40a065b33247",
+      "target_sha": "AF03E0CAD43033720254E52C1F6E42AE738B722FB1FC7BF2309F40A065B33247",
+      "absolute_path_only_change": false
+    }
+  ],
+  "frontend_src_count": 167,
+  "frontend_sha_match": true,
+  "asset_count": 47,
+  "asset_sha_match": true,
+  "runtime_files": [
+    {
+      "rel": "e2e/lib/harness.cjs",
+      "sha": "418415FF2A75E7B778BE4409CC63C076D5E0C615065243DAF62D9B8819073AEE"
+    },
+    {
+      "rel": "e2e/specs/author-journey.cjs",
+      "sha": "7BDC2E03AE58C6E1EE4C16B56870305214CB0E9F63BB3E69C95F07CFB78B48CC"
+    },
+    {
+      "rel": "backend/uv.lock",
+      "sha": "8474AD5F5D0AA0DEB667A1345E31F3388D6D88D43D5F5FE1178D1EDE26DEE3FC"
+    },
+    {
+      "rel": "backend/pyproject.toml",
+      "sha": "872D5C3C1DAB828385E50FEF80EF8981B6B1FCB5BD4362CB46DEA88BA6885F5C"
+    }
+  ],
+  "runner_old_sha": "13ddf09298142f4f3ed5d0ecdf49093ddb20f8dd9c269b2457f315244654c1c4",
+  "runner_new_sha": "7C26AD6B9E8F59062BA09E7A31D54D876BA16B8F1B4419D9785EAEC228A18AA7",
+  "source_product_code_unchanged": true,
+  "tests_executed": false
+}

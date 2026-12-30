@@ -78,7 +78,8 @@ from app.services import (
     local_edit,
     outline,
 )
-from app.services.consistency_audit import Conflict, audit_draft
+from app.services.consistency_audit import Conflict, audit_draft, load_entities
+from app.services import continuation_flow
 from app.services.review_state import ReviewState, load_review_state
 from app.services.direction_audit import audit_direction
 from app.services.ledger_patch import (
@@ -219,6 +220,7 @@ def _generate_text(
     mode: str = "generate",
     on_delta: Callable[[str], None] | None = None,
     should_stop: Callable[[], bool] | None = None,
+    safe_error_detail: bool = False,
 ) -> tuple[str, GenerationMeta]:
     """调用一次文本生成；失败时不改节点。
 
@@ -237,6 +239,7 @@ def _generate_text(
         on_delta=on_delta,
         should_stop=should_stop,
         provider_factory=build_provider,
+        **({"safe_error_detail": True} if safe_error_detail else {}),
     )
     return generated.text, generated.meta
 
@@ -276,8 +279,15 @@ def _semantic_check(
     mode: str,
     reuse_success: bool = False,
     state: ReviewState | None = None,
+    checks_context=None,
+    draft_check=None,
+    checks_enabled: bool = False,
+    before_provider_call=None,
 ) -> dict[str, Any]:
     """语义体检：模型失败降级为 error，不打断生成。"""
+    optional = (dict(checks_context=checks_context,draft_check=draft_check,
+                     checks_enabled=True,before_provider_call=before_provider_call)
+                if checks_enabled else dict(checks_context=checks_context))
     return content_review.review_once(
         session=session,
         project=project,
@@ -288,6 +298,7 @@ def _semantic_check(
         provider_factory=build_provider,
         reuse_success=reuse_success,
         state=state,
+        **optional,
     ).review
 
 
@@ -350,6 +361,8 @@ def _run_content_pipeline(
     方向补丁的 overlay 同时进入 ContextPack 与冲突检测，保证生成和审核
     使用同一份临时台账基线。
     """
+    checks_enabled = continuation_flow.enabled(mode)
+    stamp=continuation_flow.input_snapshot(session,project.id) if checks_enabled else None
     overlay = (
         build_overlay(
             session,
@@ -374,6 +387,7 @@ def _run_content_pipeline(
         overlay=overlay,
         policy=_content_policy(project, node, active_path, payload),
         use_author_preferences=True,
+        **({"snapshot_token":stamp} if checks_enabled else {}),
     )
     base_contract = compile_style_contract(project)
     contract = relax_contract(base_contract, payload.relaxed_rule_ids)
@@ -381,17 +395,49 @@ def _run_content_pipeline(
     meta_box: dict[str, GenerationMeta] = {}
     deadline = time.monotonic() + get_settings().ai_request_deadline_seconds
     pending_delta = on_delta
+    inspections: dict[str, Any] = {}
+    latest_text = ""
+    latest_conflicts = []
+    latest_semantic = {}
+
+    def verify_not_cancelled():
+        if ai_cancel.is_cancelled(payload.request_id) or (should_stop is not None and should_stop()):
+            raise AppError(499, "AI_CANCELLED", "生成已取消", False)
+
+    def verify_before_review():
+        verify_not_cancelled()
+        continuation_flow.validate_timeline(session,context)
+
+    def inspect(candidate):
+        if not checks_enabled:return None
+        from app.services.continuation_review import inspect_draft
+        if candidate not in inspections:
+            inspections[candidate]=inspect_draft(context,candidate)
+        return inspections[candidate]
 
     def generate(instruction: str = "") -> str:
         nonlocal pending_delta
         # 每轮（含首稿）都按同一可删预算重算，P0/P1 不计入。
-        if ai_cancel.is_cancelled(payload.request_id):
-            raise AppError(499, "AI_CANCELLED", "生成已取消", False)
-        user = fit_context_user(
-            context,
-            instruction,
-            omit_source=(mode == "polish" and bool(instruction)),
-        )
+        verify_not_cancelled()
+        if checks_enabled:
+            continuation_flow.validate_timeline(session,context)
+            context.checks_rewrite_evidence=(continuation_flow.related_rewrite_groups(
+                inspections.get(latest_text),latest_conflicts,latest_semantic) if instruction else ())
+        try:
+            user = fit_context_user(
+                context,
+                instruction,
+                omit_source=(mode == "polish" and bool(instruction)),
+            )
+        except Exception:
+            # The first fit may fail before returning PreparedPrompt; align the
+            # delivered draft with its prior actual successful manifest.
+            if checks_enabled and context.last_delivered:
+                from copy import deepcopy
+                saved=context.last_delivered
+                vars(context).update(saved,last_delivered=saved,blocks=deepcopy(saved["blocks"]),
+                                     attempt_budgets=list(saved["attempt_budgets"]))
+            raise
         call_endpoint = endpoint
         if instruction:
             call_endpoint = f"{endpoint}:rewrite"
@@ -406,6 +452,8 @@ def _run_content_pipeline(
             "deadline": deadline,
             "mode": mode,
         }
+        if checks_enabled:
+            call_kwargs["safe_error_detail"]=True
         if pending_delta is not None:
             call_kwargs["on_delta"] = pending_delta
             call_kwargs["should_stop"] = should_stop
@@ -416,26 +464,50 @@ def _run_content_pipeline(
         return text
 
     state = load_review_state(session, project, node, overlay)
+    entities_snapshot=load_entities(session,project.id,scoped_state=state) if checks_enabled else None
+
+    def check_conflicts(candidate):
+        nonlocal latest_text, latest_conflicts, latest_semantic
+        if checks_enabled:
+            verify_not_cancelled()
+            continuation_flow.validate_timeline(session,context)
+        found=audit_draft(session,project,node,candidate,active_path,overlay=overlay,state=state,
+                         **({"entities_snapshot":entities_snapshot} if checks_enabled else {}))
+        if checks_enabled:
+            inspect(candidate)
+            latest_text=candidate
+            latest_semantic={}
+            # Complete deterministic checks have run; only the outward view is scoped.
+            found=continuation_flow.visible_conflicts(found,context.visibility,context)
+        latest_conflicts=found
+        return found
+
+    def check_semantic(candidate):
+        nonlocal latest_semantic
+        optional={}
+        if checks_enabled:
+            verify_not_cancelled()
+            optional=dict(checks_context=context,draft_check=inspect(candidate),checks_enabled=True,
+                          before_provider_call=verify_before_review)
+        if not checks_enabled and getattr(context, "visibility", None):
+            optional["checks_context"] = context
+        latest_semantic=_semantic_check(project=project,node=node,session=session,
+            active_path=active_path,text=candidate,mode=mode,state=state,**optional)
+        return latest_semantic
+
     draft = generate()
     text, audit, conflicts, report = run_gate(
         draft=draft,
         generate=generate,
-        check_conflicts=lambda candidate: audit_draft(
-            session, project, node, candidate, active_path, overlay=overlay, state=state
-        ),
-        check_lint=lambda candidate: audit_text(
-            candidate, contract, suppressed_checks=suppressed
-        ),
-        check_semantic=lambda candidate: _semantic_check(
-            project=project,
-            node=node,
-            session=session,
-            active_path=active_path,
-            text=candidate,
-            mode=mode,
-            state=state,
-        ),
+        check_conflicts=check_conflicts,
+        check_lint=lambda candidate: audit_text(candidate, contract, suppressed_checks=suppressed),
+        check_semantic=check_semantic,
+        **({"safe_failure_detail":True} if checks_enabled else {}),
     )
+    if checks_enabled:
+        verify_not_cancelled()
+        continuation_flow.validate_timeline(session,context)
+        continuation_flow.finish_report(report,inspections.get(text),context)
     meta = meta_box.get("meta")
     if meta is None:
         raise AssertionError("unreachable")
@@ -2182,17 +2254,46 @@ def audit_node_content(
     node = _get_node_or_404(session, node_id)
     project = _get_project_or_404(session, node.project_id)
     active_path = _writing_path(session, project, node)
-    contract = compile_style_contract(project)
-    audit = audit_text(payload.content, contract)
+    base_contract = compile_style_contract(project)
+    checks_enabled=continuation_flow.enabled()
+    stamp=continuation_flow.input_snapshot(session,project.id) if checks_enabled else None
+    contract=relax_contract(base_contract,payload.relaxed_rule_ids) if checks_enabled else base_contract
+    audit = (audit_text(payload.content,contract,suppressed_checks=relaxed_checks(base_contract,payload.relaxed_rule_ids))
+             if checks_enabled else audit_text(payload.content,contract))
     overlay = (
-        build_overlay(session, project, payload.ledger_patch, node_id=node.id)
-        if payload.ledger_patch is not None
-        else None
+        build_overlay(session, project, payload.ledger_patch, node_id=node.id,
+                      **({"direction":payload.direction} if checks_enabled else {}))
+        if payload.ledger_patch is not None else None
     )
     state = load_review_state(session, project, node, overlay)
     conflicts = audit_draft(
         session, project, node, payload.content, active_path, overlay=overlay, state=state
     )
+    review_options={}
+    inspection=None
+    if checks_enabled:
+        from app.services.continuation_review import inspect_draft
+        def verify_not_cancelled():
+            if ai_cancel.is_cancelled(payload.request_id):
+                raise AppError(499,"AI_CANCELLED","复检已取消",False)
+        verify_not_cancelled()
+        policy=_content_policy(project,node,active_path,payload)
+        unknown=(set(payload.included_sources or [])|set(payload.excluded_sources or []))-set(ALL_SOURCES)
+        if unknown:
+            raise AppError(422,"CONTEXT_POLICY_INVALID","复检来源类别无效。")
+        # Revalidate the author's input and selected sources on the actual target
+        # timeline. Never interpret the edited draft as an authorization.
+        scoped=build_content_context(session=session,project=project,node=node,active_path=active_path,
+            mode="generate",instruction=payload.instruction,direction=payload.direction,
+            settings=payload.settings,relaxed_rule_ids=payload.relaxed_rule_ids,overlay=overlay,
+            policy=policy,use_author_preferences=True,snapshot_token=stamp)
+        def verify_before_review():
+            verify_not_cancelled()
+            continuation_flow.validate_timeline(session,scoped)
+        inspection=inspect_draft(scoped,payload.content)
+        conflicts=continuation_flow.visible_conflicts(conflicts,scoped.visibility,scoped)
+        review_options=dict(checks_enabled=True,checks_context=scoped,draft_check=inspection,
+                            before_provider_call=verify_before_review)
     semantic = _semantic_check(
         project=project,
         node=node,
@@ -2201,15 +2302,14 @@ def audit_node_content(
         text=payload.content,
         mode="generate",
         reuse_success=True,
-        state=state,
+        state=state,**review_options,
     )
     report = build_report(
-        audit,
-        conflicts,
-        conflict_rounds=0,
-        lint_rounds=0,
-        semantic=semantic,
+        audit, conflicts, conflict_rounds=0, lint_rounds=0, semantic=semantic,
     )
+    if checks_enabled:
+        verify_before_review()
+        continuation_flow.finish_report(report,inspection)
     return ContentAuditRead(
         content=payload.content,
         audit=TextAuditRead.model_validate(audit),

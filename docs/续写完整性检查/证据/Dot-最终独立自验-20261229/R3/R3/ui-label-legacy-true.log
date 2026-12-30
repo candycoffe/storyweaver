@@ -1,0 +1,8 @@
+LABEL_ACTUAL {"strategy":"legacy","block":{"id":"adjacent_chapters","priority":2,"label":"前 3 章全文","chars":503,"source":"nodes","revision":"2026-12-29T13:38:10Z","dropped":false,"temporary":false,"kind":"chapter_text","source_type":"node_revision","source_id":null,"included":true,"truncated":false,"reason":"included","estimated_tokens":740,"content_hash":"80e376b9bb01469664574496ae2df70c74b8ddfffb2fe81d444d23245b9c21c8","path_id":"4d4ef827942f6643","validity_from":null,"validity_to":null,"source_refs":[{"type":"node","node_id":"f19b19b8-803c-4dc6-b680-b578618d0ff6","title":"第1章","revision":"1","content_hash":"2ab6f0c2f856feaa0442ec44d02eec521f76a6888681108b7760cd8746a40851","start":0,"end":240,"source_length":240,"source_kind":"node"},{"type":"node","node_id":"d7fac942-1e56-49d3-9c80-23dd865d0df6","title":"第2章","revision":"1","content_hash":"6d157c6bbded35d96dc100087239bcc6ccb5e4511077c92b5b2435de5ee27cb9","start":0,"end":240,"source_length":240,"source_kind":"node"}],"excerpt":null}}
+PASS  真实SSE/DOM标题符合实际策略 :: {"strategy":"legacy","expected":"前 3 章全文","actual":"前 3 章全文"}
+PASS  原排除行为真实SSE请求与新界面一致
+PASS  未落库
+
+[independent-label-contract-targeted] 用时 6s
+
+3/3 通过

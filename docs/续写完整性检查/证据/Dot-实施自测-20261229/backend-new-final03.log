@@ -1,0 +1,71 @@
+........................................................................ [ 39%]
+....F................................................................... [ 78%]
+.......................................                                  [100%]
+================================== FAILURES ===================================
+________ test_r05_used_object_actual_w_v_current_vs_uncertain[negated] ________
+
+client = <starlette.testclient.TestClient object at 0x00000262263099A0>
+db_session = <sqlalchemy.orm.session.Session object at 0x000002622623BE30>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002622623A690>
+case = 'negated'
+
+    @pytest.mark.parametrize("case", ["touch_broken", "after_repair", "negated", "planned"])
+    def test_r05_used_object_actual_w_v_current_vs_uncertain(client, db_session, monkeypatch, case):
+        set_on(monkeypatch)
+        monkeypatch.setattr(get_settings(), "context_budget_chars", 440)
+        pid = make_project(client, "港口计时")
+        damaged = "钟匠当面确认青釉航海钟已经损坏。"
+        repair = "钟匠修好了青釉航海钟，钟摆恢复正常。"
+        if case == "touch_broken":
+            sources, draft = [damaged], "周桐摸到青釉航海钟。"
+        elif case == "after_repair":
+            sources, draft = [damaged, repair], "周桐使用青釉航海钟，钟上走时准确。"
+        elif case == "negated":
+            sources, draft = ["周桐并未把青釉航海钟交给姐姐保管。"], "周桐拿起青釉航海钟。"
+        else:
+            sources, draft = ["周桐原本计划把青釉航海钟交给姐姐保管。"], "周桐拿起青釉航海钟。"
+        ids, target = make_chain(client, pid, sources)
+        calls = capture(monkeypatch, draft)
+        result = preview(client, target, instruction=draft)
+        assert [c[0] for c in calls] == ["W", "V"]
+        assert result["content"] == draft
+        assert not result["quality"]["blocked"] and not result["quality"]["rewrite_rounds"]
+        notes = result["quality"]["notes"]
+>       assert not any("是否取回" in n or "前文是否" in n or "必须修" in n for n in notes)
+E       assert not True
+E        +  where True = any(<generator object test_r05_used_object_actual_w_v_current_vs_uncertain.<locals>.<genexpr> at 0x0000026226416330>)
+
+tests\test_completeness_history_remaining.py:48: AssertionError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"bda94ca84b184b09","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"951bfea003aa4081","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":7,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+{"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"8bd45f6088a04db0","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":124,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+{"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"1e177a18245e4206","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":4,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+{"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"f48f8139d4d244cb","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":3,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+{"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"e3383be522bf432d","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":3,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+{"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"7a51ffb38b9d4c2d","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":3,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+{"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"59de31cb527d404e","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":3,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+{"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"2141178aedfa4b05","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":3,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+{"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"9d9368c6b5644475","method":"POST","path":"/api/v1/nodes/0140388d-3348-4e8c-871c-803b448ed6a2/select","status":200,"duration_ms":8,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:56:51Z","event":"request","request_id":"a225a5e5953f40cf","method":"POST","path":"/api/v1/nodes/0140388d-3348-4e8c-871c-803b448ed6a2/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"bda94ca84b184b09","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"951bfea003aa4081","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":7,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"8bd45f6088a04db0","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":124,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"1e177a18245e4206","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":4,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"f48f8139d4d244cb","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":3,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"e3383be522bf432d","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":3,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"7a51ffb38b9d4c2d","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":3,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"59de31cb527d404e","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":3,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"2141178aedfa4b05","method":"POST","path":"/api/v1/projects/532b264a-7880-4698-93a6-40c6f0d5d555/nodes","status":201,"duration_ms":3,"project_id":"532b264a-7880-4698-93a6-40c6f0d5d555","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:56:50Z","event":"request","request_id":"9d9368c6b5644475","method":"POST","path":"/api/v1/nodes/0140388d-3348-4e8c-871c-803b448ed6a2/select","status":200,"duration_ms":8,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:56:51Z","event":"request","request_id":"a225a5e5953f40cf","method":"POST","path":"/api/v1/nodes/0140388d-3348-4e8c-871c-803b448ed6a2/content:generate","status":200,"duration_ms":20,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_history_remaining.py::test_r05_used_object_actual_w_v_current_vs_uncertain[negated]
+1 failed, 182 passed, 1 warning in 17.57s

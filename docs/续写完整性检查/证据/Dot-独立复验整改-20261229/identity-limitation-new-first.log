@@ -1,0 +1,60 @@
+{"ts":"2026-12-29T12:08:17Z","event":"request","request_id":"26729609140749f6","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":72,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:08:17Z","event":"request","request_id":"cb7eb31e1a1148c1","method":"POST","path":"/api/v1/projects/8f1959dd-8949-4301-bc16-0cc326338a2e/nodes","status":201,"duration_ms":131,"project_id":"8f1959dd-8949-4301-bc16-0cc326338a2e","user":null}
+{"ts":"2026-12-29T12:08:17Z","event":"request","request_id":"bb70d84e084b4c59","method":"POST","path":"/api/v1/projects/8f1959dd-8949-4301-bc16-0cc326338a2e/nodes","status":201,"duration_ms":8,"project_id":"8f1959dd-8949-4301-bc16-0cc326338a2e","user":null}
+{"ts":"2026-12-29T12:08:17Z","event":"request","request_id":"0b5eff73e57b4032","method":"POST","path":"/api/v1/projects/8f1959dd-8949-4301-bc16-0cc326338a2e/nodes","status":201,"duration_ms":6,"project_id":"8f1959dd-8949-4301-bc16-0cc326338a2e","user":null}
+{"ts":"2026-12-29T12:08:17Z","event":"request","request_id":"9bb3ce5d51c94b46","method":"POST","path":"/api/v1/projects/8f1959dd-8949-4301-bc16-0cc326338a2e/nodes","status":201,"duration_ms":6,"project_id":"8f1959dd-8949-4301-bc16-0cc326338a2e","user":null}
+{"ts":"2026-12-29T12:08:17Z","event":"request","request_id":"3ccb95be848843fc","method":"POST","path":"/api/v1/projects/8f1959dd-8949-4301-bc16-0cc326338a2e/nodes","status":201,"duration_ms":6,"project_id":"8f1959dd-8949-4301-bc16-0cc326338a2e","user":null}
+{"ts":"2026-12-29T12:08:17Z","event":"request","request_id":"5bc94a90d2014983","method":"POST","path":"/api/v1/projects/8f1959dd-8949-4301-bc16-0cc326338a2e/nodes","status":201,"duration_ms":6,"project_id":"8f1959dd-8949-4301-bc16-0cc326338a2e","user":null}
+{"ts":"2026-12-29T12:08:17Z","event":"request","request_id":"fd454a5e839c4f62","method":"POST","path":"/api/v1/projects/8f1959dd-8949-4301-bc16-0cc326338a2e/nodes","status":201,"duration_ms":5,"project_id":"8f1959dd-8949-4301-bc16-0cc326338a2e","user":null}
+{"ts":"2026-12-29T12:08:17Z","event":"request","request_id":"2d5253a5cda34b88","method":"POST","path":"/api/v1/projects/8f1959dd-8949-4301-bc16-0cc326338a2e/nodes","status":201,"duration_ms":5,"project_id":"8f1959dd-8949-4301-bc16-0cc326338a2e","user":null}
+{"ts":"2026-12-29T12:08:17Z","event":"request","request_id":"9f89821f7ce84c80","method":"POST","path":"/api/v1/nodes/bb97fac3-eb86-4753-b0da-6252bf3a7fa8/select","status":200,"duration_ms":11,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:08:17Z","event":"request","request_id":"a3a1476d7a6b41ba","method":"POST","path":"/api/v1/nodes/bb97fac3-eb86-4753-b0da-6252bf3a7fa8/content:generate","status":200,"duration_ms":53,"project_id":null,"user":null}
+IDENTITY_CURRENT_LIMIT same_display_unique_alias [('W', False, True), ('V', False, False)]
+{"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"de1a47179c6444c7","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"0757ac1cdfae4ea3","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":12,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+{"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"d7fd428eeb9a4546","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":8,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+{"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"d840ce2b5d12430e","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":5,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+{"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"6b155976e5e848d2","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":9,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+{"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"6e9768c747254774","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":6,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+{"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"ac0656a15fc2435d","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":6,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+{"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"545458882b8849c2","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":6,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+{"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"8d00e740f3ac4113","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":6,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+{"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"5597dbcacb294fbb","method":"POST","path":"/api/v1/nodes/dd02dd73-c909-4f23-b852-00bd078293f1/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"6c2097b92725475a","method":"POST","path":"/api/v1/nodes/dd02dd73-c909-4f23-b852-00bd078293f1/content:generate","status":200,"duration_ms":29,"project_id":null,"user":null}
+.IDENTITY_CURRENT_LIMIT distinct_prefix [('W', False, True), ('V', True, True)]
+F
+================================== FAILURES ===================================
+_ test_current_author_limitations_follow_exact_named_stable_identity[distinct_prefix] _
+tests\test_completeness_identity_current_states.py:39: in test_current_author_limitations_follow_exact_named_stable_identity
+    assert values[0] not in message(calls[1])
+E   AssertionError: assert '左掌骨折，不能提重篮' not in '你是中文小说编辑，只做...坏，不打分，不重写正文。'
+E     
+E     '左掌骨折，不能提重篮' is contained here:
+E       imitation：左掌骨折，不能提重篮（自节点1）
+E     ?           ++++++++++
+E       [E2 当前有效事实] - 苏启明｜limitation：右踝受伤，不能跑上坡（自节点1）
+E       [E3 近期场景｜船厂札记6] 栈桥旁晒着洗净的细木板。
+E       ...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"de1a47179c6444c7","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"0757ac1cdfae4ea3","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":12,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"d7fd428eeb9a4546","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":8,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"d840ce2b5d12430e","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":5,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"6b155976e5e848d2","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":9,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"6e9768c747254774","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":6,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"ac0656a15fc2435d","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":6,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"545458882b8849c2","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":6,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"8d00e740f3ac4113","method":"POST","path":"/api/v1/projects/c3c2878f-1d6e-4120-960e-6d9155559e74/nodes","status":201,"duration_ms":6,"project_id":"c3c2878f-1d6e-4120-960e-6d9155559e74","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"5597dbcacb294fbb","method":"POST","path":"/api/v1/nodes/dd02dd73-c909-4f23-b852-00bd078293f1/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:08:18Z","event":"request","request_id":"6c2097b92725475a","method":"POST","path":"/api/v1/nodes/dd02dd73-c909-4f23-b852-00bd078293f1/content:generate","status":200,"duration_ms":29,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_identity_current_states.py::test_current_author_limitations_follow_exact_named_stable_identity[distinct_prefix]
+1 failed, 1 passed, 1 warning in 1.43s

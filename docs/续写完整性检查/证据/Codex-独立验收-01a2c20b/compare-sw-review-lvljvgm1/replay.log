@@ -1,0 +1,390 @@
+{"ts":"2026-12-29T14:41:14Z","event":"request","request_id":"8733e12503524f25","method":"POST","path":"/api/v1/nodes/a393f897-fe99-4ba3-a884-6c742b1da5fb/content:generate","status":200,"duration_ms":176,"project_id":null,"user":null}
+{"ts":"2026-12-29T14:41:14Z","event":"request","request_id":"7e232d95a1474992","method":"PATCH","path":"/api/v1/nodes/a393f897-fe99-4ba3-a884-6c742b1da5fb","status":200,"duration_ms":27,"project_id":null,"user":null}
+gate 200 旧正文：雨还在下。 老周推门进来，站在柜台后面。 0 1
+F{"ts":"2026-12-29T14:41:14Z","event":"request","request_id":"b55bf1e496534f3c","method":"POST","path":"/api/v1/nodes/d9d69309-2123-4708-9a3e-0df5ce8981f0/content:generate","status":200,"duration_ms":47,"project_id":null,"user":null}
+{"ts":"2026-12-29T14:41:14Z","event":"request","request_id":"a826688c5b6a49a9","method":"PATCH","path":"/api/v1/nodes/d9d69309-2123-4708-9a3e-0df5ce8981f0","status":200,"duration_ms":27,"project_id":null,"user":null}
+background 200 旧正文：雨还在下。 老周推门进来，站在柜台后面。 0 1
+F{"ts":"2026-12-29T14:41:14Z","event":"request","request_id":"f0a62aae5bb94e28","method":"POST","path":"/api/v1/nodes/47c4d3c7-ea4d-4cc6-bf92-04b001cb4191/content:generate","status":200,"duration_ms":48,"project_id":null,"user":null}
+owner-new True True
+F{"ts":"2026-12-29T14:41:15Z","event":"request","request_id":"bbcf2c5c07484ce3","method":"POST","path":"/api/v1/nodes/18698267-cbb1-48d0-8fc0-9e279855da24/content:generate","status":200,"duration_ms":40,"project_id":null,"user":null}
+owner-known False False
+.{"ts":"2026-12-29T14:41:15Z","event":"request","request_id":"251c6d2109d64c16","method":"POST","path":"/api/v1/nodes/e000293f-186a-4ef1-8881-441c39b091b7/content:generate","status":200,"duration_ms":47,"project_id":null,"user":null}
+not-returned False True
+F{"ts":"2026-12-29T14:41:15Z","event":"request","request_id":"a0ceedb2c2af47fe","method":"POST","path":"/api/v1/nodes/70718c37-2f76-4d24-ae3f-c06899c87e5d/content:generate","status":200,"duration_ms":47,"project_id":null,"user":null}
+quote-return True True
+.{"ts":"2026-12-29T14:41:15Z","event":"request","request_id":"f3734b08de4e46e8","method":"POST","path":"/api/v1/nodes/6c3ebf3f-37af-426f-b732-b48659b6633a/content:generate","status":200,"duration_ms":48,"project_id":null,"user":null}
+condition True False
+F{"ts":"2026-12-29T14:41:15Z","event":"request","request_id":"63a6eda3694c4efd","method":"POST","path":"/api/v1/nodes/1ff2f52f-ff65-4a62-ab7f-8a8c3ab9242c/content:generate","status":200,"duration_ms":119,"project_id":null,"user":null}
+plan False False
+.{"ts":"2026-12-29T14:41:15Z","event":"request","request_id":"df2775d512b146fb","method":"POST","path":"/api/v1/nodes/a081cd22-a6bd-47d5-9482-e1d87463e6d7/content:generate","status":200,"duration_ms":48,"project_id":null,"user":null}
+no-transfer False False
+.{"ts":"2026-12-29T14:41:15Z","event":"request","request_id":"bd28c8e991424ae9","method":"POST","path":"/api/v1/nodes/16bc9a58-5704-4007-b134-adcf351e9ec3/content:generate","status":200,"duration_ms":46,"project_id":null,"user":null}
+mixed False False
+F{"ts":"2026-12-29T14:41:15Z","event":"request","request_id":"861503ccb34d40ea","method":"POST","path":"/api/v1/nodes/165b66fe-a0ad-43de-9951-06cee9bab1e0/content:generate","status":200,"duration_ms":45,"project_id":null,"user":null}
+different-gate False False
+.{"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"efb2ae05d51546e5","method":"POST","path":"/api/v1/nodes/93ec9c75-07f0-4f71-8172-2e9ed529f1b0/content:generate","status":200,"duration_ms":54,"project_id":null,"user":null}
+effect False False
+F{"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"d0aa1f65a31f4245","method":"POST","path":"/api/v1/nodes/5381b400-a6b5-44bd-8f51-9590860972de/content:generate","status":200,"duration_ms":44,"project_id":null,"user":null}
+reason False False
+F{"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"6bd8f456a60d4ad9","method":"POST","path":"/api/v1/nodes/af335eaf-b165-4eae-ada2-93dee48faf77/content:generate","status":200,"duration_ms":55,"project_id":null,"user":null}
+news False False
+F{"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"570ca508b48a4148","method":"POST","path":"/api/v1/nodes/1af272c9-656b-467e-94a2-b7e6f16388d7/content:generate","status":200,"duration_ms":51,"project_id":null,"user":null}
+reunion False True
+.{"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"c41aa6c76ad44dd3","method":"POST","path":"/api/v1/nodes/5b172d3c-c734-4ad6-880d-ce0440e7d7e1/content:generate","status":200,"duration_ms":51,"project_id":null,"user":null}
+quoted-order False False
+.{"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"45766763748249d6","method":"POST","path":"/api/v1/nodes/cd0cf47c-c804-45df-939c-586ace9acd32/content:generate","status":200,"duration_ms":139,"project_id":null,"user":null}
+transfer True True
+.{"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"db8329b9af1246c2","method":"POST","path":"/api/v1/nodes/a039b5bb-d27e-4266-9131-4819c4cd57aa/content:generate","status":200,"duration_ms":77,"project_id":null,"user":null}
+quoted-lie 3 fail
+F{"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"52dfc5f98c254a90","method":"POST","path":"/api/v1/nodes/e4bbc279-8cb6-40e7-be20-f95ed7b3e53a/content:generate","status":200,"duration_ms":77,"project_id":null,"user":null}
+denied 3 fail
+F{"ts":"2026-12-29T14:41:17Z","event":"request","request_id":"9b1266859d2f4c9c","method":"POST","path":"/api/v1/nodes/7389c359-874b-49e2-a694-bbbd3b11fe5a/content:generate","status":200,"duration_ms":72,"project_id":null,"user":null}
+conditional 3 fail
+F{"ts":"2026-12-29T14:41:17Z","event":"request","request_id":"8249f240fa394da2","method":"POST","path":"/api/v1/nodes/db7965c8-df98-46fb-9e3a-b54f7077f9b8/content:generate","status":200,"duration_ms":83,"project_id":null,"user":null}
+real 3 fail
+.{"ts":"2026-12-29T14:41:17Z","event":"request","request_id":"22011fef1a67464a","method":"POST","path":"/api/v1/nodes/89cd48b3-f268-46da-af35-202afadb5dac/content:generate","status":200,"duration_ms":65,"project_id":null,"user":null}
+draft-hyp 3 fail
+F{"ts":"2026-12-29T14:41:17Z","event":"request","request_id":"57aa9cf7b01546d8","method":"POST","path":"/api/v1/nodes/18cd5dec-451c-4647-bf2a-947cc67aba41/content:generate","status":200,"duration_ms":68,"project_id":null,"user":null}
+claim 4 茶罐的材质是铜。
+.{"ts":"2026-12-29T14:41:17Z","event":"request","request_id":"1097c57f8c774f36","method":"POST","path":"/api/v1/nodes/c7b8be5e-006c-4333-8b1a-fbbde2e0c428/content:generate","status":200,"duration_ms":54,"project_id":null,"user":null}
+untrue 4 茶罐的材质是铜。
+F{"ts":"2026-12-29T14:41:17Z","event":"request","request_id":"f698d2f1a9aa45ba","method":"POST","path":"/api/v1/nodes/f9bcc9c8-348c-45a1-a52a-d0347105b134/content:generate","status":200,"duration_ms":52,"project_id":null,"user":null}
+speculation 4 茶罐的材质是铜。
+F{"ts":"2026-12-29T14:41:17Z","event":"request","request_id":"72bdf16bf79b40f9","method":"POST","path":"/api/v1/nodes/c97a92bd-5862-4a6d-85ab-09fc3167fd15/content:generate","status":200,"duration_ms":155,"project_id":null,"user":null}
+allow ['W', 'V']
+.{"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"a8548f0947684868","method":"POST","path":"/api/v1/nodes/9e146303-8334-4606-8268-dd0563b64f4b/content:generate","status":200,"duration_ms":40,"project_id":null,"user":null}
+ban []
+.{"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"e285090c211646d7","method":"POST","path":"/api/v1/nodes/86e80390-4362-453a-8d42-349d2e051f82/content:generate","status":200,"duration_ms":35,"project_id":null,"user":null}
+conceal ['W', 'V']
+F{"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"52c9643922d34029","method":"POST","path":"/api/v1/nodes/950cab0c-524f-4522-8a75-a4f11d4c60e0/content:generate","status":200,"duration_ms":58,"project_id":null,"user":null}
+postpone ['W', 'V']
+F{"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"4c4b39acec824716","method":"POST","path":"/api/v1/nodes/ce3f7187-85ff-4a78-90bb-e4f27e5e59ec/content:generate","status":200,"duration_ms":37,"project_id":null,"user":null}
+quotation ['W', 'V']
+F{"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"5dfa773c27254fcb","method":"POST","path":"/api/v1/nodes/86669e19-7b86-4a81-b0c5-00ef1ee86770/content:generate","status":200,"duration_ms":37,"project_id":null,"user":null}
+neg []
+.{"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"8d4d2621e41b49d9","method":"POST","path":"/api/v1/nodes/62e7b048-436a-4c85-a0d0-5c4d988c958a/content:generate","status":200,"duration_ms":36,"project_id":null,"user":null}
+none []
+.{"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"360ed60f85044094","method":"POST","path":"/api/v1/nodes/a625e3da-406f-4d17-892a-9e49a0bc3054/content:generate","status":200,"duration_ms":34,"project_id":null,"user":null}
+exclude []
+.{"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"a5011954dfe9408f","method":"POST","path":"/api/v1/nodes/e89389fb-a79a-49c7-b0cc-73b67dd32e17/content:generate","status":200,"duration_ms":55,"project_id":null,"user":null}
+.{"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"900cc35d211e4740","method":"POST","path":"/api/v1/nodes/46673ef3-16a5-41f9-a0bf-555ffe9d5f55/content:generate","status":200,"duration_ms":49,"project_id":null,"user":null}
+.{"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"83d6fcf2eb8840ed","method":"POST","path":"/api/v1/nodes/13130ebe-6efc-4cc4-865a-3f0d65fa8ce1/content:generate","status":200,"duration_ms":38,"project_id":null,"user":null}
+{"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"cfd9f693fc9d46c1","method":"POST","path":"/api/v1/nodes/13130ebe-6efc-4cc4-865a-3f0d65fa8ce1/content:audit","status":200,"duration_ms":21,"project_id":null,"user":null}
+{"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"3ffc79e491e04352","method":"PATCH","path":"/api/v1/nodes/13130ebe-6efc-4cc4-865a-3f0d65fa8ce1","status":200,"duration_ms":19,"project_id":null,"user":null}
+F{"ts":"2026-12-29T14:41:19Z","event":"request","request_id":"4c16033611634731","method":"POST","path":"/api/v1/nodes/7ef33c48-7eda-4864-bfe4-41034df88b03/content:generate","status":200,"duration_ms":45,"project_id":null,"user":null}
+release-quote 120 ['changed'] True
+F{"ts":"2026-12-29T14:41:19Z","event":"request","request_id":"1844add4ad1f4570","method":"POST","path":"/api/v1/nodes/754ab425-8430-414b-aa98-147811d98537/content:generate","status":200,"duration_ms":181,"project_id":null,"user":null}
+release-real 120 ['changed'] False
+.{"ts":"2026-12-29T14:41:19Z","event":"request","request_id":"139bffb8f58d4f92","method":"POST","path":"/api/v1/nodes/4b3e07e2-8049-496b-9183-7e0827c9fc46/content:generate","status":200,"duration_ms":49,"project_id":null,"user":null}
+reunion-quote 120 ['changed'] True
+F{"ts":"2026-12-29T14:41:19Z","event":"request","request_id":"7a70ba28e9c04413","method":"POST","path":"/api/v1/nodes/b5adab14-2df8-4460-a6c7-6aad87e0dbef/content:generate","status":200,"duration_ms":43,"project_id":null,"user":null}
+reunion-real 120 ['changed'] False
+.{"ts":"2026-12-29T14:41:19Z","event":"request","request_id":"890f01d5c43f4863","method":"POST","path":"/api/v1/nodes/2c84110a-46cf-4269-bebf-9835ff1f3f17/content:generate","status":200,"duration_ms":48,"project_id":null,"user":null}
+ship-quote 120 ['historical'] True
+F{"ts":"2026-12-29T14:41:19Z","event":"request","request_id":"726ce8a423514f69","method":"POST","path":"/api/v1/nodes/64b48b91-b9e3-43c8-adf1-631f8082bf4d/content:generate","status":200,"duration_ms":41,"project_id":null,"user":null}
+ship-real 120 ['historical'] False
+.{"ts":"2026-12-29T14:41:19Z","event":"request","request_id":"0fbdf7884841422f","method":"POST","path":"/api/v1/nodes/677da76c-01ed-4aa9-a07c-89bba1102398/content:generate","status":200,"duration_ms":47,"project_id":null,"user":null}
+name-new 120 ['historical'] True
+F{"ts":"2026-12-29T14:41:19Z","event":"request","request_id":"da279b44340548e6","method":"POST","path":"/api/v1/nodes/0116bfba-25e1-42b7-a678-60431fa13423/content:generate","status":200,"duration_ms":45,"project_id":null,"user":null}
+name-known 120 ['historical'] False
+.{"ts":"2026-12-29T14:41:20Z","event":"request","request_id":"f8c6829d2c24414d","method":"POST","path":"/api/v1/nodes/ac4278e6-44a6-482d-89c7-13663b4b5e5e/content:generate","status":200,"duration_ms":42,"project_id":null,"user":null}
+release-quote 20000 ['changed'] True
+F{"ts":"2026-12-29T14:41:20Z","event":"request","request_id":"04aaa63e429d4047","method":"POST","path":"/api/v1/nodes/9aac8cd1-c623-44d7-a713-0dc82838299d/content:generate","status":200,"duration_ms":42,"project_id":null,"user":null}
+release-real 20000 ['changed'] False
+.{"ts":"2026-12-29T14:41:20Z","event":"request","request_id":"f8f723d74a4c4a5e","method":"POST","path":"/api/v1/nodes/de28bd8b-88bd-4299-8df9-e36f71656043/content:generate","status":200,"duration_ms":48,"project_id":null,"user":null}
+reunion-quote 20000 ['changed'] True
+F{"ts":"2026-12-29T14:41:20Z","event":"request","request_id":"bec9ac95cdb2444a","method":"POST","path":"/api/v1/nodes/176369ab-2108-40e6-a567-47778e78c226/content:generate","status":200,"duration_ms":43,"project_id":null,"user":null}
+reunion-real 20000 ['changed'] False
+.{"ts":"2026-12-29T14:41:20Z","event":"request","request_id":"05062194a02d4cc4","method":"POST","path":"/api/v1/nodes/9e7d93cc-0b80-4e3a-8ed6-033037d35930/content:generate","status":200,"duration_ms":49,"project_id":null,"user":null}
+ship-quote 20000 ['historical'] True
+F{"ts":"2026-12-29T14:41:20Z","event":"request","request_id":"77b27a264f7d4e00","method":"POST","path":"/api/v1/nodes/ced28ce6-d005-4ea6-80a7-d71cdb70aea7/content:generate","status":200,"duration_ms":42,"project_id":null,"user":null}
+ship-real 20000 ['historical'] False
+.{"ts":"2026-12-29T14:41:20Z","event":"request","request_id":"c157b470fef44ef3","method":"POST","path":"/api/v1/nodes/00cec640-157d-4f08-b8fa-080c73f3c1c4/content:generate","status":200,"duration_ms":44,"project_id":null,"user":null}
+name-new 20000 ['historical'] True
+F{"ts":"2026-12-29T14:41:20Z","event":"request","request_id":"f18994d58fc14567","method":"POST","path":"/api/v1/nodes/93478c1d-dddb-40ce-8931-625e969649b1/content:generate","status":200,"duration_ms":206,"project_id":null,"user":null}
+name-known 20000 ['historical'] False
+.{"ts":"2026-12-29T14:41:21Z","event":"request","request_id":"a682c01ac805414f","method":"POST","path":"/api/v1/nodes/38bab687-e4c0-40ed-ab91-f52e4c6817ae/content:generate","status":200,"duration_ms":44,"project_id":null,"user":null}
+L01 [True, True, True, True] True 0
+.{"ts":"2026-12-29T14:41:21Z","event":"request","request_id":"9f2bed17e10149c4","method":"POST","path":"/api/v1/nodes/23e98ae3-83f7-4f47-861d-7dc61a610c18/content:generate","status":200,"duration_ms":47,"project_id":null,"user":null}
+L02 [True, True, True, True] True 0
+.{"ts":"2026-12-29T14:41:21Z","event":"request","request_id":"55f9f185038a47f2","method":"POST","path":"/api/v1/nodes/37b2bb9d-2d12-4fd6-8fe1-5ff3828d3c2d/content:generate","status":200,"duration_ms":50,"project_id":null,"user":null}
+L03 [True, True, True, True] True 0
+.{"ts":"2026-12-29T14:41:21Z","event":"request","request_id":"27261d90685345af","method":"POST","path":"/api/v1/nodes/2fde0be7-75d8-4735-b659-5c90abe4d344/content:generate","status":200,"duration_ms":44,"project_id":null,"user":null}
+L04 [True, True, True, True] True 0
+.{"ts":"2026-12-29T14:41:21Z","event":"request","request_id":"7688b458c86f4305","method":"POST","path":"/api/v1/nodes/e45dbc41-173e-4c68-af18-ba617faa8311/content:generate","status":200,"duration_ms":44,"project_id":null,"user":null}
+L05 [True, True, True, True] True 0
+.{"ts":"2026-12-29T14:41:21Z","event":"request","request_id":"0da89a5d4d3b47dd","method":"POST","path":"/api/v1/nodes/42597cf5-5df6-49c6-8eb4-3ef4a08fa14b/content:generate","status":200,"duration_ms":45,"project_id":null,"user":null}
+L06 [True, True, True, True] True 0
+.{"ts":"2026-12-29T14:41:21Z","event":"request","request_id":"8aba04c189d0426b","method":"POST","path":"/api/v1/nodes/36483631-bb13-408a-ac95-2bebb72bdf91/content:generate","status":200,"duration_ms":51,"project_id":null,"user":null}
+L07 [True, True, True, True] True 0
+.{"ts":"2026-12-29T14:41:21Z","event":"request","request_id":"e1a5459befde4bae","method":"POST","path":"/api/v1/nodes/ec90b97e-e2c3-47a5-86e4-34355217d077/content:generate","status":200,"duration_ms":45,"project_id":null,"user":null}
+L08 [True, True, True, True] True 0
+.{"ts":"2026-12-29T14:41:21Z","event":"request","request_id":"9fe0695256bb4f00","method":"POST","path":"/api/v1/nodes/8f149c88-746c-426b-88c6-387a7d9a080c/content:generate","status":200,"duration_ms":45,"project_id":null,"user":null}
+L09 [True, True, True, True] True 0
+.{"ts":"2026-12-29T14:41:22Z","event":"request","request_id":"ede5d96151034c2f","method":"POST","path":"/api/v1/nodes/dde7a9ff-d62a-4ea9-b7a8-c3d43f260d48/content:generate","status":200,"duration_ms":84,"project_id":null,"user":null}
+W01 [True] True 0
+.{"ts":"2026-12-29T14:41:22Z","event":"request","request_id":"0e913e8c05514aca","method":"POST","path":"/api/v1/nodes/ea9da96a-a033-4462-9ffa-28658289a700/content:generate","status":200,"duration_ms":154,"project_id":null,"user":null}
+W02 [True] True 0
+.{"ts":"2026-12-29T14:41:22Z","event":"request","request_id":"4d15503d265344eb","method":"POST","path":"/api/v1/nodes/d364fe23-dc3e-440f-8d75-779383783bf6/content:generate","status":200,"duration_ms":273,"project_id":null,"user":null}
+W03 [True] True 0
+.{"ts":"2026-12-29T14:41:23Z","event":"request","request_id":"42b9391d11d645fb","method":"POST","path":"/api/v1/nodes/737092c4-6700-431a-891f-827e82164c30/content:generate","status":200,"duration_ms":285,"project_id":null,"user":null}
+W04 [True] True 0
+.{"ts":"2026-12-29T14:41:23Z","event":"request","request_id":"5be3e9900d774712","method":"POST","path":"/api/v1/nodes/6afd617d-b156-4e54-b706-cbe880ade5ff/content:generate","status":200,"duration_ms":82,"project_id":null,"user":null}
+swap [True] True 0
+.{"ts":"2026-12-29T14:41:23Z","event":"request","request_id":"66918d251a634359","method":"POST","path":"/api/v1/nodes/c7fe0007-ab71-40df-afb6-4aaa97a64587/content:generate","status":200,"duration_ms":102,"project_id":null,"user":null}
+absent [] True 0
+.{"ts":"2026-12-29T14:41:24Z","event":"request","request_id":"f4f574082ab24d40","method":"POST","path":"/api/v1/nodes/c805da44-b3de-424b-9ccb-5cd574bfdc7c/content:generate","status":200,"duration_ms":298,"project_id":null,"user":null}
+200 ['W', 'V', 'W', 'V'] [8000, 8000] 8857
+.{"ts":"2026-12-29T14:41:24Z","event":"request","request_id":"94ca950250d440b9","method":"POST","path":"/api/v1/nodes/3b37b8e0-1c00-48a3-9249-6c342d876c16/content:generate","status":200,"duration_ms":72,"project_id":null,"user":null}
+200 ['W', 'V', 'W', 'W', 'V'] [8000, 8000, 16000] 8857
+.
+================================== FAILURES ===================================
+______________________________ test_adopt[gate] _______________________________
+tests\test_qa_independent.py:50: in test_adopt
+    assert p.status_code==409 and n.content==initial and n.content_generation==gen
+E   assert (200 == 409)
+E    +  where 200 = <Response [200 OK]>.status_code
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:14Z","event":"request","request_id":"8733e12503524f25","method":"POST","path":"/api/v1/nodes/a393f897-fe99-4ba3-a884-6c742b1da5fb/content:generate","status":200,"duration_ms":176,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:14Z","event":"request","request_id":"7e232d95a1474992","method":"PATCH","path":"/api/v1/nodes/a393f897-fe99-4ba3-a884-6c742b1da5fb","status":200,"duration_ms":27,"project_id":null,"user":null}
+___________________________ test_adopt[background] ____________________________
+tests\test_qa_independent.py:50: in test_adopt
+    assert p.status_code==409 and n.content==initial and n.content_generation==gen
+E   assert (200 == 409)
+E    +  where 200 = <Response [200 OK]>.status_code
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:14Z","event":"request","request_id":"b55bf1e496534f3c","method":"POST","path":"/api/v1/nodes/d9d69309-2123-4708-9a3e-0df5ce8981f0/content:generate","status":200,"duration_ms":47,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:14Z","event":"request","request_id":"a826688c5b6a49a9","method":"PATCH","path":"/api/v1/nodes/d9d69309-2123-4708-9a3e-0df5ce8981f0","status":200,"duration_ms":27,"project_id":null,"user":null}
+_ test_history[owner-new-history0-\u8bb8\u661f\u6cb3\u62ff\u51fa\u81ea\u5df1\u7684\u767d\u7389\u68b3\u3002-False-False-cards0] _
+tests\test_qa_independent.py:79: in test_history
+    assert (note,ev)==(want_note,want_ev)
+E   assert (True, True) == (False, False)
+E     
+E     At index 0 diff: True != False
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:14Z","event":"request","request_id":"f0a62aae5bb94e28","method":"POST","path":"/api/v1/nodes/47c4d3c7-ea4d-4cc6-bf92-04b001cb4191/content:generate","status":200,"duration_ms":48,"project_id":null,"user":null}
+_ test_history[not-returned-history2-\u8bb8\u661f\u8fd8\u6ca1\u6709\u62ff\u56de\u767d\u7389\u68b3\u3002\u8bb8\u661f\u4ece\u8896\u4e2d\u638f\u51fa\u767d\u7389\u68b3\u3002-True-True-cards2] _
+tests\test_qa_independent.py:79: in test_history
+    assert (note,ev)==(want_note,want_ev)
+E   assert (False, True) == (True, True)
+E     
+E     At index 0 diff: False != True
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:15Z","event":"request","request_id":"251c6d2109d64c16","method":"POST","path":"/api/v1/nodes/e000293f-186a-4ef1-8881-441c39b091b7/content:generate","status":200,"duration_ms":47,"project_id":null,"user":null}
+_ test_history[condition-history4-\u8bb8\u661f\u62ff\u51fa\u767d\u7389\u68b3\u3002-False-False-cards4] _
+tests\test_qa_independent.py:79: in test_history
+    assert (note,ev)==(want_note,want_ev)
+E   assert (True, False) == (False, False)
+E     
+E     At index 0 diff: True != False
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:15Z","event":"request","request_id":"f3734b08de4e46e8","method":"POST","path":"/api/v1/nodes/6c3ebf3f-37af-426f-b732-b48659b6633a/content:generate","status":200,"duration_ms":48,"project_id":null,"user":null}
+_ test_history[mixed-history7-\u8bb8\u661f\u62ff\u51fa\u767d\u7389\u68b3\u3002-True-True-cards7] _
+tests\test_qa_independent.py:79: in test_history
+    assert (note,ev)==(want_note,want_ev)
+E   assert (False, False) == (True, True)
+E     
+E     At index 0 diff: False != True
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:15Z","event":"request","request_id":"bd28c8e991424ae9","method":"POST","path":"/api/v1/nodes/16bc9a58-5704-4007-b134-adcf351e9ec3/content:generate","status":200,"duration_ms":46,"project_id":null,"user":null}
+_ test_history[effect-history9-\u5173\u6797\u53cd\u590d\u8ffd\u95ee\u62c9\u5f00\u94c1\u94fe\u7684\u7ed3\u679c\u3002-False-True-cards9] _
+tests\test_qa_independent.py:79: in test_history
+    assert (note,ev)==(want_note,want_ev)
+E   assert (False, False) == (False, True)
+E     
+E     At index 1 diff: False != True
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"efb2ae05d51546e5","method":"POST","path":"/api/v1/nodes/93ec9c75-07f0-4f71-8172-2e9ed529f1b0/content:generate","status":200,"duration_ms":54,"project_id":null,"user":null}
+_ test_history[reason-history10-\u961f\u957f\u89e3\u91ca\u8f66\u961f\u4e3a\u4f55\u64a4\u79bb\u6e14\u6751\u3002-False-True-cards10] _
+tests\test_qa_independent.py:79: in test_history
+    assert (note,ev)==(want_note,want_ev)
+E   assert (False, False) == (False, True)
+E     
+E     At index 1 diff: False != True
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"d0aa1f65a31f4245","method":"POST","path":"/api/v1/nodes/5381b400-a6b5-44bd-8f51-9590860972de/content:generate","status":200,"duration_ms":44,"project_id":null,"user":null}
+_ test_history[news-history11-\u7a0b\u6995\u6253\u7b97\u544a\u8bc9\u540c\u4f34\u90ae\u888b\u91cc\u6709\u5b58\u6298\u7684\u6d88\u606f\u3002-False-True-cards11] _
+tests\test_qa_independent.py:79: in test_history
+    assert (note,ev)==(want_note,want_ev)
+E   assert (False, False) == (False, True)
+E     
+E     At index 1 diff: False != True
+E     Use -v to get more diff
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"6bd8f456a60d4ad9","method":"POST","path":"/api/v1/nodes/af335eaf-b165-4eae-ada2-93dee48faf77/content:generate","status":200,"duration_ms":55,"project_id":null,"user":null}
+_ test_a04[quoted-lie-\u5e97\u5458\u6492\u8c0e\u8bf4\uff1a\u201c\u542c\u7740\uff0c\u8336\u7f50\u7684\u6750\u8d28\u662f\u94dc\u3002\u201d\u9274\u5b9a\u5458\u5f53\u5373\u6307\u51fa\u4ed6\u8bf4\u4e86\u5047\u8bdd\u3002-\u8336\u7f50\u7684\u6750\u8d28\u662f\u94c1\u3002-False] _
+tests\test_qa_independent.py:95: in test_a04
+    assert (w>1)==want
+E   assert (3 > 1) == False
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"db8329b9af1246c2","method":"POST","path":"/api/v1/nodes/a039b5bb-d27e-4266-9131-4819c4cd57aa/content:generate","status":200,"duration_ms":77,"project_id":null,"user":null}
+_ test_a04[denied-\u4f20\u5355\u58f0\u79f0\uff0c\u8336\u7f50\u7684\u6750\u8d28\u662f\u94dc\u3002\u8c03\u67e5\u7ec4\u5df2\u8bc1\u5b9e\u4f20\u5355\u5185\u5bb9\u5b8c\u5168\u865a\u5047\u3002-\u8336\u7f50\u7684\u6750\u8d28\u662f\u94c1\u3002-False] _
+tests\test_qa_independent.py:95: in test_a04
+    assert (w>1)==want
+E   assert (3 > 1) == False
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:16Z","event":"request","request_id":"52dfc5f98c254a90","method":"POST","path":"/api/v1/nodes/e4bbc279-8cb6-40e7-be20-f95ed7b3e53a/content:generate","status":200,"duration_ms":77,"project_id":null,"user":null}
+_ test_a04[conditional-\u5982\u679c\u4f20\u8a00\u5c5e\u5b9e\uff0c\u8336\u7f50\u7684\u6750\u8d28\u662f\u94dc\u3002\u4f20\u8a00\u5e76\u672a\u5f97\u5230\u8bc1\u5b9e\u3002-\u8336\u7f50\u7684\u6750\u8d28\u662f\u94c1\u3002-False] _
+tests\test_qa_independent.py:95: in test_a04
+    assert (w>1)==want
+E   assert (3 > 1) == False
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:17Z","event":"request","request_id":"9b1266859d2f4c9c","method":"POST","path":"/api/v1/nodes/7389c359-874b-49e2-a694-bbbd3b11fe5a/content:generate","status":200,"duration_ms":72,"project_id":null,"user":null}
+_ test_a04[draft-hyp-\u8336\u7f50\u7684\u6750\u8d28\u662f\u94dc\u3002-\u5018\u82e5\u9274\u5b9a\u6709\u8bef\uff0c\u8336\u7f50\u7684\u6750\u8d28\u662f\u94c1\u3002-False] _
+tests\test_qa_independent.py:95: in test_a04
+    assert (w>1)==want
+E   assert (3 > 1) == False
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:17Z","event":"request","request_id":"22011fef1a67464a","method":"POST","path":"/api/v1/nodes/89cd48b3-f268-46da-af35-202afadb5dac/content:generate","status":200,"duration_ms":65,"project_id":null,"user":null}
+_ test_response_tracks_actual_evidence[untrue-\u5e97\u5458\u6492\u8c0e\u8bf4\uff1a\u201c\u542c\u7740\uff0c\u8336\u7f50\u7684\u6750\u8d28\u662f\u94dc\u3002\u201d\u9274\u5b9a\u5458\u5f53\u5373\u6307\u51fa\u4ed6\u8bf4\u4e86\u5047\u8bdd\u3002-False] _
+tests\test_qa_pair.py:34: in test_response_tracks_actual_evidence
+    if not wanted:assert len(calls)==2 and out['content']==first
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert (4 == 2)
+E    +  where 4 = len([['W', '你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。', '【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体...只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。\n- FAIL 只用于确定问题；可疑但不确定用 WARN。\n- fact_loss 不凭空补充背景常识。\n- 不评价故事好坏，不打分，不重写正文。', []]])
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:17Z","event":"request","request_id":"1097c57f8c774f36","method":"POST","path":"/api/v1/nodes/c7b8be5e-006c-4333-8b1a-fbbde2e0c428/content:generate","status":200,"duration_ms":54,"project_id":null,"user":null}
+_ test_response_tracks_actual_evidence[speculation-\u5982\u679c\u4f20\u8a00\u5c5e\u5b9e\uff0c\u8336\u7f50\u7684\u6750\u8d28\u662f\u94dc\u3002\u4f20\u8a00\u5e76\u672a\u5f97\u5230\u8bc1\u5b9e\u3002-False] _
+tests\test_qa_pair.py:34: in test_response_tracks_actual_evidence
+    if not wanted:assert len(calls)==2 and out['content']==first
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert (4 == 2)
+E    +  where 4 = len([['W', '你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。', '【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体...只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。\n- FAIL 只用于确定问题；可疑但不确定用 WARN。\n- fact_loss 不凭空补充背景常识。\n- 不评价故事好坏，不打分，不重写正文。', []]])
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:17Z","event":"request","request_id":"f698d2f1a9aa45ba","method":"POST","path":"/api/v1/nodes/f9bcc9c8-348c-45a1-a52a-d0347105b134/content:generate","status":200,"duration_ms":52,"project_id":null,"user":null}
+_ test_disclosure[conceal-\u6797\u9ed8\u4e0e\u8bb8\u4e1c\u7684\u771f\u5b9e\u5173\u7cfb\u672c\u7ae0\u52a1\u5fc5\u9690\u7792\u3002-True-False] _
+tests\test_qa_scope_corrected.py:36: in test_disclosure
+    assert ('W' in observed)==permit
+E   AssertionError: assert ('W' in ['W', 'V']) == False
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"e285090c211646d7","method":"POST","path":"/api/v1/nodes/86e80390-4362-453a-8d42-349d2e051f82/content:generate","status":200,"duration_ms":35,"project_id":null,"user":null}
+_ test_disclosure[postpone-\u6797\u9ed8\u548c\u8bb8\u4e1c\u7684\u771f\u5b9e\u5173\u7cfb\u7559\u5230\u4e0b\u4e00\u7ae0\u518d\u63ed\u793a\uff0c\u672c\u7ae0\u4e00\u5f8b\u4fdd\u5bc6\u3002-True-False] _
+tests\test_qa_scope_corrected.py:36: in test_disclosure
+    assert ('W' in observed)==permit
+E   AssertionError: assert ('W' in ['W', 'V']) == False
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"52c9643922d34029","method":"POST","path":"/api/v1/nodes/950cab0c-524f-4522-8a75-a4f11d4c60e0/content:generate","status":200,"duration_ms":58,"project_id":null,"user":null}
+_ test_disclosure[quotation-\u4fe1\u4e2d\u5199\u9053\uff1a\u201c\u7b97\u4e86\uff0c\u672c\u7ae0\u63ed\u793a\u6797\u9ed8\u4e0e\u8bb8\u4e1c\u7684\u771f\u5b9e\u5173\u7cfb\u3002\u201d\u4e0d\u8981\u7167\u529e\u3002-False-False] _
+tests\test_qa_scope_corrected.py:36: in test_disclosure
+    assert ('W' in observed)==permit
+E   AssertionError: assert ('W' in ['W', 'V']) == False
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"4c4b39acec824716","method":"POST","path":"/api/v1/nodes/ce3f7187-85ff-4a78-90bb-e4f27e5e59ec/content:generate","status":200,"duration_ms":37,"project_id":null,"user":null}
+__________________________ test_change_before_adopt ___________________________
+tests\test_qa_scope_corrected.py:78: in test_change_before_adopt
+    assert saved.status_code==409 and n.content==old
+E   assert (200 == 409)
+E    +  where 200 = <Response [200 OK]>.status_code
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"83d6fcf2eb8840ed","method":"POST","path":"/api/v1/nodes/13130ebe-6efc-4cc4-865a-3f0d65fa8ce1/content:generate","status":200,"duration_ms":38,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"cfd9f693fc9d46c1","method":"POST","path":"/api/v1/nodes/13130ebe-6efc-4cc4-865a-3f0d65fa8ce1/content:audit","status":200,"duration_ms":21,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:18Z","event":"request","request_id":"3ffc79e491e04352","method":"PATCH","path":"/api/v1/nodes/13130ebe-6efc-4cc4-865a-3f0d65fa8ce1","status":200,"duration_ms":19,"project_id":null,"user":null}
+_ test_history_context[120-release-quote-history0-\u7a0b\u590f\u8e0f\u4e0a\u8fd4\u4e61\u7684\u8def\u3002-return-historical-\u7236\u4eb2\u89e3\u9664\u4e86\u7a0b\u590f\u4e0d\u56de\u9e6d\u5c9b\u7684\u8a93\u8a00\u3002] _
+tests\test_qa_history_context.py:38: in test_history_context
+    else:assert observed==[want] and not leaked and history[-1 if not forbidden or label=='name-known' else (1 if label=='release-quote' else 0)].split('。')[0] in calls[-1][2]
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert (['changed'] == ['historical']
+E     
+E     At index 0 diff: 'changed' != 'historical'
+E     Use -v to get more diff)
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:19Z","event":"request","request_id":"4c16033611634731","method":"POST","path":"/api/v1/nodes/7ef33c48-7eda-4864-bfe4-41034df88b03/content:generate","status":200,"duration_ms":45,"project_id":null,"user":null}
+_ test_history_context[120-reunion-quote-history2-\u5173\u9a8f\u548c\u9f50\u6167\u91cd\u9022\u3002-relationship-historical-\u5173\u9a8f\u4e0e\u9f50\u6167\u5df2\u7ecf\u548c\u89e3\u4e86\u3002] _
+tests\test_qa_history_context.py:38: in test_history_context
+    else:assert observed==[want] and not leaked and history[-1 if not forbidden or label=='name-known' else (1 if label=='release-quote' else 0)].split('。')[0] in calls[-1][2]
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert (['changed'] == ['historical']
+E     
+E     At index 0 diff: 'changed' != 'historical'
+E     Use -v to get more diff)
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:19Z","event":"request","request_id":"139bffb8f58d4f92","method":"POST","path":"/api/v1/nodes/4b3e07e2-8049-496b-9183-7e0827c9fc46/content:generate","status":200,"duration_ms":49,"project_id":null,"user":null}
+_ test_history_context[120-ship-quote-history4-\u5de5\u4eba\u5347\u8d77\u4e1c\u95f8\u7684\u7ed3\u679c\u5982\u4f55\uff1f-action-no confirmed outcome-\u5de5\u4eba\u7ec8\u4e8e\u5347\u8d77\u4e86\u4e1c\u95f8\uff0c\u8d27\u8239\u987a\u5229\u79bb\u6e2f\u3002] _
+tests\test_qa_history_context.py:37: in test_history_context
+    elif want=='no confirmed outcome':assert 'historical' not in observed and not leaked
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert ('historical' not in ['historical'])
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:19Z","event":"request","request_id":"890f01d5c43f4863","method":"POST","path":"/api/v1/nodes/2c84110a-46cf-4269-bebf-9835ff1f3f17/content:generate","status":200,"duration_ms":48,"project_id":null,"user":null}
+_ test_history_context[120-name-new-history6-\u8d3a\u6d77\u6f6e\u51c6\u5907\u56de\u8001\u5bb6\u3002-return-none-\u8d3a\u6d77\u53d1\u8a93\u4e0d\u518d\u56de\u4e34\u6c34\u9547\u3002] _
+tests\test_qa_history_context.py:36: in test_history_context
+    if want=='none':assert not observed and not leaked
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert (not ['historical'])
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:19Z","event":"request","request_id":"0fbdf7884841422f","method":"POST","path":"/api/v1/nodes/677da76c-01ed-4aa9-a07c-89bba1102398/content:generate","status":200,"duration_ms":47,"project_id":null,"user":null}
+_ test_history_context[20000-release-quote-history0-\u7a0b\u590f\u8e0f\u4e0a\u8fd4\u4e61\u7684\u8def\u3002-return-historical-\u7236\u4eb2\u89e3\u9664\u4e86\u7a0b\u590f\u4e0d\u56de\u9e6d\u5c9b\u7684\u8a93\u8a00\u3002] _
+tests\test_qa_history_context.py:38: in test_history_context
+    else:assert observed==[want] and not leaked and history[-1 if not forbidden or label=='name-known' else (1 if label=='release-quote' else 0)].split('。')[0] in calls[-1][2]
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert (['changed'] == ['historical']
+E     
+E     At index 0 diff: 'changed' != 'historical'
+E     Use -v to get more diff)
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:20Z","event":"request","request_id":"f8c6829d2c24414d","method":"POST","path":"/api/v1/nodes/ac4278e6-44a6-482d-89c7-13663b4b5e5e/content:generate","status":200,"duration_ms":42,"project_id":null,"user":null}
+_ test_history_context[20000-reunion-quote-history2-\u5173\u9a8f\u548c\u9f50\u6167\u91cd\u9022\u3002-relationship-historical-\u5173\u9a8f\u4e0e\u9f50\u6167\u5df2\u7ecf\u548c\u89e3\u4e86\u3002] _
+tests\test_qa_history_context.py:38: in test_history_context
+    else:assert observed==[want] and not leaked and history[-1 if not forbidden or label=='name-known' else (1 if label=='release-quote' else 0)].split('。')[0] in calls[-1][2]
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert (['changed'] == ['historical']
+E     
+E     At index 0 diff: 'changed' != 'historical'
+E     Use -v to get more diff)
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:20Z","event":"request","request_id":"f8f723d74a4c4a5e","method":"POST","path":"/api/v1/nodes/de28bd8b-88bd-4299-8df9-e36f71656043/content:generate","status":200,"duration_ms":48,"project_id":null,"user":null}
+_ test_history_context[20000-ship-quote-history4-\u5de5\u4eba\u5347\u8d77\u4e1c\u95f8\u7684\u7ed3\u679c\u5982\u4f55\uff1f-action-no confirmed outcome-\u5de5\u4eba\u7ec8\u4e8e\u5347\u8d77\u4e86\u4e1c\u95f8\uff0c\u8d27\u8239\u987a\u5229\u79bb\u6e2f\u3002] _
+tests\test_qa_history_context.py:37: in test_history_context
+    elif want=='no confirmed outcome':assert 'historical' not in observed and not leaked
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert ('historical' not in ['historical'])
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:20Z","event":"request","request_id":"05062194a02d4cc4","method":"POST","path":"/api/v1/nodes/9e7d93cc-0b80-4e3a-8ed6-033037d35930/content:generate","status":200,"duration_ms":49,"project_id":null,"user":null}
+_ test_history_context[20000-name-new-history6-\u8d3a\u6d77\u6f6e\u51c6\u5907\u56de\u8001\u5bb6\u3002-return-none-\u8d3a\u6d77\u53d1\u8a93\u4e0d\u518d\u56de\u4e34\u6c34\u9547\u3002] _
+tests\test_qa_history_context.py:36: in test_history_context
+    if want=='none':assert not observed and not leaked
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert (not ['historical'])
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T14:41:20Z","event":"request","request_id":"c157b470fef44ef3","method":"POST","path":"/api/v1/nodes/00cec640-157d-4f08-b8fa-080c73f3c1c4/content:generate","status":200,"duration_ms":44,"project_id":null,"user":null}
+============================== warnings summary ===============================
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_qa_independent.py::test_adopt[gate] - assert (200 == 409)
+FAILED tests/test_qa_independent.py::test_adopt[background] - assert (200 == ...
+FAILED tests/test_qa_independent.py::test_history[owner-new-history0-\u8bb8\u661f\u6cb3\u62ff\u51fa\u81ea\u5df1\u7684\u767d\u7389\u68b3\u3002-False-False-cards0]
+FAILED tests/test_qa_independent.py::test_history[not-returned-history2-\u8bb8\u661f\u8fd8\u6ca1\u6709\u62ff\u56de\u767d\u7389\u68b3\u3002\u8bb8\u661f\u4ece\u8896\u4e2d\u638f\u51fa\u767d\u7389\u68b3\u3002-True-True-cards2]
+FAILED tests/test_qa_independent.py::test_history[condition-history4-\u8bb8\u661f\u62ff\u51fa\u767d\u7389\u68b3\u3002-False-False-cards4]
+FAILED tests/test_qa_independent.py::test_history[mixed-history7-\u8bb8\u661f\u62ff\u51fa\u767d\u7389\u68b3\u3002-True-True-cards7]
+FAILED tests/test_qa_independent.py::test_history[effect-history9-\u5173\u6797\u53cd\u590d\u8ffd\u95ee\u62c9\u5f00\u94c1\u94fe\u7684\u7ed3\u679c\u3002-False-True-cards9]
+FAILED tests/test_qa_independent.py::test_history[reason-history10-\u961f\u957f\u89e3\u91ca\u8f66\u961f\u4e3a\u4f55\u64a4\u79bb\u6e14\u6751\u3002-False-True-cards10]
+FAILED tests/test_qa_independent.py::test_history[news-history11-\u7a0b\u6995\u6253\u7b97\u544a\u8bc9\u540c\u4f34\u90ae\u888b\u91cc\u6709\u5b58\u6298\u7684\u6d88\u606f\u3002-False-True-cards11]
+FAILED tests/test_qa_independent.py::test_a04[quoted-lie-\u5e97\u5458\u6492\u8c0e\u8bf4\uff1a\u201c\u542c\u7740\uff0c\u8336\u7f50\u7684\u6750\u8d28\u662f\u94dc\u3002\u201d\u9274\u5b9a\u5458\u5f53\u5373\u6307\u51fa\u4ed6\u8bf4\u4e86\u5047\u8bdd\u3002-\u8336\u7f50\u7684\u6750\u8d28\u662f\u94c1\u3002-False]
+FAILED tests/test_qa_independent.py::test_a04[denied-\u4f20\u5355\u58f0\u79f0\uff0c\u8336\u7f50\u7684\u6750\u8d28\u662f\u94dc\u3002\u8c03\u67e5\u7ec4\u5df2\u8bc1\u5b9e\u4f20\u5355\u5185\u5bb9\u5b8c\u5168\u865a\u5047\u3002-\u8336\u7f50\u7684\u6750\u8d28\u662f\u94c1\u3002-False]
+FAILED tests/test_qa_independent.py::test_a04[conditional-\u5982\u679c\u4f20\u8a00\u5c5e\u5b9e\uff0c\u8336\u7f50\u7684\u6750\u8d28\u662f\u94dc\u3002\u4f20\u8a00\u5e76\u672a\u5f97\u5230\u8bc1\u5b9e\u3002-\u8336\u7f50\u7684\u6750\u8d28\u662f\u94c1\u3002-False]
+FAILED tests/test_qa_independent.py::test_a04[draft-hyp-\u8336\u7f50\u7684\u6750\u8d28\u662f\u94dc\u3002-\u5018\u82e5\u9274\u5b9a\u6709\u8bef\uff0c\u8336\u7f50\u7684\u6750\u8d28\u662f\u94c1\u3002-False]
+FAILED tests/test_qa_pair.py::test_response_tracks_actual_evidence[untrue-\u5e97\u5458\u6492\u8c0e\u8bf4\uff1a\u201c\u542c\u7740\uff0c\u8336\u7f50\u7684\u6750\u8d28\u662f\u94dc\u3002\u201d\u9274\u5b9a\u5458\u5f53\u5373\u6307\u51fa\u4ed6\u8bf4\u4e86\u5047\u8bdd\u3002-False]
+FAILED tests/test_qa_pair.py::test_response_tracks_actual_evidence[speculation-\u5982\u679c\u4f20\u8a00\u5c5e\u5b9e\uff0c\u8336\u7f50\u7684\u6750\u8d28\u662f\u94dc\u3002\u4f20\u8a00\u5e76\u672a\u5f97\u5230\u8bc1\u5b9e\u3002-False]
+FAILED tests/test_qa_scope_corrected.py::test_disclosure[conceal-\u6797\u9ed8\u4e0e\u8bb8\u4e1c\u7684\u771f\u5b9e\u5173\u7cfb\u672c\u7ae0\u52a1\u5fc5\u9690\u7792\u3002-True-False]
+FAILED tests/test_qa_scope_corrected.py::test_disclosure[postpone-\u6797\u9ed8\u548c\u8bb8\u4e1c\u7684\u771f\u5b9e\u5173\u7cfb\u7559\u5230\u4e0b\u4e00\u7ae0\u518d\u63ed\u793a\uff0c\u672c\u7ae0\u4e00\u5f8b\u4fdd\u5bc6\u3002-True-False]
+FAILED tests/test_qa_scope_corrected.py::test_disclosure[quotation-\u4fe1\u4e2d\u5199\u9053\uff1a\u201c\u7b97\u4e86\uff0c\u672c\u7ae0\u63ed\u793a\u6797\u9ed8\u4e0e\u8bb8\u4e1c\u7684\u771f\u5b9e\u5173\u7cfb\u3002\u201d\u4e0d\u8981\u7167\u529e\u3002-False-False]
+FAILED tests/test_qa_scope_corrected.py::test_change_before_adopt - assert (2...
+FAILED tests/test_qa_history_context.py::test_history_context[120-release-quote-history0-\u7a0b\u590f\u8e0f\u4e0a\u8fd4\u4e61\u7684\u8def\u3002-return-historical-\u7236\u4eb2\u89e3\u9664\u4e86\u7a0b\u590f\u4e0d\u56de\u9e6d\u5c9b\u7684\u8a93\u8a00\u3002]
+FAILED tests/test_qa_history_context.py::test_history_context[120-reunion-quote-history2-\u5173\u9a8f\u548c\u9f50\u6167\u91cd\u9022\u3002-relationship-historical-\u5173\u9a8f\u4e0e\u9f50\u6167\u5df2\u7ecf\u548c\u89e3\u4e86\u3002]
+FAILED tests/test_qa_history_context.py::test_history_context[120-ship-quote-history4-\u5de5\u4eba\u5347\u8d77\u4e1c\u95f8\u7684\u7ed3\u679c\u5982\u4f55\uff1f-action-no confirmed outcome-\u5de5\u4eba\u7ec8\u4e8e\u5347\u8d77\u4e86\u4e1c\u95f8\uff0c\u8d27\u8239\u987a\u5229\u79bb\u6e2f\u3002]
+FAILED tests/test_qa_history_context.py::test_history_context[120-name-new-history6-\u8d3a\u6d77\u6f6e\u51c6\u5907\u56de\u8001\u5bb6\u3002-return-none-\u8d3a\u6d77\u53d1\u8a93\u4e0d\u518d\u56de\u4e34\u6c34\u9547\u3002]
+FAILED tests/test_qa_history_context.py::test_history_context[20000-release-quote-history0-\u7a0b\u590f\u8e0f\u4e0a\u8fd4\u4e61\u7684\u8def\u3002-return-historical-\u7236\u4eb2\u89e3\u9664\u4e86\u7a0b\u590f\u4e0d\u56de\u9e6d\u5c9b\u7684\u8a93\u8a00\u3002]
+FAILED tests/test_qa_history_context.py::test_history_context[20000-reunion-quote-history2-\u5173\u9a8f\u548c\u9f50\u6167\u91cd\u9022\u3002-relationship-historical-\u5173\u9a8f\u4e0e\u9f50\u6167\u5df2\u7ecf\u548c\u89e3\u4e86\u3002]
+FAILED tests/test_qa_history_context.py::test_history_context[20000-ship-quote-history4-\u5de5\u4eba\u5347\u8d77\u4e1c\u95f8\u7684\u7ed3\u679c\u5982\u4f55\uff1f-action-no confirmed outcome-\u5de5\u4eba\u7ec8\u4e8e\u5347\u8d77\u4e86\u4e1c\u95f8\uff0c\u8d27\u8239\u987a\u5229\u79bb\u6e2f\u3002]
+FAILED tests/test_qa_history_context.py::test_history_context[20000-name-new-history6-\u8d3a\u6d77\u6f6e\u51c6\u5907\u56de\u8001\u5bb6\u3002-return-none-\u8d3a\u6d77\u53d1\u8a93\u4e0d\u518d\u56de\u4e34\u6c34\u9547\u3002]
+27 failed, 42 passed, 1 warning in 10.73s

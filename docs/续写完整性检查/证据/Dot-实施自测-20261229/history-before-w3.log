@@ -1,0 +1,26 @@
+HISTORY_W {"change": "none", "chars": 823, "cap": 360, "vow": true, "release": false, "ranges": [[11, 0, 10], [0, 861, 955], [1, 546, 655]], "mode": "baseline", "calls": 1}
+{"ts":"2026-12-29T09:56:42Z","event":"request","request_id":"b83530e7ecb54d07","method":"POST","path":"/api/v1/nodes/cbdfc072-9cb8-43be-8b3e-c5e7bcfac1c5/content:generate","status":200,"duration_ms":107,"project_id":null,"user":null}
+{"ts":"2026-12-29T09:56:42Z","event":"request","request_id":"0c7903165cd14825","method":"POST","path":"/api/v1/nodes/932407f8-035c-463a-a359-75bafc7eae7a/content:generate","status":200,"duration_ms":32,"project_id":null,"user":null}
+.HISTORY_W {"change": "release", "chars": 735, "cap": 330, "vow": false, "release": true, "ranges": [[11, 0, 10], [0, 861, 955], [7, 0, 24]], "mode": "baseline", "calls": 1}
+{"ts":"2026-12-29T09:56:42Z","event":"request","request_id":"7cd843f187fa4178","method":"POST","path":"/api/v1/nodes/cc73d283-f2c7-42dc-8aa2-6b390cbfdcfa/content:generate","status":200,"duration_ms":26,"project_id":null,"user":null}
+.HISTORY_W {"change": "rumor", "chars": 823, "cap": 360, "vow": true, "release": false, "ranges": [[11, 0, 10], [0, 861, 955], [1, 546, 655]], "mode": "baseline", "calls": 1}
+{"ts":"2026-12-29T09:56:42Z","event":"request","request_id":"c06ffc958e7e435b","method":"POST","path":"/api/v1/nodes/f9cd0e6b-0353-47c2-93e5-4d6029dc1e26/content:generate","status":200,"duration_ms":27,"project_id":null,"user":null}
+.HISTORY_W {"change": "business", "chars": 822, "cap": 360, "vow": true, "release": false, "ranges": [[11, 0, 10], [0, 861, 954], [1, 546, 655]], "mode": "baseline", "calls": 1}
+{"ts":"2026-12-29T09:56:42Z","event":"request","request_id":"fbc640a1c62d4a24","method":"POST","path":"/api/v1/nodes/3465ed36-fdba-423b-a38e-9fc6d83e2130/content:generate","status":200,"duration_ms":30,"project_id":null,"user":null}
+.HISTORY_W {"change": "ambiguous", "chars": 557, "cap": 360, "vow": false, "release": false, "ranges": [[11, 0, 10]], "mode": "baseline", "calls": 1}
+{"ts":"2026-12-29T09:56:43Z","event":"request","request_id":"8a2872386bf04248","method":"POST","path":"/api/v1/nodes/97daca03-d2a4-43ca-a9b7-35cc8fabdf5b/content:generate","status":200,"duration_ms":30,"project_id":null,"user":null}
+.HISTORY_W {"change": "none", "chars": 499, "cap": 0, "vow": false, "release": false, "ranges": [], "mode": "baseline", "calls": 1}
+{"ts":"2026-12-29T09:56:43Z","event":"request","request_id":"706e1e29ff254e99","method":"POST","path":"/api/v1/nodes/80176ed7-8d7c-4c0e-bb03-e95404902a6d/content:generate","status":200,"duration_ms":28,"project_id":null,"user":null}
+.HISTORY_W {"change": "release", "chars": 2265, "cap": 20000, "vow": true, "release": true, "ranges": [[11, 0, 10], [0, 0, 955], [1, 0, 655], [7, 0, 24]], "mode": "baseline", "calls": 1}
+{"ts":"2026-12-29T09:56:43Z","event":"request","request_id":"55337b59ee154ea3","method":"POST","path":"/api/v1/nodes/b3945b6c-a3c8-473a-8afd-d1bbe911b385/content:generate","status":200,"duration_ms":30,"project_id":null,"user":null}
+.HISTORY_W {"change": "none", "chars": 561, "cap": 170, "vow": false, "release": false, "ranges": [[11, 0, 10]], "mode": "baseline", "calls": 1}
+{"ts":"2026-12-29T09:56:43Z","event":"request","request_id":"c200d13b75d44d1a","method":"POST","path":"/api/v1/nodes/e4a075af-2e2c-494a-9e3e-27ba22f1056b/content:generate","status":200,"duration_ms":31,"project_id":null,"user":null}
+.HISTORY_W {"change": "release", "chars": 623, "cap": 170, "vow": false, "release": true, "ranges": [[11, 0, 10], [7, 0, 24]], "mode": "baseline", "calls": 1}
+.
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+9 passed, 1 warning in 1.00s

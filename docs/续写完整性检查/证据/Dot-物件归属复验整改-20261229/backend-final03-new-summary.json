@@ -1,0 +1,24 @@
+{
+  "freeze_sha256": "136B63103A2ADC53BAC2ABAB0EF45D9AF9D047FE6977D448482229C05130F579",
+  "xml_sha256": "24717D74CB61DB179BCD460980C1729BC40D595C20DA400DA286390D7471BEC7",
+  "counts": {
+    "passed": 291
+  },
+  "new_FIX02": {
+    "passed": 27
+  },
+  "new_modules": {
+    "test_completeness_object_owner_bindings": {
+      "passed": 20
+    },
+    "test_completeness_object_owner_local_clause": {
+      "passed": 4
+    },
+    "test_r2_independent_cross_identity_object": {
+      "passed": 2
+    },
+    "test_r2_independent_cross_owner_return": {
+      "passed": 1
+    }
+  }
+}

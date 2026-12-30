@@ -1,0 +1,80 @@
+FFFFFFF
+================================== FAILURES ===================================
+________ test_w_return_home[\u5cb3\u8212-\u5cab\u6cb3\u57e0-none-360] _________
+tests\test_completeness_history_delivery.py:39: in test_w_return_home
+    monkeypatch.setattr(settings,"continuation_checks",enhanced,raising=False)
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1116: in __setattr__
+    elif (setattr_handler := self._setattr_handler(name, value)) is not None:
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1163: in _setattr_handler
+    raise ValueError(f'"{cls.__name__}" object has no field "{name}"')
+E   ValueError: "Settings" object has no field "continuation_checks"
+_______ test_w_return_home[\u7b80\u73c2-\u671b\u6cc9\u4e61-release-330] _______
+tests\test_completeness_history_delivery.py:39: in test_w_return_home
+    monkeypatch.setattr(settings,"continuation_checks",enhanced,raising=False)
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1116: in __setattr__
+    elif (setattr_handler := self._setattr_handler(name, value)) is not None:
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1163: in _setattr_handler
+    raise ValueError(f'"{cls.__name__}" object has no field "{name}"')
+E   ValueError: "Settings" object has no field "continuation_checks"
+________ test_w_return_home[\u5cb3\u8212-\u5cab\u6cb3\u57e0-rumor-360] ________
+tests\test_completeness_history_delivery.py:39: in test_w_return_home
+    monkeypatch.setattr(settings,"continuation_checks",enhanced,raising=False)
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1116: in __setattr__
+    elif (setattr_handler := self._setattr_handler(name, value)) is not None:
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1163: in _setattr_handler
+    raise ValueError(f'"{cls.__name__}" object has no field "{name}"')
+E   ValueError: "Settings" object has no field "continuation_checks"
+______ test_w_return_home[\u7b80\u73c2-\u671b\u6cc9\u4e61-business-360] _______
+tests\test_completeness_history_delivery.py:39: in test_w_return_home
+    monkeypatch.setattr(settings,"continuation_checks",enhanced,raising=False)
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1116: in __setattr__
+    elif (setattr_handler := self._setattr_handler(name, value)) is not None:
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1163: in _setattr_handler
+    raise ValueError(f'"{cls.__name__}" object has no field "{name}"')
+E   ValueError: "Settings" object has no field "continuation_checks"
+______ test_w_return_home[\u5cb3\u8212-\u5cab\u6cb3\u57e0-ambiguous-360] ______
+tests\test_completeness_history_delivery.py:39: in test_w_return_home
+    monkeypatch.setattr(settings,"continuation_checks",enhanced,raising=False)
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1116: in __setattr__
+    elif (setattr_handler := self._setattr_handler(name, value)) is not None:
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1163: in _setattr_handler
+    raise ValueError(f'"{cls.__name__}" object has no field "{name}"')
+E   ValueError: "Settings" object has no field "continuation_checks"
+_________ test_w_return_home[\u7b80\u73c2-\u671b\u6cc9\u4e61-none-0] __________
+tests\test_completeness_history_delivery.py:39: in test_w_return_home
+    monkeypatch.setattr(settings,"continuation_checks",enhanced,raising=False)
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1116: in __setattr__
+    elif (setattr_handler := self._setattr_handler(name, value)) is not None:
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1163: in _setattr_handler
+    raise ValueError(f'"{cls.__name__}" object has no field "{name}"')
+E   ValueError: "Settings" object has no field "continuation_checks"
+______ test_w_return_home[\u7b80\u73c2-\u671b\u6cc9\u4e61-release-20000] ______
+tests\test_completeness_history_delivery.py:39: in test_w_return_home
+    monkeypatch.setattr(settings,"continuation_checks",enhanced,raising=False)
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1116: in __setattr__
+    elif (setattr_handler := self._setattr_handler(name, value)) is not None:
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\pydantic\main.py:1163: in _setattr_handler
+    raise ValueError(f'"{cls.__name__}" object has no field "{name}"')
+E   ValueError: "Settings" object has no field "continuation_checks"
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_history_delivery.py::test_w_return_home[\u5cb3\u8212-\u5cab\u6cb3\u57e0-none-360]
+FAILED tests/test_completeness_history_delivery.py::test_w_return_home[\u7b80\u73c2-\u671b\u6cc9\u4e61-release-330]
+FAILED tests/test_completeness_history_delivery.py::test_w_return_home[\u5cb3\u8212-\u5cab\u6cb3\u57e0-rumor-360]
+FAILED tests/test_completeness_history_delivery.py::test_w_return_home[\u7b80\u73c2-\u671b\u6cc9\u4e61-business-360]
+FAILED tests/test_completeness_history_delivery.py::test_w_return_home[\u5cb3\u8212-\u5cab\u6cb3\u57e0-ambiguous-360]
+FAILED tests/test_completeness_history_delivery.py::test_w_return_home[\u7b80\u73c2-\u671b\u6cc9\u4e61-none-0]
+FAILED tests/test_completeness_history_delivery.py::test_w_return_home[\u7b80\u73c2-\u671b\u6cc9\u4e61-release-20000]
+7 failed, 1 warning in 0.69s

@@ -1,0 +1,23 @@
+准备跑 1 个 spec：content-policy-preview.cjs
+
+
+============================================================
+content-policy-preview
+============================================================
+PASS  生成出预览
+
+[content-policy-preview] 崩溃： locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+[2m  - waiting for locator('li').filter({ hasText: '前 3 章全文' }).first() to be visible[22m
+
+    at C:\Users\22284\AppData\Local\Temp\sw-qa-01a2c20b\completeness-20261229\actual\e2e\specs\content-policy-preview.cjs:63:21
+    at async runSpec (C:\Users\22284\AppData\Local\Temp\sw-qa-01a2c20b\completeness-20261229\actual\e2e\lib\harness.cjs:383:5) {
+  log: [
+    "  - waiting for locator('li').filter({ hasText: '前 3 章全文' }).first() to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+============================================================
+1/1 个 spec 失败：
+ - content-policy-preview（退出码 1，25s）

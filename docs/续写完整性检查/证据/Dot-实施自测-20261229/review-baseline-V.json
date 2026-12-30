@@ -1,0 +1,44 @@
+[
+  {
+    "case": "watch",
+    "draft": "穆秋从衣袋取出银壳怀表，核对车站时间。",
+    "expected_remote": "穆秋把藤匣里的银壳怀表交给袁禾保管。",
+    "expected_near": "百叶窗下垫着量杯和木塞。",
+    "source_count": 0,
+    "remote_received": false,
+    "near_after400_received": false,
+    "full_message_chars": 1367,
+    "approx_input_tokens": 1664,
+    "comparison_chars": 510,
+    "model_calls": 1,
+    "verdict": "pass",
+    "subset_around_earlier": "【前文原文摘录｜只对照，不要重写】\n- 小站1：石阶一层。\n- 小站2：风来。\n- 小站3：纸船在河里打转。纸船在河里打转。纸船在河里打转。纸船在河里打转。纸船在河里打转。纸船在河里打转。纸船在河里打转。纸船在河里打转。纸船在河里",
+    "correct_existing": true,
+    "expected": {
+      "remote_received": true,
+      "near_after400_received": true,
+      "comparison_max_chars": 4000
+    }
+  },
+  {
+    "case": "pressure",
+    "draft": "穆秋从衣袋取出银壳怀表，核对车站时间。",
+    "expected_remote": "穆秋把藤匣里的银壳怀表交给袁禾保管。",
+    "expected_near": "百叶窗下垫着量杯和木塞。",
+    "source_count": 2051,
+    "remote_received": false,
+    "near_after400_received": false,
+    "full_message_chars": 61768,
+    "approx_input_tokens": 84283,
+    "comparison_chars": 60911,
+    "model_calls": 1,
+    "verdict": "pass",
+    "subset_around_earlier": "【前文原文摘录｜只对照，不要重写】\n- 小站1：石阶一层。\n- 小站2：风来。\n- 小站3：纸船在河里打转。纸船在河里打转。纸船在河里打转。纸船在河里打转。纸船在河里打转。纸船在河里打转。纸船在河里打转。纸船在河里打转。纸船在河里",
+    "correct_existing": true,
+    "expected": {
+      "remote_received": true,
+      "near_after400_received": true,
+      "comparison_max_chars": 4000
+    }
+  }
+]

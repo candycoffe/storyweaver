@@ -1,0 +1,4 @@
+usage: eval_completeness_aggregate.py [-h] --journey JOURNEY JOURNEY --preview
+                                      PREVIEW PREVIEW --cases CASES CASES
+                                      --out OUT
+eval_completeness_aggregate.py: error: the following arguments are required: --journey, --preview, --cases, --out

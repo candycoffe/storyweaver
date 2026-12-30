@@ -1,0 +1,40 @@
+{
+  "before_sha": "80B506AEA08DF72B752DB117FE509BBD9A3B10411C622CB0DE0A9CE735917E62",
+  "object_only_after_sha": "20E8D518077ACF6EFB007285862F8B1DC3C2581C5DC9F087EAB4D17AEEAF6A3D",
+  "patch_sha": "A7A191E945E0A5B723EDC12970631BD4B8D459168E53F4AA3E3D9F71FB653F6C",
+  "new_test_sha": "0A62D63AD34A8AD876E1D8316268A6394066C959CAE75C2E0FAE0845F6E42894",
+  "independent_original_sha": "52DC6198F3617B8B3B20C456C6525E5BB6A76F44D9A05E9920D66693F191902A",
+  "results": {
+    "independent_original": "3 failed, 2 passed (two object + one identity)",
+    "expansion_original": "9 failed, 3 passed after correcting source range read; initial red preserved",
+    "first_object_fix": "135 pass 1 old real complete-repair fail",
+    "correction_scope": "2 failed 1 pass on introduced correction controls",
+    "final_object_suite": "139 passed"
+  },
+  "logs": [
+    {
+      "path": "backend-independent-red-r01.log",
+      "sha": "57D23323B06315F0DAF38043C00875CDCCD3DD66B35E9B8B5EC9106BDDAC803E"
+    },
+    {
+      "path": "backend-object-expansion-red.log",
+      "sha": "19E860F8E91643572BC924CA59800BD28A62D1FCD91A58D45491A1324560EDE7"
+    },
+    {
+      "path": "backend-object-expansion-red-r02.log",
+      "sha": "C2D9AF9FC9B5C9E5C259AE36578AB727A63939E7BEF2CE95579052923EC6870B"
+    },
+    {
+      "path": "backend-object-first-green.log",
+      "sha": "F0757BDB49D7071893F3E49E99D6DCA233933422CEF2521FFB68D0073B8107A9"
+    },
+    {
+      "path": "backend-object-correction-scope-before.log",
+      "sha": "22617484CEC3778021AE4672CBD49413C6B30C3E73B324BBEA644F331A07752A"
+    },
+    {
+      "path": "backend-object-final-green.log",
+      "sha": "3772E4E2DD422C2AAB76A6DCE90EFA13A45F396BB8E4F66DA578B006127640F0"
+    }
+  ]
+}

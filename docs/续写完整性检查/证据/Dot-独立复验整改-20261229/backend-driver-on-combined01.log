@@ -1,0 +1,80 @@
+
+    @pytest.mark.parametrize("mode",["legacy","shadow","candidate"])
+    def test_budget_slice_cannot_leak_partial_secret(client,db_session,monkeypatch,mode):
+        db=db_session
+        p,a,b,n=seed(db)
+        n.summary="鏋楅粯鍜岃涓滆蛋涓婅埞銆?
+        suffix="閾剁嚎闅愯棌鐨勫瘑绔?
+        secret="涓嶈兘鍏紑鐨勮褰?+("鐢?*400)+suffix
+        b.content="浠栧仠涓嬨€?+secret+"銆?
+        relation(db,p,a,truth=secret)
+        db.commit()
+        monkeypatch.setattr(get_settings(),"context_budget_chars",230)
+        monkeypatch.setattr(get_settings(),"continuation_strategy",mode)
+        calls=capture(monkeypatch)
+        result=run(client,n,instruction="鎺ョ潃涓婁竴绔犮€?)
+        prompt="\n".join(c[0]+c[1] for c in calls)
+        assert suffix not in prompt
+        refs=[ref for block in result["context_manifest"] for ref in block["source_refs"]]
+>       assert any(src.get("node_id")==b.id and src.get("reason")=="restricted_visibility"
+                   for ref in refs for src in ref.get("skipped_sources",[]))
+E       assert False
+E        +  where False = any(<generator object test_budget_slice_cannot_leak_partial_secret.<locals>.<genexpr> at 0x0000029C98867880>)
+
+tests\test_remediation_visibility.py:212: AssertionError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T12:04:07Z","event":"request","request_id":"78b3eb8d253c4a29","method":"POST","path":"/api/v1/nodes/72c50980-42f0-4bf7-953e-05698e35d4f8/content:generate","status":200,"duration_ms":60,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:04:07Z","event":"request","request_id":"78b3eb8d253c4a29","method":"POST","path":"/api/v1/nodes/72c50980-42f0-4bf7-953e-05698e35d4f8/content:generate","status":200,"duration_ms":60,"project_id":null,"user":null}
+__ test_same_name_distinct_stable_ids_not_presented_as_one_person[candidate] __
+
+client = <starlette.testclient.TestClient object at 0x0000029C9A2FF6E0>
+db_session = <sqlalchemy.orm.session.Session object at 0x0000029C9A5B86E0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000029C9A5B9160>
+mode = 'candidate'
+
+    @pytest.mark.parametrize("mode",["legacy","shadow","candidate"])
+    def test_same_name_distinct_stable_ids_not_presented_as_one_person(client,db_session,monkeypatch,mode):
+        from app.models import SettingItem
+        import re
+        db=db_session
+        p,a,b,n=seed(db)
+        n.summary="鏋楅粯韫插湪鐮佸ご杈广€?
+        ids=[]
+        for description in ["鑸瑰か","鑰佸笀"]:
+            item=SettingItem(project_id=p.id,type="character",name="鏋楅粯",description=description)
+            db.add(item);db.flush();ids.append(item.id)
+        for subject_id,value in zip(ids,["宸︽墜楠ㄦ姌锛屼笉鑳藉垝妗?,"鍙宠剼鍙椾激锛屼笉鑳藉璺?]):
+            ledger.write_fact(db,p,a,{"subject_type":"character","subject_name":"鏋楅粯","subject_id":subject_id,
+              "predicate":"limitation","value":value},source="author")
+        db.commit()
+        monkeypatch.setattr(get_settings(),"continuation_strategy",mode)
+        calls=capture(monkeypatch)
+        result=run(client,n,instruction="瑙傚療鏋楅粯鐜板湪鐨勭姸鎬併€?)
+        prompt=calls[0][0]+calls[0][1]
+>       assert "宸︽墜楠ㄦ姌" in prompt and "鍙宠剼鍙椾激" in prompt
+E       AssertionError: assert ('宸︽墜楠ㄦ姌' in '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛岃礋璐ｈ捣鑽夊崟涓晠浜嬭妭鐐圭殑姝ｆ枃銆傘€愯緭鍑恒€戝彧杈撳嚭姝ｆ枃鏈韩锛屼笉瑕佹爣棰樸€佽В閲娿€丮arkdown 浠ｇ爜鍧楁垨 JSON銆傘€愭湰娆′换鍔°€慭n璇锋妸褰撳墠鑺傜偣鍐欐垚涓€涓畬鏁村満鏅紝鐩爣绾?250鈥?30 瀛楋紙涓庡墠鍑犵珷浣撻噺鐩稿綋锛夈€傛寜 2鈥? ... 0:7锛塡n鏉ヤ汉浣忚繘鍗楀北銆俓n\n銆愬綋鍓嶈妭鐐广€慭n鏍囬锛氱涓夊満\n鏈妭鐐逛簨浠堕摼锛氭灄榛樿共鍦ㄧ爜澶磋竟銆俓n缁撴潫鏃剁姸鎬佸彉鍖栵細锛堜綔鑰呮湭鎸囧畾鈥斺€旇鎸変簨浠堕摼鑷劧鎺ㄨ繘锛屽苟璁╄繖涓€绔犵粨鏉熸椂浜虹墿/灞€闈㈢殑鐘舵€佷笌寮€澶翠笉鍚岋級\n\n闄勫姞鎸囦护锛氳瀵熸灄榛樼幇鍦ㄧ殑鐘舵€併€?)
+
+tests\test_remediation_visibility.py:323: AssertionError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T12:04:10Z","event":"request","request_id":"b98e90bc86ae4253","method":"POST","path":"/api/v1/nodes/83f3a5b9-2427-4976-b9cd-b54f9beb8b5e/content:generate","status":200,"duration_ms":64,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:04:10Z","event":"request","request_id":"b98e90bc86ae4253","method":"POST","path":"/api/v1/nodes/83f3a5b9-2427-4976-b9cd-b54f9beb8b5e/content:generate","status":200,"duration_ms":64,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_agent_runtime.py::test_token_budget_stops_before_another_provider_request
+FAILED tests/test_content_api.py::test_semantic_fail_triggers_rewrite - Asser...
+FAILED tests/test_content_api.py::test_semantic_error_does_not_block - assert...
+FAILED tests/test_continuation_matrix_entry.py::test_i01_ordinary_sse_agent_and_gate_rewrite
+FAILED tests/test_remediation_review_overlay.py::test_patch_review_effective_state_and_rewrite[ordinary-False-candidate]
+FAILED tests/test_remediation_review_overlay.py::test_patch_review_effective_state_and_rewrite[ordinary-True-candidate]
+FAILED tests/test_remediation_review_overlay.py::test_patch_review_effective_state_and_rewrite[sse-False-candidate]
+FAILED tests/test_remediation_review_overlay.py::test_patch_review_effective_state_and_rewrite[sse-True-candidate]
+FAILED tests/test_remediation_visibility.py::test_budget_slice_cannot_leak_partial_secret[candidate]
+FAILED tests/test_remediation_visibility.py::test_same_name_distinct_stable_ids_not_presented_as_one_person[candidate]
+10 failed, 1200 passed, 1 deselected, 1 warning in 182.76s (0:03:02)

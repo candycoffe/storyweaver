@@ -1,0 +1,25 @@
+准备跑 1 个 spec：completeness-source-notes.cjs
+
+
+============================================================
+completeness-source-notes
+============================================================
+PASS  原作者方向进入本次生成请求及真正写作消息 :: ["d8cbad1ba50ad34d"]
+PASS  手改稿复检独立携带原方向，实际 V 获得远章原句和当时生效事实 :: {"expected":"深绯色","previous":"釉青色","version":"536405bfe7fb39c4","hasAnchor":true,"hasFact":true,"hasPrevious":false}
+PASS  依据可定位的疑点不阻断作者保存 :: {"notes":["《收盒》曾写「魏禾把刻着雨纹的铜怀表交给姐姐辛茵保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。"],"blocked":false}
+PASS  只展示作者可见来源，不暗示其他分支条目
+PASS  原作者方向进入本次生成请求及真正写作消息 :: ["d8cbad1ba50ad34d"]
+PASS  手改稿复检独立携带原方向，实际 V 获得远章原句和当时生效事实 :: {"expected":"釉青色","previous":"深绯色","version":"4cbce9cbff41013e","hasAnchor":true,"hasFact":true,"hasPrevious":false}
+PASS  依据可定位的疑点不阻断作者保存 :: {"notes":["《收盒》曾写「魏禾把刻着雨纹的铜怀表交给姐姐辛茵保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。"],"blocked":false}
+PASS  只展示作者可见来源，不暗示其他分支条目
+PASS  只有采用没有确认保存仍不写库
+PASS  重新打开后采用及明确保存的是最后审核的手改稿
+
+[completeness-source-notes] 用时 7s
+
+10/10 通过
+
+[completeness-source-notes] 通过，用时 8s
+
+============================================================
+全部 1 个 spec 通过

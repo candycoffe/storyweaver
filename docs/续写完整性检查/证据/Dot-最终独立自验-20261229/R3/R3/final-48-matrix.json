@@ -1,0 +1,250 @@
+{
+  "scope": "R3 actual formal FIX02-r03, no Codex H",
+  "totals": {
+    "pass": 44,
+    "partial": 1,
+    "pending_codex": 3
+  },
+  "rows": [
+    {
+      "id": "B01",
+      "status": "通过",
+      "evidence": "正式HEAD/branch及三层3251 SHA；501冻结/476非目标；安全实际539源码白名单；Fake candidate+关/开，网络DNS拒绝、隔离临时数据；运行版本与假模型窗口见 environment.json/性能元数据。"
+    },
+    {
+      "id": "B02",
+      "status": "通过（公开）",
+      "evidence": "自行在首轮生成并冻结12输入/判据/分母文件SHA；before/off/on各93 HTTP200且双重放稳定；相同公开样本、顺序、分母。R3 B-recalculated.log，W29/29/57/66、V1/1/7/7，禁12/12/0/14；9严格缺项原样。"
+    },
+    {
+      "id": "B03",
+      "status": "通过",
+      "evidence": "独立原 before 的旧誓预算遗漏、船闸因果裁剪、首稿出现物件而V缺证、2051记录审核对照过大；当前同公开B与A02/D01回归实发正负。保留两个阶段新增独立红及绿，不破坏基线。"
+    },
+    {
+      "id": "S01",
+      "status": "通过",
+      "evidence": "test_s01_nonselected_midbranch_two_projects_w_v_l_u：同名两项目、非选支中段授权/409及当前目标链；不混兄弟、目标旧稿、后代。"
+    },
+    {
+      "id": "S02",
+      "status": "通过",
+      "evidence": "test_s02_real_ancestor_aba_clear_and_restore_rechecks_source_generation、pending_background、deleted_authorised_summary；A→B→A、清空恢复、后台及旧摘要删除真实W/V与稿代；并发快照拒绝。"
+    },
+    {
+      "id": "S03",
+      "status": "通过",
+      "evidence": "test_s03_mutating_excluded_unique_hint_does_not_change_visible_w_v_l_u，excluded_hard_fact_not_revived，review_scope/manual_empty：章、摘要、卡、事件、事实及空类别排除；扰动隐藏独有线索不扩大W/V，原公开合法固定与摘要。"
+    },
+    {
+      "id": "S04",
+      "status": "通过（增量及公共修正）",
+      "evidence": "test_recovered_state_never_confers_unverified_reveal_authority三策略×两开关×四状态；partial_secret/autored_secret/bad_review_provider_detail；截断、异常、草稿既有词不授权新秘密；B开启禁0/14。既有关闭完整V风险12/14单列，不能宣称关闭模式全面保密。"
+    },
+    {
+      "id": "S05",
+      "status": "通过",
+      "evidence": "test_s05_enhanced_review_never_overrides_explicit_ledger_exclusion，allow_one_conflict_keeps_other_blocks_preview_and_confirm；临时OverlayFact原3红转绿，普通/SSE新旧补丁正负，确认与取消幂等；A06跨scope cache。"
+    },
+    {
+      "id": "S06",
+      "status": "通过",
+      "evidence": "六份独立原样测试中的长短名与真实并发；identity_resolution/current_states、object_owner_bindings/local_clause、concurrent_snapshot_boundaries与refit_send_boundary；同名稳定ID/唯一共享别名、隐式对象不强绑定、同款物件真正主体和受领者；真实并发409不混时点，纯fit零SQL仍实际发前验证。"
+    },
+    {
+      "id": "R01",
+      "status": "通过",
+      "evidence": "test_w_return_home、test_first_pass_zero_still_gets_history_and_does_not_promote_a_business_visit；170/默认预算、缺原入口正向提示仍独立历史取回同人返乡旧约。"
+    },
+    {
+      "id": "R02",
+      "status": "通过",
+      "evidence": "test_vow_vs_confirmed_change_and_intent、test_confirmed_change_never_revives_older_prose_as_current_fact；解除/传言/故意违约、无锚上车；公开100/170/275解除原文替代旧誓，不当现限制，仍计原字面缺项。"
+    },
+    {
+      "id": "R03",
+      "status": "通过",
+      "evidence": "test_named_cause_and_outcome_long_position、test_r03_independent_actual_reason_result_and_unfinished_continuation、test_f03_complete_cause_and_result_reserve_before_surplus_tail、独立同名东西湾闸正例；22k位置变换、因果完整/未知、南闸非北闸、四100紧窗明确partial。"
+    },
+    {
+      "id": "R04",
+      "status": "通过",
+      "evidence": "test_reunion_requires_both_and_accepts_latest_reconciliation、test_r04_actual_writer_does_not_invent_old_rift_for_unrelated_meeting；背叛分别、和解、同名对方不同或泛见面不误补。"
+    },
+    {
+      "id": "R05",
+      "status": "通过",
+      "evidence": "test_r05_used_object_actual_w_v_current_vs_uncertain、object_assertions、object_owner_bindings/local_clause、原独立edges和R2两真红：否定、引语、未实施命令、已交、归还、损坏、修复、两人同款、受领和主人明确匹配；真实 W/V/notes 正反。"
+    },
+    {
+      "id": "R06",
+      "status": "通过",
+      "evidence": "test_r06_summary_paraphrase_lineage_and_literal_requires_confirmed_body、test_only_safe_summary_can_supply_past_cause_as_summary_not_body；仅授权摘要/原文/过期、原话须精确来源，F02同源不重复，错源422零发。"
+    },
+    {
+      "id": "R07",
+      "status": "通过（安全公开范围）",
+      "evidence": "完整安全后端重跑原 Continuation/Remediation/Round2/Required 公开样本、近远、比喻、长近尾及少量预算；受限R03/R05及可能重叠的向阳不打开，用安全等价例，不宣称原持出。"
+    },
+    {
+      "id": "F01",
+      "status": "通过",
+      "evidence": "test_f01_many_clues_real_partial_and_fixed_no_third_round、test_recut_is_not_a_second_full_book_scan；7人/多组/高频/>6软组，一轮+一次扩展、固定硬约束；C04实际七窗无增量历史扫/词频重扫。"
+    },
+    {
+      "id": "F02",
+      "status": "通过",
+      "evidence": "test_f02_same_fixed_recent_ledger_summary_original_delivered_once（固定与不固定），旧原文区间/不同片段/排除边界测试；同源历史原句实发一次且出处版次区间可反切；相反立场原誓/解除不去重。"
+    },
+    {
+      "id": "F03",
+      "status": "通过（组合）",
+      "evidence": "test_f03_exact_boundary_and_final_coverage_with_large_tail、test_f03_complete_cause_and_result_reserve_before_surplus_tail；0、极小、恰好/差一、默认；四170双片正常实发、四100真实不足partial，不能把章尾、掩码或请求算原文。"
+    },
+    {
+      "id": "F04",
+      "status": "通过（组合）",
+      "evidence": "test_continuation_windows、test_candidate_window_exact_isolated、test_p05_c02_c04、test_snapshot_refit_send_boundary；实际系统/用户、标签/原文/预留和截断note，硬窗/必引缺失零发，未知不称已核；768性能实际预算项全部不超窗口。"
+    },
+    {
+      "id": "F05",
+      "status": "通过（组合）",
+      "evidence": "test_p05_c02_c04、test_required_literal_survives_truncated_retry、test_truncation_retry_counts_larger_output_and_note、G02；>8100底稿末要点在实际消息、调整预留重裁、已知硬窗拒发，失败恢复最后成功稿和清单。"
+    },
+    {
+      "id": "D01",
+      "status": "通过",
+      "evidence": "test_d01_history_found_by_draft_not_written_into_original_prompt（普通/SSE）、test_http_writer_misses_new_prop_review_recovers_and_hand_edit_respects_boundaries、无主体被动历史旧回归；W无证，首稿出现V获远证，纯疑点1W1V不强改、不写。"
+    },
+    {
+      "id": "D02",
+      "status": "通过",
+      "evidence": "test_d02_each_resolved_or_unbound_draft_actual_review_and_no_confirmed_mutation、两轮独立同款物件反例均原样绿、局部分句同人与另人恢复正反；回忆、谎言、假设、原物、不同物、自称取回不变正式台账。"
+    },
+    {
+      "id": "D03",
+      "status": "通过",
+      "evidence": "test_d03_three_complete_drafts_each_inspected_and_report_final（普通/SSE）三等长稿更换不同角色，最终不残前稿约束；真实反查次数随正式完整稿，不为流式/fit额外跑。"
+    },
+    {
+      "id": "D04",
+      "status": "通过",
+      "evidence": "test_d04_hard_rewrite_with_two_distinct_soft_queries_and_duplicate_query、test_public_review_warnings_cannot_become_rewrite_instructions；硬冲突+多软疑点/重复只呈一次，软警不强制改剧情，真实次数2W1V。"
+    },
+    {
+      "id": "G01",
+      "status": "通过",
+      "evidence": "首轮独立before原4个失败（预览/非预览×超时或窗口不足）保留，最终 test_g01_hard_conflict_after_rewrite_failure_never_delivered_as_writable 4/4与干净合法降级1/1；旧直写错误被挡，原稿/代次/台账/补丁不变。"
+    },
+    {
+      "id": "G02",
+      "status": "通过",
+      "evidence": "test_g02_enabled_cannot_weaken_blocking_recovery、原质量门禁和内容窗口/截断；硬冲突持续/新引入/纯WARN/审核错、取消未额外请求，C03实际边界调用不增长。"
+    },
+    {
+      "id": "G03",
+      "status": "通过",
+      "evidence": "test_g03_optional_fault_writes_candidate_once_without_error_detail、test_completeness_identity_g03_scope；history准备/排序/补查可恢复失败维持同授权原候选一次，V无法安全核时零发明确未完成；原选择失败按既有legacy，范围错误不退。"
+    },
+    {
+      "id": "G04",
+      "status": "通过",
+      "evidence": "test_g04_http_audit_keeps_full_local_hard_gate_when_optional_review_fails、writer_provider_failure、test_material_or_inspection_fault_never_expands_scope；本地门禁不失，401/429/超时/取消不换策略/模型、不再发，未完整不入缓存。"
+    },
+    {
+      "id": "A01",
+      "status": "通过",
+      "evidence": "test_a01_explicit_writer_selected_material_is_independently_in_review、D01及近期400字后原文；V覆盖W已有/未命中历史和稿后独立补证，W/V清单不同且谱系准确。"
+    },
+    {
+      "id": "A02",
+      "status": "通过",
+      "evidence": "test_a02_real_mixed_versioned_pressure_keeps_full_local_rules_and_bounded_v；2050+有效与无关事实/关系/事件、回收版本、2000+压力；V可变对照≤4000、小例不填充、本地全量有效状态检测硬冲突和回收。"
+    },
+    {
+      "id": "A03",
+      "status": "通过",
+      "evidence": "test_a03_long_internal_audit_does_not_remove_http_limit、many_relevant_rows_partial_repeated_and_shrink_to_actual_window；内部稿20k保全、HTTP20,001拒发、可变对照缺口/未知窗明确不完整，不分片补调。"
+    },
+    {
+      "id": "A04",
+      "status": "通过",
+      "evidence": "test_every_claim_grounded_or_language、test_a04_language_fail_with_nonexistent_draft_excerpt_does_not_rewrite、test_old_historical_attribute_cannot_override_current_authorised_fact；真实精确引文、错人错时、虚构草稿引句、无依据强改、真实语言FAIL/纯WARN。"
+    },
+    {
+      "id": "A05",
+      "status": "通过",
+      "evidence": "test_bad_output_uncached、test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache、provider_errors及S04恶意意见；空/结构/finish不可信不入缓存，零新泄漏或完整标记。"
+    },
+    {
+      "id": "A06",
+      "status": "通过",
+      "evidence": "test_cache_scope_and_callback、test_cache_project_user_overlay_rev_and_noncacheable_default、test_a06_same_version_material_text_change_invalidates_review_cache、same_second_target_plan；同稿同域零新增V，词/模型/用户/补丁/权限/稿代/材料实际字节和同秒计划变化正确miss。"
+    },
+    {
+      "id": "I01",
+      "status": "通过",
+      "evidence": "普通、SSE、快捷及直存实际HTTP；test_i01_language_fail_rewrites_with_verified_excerpt_not_free_instruction、原局编润色入口；浏览器实际步骤另见最终UI日志，旧自由模型命令互斥原断言留存。"
+    },
+    {
+      "id": "I02",
+      "status": "通过",
+      "evidence": "真实浏览器scope/lifecycle/style-rewrite；按排除先不重跑、重跑后复检范围、取消恢复与确认；相同API快照和源证版本，旧标签独立SSE/DOM对照。 R3 scope15/15、生命周期11/11、style-rewrite4/4，source-notes10/10；实际前端契约SHA一致。"
+    },
+    {
+      "id": "I03",
+      "status": "通过",
+      "evidence": "test_i03_agent_runs_explicit_tools_only_and_keeps_scope、stale_or_incomplete_snapshot、forged_source、same_second_drafts、real_provider_calls、required_source_rejection、concurrent Agent；实发前额度、不计零发送、受限run与提案、旧伪造不扩权及并发409不落稿。"
+    },
+    {
+      "id": "I04",
+      "status": "通过",
+      "evidence": "真实浏览器source-notes及scope、test_i04_semantic_error_draft_remains_deliverable_but_not_completely_passed；无中断、未核非全面passed、旧快照字段缺省、诊断不列隐藏项；匿名错误日志保护。 R3 source-notes10/10。"
+    },
+    {
+      "id": "I05",
+      "status": "通过",
+      "evidence": "同一项目独立off→on→off预览前后不写、最终关闭直存一次，关闭W/V消息完全相等、三次各1W1V；实际末版完整关闭/legacy/shadow回归，旧正常选材/原子保存等；默认candidate/false保持，公共安全修正独列。 完整关闭1779、legacy/shadow各198。"
+    },
+    {
+      "id": "C01",
+      "status": "通过",
+      "evidence": "独立同响应八章与仅预览真实固定调用、实际 provider 与业务计数；C03各类无新增，Agent实际额度；见实测聚合。"
+    },
+    {
+      "id": "C02",
+      "status": "通过",
+      "evidence": "独立同响应完整输入字符与8次仅预览，逐任务与单章，Fake估算非真实费用；见独立聚合。"
+    },
+    {
+      "id": "C03",
+      "status": "通过",
+      "evidence": "same Fake六条件实际调用2/2/3/2/3/2不开增量，普通和待核1W1V，矛盾2W1V，修订失败3W无V且硬门禁；旧门禁反例独立记录。"
+    },
+    {
+      "id": "C04",
+      "status": "通过",
+      "evidence": "独立16档、384对/320正式、768预算真实且同稿/每请求2调用；12常规最大137.9067ms；压力173.2815/162.9025单列，历史实施压力300.31/202.83不抹；SQL25→36固定、冷启动368.85→411.06ms、22k及双侧7窗0SQL，重复窗SHA及硬窗拒发。"
+    },
+    {
+      "id": "C05",
+      "status": "部分验证",
+      "evidence": "原9互斥旧断言保留，开启均原样红、关闭均绿；候选旧浏览器‘前3章全文’历史标签超时原样保留，legacy及独立SSE/DOM正证；全套独立前端/后端/浏览器/契约等结果与真正新增缺陷归零判断分开。 R3关闭38/39 (766/766)、开启16/17 (276/276)、legacy旧原脚本8/8、独立标签四组12/12；新实质失败0。"
+    },
+    {
+      "id": "H01",
+      "status": "待Codex",
+      "evidence": "用户单独安排最终独立验收，不替代。"
+    },
+    {
+      "id": "H02",
+      "status": "待Codex",
+      "evidence": "不访问持出，公开93及独立匿名反例非隐藏题40+20。"
+    },
+    {
+      "id": "H03",
+      "status": "待Codex",
+      "evidence": "不自动开启，不做真实模型文笔/成本、真实重写率结论。"
+    }
+  ]
+}

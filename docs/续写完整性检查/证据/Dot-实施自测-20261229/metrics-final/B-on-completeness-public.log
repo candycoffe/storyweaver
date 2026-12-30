@@ -1,0 +1,4 @@
+usage: eval_completeness_baseline.py [-h] --source SOURCE --fixtures FIXTURES
+                                     --output OUTPUT [--checks {true,false}]
+                                     [--cases [CASES ...]] [--replay REPLAY]
+eval_completeness_baseline.py: error: the following arguments are required: --source, --fixtures, --output

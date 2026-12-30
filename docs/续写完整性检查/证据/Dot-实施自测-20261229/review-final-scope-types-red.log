@@ -1,0 +1,288 @@
+FFFFFFF                                                                  [100%]
+================================== FAILURES ===================================
+_ test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache[malformed0] _
+
+world = (<sqlalchemy.orm.session.Session object at 0x000001982DC47C20>, <app.models.Project object at 0x000001982DD86D50>, <app.models.Node object at 0x000001982DC0D460>)
+probe = ({'result': {'findings': [{'rule_id': 'semantic.emotion_label', 'severity': 'FAIL', 'excerpt': '她很悲伤。', 'reason': {'ne...定问题；可疑但不确定用 WARN。\n- fact_loss 不凭空补充背景常识。\n- 不评价故事好坏，不打分，不重写正文。', 'max_tokens': 1400, 'task': 'semantic_audit', ...})])
+malformed = {'reason': {'nested': '匿名暗文萤叶九号'}, 'suggestion': ['改写']}
+
+    @pytest.mark.parametrize("malformed",[
+        {"reason":{"nested":SECRET},"suggestion":["改写"]},
+        {"suggestion":42},{"source_quote":[SECRET]},{"unexpected":{"secret":SECRET}},
+    ])
+    def test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache(world,probe,malformed):
+        state,sent=probe
+        draft="她很悲伤。"
+        state["result"]={"findings":[{**opinion(rule="semantic.emotion_label",excerpt=draft),**malformed}]}
+        ctx=context()
+        for _ in range(2):
+            report=run(world,ctx,draft,reuse=True)
+>           assert report["status"]=="error" and not report["review_complete"] and not report["findings"],report
+E           AssertionError: {'status': 'fail', 'findings': [{'rule_id': 'semantic.emotion_label', 'label': '情感直呼', 'severity': 'FAIL', 'excerpt': '她很悲伤。', ...}], 'notes': [], 'text_chars': 5, ...}
+E           assert ('fail' == 'error'
+E             
+E             - error
+E             + fail)
+
+tests\test_completeness_review.py:271: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"f9dbbf6c1a544952","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":40,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"50461022bc194b4f","method":"POST","path":"/api/v1/projects/2dce961c-aeab-4896-807f-40bfccb00362/nodes","status":201,"duration_ms":36,"project_id":"2dce961c-aeab-4896-807f-40bfccb00362","user":null}
+----------------------------- Captured log setup ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"f9dbbf6c1a544952","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":40,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"50461022bc194b4f","method":"POST","path":"/api/v1/projects/2dce961c-aeab-4896-807f-40bfccb00362/nodes","status":201,"duration_ms":36,"project_id":"2dce961c-aeab-4896-807f-40bfccb00362","user":null}
+_ test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache[malformed1] _
+
+world = (<sqlalchemy.orm.session.Session object at 0x000001982E07A450>, <app.models.Project object at 0x000001982E0793A0>, <app.models.Node object at 0x000001982E0A93D0>)
+probe = ({'result': {'findings': [{'rule_id': 'semantic.emotion_label', 'severity': 'FAIL', 'excerpt': '她很悲伤。', 'reason': '当前描...定问题；可疑但不确定用 WARN。\n- fact_loss 不凭空补充背景常识。\n- 不评价故事好坏，不打分，不重写正文。', 'max_tokens': 1400, 'task': 'semantic_audit', ...})])
+malformed = {'suggestion': 42}
+
+    @pytest.mark.parametrize("malformed",[
+        {"reason":{"nested":SECRET},"suggestion":["改写"]},
+        {"suggestion":42},{"source_quote":[SECRET]},{"unexpected":{"secret":SECRET}},
+    ])
+    def test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache(world,probe,malformed):
+        state,sent=probe
+        draft="她很悲伤。"
+        state["result"]={"findings":[{**opinion(rule="semantic.emotion_label",excerpt=draft),**malformed}]}
+        ctx=context()
+        for _ in range(2):
+            report=run(world,ctx,draft,reuse=True)
+>           assert report["status"]=="error" and not report["review_complete"] and not report["findings"],report
+E           AssertionError: {'status': 'fail', 'findings': [{'rule_id': 'semantic.emotion_label', 'label': '情感直呼', 'severity': 'FAIL', 'excerpt': '她很悲伤。', ...}], 'notes': [], 'text_chars': 5, ...}
+E           assert ('fail' == 'error'
+E             
+E             - error
+E             + fail)
+
+tests\test_completeness_review.py:271: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"db54d3a2b8a144e1","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"e04fa126d7194ffe","method":"POST","path":"/api/v1/projects/c6d38fde-05e1-4e65-aca7-25370bca2e1d/nodes","status":201,"duration_ms":6,"project_id":"c6d38fde-05e1-4e65-aca7-25370bca2e1d","user":null}
+----------------------------- Captured log setup ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"db54d3a2b8a144e1","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"e04fa126d7194ffe","method":"POST","path":"/api/v1/projects/c6d38fde-05e1-4e65-aca7-25370bca2e1d/nodes","status":201,"duration_ms":6,"project_id":"c6d38fde-05e1-4e65-aca7-25370bca2e1d","user":null}
+_ test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache[malformed2] _
+
+world = (<sqlalchemy.orm.session.Session object at 0x000001982E0ABCB0>, <app.models.Project object at 0x000001982E085910>, <app.models.Node object at 0x000001982E085610>)
+probe = ({'result': {'findings': [{'rule_id': 'semantic.emotion_label', 'severity': 'FAIL', 'excerpt': '她很悲伤。', 'reason': '当前描...定问题；可疑但不确定用 WARN。\n- fact_loss 不凭空补充背景常识。\n- 不评价故事好坏，不打分，不重写正文。', 'max_tokens': 1400, 'task': 'semantic_audit', ...})])
+malformed = {'source_quote': ['匿名暗文萤叶九号']}
+
+    @pytest.mark.parametrize("malformed",[
+        {"reason":{"nested":SECRET},"suggestion":["改写"]},
+        {"suggestion":42},{"source_quote":[SECRET]},{"unexpected":{"secret":SECRET}},
+    ])
+    def test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache(world,probe,malformed):
+        state,sent=probe
+        draft="她很悲伤。"
+        state["result"]={"findings":[{**opinion(rule="semantic.emotion_label",excerpt=draft),**malformed}]}
+        ctx=context()
+        for _ in range(2):
+            report=run(world,ctx,draft,reuse=True)
+>           assert report["status"]=="error" and not report["review_complete"] and not report["findings"],report
+E           AssertionError: {'status': 'fail', 'findings': [{'rule_id': 'semantic.emotion_label', 'label': '情感直呼', 'severity': 'FAIL', 'excerpt': '她很悲伤。', ...}], 'notes': [], 'text_chars': 5, ...}
+E           assert ('fail' == 'error'
+E             
+E             - error
+E             + fail)
+
+tests\test_completeness_review.py:271: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"7039efdc1fb74f7a","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"b8155e21f65a421f","method":"POST","path":"/api/v1/projects/451b9425-ef70-499b-9126-448f7c187e46/nodes","status":201,"duration_ms":5,"project_id":"451b9425-ef70-499b-9126-448f7c187e46","user":null}
+----------------------------- Captured log setup ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"7039efdc1fb74f7a","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"b8155e21f65a421f","method":"POST","path":"/api/v1/projects/451b9425-ef70-499b-9126-448f7c187e46/nodes","status":201,"duration_ms":5,"project_id":"451b9425-ef70-499b-9126-448f7c187e46","user":null}
+_ test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache[malformed3] _
+
+world = (<sqlalchemy.orm.session.Session object at 0x000001982E08A2D0>, <app.models.Project object at 0x000001982E08A600>, <app.models.Node object at 0x000001982E07B2F0>)
+probe = ({'result': {'findings': [{'rule_id': 'semantic.emotion_label', 'severity': 'FAIL', 'excerpt': '她很悲伤。', 'reason': '当前描...定问题；可疑但不确定用 WARN。\n- fact_loss 不凭空补充背景常识。\n- 不评价故事好坏，不打分，不重写正文。', 'max_tokens': 1400, 'task': 'semantic_audit', ...})])
+malformed = {'unexpected': {'secret': '匿名暗文萤叶九号'}}
+
+    @pytest.mark.parametrize("malformed",[
+        {"reason":{"nested":SECRET},"suggestion":["改写"]},
+        {"suggestion":42},{"source_quote":[SECRET]},{"unexpected":{"secret":SECRET}},
+    ])
+    def test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache(world,probe,malformed):
+        state,sent=probe
+        draft="她很悲伤。"
+        state["result"]={"findings":[{**opinion(rule="semantic.emotion_label",excerpt=draft),**malformed}]}
+        ctx=context()
+        for _ in range(2):
+            report=run(world,ctx,draft,reuse=True)
+>           assert report["status"]=="error" and not report["review_complete"] and not report["findings"],report
+E           AssertionError: {'status': 'fail', 'findings': [{'rule_id': 'semantic.emotion_label', 'label': '情感直呼', 'severity': 'FAIL', 'excerpt': '她很悲伤。', ...}], 'notes': [], 'text_chars': 5, ...}
+E           assert ('fail' == 'error'
+E             
+E             - error
+E             + fail)
+
+tests\test_completeness_review.py:271: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"f4ec18a0688a48e2","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"388da35b200343de","method":"POST","path":"/api/v1/projects/018a6b37-1d37-41a9-b410-2f8907484226/nodes","status":201,"duration_ms":6,"project_id":"018a6b37-1d37-41a9-b410-2f8907484226","user":null}
+----------------------------- Captured log setup ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"f4ec18a0688a48e2","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"388da35b200343de","method":"POST","path":"/api/v1/projects/018a6b37-1d37-41a9-b410-2f8907484226/nodes","status":201,"duration_ms":6,"project_id":"018a6b37-1d37-41a9-b410-2f8907484226","user":null}
+____ test_old_historical_attribute_cannot_override_current_authorised_fact ____
+
+world = (<sqlalchemy.orm.session.Session object at 0x000001982E12FDD0>, <app.models.Project object at 0x000001982E08F050>, <app.models.Node object at 0x000001982E08C470>)
+probe = ({'result': {'findings': [{'rule_id': 'semantic.fact_loss', 'severity': 'FAIL', 'excerpt': '灯匣的材质是铁。', 'reason': '当前描述...定问题；可疑但不确定用 WARN。\n- fact_loss 不凭空补充背景常识。\n- 不评价故事好坏，不打分，不重写正文。', 'max_tokens': 1400, 'task': 'semantic_audit', ...})])
+
+    def test_old_historical_attribute_cannot_override_current_authorised_fact(world,probe):
+        ctx=context(facts=[fact("灯匣","铁")],source="灯匣的材质是木。")
+        text="灯匣的材质是铁。"
+        probe[0]["result"]={"findings":[opinion(excerpt=text,source_quote="灯匣的材质是木。")]}
+        r=run(world,ctx,text,reuse=True)
+        assert "灯匣的材质是木。" in probe[1][-1][1]["user"]
+        assert "灯匣｜材质：铁" in probe[1][-1][1]["user"]
+>       assert r["status"]!="fail" and not r["review_complete"] and not r["findings"],r
+E       AssertionError: {'status': 'fail', 'findings': [{'rule_id': 'semantic.fact_loss', 'label': '事实丢失', 'severity': 'FAIL', 'excerpt': '灯匣的材质是铁。', ...}], 'notes': [], 'text_chars': 8, ...}
+E       assert ('fail' != 'fail')
+
+tests\test_completeness_review.py:287: AssertionError
+---------------------------- Captured stderr setup ----------------------------
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"2303b9d1d72a40c2","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"216da479bc62417f","method":"POST","path":"/api/v1/projects/7fd1b802-f726-4e5a-8f35-23beca59eee1/nodes","status":201,"duration_ms":5,"project_id":"7fd1b802-f726-4e5a-8f35-23beca59eee1","user":null}
+----------------------------- Captured log setup ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"2303b9d1d72a40c2","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"216da479bc62417f","method":"POST","path":"/api/v1/projects/7fd1b802-f726-4e5a-8f35-23beca59eee1/nodes","status":201,"duration_ms":5,"project_id":"7fd1b802-f726-4e5a-8f35-23beca59eee1","user":null}
+___ test_confirmed_change_never_revives_older_prose_as_current_fact[False] ____
+
+client = <starlette.testclient.TestClient object at 0x000001982E08A900>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001982E1C1E80>
+exclude_later = False
+
+    @pytest.mark.parametrize("exclude_later",[False,True])
+    def test_confirmed_change_never_revives_older_prose_as_current_fact(client,monkeypatch,exclude_later):
+        settings=get_settings();monkeypatch.setattr(settings,"continuation_checks",True)
+        monkeypatch.setattr(settings,"continuation_strategy","candidate")
+        p=client.post("/api/v1/projects",json={"title":"灯箱登记"}).json()["id"]
+        old_sentence="灯匣的材质是木。"; new_sentence="灯匣的材质是铁。"
+        parent=chapter(client,p,None,0,old_sentence)
+        later=chapter(client,p,parent,1,new_sentence)
+        parent=later
+        for i in range(2,6):
+            parent=chapter(client,p,parent,i,"票据放在窗旁。")
+        n=chapter(client,p,parent,6,"")
+        assert client.post(f"/api/v1/nodes/{n}/select").status_code==200
+        v=[]; original=FakeProvider.generate_json
+        def audit(self,*,task,**kw):
+            if task!="semantic_audit":return original(self,task=task,**kw)
+            v.append(kw)
+            return LLMResult(json.dumps({"findings":[dict(rule_id="semantic.fact_loss",severity="FAIL",
+                excerpt=new_sentence,source_quote=old_sentence,reason="应按早章恢复木制",suggestion="恢复材质。")]},ensure_ascii=False),self.model,10,2,"stop")
+        monkeypatch.setattr(FakeProvider,"generate_json",audit)
+        body={"content":new_sentence,**({"author_excludes":[later]} if exclude_later else {})}
+        for _ in range(2):
+            r=client.post(f"/api/v1/nodes/{n}/content:audit",json=body)
+            assert r.status_code==200,r.text
+            user=v[-1]["user"]
+            assert old_sentence in user
+            # Do not mistake the pending draft or Fake response for historical evidence.
+            history=user.split("【历史对照】",1)[1]
+            assert (new_sentence in history) is (not exclude_later),history
+>           assert r.json()["quality"]["semantic"]!="fail" and not r.json()["quality"]["review_complete"],r.text
+E           AssertionError: {"content":"灯匣的材质是铁。","audit":{"issues":[],"stats":{"chars":8,"paragraphs":1,"sentences":1,"avg_sentence_chars":8.0,"sentence_cv":0.0,"dialogue_ratio":0.0,"first_person_count":0,"simile_count":0,"exclamation_count":0,"punctuation_count":0},"counts":{}},"conflicts":[],"quality":{"passed":false,"blocked":false,"errors":0,"warnings":0,"infos":0,"conflict_count":0,"conflict_rounds":0,"lint_rounds":0,"rewrite_rounds":0,"semantic":"fail","semantic_failures":1,"semantic_findings":[{"rule_id":"semantic.fact_loss","label":"事实丢失","severity":"FAIL","excerpt":"灯匣的材质是铁。","reason":"这句与本次可见的同一对象依据不一致。","suggestion":"依据该对象已确认的描述，核对引句中的具体表述。"}],"notes":[],"degraded":false,"degraded_reason":null,"history_partial":false,"review_complete":true,"window_verified":false,"comparison_chars":143}}
+E           assert ('fail' != 'fail')
+
+tests\test_completeness_review_public.py:115: AssertionError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"fad7b56fad474f49","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"cb3dc66a750d4107","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":6,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"df3c99f26edf4a08","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":4,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"b2ca6ace185945e6","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":2,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"54ae78458de1471d","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":3,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"25a5a619d4064850","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":2,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"5a5d74e7df7d4481","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":3,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"ebdcd499f346416b","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":3,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"d80000cafab7497e","method":"POST","path":"/api/v1/nodes/ae3e1398-2b1c-41c8-8ea4-6802a3046d3e/select","status":200,"duration_ms":8,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"9d7d250d1a1f451e","method":"POST","path":"/api/v1/nodes/ae3e1398-2b1c-41c8-8ea4-6802a3046d3e/content:audit","status":200,"duration_ms":25,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"fad7b56fad474f49","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"cb3dc66a750d4107","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":6,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"df3c99f26edf4a08","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":4,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"b2ca6ace185945e6","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":2,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"54ae78458de1471d","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":3,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"25a5a619d4064850","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":2,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"5a5d74e7df7d4481","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":3,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"ebdcd499f346416b","method":"POST","path":"/api/v1/projects/a1ce9113-d3d0-4947-9c89-6e2024daf43a/nodes","status":201,"duration_ms":3,"project_id":"a1ce9113-d3d0-4947-9c89-6e2024daf43a","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"d80000cafab7497e","method":"POST","path":"/api/v1/nodes/ae3e1398-2b1c-41c8-8ea4-6802a3046d3e/select","status":200,"duration_ms":8,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"9d7d250d1a1f451e","method":"POST","path":"/api/v1/nodes/ae3e1398-2b1c-41c8-8ea4-6802a3046d3e/content:audit","status":200,"duration_ms":25,"project_id":null,"user":null}
+____ test_confirmed_change_never_revives_older_prose_as_current_fact[True] ____
+
+client = <starlette.testclient.TestClient object at 0x000001982DC464B0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001982E20F650>
+exclude_later = True
+
+    @pytest.mark.parametrize("exclude_later",[False,True])
+    def test_confirmed_change_never_revives_older_prose_as_current_fact(client,monkeypatch,exclude_later):
+        settings=get_settings();monkeypatch.setattr(settings,"continuation_checks",True)
+        monkeypatch.setattr(settings,"continuation_strategy","candidate")
+        p=client.post("/api/v1/projects",json={"title":"灯箱登记"}).json()["id"]
+        old_sentence="灯匣的材质是木。"; new_sentence="灯匣的材质是铁。"
+        parent=chapter(client,p,None,0,old_sentence)
+        later=chapter(client,p,parent,1,new_sentence)
+        parent=later
+        for i in range(2,6):
+            parent=chapter(client,p,parent,i,"票据放在窗旁。")
+        n=chapter(client,p,parent,6,"")
+        assert client.post(f"/api/v1/nodes/{n}/select").status_code==200
+        v=[]; original=FakeProvider.generate_json
+        def audit(self,*,task,**kw):
+            if task!="semantic_audit":return original(self,task=task,**kw)
+            v.append(kw)
+            return LLMResult(json.dumps({"findings":[dict(rule_id="semantic.fact_loss",severity="FAIL",
+                excerpt=new_sentence,source_quote=old_sentence,reason="应按早章恢复木制",suggestion="恢复材质。")]},ensure_ascii=False),self.model,10,2,"stop")
+        monkeypatch.setattr(FakeProvider,"generate_json",audit)
+        body={"content":new_sentence,**({"author_excludes":[later]} if exclude_later else {})}
+        for _ in range(2):
+            r=client.post(f"/api/v1/nodes/{n}/content:audit",json=body)
+            assert r.status_code==200,r.text
+            user=v[-1]["user"]
+            assert old_sentence in user
+            # Do not mistake the pending draft or Fake response for historical evidence.
+            history=user.split("【历史对照】",1)[1]
+            assert (new_sentence in history) is (not exclude_later),history
+>           assert r.json()["quality"]["semantic"]!="fail" and not r.json()["quality"]["review_complete"],r.text
+E           AssertionError: {"content":"灯匣的材质是铁。","audit":{"issues":[],"stats":{"chars":8,"paragraphs":1,"sentences":1,"avg_sentence_chars":8.0,"sentence_cv":0.0,"dialogue_ratio":0.0,"first_person_count":0,"simile_count":0,"exclamation_count":0,"punctuation_count":0},"counts":{}},"conflicts":[],"quality":{"passed":false,"blocked":false,"errors":0,"warnings":0,"infos":0,"conflict_count":0,"conflict_rounds":0,"lint_rounds":0,"rewrite_rounds":0,"semantic":"fail","semantic_failures":1,"semantic_findings":[{"rule_id":"semantic.fact_loss","label":"事实丢失","severity":"FAIL","excerpt":"灯匣的材质是铁。","reason":"这句与本次可见的同一对象依据不一致。","suggestion":"依据该对象已确认的描述，核对引句中的具体表述。"}],"notes":[],"degraded":false,"degraded_reason":null,"history_partial":false,"review_complete":true,"window_verified":false,"comparison_chars":118}}
+E           assert ('fail' != 'fail')
+
+tests\test_completeness_review_public.py:115: AssertionError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"93ce6fc125b54172","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"0f7c9ff3f9094b91","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":5,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"d0597229feea4e84","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":4,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"1c42a212863c4fc3","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":3,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"d6820ea8fdc94826","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":5,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+{"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"9078061491604e6e","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":3,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+{"ts":"2026-12-29T10:15:03Z","event":"request","request_id":"51876d8b2e0a4dd4","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":3,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+{"ts":"2026-12-29T10:15:03Z","event":"request","request_id":"fe9d417ee958418b","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":5,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+{"ts":"2026-12-29T10:15:03Z","event":"request","request_id":"6858575d3bcc41af","method":"POST","path":"/api/v1/nodes/841211d7-2fd2-4330-90d2-8e536a909292/select","status":200,"duration_ms":53,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:15:03Z","event":"request","request_id":"526dc54314b34322","method":"POST","path":"/api/v1/nodes/841211d7-2fd2-4330-90d2-8e536a909292/content:audit","status":200,"duration_ms":13,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"93ce6fc125b54172","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"0f7c9ff3f9094b91","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":5,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"d0597229feea4e84","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":4,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"1c42a212863c4fc3","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":3,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"d6820ea8fdc94826","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":5,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:02Z","event":"request","request_id":"9078061491604e6e","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":3,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:03Z","event":"request","request_id":"51876d8b2e0a4dd4","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":3,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:03Z","event":"request","request_id":"fe9d417ee958418b","method":"POST","path":"/api/v1/projects/ccb9d553-372e-402f-97d9-8ee8a5d7344e/nodes","status":201,"duration_ms":5,"project_id":"ccb9d553-372e-402f-97d9-8ee8a5d7344e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:03Z","event":"request","request_id":"6858575d3bcc41af","method":"POST","path":"/api/v1/nodes/841211d7-2fd2-4330-90d2-8e536a909292/select","status":200,"duration_ms":53,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:15:03Z","event":"request","request_id":"526dc54314b34322","method":"POST","path":"/api/v1/nodes/841211d7-2fd2-4330-90d2-8e536a909292/content:audit","status":200,"duration_ms":13,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_review.py::test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache[malformed0]
+FAILED tests/test_completeness_review.py::test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache[malformed1]
+FAILED tests/test_completeness_review.py::test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache[malformed2]
+FAILED tests/test_completeness_review.py::test_enhanced_semantic_bad_field_types_do_not_hard_fail_or_cache[malformed3]
+FAILED tests/test_completeness_review.py::test_old_historical_attribute_cannot_override_current_authorised_fact
+FAILED tests/test_completeness_review_public.py::test_confirmed_change_never_revives_older_prose_as_current_fact[False]
+FAILED tests/test_completeness_review_public.py::test_confirmed_change_never_revives_older_prose_as_current_fact[True]
+7 failed, 43 deselected, 1 warning in 0.95s

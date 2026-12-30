@@ -1,0 +1,27 @@
+{
+  "tag": "last-local-probe-first",
+  "start": "2026-12-29T22:01:47.7931969+09:00",
+  "python": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+  "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix02\\work\\backend",
+  "args": [
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "pytest",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix02\\evidence\\pytest-last-local-probe-first",
+    "tests/test_completeness_object_owner_local_clause.py"
+  ],
+  "provider": "fake",
+  "network": "loopback only",
+  "database": "isolated SQLite",
+  "checks": "true",
+  "exit": 1,
+  "end": "2026-12-29T22:01:51.4083609+09:00"
+}

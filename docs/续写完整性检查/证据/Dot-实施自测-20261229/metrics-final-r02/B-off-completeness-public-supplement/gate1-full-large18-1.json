@@ -1,0 +1,636 @@
+{
+ "case": "gate1-full-large18",
+ "run": 1,
+ "status": 200,
+ "elapsed_ms": 20.81650000764057,
+ "sql": {
+  "nodes": 8,
+  "projects": 1,
+  "ledger_state_changes": 2,
+  "narrative_facts": 3,
+  "character_relations": 2,
+  "narrative_events": 2,
+  "setting_items": 3,
+  "outline_items": 1,
+  "beat_cards": 1,
+  "app_config": 1,
+  "node_summaries": 1
+ },
+ "select_count": 25,
+ "output": "列车停稳时，站台上只剩零星几个旅客。她把车票仔细折好，步下月台。",
+ "quality": {
+  "passed": true,
+  "blocked": false,
+  "errors": 0,
+  "warnings": 0,
+  "infos": 0,
+  "conflict_count": 0,
+  "conflict_rounds": 0,
+  "lint_rounds": 0,
+  "rewrite_rounds": 0,
+  "semantic": "pass",
+  "semantic_failures": 0,
+  "semantic_findings": [],
+  "notes": [
+   "部分非必要上下文因预算已筛选，作者要求保留；可展开上下文清单核对。"
+  ],
+  "degraded": false,
+  "degraded_reason": null,
+  "history_partial": null,
+  "review_complete": null,
+  "window_verified": null,
+  "comparison_chars": null
+ },
+ "manifest": [
+  {
+   "id": "story_facts",
+   "priority": 0,
+   "label": "故事事实",
+   "chars": 15,
+   "source": "story_bible",
+   "revision": "2026-12-29T11:00:54Z",
+   "dropped": false,
+   "temporary": false,
+   "kind": "canon",
+   "source_type": "project",
+   "source_id": "a3573d06-6e3e-5a00-88c9-695df5581d69",
+   "included": true,
+   "truncated": false,
+   "reason": "included",
+   "estimated_tokens": 24,
+   "content_hash": "cf30339eae6f00e0c98af93e2748e39be11b8ff9a778d47f60fdd3c3eea5647c",
+   "path_id": "9c8a92f5bd288087",
+   "validity_from": null,
+   "validity_to": null,
+   "source_refs": [
+    {
+     "type": "project",
+     "id": "a3573d06-6e3e-5a00-88c9-695df5581d69",
+     "field": "story_bible"
+    }
+   ],
+   "excerpt": null
+  },
+  {
+   "id": "path_facts",
+   "priority": 0,
+   "label": "当前路径摘要",
+   "chars": 0,
+   "source": "nodes",
+   "revision": "2026-12-29T11:00:54Z",
+   "dropped": false,
+   "temporary": false,
+   "kind": "canon",
+   "source_type": "node_path",
+   "source_id": "de8694d3-4531-5ae1-b477-c1e3b38c75ee",
+   "included": true,
+   "truncated": false,
+   "reason": "empty_source",
+   "estimated_tokens": 0,
+   "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "path_id": "9c8a92f5bd288087",
+   "validity_from": null,
+   "validity_to": null,
+   "source_refs": [
+    {
+     "type": "node",
+     "node_id": "397a5bae-c88d-5d77-9123-8cddc0e7cbd9",
+     "title": "河岸纪事·1"
+    },
+    {
+     "type": "node",
+     "node_id": "99998315-bd8a-5fb7-be00-bed78bd6f8a0",
+     "title": "河岸纪事·2"
+    },
+    {
+     "type": "node",
+     "node_id": "4c503293-6b09-530e-aaba-f8f0b0835e73",
+     "title": "河岸纪事·3"
+    },
+    {
+     "type": "node",
+     "node_id": "155f5fa8-2b2e-5161-9e96-dd863dff71c0",
+     "title": "河岸纪事·4"
+    },
+    {
+     "type": "node",
+     "node_id": "d493c8a9-cf7f-540c-aed1-b58697c672b7",
+     "title": "河岸纪事·5"
+    },
+    {
+     "type": "node",
+     "node_id": "7ef65855-bee7-56ac-bc0f-c235df1575fa",
+     "title": "河岸纪事·6"
+    },
+    {
+     "type": "node",
+     "node_id": "9e623c7b-0eeb-5584-aef4-e8e14363d9a5",
+     "title": "河岸纪事·7"
+    },
+    {
+     "type": "node",
+     "node_id": "bc9d0f2c-6a1a-537b-95d9-899ffed3670f",
+     "title": "河岸纪事·8"
+    },
+    {
+     "type": "node",
+     "node_id": "ca9549a9-f488-5c7e-87ff-c40d86ee400c",
+     "title": "河岸纪事·9"
+    },
+    {
+     "type": "node",
+     "node_id": "75acc0dc-c65f-5f8e-96f7-2107b66952a0",
+     "title": "河岸纪事·10"
+    },
+    {
+     "type": "node",
+     "node_id": "f9737983-0384-5be0-a427-5e5c1d1507a3",
+     "title": "河岸纪事·11"
+    },
+    {
+     "type": "node",
+     "node_id": "49ac6df1-3543-53a8-934d-873074bf7e36",
+     "title": "河岸纪事·12"
+    },
+    {
+     "type": "node",
+     "node_id": "8c9e164f-35e0-5566-ae71-59a6d909b960",
+     "title": "河岸纪事·13"
+    },
+    {
+     "type": "node",
+     "node_id": "dcd6d0dd-fcc1-59c2-8e13-4e4451ae4944",
+     "title": "河岸纪事·14"
+    },
+    {
+     "type": "node",
+     "node_id": "e158bf47-cecb-5cf8-803c-328709440418",
+     "title": "河岸纪事·15"
+    },
+    {
+     "type": "node",
+     "node_id": "9f4c529e-da2d-52c5-8324-05bfd6f0b13a",
+     "title": "河岸纪事·16"
+    },
+    {
+     "type": "node",
+     "node_id": "4c8d0bb3-11f1-54dc-8385-24636cdc0282",
+     "title": "河岸纪事·17"
+    },
+    {
+     "type": "node",
+     "node_id": "cb799475-a728-523a-8761-b09bf0705044",
+     "title": "河岸纪事·18"
+    },
+    {
+     "type": "node",
+     "node_id": "0ed1ebc2-0352-5509-b8ee-2e29c02aadef",
+     "title": "河岸纪事·19"
+    },
+    {
+     "type": "node",
+     "node_id": "32551fb2-797d-597e-91d5-03b145ee8542",
+     "title": "河岸纪事·20"
+    },
+    {
+     "type": "node",
+     "node_id": "92cb03fe-0396-51d2-b8a9-e11db356fd11",
+     "title": "河岸纪事·21"
+    },
+    {
+     "type": "node",
+     "node_id": "b5830c38-d65f-59c0-9429-7e143556a4b0",
+     "title": "河岸纪事·22"
+    },
+    {
+     "type": "node",
+     "node_id": "450d0f20-c362-5c50-ab72-92b20f8ee0d4",
+     "title": "河岸纪事·23"
+    },
+    {
+     "type": "node",
+     "node_id": "fa73c79e-e83a-5cce-b965-2b97036d1971",
+     "title": "河岸纪事·24"
+    },
+    {
+     "type": "node",
+     "node_id": "559186a5-a823-55e7-8c34-102863c2a5b1",
+     "title": "河岸纪事·25"
+    },
+    {
+     "type": "node",
+     "node_id": "0734e0c1-23a8-5b90-8237-57a91d0ebfda",
+     "title": "河岸纪事·26"
+    },
+    {
+     "type": "node",
+     "node_id": "657721cd-cdfe-541a-9d3f-01584a39a0db",
+     "title": "河岸纪事·27"
+    },
+    {
+     "type": "node",
+     "node_id": "789e775c-704b-59df-bcb6-556b92c56cd4",
+     "title": "河岸纪事·28"
+    },
+    {
+     "type": "node",
+     "node_id": "5c5eeb94-b137-51fa-a773-39d5f627dce7",
+     "title": "河岸纪事·29"
+    },
+    {
+     "type": "node",
+     "node_id": "de8694d3-4531-5ae1-b477-c1e3b38c75ee",
+     "title": "河岸纪事·30"
+    }
+   ],
+   "excerpt": null
+  },
+  {
+   "id": "ledger_facts",
+   "priority": 0,
+   "label": "有效事实",
+   "chars": 0,
+   "source": "narrative_facts",
+   "revision": null,
+   "dropped": false,
+   "temporary": false,
+   "kind": "ledger",
+   "source_type": "narrative_fact",
+   "source_id": null,
+   "included": true,
+   "truncated": false,
+   "reason": "empty_source",
+   "estimated_tokens": 0,
+   "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "path_id": "9c8a92f5bd288087",
+   "validity_from": null,
+   "validity_to": null,
+   "source_refs": [],
+   "excerpt": null
+  },
+  {
+   "id": "ledger_relations",
+   "priority": 0,
+   "label": "人物关系",
+   "chars": 0,
+   "source": "character_relations",
+   "revision": null,
+   "dropped": false,
+   "temporary": false,
+   "kind": "ledger",
+   "source_type": "character_relation",
+   "source_id": null,
+   "included": true,
+   "truncated": false,
+   "reason": "empty_source",
+   "estimated_tokens": 0,
+   "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "path_id": "9c8a92f5bd288087",
+   "validity_from": null,
+   "validity_to": null,
+   "source_refs": [],
+   "excerpt": null
+  },
+  {
+   "id": "open_events",
+   "priority": 1,
+   "label": "未回收伏笔与转折",
+   "chars": 0,
+   "source": "narrative_events",
+   "revision": null,
+   "dropped": false,
+   "temporary": false,
+   "kind": "ledger",
+   "source_type": "narrative_event",
+   "source_id": null,
+   "included": true,
+   "truncated": false,
+   "reason": "empty_source",
+   "estimated_tokens": 0,
+   "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "path_id": "9c8a92f5bd288087",
+   "validity_from": null,
+   "validity_to": null,
+   "source_refs": [],
+   "excerpt": null
+  },
+  {
+   "id": "style_contract",
+   "priority": 1,
+   "label": "文风合同",
+   "chars": 64,
+   "source": "writing_style",
+   "revision": "2026-12-29T11:00:54Z",
+   "dropped": false,
+   "temporary": false,
+   "kind": "style",
+   "source_type": "project",
+   "source_id": "a3573d06-6e3e-5a00-88c9-695df5581d69",
+   "included": true,
+   "truncated": false,
+   "reason": "included",
+   "estimated_tokens": 88,
+   "content_hash": "2ad62d2bb8cff3ac3dd39a732bc584179cf2e1e2b51a6c569c9c92416277d768",
+   "path_id": "9c8a92f5bd288087",
+   "validity_from": null,
+   "validity_to": null,
+   "source_refs": [
+    {
+     "type": "project",
+     "id": "a3573d06-6e3e-5a00-88c9-695df5581d69",
+     "field": "writing_style"
+    }
+   ],
+   "excerpt": null
+  },
+  {
+   "id": "current_node",
+   "priority": 0,
+   "label": "当前节点",
+   "chars": 46,
+   "source": "nodes",
+   "revision": "2026-12-29T11:00:54Z",
+   "dropped": false,
+   "temporary": false,
+   "kind": "target",
+   "source_type": "node",
+   "source_id": "de8694d3-4531-5ae1-b477-c1e3b38c75ee",
+   "included": true,
+   "truncated": false,
+   "reason": "included",
+   "estimated_tokens": 73,
+   "content_hash": "553351b79717f3f7ff49ce09ac02c822ffefa301ab0ad9697f7df007461bda7f",
+   "path_id": "9c8a92f5bd288087",
+   "validity_from": null,
+   "validity_to": null,
+   "source_refs": [
+    {
+     "type": "node",
+     "node_id": "de8694d3-4531-5ae1-b477-c1e3b38c75ee",
+     "title": "河岸纪事·30"
+    },
+    {
+     "type": "input_budget",
+     "model": "fake-metrics",
+     "strategy": "candidate",
+     "window": 65536,
+     "known_window": true,
+     "reserved_output": 8000,
+     "input_chars": 2636,
+     "estimated_input_tokens": 4176,
+     "retry_with_note": false,
+     "soft_over": false,
+     "material_rounds": 1,
+     "optional_chars": 2101,
+     "fixed_selected_chars": 0,
+     "missing_count": 1,
+     "missing_codes": [
+      "action_result"
+     ],
+     "dropped_count": 0
+    }
+   ],
+   "excerpt": null
+  },
+  {
+   "id": "intent",
+   "priority": 0,
+   "label": "本次意图/方向/禁令",
+   "chars": 22,
+   "source": "request",
+   "revision": null,
+   "dropped": false,
+   "temporary": false,
+   "kind": "intent",
+   "source_type": "request",
+   "source_id": null,
+   "included": true,
+   "truncated": false,
+   "reason": "included",
+   "estimated_tokens": 37,
+   "content_hash": "27d2ece238e4f7fde60b2639c9ccede8d70b4fd1989edc8692276f206af59dc9",
+   "path_id": "9c8a92f5bd288087",
+   "validity_from": null,
+   "validity_to": null,
+   "source_refs": [],
+   "excerpt": null
+  },
+  {
+   "id": "adjacent_chapters",
+   "priority": 2,
+   "label": "近期原文与节选",
+   "chars": 736,
+   "source": "nodes",
+   "revision": "2026-12-29T11:00:54Z",
+   "dropped": false,
+   "temporary": false,
+   "kind": "chapter_text",
+   "source_type": "node_revision",
+   "source_id": null,
+   "included": true,
+   "truncated": false,
+   "reason": "included",
+   "estimated_tokens": 1183,
+   "content_hash": "70a0f0b005f53a5c7db7d6edcfbacec9c82555ad2faa1bd37016b34ca02e3d30",
+   "path_id": "9c8a92f5bd288087",
+   "validity_from": null,
+   "validity_to": null,
+   "source_refs": [
+    {
+     "type": "node",
+     "node_id": "5c5eeb94-b137-51fa-a773-39d5f627dce7",
+     "title": "河岸纪事·29",
+     "start": 0,
+     "end": 697,
+     "content_hash": "9fe4f8d8368d37e749351c30d02b721166de4b0d670bf5244760ed6537708e5b",
+     "revision": "0",
+     "summary_id": null,
+     "source_kind": "node",
+     "reason": "continuity",
+     "partial": false
+    }
+   ],
+   "excerpt": null
+  },
+  {
+   "id": "generation_settings",
+   "priority": 3,
+   "label": "本次可选参考",
+   "chars": 0,
+   "source": "generation_settings",
+   "revision": null,
+   "dropped": false,
+   "temporary": false,
+   "kind": "settings",
+   "source_type": "generation_settings",
+   "source_id": null,
+   "included": true,
+   "truncated": false,
+   "reason": "empty_source",
+   "estimated_tokens": 0,
+   "content_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "path_id": "9c8a92f5bd288087",
+   "validity_from": null,
+   "validity_to": null,
+   "source_refs": [],
+   "excerpt": null
+  },
+  {
+   "id": "related_memory",
+   "priority": 2,
+   "label": "相关早期正文证据",
+   "chars": 1344,
+   "source": "retrieval",
+   "revision": null,
+   "dropped": false,
+   "temporary": false,
+   "kind": "chapter_text",
+   "source_type": "node_revision",
+   "source_id": null,
+   "included": true,
+   "truncated": true,
+   "reason": "truncated_by_limit",
+   "estimated_tokens": 2153,
+   "content_hash": "5056c7883f28e925307fbc8cec4274e14a8fa1bfd7bb036b4428b2185aaa6706",
+   "path_id": "9c8a92f5bd288087",
+   "validity_from": null,
+   "validity_to": null,
+   "source_refs": [
+    {
+     "type": "node",
+     "node_id": "4c503293-6b09-530e-aaba-f8f0b0835e73",
+     "title": "河岸纪事·3",
+     "start": 0,
+     "end": 509,
+     "content_hash": "d77cf1b180b11639dc7c3528965ee20cef8e4d63fb461f7a27bdf64ca29f68bd",
+     "revision": "0",
+     "summary_id": null,
+     "source_kind": "node",
+     "reason": "combined",
+     "partial": true
+    },
+    {
+     "type": "node",
+     "node_id": "4c503293-6b09-530e-aaba-f8f0b0835e73",
+     "title": "河岸纪事·3",
+     "start": 21762,
+     "end": 22532,
+     "content_hash": "d77cf1b180b11639dc7c3528965ee20cef8e4d63fb461f7a27bdf64ca29f68bd",
+     "revision": "0",
+     "summary_id": null,
+     "source_kind": "node",
+     "reason": "combined",
+     "partial": true
+    }
+   ],
+   "excerpt": null
+  }
+ ],
+ "actual_calls": [
+  {
+   "method": "generate_text",
+   "task": "writer",
+   "attempt": 1,
+   "system": "你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。",
+   "user": "【本次任务】\n请把当前节点写成一个完整场景，目标约 1146–1720 字（与前几章体量相当）。按 2–4 个节拍展开：\n根据人物当下的处境、动机和已知信息安排动作与对白，不强求反转或悬念。必须写出“本节点事件链”的每个节拍，\n本节点未指定结束状态变化，请让局面在这一章自然改变。可以写与冲突、人物、氛围直接相关的动作/对白/感官细节，\n但不要为了长度补充洗漱、吃饭、通勤等无关过程；不要新增事件链之外的关键事件、\n人物或物件；不要自行收尾整条故事，除非当前节点已标记结尾。不要输出标题。\n让读者从人物的选择或具体变化感受本章作用。前文仅供承接，不重复叙述已经写过的情节。\n\n【篇幅】以「把本节点事件链写完」为准：写不到目标不要注水，超出目标只在必要时（多个节拍冲突）才允许。\n\n【故事事实】\n（暂无故事事实）\n\n\n\n【相关早期原文｜按时间排列；节选不代表全文】\n河岸纪事·3（节选 0:509）\n枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。邮差在长廊收拾自己的湿雨衣，看见门廊旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n木匠在旧街收拾自己的双肩包，看见石凳旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n巡夜人在钟楼收拾自己的旧木梯，看见花窗旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n学徒在灶间收拾自己的搪瓷杯，看见墙角旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n画师在书铺收拾自己的作废单据，看见窗沿旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n旅人在茶馆收拾自己的粗瓷碗，看见纸帘旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n修鞋匠在渡口收拾自己的煤油灯，看见石阶旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n邮差在长廊收拾自己的湿雨衣，看见门廊旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n木匠在旧街收拾自己的双肩包，看见石凳旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n巡夜人在钟楼收拾自己的旧木梯，看见花窗旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n学徒在灶间收拾自己的搪瓷杯\n\n河岸纪事·3（节选 21762:22532）\n吹过后就再也听不见了。\n学徒在灶间收拾自己的搪瓷杯，看见墙角旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n画师在书铺收拾自己的作废单据，看见窗沿旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n旅人在茶馆收拾自己的粗瓷碗，看见纸帘旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n修鞋匠在渡口收拾自己的煤油灯，看见石阶旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n邮差在长廊收拾自己的湿雨衣，看见门廊旁停着一只鸟。院外有一阵脚步声，风吹过后就守闸人终于升起了北闸，搁浅的船却没有动。巡夜人在钟楼收拾自己的旧木梯，看见花窗旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n学徒在灶间收拾自己的搪瓷杯，看见墙角旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n画师在书铺收拾自己的作废单据，看见窗沿旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n旅人在茶馆收拾自己的粗瓷碗，看见纸帘旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n修鞋匠在渡口收拾自己的煤油灯，看见石阶旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n邮差在长廊收拾自己的湿雨衣，看见门廊旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n木匠在旧街收拾自己的双肩包，看见石凳旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n巡夜人在钟楼收拾自己的旧木梯，看见花窗旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n学徒在灶间收拾自己的搪瓷杯，看见墙角旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n画师在书铺收拾自己的作废单据，看见窗沿旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n旅人在茶馆收拾自己的粗瓷碗，看见纸帘旁停着一只鸟。院外有一阵脚步声，\n\n【前文原文｜按时间排列；节选不代表全文】\n河岸纪事·29（全文 0:697）\n旅人在茶馆收拾自己的粗瓷碗，看见纸帘旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n修鞋匠在渡口收拾自己的煤油灯，看见石阶旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n邮差在长廊收拾自己的湿雨衣，看见门廊旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n木匠在旧街收拾自己的双肩包，看见石凳旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n巡夜人在钟楼收拾自己的旧木梯，看见花窗旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n学徒在灶间收拾自己的搪瓷杯，看见墙角旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n画师在书铺收拾自己的作废单据，看见窗沿旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n旅人在茶馆收拾自己的粗瓷碗，看见纸帘旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n修鞋匠在渡口收拾自己的煤油灯，看见石阶旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n邮差在长廊收拾自己的湿雨衣，看见门廊旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n木匠在旧街收拾自己的双肩包，看见石凳旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n巡夜人在钟楼收拾自己的旧木梯，看见花窗旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n学徒在灶间收拾自己的搪瓷杯，看见墙角旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n画师在书铺收拾自己的作废单据，看见窗沿旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。\n旅人在茶馆收拾自己的粗瓷碗，看见纸帘旁停着一只鸟。院外有一阵脚步声\n\n【当前节点】\n标题：河岸纪事·30\n本节点事件链：延续北闸开闸后的处境，船上的人想弄清先前搁浅的缘由。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：接着写北闸的后续，交代问题的原因和实际结果。",
+   "system_chars": 64,
+   "user_chars": 2572,
+   "estimated_tokens": 4176,
+   "max_output": 8000,
+   "model": "fake-metrics",
+   "status": "ok",
+   "finish": "stop",
+   "output_chars": 32,
+   "output_sha": "9c1b09e6d5b6ad2abcc6ada162763b96549c031b2fe0ef1ece4dfbc8cb8834f8",
+   "reply": "列车停稳时，站台上只剩零星几个旅客。她把车票仔细折好，步下月台。"
+  },
+  {
+   "method": "generate_json",
+   "task": "semantic_audit",
+   "attempt": 1,
+   "system": "你是中文小说编辑，只做语义体检，不重写正文。只输出合法 JSON 对象，不要 Markdown 代码块或解释。",
+   "user": "项目：河岸手记\n当前节点：河岸纪事·30｜延续北闸开闸后的处境，船上的人想弄清先前搁浅的缘由。\n任务：起草\n\n【正文】\n列车停稳时，站台上只剩零星几个旅客。她把车票仔细折好，步下月台。\n\n【前文原文摘录｜只对照，不要重写】\n- 河岸纪事·27：守闸人沿着北闸走到卸货台，南岸的货船还要等待。学徒在灶间收拾自己的搪瓷杯，看见墙角旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 画师在书铺收拾自己的作废单据，看见窗沿旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 旅人在茶馆收拾自己的粗瓷碗，看见纸帘旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 修鞋匠在渡口收拾自己的煤油灯，看见石阶旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 邮差在长廊收拾自己的湿雨衣，看见门廊旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 木匠在旧街收拾自己的双肩包，看见石凳旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 巡夜人在钟楼收拾自己的旧木梯，看见花窗旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 学徒在灶间收拾自己的搪瓷杯，看见墙角旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了\n- 河岸纪事·28：守闸人沿着北闸走到卸货台，南岸的货船还要等待。旅人在茶馆收拾自己的粗瓷碗，看见纸帘旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 修鞋匠在渡口收拾自己的煤油灯，看见石阶旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 邮差在长廊收拾自己的湿雨衣，看见门廊旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 木匠在旧街收拾自己的双肩包，看见石凳旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 巡夜人在钟楼收拾自己的旧木梯，看见花窗旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 学徒在灶间收拾自己的搪瓷杯，看见墙角旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 画师在书铺收拾自己的作废单据，看见窗沿旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 旅人在茶馆收拾自己的粗瓷碗，看见纸帘旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了\n- 河岸纪事·29：旅人在茶馆收拾自己的粗瓷碗，看见纸帘旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 修鞋匠在渡口收拾自己的煤油灯，看见石阶旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 邮差在长廊收拾自己的湿雨衣，看见门廊旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 木匠在旧街收拾自己的双肩包，看见石凳旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 巡夜人在钟楼收拾自己的旧木梯，看见花窗旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 学徒在灶间收拾自己的搪瓷杯，看见墙角旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 画师在书铺收拾自己的作废单据，看见窗沿旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 旅人在茶馆收拾自己的粗瓷碗，看见纸帘旁停着一只鸟。院外有一阵脚步声，风吹过后就再也听不见了。 修鞋匠在渡口收拾自己的煤油灯，看见石阶旁停\n\n【注入事实｜只对照，不要求全部写进正文】\n（无）\n\n【注入关系｜只对照】\n（无）\n\n【未回收伏笔与转折｜只对照】\n（无）\n\n输出 JSON：\n{\"findings\": [{\"rule_id\": \"semantic.hollow_assertion\", \"severity\": \"FAIL|WARN\", \"excerpt\": \"正文原句\", \"reason\": \"具体原因\", \"suggestion\": \"可执行改法\"}]}\n\n可用 rule_id：\n- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；\n- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；\n- semantic.false_depth：用大词制造不存在的意义或命运感；\n- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；\n- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；\n- semantic.fact_loss：正文遗漏或写反了注入事实/关系中的关键事实；\n- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指\n  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；\n- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述\n  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。\n\n要求：\n- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。\n- FAIL 只用于确定问题；可疑但不确定用 WARN。\n- fact_loss 只对照注入事实/关系，不要凭空补充背景常识。\n- 不评价故事好坏，不打分，不重写正文。",
+   "system_chars": 55,
+   "user_chars": 2151,
+   "estimated_tokens": 3011,
+   "max_output": 1400,
+   "model": "fake-metrics",
+   "status": "ok",
+   "finish": "stop",
+   "output_chars": 16,
+   "output_sha": "6e96a492bc9fa40d22212c5be0396a203f3dbd4916cf97ebe2f66b6d54fa4a9a",
+   "reply": "{\"findings\": []}"
+  }
+ ],
+ "call_log_cumulative": [
+  {
+   "endpoint": "nodes:content:generate",
+   "status": "success",
+   "model": "fake-metrics"
+  },
+  {
+   "endpoint": "content:semantic",
+   "status": "success",
+   "model": "fake-metrics"
+  },
+  {
+   "endpoint": "nodes:content:generate",
+   "status": "success",
+   "model": "fake-metrics"
+  },
+  {
+   "endpoint": "content:semantic",
+   "status": "success",
+   "model": "fake-metrics"
+  }
+ ],
+ "digests": "49ea7f5ed2a66134b9fb2d456c2e86e847706d150b944aaac7977d4f6d3808b6",
+ "checks": {
+  "writer": [
+   {
+    "term": "枯木顶住了北闸的齿轮，船头陷进了河底的淤泥。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 0,
+      "end": 509,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   },
+   {
+    "term": "守闸人终于升起了北闸，搁浅的船却没有动。",
+    "in_message": true,
+    "valid_refs": [
+     {
+      "block": "related_memory",
+      "order": 2,
+      "start": 21762,
+      "end": 22532,
+      "hash_matches": true,
+      "revision": "0",
+      "revision_matches": true,
+      "source_kind": "node"
+     }
+    ],
+    "valid": true
+   }
+  ],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1314,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2119,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ "error": null
+}

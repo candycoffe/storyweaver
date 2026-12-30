@@ -1,0 +1,11 @@
+{"ts":"2026-12-29T12:15:46Z","event":"request","request_id":"a4d66de7dc844b6c","method":"POST","path":"/api/v1/nodes/c603ccff-4773-4784-ab9b-b5e294572439/content:generate","status":200,"duration_ms":134,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:15:46Z","event":"request","request_id":"e256375820f54c0b","method":"POST","path":"/api/v1/nodes/aaa5d1db-f107-410f-8f2a-531a613eca62/content:generate","status":200,"duration_ms":34,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:15:46Z","event":"request","request_id":"2a11e8ac5dd143ff","method":"POST","path":"/api/v1/nodes/61627978-3162-4d6e-8e39-6ad1b16b3323/content:generate","status":200,"duration_ms":27,"project_id":null,"user":null}
+...
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+3 passed, 54 deselected, 1 warning in 0.69s

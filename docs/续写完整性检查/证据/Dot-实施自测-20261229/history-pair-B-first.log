@@ -1,0 +1,10 @@
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+gate1-full-cap100 200 True [(True, True), (False, False)] [] None {'writer': 1, 'semantic_audit': 1}
+gate1-full-cap170 200 True [(True, True), (False, False)] [] None {'writer': 1, 'semantic_audit': 1}
+gate2-next-cap100 200 True [(True, True), (False, False)] [] None {'writer': 1, 'semantic_audit': 1}
+gate2-next-cap170 200 True [(True, True), (False, False)] [] None {'writer': 1, 'semantic_audit': 1}
+gate1-centred-cap100 200 True [(True, True), (False, False)] [] None {'writer': 1, 'semantic_audit': 1}
+gate1-centred-cap170 200 True [(True, True), (False, False)] [] None {'writer': 1, 'semantic_audit': 1}
+gate2-tail-cap100 200 True [(True, True), (False, False)] [] None {'writer': 1, 'semantic_audit': 1}
+gate2-tail-cap170 200 True [(True, True), (False, False)] [] None {'writer': 1, 'semantic_audit': 1}

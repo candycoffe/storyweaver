@@ -1,0 +1,74 @@
+[
+  {
+    "phase": "all-pairs",
+    "exit": 0,
+    "time": 118.2250694,
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\actual\\backend\\scripts\\eval_completeness_perf.py",
+      "--source",
+      "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\actual\\backend",
+      "--output",
+      "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\all-pairs"
+    ]
+  },
+  {
+    "phase": "cold-off",
+    "exit": 0,
+    "time": 3.2621808,
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\actual\\backend\\scripts\\eval_completeness_perf.py",
+      "--source",
+      "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\actual\\backend",
+      "--output",
+      "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\cold-off",
+      "--cold-mode",
+      "off",
+      "--sizes",
+      "300:200",
+      "--densities",
+      "many"
+    ]
+  },
+  {
+    "phase": "cold-on",
+    "exit": 0,
+    "time": 3.3224665,
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\actual\\backend\\scripts\\eval_completeness_perf.py",
+      "--source",
+      "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\actual\\backend",
+      "--output",
+      "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\cold-on",
+      "--cold-mode",
+      "on",
+      "--sizes",
+      "300:200",
+      "--densities",
+      "many"
+    ]
+  },
+  {
+    "phase": "refits",
+    "exit": 0,
+    "time": 3.5774389,
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\actual\\backend\\scripts\\eval_completeness_refits.py",
+      "--source",
+      "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\actual\\backend",
+      "--output",
+      "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\refits"
+    ]
+  }
+]

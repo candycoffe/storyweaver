@@ -1,0 +1,47 @@
+PASS  大纲 preview 未写库
+PASS  大纲一键采用保存
+PASS  大纲一键撤销恢复旧版本
+PASS  重新采用大纲
+PASS  开篇预览没有正文落库
+PASS  完成的试稿跨刷新恢复，未再次请求模型
+PASS  章1已采用
+PASS  章1手改后保存且持久化
+PASS  章2试写期间旧章保留
+PASS  章2已采用
+PASS  同标签页重载恢复未保存草稿，服务器未提前改变
+PASS  章2手改后保存且持久化
+PASS  章3试写期间旧章保留
+PASS  章3已采用
+PASS  章3手改后保存且持久化
+PASS  章4试写期间旧章保留
+PASS  章4已采用
+PASS  章4手改后保存且持久化
+PASS  章5试写期间旧章保留
+PASS  章5已采用
+PASS  章5手改后保存且持久化
+PASS  章6试写期间旧章保留
+PASS  章6已采用
+PASS  章6手改后保存且持久化
+PASS  章7试写期间旧章保留
+PASS  章7已采用
+PASS  章7手改后保存且持久化
+PASS  章8试写期间旧章保留
+PASS  章8已采用
+PASS  章8手改后保存且持久化
+PASS  8章没有多余生成请求
+PASS  8章手改文本逐一匹配
+PASS  再次打开作品恢复第2章阅读位置
+PASS  作者明确确认后才入偏好库
+PASS  作者可忽略
+PASS  未确认权利前不能收藏片段
+PASS  收藏为独立私有片段而非自动偏好
+PASS  文学检查最多三处
+PASS  文学检查未改正文
+PASS  采用仅编辑局部草稿
+PASS  Fake 生成记录可追踪且不虚构账单
+PASS  无异常控制台或网络请求
+AUTHOR_JOURNEY_METRICS {"outlineMs":221,"quickCalls":16,"manualSaves":8,"recoveredPreview":true,"recoveredDraft":true,"usage":{"calls":43,"success":43,"prompt_tokens":18219,"completion_tokens":2352,"usage_known":43,"p50_ms":2,"p95_ms":5,"cost_estimate_usd":null,"cost_known":0},"groups":[{"task":"draft","calls":8},{"task":"ledger_audit","calls":25},{"task":"planning","calls":10}],"chapters":8,"fixtureCharacters":2433,"elapsedMs":13409,"provider":"fake","literaryQuality":"not evaluated"}
+
+[author-journey] 用时 16s
+
+42/42 通过

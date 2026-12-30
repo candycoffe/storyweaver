@@ -1,0 +1,353 @@
+[
+  {
+    "test": "journey-before",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\evidence\\journey-before-runtime",
+    "exe": "node",
+    "args": [
+      "e2e/specs/author-journey.cjs"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\evidence\\journey-before-runtime\\backend",
+    "code": 0,
+    "start": "2026-12-29T19:58:55.8044688+09:00",
+    "end": "2026-12-29T19:59:12.5887323+09:00"
+  },
+  {
+    "test": "journey-off",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work",
+    "exe": "node",
+    "args": [
+      "e2e/specs/author-journey.cjs"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 0,
+    "start": "2026-12-29T19:59:12.6112441+09:00",
+    "end": "2026-12-29T19:59:28.7093558+09:00"
+  },
+  {
+    "test": "journey-on",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work",
+    "exe": "node",
+    "args": [
+      "e2e/specs/author-journey.cjs"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 0,
+    "start": "2026-12-29T19:59:28.7140672+09:00",
+    "end": "2026-12-29T19:59:45.0540921+09:00"
+  },
+  {
+    "test": "preview-before",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\before\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_preview.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\before\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:45.0601134+09:00",
+    "end": "2026-12-29T19:59:45.1894002+09:00"
+  },
+  {
+    "test": "C03-before",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\before\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_baseline.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\before\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:45.1921589+09:00",
+    "end": "2026-12-29T19:59:45.3141865+09:00"
+  },
+  {
+    "test": "preview-off",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_preview.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:45.3168361+09:00",
+    "end": "2026-12-29T19:59:45.4431546+09:00"
+  },
+  {
+    "test": "C03-off",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_baseline.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:45.4459317+09:00",
+    "end": "2026-12-29T19:59:45.5645418+09:00"
+  },
+  {
+    "test": "preview-on",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_preview.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:45.5671274+09:00",
+    "end": "2026-12-29T19:59:45.6926303+09:00"
+  },
+  {
+    "test": "C03-on",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_baseline.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:45.6953655+09:00",
+    "end": "2026-12-29T19:59:45.8086441+09:00"
+  },
+  {
+    "test": "B-before-completeness-public",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\before\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_baseline.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\before\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:45.8114685+09:00",
+    "end": "2026-12-29T19:59:45.9213257+09:00"
+  },
+  {
+    "test": "B-before-completeness-public-supplement",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\before\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_baseline.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\before\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:45.9241844+09:00",
+    "end": "2026-12-29T19:59:46.0347013+09:00"
+  },
+  {
+    "test": "B-before-completeness-timeline",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\before\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_baseline.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\before\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:46.0374150+09:00",
+    "end": "2026-12-29T19:59:46.1462360+09:00"
+  },
+  {
+    "test": "B-off-completeness-public",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_baseline.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:46.1491571+09:00",
+    "end": "2026-12-29T19:59:46.2706537+09:00"
+  },
+  {
+    "test": "B-off-completeness-public-supplement",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_baseline.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:46.2733722+09:00",
+    "end": "2026-12-29T19:59:46.3932326+09:00"
+  },
+  {
+    "test": "B-off-completeness-timeline",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_baseline.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:46.3965931+09:00",
+    "end": "2026-12-29T19:59:46.5079556+09:00"
+  },
+  {
+    "test": "B-on-completeness-public",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_baseline.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:46.5110917+09:00",
+    "end": "2026-12-29T19:59:46.6419226+09:00"
+  },
+  {
+    "test": "B-on-completeness-public-supplement",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_baseline.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:46.6446183+09:00",
+    "end": "2026-12-29T19:59:46.7606320+09:00"
+  },
+  {
+    "test": "B-on-completeness-timeline",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_baseline.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:46.7634107+09:00",
+    "end": "2026-12-29T19:59:46.8784655+09:00"
+  },
+  {
+    "test": "aggregate-before-to-on",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_aggregate.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:46.8814263+09:00",
+    "end": "2026-12-29T19:59:47.0008762+09:00"
+  },
+  {
+    "test": "aggregate-off-to-on",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_aggregate.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:47.0037268+09:00",
+    "end": "2026-12-29T19:59:47.1078222+09:00"
+  },
+  {
+    "test": "perf-cold-off",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_perf.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:47.1104470+09:00",
+    "end": "2026-12-29T19:59:47.2456318+09:00"
+  },
+  {
+    "test": "perf-cold-on",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_perf.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:47.2488384+09:00",
+    "end": "2026-12-29T19:59:47.4055586+09:00"
+  },
+  {
+    "test": "perf-paired",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_perf.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:47.4088372+09:00",
+    "end": "2026-12-29T19:59:47.5449058+09:00"
+  },
+  {
+    "test": "perf-refits",
+    "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+    "args": [
+      "-B",
+      "-X",
+      "utf8",
+      "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend\\scripts\\eval_completeness_refits.py"
+    ],
+    "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+    "code": 2,
+    "start": "2026-12-29T19:59:47.5498880+09:00",
+    "end": "2026-12-29T19:59:47.6998400+09:00"
+  }
+]

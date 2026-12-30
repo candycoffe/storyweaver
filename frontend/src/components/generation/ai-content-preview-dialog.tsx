@@ -40,9 +40,12 @@ import {suggestPreference} from '@/lib/preference-candidates'
 import { readQuickPreview, writeQuickPreview, clearQuickPreview,readInterruptedPreview,writeInterruptedPreview,clearInterruptedPreview,type InterruptedPreview } from '@/lib/writing-resume'
 import {useStorageScope} from '@/api/auth'
 import { useTakeGenerationSettings } from '@/lib/generation-settings'
+import { draftReviewScope, type DraftReviewScope } from '@/lib/draft-review-scope'
 import { countCharacters } from '@/lib/word-count'
 
 interface PreviewResult {
+  /** Present on newly generated drafts; old snapshots may have no effective scope. */
+  reviewScope?: DraftReviewScope
   base: StoryNode
   content: string
   model: string
@@ -139,12 +142,12 @@ function PreviewSession({
   title,
 }: PreviewSessionProps) {
   const takeSettings=useTakeGenerationSettings()
-  const capturedSettings=useRef<GenerationSettings|null|undefined>(roundSettings)
   const preview = usePreviewNodeContent()
   const streamContent = useStreamNodeContent()
   const auditNodeContent = useAuditNodeContent()
   // 流式起草/润色期间 result 还是空的：单独一个状态驱动「正在写」视图。
   const [streaming, setStreaming] = useState(false)
+  const [streamDraft, setStreamDraft] = useState('')
   // 长文分段润色没有 delta，用一条状态文案替代「正在等待第一段」。
   const [streamStatus, setStreamStatus] = useState<string | null>(null)
   const [restored] = useState(() => {
@@ -153,6 +156,9 @@ function PreviewSession({
     return cached?.result?.base?.id === node.id && cached.result.base.project_id === node.project_id &&
       typeof cached.draft === 'string' && typeof cached.result.content === 'string' ? cached : null
   })
+  // A recovered draft keeps its own scope for checks; it does not give the next
+  // generation access to an expired one-shot reference from the previous session.
+  const capturedSettings = useRef<GenerationSettings|null|undefined>(roundSettings)
   const [interrupted,setInterrupted]=useState<InterruptedPreview|null>(()=>restored?null:readInterruptedPreview(scope,node.project_id,node.id,mode))
   const partialRef=useRef<InterruptedPreview|null>(null)
   const lastPartialSave=useRef(0)
@@ -160,7 +166,7 @@ function PreviewSession({
   function forgetPartial(){partialRef.current=null;setInterrupted(null);clearInterruptedPreview(scope,node.project_id,node.id,mode)}
   const [resumeNotice, setResumeNotice] = useState(Boolean(restored))
   const [result, setResult] = useState<PreviewResult | null>(restored?.result ?? null)
-  const [checked, setChecked] = useState<ContentAudit | null>(null)
+  const [lastCheck, setChecked] = useState<ContentAudit | null>(null)
   const [draft, setDraft] = useState(restored?.draft ?? '')
   const [lastBrief, setLastBrief] =
     useState<ContentDirectionConfirmPayload | null>(restored?.brief ?? null)
@@ -168,7 +174,7 @@ function PreviewSession({
     if (autoStart && result) writeQuickPreview(scope,node.project_id,node.id,mode,{result,draft,brief:lastBrief})
   }, [autoStart,result,draft,lastBrief,node.id,node.project_id,mode,scope])
   // F1：作者在清单里排除的块；下一次生成才生效，所以不在点击时立刻重跑。
-  const [authorExcludes, setAuthorExcludes] = useState<string[]>([])
+  const [authorExcludes, setAuthorExcludes] = useState<string[]>(() => [...(restored?.result.reviewScope?.author_excludes ?? [])])
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [recordPreference,setRecordPreference]=useState(false)
@@ -214,6 +220,9 @@ function PreviewSession({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const appliedExcludes = result?.reviewScope?.author_excludes ?? []
+  const hasPendingExcludes = authorExcludes.some(id => !appliedExcludes.includes(id))
+    || appliedExcludes.some(id => !authorExcludes.includes(id))
   const currentContent = (result?.base ?? node).content ?? ''
   const defaultTitle =
     mode === 'polish'
@@ -224,14 +233,17 @@ function PreviewSession({
   const previewTitle = title ?? defaultTitle
   const directionTitle = mode === 'polish' ? '润色方向' : '起草方向'
 
-  const audit = checked?.audit ?? result?.audit ?? null
-  const conflicts = checked?.conflicts ?? result?.conflicts ?? []
-  const quality = checked?.quality ?? result?.quality ?? null
+  // A check that resolves after editing must never mark a different draft as checked.
+  const edited = Boolean(result) && draft !== result?.content
+  const checked = lastCheck?.content === draft ? lastCheck : null
+  const currentReport = checked ?? (!edited ? result : null)
+  const audit = currentReport?.audit ?? null
+  const conflicts = currentReport?.conflicts ?? []
+  const quality = currentReport?.quality ?? null
   const blocked = Boolean(quality?.blocked)
   const degradedNote = quality?.notes?.find((note) =>
     note.includes('已返回上一版草稿'),
   )
-  const edited = Boolean(result) && draft !== result.content
   const needsCheck = edited && checked === null
   const busy = streaming || preview.isPending || saving
   const staleRestored = Boolean(result && result.base.content_hash !== node.content_hash)
@@ -245,10 +257,12 @@ function PreviewSession({
   function applyResponse(
     response: NodeContent,
     payload: ContentDirectionConfirmPayload,
+    reviewScope: DraftReviewScope | undefined,
   ) {
     setResumeNotice(false)
     forgetPartial()
     setResult({
+      reviewScope,
       base: response.node,
       content: response.content,
       model: response.meta.model,
@@ -270,33 +284,36 @@ function PreviewSession({
   async function handleGenerate(
     payload: ContentDirectionConfirmPayload,
     instruction?: string,
+    deliveredScope?: DraftReviewScope,
   ) {
     setError(null)
     const request = beginRequest()
     partialRef.current=null
     lastPartialSave.current=0
-    setLastBrief(payload)
+    if (!result) setLastBrief(payload)
     // 同一弹窗的生成、失败重试及协议回退都沿用本轮快照，关闭后不进入其他章。
-    if(capturedSettings.current===undefined) capturedSettings.current=takeSettings('writing')
+    if(!deliveredScope && capturedSettings.current===undefined) capturedSettings.current=takeSettings('writing')
     const variables = {
-      roundSettings:capturedSettings.current,
+      roundSettings: deliveredScope ? deliveredScope.settings : capturedSettings.current,
       nodeId: node.id,
       mode,
       instruction,
-      direction: payload.direction,
-      relaxedRuleIds: payload.relaxedRuleIds,
+      direction: deliveredScope ? (deliveredScope.direction ?? undefined) : payload.direction,
+      relaxedRuleIds: deliveredScope ? deliveredScope.relaxed_rule_ids : payload.relaxedRuleIds,
       ledgerPatch: payload.ledgerPatch,
       requestId: request.id,
-      authorExcludes,
+      includedSources: deliveredScope?.included_sources,
+      excludedSources: deliveredScope?.excluded_sources,
+      authorExcludes: deliveredScope ? deliveredScope.author_excludes : authorExcludes,
       signal: request.controller.signal,
     }
 
+    const reviewScope = draftReviewScope(variables)
     if (mode === 'generate' || mode === 'polish') {
       setStreaming(true)
       setStreamStatus(null)
-      setResult(null)
-      setChecked(null)
-      setDraft('')
+      // A cancelled / failed attempt is not a delivered draft. Keep its predecessor and its scope.
+      setStreamDraft('')
       const streamed: string[] = []
       const holder: { result: NodeContent | null; error: ApiError | null } = {
         result: null,
@@ -322,9 +339,9 @@ function PreviewSession({
             if (text) {
               streamed.push(text)
               const accumulated=streamed.join('')
-              setDraft(accumulated)
+              setStreamDraft(accumulated)
               const now=Date.now()
-              if(!partialRef.current&&autoStart)clearQuickPreview(scope,node.project_id,node.id,mode)
+              if(!partialRef.current&&autoStart&&!result)clearQuickPreview(scope,node.project_id,node.id,mode)
               partialRef.current={text:accumulated,baseHash:node.content_hash,updatedAt:now}
               if(now-lastPartialSave.current>=250){persistPartial();lastPartialSave.current=now}
             }
@@ -354,7 +371,7 @@ function PreviewSession({
         }
         if (holder.error) throw holder.error
         if (holder.result) {
-          applyResponse(holder.result, payload)
+          applyResponse(holder.result, payload, reviewScope)
           return
         }
         // 没有 done 可能已产生真实费用/结果；不自动重复调用。
@@ -377,7 +394,7 @@ function PreviewSession({
             ) {
               return
             }
-            applyResponse(response, payload)
+            applyResponse(response, payload, reviewScope)
             return
           } catch (fallback) {
             failure = fallback
@@ -431,6 +448,7 @@ function PreviewSession({
         nodeId: node.id,
         content: draft,
         ledgerPatch: result.ledgerPatch,
+        reviewScope: mode === 'generate' ? result.reviewScope : undefined,
         requestId: request.id,
         signal: request.controller.signal,
       })
@@ -486,11 +504,11 @@ function PreviewSession({
               <Sparkles className="size-4 text-primary" aria-hidden="true" />
               AI 正在起草…
             </h3>
-            <Badge>{countCharacters(draft)} 字</Badge>
+            <Badge>{countCharacters(streamDraft)} 字</Badge>
           </div>
           <div className="max-h-[52vh] overflow-y-auto rounded-lg border bg-muted/20 p-3 text-sm leading-7 whitespace-pre-wrap">
-            {draft.trim() ? (
-              draft
+            {streamDraft.trim() ? (
+              streamDraft
             ) : (
               <span className="text-muted-foreground">
                 {streamStatus ?? '正在等待第一段…'}
@@ -623,13 +641,14 @@ function PreviewSession({
                 audit.issues.length > 0
                   ? () =>
                       void handleGenerate(
-                        lastBrief ?? {
-                        direction: '',
-                        relaxedRuleIds: [],
-                        ledgerPatch: null,
-                        patchHash: null,
-                      },
+                        {
+                          direction: result.reviewScope?.direction ?? lastBrief?.direction ?? '',
+                          relaxedRuleIds: result.reviewScope?.relaxed_rule_ids ?? lastBrief?.relaxedRuleIds ?? [],
+                          ledgerPatch: result.ledgerPatch,
+                          patchHash: result.patchHash,
+                        },
                         auditRewriteInstruction(audit),
+                        result.reviewScope,
                       )
                   : undefined
               }
@@ -646,20 +665,20 @@ function PreviewSession({
               <summary className="cursor-pointer text-sm font-medium">
                 上下文清单
                 {authorExcludes.length > 0
-                  ? ` · 已排除 ${authorExcludes.length} 块（下次生成生效）`
-                  : ''}
+                  ? ` · 已排除 ${authorExcludes.length} 块（${hasPendingExcludes ? '下次生成生效' : '本稿已生效'}）`
+                  : hasPendingExcludes ? ' · 下次生成恢复来源' : ''}
               </summary>
-              {authorExcludes.length > 0 ? (
+              {(authorExcludes.length > 0 || appliedExcludes.length > 0) ? (
                 <div className="mt-2 flex flex-wrap items-center gap-2 rounded border border-warning/35 bg-warning-soft/40 px-2 py-1.5 text-xs">
                   <span className="min-w-0">
-                    已排除：
+                    下次生成排除：
                     {authorExcludes
                       .map(
                         (id) =>
                           result.contextManifest?.find((block) => block.id === id)
                             ?.label ?? id,
                       )
-                      .join('、')}
+                      .join('、') || '无'}
                   </span>
                   <Button
                     type="button"

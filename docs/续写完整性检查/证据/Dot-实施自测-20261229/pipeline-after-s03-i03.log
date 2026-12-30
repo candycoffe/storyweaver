@@ -1,0 +1,61 @@
+.....F.................................................................. [ 88%]
+.........                                                                [100%]
+================================== FAILURES ===================================
+_______ test_i03_agent_runs_explicit_tools_only_and_keeps_scope[False] ________
+
+client = <starlette.testclient.TestClient object at 0x000002A0BED471A0>
+db_session = <sqlalchemy.orm.session.Session object at 0x000002A0BF302FF0>
+session_factory = sessionmaker(class_='Session', bind=Engine(sqlite:///C%3A/Users/22284/AppData/Local/Temp/pytest-of-22284/pytest-220/test_i03_agent_runs_explicit_t0/api-test.db), autoflush=False, expire_on_commit=False)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002A0BF301880>
+empty = False
+
+    @pytest.mark.parametrize("empty",[False,True])
+    def test_i03_agent_runs_explicit_tools_only_and_keeps_scope(client,db_session,session_factory,monkeypatch,empty):
+        set_on(monkeypatch)
+        pid,ids,rid,excluded=make_agent(client,session_factory,db_session,empty=empty)
+        calls=capture(monkeypatch)
+        with session_factory() as session:
+            ctx=toolctx(session,pid,ids,rid)
+            generated=generate_content_draft(GenerateArgs(),ctx)
+            assert generated["status"]=="success" and [x[0] for x in calls]==["W"]
+            did=generated["data"]["draft_id"]
+            assert ctx.run.provider_calls==1
+            checked=check_content_draft(CheckArgs(draft_id=did),ctx)
+            assert checked["status"]=="success" and [x[0] for x in calls]==["W"]
+            reviewed=review_content_draft(ReviewArgs(draft_id=did),ctx)
+            assert [x[0] for x in calls]==["W","V"] and ctx.run.provider_calls==2
+            revised=revise_content_draft(ReviseArgs(draft_id=did,instruction="保持短句。"),ctx)
+            new=revised["data"]["draft_id"]
+            assert new!=did and [x[0] for x in calls]==["W","V","W"]
+>           check_content_draft(CheckArgs(draft_id=new),ctx)
+
+tests\test_completeness_pipeline.py:148: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+app\agent\tools.py:787: in check_content_draft
+    draft = _resolve_draft(context, args.draft_id)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+context = ToolContext(session=<sqlalchemy.orm.session.Session object at 0x000002A0BEFB72C0>, project=<app.models.Project object ... <app.models.Node object at 0x000002A0BF3BC680>, <app.models.Node object at 0x000002A0BF32C620>], current_step_id=None)
+draft_id = '7eeb85ad-b864-4650-bf1b-abbcb197e128'
+
+    def _resolve_draft(context: ToolContext, draft_id: str | None = None) -> AgentDraft:
+        draft = context.draft
+        if draft is None or (draft_id and draft.id != draft_id):
+>           raise AppError(422, "AGENT_DRAFT_NOT_FOUND", "当前运行没有可用的草稿")
+E           app.errors.AppError: 当前运行没有可用的草稿
+
+app\agent\tools.py:142: AppError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:17:54Z","event":"request","request_id":"8f3239b4004a488b","method":"POST","path":"/api/v1/projects/b9a42bf7-9cc4-4700-be67-bac6c7a69f3f/agent/conversations","status":201,"duration_ms":88,"project_id":"b9a42bf7-9cc4-4700-be67-bac6c7a69f3f","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:17:54Z","event":"request","request_id":"8f3239b4004a488b","method":"POST","path":"/api/v1/projects/b9a42bf7-9cc4-4700-be67-bac6c7a69f3f/agent/conversations","status":201,"duration_ms":88,"project_id":"b9a42bf7-9cc4-4700-be67-bac6c7a69f3f","user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_pipeline.py::test_i03_agent_runs_explicit_tools_only_and_keeps_scope[False]
+1 failed, 80 passed, 1 warning in 7.61s

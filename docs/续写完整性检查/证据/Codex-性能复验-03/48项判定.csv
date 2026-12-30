@@ -1,0 +1,49 @@
+﻿编号,初验,本次,证据和判定
+B01,通过,通过,接手版 488 份交集、R3 正式文件 539 份、最终 543 份核验。临时 SQLite、Fake、策略及窗口见 info-*.log 和源码差异.csv。
+B02,通过,通过,公开三套共 93 案。接手、关闭、开启分别双跑，相同条件下每组 93/93 稳定，实发与证据反切见 B-实发复算.csv。
+B03,通过,通过,写前旧约、闸门预算、稿后才出现的物件、无关台账均可真实触发。见 `home1-vow`、`gate1-full-cap170`、`watch1-draft_only`、`review-many-records`。
+S01,通过,通过,两项目、非选中支的中段、兄弟和未来材料分隔通过。见 `test_s01_nonselected_midbranch_two_projects_w_v_l_u` 与 `test_continuation_scope_http`。
+S02,通过,通过,代次 A→B→A、清空恢复、删除摘要、后台未完成及排除替代值回查通过。见 `contract_boundaries` 三项 S02、`review_public`、`test_remediation_ledger_state`。
+S03,通过,通过,章、事实、类别、空集合、固定与排除、排除词变动、重写和手改边界通过。见 `history_security`、`history_delivery`、`contract_boundaries` 和 `stable/exclude.json`。禁材见 S04。
+S04,未通过,通过,禁材实收接手 12/14、整改开关各 0/14。绑定放行双端可见，禁令、延后、引述、排除与未绑定双端无泄漏。见 plus-*/、test_continuation_remedy。
+S05,通过,通过,补丁新增与覆盖、有效状态、单项放行保留其他冲突、预览不提交、重复确认仅一次、缓存隔离通过。见 `contract_boundaries`、`test_remediation_review_overlay` 及 C05 第 5～8 项。无补丁的门禁另判。
+S06,未通过,通过,新长名与旧短名、唯一及共享别名、同物多人、跨会话换权限均按身份和快照处理。见 stable/owner-new、name-new-*、independent_named_identity、concurrent_snapshot_boundaries。
+R01,未通过,通过,归途双锚、正向零命中可找回旧约。有台账和摘要的两例恢复原句。见 history_lookup、history_delivery、home*-summary_ledger。
+R02,未通过,通过,"明确解除、传言、故意违约、弱指代分开处理。120 与 20,000 两档均拒绝虚构解除，真实解除生效。见 stable/release-*。"
+R03,未通过,通过,"超过 22,000 字的章首、章中、跨章、方向、未完动作及结果未知通过。引述未执行不作结果。见 ship-*、effect、reason、gate*。"
+R04,未通过,通过,分离原因、真实和解、同名路人与泛用日常通过。驳斥过的引述不改历史状态，见 stable/reunion-* 和 history_remaining。
+R05,未通过,通过,转交、归还、损坏、修复、触摸、复制品分开处理。否定取回仍保留疑点，条件与多物件按分句匹配。见 stable/mixed、condition、not-returned、cross_owner_return。
+R06,通过,通过,无摘要、仅合法摘要、换说法、摘要失效、标题计划和去重均复验。要求原话时使用正文，见 history_remaining、history_lookup、summary_ledger。
+R07,通过,通过,三组分别跑 L01～L09、W01～W04、换锚和无锚共 15 项，加两项长稿。仅用公开合成材料，受限原题未打开。见 wire-*/。
+F01,通过,通过,多线索、高频、超过六组、强制原文与重裁停止条件通过。见 `history_remaining` 的 F01、`history_lookup`、`refits`。
+F02,通过,通过,同一原句在固定、最近章、台账、摘要中去重，保留分散片段及相反表述。见 `history_security` 的 F02、`test_round2_materials`、`history_pair_budget`。
+F03,通过,通过,零、极小、恰好、差一字符、长尾与默认额通过。4 个 100 字预算确实不足，170 字全部送达。见 `B-budget-exact-serialized.json`、`history_delivery`。
+F04,通过,通过,模板、标签、重试说明、输出预留、未知窗口与必需原文错配控制通过。见 `test_continuation_windows`、`test_required_*`、`test_round2_materials`、`wire-on/long-True.json`。
+F05,通过,通过,"8,857 字底稿和末句保留，截断后重新核算，硬窗不够拒发，失败回到上一稿。见 `wire-*/long-*.json`、`test_p05_c02_c04*`、`test_completeness_gate`、`ui-on-completeness-.log`。"
+D01,未通过,通过,计划未出现的一般物件、怀表及并列第二物均能独立进 V。转交只提示待核，未追加调用。见 pipeline、stable/mixed、transfer。
+D02,未通过,通过,真实归还、回忆、不同物件、人物说谎、假设、新道具、否定取回和长名异人对照通过。见 stable/owner-*、condition、quoted-order、not-returned。
+D03,通过,通过,等长换人、三稿全量复核、旧冲突不残留，流片及试算不触发新检查。见 `pipeline` 的 D03、`review` 的 `one_draft_no_carryover_or_leak`。
+D04,通过,通过,明确冲突同多个软疑点并存，重复疑点合并，普通 WARN 不另改稿，不借其他修订夹带要求。见 `review_remaining` 的 D04、`review_public`。事实 FAIL 见 A04。
+G01,未通过,通过,接手生成门禁 4 败 1 过。修后生成 5/5，冲突确认两模式及预览后改台账均 409，正文和代次不变。见 g01、test_completeness_gate、stable/confirm-*、after-change。
+G02,通过,通过,生成管线的多轮硬冲突、再引入冲突、仅警告、审核失败与取消测试通过，未突破原有轮数。见 `test_quality_gate`、`pipeline`、`test_content_stream`，修订动因见 C03。
+G03,通过,通过,可恢复历史、排序、补查故障留在 candidate，选材器故障退到 legacy，授权等错误不降级。两条独立直写回退都只发一次 W，能保存且未恢复排除项。见 `stable/history.json`、`candidate.json`、`history_delivery` 与 `test_continuation_default`。
+G04,通过,通过,反查和审核裁剪失败保留本地硬门禁，安全降级或未完成。401、429、超时及取消无换商、补调。见 `contract_boundaries` 的 G04、`review`、`pipeline`。
+A01,未通过,通过,写作已选、远章漏发、近章 400 字后均验 V。因果与知情见 stable/effect、reason、news 和 test_identified_knowledge_boundary。三组稿后正例 120/120。
+A02,通过,通过,"2,000 余条对照中保留关键依据，V 全消息 77,770 降至 1,120 字，本地规则仍看完整状态。见 review-many-records、review_remaining。"
+A03,通过,通过,"大量相关材料、20,000 字和超限稿、窗口不足与手改 API 上限通过，未用缩稿或分段补调规避。见 `review`、`review_remaining` 的 A03。"
+A04,未通过,通过,可定位的事实反证和有效语言 FAIL 保留效力。引述谎言、已否认、条件、草稿假设、纯 WARN 不强改。见 stable/real、denied、draft-hyp、quoted-lie、conditional。
+A05,通过,通过,空、坏结构、字段错误、伪造引用、异常结束和夹带敏感建议的现有故障用例通过，没有当作完整成功复用。见 `review`、`pipeline`。引句语境见 A04。
+A06,通过,通过,同稿可缓存时第二次零新增 V，稿字、同长改名、代次、权限、补丁、用户、材料、模型、审核版本变化失效。见 `review`、`review_remaining`、`test_exact_review_cache`、`contract_boundaries`。
+I01,通过,通过,普通、SSE、快捷及直接入口，首稿流片与最终稿分离，取消无落库。见 `test_content_stream`、`ui-on-quick-writing.log`、`contract_boundaries` 的 I01。自由建议见 C05。
+I02,未通过,通过,浏览器来源排除、再生成、复检、重开、重读、合法确认通过。另一会话改变台账后旧预览保存 409，库内仍空。见 adopt-ui.log 和 ui-on-completeness-.log。
+I03,通过,通过,Agent 工具、显式审核、草稿版本、提案、旧指纹、缺策略、伪造来源、并发权限及实际调用计数通过。见 `pipeline`、`test_concurrent_snapshot_boundaries`、`contract_boundaries`。
+I04,部分,通过,未完成、旧快照、错误提示、隐去身份与日志复测通过。过期采用由服务端拒绝，页面不自动同步另一窗口。见 adopt-ui、ui-on-completeness-、test_remediation_visibility。
+I05,通过,通过,legacy 和 shadow 各自接手、关、开三组各 198 个同名用例通过。另验关闭后保存、润色、分段、导入、撤销与原子写。安全差异见前轮报告。
+C01,通过,通过,固定普通旅程各 43 次，八章仅预览各 16 次，计账一致。Agent 单列，正常一次 W 一次 V，无独立新增任务。
+C02,通过,通过,普通全程字符下降 7.843%，仅预览下降 21.367%，逐章无增长。见 `aggregate-before.json` 和 `aggregate-off.json`。
+C03,未通过,通过,六种固定及自适应条件逐次比对。无充分依据两例均回到 2 次，确证事实冲突可由 2 增至 4。见 aggregate-before、plus-*/claim、untrue、speculation。
+C04,未通过,通过,"关开配对、接手版配对的常规 12 档各自通过，最高分别 187.203 和 96.821 ms。另测 6 和 4 进程。2,001 条记录的压力风险单列。"
+C05,部分,通过,"旧断言三组各 9/9，旧候选标签在接手版复现，独立见证 9 组各 3/3。关闭 1,853 过、1 环境跳过，增强相关 1,315 过。"
+H01,未通过,通过,隔离库、真实 Fake 请求与浏览器覆盖权限、时间、重裁、失败、回退和确认。独立从正式源码重建再跑 157/157。整改和复验由同一代理完成。
+H02,未通过,通过,三个冻结集的最终回放均为写前、写后各 40/40，每类各 10/10。每阶段每组负例 0/20 误补，主动分组也计入。复用样本的限制见本报告实发与封存一节。
+H03,通过,通过,默认 candidate 关闭，验证回退、保存和异常展示。未启用线上开关。建议受控试用并监测高密度台账。

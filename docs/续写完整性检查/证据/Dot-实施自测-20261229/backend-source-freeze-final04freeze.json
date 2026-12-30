@@ -1,0 +1,374 @@
+{
+  "phase": "same frozen source during isolated final broad regression; 218 new + formal metrics had already completed; no source writes after freeze",
+  "at": "2026-12-29T20:20:36.461615+09:00",
+  "baseline_checked": 501,
+  "head": "0443766d3cf127e0b6bbe7627771411e7c4276bc",
+  "targets": [
+    {
+      "path": "backend/app/agent/tools.py",
+      "before": "09277E431136BD7C0416A6CCD169AECEBA3C9289F63FA6C0A43D80DA57BE98F2",
+      "after": "4CBE345543F26335F51B964AA61A084A30AF76F53B3400722A3BEAC22A2F635D",
+      "bytes": 45226
+    },
+    {
+      "path": "backend/app/config.py",
+      "before": "DD1225E2FCBCCF017912CD9706E7318AD6C8D83CBDA3D0E01507B1A68414BF96",
+      "after": "8F79A325A46E99A1A4D879CE78870BDEC653F2C236D5E5193710D125C0CA4832",
+      "bytes": 6897
+    },
+    {
+      "path": "backend/app/llm/context_manifest.py",
+      "before": "E98910B8700CECAE58EEA6A5466E3701FC3AC8BC27A65664D4296863E82A1D03",
+      "after": "4EDA05B1CA0FBE0F9E52410812DC18F4FC574C4DE3C1D40F75456488A9B066EE",
+      "bytes": 23320
+    },
+    {
+      "path": "backend/app/llm/context_pack.py",
+      "before": "565D745B551DF73ED287C289AEC755CE0DDADD606934D208383C28AD03AB0101",
+      "after": "DE56F39BAA805BAA4A5E695142759830A4D50A3CE4BCC5E51F3314C4D9716742",
+      "bytes": 90758
+    },
+    {
+      "path": "backend/app/llm/continuation_checks.py",
+      "before": null,
+      "after": "80B506AEA08DF72B752DB117FE509BBD9A3B10411C622CB0DE0A9CE735917E62",
+      "bytes": 31149
+    },
+    {
+      "path": "backend/app/llm/continuation_fit.py",
+      "before": "CF38EBE4EA58C8E8461D9844079E6DAA2182BD71191D81CB7ADDC0947FB6F3F4",
+      "after": "34DFD9984B755744D97D8FF529E4C28B3B999D03C2B85B5B0172654CF09EF4AA",
+      "bytes": 9916
+    },
+    {
+      "path": "backend/app/llm/continuation_selection.py",
+      "before": "70ECEE36F900690329C92439E49915F80557E5C864BAD937C875E5B583875448",
+      "after": "422E18496FE604A4C83584619079E376BF0F88A0F29400356746D30A152B9B77",
+      "bytes": 32831
+    },
+    {
+      "path": "backend/app/llm/service.py",
+      "before": "F3CA1B66B4E8B33B1959930411DA8BA43DD07B95A73176DFF7D3832299C023AE",
+      "after": "3499A1414D5A6A248F39EDF0602299ED79384FF38F347CAF32E95FB67299520F",
+      "bytes": 16815
+    },
+    {
+      "path": "backend/app/routers/tree.py",
+      "before": "158074282C4A00C133662270DCD1125B37E03D4DD97A0FE0758ED33810374344",
+      "after": "8904FA67CCC122094D6FD7E28A9EE111B14A6790083B159B344C48FC94B675F6",
+      "bytes": 90712
+    },
+    {
+      "path": "backend/app/schemas.py",
+      "before": "0655D0DDC042462182EBE75D3360F1F5BB27D92FD83013A4B9F70401FD96BE20",
+      "after": "2EF7C4ABC9BBD4E6CB0727E9E8D5EF23CE801281CB1E23EEDF8BA3293174B4AD",
+      "bytes": 91970
+    },
+    {
+      "path": "backend/app/services/consistency_audit.py",
+      "before": "F3AE592611430F5ED125DFD8DA87D0BE613B3E5B45B3E3EFCCCBD139E32869FA",
+      "after": "A39B1ED8EC70660EB331FA2AF9D20391FB140D2CE918F3A1DF4D5B5F12109458",
+      "bytes": 35208
+    },
+    {
+      "path": "backend/app/services/content_generation.py",
+      "before": "D5C1E496746627B39305C6BDEE42138F8FF9AAFDADC7B4C17726BDE8C64C434A",
+      "after": "6121AE7EEB512898489E4F5707C8F6ADC0589C3ED4B31C56069A80553A9D0261",
+      "bytes": 5743
+    },
+    {
+      "path": "backend/app/services/content_review.py",
+      "before": "9161E82A55FAAAB61112B9D5B1D8393281E137B03ED23FF8CA430A52990EFAE2",
+      "after": "A5B8056E6EE69213D3E2751FCD274BBCAD0126B59476CD5B88DC1D978BB556BA",
+      "bytes": 5156
+    },
+    {
+      "path": "backend/app/services/continuation_flow.py",
+      "before": null,
+      "after": "7DFB96647F42062BCCC527B1F78C8C89101FB16ABE9F291D35CBBD5538B0EC6E",
+      "bytes": 7048
+    },
+    {
+      "path": "backend/app/services/continuation_review.py",
+      "before": null,
+      "after": "9B03F903A52DE443FD2C013A941263BB28E30F49BE38E42C047702772FE0B8EC",
+      "bytes": 20125
+    },
+    {
+      "path": "backend/app/services/continuation_semantic.py",
+      "before": null,
+      "after": "A03330CB8E63E52CBD90EBCDD864D89925BF673AD43876F2D04262CFABD9F693",
+      "bytes": 15085
+    },
+    {
+      "path": "backend/app/services/ledger.py",
+      "before": "CDA91A595A5244298F81BF0E4271A0BBF1BDAA807D70DB03E69A3F691AEB2292",
+      "after": "B25B35FFB6AD41614DD74C6BE07F79C4CC360DE9C2014389597F6974D11922FC",
+      "bytes": 56588
+    },
+    {
+      "path": "backend/app/services/quality_gate.py",
+      "before": "8DD28E1DFF48C44DF138C0DF71B947994F51AADC6ED370C03AC8100ED94CE6C2",
+      "after": "95DC2AFC0D39A9CDE76D1F9892CFB17157A87081FDB6551A9084A021DF14AB40",
+      "bytes": 18743
+    },
+    {
+      "path": "backend/app/services/semantic_audit.py",
+      "before": "8AEB4F15D366825F58BE908A63DF7C81204DEC8B91248C4AA66B7EC5CEB8ECD3",
+      "after": "E28877428993046EDCEFAE84B2963EC173FDE0C399B9457F8A47EF69884CA0DD",
+      "bytes": 11257
+    },
+    {
+      "path": "backend/scripts/eval_completeness_aggregate.py",
+      "before": null,
+      "after": "85B040B611543B98C1584D3D3AE5603653E1A7DE2DB9E48EB3225A507373F101",
+      "bytes": 5268
+    },
+    {
+      "path": "backend/scripts/eval_completeness_assess.py",
+      "before": null,
+      "after": "6A42F0B2706F362FE908769F58719F3BAB9A004526ABAF0FD6CC735A8AAC6547",
+      "bytes": 8997
+    },
+    {
+      "path": "backend/scripts/eval_completeness_baseline.py",
+      "before": null,
+      "after": "E86A422B40A8468093D40CA5E6AFD9A427D9F88FE4303B2D517E8F6D5516310F",
+      "bytes": 14899
+    },
+    {
+      "path": "backend/scripts/eval_completeness_budget.py",
+      "before": null,
+      "after": "F37A216FCDB4ED9A9498B207234CB29F272C1463999E12F7C5F6D60C7756CC37",
+      "bytes": 2493
+    },
+    {
+      "path": "backend/scripts/eval_completeness_cases.py",
+      "before": null,
+      "after": "25B493401B2EC570ECB1259CADCAF5A333BF8F1F4499158A047D76655475746F",
+      "bytes": 2098
+    },
+    {
+      "path": "backend/scripts/eval_completeness_fixtures.py",
+      "before": null,
+      "after": "BE72A423608046C2936D0693B2852763615E237F2FFE7B6BA758140FFCE5DAD5",
+      "bytes": 9047
+    },
+    {
+      "path": "backend/scripts/eval_completeness_journey_capture.py",
+      "before": null,
+      "after": "F177F3B9BA3565EDD38A3BD2362B820C19258F1BEF22F101BE8491F043E1A84E",
+      "bytes": 9142
+    },
+    {
+      "path": "backend/scripts/eval_completeness_perf.py",
+      "before": null,
+      "after": "9408FE9073FDEF1447C677986667C2ECE2B1BCBF1716914B648F21D06FC2E6E1",
+      "bytes": 10394
+    },
+    {
+      "path": "backend/scripts/eval_completeness_preview.py",
+      "before": null,
+      "after": "2D51ED860EDC9F815A90846B377798990A9FDAA44DFE3AC0D22F40052CB7A64A",
+      "bytes": 4070
+    },
+    {
+      "path": "backend/scripts/eval_completeness_probes.py",
+      "before": null,
+      "after": "34403237D50CD54257C75368D5F96D1A48EE29F80C829CCEBF00BFD56E0C2121",
+      "bytes": 2012
+    },
+    {
+      "path": "backend/scripts/eval_completeness_refits.py",
+      "before": null,
+      "after": "9D9AFE2E7845AFA59CD7BB250D765D198D4F302F61D0B865DE340182241616E0",
+      "bytes": 3800
+    },
+    {
+      "path": "backend/scripts/eval_completeness_timeline.py",
+      "before": null,
+      "after": "00951A56085D7A193D643187C3CB0C8F48E727942FE16F8F77D1EC71221BB9B6",
+      "bytes": 889
+    },
+    {
+      "path": "backend/tests/test_completeness_contract_boundaries.py",
+      "before": null,
+      "after": "4A0E60412AE3A70DBE2C84772C905AD95B96A9E614C41BD66DC996F0C7252CE8",
+      "bytes": 21239
+    },
+    {
+      "path": "backend/tests/test_completeness_gate.py",
+      "before": null,
+      "after": "3EBCDB5AF071462D3D1107AD8F9D1455C880161CAB74DDE41C694A2E0097E078",
+      "bytes": 4271
+    },
+    {
+      "path": "backend/tests/test_completeness_history_delivery.py",
+      "before": null,
+      "after": "8B0F4038E7887908E9724996B4DF547B4C5A8D3D063EBCF1EE1252AC79B3D84B",
+      "bytes": 11985
+    },
+    {
+      "path": "backend/tests/test_completeness_history_lookup.py",
+      "before": null,
+      "after": "2CE78E22EB5183EBEFF4267AFBB1C52135EAB265D6F8531A3E37E072ADADA23F",
+      "bytes": 9515
+    },
+    {
+      "path": "backend/tests/test_completeness_history_pair_budget.py",
+      "before": null,
+      "after": "1BAB52B6DCDB490869A3A5DE94D95A81F6FDAA4676D86DE5AF4DA596DEADF401",
+      "bytes": 5873
+    },
+    {
+      "path": "backend/tests/test_completeness_history_remaining.py",
+      "before": null,
+      "after": "112E493100FBC4DD722815C11AB65AA38EF98596FC0325CBB8C9AEBB978348C4",
+      "bytes": 7488
+    },
+    {
+      "path": "backend/tests/test_completeness_history_security.py",
+      "before": null,
+      "after": "07255DA1337FDFFB2DD93C2021B1E635DD86DE85703967A7B5241EDA552E3789",
+      "bytes": 18465
+    },
+    {
+      "path": "backend/tests/test_completeness_pipeline.py",
+      "before": null,
+      "after": "9F87F8F56D5BD53761E39AAAF11CB4555C9E9BA88647D6C8DDCF0F0B3024350F",
+      "bytes": 19249
+    },
+    {
+      "path": "backend/tests/test_completeness_recovered_authority.py",
+      "before": null,
+      "after": "5375A793D8A920D9B6B8E4123BE55335633A36CE9ECD80D2E5532C0EE9C81F0A",
+      "bytes": 5445
+    },
+    {
+      "path": "backend/tests/test_completeness_review.py",
+      "before": null,
+      "after": "5C146E1F3ACE7BF9EE45B9B2A78E8EAD1DBB357F4CECF59C7427B2C48CB553AC",
+      "bytes": 18461
+    },
+    {
+      "path": "backend/tests/test_completeness_review_public.py",
+      "before": null,
+      "after": "51B73BC0DB280A72C2C5CBF1DB32E1DCBE50AB7BDE404A487D5B5330398687B2",
+      "bytes": 7028
+    },
+    {
+      "path": "backend/tests/test_completeness_review_remaining.py",
+      "before": null,
+      "after": "F21E0D90F7E34C3A4E4AC8DF25E4DC8FFA23187C3CE167E0985C395C2446FEBC",
+      "bytes": 16915
+    },
+    {
+      "path": "e2e/specs/completeness-draft-lifecycle.cjs",
+      "before": null,
+      "after": "BCEE64686355B03A822CBD2CCC6D5C66E05604658C734E46F1549B895E651B32",
+      "bytes": 7262
+    },
+    {
+      "path": "e2e/specs/completeness-review-scope.cjs",
+      "before": null,
+      "after": "112FB39BBAF09DCDD6349A62683D4D7F452A3AC513191B82F7573C5F3CA8DF93",
+      "bytes": 6662
+    },
+    {
+      "path": "e2e/specs/completeness-source-notes.cjs",
+      "before": null,
+      "after": "3369010ABA01C509AC95F931B5B5448FCC5434535B836F36B35F8DBD08B12BD2",
+      "bytes": 6410
+    },
+    {
+      "path": "e2e/specs/completeness-style-rewrite.cjs",
+      "before": null,
+      "after": "BDC8C0EDACE26014D5266FD21C3587FA99472314B2A2A6C0A73175A7BF614D14",
+      "bytes": 5478
+    },
+    {
+      "path": "e2e/specs/probes/completeness-scope/sitecustomize.py",
+      "before": null,
+      "after": "2999D7B61648AC9C5BFDBF4A11E6A73A278302037CD679BA95B19B5FD2950B0F",
+      "bytes": 2921
+    },
+    {
+      "path": "frontend/openapi.json",
+      "before": "45EB75478FDAD0A9D43D037F220EF256D80B7B469B860DB57E5103E9DF1F66F8",
+      "after": "80773685F6D9909A78261FB18E5BB6CF26F92CDF0583AC340AEE1C33E01A1C6C",
+      "bytes": 552316
+    },
+    {
+      "path": "frontend/src/api/ledger.ts",
+      "before": "47580A6B6B1B59E935160C2A5AFF0200A59285DFA25FE88ADBDA1820351AD22C",
+      "after": "1D3E08E3A7A9F56D844B84986AD46F3991350A17D9F07114F6CCCB057F367AB6",
+      "bytes": 5924
+    },
+    {
+      "path": "frontend/src/api/schema.d.ts",
+      "before": "E4443EE65EF25F68BA78A7516AAF032927BE30DD476FEC70C5FD60DF4B3DC42D",
+      "after": "1BE82ED7D42B60F195D44ABB765D3B589E3FE94B5E6075DB6E6932B7B58C8695",
+      "bytes": 396732
+    },
+    {
+      "path": "frontend/src/api/tree.ts",
+      "before": "28C53192CD1A94A1410113C9C1F9547D6A32BB588D1929C4F87C3F106E8355AB",
+      "after": "790C4F6936D20B419780AB2D21FE4229037964BB771F265A62078F693CDEEEFE",
+      "bytes": 21709
+    },
+    {
+      "path": "frontend/src/components/generation/ai-content-preview-dialog.tsx",
+      "before": "9F8E7BDC4A9BB847FE080345F96423366E3487F24EAC92FEA45CFAD539C7C910",
+      "after": "31D22EC9CCD68608B1492F40E22B6EBF546E1198310362F05BC5553FD61C1AA0",
+      "bytes": 34193
+    },
+    {
+      "path": "frontend/src/components/generation/content-conflict-panel.tsx",
+      "before": "82F59521AFFF7D7BE2204E20D3FF95E20D886EBD7A2A8F637B1E5A0D6CF6EB08",
+      "after": "15D1005F42F5248396717EADDAFA83F4D3F3613AE4A6F77A9059F78BEE0EAFB9",
+      "bytes": 3681
+    },
+    {
+      "path": "frontend/src/components/generation/context-manifest-list.tsx",
+      "before": "30013FE04D54A5AF4F989F81B901FD5D5FF4BD9AAA86EB772CF604043F0EE804",
+      "after": "689DA40DC3A23E49C1E0392411356944C873CA4AE877D1EE73C9A7A0C67631D7",
+      "bytes": 12954
+    },
+    {
+      "path": "frontend/src/components/generation/semantic-audit-panel.test.ts",
+      "before": null,
+      "after": "D100FC5DE6EAD7C417C2BC5B739EB517DBB0F827DC8E89DF33422F133E796755",
+      "bytes": 2503
+    },
+    {
+      "path": "frontend/src/components/generation/semantic-audit-panel.tsx",
+      "before": "083ED1DE9DF00462181D6D6C062A50833DE7B749CA6954B0A5A7CCAFBDEE775F",
+      "after": "D74C9DAC160445750C531954AB0E9F60ADC58178EBA5A7AF6FB80A22DFC4B04F",
+      "bytes": 4118
+    },
+    {
+      "path": "frontend/src/components/tree/content-audit-panel.test.ts",
+      "before": null,
+      "after": "0370B3D1882190801E0A3A56F57813E646621079B6E4551B9601AEB99A13A7EF",
+      "bytes": 1593
+    },
+    {
+      "path": "frontend/src/components/tree/content-audit-panel.tsx",
+      "before": "B28E17EE4B1047A1292C878D1AC06AEC3611C49B2B6FAF49DD86D36E3521015E",
+      "after": "12FC3F5174EAAD4E8FF57DB9B9DBA3E761D3D4A8729D58DEB9655E8ED7CE9BD6",
+      "bytes": 5475
+    },
+    {
+      "path": "frontend/src/lib/draft-review-scope.test.ts",
+      "before": null,
+      "after": "8E95B123D6FF8104923A80454F773AB16F61456F066D9B9C1C6401E119F2D8F7",
+      "bytes": 1815
+    },
+    {
+      "path": "frontend/src/lib/draft-review-scope.ts",
+      "before": null,
+      "after": "526B023D912DC755057E3FE117513827DFE974EEEAAD1F6FF592E41A36999A7B",
+      "bytes": 1988
+    }
+  ]
+}

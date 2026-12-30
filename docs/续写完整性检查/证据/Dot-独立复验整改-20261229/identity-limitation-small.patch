@@ -1,0 +1,180 @@
+diff --git a/backend/app/llm/context_pack.py b/backend/app/llm/context_pack.py
+--- a/backend/app/llm/context_pack.py
++++ b/backend/app/llm/context_pack.py
+@@ -1060,12 +1060,27 @@
+         # named participants in that scene (when ambiguous, retain multiple).
+         tail_hints=prior[-1].content[-1800:] if prior and prior[-1].id in allowed_ids and allowed["adjacent_chapters"] and not visibility.restricted(prior[-1].content) else ""
+         for row in valid_facts:
+-            active_subject=named(row.subject_name,wordhints) or named(row.subject_name,tail_hints)
+             subject = constraint_subject(row)
++            fact_owner=getattr(row,"subject_id",None)
++            if checks_enabled and fact_owner in alias_map.record_ids:
++                active_subject=fact_owner in alias_map.ids_in_text(wordhints) or fact_owner in alias_map.ids_in_text(tail_hints)
++            else:
++                active_subject=named(row.subject_name,wordhints) or named(row.subject_name,tail_hints)
++            # An explicit ambiguous *display name* can warrant showing multiple
++            # independent, current authorised author states. Each is rendered
++            # with its own stable-ID ambiguity label; none becomes an assumed
++            # identity or a bridge to another person's historical promise.
++            unresolved_state=bool(checks_enabled and fact_owner and row.subject_name in ambiguous_names
++                and row.source=="author" and row.confidence=="fact" and row.status=="active"
++                and (subject or row.predicate.lower() in {"state","status","condition","当前状态","状态","伤势","健康状况"})
++                and alias_map.explicit_same_display(fact_owner,row.subject_name,wordhints))
++            active_subject=active_subject or unresolved_state
+             origin=getattr(row,"_resolved_scope",None) or row.valid_from_node
+             # A row may be permitted even when its embedded original is not.
+             # A global/unknown origin cannot authorize a verbatim excerpt.
+             embedded=source_allowed and (not checks_enabled or (origin in allowed_ids and allowed["adjacent_chapters" if origin in recent else "related_memory"]))
++            if unresolved_state:
++                embedded=False  # keep each effective labelled author state; do not imply ambiguous prose identity
+             if checks_enabled and row.evidence and any(row.evidence[:120] in f.text for f in required_by_node.get(origin,())):
+                 embedded=False  # the mandatory original already carries the exact evidence
+             add("ledger_facts",render_fact_block([row],timeline,include_evidence=embedded,visibility=visibility,ambiguous_names=ambiguous_names),
+@@ -1121,13 +1136,19 @@
+         forced_spans=[replace(f.passage,text=f.text,start=f.start,pinned=False,continuity=False) for f in required_fragments]
+         versions={row.id:(str(getattr(row,"_resolved_seq","") or ""),str(getattr(row,"updated_at","") or ""))
+                   for row in (*valid_facts,*valid_relations,*open_events)}
++        fact_identity={row.id:{"subject_id":getattr(row,"subject_id",None),"subject_type":row.subject_type,
++                       "author_confirmed":row.source=="author" and row.confidence=="fact" and row.status=="active"}
++                       for row in valid_facts}
+         history_parts=[]
+         for part in parts:
+             if part.key not in ("ledger_facts","ledger_relations","open_events"):continue
+             # Expose visible state, not the fact that hidden text was removed.
+             if "〔本章不得揭示的信息已略去〕" in part.text:continue
+             safe_text=part.text.split("｜演戏中：是（真实关系已隐藏",1)[0].split("｜真实关系已隐藏",1)[0]
+-            history_parts.append(replace(part,text=safe_text,refs=tuple({**r,"version":versions.get(r.get("id"),())} for r in part.refs)))
++            # Internal, already-authorised row identity. The public writing
++            # manifest and reviewer source citation keep their existing IDs.
++            history_parts.append(replace(part,text=safe_text,refs=tuple({**r,"version":versions.get(r.get("id"),()),
++                    **(fact_identity.get(r.get("id"),{}) if part.key=="ledger_facts" else {})} for r in part.refs)))
+         try:
+             history=completeness.prepare_history((*passages,*forced_spans),history_parts,recent,alias_map)
+             check_selection=history.select(visibility.safe(hints+" "+(beat_text if allowed["beat_cards"] else "")))
+diff --git a/backend/app/llm/continuation_identity.py b/backend/app/llm/continuation_identity.py
+--- a/backend/app/llm/continuation_identity.py
++++ b/backend/app/llm/continuation_identity.py
+@@ -12,10 +12,14 @@
+     def __init__(self, records=()):
+         self.records=tuple((key,name,tuple(dict.fromkeys(alts))) for key,name,alts in records if name)
+         owners=defaultdict(set)
++        display_owners=defaultdict(set)
++        self.record_ids=frozenset(key for key,_,_ in self.records)
+         for key,name,alts in self.records:
++            display_owners[name].add(key)
+             for spelling in (name,*alts):
+                 if len(spelling)>=2:owners[spelling].add(key)
+         self.owner_sets={name:frozenset(ids) for name,ids in owners.items()}
++        self.display_owners={name:frozenset(ids) for name,ids in display_owners.items()}
+         self.owners={name: next(iter(ids)) if len(ids)==1 else None for name,ids in owners.items()}
+         self.labels={}
+         self.unique={}
+@@ -65,6 +69,11 @@
+     def has_mentions(self,text):
+         return bool(self._matches(text))
+ 
++    def explicit_same_display(self,key,name,text):
++        """An ambiguous actual display name, not an ambiguous alias."""
++        owners=self.display_owners.get(name,frozenset())
++        return len(owners)>1 and key in owners and any(n==name for n,_,_ in self._matches(text))
++
+     def is_unresolved_candidate(self,name,text):
+         if self.match(name,text):return False
+         owners=self.owner_sets.get(name,frozenset())
+diff --git a/backend/app/services/continuation_review.py b/backend/app/services/continuation_review.py
+--- a/backend/app/services/continuation_review.py
++++ b/backend/app/services/continuation_review.py
+@@ -84,7 +84,7 @@
+         return self.context is ctx and self.fingerprint == _finger(text)
+ 
+ 
+-def _part_evidence(part, draft, forced=False):
++def _part_evidence(part, draft, forced=False, identities=None):
+     # Compare scene data, not the Chinese section heading that every row shares.
+     body = part.text.split("\n", 1)[-1].strip()
+     if not body or "〔本章不得揭示" in body:
+@@ -95,7 +95,23 @@
+         if not m:
+             return None
+         anchors = (m[1].strip(),)
+-        score = 5 if anchors[0] and anchors[0] in draft else 0
++        matched=bool(anchors[0] and anchors[0] in draft)
++        identity_ref=next((r for r in part.refs if r.get("subject_type")=="character"),None)
++        if identities is not None and identity_ref:
++            name=anchors[0].split("〔同名个体#",1)[0]
++            owner=identity_ref.get("subject_id")
++            if owner in identities.record_ids:
++                matched=owner in identities.ids_in_text(draft)
++                if (not matched and "同名个体#" in anchors[0] and part.constraint_subject
++                        and identity_ref.get("author_confirmed")):
++                    matched=identities.explicit_same_display(owner,name,draft)
++            else:
++                matched=bool(identities.match(name,draft))
++            # Identical words or a shorter name do not turn someone else's
++            # valid state into review evidence. Explicitly chosen groups
++            # remain eligible, as do unchanged non-character fact rules.
++            if not matched and not forced:return None
++        score = 5 if matched else 0
+         value = m[3].split("（自",1)[0].strip()
+         if len(value)>=3 and value in draft:
+             score += 2
+@@ -175,7 +191,7 @@
+         candidates.extend(e for e in direct if not vis.restricted(e.label+e.body) and not _HIDDEN.search(e.label+e.body))
+         ledger=[]
+         for part in history.parts:
+-            scored=_part_evidence(part,text,id(part) in forced_parts)
++            scored=_part_evidence(part,text,id(part) in forced_parts,identities=history.aliases)
+             if scored and not vis.restricted(scored[1].body):
+                 ledger.append(scored)
+         # Important, verified ledger anchors and observed changes precede incidental setting.
+diff --git a/backend/tests/test_completeness_identity_current_states.py b/backend/tests/test_completeness_identity_current_states.py
+new file mode 100644
+--- /dev/null
++++ b/backend/tests/test_completeness_identity_current_states.py
+@@ -0,0 +1,46 @@
++"""Current state material must distinguish stable identity, not erase ambiguity."""
++import json
++import pytest
++
++from app.config import get_settings
++from app.models import Node,Project,SettingItem
++from app.services import ledger
++from test_completeness_pipeline import capture,set_on
++from test_completeness_history_security import make_project,preview,message
++from test_completeness_history_remaining import make_chain
++
++
++@pytest.mark.parametrize("case",["same_display_unique_alias","distinct_prefix"])
++def test_current_author_limitations_follow_exact_named_stable_identity(client,db_session,monkeypatch,case):
++    set_on(monkeypatch)
++    monkeypatch.setattr(get_settings(),"context_budget_chars",700)
++    pid=make_project(client,"码头访客")
++    ids,target=make_chain(client,pid,["昨日医师写下需要留意的伤势。"])
++    names=["苏启","苏启明"] if case=="distinct_prefix" else ["苏启","苏启"]
++    aliases=[[],[]] if case=="distinct_prefix" else [["松声"],["远澜"]]
++    cards=[SettingItem(project_id=pid,type="character",name=n,description="独立旅客",
++                       traits_json=json.dumps({"aliases":a},ensure_ascii=False)) for n,a in zip(names,aliases)]
++    db_session.add_all(cards);db_session.flush()
++    values=["左掌骨折，不能提重篮","右踝受伤，不能跑上坡"]
++    rows=[]
++    for card,value in zip(cards,values):
++        row,*_=ledger.write_fact(db_session,db_session.get(Project,pid),db_session.get(Node,ids[0]),
++                     {"subject_type":"character","subject_name":card.name,"subject_id":card.id,
++                      "predicate":"limitation","value":value},source="author")
++        rows.append(row)
++    db_session.commit()
++    actor="苏启明" if case=="distinct_prefix" else "远澜"
++    sentence=actor+"扶着栏杆。"
++    calls=capture(monkeypatch,sentence)
++    result=preview(client,target,instruction="观察"+actor+"现在的状态。")
++    assert [c[0] for c in calls]==["W","V"]
++    print("IDENTITY_CURRENT_LIMIT",case,[(c[0],values[0] in message(c),values[1] in message(c)) for c in calls])
++    assert values[1] in message(calls[0]) and values[0] not in message(calls[0])
++    assert values[0] not in message(calls[1])
++    assert values[1] in message(calls[1])
++    if case=="same_display_unique_alias":
++        assert "同名个体#" in message(calls[0])
++    material={r["id"] for b in result["context_manifest"] if b["id"]=="ledger_facts" and not b["dropped"]
++              for r in b["source_refs"] if r.get("type")=="narrative_fact"}
++    assert rows[1].id in material and rows[0].id not in material
++    assert not result["quality"]["blocked"]

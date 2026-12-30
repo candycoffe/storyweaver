@@ -1,0 +1,90 @@
+{"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"33f25837c4dd4450","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":79,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"108a7a0991074566","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":131,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+{"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"5dce2226869544d0","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":10,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+{"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"bff0deebb7ad49da","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":7,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+{"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"01bfec01fb9b45fa","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":6,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+{"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"e5f9aba049e64581","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":7,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+{"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"3cab729b70c04657","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":6,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+{"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"44afd1b8996d4729","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":6,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+{"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"8a9e0e96975d47b3","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":6,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+{"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"cf77baee329048a3","method":"POST","path":"/api/v1/nodes/3c2cfafd-900c-4a3a-939b-605570645b5c/select","status":200,"duration_ms":16,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"8d3d789bdd6f4288","method":"POST","path":"/api/v1/nodes/3c2cfafd-900c-4a3a-939b-605570645b5c/content:generate","status":200,"duration_ms":86,"project_id":null,"user":null}
+S06_LEDGER_INTERLEAVE 200 ['W', 'W', 'W'] [True]
+S06_LEDGER_INTERLEAVE payload status True False True 1 True
+F
+================================== FAILURES ===================================
+_ test_s06_ledger_edit_between_writer_preparation_and_local_review_must_not_mix _
+
+client = <starlette.testclient.TestClient object at 0x000002C5056117C0>
+db_session = <sqlalchemy.orm.session.Session object at 0x000002C5058E7EC0>
+session_factory = sessionmaker(class_='Session', bind=Engine(sqlite:///C%3A/Users/22284/AppData/Local/Temp/pytest-of-22284/pytest-244/test_s06_ledger_edit_between_w0/api-test.db), autoflush=False, expire_on_commit=False)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002C5058E6D20>
+
+    def test_s06_ledger_edit_between_writer_preparation_and_local_review_must_not_mix(client,db_session,session_factory,monkeypatch):
+        set_on(monkeypatch)
+        p=make_project(client,"两次作者校正")
+        ids,target=make_chain(client,p,["温岚与售票员聊了几句。"])
+        ancestor=ids[0]
+        item=ledger.write_fact(db_session,db_session.get(Project,p),db_session.get(Node,ancestor),
+            {"subject_type":"character","subject_name":"温岚","predicate":"状态","value":"正常活动"},source="author")[0]
+        fid=item.id
+        db_session.commit()
+        original=tree.load_review_state
+        edits=[]
+        def concurrent_edit(*a,**kw):
+            if not edits:
+                with session_factory() as other:
+                    ledger.update_entry(other,p,"fact",fid,{"value":"已死亡"},node_id=ancestor,source="author")
+                    other.commit()
+                    edits.append(True)
+            return original(*a,**kw)
+        monkeypatch.setattr(tree,"load_review_state",concurrent_edit)
+        draft="温岚推门进来，站到柜台旁。"
+        calls=capture(monkeypatch,draft)
+        response=client.post(f"/api/v1/nodes/{target}/content:generate",json={"preview":True,"instruction":"温岚推门进来。"})
+        print("S06_LEDGER_INTERLEAVE",response.status_code,[x[0] for x in calls],edits)
+        assert edits==[True]
+        if response.status_code==409:
+            assert response.json()["error"]["code"] in {"CONTEXT_SOURCE_CHANGED","AGENT_CONTEXT_STALE"};return
+        assert response.status_code==200,response.text
+        result=response.json()
+        text="\n".join(x[1]+x[2] for x in calls)
+        first=calls[0][1]+calls[0][2] if calls else ""
+        print("S06_LEDGER_INTERLEAVE payload status", "正常活动" in first,"已死亡" in first, "已死亡" in text, result["quality"]["conflict_count"],result["quality"]["blocked"])
+        # Coherent frozen before-state or coherent refreshed after-state, or a
+        # clear stale failure. An old W followed by new local hard-conflict
+        # judgment/rewrite is forbidden mixed generation.
+>       assert ("正常活动" in first and "已死亡" not in text and not result["quality"]["conflict_count"]) or ("已死亡" in first and "正常活动" not in first)
+E       AssertionError: assert (('正常活动' in '你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体量相当）。按 2–4 ...\n栈桥旁晒着洗净的细木板。\n\n【当前节点】\n标题：船厂札记7\n本节点事件链：清点柜台上的包裹。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：温岚推门进来。' and '已死亡' not in '你是中文小说写作助手，...要标题、解释或检查过程。'
+E         
+E         '已死亡' is contained here:
+E            台账：温岚｜状态：已死亡
+E         ?           +++
+E              处理：不要把已死亡角色写成在场行动；若确实是回忆/幻觉/伪造消息，明确写出这层依据。
+E           
+E           【重写要求】...
+E         
+E         ...Full output truncated, use '-vv' to show) or ('已死亡' in '你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体量相当）。按 2–4 ...\n栈桥旁晒着洗净的细木板。\n\n【当前节点】\n标题：船厂札记7\n本节点事件链：清点柜台上的包裹。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：温岚推门进来。'))
+
+tests\test_independent_ledger_snapshot.py:47: AssertionError
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"33f25837c4dd4450","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":79,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"108a7a0991074566","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":131,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"5dce2226869544d0","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":10,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"bff0deebb7ad49da","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":7,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"01bfec01fb9b45fa","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":6,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"e5f9aba049e64581","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":7,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"3cab729b70c04657","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":6,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"44afd1b8996d4729","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":6,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"8a9e0e96975d47b3","method":"POST","path":"/api/v1/projects/5e6bd18c-6cc5-48da-9734-86a04264aff1/nodes","status":201,"duration_ms":6,"project_id":"5e6bd18c-6cc5-48da-9734-86a04264aff1","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"cf77baee329048a3","method":"POST","path":"/api/v1/nodes/3c2cfafd-900c-4a3a-939b-605570645b5c/select","status":200,"duration_ms":16,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:45:46Z","event":"request","request_id":"8d3d789bdd6f4288","method":"POST","path":"/api/v1/nodes/3c2cfafd-900c-4a3a-939b-605570645b5c/content:generate","status":200,"duration_ms":86,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_independent_ledger_snapshot.py::test_s06_ledger_edit_between_writer_preparation_and_local_review_must_not_mix
+1 failed, 1 warning in 1.16s

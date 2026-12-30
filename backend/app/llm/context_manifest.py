@@ -297,7 +297,7 @@ class ContextPolicy:
                 if isinstance(branch, list)
             ],
             included_sources=list(
-                payload.get("included_sources") or ALL_SOURCES
+                payload["included_sources"] if payload.get("included_sources") is not None else ALL_SOURCES
             ),
             excluded_sources=list(payload.get("excluded_sources") or []),
             retrieval_mode=str(payload.get("retrieval_mode") or "keyword"),

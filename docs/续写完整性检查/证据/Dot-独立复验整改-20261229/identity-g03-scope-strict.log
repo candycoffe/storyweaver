@@ -1,0 +1,21 @@
+{"ts":"2026-12-29T11:51:46Z","event":"request","request_id":"7025d0d0b37e4b32","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":79,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:51:46Z","event":"request","request_id":"c722501e28e8403b","method":"POST","path":"/api/v1/projects/15c4b97a-2b96-4cd8-b633-10ac20f01f03/nodes","status":201,"duration_ms":146,"project_id":"15c4b97a-2b96-4cd8-b633-10ac20f01f03","user":null}
+{"ts":"2026-12-29T11:51:46Z","event":"request","request_id":"29edb1859ee2427f","method":"POST","path":"/api/v1/projects/15c4b97a-2b96-4cd8-b633-10ac20f01f03/nodes","status":201,"duration_ms":9,"project_id":"15c4b97a-2b96-4cd8-b633-10ac20f01f03","user":null}
+{"ts":"2026-12-29T11:51:46Z","event":"request","request_id":"83b7026285e941f8","method":"POST","path":"/api/v1/projects/15c4b97a-2b96-4cd8-b633-10ac20f01f03/nodes","status":201,"duration_ms":7,"project_id":"15c4b97a-2b96-4cd8-b633-10ac20f01f03","user":null}
+{"ts":"2026-12-29T11:51:46Z","event":"request","request_id":"74b94b08dd4846c7","method":"POST","path":"/api/v1/projects/15c4b97a-2b96-4cd8-b633-10ac20f01f03/nodes","status":201,"duration_ms":6,"project_id":"15c4b97a-2b96-4cd8-b633-10ac20f01f03","user":null}
+{"ts":"2026-12-29T11:51:46Z","event":"request","request_id":"d0077b2f51b84101","method":"POST","path":"/api/v1/projects/15c4b97a-2b96-4cd8-b633-10ac20f01f03/nodes","status":201,"duration_ms":8,"project_id":"15c4b97a-2b96-4cd8-b633-10ac20f01f03","user":null}
+{"ts":"2026-12-29T11:51:46Z","event":"request","request_id":"0cfdf32a523748f6","method":"POST","path":"/api/v1/projects/15c4b97a-2b96-4cd8-b633-10ac20f01f03/nodes","status":201,"duration_ms":9,"project_id":"15c4b97a-2b96-4cd8-b633-10ac20f01f03","user":null}
+{"ts":"2026-12-29T11:51:46Z","event":"request","request_id":"95ff7f9749db435a","method":"POST","path":"/api/v1/projects/15c4b97a-2b96-4cd8-b633-10ac20f01f03/nodes","status":201,"duration_ms":8,"project_id":"15c4b97a-2b96-4cd8-b633-10ac20f01f03","user":null}
+{"ts":"2026-12-29T11:51:46Z","event":"request","request_id":"ac07297b7709474e","method":"POST","path":"/api/v1/projects/15c4b97a-2b96-4cd8-b633-10ac20f01f03/nodes","status":201,"duration_ms":6,"project_id":"15c4b97a-2b96-4cd8-b633-10ac20f01f03","user":null}
+{"ts":"2026-12-29T11:51:46Z","event":"request","request_id":"d2fd9ece098444ec","method":"POST","path":"/api/v1/nodes/81389c57-33ee-40bc-a973-98c91fd97fed/select","status":200,"duration_ms":17,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:51:46Z","event":"request","request_id":"2c2627d4582a42fe","method":"POST","path":"/api/v1/nodes/81389c57-33ee-40bc-a973-98c91fd97fed/content:generate","status":200,"duration_ms":51,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:51:47Z","event":"request","request_id":"2a3978ad25484c78","method":"POST","path":"/api/v1/nodes/81389c57-33ee-40bc-a973-98c91fd97fed/content:generate","status":200,"duration_ms":27,"project_id":null,"user":null}
+G03_SCOPED_MAPPING candidate W byte-identical; V0; author-visible incomplete; not written
+.
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 1 warning in 1.25s

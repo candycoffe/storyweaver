@@ -1,0 +1,59 @@
+{
+  "files": [
+    {
+      "relative": "backend/app/services/continuation_flow.py",
+      "formal_sha256": "7dfb96647f42062bccc527b1f78c8c89101fb16abe9f291d35cbbd5538b0ec6e",
+      "candidate_sha256": "eeffb04d36ed910cbcbcac4f35acbc20a79b016bb3d5335600928fb9501b97b5",
+      "candidate_bytes": 10437,
+      "new": false
+    },
+    {
+      "relative": "backend/app/llm/context_pack.py",
+      "formal_sha256": "de56f39baa805baa4a5e695142759830a4d50a3ce4bcc5e51f3314c4d9716742",
+      "candidate_sha256": "386bc9fdd6a6b2cd3a93b0263dca5b68c703a50899bd10a764116a651982f2db",
+      "candidate_bytes": 91524,
+      "new": false
+    },
+    {
+      "relative": "backend/app/routers/tree.py",
+      "formal_sha256": "8904fa67ccc122094d6fd7e28a9ee111b14a6790083b159b344c48fc94b675f6",
+      "candidate_sha256": "42255775723f785fa6e9fcc13a703b55ccbe323628d05775fe33b49e0eccbdcd",
+      "candidate_bytes": 91249,
+      "new": false
+    },
+    {
+      "relative": "backend/app/agent/tools.py",
+      "formal_sha256": "4cbe345543f26335f51b964aa61a084a30af76f53b3400722a3beac22a2f635d",
+      "candidate_sha256": "2045ecc1ea67d38f7996db14b88860bbb57b1531aceee28914d515e9b7da311c",
+      "candidate_bytes": 47362,
+      "new": false
+    },
+    {
+      "relative": "backend/tests/test_independent_ledger_snapshot.py",
+      "formal_sha256": null,
+      "candidate_sha256": "1b23ac735cb29d09a820ace7e757f8f92bc360d9d768172b334639d07fc71eeb",
+      "candidate_bytes": 2618,
+      "new": true
+    },
+    {
+      "relative": "backend/tests/test_concurrent_snapshot_boundaries.py",
+      "formal_sha256": null,
+      "candidate_sha256": "6ab933f98bb14712de152c15d6505b23e3921aea1000c9a8ffff36c429f109da",
+      "candidate_bytes": 8631,
+      "new": true
+    }
+  ],
+  "diff": "snapshot-concurrency-only.patch",
+  "diff_sha256": "a2556fb3f956c78f2d6d0f4ea6f77615fc9d412678a57dff2ee13ca3ea448be9",
+  "logs": {
+    "snapshot-independent-ledger-red.log": "5d8c1c2a44c77e7571e80b1d1982386015a4d23bf5bf2e84fc0b0bb5dce1fc83",
+    "snapshot-independent-ledger-green0.log": "439f4df77ef3b42e936f343050f9ec8124518298b32c4d3b67ac4376932b859a",
+    "snapshot-concurrent-green0.log": "780518b51ead9cdb0eb775b871d11c5aaabc90fac4e78d6e19ca1f1e301042a7",
+    "snapshot-concurrent-round2.log": "6de898fa9ce12be13e24adbb1f46e1aa28d40828a2331463453a396f7dff4d99",
+    "snapshot-concurrent-final.log": "9fa39e2e1e38ee243ecd862403faaee44c6578a40acdb35d35f627692f959edf"
+  },
+  "final": "118 passed, 1 warning, 26.73s; all sessions completed",
+  "commands": "python -B -X utf8 -m pytest -p no:cacheprovider -q tests/test_independent_ledger_snapshot.py tests/test_concurrent_snapshot_boundaries.py tests/test_completeness_pipeline.py tests/test_completeness_review_remaining.py tests/test_exact_review_cache.py tests/test_continuation_default.py tests/test_completeness_history_delivery.py tests/test_agent_runtime.py",
+  "guard": "isolated snapshot, fake, blocked network, temporary SQLite; explicit tests set enhanced; baseline defaults off; no real data/provider",
+  "limitations": "Project-wide conservative input fence: unrelated project-local revisions may cause retry; source version headers append-only by service; no manuscript body sampled by fence; no long write lock held during model call. Full C04 remeasurement merged by parent."
+}

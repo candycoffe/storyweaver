@@ -1,0 +1,671 @@
+{
+  "source": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix02\\work\\backend",
+  "product_sha": [
+    {
+      "rel": "app\\__init__.py",
+      "sha": "115A8BF95F20F719F316B00AC43EE507AA8100056CEC084EE722687E2A157946"
+    },
+    {
+      "rel": "app\\agent\\__init__.py",
+      "sha": "2C3F77CA7ED513E4FBB3C8DA75DC23DFD1D41B93A8C8528E5CE4194BC563D0CD"
+    },
+    {
+      "rel": "app\\agent\\base.py",
+      "sha": "AA1DA6BEDAA9B03234A6F52D5E4CFDE4EEB545A3D748ACA00473501C40BBE23B"
+    },
+    {
+      "rel": "app\\agent\\context.py",
+      "sha": "852CCF18BCD21D827959762FB3DD0E4C9D014CD3C96FD142EBA0C39772A39BE6"
+    },
+    {
+      "rel": "app\\agent\\prompts\\__init__.py",
+      "sha": "21484E65ACCEF19CBC9AC68B2881316612949DC0045CA0419EA0E2EAB52933BE"
+    },
+    {
+      "rel": "app\\agent\\registry.py",
+      "sha": "EB3E597E400DE03E7AC296663CBA4ECFBC59146F8F6936BC2C5FE1356AC9AE6B"
+    },
+    {
+      "rel": "app\\agent\\runtime.py",
+      "sha": "ED9913DD0C0F3A0A6ED672419BA40E16E43FB1802B402AA6639EDE0B5A66F064"
+    },
+    {
+      "rel": "app\\agent\\schemas.py",
+      "sha": "11FD675B294B3044525B047BC928A1B80E1EAA8C2C8C68E7B06E0D9EF2FDE877"
+    },
+    {
+      "rel": "app\\agent\\tools.py",
+      "sha": "2045ECC1EA67D38F7996DB14B88860BBB57B1531ACEEE28914D515E9B7DA311C"
+    },
+    {
+      "rel": "app\\agent\\transcript.py",
+      "sha": "2DF475BD2A5573C87FBBD68FA21B80CCFF7BDFF30CAF6ABE7CF465E3664E58ED"
+    },
+    {
+      "rel": "app\\auth_guard.py",
+      "sha": "08460566CCCC13599CC0728931C4AC7F5E93AE739310CC02A985D09BEB00B861"
+    },
+    {
+      "rel": "app\\config.py",
+      "sha": "8F79A325A46E99A1A4D879CE78870BDEC653F2C236D5E5193710D125C0CA4832"
+    },
+    {
+      "rel": "app\\db.py",
+      "sha": "CAC59EB4B60F08F072556B644B82C002DB7A8B75D22A3AEF6C3BA415D13AC9D7"
+    },
+    {
+      "rel": "app\\deps.py",
+      "sha": "641C665AD5BB09169E4525BEC8D5C9300DD9DFEA52E4D3D5BC6AA9D90805EBCF"
+    },
+    {
+      "rel": "app\\errors.py",
+      "sha": "A615F5CD78BFF7B2B70415A7B01413B36508DB2B7A2815BFC3DFF3D7F2BDFDB1"
+    },
+    {
+      "rel": "app\\export.py",
+      "sha": "EDC2807D884C357D6586862CFF0F97F6744654A94A67E3B141F42FD6AC0ECB8F"
+    },
+    {
+      "rel": "app\\health.py",
+      "sha": "84AC7924A5E2F63DE2613BA0B43EBF5244AF708CAD82D218C5E22729A53A5BB0"
+    },
+    {
+      "rel": "app\\knowledge.py",
+      "sha": "A31776FA11695F01B8F932F82C32DE7374D09B79EEED4D2DCAA1277A9047ADBF"
+    },
+    {
+      "rel": "app\\llm\\__init__.py",
+      "sha": "C2E7B36810BFD0B9F830DED1EFEC92A76B52E800E6F52BD351692468B7316F3F"
+    },
+    {
+      "rel": "app\\llm\\base.py",
+      "sha": "F5B93803C1D4DD84D9B95BAEDCD43789D57E6963D1A439F567848DCAF574BDDC"
+    },
+    {
+      "rel": "app\\llm\\beats.py",
+      "sha": "54D20F9F4DEAC8AB24727B12802670FDC846D2EFE716015D9A2FB636AE793543"
+    },
+    {
+      "rel": "app\\llm\\context_budget.py",
+      "sha": "C52BFB15A70F9185336521E6DC00F8C59A49DFD41BEE20D15ABE1209F91BD41F"
+    },
+    {
+      "rel": "app\\llm\\context_manifest.py",
+      "sha": "4EDA05B1CA0FBE0F9E52410812DC18F4FC574C4DE3C1D40F75456488A9B066EE"
+    },
+    {
+      "rel": "app\\llm\\context_pack.py",
+      "sha": "4120D356222610449C9FB8DE69EF4EC95DF4AA701995F9636D8CBE6D3F746C6E"
+    },
+    {
+      "rel": "app\\llm\\context_selection.py",
+      "sha": "74D37EFD59DE3E82662A6B88C24D0F1C89EB8F9FCE01F76D1C986BA2293A3FE3"
+    },
+    {
+      "rel": "app\\llm\\context.py",
+      "sha": "299D93CC0392959E122F1CE6D8C7AF428FDE5DAE7B50109E88EEEDD4B247346E"
+    },
+    {
+      "rel": "app\\llm\\continuation_checks.py",
+      "sha": "954CBDACDCBF85ECAC8374C3C0F4E407582CDBA5D331ED9F26781FA912368673"
+    },
+    {
+      "rel": "app\\llm\\continuation_fit.py",
+      "sha": "34DFD9984B755744D97D8FF529E4C28B3B999D03C2B85B5B0172654CF09EF4AA"
+    },
+    {
+      "rel": "app\\llm\\continuation_identity.py",
+      "sha": "E1DFCEB8FD29A9C41B81781B38565EDF85F502FA9519F182E74614BF7B4CECDF"
+    },
+    {
+      "rel": "app\\llm\\continuation_limits.py",
+      "sha": "DA2B2AE2D614C5873D83FBEA49AD08FDFB2717F01215C2262564C9762C92D2A0"
+    },
+    {
+      "rel": "app\\llm\\continuation_required.py",
+      "sha": "A4892981A64A97019F00F94EFC109E4BBE42AFC5B9DD3F8318C1B63DD65D868E"
+    },
+    {
+      "rel": "app\\llm\\continuation_selection.py",
+      "sha": "5251C563E846900A0E6A64B2D4BE4871D2982C2AEE0E02179DB316AE5C46D1B8"
+    },
+    {
+      "rel": "app\\llm\\continuation_visibility.py",
+      "sha": "0182A429A71D1EEF5301096A090990B541103E0B8E0B841EC14E23A6BC177AAC"
+    },
+    {
+      "rel": "app\\llm\\direction_patch.py",
+      "sha": "9979C4B396C4D8D319E5166CB7C320B0CFD71487F96BB43F2715008FFF26CB2A"
+    },
+    {
+      "rel": "app\\llm\\generation_settings.py",
+      "sha": "F18893E2FF2AAD9555BA0F4F75F223F5FA92978881CC3EE7D848EC6A3DDC89A1"
+    },
+    {
+      "rel": "app\\llm\\inspirations.py",
+      "sha": "C8CBB1D1434BD180D2BAA544A8A1423E22275DFACD8FD45DF483D521F4F4170B"
+    },
+    {
+      "rel": "app\\llm\\ledger_extraction.py",
+      "sha": "E1B418202C851F89857507CFDE23DAC99FA371F5C09EF165667EA8D9D21ED3A4"
+    },
+    {
+      "rel": "app\\llm\\length_target.py",
+      "sha": "57AAF393BEDAAB53F8ED4DAE2811AFB5ABE9F23559CE12EF69FCBDA6A4BC735E"
+    },
+    {
+      "rel": "app\\llm\\long_polish.py",
+      "sha": "57CF93BBB589939D53807B49EC50D0E23828D2514E30DD52C84D4E1C7E7871D5"
+    },
+    {
+      "rel": "app\\llm\\model_policy.py",
+      "sha": "5EF19883C49C0747071713714B8B67BCB70881A493F58C4300CFAF749B0DA458"
+    },
+    {
+      "rel": "app\\llm\\outline.py",
+      "sha": "504586A7AE288EC93D07F3A36CAEE82A7D67723879474DB3A3E956FA02E2F4D1"
+    },
+    {
+      "rel": "app\\llm\\prompt_assembler.py",
+      "sha": "01287F58450B0345DAB15B81E028E573F8D58B53AA441E4E55569748B615D0CE"
+    },
+    {
+      "rel": "app\\llm\\providers.py",
+      "sha": "E639FF639E7A0EA0F5FFB7E8B39EE047609C7E4D47ECB9F413C433862D1E2503"
+    },
+    {
+      "rel": "app\\llm\\sanitize.py",
+      "sha": "B49C5690B0B37F55AF32ACCE987B407F45B517018FB28E63B3D9BB9BE14C3E18"
+    },
+    {
+      "rel": "app\\llm\\service.py",
+      "sha": "3499A1414D5A6A248F39EDF0602299ED79384FF38F347CAF32E95FB67299520F"
+    },
+    {
+      "rel": "app\\llm\\shot_context.py",
+      "sha": "C17098E6C23C46D03909C6066977D56FD38C66149CC611FD48ED940F6D3E199A"
+    },
+    {
+      "rel": "app\\llm\\shot_options.py",
+      "sha": "DFB60AE959517DE21D193E49A986D8BAB9202EFB77649EE8800AE2C59804FE62"
+    },
+    {
+      "rel": "app\\llm\\shot_plan.py",
+      "sha": "3FEA5E176A1658177CC7E6BC0B0B3596847C92A9B7E3CDBE027735F8C3E7F2C5"
+    },
+    {
+      "rel": "app\\llm\\story_bible.py",
+      "sha": "87B3D1E8A784FAF1AC76E039007FE7AD3DC51FAC15F140EBE6D404505DAF815D"
+    },
+    {
+      "rel": "app\\llm\\style_contract.py",
+      "sha": "6618D9263BE926BD55EC8F0CEE3A25A0850C1EF4A37FFF5D0C45BE32A1F0D864"
+    },
+    {
+      "rel": "app\\llm\\style_match.py",
+      "sha": "6402CF75848F2CB33EFC3414DE7B217F21A8CFB0720F52FBFE4CC0AFC4F41A95"
+    },
+    {
+      "rel": "app\\llm\\style_options.py",
+      "sha": "3C4833E59AE91AFCE084AE9DA4415082D72F84DBA91787E1D8D4AEA445C4923A"
+    },
+    {
+      "rel": "app\\main.py",
+      "sha": "356BB56F6BBF10F8543FA52CAE09BB6B439DB72777971A3DD7F6413914F96CEA"
+    },
+    {
+      "rel": "app\\migrations.py",
+      "sha": "190C326628D6DADA6B90A883B7FF3125E964DAF2CD959DC340E1F5B039F944EA"
+    },
+    {
+      "rel": "app\\mock_llm.py",
+      "sha": "7B229DDCF8A630257B9626DC09F7C1BDDB08720865A4CC0BD34DD6832C37B15F"
+    },
+    {
+      "rel": "app\\models.py",
+      "sha": "6AFEA8BB2A7624EA76A1FBE26FC6D6EC6B52903E05CE1E883F6A699FCEE49FF0"
+    },
+    {
+      "rel": "app\\observability.py",
+      "sha": "0013D332CACD73F5BFC1D12C04C541965666F33151E386403AEAA4A4CA3308DB"
+    },
+    {
+      "rel": "app\\path_service.py",
+      "sha": "709976ABF14A561F7803D6BDA60DA07DC656780EE8A0932550D4D379EC273F74"
+    },
+    {
+      "rel": "app\\revisions.py",
+      "sha": "7724DC9AEF420778F111C8EC40C866D3A3D620D341B2A836EA40967A48BB8DE7"
+    },
+    {
+      "rel": "app\\routers\\__init__.py",
+      "sha": "7E69A63A86204EE9CA771DD57F2C2B4F57BFB94C076E379BD159A4084E71DBB9"
+    },
+    {
+      "rel": "app\\routers\\admin.py",
+      "sha": "CDA364F7AA49C5833694595712108F1B412D391835575417E1FC2B7DB3377552"
+    },
+    {
+      "rel": "app\\routers\\agent_handoff.py",
+      "sha": "D0ACF262841E1AD32DA5A6817395A966F434E29EE9D03CD0A9FB16FBF71A08E4"
+    },
+    {
+      "rel": "app\\routers\\agent.py",
+      "sha": "42C35E65C2E7464E467E278D119EB260F817F9C1BCCC5B01376D4E9700F65D6D"
+    },
+    {
+      "rel": "app\\routers\\attachments.py",
+      "sha": "664A0CC5DFBBC033A43F80508DF3A99F6638312D46A1E78FD35DEF3307BB78D5"
+    },
+    {
+      "rel": "app\\routers\\auth.py",
+      "sha": "4F0920D394FACA7182585E88CD39C5F0C6663CDA20369D34303FCD71DD855850"
+    },
+    {
+      "rel": "app\\routers\\author_preferences.py",
+      "sha": "A701EEA20493B274805F82B9C4F0E6C838E1197E0929DE6D910A5A8B5CE4C25D"
+    },
+    {
+      "rel": "app\\routers\\backup.py",
+      "sha": "13E6486C2F17E16D821F1222696EB37ADD8450054ACEF45B5C15399AFDD2CB12"
+    },
+    {
+      "rel": "app\\routers\\beats.py",
+      "sha": "DB1C608B7126B8932DA3DA01233F282393C2B461865BCE4DF1DCD7025A283A06"
+    },
+    {
+      "rel": "app\\routers\\export.py",
+      "sha": "119E9570A545D67423B0290E7CBC0D5CCEE95109C081EFBDD3A9C47E6059666D"
+    },
+    {
+      "rel": "app\\routers\\inspirations.py",
+      "sha": "8FBF20CB391C1F0FF6B429A849DB082D6D6429B52D44111BE01129313994E259"
+    },
+    {
+      "rel": "app\\routers\\ledger.py",
+      "sha": "550AD288050BB8FB25A61BF650CB6FE3C5FFD64E4C042404F2681A247B92623A"
+    },
+    {
+      "rel": "app\\routers\\literary_review.py",
+      "sha": "570D458D95C0950E71F92BB2C155DF2AE1F8B6415733104083654E5501823462"
+    },
+    {
+      "rel": "app\\routers\\metrics.py",
+      "sha": "0211A6FF0A1DB8AF64E9C7041242ABE4B45424CFCA63F55DB0D00DB4224B2433"
+    },
+    {
+      "rel": "app\\routers\\outline.py",
+      "sha": "75C6563BA876654CC9F9F7AB18A7DBA97D30A7D225A38FF8AAE9A98844159A70"
+    },
+    {
+      "rel": "app\\routers\\projects.py",
+      "sha": "A65BFFEC7BA7E9501DA44173269DD2E9871E5B7DBF630E0A55DC2F1776993B46"
+    },
+    {
+      "rel": "app\\routers\\search.py",
+      "sha": "41485476D95330B330A3E02046D36ED42871365B4E42BB5E083D7886C4024648"
+    },
+    {
+      "rel": "app\\routers\\settings.py",
+      "sha": "725E8C0C90DA06FDC5B5D89344022794DAD95CE0685A993B49EDC3D398770370"
+    },
+    {
+      "rel": "app\\routers\\shots.py",
+      "sha": "F026E42AC7939609042FA89DD2BFCFA6CF6F3F96FC2C3B91A67F4A0CDEB320FA"
+    },
+    {
+      "rel": "app\\routers\\storyline.py",
+      "sha": "2815DEEB068DB42CE0568A186ED2665B62B6EF06176D2C376337DBFDA49B4E3D"
+    },
+    {
+      "rel": "app\\routers\\style_options.py",
+      "sha": "06283BBBCA492EE0C8DCE9D179E6B3CF1F1737506BFB2DF9F6B9DC4407A27B35"
+    },
+    {
+      "rel": "app\\routers\\summaries.py",
+      "sha": "2F8EC1720625287339E953BF96173D56AF85B7F71B370D0727BACDC9F142C1E6"
+    },
+    {
+      "rel": "app\\routers\\text_import.py",
+      "sha": "492AB3225865F3DD50FBF5278E81C65E8AB0815F77366FEA0DC83594F336FAB2"
+    },
+    {
+      "rel": "app\\routers\\tree.py",
+      "sha": "42255775723F785FA6E9FCC13A703B55CCBE323628D05775FE33B49E0ECCBDCD"
+    },
+    {
+      "rel": "app\\schemas.py",
+      "sha": "2EF7C4ABC9BBD4E6CB0727E9E8D5EF23CE801281CB1E23EEDF8BA3293174B4AD"
+    },
+    {
+      "rel": "app\\seed.py",
+      "sha": "1FDA444ED3F858706CFA5778EB93E0C35B99D51898E0A6F4C509B7ABF0798F52"
+    },
+    {
+      "rel": "app\\services\\__init__.py",
+      "sha": "235782DE92B8E7ADC969C79329E3DF0AAA7D72FD9AF514CF43CD56BF17C61A64"
+    },
+    {
+      "rel": "app\\services\\accounts.py",
+      "sha": "33711EE5E48D4B977D5A0C6AC4B843DE89E0E00C73C154923C4B8148EB4F3275"
+    },
+    {
+      "rel": "app\\services\\agent_handoff.py",
+      "sha": "E3125D9DE8C2E8497A7206E30D27492602A8946425FC750BE441D4BF31B408BF"
+    },
+    {
+      "rel": "app\\services\\agent_save.py",
+      "sha": "9B61FE45A1F35CCFD609A793DC773D45745B5C3455E93C8DC0D6FFC461CABA76"
+    },
+    {
+      "rel": "app\\services\\ai_cancel.py",
+      "sha": "D6467A72A1FB0F1799CEDB7B726AB27A6F498405F02685F503F3B0C250ACCC55"
+    },
+    {
+      "rel": "app\\services\\ai_quota.py",
+      "sha": "A929D808ED16ED70B5429AA6898BCEF6FEB2E082D4F36FAE4C78B6DA889CDB44"
+    },
+    {
+      "rel": "app\\services\\ai_slots.py",
+      "sha": "9214F4585EDF33ECA947425606A1DD5A2DB0682CEC95DFF3840642B42CE300DE"
+    },
+    {
+      "rel": "app\\services\\attachments.py",
+      "sha": "33139B61896A256A5ED541586D8DB29308DA325BBB41062A353FFFB829B1656E"
+    },
+    {
+      "rel": "app\\services\\author_preferences.py",
+      "sha": "B743CF2A4B4161C9C71A2AA9B1526324450F4AC408E0B205F5B124F22C8427E6"
+    },
+    {
+      "rel": "app\\services\\batch_replace.py",
+      "sha": "DEA5B051FAE5662EE05B21DD34BE3CBCF48151458939442C89898E63B022740F"
+    },
+    {
+      "rel": "app\\services\\beats.py",
+      "sha": "08E697384011D1D39CF32D889D6754F1B4B02033FC4B4FF29173AC46DFEC21FE"
+    },
+    {
+      "rel": "app\\services\\consistency_audit.py",
+      "sha": "A39B1ED8EC70660EB331FA2AF9D20391FB140D2CE918F3A1DF4D5B5F12109458"
+    },
+    {
+      "rel": "app\\services\\content_generation.py",
+      "sha": "D48F804089BF03823A97590A0FE55204863D73750CA2B243B1CAED03A1856B2D"
+    },
+    {
+      "rel": "app\\services\\content_review.py",
+      "sha": "A5B8056E6EE69213D3E2751FCD274BBCAD0126B59476CD5B88DC1D978BB556BA"
+    },
+    {
+      "rel": "app\\services\\content_save.py",
+      "sha": "1901D6DF9B6203F6760F5B9DA076E67A22103AA100E02C0861920646B5BC52E6"
+    },
+    {
+      "rel": "app\\services\\continuation_flow.py",
+      "sha": "EEFFB04D36ED910CBCBCAC4F35ACBC20A79B016BB3D5335600928FB9501B97B5"
+    },
+    {
+      "rel": "app\\services\\continuation_review.py",
+      "sha": "E0696FEB156B8DD9AE455BD14EA685793D2F1D217789CB3BDD54ECFA9D18ADB9"
+    },
+    {
+      "rel": "app\\services\\continuation_semantic.py",
+      "sha": "A03330CB8E63E52CBD90EBCDD864D89925BF673AD43876F2D04262CFABD9F693"
+    },
+    {
+      "rel": "app\\services\\direction_audit.py",
+      "sha": "0B2EF24D18C322716309A769E32D61A0244EF01DCAC496B6C1D6A6405E2EBAC4"
+    },
+    {
+      "rel": "app\\services\\exact_review_cache.py",
+      "sha": "905BFE90CB26DC16C5F1F1378C5F2300BB6D2C464C975B8B96F11742852D3C39"
+    },
+    {
+      "rel": "app\\services\\generation_usage.py",
+      "sha": "C1EA71344A81E57EF6A59C9133F80AEDA3DA7899E1BE3F0D0469713CE263B704"
+    },
+    {
+      "rel": "app\\services\\handoff.py",
+      "sha": "B5191F19AD1C9918B27D36505391723415D6B22B82466A71B37799B509D7EDBB"
+    },
+    {
+      "rel": "app\\services\\inspirations.py",
+      "sha": "8E8D82CC6455F80BD9B37E4E540A5E637666143B920E3645727B242FFE8AFBA7"
+    },
+    {
+      "rel": "app\\services\\ledger_patch.py",
+      "sha": "82FCD9C77AB195DD0E928271E9E3F2336B4E15788202F043F9EE564FE821955A"
+    },
+    {
+      "rel": "app\\services\\ledger_sync.py",
+      "sha": "AE22D080F4E57D4D634A25A3819AA133A897B8B192B64BE85B345739BC36B5EE"
+    },
+    {
+      "rel": "app\\services\\ledger.py",
+      "sha": "B25B35FFB6AD41614DD74C6BE07F79C4CC360DE9C2014389597F6974D11922FC"
+    },
+    {
+      "rel": "app\\services\\literary_review.py",
+      "sha": "5EC7E0C2DD2AECEA48400E5384225D56169001B4779AC771389FAA7248775F0D"
+    },
+    {
+      "rel": "app\\services\\local_edit.py",
+      "sha": "A490CDF5397C0AF021540C14DA256D91B23C226E8F49A35148621D0DC296D50A"
+    },
+    {
+      "rel": "app\\services\\outline.py",
+      "sha": "33A3A8B4C30F741DF7C078752A378A1869DC50E8815964E8605A4AA802662A31"
+    },
+    {
+      "rel": "app\\services\\project_archive.py",
+      "sha": "732DEED68452C9BD44A7B5C8CCC9CBB48E037F2E4B04E9BDC649847F1ABAAF17"
+    },
+    {
+      "rel": "app\\services\\quality_gate.py",
+      "sha": "95DC2AFC0D39A9CDE76D1F9892CFB17157A87081FDB6551A9084A021DF14AB40"
+    },
+    {
+      "rel": "app\\services\\reference_binding.py",
+      "sha": "F0D04D66C1BBD3126974EC562CCB37838F93693641F61E3A89B62D0F5B0242A0"
+    },
+    {
+      "rel": "app\\services\\retrieval.py",
+      "sha": "4B9CDD7B5386C45FBAD320AE25A3F169B9D2A1D2C8CE5F49D9C6E00AF91FBAAD"
+    },
+    {
+      "rel": "app\\services\\review_state.py",
+      "sha": "75E60957DC8AB000C896B3FBD361A1C52C8266E40D25D00974E7C8236F6D5085"
+    },
+    {
+      "rel": "app\\services\\runtime_metrics.py",
+      "sha": "4A54583D0BDB660C069435FA9FE0D5A4FC590104E0C68A306F02BC7D01025509"
+    },
+    {
+      "rel": "app\\services\\semantic_audit.py",
+      "sha": "E28877428993046EDCEFAE84B2963EC173FDE0C399B9457F8A47EF69884CA0DD"
+    },
+    {
+      "rel": "app\\services\\setting_derive.py",
+      "sha": "660F113C30CC0076FC1C043E36AB18DB90B53012033671A201D2D116CB4132A1"
+    },
+    {
+      "rel": "app\\services\\shot_check.py",
+      "sha": "46A76EBBB760C478C4C35B85BA3D1846649868B0CD5328DCFAF6779A20F663D1"
+    },
+    {
+      "rel": "app\\services\\shot_plan_job.py",
+      "sha": "696286F1FB83BF8DDA7DC5345ADB1A5B7C6B564F97F5D9FC8EC8DB42ED2BD82E"
+    },
+    {
+      "rel": "app\\services\\snapshot_diff.py",
+      "sha": "02EC574C6663E8FF57CD3828E419A07D3CFD9E7059E91B2A8390B43ABF4E8348"
+    },
+    {
+      "rel": "app\\services\\snapshot_retention.py",
+      "sha": "785ACE60697A617991FCCC64632BCD6A42A921DC15BD671A17467A7884D94792"
+    },
+    {
+      "rel": "app\\services\\story_bible.py",
+      "sha": "40F12A9D589B7BDCF955D79E596C71F3B5FCF66C73281E77A0F395DE390F7424"
+    },
+    {
+      "rel": "app\\services\\storyline.py",
+      "sha": "6AB6D7949A81E21241E00181A664D3D91E53236CED1A171552ED98836E627667"
+    },
+    {
+      "rel": "app\\services\\summaries.py",
+      "sha": "879EBCB9E680936E202E04006BB96535DCA99532009D91AD92D78EFD96FCCE35"
+    },
+    {
+      "rel": "app\\services\\text_import.py",
+      "sha": "3D5129766787F509048B9B4B556FE829E7DB090C54C3D6051B9CE99265C95809"
+    },
+    {
+      "rel": "app\\services\\text_search.py",
+      "sha": "5EECBC3621783208BED261946B4CC34B93B7CBEC1F55449750DE491F83264227"
+    },
+    {
+      "rel": "app\\version.py",
+      "sha": "2F4633997C2A6C86E1310BBB64410ACD6E8FBEB14F6DAD1D0513B5D204BB2232"
+    }
+  ],
+  "fixture_and_comparator_hash_count": 224,
+  "all_historical_sha_match": true,
+  "snapshot_sha": [
+    {
+      "http_id": 10,
+      "node": "c51a749d-325b-4682-911f-a5c3a743afdd",
+      "name": "at-0010.db",
+      "sha": "1ABE303BD591AC8EF835858FCE51D1254616B736FD0714B7BD3940F38F02C8B9",
+      "request": {
+        "instruction": null,
+        "direction": null,
+        "relaxed_rule_ids": [],
+        "preview": true,
+        "settings": null,
+        "request_id": "e35b9315-53c1-4f7e-9f67-9e221a7cf843"
+      }
+    },
+    {
+      "http_id": 16,
+      "node": "443e0363-2011-4a9b-9daf-020c184489ea",
+      "name": "at-0016.db",
+      "sha": "58D1BA1227AC4B572A38861504B2324EE3AF208EFDFC4426B1716ACF35C843F2",
+      "request": {
+        "instruction": null,
+        "direction": null,
+        "relaxed_rule_ids": [],
+        "preview": true,
+        "settings": null,
+        "request_id": "9d70e661-77ca-42ea-a512-0de7da048233"
+      }
+    },
+    {
+      "http_id": 22,
+      "node": "d64358df-d9e6-409d-880b-616284c57131",
+      "name": "at-0022.db",
+      "sha": "1BF1EFF056130C60117FEF1B5EC973A8FB410BFD4A0257A837BDFACE24EF9A20",
+      "request": {
+        "instruction": null,
+        "direction": null,
+        "relaxed_rule_ids": [],
+        "preview": true,
+        "settings": null,
+        "request_id": "be593108-a80b-49fe-981f-1366dd982c37"
+      }
+    },
+    {
+      "http_id": 28,
+      "node": "f1d7b509-a869-4aac-9975-62fc359f4e4a",
+      "name": "at-0028.db",
+      "sha": "49EA8935666FE71D265C18D33C4C150388A1B63FE51C8F8EE273738B418D4ADD",
+      "request": {
+        "instruction": null,
+        "direction": null,
+        "relaxed_rule_ids": [],
+        "preview": true,
+        "settings": null,
+        "request_id": "12bc1a4c-b2b7-4316-905a-d718701a4ca1"
+      }
+    },
+    {
+      "http_id": 34,
+      "node": "481d6c08-e42c-4636-8fae-19f1d8df4628",
+      "name": "at-0034.db",
+      "sha": "6ACEB7BD1B960CF740060F74A26A682A047B12E2CFF99B8CE321D0B4690C154B",
+      "request": {
+        "instruction": null,
+        "direction": null,
+        "relaxed_rule_ids": [],
+        "preview": true,
+        "settings": null,
+        "request_id": "006271b3-b83e-417f-b43a-85b63f67744c"
+      }
+    },
+    {
+      "http_id": 40,
+      "node": "784ed195-ddea-467f-a7a5-f7bb2fcd62fa",
+      "name": "at-0040.db",
+      "sha": "7385886ACF56EB8287EF4F9137D572CD9726259C8A6F113127FC5F17C2773986",
+      "request": {
+        "instruction": null,
+        "direction": null,
+        "relaxed_rule_ids": [],
+        "preview": true,
+        "settings": null,
+        "request_id": "2983627c-4a58-4dfd-b5e4-a980bf3cff29"
+      }
+    },
+    {
+      "http_id": 46,
+      "node": "fa76bee2-865e-408d-afde-76b7f064d3b1",
+      "name": "at-0046.db",
+      "sha": "DCBCA60D3E30FF4EC54C4EAD6C618AFD61C2A0F14AABDD27B1B049CD69C2F522",
+      "request": {
+        "instruction": null,
+        "direction": null,
+        "relaxed_rule_ids": [],
+        "preview": true,
+        "settings": null,
+        "request_id": "a6b1727c-fe07-4deb-b59e-87e38301bcc7"
+      }
+    },
+    {
+      "http_id": 52,
+      "node": "ec280aac-442d-49d1-9877-2ece2c7bece7",
+      "name": "at-0052.db",
+      "sha": "15F7EDE1C8BA81153823965EE437E20965CA4CBA606186C72C07C17AABEE4BF0",
+      "request": {
+        "instruction": null,
+        "direction": null,
+        "relaxed_rule_ids": [],
+        "preview": true,
+        "settings": null,
+        "request_id": "2f0a81a4-bd63-4b2e-907a-7b00746bb26c"
+      }
+    }
+  ],
+  "static_assets_count": 47,
+  "static_sha_match": true,
+  "matching_runtime": [
+    {
+      "rel": "e2e/lib/harness.cjs",
+      "sha": "418415FF2A75E7B778BE4409CC63C076D5E0C615065243DAF62D9B8819073AEE"
+    },
+    {
+      "rel": "e2e/specs/author-journey.cjs",
+      "sha": "7BDC2E03AE58C6E1EE4C16B56870305214CB0E9F63BB3E69C95F07CFB78B48CC"
+    },
+    {
+      "rel": "backend/uv.lock",
+      "sha": "8474AD5F5D0AA0DEB667A1345E31F3388D6D88D43D5F5FE1178D1EDE26DEE3FC"
+    },
+    {
+      "rel": "backend/pyproject.toml",
+      "sha": "872D5C3C1DAB828385E50FEF80EF8981B6B1FCB5BD4362CB46DEA88BA6885F5C"
+    }
+  ],
+  "offline": true,
+  "real_settings_untouched": true
+}

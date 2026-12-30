@@ -44,6 +44,8 @@ def generate_once(
     provider_factory: Callable[[object], object] = build_provider,
     run_id: str | None = None,
     step_id: str | None = None,
+    safe_error_detail: bool = False,
+    before_provider_call: Callable[[], None] | None = None,
 ) -> GeneratedContent:
     """按显式提示词生成一次正文；返回净化后的文本与调用元信息。
 
@@ -61,8 +63,13 @@ def generate_once(
     def call(max_tokens: int, note: str = ""):
         from app.llm.continuation_limits import prepare_input
         actual_user = prepare_input(settings, endpoint, system, user, note, max_tokens)
+        validate = getattr(user, "validate_for_send", None) if isinstance(user, PreparedPrompt) else None
+        if validate is not None:
+            validate()
         provider = provider_factory(settings)
         try:
+            if before_provider_call is not None:
+                before_provider_call()
             service = LLMService(
                 provider=provider,
                 session=session,
@@ -72,6 +79,7 @@ def generate_once(
                 deadline=deadline,
                 run_id=run_id,
                 step_id=step_id,
+                **({"safe_error_detail":True} if safe_error_detail else {}),
             )
             if on_delta is not None:
                 return service.generate_text_stream(
@@ -90,6 +98,15 @@ def generate_once(
                 temperature=temperature,
                 thinking=settings.content_thinking,
             )
+        except AppError as exc:
+            if not safe_error_detail:
+                raise
+            # Keep cancellation, retryability and code intact without carrying
+            # arbitrary provider error text or response excerpts into the UI.
+            message={"AI_CANCELLED":"生成已取消","LLM_TRUNCATED":"模型输出被截断",
+                     "LLM_AUTH_ERROR":"模型鉴权失败","LLM_RATE_LIMITED":"模型请求过于频繁"}.get(
+                         exc.code,"模型调用未完成")
+            raise AppError(exc.status_code,exc.code,message,exc.retryable) from None
         finally:
             close = getattr(provider, "close", None)
             if callable(close):

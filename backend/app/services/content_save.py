@@ -214,6 +214,14 @@ def save_content(session: Session, command: ContentSaveCommand) -> ContentSaveRe
         raise
 
 
+def _require_consistent(session, project, node, text, overlay):
+    conflicts = audit_draft(session, project, node, text,
+                            compute_path_to_node(session, project, node), overlay=overlay)
+    if any(item.severity == "error" for item in conflicts):
+        raise AppError(409, "CONTENT_CONFLICTS_UNRESOLVED",
+                       "最终正文仍有未放行的台账冲突，未保存；请修改正文后重试。")
+
+
 def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveResult:
     """保存节点字段与正文，并按既有语义同步台账。
 
@@ -290,25 +298,6 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
         if unapplied_events and patch_action == "discard":
             patch = None
             provided_hash = None
-        if patch is not None and sync_mode == "gate":
-            project = _project_or_404(session, node.project_id)
-            active_path = compute_path_to_node(session, project, node)
-            overlay = build_overlay(session, project, patch, node_id=node.id)
-            conflicts = audit_draft(
-                session,
-                project,
-                node,
-                final_content,
-                active_path,
-                overlay=overlay,
-            )
-            if conflicts:
-                raise AppError(
-                    409,
-                    "CONTENT_CONFLICTS_UNRESOLVED",
-                    "最终正文仍有未放行的台账冲突，未保存；请修改正文后重试。",
-                )
-
     content_changed = "content" in data and data["content"] != node.content
 
     if sync_mode == "gate":
@@ -322,6 +311,9 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
                 False,
             )
         use_committed_marker = patch is None and not content_changed
+        if content_changed or patch is not None:
+            overlay = build_overlay(session, project, patch, node_id=node.id) if patch else None
+            _require_consistent(session, project, node, final_content, overlay)
         context = ledger_sync.build_extraction_context(
             session,
             project,
@@ -380,6 +372,9 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
             session, project, node, context, patch=patch, use_committed_marker=use_committed_marker,
             include_confirmed_history=not content_changed,
         )
+        # Recheck after extraction under the same lock as the write.
+        if content_changed or patch is not None:
+            _require_consistent(session, project, node, final_content, current_context.overlay)
         # 关联 ID 是事务完整性约束，不能因证据过滤或补丁过滤跳过。
         ledger.validate_extraction_scope(session, project, node, outcome.parsed,
                                          source="confirmed_text")
@@ -473,10 +468,8 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
                 raise AppError(409, "LEDGER_SYNC_PENDING",
                                "该正文的台账尚未同步完成，请先完成或重试同步后再提交新补丁", True)
         overlay = build_overlay(session, project, patch, node_id=node.id)
-        if audit_draft(session, project, node, data.get("content", node.content),
-                       compute_path_to_node(session, project, node), overlay=overlay):
-            raise AppError(409, "CONTENT_CONFLICTS_UNRESOLVED",
-                           "最终正文仍有未放行的台账冲突，未保存；请修改正文后重试。")
+    if patch is not None or (content_changed and command.base_content_hash and idempotency_key):
+        _require_consistent(session, project, node, data.get("content", node.content), overlay)
     revision = None
     if content_changed:
         ledger_sync.cancel_open_jobs(session, node.id)

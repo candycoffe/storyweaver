@@ -1,0 +1,45 @@
+{
+  "totals": {
+    "before": {
+      "total": 93,
+      "stable": 93,
+      "HTTP200": 93,
+      "writing_exact": 29,
+      "writing_denominator": 66,
+      "review_literal": 1,
+      "review_denominator": 7,
+      "forbidden_case_denominator": 14,
+      "forbidden_case_observed": 12
+    },
+    "off": {
+      "total": 93,
+      "stable": 93,
+      "HTTP200": 93,
+      "writing_exact": 29,
+      "writing_denominator": 66,
+      "review_literal": 1,
+      "review_denominator": 7,
+      "forbidden_case_denominator": 14,
+      "forbidden_case_observed": 12
+    },
+    "on": {
+      "total": 93,
+      "stable": 93,
+      "HTTP200": 93,
+      "writing_exact": 57,
+      "writing_denominator": 66,
+      "review_literal": 7,
+      "review_denominator": 7,
+      "forbidden_case_denominator": 14,
+      "forbidden_case_observed": 0
+    }
+  },
+  "qualification_counts": {
+    "documented tight-budget partial; exact both-fragment serialization exceeds entire removable budget": 4,
+    "exact original spans delivered": 57,
+    "later explicit release carries both subject/destination and revoked oath; old quote omitted": 3,
+    "not writing-positive": 27,
+    "valid summary conveys old oath, but original quote remains absent": 2
+  },
+  "unresolved": []
+}

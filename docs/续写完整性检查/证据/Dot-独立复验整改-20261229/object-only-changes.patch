@@ -1,0 +1,196 @@
+diff --git "a/D:\\\346\225\205\344\272\213\347\274\226\347\273\207\346\234\272\\backend\\app\\llm\\continuation_checks.py" "b/D:\\\346\225\205\344\272\213\347\274\226\347\273\207\346\234\272\\.git\\dot-takeover\\completeness-20261229-independent-fix01\\evidence\\object-only-continuation-checks.py"
+index 8c10d49..4107bed 100644
+--- "a/D:\\\346\225\205\344\272\213\347\274\226\347\273\207\346\234\272\\backend\\app\\llm\\continuation_checks.py"
++++ "b/D:\\\346\225\205\344\272\213\347\274\226\347\273\207\346\234\272\\.git\\dot-takeover\\completeness-20261229-independent-fix01\\evidence\\object-only-continuation-checks.py"
+@@ -6,6 +6,7 @@ to verified changes. No database, global cache, provider, or persisted index.
+ """
+ from __future__ import annotations
+ 
++from bisect import bisect_right
+ from collections import Counter, defaultdict
+ from dataclasses import dataclass, field, replace
+ import re
+@@ -44,6 +45,32 @@ _NOT_DONE = re.compile(r"(?:并不曾|还没(?:有)?|没有|尚未|并未|不能
+ # Restrict this longer scope to explicit 把/将 constructions in one clause.
+ _NEGATED_OBJECT = re.compile(r"(?:并不曾|还没(?:有)?|没有|尚未|并未|未曾|不曾|从未|未能|不能|不会|不肯|不愿|没)(?:曾经?|亲自|亲手)?[把将][^，、：；。！？!?;\n]{1,48}$")
+ _OBJECT_CHANGES = frozenset(("handover","restore","broken","repair"))
++# Dialogues and unexecuted instructions are evidence of speech/intent, not of
++# an object changing hands or condition. Scope them to an action, not to every
++# other statement in the same sentence.
++_QUOTE_CLOSE = {"“":"”", "‘":"’", "「":"」", "『":"』", "《":"》", "〈":"〉", '"':'"', "'":"'"}
++_QUOTE_MARK = re.compile("[" + re.escape("".join(set(_QUOTE_CLOSE)|set(_QUOTE_CLOSE.values()))) + "]")
++_CLAUSE_END = re.compile(r"[，,:：]")
++_OBJECT_DIRECTIVE = re.compile(
++    r"嘱咐|叮嘱|嘱托|吩咐|命令|要求|指示|叮咛|交代|劝告|劝说|建议|提议|请求|拜托|提醒|催促|"
++    r"告诉|转述|谈到|提到|讨论|商量|问(?:过|道)?|说道|说过|曾说|说要|说是|说|"
++    r"让|叫(?![做作名])|希望|想要|误以为|以为|自认|将要|原本要|务必|必须|应当|应该|最好|不要|别把|请把|请将")
++_SPEECH_FINISHED = re.compile(r"(?:说|讲|谈|问|答)(?:完|罢|毕)(?:后|便|就|随即|接着|而后)?")
++_NARRATED_CONFIRM = re.compile(
++    r"果然|照办|照做|确实|真的|亲手|亲自|终于|^[\u3400-\u9fff·]{1,8}?(?:当晚|次日|翌日|当天|随即|随后|这才|便|就)")
++_OBJECT_QUESTION = re.compile(r"[吧吗么呢？?][。！？!?；;，,:：\s]*$")
++_CORRECTION = re.compile(r"其实|实际上|事实上|根本|压根|原来|并未|从未")
++_DENIAL_FORM = r"(?:根本|一直|始终|压根|真正|真的|实际|曾经|亲自){0,3}(?:没有|还没(?:有)?|尚未|并未|未曾|不曾|从未|没)(?:真正|真的|实际|曾经|亲自)?"
++_DENIED_OBJECT_CHANGE = {
++    k: re.compile(_DENIAL_FORM + v + r"(?:了|过)?(?:[。！？!?；;，,\s]|$)")
++    for k,v in {
++        "handover":r"(?:交(?:出去|出|付)?|转交|送出|寄放|寄存|托付)",
++        "restore":r"(?:归还|交还|取回|拿回|领回|还)",
++        "broken":r"(?:损坏|毁坏|打碎|摔坏|摔碎|坏)",
++        "repair":r"(?:修好|修复|修妥|修理完)",
++    }.items()
++}
++
+ _RETURN = re.compile(r"返乡|回乡|回老家|回故乡|回乡下|归乡|故地重游|重返故里|回到(?:了)?(?:家乡|故乡|老家)|返回(?:家乡|故乡|老家)|踏上归途|回到(?:了)?故里")
+ _MEET = re.compile(r"重逢|重聚|再见面|再次.{0,3}见面|久别.{0,4}相见|重又相见|再次相逢|重新相聚")
+ _OBJECT = re.compile(r"取出|掏出|拿出|使用|随身|佩戴|握着|提起|拿起|摸到|触碰|启动|戴上|打开|转动|走时|取下|持有|握住|点亮|走得|望着|查看|带着|举起|背起|带上")
+@@ -99,11 +126,120 @@ def _uncertain(text, kinds):
+                (k in _OBJECT_CHANGES and _NEGATED_OBJECT.search(text[:m.start()]))
+                for k in kinds for m in _TEST[k].finditer(text))
+ 
++def _speech_ranges(source):
++    """Outer quotation spans, including speech spanning multiple sentences.
++
++    A clipped passage may start inside a quotation; a matching closing mark
++    without its opener makes that prefix unverified, not a completed action.
++    """
++    stack=[];spans=[];start=0
++    for m in _QUOTE_MARK.finditer(source):
++        c=m.group()
++        if c=="'" and 0<m.start()<len(source)-1 and all(
++                x.isascii() and x.isalnum() for x in (source[m.start()-1],source[m.end()])):
++            continue
++        if stack and c==stack[-1]:
++            stack.pop()
++            if not stack:spans.append((start,m.end()))
++        elif c in _QUOTE_CLOSE:
++            if not stack:start=m.start()
++            stack.append(_QUOTE_CLOSE[c])
++        elif not stack:
++            spans.append((spans[-1][1] if spans else 0,m.end()))
++    if stack:spans.append((start,len(source)))
++    return tuple(spans)
++
++
++def _inside_speech(spans, position):
++    i=bisect_right(spans,(position,float("inf")))-1
++    return i>=0 and spans[i][0]<=position<spans[i][1]
++
++
++def _same_act_correction(text, start, kind, quotes, actor):
++    for m in _DENIED_OBJECT_CHANGE[kind].finditer(text):
++        prefix=text[:m.start()]
++        if (_inside_speech(quotes,start+m.start()) or not _CORRECTION.search(prefix+m.group()) or
++            _HYP.search(prefix) or _OBJECT_DIRECTIVE.search(_SPEECH_FINISHED.sub("",prefix))):
++            continue
++        # An unqualified adjacent denial can refer back to the same actor.
++        # A different stated person cannot retract this person's earlier act.
++        remainder=re.sub(r"其实|实际上|事实上|根本|压根|原来|但(?:是)?|可是|然而|却|后来|一直|始终|当时|此前|自己|他|她|它|[，,:：\s]", "", prefix)
++        if not remainder or (actor and actor in prefix):
++            return True
++    return False
++
++
++def _retracted(source, stop, kind, quotes, actor):
++    # Only an explicit, immediately adjacent correction of the same unqualified
++    # act can invalidate the preceding assertion. Other named actors, dialogue
++    # claims, and later non-returns cannot cancel the already narrated handover.
++    raw=source[stop:stop+96];tail=raw.lstrip("。！？!?；;，,：: \n")
++    next_clause=re.split(r"[。！？!?；;，,\n]",tail,1)[0]
++    return _same_act_correction(next_clause,stop+len(raw)-len(tail),kind,quotes,actor)
++
++
++def _asserted_objects(source,a,b,kinds,quotes,uncertain):
++    """Return exact, locally asserted object-state spans.
++
++    Retain the original whole sentence for ordinary unambiguous assertions.
++    In a mixed sentence use only the enacted clause so a different command
++    or negated object's name cannot bind to the enacted verb.
++    """
++    wanted=kinds&_OBJECT_CHANGES
++    if not wanted:return ()
++    boundaries=[a]
++    boundaries.extend(m.end() for m in _CLAUSE_END.finditer(source,a,b)
++                      if not _inside_speech(quotes,m.start()))
++    boundaries.append(b)
++    rows=[];seen=0;accepted=0;prior=""
++    for start,end in zip(boundaries,boundaries[1:]):
++        text=source[start:end];valid=set()
++        actor=_actor_before_transfer(text)
++        pending=bool(_OBJECT_DIRECTIVE.search(_SPEECH_FINISHED.sub("",prior))) and not any(
++            _TEST[k].search(prior) for k in _OBJECT_CHANGES)
++        for kind in wanted:
++            for m in _TEST[kind].finditer(text):
++                seen+=1
++                prefix=text[:m.start()]
++                suffix=text[m.end():]
++                if (_inside_speech(quotes,start+m.start()) or
++                    _HYP.search(prefix) or _NOT_DONE.search(prefix) or _NEGATED_OBJECT.search(prefix) or
++                    _OBJECT_DIRECTIVE.search(_SPEECH_FINISHED.sub("",prefix)) or
++                    (pending and not _NARRATED_CONFIRM.search(prefix)) or
++                    _OBJECT_QUESTION.search(suffix) or
++                    _same_act_correction(suffix,start+m.end(),kind,quotes,actor) or
++                    _retracted(source,end,kind,quotes,actor)):
++                    continue
++                accepted+=1;valid.add(kind)
++        if valid:rows.append((start,end,frozenset(valid)))
++        prior=text
++    if rows and accepted==seen and not uncertain:
++        active=frozenset(k for _,_,ks in rows for k in ks)
++        if len(rows)==1 or len(active)==1:
++            # Preserve a complete original statement such as a confirmed
++            # repair followed by its corroborating state in the next clause.
++            return ((a,b,active),)
++    return tuple(rows)
++
++
+ def _mark_ranges(source,classification):
+     # Fast path on long neutral chapters. Otherwise locate complete sentence
+     # boundaries once; do not run a separate backwards search per action.
+     if not _MARKER.search(source):return ()
+     ranges=[];start=0;last={}
++    quotes=_speech_ranges(source) if _QUOTE_MARK.search(source) else ()
++    def add_row(a,b,kinds,uncertain):
++        if not kinds:return
++        text=source[a:b]
++        row=(a,b,kinds,uncertain)
++        # Same wording inside and outside dialogue is not the same state.
++        # Preserve first and last equal classified spans per chapter.
++        key=(text,kinds,uncertain)
++        if key in last:
++            ix=last[key]
++            if ix is None:last[key]=len(ranges);ranges.append(row)
++            else:ranges[ix]=row
++        else:last[key]=None;ranges.append(row)
+     def scan(a,b):
+         if b<=a:return
+         text=source[a:b]
+@@ -121,16 +257,19 @@ def _mark_ranges(source,classification):
+             kinds=frozenset(k for k,rx in _TEST.items() if rx.search(text)) if _MARKER.search(text) else frozenset()
+             info=(kinds,bool(kinds) and _uncertain(text,kinds))
+             if len(classification)<4096:classification[text]=info
+-        if not info[0]:return
+-        row=(a,b,*info)
+-        # Equal wording in one chapter need not create hundreds of identical
+-        # candidates. Keep FIRST and LAST coordinates and don't collapse a
+-        # later independent change, a different wording or another source.
+-        if text in last:
+-            ix=last[text]
+-            if ix is None:last[text]=len(ranges);ranges.append(row)
+-            else:ranges[ix]=row
+-        else:last[text]=None;ranges.append(row)
++        kinds,uncertain=info
++        if not kinds:return
++        if not kinds&_OBJECT_CHANGES:
++            add_row(a,b,kinds,uncertain)
++            return
++        actual=_asserted_objects(source,a,b,kinds,quotes,uncertain)
++        other=kinds-_OBJECT_CHANGES
++        if len(actual)==1 and actual[0][:2]==(a,b) and not uncertain:
++            add_row(a,b,other|actual[0][2],False)
++            return
++        add_row(a,b,other,uncertain)
++        for x,y,verified in actual:
++            add_row(x,y,verified,False)
+     for boundary in _BOUND.finditer(source):
+         scan(start,boundary.end());start=boundary.end()
+     scan(start,len(source))

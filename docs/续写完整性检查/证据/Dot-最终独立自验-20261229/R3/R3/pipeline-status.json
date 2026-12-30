@@ -1,0 +1,62 @@
+[
+  {
+    "name": "public",
+    "start": "2026-12-29T22:16:39.3688030+09:00",
+    "finished": "2026-12-29T22:17:19.7217241+09:00",
+    "elapsed_seconds": 40.3530197,
+    "exit": 0,
+    "cwd": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\actual\\backend",
+    "script": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\run-r3-public.ps1",
+    "log": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\runner-public.log"
+  },
+  {
+    "name": "perf",
+    "start": "2026-12-29T22:17:19.7486470+09:00",
+    "finished": "2026-12-29T22:19:28.7495115+09:00",
+    "elapsed_seconds": 129.0009702,
+    "exit": 0,
+    "cwd": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\actual\\backend",
+    "script": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\run-r3-perf.ps1",
+    "log": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\runner-perf.log"
+  },
+  {
+    "name": "broad",
+    "start": "2026-12-29T22:19:28.7555527+09:00",
+    "finished": "2026-12-29T22:26:47.2739301+09:00",
+    "elapsed_seconds": 438.5184583,
+    "exit": 0,
+    "cwd": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\actual\\backend",
+    "script": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\run-r3-broad.ps1",
+    "log": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\runner-broad.log"
+  },
+  {
+    "name": "journey",
+    "start": "2026-12-29T22:26:47.2781952+09:00",
+    "finished": "2026-12-29T22:27:28.6064203+09:00",
+    "elapsed_seconds": 41.3283031,
+    "exit": 0,
+    "cwd": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\completeness-20261229\\actual",
+    "script": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\run-r3-journey.ps1",
+    "log": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\runner-journey.log"
+  },
+  {
+    "name": "ui",
+    "start": "2026-12-29T22:27:28.6104116+09:00",
+    "finished": "2026-12-29T22:37:46.6773604+09:00",
+    "elapsed_seconds": 618.0670431,
+    "exit": 0,
+    "cwd": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\actual",
+    "script": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\run-r3-ui.ps1",
+    "log": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\runner-ui.log"
+  },
+  {
+    "name": "label",
+    "start": "2026-12-29T22:37:46.6860598+09:00",
+    "finished": "2026-12-29T22:38:12.7116243+09:00",
+    "elapsed_seconds": 26.0256212,
+    "exit": 0,
+    "cwd": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\actual",
+    "script": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\run-r3-label.ps1",
+    "log": "C:\\Users\\22284\\AppData\\Local\\Temp\\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\\runner-label.log"
+  }
+]

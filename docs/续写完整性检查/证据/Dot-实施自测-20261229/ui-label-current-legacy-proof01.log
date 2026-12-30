@@ -1,0 +1,35 @@
+CASE=current-legacy STRATEGY=legacy CHECKS=false START=2026-12-29T19:56:15.8979028+09:00
+ORIGINAL SCRIPT: node e2e/run-all.cjs content-policy-preview SHA=8826B1FDA7608E3AB79AA4F1AE17146CA244104AC37B0B7318EEBAAB431370FD
+准备跑 1 个 spec：content-policy-preview.cjs
+
+
+============================================================
+content-policy-preview
+============================================================
+PASS  生成出预览
+PASS  清单里有前几章全文
+PASS  排除后提示下次生效
+PASS  请求带上 author_excludes :: {"instruction":null,"direction":null,"relaxed_rule_ids":[],"settings":null,"author_excludes":["adjacent_chapters"],"preview":true,"request_id":"b5bc570e-7ff6-403a-aa45-1cdf291985cc"}
+PASS  起草走的是流式端点 :: http://127.0.0.1:64079/api/v1/nodes/8fbb97e4-e1fb-43c7-ad9a-af5e079814f9/content:generate:stream
+PASS  新清单里标成作者排除
+PASS  非预期 console 错误为 0
+PASS  失败请求为 0
+
+[content-policy-preview] 用时 4s
+
+8/8 通过
+
+[content-policy-preview] 通过，用时 5s
+
+============================================================
+全部 1 个 spec 通过
+ORIGINAL EXIT=0
+EXACT-FIXTURE LABEL WITNESS: node D:\故事编织机\.git\dot-takeover\completeness-20261229\evidence\ui-label-witness.cjs
+PASS  同一旧夹具真实SSE与DOM匹配本策略标签 :: {"strategy":"legacy","expected":"legacy","manifestLabel":"前 3 章全文","dom":"P2\n前 3 章全文\n前文\n来源为空\n0 字 · 约 0 tk\n排除","originalLegacyLocatorCount":1}
+PASS  不依赖标签查找时原流程排除语义仍完整
+PASS  无意外请求/浏览器错误
+
+[content-policy-label-witness] 用时 4s
+
+3/3 通过
+WITNESS EXIT=0 END=2026-12-29T19:56:25.6653347+09:00

@@ -30,7 +30,8 @@ from app.models import (
     LLMCall,
     Project,
 )
-from app.schemas import GenerationMeta
+from app.llm.base import LLMResult
+from app.llm.providers import FakeProvider
 
 
 def _create_project(client: TestClient) -> str:
@@ -1117,22 +1118,13 @@ def test_token_budget_stops_before_another_provider_request(
         current.max_tokens = 100
         session.commit()
 
-    def oversized_generation(**_kwargs: Any):
-        from app.services.content_generation import GeneratedContent
+    writes = []
+    def oversized_generation(self, **kwargs: Any):
+        writes.append(kwargs)
+        return LLMResult(text="超预算草稿。", model=self.model, prompt_tokens=200,
+                         completion_tokens=0, finish_reason="stop")
 
-        return GeneratedContent(
-            text="超预算草稿。",
-            meta=GenerationMeta(
-                model="oversized",
-                prompt_tokens=200,
-                completion_tokens=0,
-            ),
-        )
-
-    monkeypatch.setattr(
-        "app.agent.tools.content_generation.generate_once",
-        oversized_generation,
-    )
+    monkeypatch.setattr(FakeProvider, "generate_text", oversized_generation)
     provider = _scripted(
         [
             {
@@ -1157,6 +1149,7 @@ def test_token_budget_stops_before_another_provider_request(
         )
         assert result.run.status == "partial"
         assert result.run.error_code == "AGENT_TOKEN_BUDGET"
+        assert len(writes) == 1
         # 预算计数覆盖外层决策和正文生成两类 provider 请求。
         assert result.run.provider_calls == 3
         assert len(provider.calls) == 2

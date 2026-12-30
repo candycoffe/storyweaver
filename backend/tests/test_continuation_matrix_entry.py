@@ -157,7 +157,13 @@ def test_i01_ordinary_sse_agent_and_gate_rewrite(client,db_session,session_facto
     result=ordinary(client,target,payload)
     assert len(calls)==2 and failures["left"]==0
     assert_scope(calls)
-    assert "补一个看向远处的动作" in calls[1][2]
+    from app.services.continuation_flow import enabled
+    if enabled():
+        assert "补一个看向远处的动作" not in calls[1][2]
+        assert "女孩站定" in calls[1][2]
+        assert result["quality"]["lint_rounds"] == 1
+    else:
+        assert "补一个看向远处的动作" in calls[1][2]
     assert material_ranges(result["context_manifest"],root,near,excluded,sibling,future)==expected
     assert result["node"]["content"] in ("",None)
     assert db_session.get(Node,target,populate_existing=True).content in ("",None)

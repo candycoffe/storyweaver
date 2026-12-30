@@ -1,0 +1,50 @@
+[
+  {
+    "mode": "off",
+    "suite": "completeness-public",
+    "replay": 2,
+    "exit": 0
+  },
+  {
+    "mode": "off",
+    "suite": "completeness-public-supplement",
+    "replay": 2,
+    "exit": 0
+  },
+  {
+    "mode": "off",
+    "suite": "completeness-timeline",
+    "replay": 2,
+    "exit": 0
+  },
+  {
+    "mode": "off",
+    "suite": "C03-conditions",
+    "replay": 1,
+    "exit": 0
+  },
+  {
+    "mode": "on",
+    "suite": "completeness-public",
+    "replay": 2,
+    "exit": 0
+  },
+  {
+    "mode": "on",
+    "suite": "completeness-public-supplement",
+    "replay": 2,
+    "exit": 0
+  },
+  {
+    "mode": "on",
+    "suite": "completeness-timeline",
+    "replay": 2,
+    "exit": 0
+  },
+  {
+    "mode": "on",
+    "suite": "C03-conditions",
+    "replay": 1,
+    "exit": 0
+  }
+]

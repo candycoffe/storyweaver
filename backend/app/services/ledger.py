@@ -410,8 +410,11 @@ def collect_valid(session, project_id, path, current_node_id, *, include_off_pat
         if kind=="event":
             if data.get("planted_node") and data["planted_node"] not in indexes:
                 continue
-            # Legacy raw recovered rows are reconstructed as planted before payoff.
-            if data.get("state")=="recovered" and data.get("recovered_node") not in indexes:
+            # A known same-project recovery on another branch can reconstruct
+            # the pre-payoff state. Missing/unverified recovery provenance is
+            # not proof of an open event and must never restore reveal authority.
+            recovery=data.get("recovered_node")
+            if data.get("state")=="recovered" and recovery in all_nodes and recovery not in indexes:
                 data={**data,"state":"planted","recovered_node":None}
             if data.get("state")=="recovered" and not include_recovered:
                 continue

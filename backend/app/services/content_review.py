@@ -19,7 +19,7 @@ from app.llm.style_contract import (
 from app.models import Node, Project
 from app.services.review_state import ReviewState, load_review_state
 from app.services.consistency_audit import Conflict, audit_draft
-from app.services.ledger_patch import LedgerOverlay
+from app.services.ledger_patch import LedgerOverlay, patch_hash
 from app.services.semantic_audit import run_semantic_audit
 
 
@@ -70,6 +70,12 @@ def check_once(
     return ContentCheck(audit=audit, conflicts=conflicts)
 
 
+class _ScopedReviewService(LLMService):
+    """Provider exception strings may echo a prompt; never persist them."""
+    def _log(self, *, error_message=None, **kwargs):
+        super()._log(error_message="语义审核调用未完成。" if error_message else None, **kwargs)
+
+
 def review_once(
     *,
     session: Session,
@@ -84,15 +90,23 @@ def review_once(
     reuse_success: bool = False,
     overlay: LedgerOverlay | None = None,
     state: ReviewState | None = None,
+    checks_context=None,
+    draft_check=None,
+    checks_enabled: bool = False,
+    before_provider_call: Callable[[], None] | None = None,
 ) -> ContentReview:
     """发起至多一次语义评审 provider 请求；模型错误降级为可读报告。"""
 
-    state = state or load_review_state(session, project, node, overlay)
-    active_path = list(state.path)
+    enhanced = checks_enabled and mode == "generate"
+    # The scoped reviewer uses only the shared authorised snapshot. Deterministic
+    # checks still use the complete local state in their original entry point.
+    if not enhanced:
+        state = state or load_review_state(session, project, node, overlay)
+        active_path = list(state.path)
     settings = get_settings()
     provider = provider_factory(settings)
     try:
-        service = LLMService(
+        service = (_ScopedReviewService if enhanced else LLMService)(
             provider=provider,
             session=session,
             project_id=project.id,
@@ -101,19 +115,26 @@ def review_once(
             run_id=run_id,
             step_id=step_id,
         )
-        review = run_semantic_audit(
-            service=service,
-            project=project,
-            node=node,
-            text=text,
-            facts=list(state.facts),
-            relations=list(state.relations),
-            events=list(state.open_events),
-            mode=mode,
-            active_path=active_path,
-            reuse_success=reuse_success,
-            overlay_hash=state.overlay_hash,
-        )
+        if enhanced:
+            from app.services.continuation_semantic import audited
+            review = audited(service, project, node, text, checks_context, draft_check,
+                             reuse_success, state.overlay_hash if state is not None else patch_hash(overlay.patch) if overlay else None,
+                             before_provider_call=before_provider_call)
+        else:
+            review = run_semantic_audit(
+                service=service,
+                project=project,
+                node=node,
+                text=text,
+                facts=list(state.facts),
+                relations=list(state.relations),
+                events=list(state.open_events),
+                mode=mode,
+                active_path=active_path,
+                reuse_success=reuse_success,
+                overlay_hash=state.overlay_hash,
+                visibility=getattr(checks_context, "visibility", None),
+            )
     finally:
         close = getattr(provider, "close", None)
         if callable(close):

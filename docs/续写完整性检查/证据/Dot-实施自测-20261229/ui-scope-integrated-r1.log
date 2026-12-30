@@ -1,0 +1,83 @@
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2461 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                    0.69 kB │ gzip:   0.38 kB
+dist/assets/tree-page-DLioOiRN.css                15.41 kB │ gzip:   2.56 kB
+dist/assets/index-D0F8P1vB.css                   105.21 kB │ gzip:  17.83 kB
+dist/assets/word-count-Bhn7DHYN.js                 0.13 kB │ gzip:   0.13 kB
+dist/assets/storyline-qIjzxcvl.js                  0.19 kB │ gzip:   0.17 kB
+dist/assets/lock-sEMP_i3s.js                       0.23 kB │ gzip:   0.21 kB
+dist/assets/circle-check-CMdRfKi2.js               0.23 kB │ gzip:   0.20 kB
+dist/assets/upload-7NOu6MfD.js                     0.25 kB │ gzip:   0.21 kB
+dist/assets/archive-OCuOOsLn.js                    0.28 kB │ gzip:   0.22 kB
+dist/assets/scissors-ogdxK2v4.js                   0.33 kB │ gzip:   0.23 kB
+dist/assets/shield-check-DlLRn375.js               0.34 kB │ gzip:   0.26 kB
+dist/assets/trash-BedO-MzV.js                      0.37 kB │ gzip:   0.24 kB
+dist/assets/story-bible-DAf0iO-U.js                0.38 kB │ gzip:   0.32 kB
+dist/assets/grip-vertical-O32nT3rv.js              0.39 kB │ gzip:   0.21 kB
+dist/assets/not-found-page-SKHmfGt8.js             0.57 kB │ gzip:   0.40 kB
+dist/assets/help-button-Cqg4_Hik.js                0.64 kB │ gzip:   0.42 kB
+dist/assets/project-status-rthqmGcg.js             0.69 kB │ gzip:   0.47 kB
+dist/assets/page-header-BSI0MaRl.js                0.71 kB │ gzip:   0.37 kB
+dist/assets/work-type-p72ePEkI.js                  0.82 kB │ gzip:   0.61 kB
+dist/assets/writing-resume-BHmJ7Ehw.js             1.25 kB │ gzip:   0.54 kB
+dist/assets/toast-Dkc1_ubJ.js                      1.33 kB │ gzip:   0.67 kB
+dist/assets/callout-D9vePd3G.js                    2.12 kB │ gzip:   0.96 kB
+dist/assets/ledger-sync-C-aJx0Ze.js                2.29 kB │ gzip:   1.01 kB
+dist/assets/errors-BSLw-saE.js                     2.42 kB │ gzip:   1.26 kB
+dist/assets/text-diff-view-oX-FLN0k.js             3.99 kB │ gzip:   1.84 kB
+dist/assets/generation-brief-dialog-CwKzxq7x.js    4.15 kB │ gzip:   1.84 kB
+dist/assets/preset-chips-D5oCaRrk.js               4.76 kB │ gzip:   1.95 kB
+dist/assets/login-page-BLxgjwBw.js                 4.82 kB │ gzip:   1.88 kB
+dist/assets/settings-DjeY9GLw.js                   6.17 kB │ gzip:   1.58 kB
+dist/assets/storyline-page-FZ9gEeuq.js             8.50 kB │ gzip:   2.57 kB
+dist/assets/search-page-D3ynhP_w.js               12.12 kB │ gzip:   4.44 kB
+dist/assets/admin-page-BKXKRXp0.js                18.91 kB │ gzip:   4.92 kB
+dist/assets/project-list-page-BSuX8Pxl.js         21.08 kB │ gzip:   7.45 kB
+dist/assets/outline-page-BNfc-EkP.js              21.46 kB │ gzip:   7.97 kB
+dist/assets/ledger-page-KxoepHjh.js               22.75 kB │ gzip:   6.25 kB
+dist/assets/export-page-C-48C7xr.js               22.86 kB │ gzip:   7.41 kB
+dist/assets/bible-page-D5y-UFQr.js                29.76 kB │ gzip:   8.99 kB
+dist/assets/http-DuwWsd9X.js                      34.31 kB │ gzip:  11.24 kB
+dist/assets/manuscript-page-ka6ZRRqh.js           45.15 kB │ gzip:  15.62 kB
+dist/assets/shots-page-DiF_atrU.js                46.40 kB │ gzip:  14.20 kB
+dist/assets/setup-page-DVrdyKst.js                48.40 kB │ gzip:  14.18 kB
+dist/assets/use-node-draft-CUEr2teo.js            68.89 kB │ gzip:  20.39 kB
+dist/assets/schemas-ChWHpLeJ.js                  122.65 kB │ gzip:  37.17 kB
+dist/assets/utils-B7NOrQZ5.js                    134.47 kB │ gzip:  43.98 kB
+dist/assets/tree-page-Du-mYXPR.js                291.57 kB │ gzip:  93.91 kB
+dist/assets/index-B5s2cuR7.js                    340.86 kB │ gzip: 106.08 kB
+
+✓ built in 2.89s
+准备跑 1 个 spec：completeness-review-scope.cjs
+
+
+============================================================
+completeness-review-scope
+============================================================
+PASS  初次打开：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":[],"reason":"included","writer":[{"hash":"6fe6abcd84b72791","chars":588,"marker":true,"method":"generate_text_stream"}]}
+PASS  勾排除但未再生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":[],"status":200,"draftHash":"95492796024b6dbe"}
+PASS  勾排除但未再生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":true,"received":[{"hash":"113ee83a41ebe36b","chars":985,"marker":true,"method":"generate_json"}],"historyPartial":false,"reviewComplete":true}
+PASS  按排除重新生成：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":["adjacent_chapters"],"reason":"excluded_by_author","writer":[{"hash":"c0c591f2a29cceb9","chars":473,"marker":false,"method":"generate_text_stream"}]}
+PASS  已按排除重生：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":["adjacent_chapters"],"status":200,"draftHash":"84462d41f9e81403"}
+PASS  已按排除重生：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":false,"received":[{"hash":"86c965c8f51245ef","chars":820,"marker":false,"method":"generate_json"}],"historyPartial":false,"reviewComplete":true}
+PASS  勾恢复但未再生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":["adjacent_chapters"],"status":200,"draftHash":"199d3933d661aba3"}
+PASS  勾恢复但未再生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":false,"received":[{"hash":"6392243ab2978571","chars":820,"marker":false,"method":"generate_json"}],"historyPartial":false,"reviewComplete":true}
+PASS  恢复后另生成：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":[],"reason":"included","writer":[{"hash":"6fe6abcd84b72791","chars":588,"marker":true,"method":"generate_text_stream"}]}
+PASS  恢复后另生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":[],"status":200,"draftHash":"7359670753939c6d"}
+PASS  恢复后另生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":true,"received":[{"hash":"34ed5e3d348761bf","chars":985,"marker":true,"method":"generate_json"}],"historyPartial":false,"reviewComplete":true}
+PASS  取消预览不覆盖正式稿
+PASS  初次打开：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":[],"reason":"included","writer":[{"hash":"6fe6abcd84b72791","chars":588,"marker":true,"method":"generate_text_stream"}]}
+PASS  重新打开未受已取消状态影响、没有新增保存
+PASS  无意外浏览器错误 :: [[],[]]
+
+[completeness-review-scope] 用时 6s
+
+15/15 通过
+
+[completeness-review-scope] 通过，用时 6s
+
+============================================================
+全部 1 个 spec 通过

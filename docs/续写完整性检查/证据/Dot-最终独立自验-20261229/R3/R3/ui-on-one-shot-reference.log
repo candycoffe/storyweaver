@@ -1,0 +1,23 @@
+准备跑 1 个 spec：one-shot-reference.cjs
+
+
+============================================================
+one-shot-reference
+============================================================
+PASS  同轮开篇候选和正文共用一次参考 :: ["ONE_SHOT_REFERENCE","ONE_SHOT_REFERENCE"]
+PASS  第二章不再携带第一章临时参考 :: ["ONE_SHOT_REFERENCE","ONE_SHOT_REFERENCE",null,null]
+PASS  项目默认不被本次设置覆盖
+PASS  第三章一轮使用取消测试参考
+PASS  放弃本轮后同一空章重新试写不自动复用引用
+PASS  同弹窗明确重生成沿用本轮快照
+PASS  同轮重生成完成后下一轮仍不串参考
+PASS  无浏览器异常
+
+[one-shot-reference] 用时 10s
+
+8/8 通过
+
+[one-shot-reference] 通过，用时 11s
+
+============================================================
+全部 1 个 spec 通过

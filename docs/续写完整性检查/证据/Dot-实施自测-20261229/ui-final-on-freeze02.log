@@ -1,0 +1,577 @@
+BROWSER PHASE=on TAG=freeze02 DEFAULT STRATEGY=candidate CHECKS=true START=2026-12-29T19:52:20.4004302+09:00
+COMMAND: node e2e/run-all.cjs continuation-
+准备跑 2 个 spec：continuation-materials.cjs, continuation-source-kinds.cjs
+
+
+============================================================
+continuation-materials
+============================================================
+PASS  实际SSE请求报告服务端选材策略 :: {"expected":"candidate","actual":"candidate","input_chars":2900}
+PASS  候选真实选材包含远章独立来源 :: {"matches":[{"type":"node","node_id":"5c9acc45-1be4-475b-add0-546f9f6cb1cd","title":"测试第1章","start":0,"end":510,"content_hash":"1a23447f2512e3520ee2d72d380456a57e1fd00b802cd7e1428a911d3c57a41e","revision":"1","summary_id":null,"source_kind":"node","reason":"combined","partial":true}],"adjacentRefs":[{"type":"node","node_id":"c9f99067-21a6-4e5d-a445-5e9e91965332","title":"测试第4章","start":1580,"end":3380,"content_hash":"f372d29279fbf92ea984d9292fdb4fc846388bef08bfd4f38146a40de653905e","revision":"1","summary_id":null,"source_kind":"node","reason":"continuity","partial":true}]}
+PASS  清单显示实际选材策略
+PASS  首次材料指向已确认事实
+PASS  材料显示章节来源 :: P2
+近期原文与节选
+前文
+已截断
+1841 字 · 约 2844 tk
+排除
+
+来源：node_revision
+
+该块因限制被截断，未注入完整内容。
+
+分支：5164ef02f4e305b5
+
+内容 hash：8a8807ea119f…
+
+· 节点「测试第4章」 · 正文第 1581–3380 字（按 Unicode 字符） · 校验 f372d29279fb… · 版本 1 · 作用：承接最近正文
+PASS  未排除材料正文区间可追踪 :: server strategy=candidate, passage range=true
+PASS  排除待下次生效
+PASS  后端重新生成确认作者排除
+PASS  取消未保存正文
+PASS  台账作者纠错成功
+PASS  台账读回新值
+PASS  实际SSE请求报告服务端选材策略 :: {"expected":"candidate","actual":"candidate","input_chars":2900}
+PASS  候选真实选材包含远章独立来源 :: {"matches":[{"type":"node","node_id":"5c9acc45-1be4-475b-add0-546f9f6cb1cd","title":"测试第1章","start":0,"end":510,"content_hash":"1a23447f2512e3520ee2d72d380456a57e1fd00b802cd7e1428a911d3c57a41e","revision":"1","summary_id":null,"source_kind":"node","reason":"combined","partial":true}],"adjacentRefs":[{"type":"node","node_id":"c9f99067-21a6-4e5d-a445-5e9e91965332","title":"测试第4章","start":1580,"end":3380,"content_hash":"f372d29279fbf92ea984d9292fdb4fc846388bef08bfd4f38146a40de653905e","revision":"1","summary_id":null,"source_kind":"node","reason":"continuity","partial":true}]}
+PASS  重新打开后已重新读取同一事实的新版本 :: 内容 hash：42fef9009c04… → 内容 hash：01089fe9370b…
+PASS  新材料不显示过期事实值
+PASS  采纳先写编辑草稿、未提前落库
+PASS  第一次保存接口成功
+SAVE RESPONSE 200 {"chars":245,"hash":"0d437dffe4cc73c82d3b7f40138c5f5e2889c3037c736a0ffc4704d393933fe0"}
+PASS  明确保存后正文变更 :: {"beforeChars":11,"afterChars":245}
+PASS  恢复原稿版本
+PASS  实际SSE请求报告服务端选材策略 :: {"expected":"candidate","actual":"candidate","input_chars":2900}
+PASS  候选真实选材包含远章独立来源 :: {"matches":[{"type":"node","node_id":"5c9acc45-1be4-475b-add0-546f9f6cb1cd","title":"测试第1章","start":0,"end":510,"content_hash":"1a23447f2512e3520ee2d72d380456a57e1fd00b802cd7e1428a911d3c57a41e","revision":"1","summary_id":null,"source_kind":"node","reason":"combined","partial":true}],"adjacentRefs":[{"type":"node","node_id":"c9f99067-21a6-4e5d-a445-5e9e91965332","title":"测试第4章","start":1580,"end":3380,"content_hash":"f372d29279fbf92ea984d9292fdb4fc846388bef08bfd4f38146a40de653905e","revision":"1","summary_id":null,"source_kind":"node","reason":"continuity","partial":true}]}
+PASS  回退后保存接口成功
+SAVE RESPONSE 200 {"chars":245,"hash":"0d437dffe4cc73c82d3b7f40138c5f5e2889c3037c736a0ffc4704d393933fe0"}
+PASS  回退后重新生成并明确保存 :: {"beforeChars":11,"afterChars":245}
+PASS  浏览器无非预期 console error
+PASS  浏览器请求无非预期失败
+
+[continuation-materials] 用时 9s
+
+25/25 通过
+
+[continuation-materials] 通过，用时 10s
+
+============================================================
+continuation-source-kinds
+============================================================
+WIRE_PROOF {"excluded":false,"farGen":"1","farRange":[0,510],"farHash":"1a23447f2512e3520ee2d72d380456a57e1fd00b802cd7e1428a911d3c57a41e","farCopies":1,"inputChars":2901,"inputHash":"7fb30226e4c86ee6f0b5cb7000f1adf8828bd50dfb5256ff7a4f10364235cf55"}
+PASS  真实首稿：近章结尾和远章原句分列，各区间取自正确原稿
+WIRE_PROOF {"excluded":true,"farGen":"1","farRange":[0,517],"farHash":"1a23447f2512e3520ee2d72d380456a57e1fd00b802cd7e1428a911d3c57a41e","farCopies":1,"inputChars":1065,"inputHash":"d92ce75f464464caf8f36867a708fe0cf40435e9b81548c6d175a2e70bdcd0be"}
+PASS  真实再生成：排除近期正文不删除远章原句，也不伪造近期来源
+PASS  取消不改变正文
+
+[continuation-source-kinds] 用时 5s
+
+3/3 通过
+
+[continuation-source-kinds] 通过，用时 6s
+
+============================================================
+全部 2 个 spec 通过
+COMMAND EXIT=0 END=2026-12-29T19:52:36.2123682+09:00
+COMMAND: node e2e/run-all.cjs content-policy-preview
+准备跑 1 个 spec：content-policy-preview.cjs
+
+
+============================================================
+content-policy-preview
+============================================================
+PASS  生成出预览
+
+[content-policy-preview] 崩溃： locator.waitFor: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator('li').filter({ hasText: '前 3 章全文' }).first() to be visible
+
+    at D:\故事编织机\.git\dot-takeover\completeness-20261229\work\e2e\specs\content-policy-preview.cjs:63:21
+    at async runSpec (D:\故事编织机\.git\dot-takeover\completeness-20261229\work\e2e\lib\harness.cjs:383:5) {
+  log: [
+    "  - waiting for locator('li').filter({ hasText: '前 3 章全文' }).first() to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+============================================================
+1/1 个 spec 失败：
+ - content-policy-preview（退出码 1，25s）
+COMMAND EXIT=1 END=2026-12-29T19:53:01.4255119+09:00
+COMMAND: node e2e/run-all.cjs context-policy
+准备跑 1 个 spec：context-policy.cjs
+
+
+============================================================
+context-policy
+============================================================
+PASS  排除按钮变成已排除
+PASS  任务完成
+PASS  清单里标成作者排除
+PASS  接口里相邻章节块被排除
+PASS  排除原因是作者排除 :: excluded_by_author
+PASS  非预期 console 错误为 0
+PASS  失败请求为 0
+
+[context-policy] 用时 7s
+
+7/7 通过
+
+[context-policy] 通过，用时 7s
+
+============================================================
+全部 1 个 spec 通过
+COMMAND EXIT=0 END=2026-12-29T19:53:08.7708767+09:00
+COMMAND: node e2e/run-all.cjs chapter-impact
+准备跑 1 个 spec：chapter-impact.cjs
+
+
+============================================================
+chapter-impact
+============================================================
+PASS  保存冲突保留草稿
+PASS  冲突时显示新版
+PASS  后文线索指向原句
+PASS  修订指令含新旧依据
+PASS  含表情符号的选区只改所选句 :: 夜色很深。🕯她没参加葬礼。明天再来。
+PASS  采纳后没有自动覆盖后文
+PASS  明确确认后才保存
+PASS  预检失败锁住生成
+PASS  重试通过后恢复生成
+PASS  详情按需加载
+PASS  树页保留冲突草稿
+PASS  核对后保存不回退标题
+PASS  没有界面错误
+
+[chapter-impact] 用时 8s
+
+13/13 通过
+
+[chapter-impact] 通过，用时 9s
+
+============================================================
+全部 1 个 spec 通过
+COMMAND EXIT=0 END=2026-12-29T19:53:17.9284677+09:00
+COMMAND: node e2e/run-all.cjs quick-writing
+准备跑 1 个 spec：quick-writing.cjs
+
+
+============================================================
+quick-writing
+============================================================
+PASS  一句灵感直接进入正文试写
+PASS  只生成一个开篇候选
+PASS  已消耗一次性动作
+PASS  无需再次保存，正文已经写入
+PASS  刷新未二次扣费
+PASS  一键续写仅准备一个后继
+PASS  续写不覆盖旧章，也不提前写入新章
+PASS  两章均已保存
+PASS  测试台账事实写入 主线红帆船
+PASS  测试台账事实写入 仅岔路物件
+PASS  已有候选则需人工选择
+PASS  手机无横向溢出
+PASS  分镜预览正式镜头仍为空
+PASS  无需另填表即可生成分镜和成品提示词
+PASS  自动建卡仅使用当前主线台账
+PASS  高级镜头参数默认折叠
+PASS  未保存的旁白不被AI覆盖且未调用模型
+PASS  旁白新稿未提前落库
+PASS  单镜旁白改写不改动其他镜头
+PASS  桌面可见旁白及正向提示词
+PASS  无接口失败或控制台错误
+
+[quick-writing] 用时 10s
+
+21/21 通过
+
+[quick-writing] 通过，用时 10s
+
+============================================================
+全部 1 个 spec 通过
+COMMAND EXIT=0 END=2026-12-29T19:53:28.4507024+09:00
+COMMAND: node e2e/run-all.cjs interrupted-writing
+准备跑 1 个 spec：interrupted-writing.cjs
+
+
+============================================================
+interrupted-writing
+============================================================
+PASS  断开的流保存只读未完成片段
+PASS  未收到done不自动发同步重复请求
+PASS  中断本轮的候选和正文均领取其临时参考
+PASS  不会把未完成片段当正式可采用稿
+PASS  同标签重新打开恢复未完成片段且不重复请求
+PASS  只有主动重新生成才调用完整模型
+PASS  退出中断轮后明确重新生成不携带旧一次参考
+PASS  完整稿正式保存、不会保存旧中断片段
+PASS  无异常网络和控制台
+
+[interrupted-writing] 用时 7s
+
+9/9 通过
+
+[interrupted-writing] 通过，用时 8s
+
+============================================================
+全部 1 个 spec 通过
+COMMAND EXIT=0 END=2026-12-29T19:53:36.4617113+09:00
+COMMAND: node e2e/run-all.cjs draft-recovery
+准备跑 1 个 spec：draft-recovery.cjs
+
+
+============================================================
+draft-recovery
+============================================================
+PASS  创建项目 A :: 201
+PASS  创建节点 A :: 201
+PASS  写入 A 的正式正文 :: 200
+PASS  创建项目 B 与节点 B :: 201
+PASS  编辑器载入正式正文
+PASS  停顿后写入本地草稿 :: 1 条
+PASS  草稿内容是最后一次输入
+PASS  草稿记下写入时的正文 hash :: 9324c5f4fe50c23abc720f794b37c67bedc82dd68db02ca865348a1b56fc1b7d
+PASS  写草稿不改服务端正文
+PASS  重启后编辑器仍是正式正文（草稿没有自动覆盖）
+PASS  重启后出现草稿提示
+PASS  重启后旧标签页草稿落到「另一个标签页」栏
+PASS  重启后本标签页没有自己的草稿 :: 「恢复草稿」应为禁用
+PASS  从另一标签页恢复后编辑器是草稿内容
+PASS  恢复不写库
+PASS  保存后写入草稿正文
+PASS  保存后只清本标签页草稿，旧标签页那份仍保留 :: 1 条
+PASS  两个标签页各有一份草稿 :: 2 条 / 2 个标签页
+PASS  本标签页草稿是自己写的内容
+PASS  第二个标签页没有自己的草稿
+PASS  第二个标签页能看到别人的两份草稿
+PASS  三个标签页三份草稿，互不覆盖 :: 3 条
+PASS  各标签页草稿内容互不串用
+PASS  别处保存了更新的正文 :: 200
+PASS  刷新后编辑器是较新的正式正文，不是草稿
+PASS  草稿没有覆盖服务端
+PASS  界面写明草稿基于更早的版本
+PASS  取消确认后编辑器仍是较新正文
+PASS  取消确认后草稿仍在
+PASS  确认后草稿填回编辑器
+PASS  填回编辑器仍不写库
+PASS  保存后写入草稿正文
+PASS  被覆盖的较新版本仍在版本历史里 :: 3 个版本
+PASS  B 项目有自己的草稿 :: 3 条
+PASS  打开 A 的树页不会删掉 B 的草稿 :: 3 条
+PASS  删除项目 B
+PASS  删除项目后它的草稿被清理 :: 2 条
+PASS  A 的草稿一条不少 :: 2 条
+PASS  无异常 console 错误
+PASS  无失败请求
+
+[draft-recovery] 用时 27s
+
+40/40 通过
+
+[draft-recovery] 通过，用时 27s
+
+============================================================
+全部 1 个 spec 通过
+COMMAND EXIT=0 END=2026-12-29T19:54:03.5622156+09:00
+COMMAND: node e2e/run-all.cjs draft-account-isolation
+准备跑 1 个 spec：draft-account-isolation.cjs
+
+
+============================================================
+draft-account-isolation
+============================================================
+PASS  A的未保存草稿在自己库
+PASS  共享浏览器的A/B分属不同作用域
+PASS  B打开其他作品未清理A缺席项目草稿
+PASS  匿名项目转让完成
+PASS  B获得同一项目节点也不能恢复A私有草稿
+PASS  A草稿保留未被B删除
+PASS  A重新登录时原草稿仍可恢复
+PASS  恢复提示可见且正式正文未被覆盖
+
+[draft-account-isolation] 用时 16s
+
+8/8 通过
+
+[draft-account-isolation] 通过，用时 16s
+
+============================================================
+全部 1 个 spec 通过
+COMMAND EXIT=0 END=2026-12-29T19:54:19.9825775+09:00
+COMMAND: node e2e/run-all.cjs one-shot-reference
+准备跑 1 个 spec：one-shot-reference.cjs
+
+
+============================================================
+one-shot-reference
+============================================================
+PASS  同轮开篇候选和正文共用一次参考 :: ["ONE_SHOT_REFERENCE","ONE_SHOT_REFERENCE"]
+PASS  第二章不再携带第一章临时参考 :: ["ONE_SHOT_REFERENCE","ONE_SHOT_REFERENCE",null,null]
+PASS  项目默认不被本次设置覆盖
+PASS  第三章一轮使用取消测试参考
+PASS  放弃本轮后同一空章重新试写不自动复用引用
+PASS  同弹窗明确重生成沿用本轮快照
+PASS  同轮重生成完成后下一轮仍不串参考
+PASS  无浏览器异常
+
+[one-shot-reference] 用时 8s
+
+8/8 通过
+
+[one-shot-reference] 通过，用时 8s
+
+============================================================
+全部 1 个 spec 通过
+COMMAND EXIT=0 END=2026-12-29T19:54:28.4583451+09:00
+COMMAND: node e2e/run-all.cjs author-journey
+准备跑 1 个 spec：author-journey.cjs
+
+
+============================================================
+author-journey
+============================================================
+PASS  大纲 preview 未写库
+PASS  大纲一键采用保存
+PASS  大纲一键撤销恢复旧版本
+PASS  重新采用大纲
+PASS  开篇预览没有正文落库
+PASS  完成的试稿跨刷新恢复，未再次请求模型
+PASS  章1已采用
+PASS  章1手改后保存且持久化
+PASS  章2试写期间旧章保留
+PASS  章2已采用
+PASS  同标签页重载恢复未保存草稿，服务器未提前改变
+PASS  章2手改后保存且持久化
+PASS  章3试写期间旧章保留
+PASS  章3已采用
+PASS  章3手改后保存且持久化
+PASS  章4试写期间旧章保留
+PASS  章4已采用
+PASS  章4手改后保存且持久化
+PASS  章5试写期间旧章保留
+PASS  章5已采用
+PASS  章5手改后保存且持久化
+PASS  章6试写期间旧章保留
+PASS  章6已采用
+PASS  章6手改后保存且持久化
+PASS  章7试写期间旧章保留
+PASS  章7已采用
+PASS  章7手改后保存且持久化
+PASS  章8试写期间旧章保留
+PASS  章8已采用
+PASS  章8手改后保存且持久化
+PASS  8章没有多余生成请求
+PASS  8章手改文本逐一匹配
+PASS  再次打开作品恢复第2章阅读位置
+PASS  作者明确确认后才入偏好库
+PASS  作者可忽略
+PASS  未确认权利前不能收藏片段
+PASS  收藏为独立私有片段而非自动偏好
+PASS  文学检查最多三处
+PASS  文学检查未改正文
+PASS  采用仅编辑局部草稿
+PASS  Fake 生成记录可追踪且不虚构账单
+PASS  无异常控制台或网络请求
+AUTHOR_JOURNEY_METRICS {"outlineMs":210,"quickCalls":16,"manualSaves":8,"recoveredPreview":true,"recoveredDraft":true,"usage":{"calls":43,"success":43,"prompt_tokens":18219,"completion_tokens":2352,"usage_known":43,"p50_ms":1,"p95_ms":98,"cost_estimate_usd":null,"cost_known":0},"groups":[{"task":"draft","calls":8},{"task":"ledger_audit","calls":25},{"task":"planning","calls":10}],"chapters":8,"fixtureCharacters":2433,"elapsedMs":14193,"provider":"fake","literaryQuality":"not evaluated"}
+
+[author-journey] 用时 17s
+
+42/42 通过
+
+[author-journey] 通过，用时 18s
+
+============================================================
+全部 1 个 spec 通过
+COMMAND EXIT=0 END=2026-12-29T19:54:46.1659813+09:00
+COMMAND: node e2e/run-all.cjs agent-handoff
+准备跑 1 个 spec：agent-handoff.cjs
+
+
+============================================================
+agent-handoff
+============================================================
+PASS  第一轮任务完成
+PASS  单次快照说明为什么不能比
+PASS  第二轮任务完成
+PASS  有上一轮后给出对比
+PASS  显示块级增减统计 :: 新增 0 · 移除 0 · 变化 1 · 未变 10
+PASS  未生成时显示空态
+PASS  默认路径可用（模型整理）
+PASS  草稿标为执行记录整理
+PASS  草稿带回本轮目标 :: 再写一版，改成倒叙开头
+PASS  保存成功
+PASS  保存后来源仍有效
+PASS  重新打开读到保存版本
+PASS  改正文后标来源已变
+PASS  滚到底后最后一个字段完整可见 :: {"x":329,"y":471.203125,"width":622,"height":78}
+PASS  最后一个字段没有被操作行压住 :: 549.203125 vs 631.796875
+PASS  新任务能选上一轮交接 :: 2
+PASS  草稿清单里有上一轮交接块
+PASS  两轮 Run 都在 :: 3
+PASS  接口里交接已保存并判为失效 :: true
+PASS  接口里对比是跨轮 :: cross_run
+PASS  接口里对比包含块级结果
+PASS  非预期 console 错误为 0
+PASS  失败请求为 0
+
+[agent-handoff] 用时 6s
+
+23/23 通过
+
+[agent-handoff] 通过，用时 7s
+
+============================================================
+全部 1 个 spec 通过
+COMMAND EXIT=0 END=2026-12-29T19:54:52.9951473+09:00
+COMMAND: node e2e/run-all.cjs local-edit
+准备跑 1 个 spec：local-edit.cjs
+
+
+============================================================
+local-edit
+============================================================
+PASS  创建项目 :: 201
+PASS  创建节点 :: 201
+PASS  写入正文 :: 200
+PASS  详情面板载入正文 :: 59 字
+PASS  有未保存修改时要求先保存
+PASS  有未保存修改时不弹窗
+PASS  没选区时提示先选中 :: 先在正文里选中要改的一段
+PASS  没选区时不弹空窗 :: 打开着的 dialog: 0
+PASS  有选区时打开弹窗
+PASS  弹窗写明只改这一段
+PASS  生成建议并显示双栏对照
+PASS  建议栏存在
+PASS  有改动时可采纳
+PASS  采纳后编辑器正文已变 :: 58 字
+PASS  选区之前的内容一字未改 :: 他推开门，雨声灌了进来。
+PASS  选区之后的内容一字未改 :: 屋里没开灯，桌上搁着半杯凉透的茶。他站着没动，听着楼上的脚步声。那声音很轻，像是怕被他听见。
+PASS  提示确认后需手动保存
+PASS  采纳后未自动写库 :: 仍是旧正文
+PASS  保存后写入新正文 :: 58 字
+PASS  保存后选区外仍然一字未改
+PASS  非法选区被拒 :: 422
+PASS  拒绝原因写明范围 :: 选区超出正文范围（0–58）：0–99999
+PASS  两段选区拿到逐段配对 :: 2
+PASS  带上下文的选区能改动 :: 200 {"content":"开头一句。\n\n忽然，中间一。\n\n中间二。结尾一句。","suggestion":"忽然，中间一。\n\n中间二。","selection_start":7,"selection_end":19,"base_c
+PASS  重拼后仍以原文开头开始 :: 开头一句。
+
+忽然，中间
+PASS  重拼后仍以原文结尾结束 :: 
+
+中间二。。结尾一句。
+PASS  配对里每段都有原文与建议
+PASS  单段选区不给逐段（只能整段替换） :: 0
+PASS  弹窗里出现逐段列表
+PASS  计数随勾选变化
+PASS  第 1 段用了建议 :: 第一段：他立着看雨。
+
+第二段：他站着没动，听着脚步声。
+PASS  第 2 段保留原文 :: 他立着看雨。
+
+第二段：他站着没动，听着脚步声。
+PASS  保存后服务端有第 1 段的建议 :: ok
+PASS  保存后第 2 段仍是原文 :: 他立着看雨。
+
+第二段：他站着没动，听着脚步声。
+PASS  保存后两段都在（没有丢段） :: 2
+PASS  单段时写明只能整段替换
+PASS  无异常 console 错误
+
+[local-edit] 用时 9s
+
+37/37 通过
+
+[local-edit] 通过，用时 10s
+
+============================================================
+全部 1 个 spec 通过
+COMMAND EXIT=0 END=2026-12-29T19:55:02.6158518+09:00
+COMMAND: node e2e/run-all.cjs completeness-
+准备跑 4 个 spec：completeness-draft-lifecycle.cjs, completeness-review-scope.cjs, completeness-source-notes.cjs, completeness-style-rewrite.cjs
+
+
+============================================================
+completeness-draft-lifecycle
+============================================================
+PASS  旧稿审核响应不能令另一稿可采纳
+PASS  手改检查沿用这份稿自己的临时参考
+PASS  失败轮保持原稿和已验版本，不将未完成片段套给上一稿
+PASS  恢复草稿不调用模型
+PASS  恢复草稿复检通过真实请求保留原稿约束
+PASS  显示历史待核，与正文核对分开（快照呈现夹具）
+PASS  未完成正文审核不显示通过（快照呈现夹具）
+PASS  无新增字段旧缓存可打开且不推断隐藏材料
+PASS  无历史范围的旧缓存按独立复检，不从正文或上次方向提升许可
+PASS  只打开缓存和检查说明没有隐式生成或审核 :: {"generators":2,"beforeOpen":2,"rechecks":4}
+PASS  全程预览及重开没有正式写入
+
+[completeness-draft-lifecycle] 用时 9s
+
+11/11 通过
+
+[completeness-draft-lifecycle] 通过，用时 10s
+
+============================================================
+completeness-review-scope
+============================================================
+PASS  初次打开：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":[],"reason":"included","writer":[{"hash":"6fe6abcd84b72791","chars":588,"marker":true,"method":"generate_text_stream"}]}
+PASS  勾排除但未再生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":[],"status":200,"draftHash":"95492796024b6dbe"}
+PASS  勾排除但未再生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":true,"received":[{"hash":"113ee83a41ebe36b","chars":985,"marker":true,"method":"generate_json"}],"historyPartial":false,"reviewComplete":true}
+PASS  按排除重新生成：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":["adjacent_chapters"],"reason":"excluded_by_author","writer":[{"hash":"c0c591f2a29cceb9","chars":473,"marker":false,"method":"generate_text_stream"}]}
+PASS  已按排除重生：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":["adjacent_chapters"],"status":200,"draftHash":"84462d41f9e81403"}
+PASS  已按排除重生：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":false,"received":[{"hash":"86c965c8f51245ef","chars":820,"marker":false,"method":"generate_json"}],"historyPartial":false,"reviewComplete":true}
+PASS  勾恢复但未再生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":["adjacent_chapters"],"status":200,"draftHash":"199d3933d661aba3"}
+PASS  勾恢复但未再生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":false,"received":[{"hash":"6392243ab2978571","chars":820,"marker":false,"method":"generate_json"}],"historyPartial":false,"reviewComplete":true}
+PASS  恢复后另生成：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":[],"reason":"included","writer":[{"hash":"6fe6abcd84b72791","chars":588,"marker":true,"method":"generate_text_stream"}]}
+PASS  恢复后另生成：手改复检带交付稿的范围，不使用未生成的新勾选 :: {"request":[],"status":200,"draftHash":"7359670753939c6d"}
+PASS  恢复后另生成：审核 Fake 实收验证（标记只存在于合成历史，不在作者正文或方向） :: {"expectedVisible":true,"received":[{"hash":"34ed5e3d348761bf","chars":985,"marker":true,"method":"generate_json"}],"historyPartial":false,"reviewComplete":true}
+PASS  取消预览不覆盖正式稿
+PASS  初次打开：请求范围、相邻章清单和 Fake 实际起草保持一致 :: {"generationScope":[],"reason":"included","writer":[{"hash":"6fe6abcd84b72791","chars":588,"marker":true,"method":"generate_text_stream"}]}
+PASS  重新打开未受已取消状态影响、没有新增保存
+PASS  无意外浏览器错误 :: [[],[]]
+
+[completeness-review-scope] 用时 8s
+
+15/15 通过
+
+[completeness-review-scope] 通过，用时 9s
+
+============================================================
+completeness-source-notes
+============================================================
+PASS  原作者方向进入本次生成请求及真正写作消息 :: ["d8cbad1ba50ad34d"]
+PASS  手改稿复检独立携带原方向，实际 V 获得远章原句和当时生效事实 :: {"expected":"深绯色","previous":"釉青色","version":"536405bfe7fb39c4","hasAnchor":true,"hasFact":true,"hasPrevious":false}
+PASS  依据可定位的疑点不阻断作者保存 :: {"notes":["《收盒》曾写「魏禾把刻着雨纹的铜怀表交给姐姐辛茵保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。"],"blocked":false}
+PASS  只展示作者可见来源，不暗示其他分支条目
+PASS  原作者方向进入本次生成请求及真正写作消息 :: ["d8cbad1ba50ad34d"]
+PASS  手改稿复检独立携带原方向，实际 V 获得远章原句和当时生效事实 :: {"expected":"釉青色","previous":"深绯色","version":"4cbce9cbff41013e","hasAnchor":true,"hasFact":true,"hasPrevious":false}
+PASS  依据可定位的疑点不阻断作者保存 :: {"notes":["《收盒》曾写「魏禾把刻着雨纹的铜怀表交给姐姐辛茵保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。"],"blocked":false}
+PASS  只展示作者可见来源，不暗示其他分支条目
+PASS  只有采用没有确认保存仍不写库
+PASS  重新打开后采用及明确保存的是最后审核的手改稿
+
+[completeness-source-notes] 用时 9s
+
+10/10 通过
+
+[completeness-source-notes] 通过，用时 9s
+
+============================================================
+completeness-style-rewrite
+============================================================
+PASS  真实复检返回含未授权字面指令的体检摘句，未改作者输入
+PASS  作者按体检重写不将正文摘句、未经授权的引用请求当成下一次作者指令 :: {"instructionHash":"4297e54d387e7f48","leaked":false,"direction":true,"status":200,"completed":true}
+PASS  本稿文风重写沿用已交付范围，不把待下轮生成的恢复选项提前授权 :: {"scope":["adjacent_chapters"],"completed":true,"writer":[{"sha":"9a00b042805ec4b9","history":false,"injected":false,"direction":true}]}
+PASS  实际工作树正文没有被审稿或重写预览覆盖
+
+[completeness-style-rewrite] 用时 5s
+
+4/4 通过
+
+[completeness-style-rewrite] 通过，用时 6s
+
+============================================================
+全部 4 个 spec 通过
+COMMAND EXIT=0 END=2026-12-29T19:55:35.9747878+09:00
+PHASE EXIT=1

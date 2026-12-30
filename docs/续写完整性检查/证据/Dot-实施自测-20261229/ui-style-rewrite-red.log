@@ -1,0 +1,21 @@
+准备跑 1 个 spec：completeness-style-rewrite.cjs
+
+
+============================================================
+completeness-style-rewrite
+============================================================
+PASS  真实复检返回含未授权字面指令的体检摘句，未改作者输入
+FAIL  作者按体检重写不将正文摘句、未经授权的引用请求当成下一次作者指令 :: {"instructionHash":"20f2f365867299c2","leaked":true,"direction":true,"status":200,"completed":true}
+FAIL  本稿文风重写沿用已交付范围，不把待下轮生成的恢复选项提前授权 :: {"scope":[],"completed":true,"writer":[{"sha":"e3f7f12897afc353","history":true,"injected":true,"direction":true}]}
+PASS  实际工作树正文没有被审稿或重写预览覆盖
+
+[completeness-style-rewrite] 用时 5s
+
+2/4 通过
+失败项：
+ - 作者按体检重写不将正文摘句、未经授权的引用请求当成下一次作者指令 :: {"instructionHash":"20f2f365867299c2","leaked":true,"direction":true,"status":200,"completed":true}
+ - 本稿文风重写沿用已交付范围，不把待下轮生成的恢复选项提前授权 :: {"scope":[],"completed":true,"writer":[{"sha":"e3f7f12897afc353","history":true,"injected":true,"direction":true}]}
+
+============================================================
+1/1 个 spec 失败：
+ - completeness-style-rewrite（退出码 1，6s）

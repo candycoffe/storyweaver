@@ -1,0 +1,103 @@
+[
+ {
+  "case": "gatecase-ordinary",
+  "status": 200,
+  "signature": [
+   "f0d422becd28b46109d76be4528fd8a3714151e3c1c3426dafab190a969a4c74"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gatecase-soft",
+  "status": 200,
+  "signature": [
+   "acd75d05d930754076be9d6608c9f99c92c7cf75fe317ea2626968205dd1cec8"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gatecase-contradiction",
+  "status": 200,
+  "signature": [
+   "2c4be42c3194b4269bf3cee98ef044f3e16035922f48033057a364de3169bd90"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1321,
+  "review_remaining_after_removing_draft": null,
+  "route_calls": {
+   "writer": 2,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gatecase-review_failure",
+  "status": 200,
+  "signature": [
+   "c99b9547a835fec3f2d2ab7404f7225ecca1f1bb25e9a0f28de14fd69ea1bb49"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gatecase-rewrite_failure",
+  "status": 200,
+  "signature": [
+   "34499cf0e8b17937b77d0cf0827754ddd60aa66d0bbe1a63725dd47e9b05cc0a"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "review_remaining_after_removing_draft": null,
+  "route_calls": {
+   "writer": 3
+  }
+ },
+ {
+  "case": "gatecase-adaptive_soft",
+  "status": 200,
+  "signature": [
+   "a4fdcde910bdbcbc60ee43b39c2b585434747aecc17a35dffdc59e2211f9ccba"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ }
+]

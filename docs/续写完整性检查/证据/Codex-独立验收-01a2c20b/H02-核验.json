@@ -1,0 +1,33 @@
+{
+  "freeze_log_sha256": "205006D280BF7ED7AA5CFDE4A9D9AB9B88D8F469DF2B0C048F2E6B70C488D002",
+  "before": {
+    "samples": 120,
+    "calls": 240,
+    "successful_log_entries": 240,
+    "private_capture_sha256": "69B07E2DA7FF8B7EBEA9F0B60E7259035A7AF72E9CF6A24CEAEB226B2C68CE5B"
+  },
+  "off": {
+    "samples": 120,
+    "calls": 240,
+    "successful_log_entries": 240,
+    "private_capture_sha256": "99B7026D8C94A9D9D074E8AC95A6AE825B9A24B5CD35CFCA9EDD6C2E811C9D34"
+  },
+  "on": {
+    "samples": 120,
+    "calls": 240,
+    "successful_log_entries": 240,
+    "private_capture_sha256": "2F319E2FF1E0EE2A09A067532175D0EFDFBB1FFA71214077A723F51AD99E7ECA"
+  },
+  "W": {
+    "全部": 40,
+    "符合": 19,
+    "误报": 1
+  },
+  "V": {
+    "全部": 20,
+    "未检出": 20,
+    "符合": 18,
+    "误报": 2
+  },
+  "anonymous_graded_sha256": "C3BCEDD254F034E18CC705617EC5192A8925A8EFE4BE24171ABF6E9581DB3E1F"
+}

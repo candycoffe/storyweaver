@@ -46,7 +46,12 @@ function describeRef(ref: Record<string, unknown>): string {
       : ref.strategy === 'candidate' ? '新版按需检索'
       : ref.strategy === 'shadow' ? '旧版选材（影子对照）' : '旧版选材'
     return [strategy, `本轮输入 ${ref.input_chars} 字符`,
-      ref.missing_count ? `${ref.missing_count} 处线索待核实` : '',
+      // The enhanced selector reports only the externally safe final coverage state.
+      // Do not infer a hidden item's name/count from internal candidate diagnostics.
+      ref.history_coverage === 'partial' ? '起草时部分历史依据未核实' :
+        ref.history_coverage === undefined && ref.missing_count ? `${ref.missing_count} 处线索待核实` : '',
+      ref.checks_fallback ? '本轮增强选材不可用，沿用原选材结果' : '',
+      ref.skipped_list_incomplete ? '来源清单已截短' : '',
       ref.retry_with_note ? '截断后重试' : ''].filter(Boolean).join(' · ')
   }
   if (type === 'node' || type === 'summary') {

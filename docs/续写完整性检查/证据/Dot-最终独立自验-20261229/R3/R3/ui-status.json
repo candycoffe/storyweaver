@@ -1,0 +1,92 @@
+[
+  {
+    "strategy": "candidate",
+    "checks": false,
+    "filter": "all",
+    "exit": 1
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "continuation-",
+    "exit": 0
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "content-policy-preview",
+    "exit": 1
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "context-policy",
+    "exit": 0
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "chapter-impact",
+    "exit": 0
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "quick-writing",
+    "exit": 0
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "interrupted-writing",
+    "exit": 0
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "draft-recovery",
+    "exit": 0
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "draft-account-isolation",
+    "exit": 0
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "one-shot-reference",
+    "exit": 0
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "author-journey",
+    "exit": 0
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "agent-handoff",
+    "exit": 0
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "local-edit",
+    "exit": 0
+  },
+  {
+    "strategy": "candidate",
+    "checks": true,
+    "filter": "completeness-",
+    "exit": 0
+  },
+  {
+    "strategy": "legacy",
+    "checks": true,
+    "filter": "content-policy-preview",
+    "exit": 0
+  }
+]

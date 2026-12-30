@@ -124,13 +124,31 @@ export function ContentAuditPanel({
   )
 }
 
-/** 把体检问题拼成给下一次生成用的附加指令。 */
+// The instruction field is also parsed for explicit author permissions and required
+// historical sources. Never promote an excerpt, a label or generated advice into it.
+const REWRITE_ACTIONS = new Map<string, string>([
+  ['ai.meta_discourse', '删去正文中的元话语，直接进入叙述。'],
+  ['ai.binary_contrast', '减少机械的二元对照句式。'],
+  ['ai.fatigue_word', '减少频繁使用的套话，改成具体动作或感官细节。'],
+  ['ai.first_person_leak', '保持既定叙述人称，区分对白与叙述。'],
+  ['ai.simile_density', '减少连续比喻，保留必要的具体描写。'],
+  ['ai.punctuation_density', '用自然的断句替代密集的特殊标点。'],
+  ['ai.exclamation_density', '减少不必要的感叹号。'],
+  ['ai.flat_rhythm', '调整句长与节奏。'],
+  ['ai.repeated_phrase', '减少不必要的重复措辞。'],
+  ['ai.paragraph_elevation', '减少解释性总结，让段落自然收束。'],
+  ['ai.triple_parallel', '减少机械排比与列举。'],
+  ['ai.uniform_paragraphs', '按叙事需要调整段落长度。'],
+  ['ai.topic_sentence_openers', '减少模板化的段首概述。'],
+  ['ai.isomorphic_sentences', '调整连续相似句式。'],
+  ['ai.filler_adverbs', '减少泛化的修饰词。'],
+])
+
+/** Known categories select only fixed linguistic goals, not new narrative permissions. */
 export function auditRewriteInstruction(audit: TextAudit): string {
-  const lines = audit.issues
-    .slice(0, 8)
-    .map(
-      (issue, index) =>
-        `${index + 1}. ${issue.label}：「${issue.excerpt}」——${issue.suggestion}`,
-    )
-  return `请按下面 ${lines.length} 条体检问题重写；保持情节、人物、信息与视角不变，只改语言：\n${lines.join('\n')}`
+  const goals = audit.issues.flatMap(issue => {
+    const goal = REWRITE_ACTIONS.get(issue.rule_id)
+    return goal ? [goal] : []
+  })
+  return ['本次只调整文字表达，保持既有情节、人物、信息与视角。', ...new Set(goals)].join('\n')
 }

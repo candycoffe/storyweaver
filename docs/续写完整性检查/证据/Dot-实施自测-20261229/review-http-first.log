@@ -1,0 +1,114 @@
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"a3e8b640e671424e","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":38,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"5c0b4d43a9c649e4","method":"POST","path":"/api/v1/projects/b87a4199-3228-4f86-8685-9b8e6f7964c3/nodes","status":201,"duration_ms":39,"project_id":"b87a4199-3228-4f86-8685-9b8e6f7964c3","user":null}
+comparison 0 267 total 1077 tokens 1184
+comparison 2053 370 total 1180 tokens 1294
+.........{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"cfe894006c98415d","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"6f74c48889874e3e","method":"POST","path":"/api/v1/projects/d42113a1-a5b7-4a21-96ac-1afdd2efe35c/nodes","status":201,"duration_ms":6,"project_id":"d42113a1-a5b7-4a21-96ac-1afdd2efe35c","user":null}
+.{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"f4a526441a3349e9","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"548df321b5d94ad4","method":"POST","path":"/api/v1/projects/0a605c5c-3f7f-45a1-84b1-9459a5714f0f/nodes","status":201,"duration_ms":6,"project_id":"0a605c5c-3f7f-45a1-84b1-9459a5714f0f","user":null}
+.{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"e5a3b1e8f45e4ffa","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"ce892f186a674a75","method":"POST","path":"/api/v1/projects/7651096e-c78f-4f9f-8b25-abc4fabfc66e/nodes","status":201,"duration_ms":6,"project_id":"7651096e-c78f-4f9f-8b25-abc4fabfc66e","user":null}
+.{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"b17941e5845448c5","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"64a28dbdaa114e4b","method":"POST","path":"/api/v1/projects/99a35cd5-d26c-4364-85d2-f935fa39b41c/nodes","status":201,"duration_ms":6,"project_id":"99a35cd5-d26c-4364-85d2-f935fa39b41c","user":null}
+.{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"92d0dbb5ef11439d","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"d3ab494bf5a24aaa","method":"POST","path":"/api/v1/projects/85bb10e9-d22e-48b9-8bb7-aac29e001bcd/nodes","status":201,"duration_ms":6,"project_id":"85bb10e9-d22e-48b9-8bb7-aac29e001bcd","user":null}
+.{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"24fce6f43a504ac0","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"73461106c5f24e1c","method":"POST","path":"/api/v1/projects/dd0c31cf-fe19-46a3-b1e7-fd11139b6942/nodes","status":201,"duration_ms":7,"project_id":"dd0c31cf-fe19-46a3-b1e7-fd11139b6942","user":null}
+.{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"976d02fe041a44ca","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"8d590e9be8a94bb6","method":"POST","path":"/api/v1/projects/77673bf5-0745-4811-9262-c926640a5810/nodes","status":201,"duration_ms":5,"project_id":"77673bf5-0745-4811-9262-c926640a5810","user":null}
+.{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"661b7ddf510941fb","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"bf3cf995f80d455f","method":"POST","path":"/api/v1/projects/2b21ab7d-bf8a-4b0f-a5db-47209ae861fc/nodes","status":201,"duration_ms":5,"project_id":"2b21ab7d-bf8a-4b0f-a5db-47209ae861fc","user":null}
+.{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"def360a8480a487c","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"6e9c41cbd3c0432e","method":"POST","path":"/api/v1/projects/b19dd88e-2384-45ca-b261-7252581117f6/nodes","status":201,"duration_ms":5,"project_id":"b19dd88e-2384-45ca-b261-7252581117f6","user":null}
+.{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"6edf6cb1b4734ed3","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"1cf0bada0dbe4b67","method":"POST","path":"/api/v1/projects/755eae01-c94e-4de0-bb47-c4422678582d/nodes","status":201,"duration_ms":6,"project_id":"755eae01-c94e-4de0-bb47-c4422678582d","user":null}
+.{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"814481dc8e5644f8","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"78a1b42f4ac74ccf","method":"POST","path":"/api/v1/projects/3f20fbbb-dfef-49ad-ac98-b26680595f0c/nodes","status":201,"duration_ms":5,"project_id":"3f20fbbb-dfef-49ad-ac98-b26680595f0c","user":null}
+.{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"ab3addaeeb214bf5","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"bd390c658fd94167","method":"POST","path":"/api/v1/projects/8a6f93f4-c831-49b0-84b5-5781b006ef75/nodes","status":201,"duration_ms":5,"project_id":"8a6f93f4-c831-49b0-84b5-5781b006ef75","user":null}
+.{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"f51d0e782c9e4f95","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:15Z","event":"request","request_id":"d0616ed5c6bd441b","method":"POST","path":"/api/v1/projects/2d16c056-1eee-456d-8c8b-976bbbd0b611/nodes","status":201,"duration_ms":6,"project_id":"2d16c056-1eee-456d-8c8b-976bbbd0b611","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"6e6480b157ba4b99","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"a79341f5560c47b2","method":"POST","path":"/api/v1/projects/ea36f9b0-4555-49db-bf50-de5456036150/nodes","status":201,"duration_ms":6,"project_id":"ea36f9b0-4555-49db-bf50-de5456036150","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"d3ab9369cf2246a7","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"393d815f9fe14d61","method":"POST","path":"/api/v1/projects/5e69b5de-e335-4567-8976-b2cd868d5965/nodes","status":201,"duration_ms":5,"project_id":"5e69b5de-e335-4567-8976-b2cd868d5965","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"b31cad0cbdc74a02","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":5,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"6f3cda43b33f4c85","method":"POST","path":"/api/v1/projects/9f420f38-bfdf-4c57-a1c2-98dd9bf89a4e/nodes","status":201,"duration_ms":6,"project_id":"9f420f38-bfdf-4c57-a1c2-98dd9bf89a4e","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"b15b7e2afa6a401e","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"61f76766efcf4626","method":"POST","path":"/api/v1/projects/2082bb2d-fdc1-4348-8375-798c846f4f61/nodes","status":201,"duration_ms":7,"project_id":"2082bb2d-fdc1-4348-8375-798c846f4f61","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"99fc13f79db24788","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"2452ac274eba4662","method":"POST","path":"/api/v1/projects/d0005ea9-7e12-49dd-85ec-66fd563b8b16/nodes","status":201,"duration_ms":7,"project_id":"d0005ea9-7e12-49dd-85ec-66fd563b8b16","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"926e71821ca5477f","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"13ae5dec06014b57","method":"POST","path":"/api/v1/projects/8e3faa8e-059a-4226-90b7-78a07fe650e2/nodes","status":201,"duration_ms":6,"project_id":"8e3faa8e-059a-4226-90b7-78a07fe650e2","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"a5cb2102ce7643a9","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":5,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"317f2e9d7ce54051","method":"POST","path":"/api/v1/projects/88de4187-4c77-4a23-90a3-2f7d9aa1768d/nodes","status":201,"duration_ms":9,"project_id":"88de4187-4c77-4a23-90a3-2f7d9aa1768d","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"dccf08c17f1249b2","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"87afb825799146cc","method":"POST","path":"/api/v1/projects/eacb4828-3fde-4f88-90c2-5b901361189e/nodes","status":201,"duration_ms":7,"project_id":"eacb4828-3fde-4f88-90c2-5b901361189e","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"7c59fcc12ab14520","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":5,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"b5647d5370f14438","method":"POST","path":"/api/v1/projects/5e6ff49c-332a-48ee-8557-51d6f921906e/nodes","status":201,"duration_ms":7,"project_id":"5e6ff49c-332a-48ee-8557-51d6f921906e","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"62f1ae5714ea49ed","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"9fe012eaa1e846dc","method":"POST","path":"/api/v1/projects/dcb5fa88-177e-4507-a73e-b5226aace359/nodes","status":201,"duration_ms":8,"project_id":"dcb5fa88-177e-4507-a73e-b5226aace359","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"98fb272adca34bc2","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"d82fcccfb48c4e3c","method":"POST","path":"/api/v1/projects/f0b272af-0048-47d2-9bff-3c01e23cd2c3/nodes","status":201,"duration_ms":7,"project_id":"f0b272af-0048-47d2-9bff-3c01e23cd2c3","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"781119731ebb4d47","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"5ce49054563c4e2c","method":"POST","path":"/api/v1/projects/ef174f41-d5e0-4149-b74e-00d8c99c0486/nodes","status":201,"duration_ms":8,"project_id":"ef174f41-d5e0-4149-b74e-00d8c99c0486","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"5db7e7cd302244fc","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"449df307fe934b63","method":"POST","path":"/api/v1/projects/344ee14b-2ba6-4cd6-91bc-79613e405745/nodes","status":201,"duration_ms":7,"project_id":"344ee14b-2ba6-4cd6-91bc-79613e405745","user":null}
+.{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"78879b338e114065","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"7c7672f152644c04","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":7,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"69a7e1c929034edb","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":6,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"24da962b2b8c46bc","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":4,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"38705355d7a149f2","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":5,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"4def5fd6cd72428d","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":5,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"0c307a69a9c44ae0","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":5,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"57a6f2180a3f4477","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":5,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+{"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"439a9a9a36e54c6b","method":"POST","path":"/api/v1/nodes/319afc27-ee67-4936-9544-2c7124ac728d/content:generate","status":409,"duration_ms":4,"project_id":null,"user":null}
+F
+================================== FAILURES ===================================
+_ test_http_writer_misses_new_prop_review_recovers_and_hand_edit_respects_boundaries _
+
+client = <starlette.testclient.TestClient object at 0x0000028B0E8137A0>
+chain = ('1c028760-5009-4adb-8516-ae4e04cb449e', '319afc27-ee67-4936-9544-2c7124ac728d', 'b9d73035-6a13-406e-a79c-5f115f02ccc3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000028B0E8D2570>
+
+    def test_http_writer_misses_new_prop_review_recovers_and_hand_edit_respects_boundaries(client,chain,monkeypatch):
+        settings=get_settings()
+        monkeypatch.setattr(settings,"continuation_checks",True)
+        monkeypatch.setattr(settings,"continuation_strategy","candidate")
+        p,n,old=chain
+        w=[];v=[];ordinary=FakeProvider.generate_json
+        def generated(self,**kw):
+            w.append(kw);return LLMResult(DRAFT,self.model,10,5,"stop")
+        def checked(self,*,task,**kw):
+            if task!="semantic_audit":return ordinary(self,task=task,**kw)
+            v.append(kw)
+            return LLMResult('{"findings":[]}',self.model,13,4,"stop")
+        monkeypatch.setattr(FakeProvider,"generate_text",generated)
+        monkeypatch.setattr(FakeProvider,"generate_json",checked)
+        r=client.post(f"/api/v1/nodes/{n}/content:generate",json={"instruction":USE,"preview":True})
+>       assert r.status_code==200,r.text
+E       AssertionError: {"error":{"code":"NODE_NOT_ON_ACTIVE_PATH","message":"请先选中该节点再生成/检查正文","retryable":false}}
+E       assert 409 == 200
+E        +  where 409 = <Response [409 Conflict]>.status_code
+
+tests\test_completeness_review_public.py:40: AssertionError
+----------------------------- Captured log setup ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"78879b338e114065","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"7c7672f152644c04","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":7,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"69a7e1c929034edb","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":6,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"24da962b2b8c46bc","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":4,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"38705355d7a149f2","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":5,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"4def5fd6cd72428d","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":5,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"0c307a69a9c44ae0","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":5,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"57a6f2180a3f4477","method":"POST","path":"/api/v1/projects/1c028760-5009-4adb-8516-ae4e04cb449e/nodes","status":201,"duration_ms":5,"project_id":"1c028760-5009-4adb-8516-ae4e04cb449e","user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:05:16Z","event":"request","request_id":"439a9a9a36e54c6b","method":"POST","path":"/api/v1/nodes/319afc27-ee67-4936-9544-2c7124ac728d/content:generate","status":409,"duration_ms":4,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_review_public.py::test_http_writer_misses_new_prop_review_recovers_and_hand_edit_respects_boundaries
+1 failed, 35 passed, 1 warning in 2.13s

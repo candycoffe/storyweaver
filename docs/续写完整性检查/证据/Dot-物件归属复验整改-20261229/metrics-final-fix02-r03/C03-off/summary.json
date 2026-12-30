@@ -1,0 +1,109 @@
+[
+ {
+  "case": "gatecase-ordinary",
+  "status": 200,
+  "signature": [
+   "f30b491af74c9398b67bb0e3f22d16052485a2f3b36a17cfb7bf21ccd4515262"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gatecase-soft",
+  "status": 200,
+  "signature": [
+   "dadb9748806ee3b3b79f117383daa195b764b8488a04f404dcec669de390da47"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gatecase-contradiction",
+  "status": 200,
+  "signature": [
+   "e1f778d7f3ef01dbbffcb881c55527d70858a8a1d21b06f028724d3c4766af3d"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1321,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": null,
+  "route_calls": {
+   "writer": 2,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gatecase-review_failure",
+  "status": 200,
+  "signature": [
+   "8201f5aabbcd5fd6db5afb711c54cfcf102786cac9ea99ec94263a9ea31aaf38"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "gatecase-rewrite_failure",
+  "status": 200,
+  "signature": [
+   "87e04d3a36f9f1aa03ad3c4e45fba766571d0ef21435fc6d20281cf00a272be0"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": null,
+  "route_calls": {
+   "writer": 3
+  }
+ },
+ {
+  "case": "gatecase-adaptive_soft",
+  "status": 200,
+  "signature": [
+   "606b393e5b1f2bf8a48bfbb3b7ef7d49a4faed1c84dd8a25a2bd4a94918cc90b"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [],
+  "comparison_chars_legacy": 1313,
+  "comparison_chars_new": null,
+  "review_remaining_after_removing_draft": 2099,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ }
+]

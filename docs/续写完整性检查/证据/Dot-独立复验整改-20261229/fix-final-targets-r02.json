@@ -1,0 +1,120 @@
+{
+  "phase": "final after old same-name limitation, W/V, and pure refit guard corrections; previous 14-target full off retained separately",
+  "at": "2026-12-29T21:15:08.470131+09:00",
+  "original_manifest_sha256": "A67A4CB6DF7A8FFBBBFC63CE7687EB7920B41E67F018D04948019914151A6B50",
+  "original_receipt_sha256": "683FE590B35D0CBF7DA877B1AB513700FBEEA2FEAD53363B07E5F7C5DDD0D506",
+  "earlier_freeze_sha256": "FA736E682D5224C562F2FC8C1E214370C0B028ED65285AA5FCBDC17968EDE564",
+  "original_targets_checked": 1683,
+  "safe_sources_checked": 533,
+  "delta_targets": [
+    {
+      "path": "backend/app/agent/tools.py",
+      "before": "4CBE345543F26335F51B964AA61A084A30AF76F53B3400722A3BEAC22A2F635D",
+      "after": "2045ECC1EA67D38F7996DB14B88860BBB57B1531ACEEE28914D515E9B7DA311C",
+      "bytes": 47362
+    },
+    {
+      "path": "backend/app/llm/context_pack.py",
+      "before": "DE56F39BAA805BAA4A5E695142759830A4D50A3CE4BCC5E51F3314C4D9716742",
+      "after": "87682BB6C2EA6FF237984C0CDF018C0DD65DB3C2CEE5DEFAAD7E1A4DB39FC221",
+      "bytes": 92849
+    },
+    {
+      "path": "backend/app/llm/continuation_checks.py",
+      "before": "80B506AEA08DF72B752DB117FE509BBD9A3B10411C622CB0DE0A9CE735917E62",
+      "after": "85020E622CBF6045F2BF2F31BDE811C21DA04159C73A70B9AB2560C696D91889",
+      "bytes": 38903
+    },
+    {
+      "path": "backend/app/llm/continuation_identity.py",
+      "before": null,
+      "after": "E1DFCEB8FD29A9C41B81781B38565EDF85F502FA9519F182E74614BF7B4CECDF",
+      "bytes": 4693
+    },
+    {
+      "path": "backend/app/llm/continuation_selection.py",
+      "before": "422E18496FE604A4C83584619079E376BF0F88A0F29400356746D30A152B9B77",
+      "after": "5251C563E846900A0E6A64B2D4BE4871D2982C2AEE0E02179DB316AE5C46D1B8",
+      "bytes": 33565
+    },
+    {
+      "path": "backend/app/routers/tree.py",
+      "before": "8904FA67CCC122094D6FD7E28A9EE111B14A6790083B159B344C48FC94B675F6",
+      "after": "42255775723F785FA6E9FCC13A703B55CCBE323628D05775FE33B49E0ECCBDCD",
+      "bytes": 91249
+    },
+    {
+      "path": "backend/app/services/content_generation.py",
+      "before": "6121AE7EEB512898489E4F5707C8F6ADC0589C3ED4B31C56069A80553A9D0261",
+      "after": "D48F804089BF03823A97590A0FE55204863D73750CA2B243B1CAED03A1856B2D",
+      "bytes": 5908
+    },
+    {
+      "path": "backend/app/services/continuation_flow.py",
+      "before": "7DFB96647F42062BCCC527B1F78C8C89101FB16ABE9F291D35CBBD5538B0EC6E",
+      "after": "EEFFB04D36ED910CBCBCAC4F35ACBC20A79B016BB3D5335600928FB9501B97B5",
+      "bytes": 10437
+    },
+    {
+      "path": "backend/app/services/continuation_review.py",
+      "before": "9B03F903A52DE443FD2C013A941263BB28E30F49BE38E42C047702772FE0B8EC",
+      "after": "9F8BD040C135D0152DBF880AAA0D0D66CFA50753A539373EA03A4481A0F91E90",
+      "bytes": 21358
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_current_states.py",
+      "before": null,
+      "after": "3E154BE842E2EBC69439256C413D16747CF2B1E016CFFCF9E515332B6C6AADC9",
+      "bytes": 2629
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_g03_scope.py",
+      "before": null,
+      "after": "3A1ABCE840FB9170E8D86D7BCEE60A45BCFC27B53B171C1167C618636F3691B5",
+      "bytes": 2830
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_resolution.py",
+      "before": null,
+      "after": "A9E33038974677B9821136DBEBC34F4A6AE5D5FB6748570FA430EE2ABB8DB55C",
+      "bytes": 4211
+    },
+    {
+      "path": "backend/tests/test_completeness_object_assertions.py",
+      "before": null,
+      "after": "0A62D63AD34A8AD876E1D8316268A6394066C959CAE75C2E0FAE0845F6E42894",
+      "bytes": 4458
+    },
+    {
+      "path": "backend/tests/test_concurrent_snapshot_boundaries.py",
+      "before": null,
+      "after": "6AB933F98BB14712DE152C15D6505B23E3921AEA1000C9A8FFFF36C429F109DA",
+      "bytes": 8631
+    },
+    {
+      "path": "backend/tests/test_independent_completeness_edges.py",
+      "before": null,
+      "after": "52DC6198F3617B8B3B20C456C6525E5BB6A76F44D9A05E9920D66693F191902A",
+      "bytes": 2798
+    },
+    {
+      "path": "backend/tests/test_independent_ledger_snapshot.py",
+      "before": null,
+      "after": "1B23AC735CB29D09A820ACE7E757F8F92BC360D9D768172B334639D07FC71EEB",
+      "bytes": 2618
+    },
+    {
+      "path": "backend/tests/test_independent_named_identity.py",
+      "before": null,
+      "after": "160FECD4E78139B9C95FD391F92E2DCA5E175351AF172785CA67C71CB9161FCA",
+      "bytes": 1686
+    },
+    {
+      "path": "backend/tests/test_snapshot_refit_send_boundary.py",
+      "before": null,
+      "after": "E163B2E981359EB6AE9FB7C55654CE58261CE60129A4BA40250E985AA14F25EB",
+      "bytes": 3006
+    }
+  ],
+  "static_issues": []
+}

@@ -1,0 +1,604 @@
+{"ts":"2026-12-29T11:41:48Z","event":"request","request_id":"7becb7990af7460a","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":106,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"715c76774fc144b6","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":129,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"77ded7aff97246c5","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":8,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"35a2e1df3099488d","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":6,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"8d4c2dbdfab84e4a","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":17,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"b817925bfea841e7","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":7,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"c6f0c0945f084246","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":6,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"c38bf0bd10d84810","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":7,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"2247412285ee4208","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":8,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"def342e07a414c16","method":"POST","path":"/api/v1/nodes/4ec4a4de-0a43-48a3-9d6e-adeaafc47806/select","status":200,"duration_ms":17,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"16fb40f4936c49a0","method":"POST","path":"/api/v1/nodes/4ec4a4de-0a43-48a3-9d6e-adeaafc47806/content:generate","status":200,"duration_ms":76,"project_id":null,"user":null}
+OBJECT_ASSERTION indirect_order warning True comparison 涉及史实须给 source_id 或唯一 source_quote，核对同一主体与时点。没复述、曾转交、作者取舍不构成矛盾。
+[E1 历史原文｜船厂札记0] 母亲吩咐杜宁把刻雁纹的白银怀表交给叔叔保管。
+[E2 近期场景｜船厂札记6] 栈桥旁晒着洗净的细木板。
+
+输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
+
+可用 rule_id：
+- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
+- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；
+- semantic.false_depth：用大词制造不存在的意义或命运感；
+- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
+- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
+- semantic.fact_loss：正文对本次可核实依据作出了相反的事实断言；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
+
+要求：
+- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
+- FAIL 只用于确定问题；可疑但不确定用 WARN。
+- fact_loss 不凭空补充背景常识。
+- 不评价故事好坏，不打分，不重写正文。
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"b3a963384114469f","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":8,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"ba1045a414824a59","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":13,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"c1b07abb86ce4603","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":7,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"f1d014f4f7784b80","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":6,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"be71df6af80c455b","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":6,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"34ac09f146524e08","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":6,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"54130d886973486a","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":6,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"a7d597ec73fa43d0","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":6,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"059c263d33f64547","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":6,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"66510529fb214899","method":"POST","path":"/api/v1/nodes/c13655d4-6725-4407-828e-4455d9352360/select","status":200,"duration_ms":15,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"007879181508447e","method":"POST","path":"/api/v1/nodes/c13655d4-6725-4407-828e-4455d9352360/content:generate","status":200,"duration_ms":33,"project_id":null,"user":null}
+FOBJECT_ASSERTION directive_after_comma warning True comparison 涉及史实须给 source_id 或唯一 source_quote，核对同一主体与时点。没复述、曾转交、作者取舍不构成矛盾。
+[E1 历史原文｜船厂札记0] 母亲叮嘱杜宁，务必把刻雁纹的白银怀表托付叔叔，杜宁始终没有照办。
+[E2 近期场景｜船厂札记6] 栈桥旁晒着洗净的细木板。
+
+输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
+
+可用 rule_id：
+- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
+- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；
+- semantic.false_depth：用大词制造不存在的意义或命运感；
+- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
+- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
+- semantic.fact_loss：正文对本次可核实依据作出了相反的事实断言；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
+
+要求：
+- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
+- FAIL 只用于确定问题；可疑但不确定用 WARN。
+- fact_loss 不凭空补充背景常识。
+- 不评价故事好坏，不打分，不重写正文。
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"34a2bac4aaa94c93","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"2048529b123644c8","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":11,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"556dd3a175484054","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":8,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"e3c505e779c9464b","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":6,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"090a0c1dae3745d6","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":6,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"c25cad10dfd940d4","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":7,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"b1e66f8b16814751","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":7,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"eb4d2e6476f34acc","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":6,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+{"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"5dcf93d7283245cb","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":6,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"1f5f3fcc8f8f43a0","method":"POST","path":"/api/v1/nodes/6f15041d-80e0-49f0-9061-59f38a27d6c3/select","status":200,"duration_ms":16,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"29cd6e32649445b5","method":"POST","path":"/api/v1/nodes/6f15041d-80e0-49f0-9061-59f38a27d6c3/content:generate","status":200,"duration_ms":32,"project_id":null,"user":null}
+FOBJECT_ASSERTION quoted_multisentence warning True comparison 涉及史实须给 source_id 或唯一 source_quote，核对同一主体与时点。没复述、曾转交、作者取舍不构成矛盾。
+[E1 历史原文｜船厂札记0] 把刻雁纹的白银怀表交给叔叔保管吧。
+[E2 近期场景｜船厂札记6] 栈桥旁晒着洗净的细木板。
+
+输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
+
+可用 rule_id：
+- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
+- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；
+- semantic.false_depth：用大词制造不存在的意义或命运感；
+- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
+- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
+- semantic.fact_loss：正文对本次可核实依据作出了相反的事实断言；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
+
+要求：
+- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
+- FAIL 只用于确定问题；可疑但不确定用 WARN。
+- fact_loss 不凭空补充背景常识。
+- 不评价故事好坏，不打分，不重写正文。
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"3248128fee7244a0","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"61ca8c8e7fbd45cb","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":14,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"78ced4c45e5044c5","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":8,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"e8eefcc4f51d4f88","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":6,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"577f62c825c14775","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":7,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"565d30f65a824b0c","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":6,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"cfec8fde59504c9f","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":6,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"2af69de0efe24ac2","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":6,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"dadd99607ffd4dc4","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":6,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"b8bd0aa2cb154445","method":"POST","path":"/api/v1/nodes/10929df7-c34c-4f43-a0b1-da7061abeb43/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"c4e458d8d72d469c","method":"POST","path":"/api/v1/nodes/10929df7-c34c-4f43-a0b1-da7061abeb43/content:generate","status":200,"duration_ms":31,"project_id":null,"user":null}
+FOBJECT_ASSERTION reported_question warning True comparison 涉及史实须给 source_id 或唯一 source_quote，核对同一主体与时点。没复述、曾转交、作者取舍不构成矛盾。
+[E1 历史原文｜船厂札记0] 杜宁问母亲：「把刻雁纹的白银怀表交给叔叔保管吗？
+[E2 近期场景｜船厂札记6] 栈桥旁晒着洗净的细木板。
+
+输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
+
+可用 rule_id：
+- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
+- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；
+- semantic.false_depth：用大词制造不存在的意义或命运感；
+- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
+- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
+- semantic.fact_loss：正文对本次可核实依据作出了相反的事实断言；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
+
+要求：
+- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
+- FAIL 只用于确定问题；可疑但不确定用 WARN。
+- fact_loss 不凭空补充背景常识。
+- 不评价故事好坏，不打分，不重写正文。
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"b2c456dcfc474a19","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"ada57442953c429e","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":11,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"6f0d412e7b674c68","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":8,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"b6cf7e27a3dd4a87","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":6,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"321fda9b5f2c42c6","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":7,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"acb143ac85194e0a","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":7,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"66d4de5b645447ac","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":6,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"c03559917d6f439a","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":6,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"42cb43e27a154d31","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":6,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"cb623a7af5b9401e","method":"POST","path":"/api/v1/nodes/e265f042-5234-456f-8fce-af66b54bc186/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"62e56e0f51e94cb1","method":"POST","path":"/api/v1/nodes/e265f042-5234-456f-8fce-af66b54bc186/content:generate","status":200,"duration_ms":33,"project_id":null,"user":null}
+FOBJECT_ASSERTION mixed_different_object warning True comparison 涉及史实须给 source_id 或唯一 source_quote，核对同一主体与时点。没复述、曾转交、作者取舍不构成矛盾。
+[E1 历史原文｜船厂札记0] 母亲嘱咐杜宁把刻雁纹的白银怀表交给叔叔，杜宁亲手把紫檀木梳交给姐姐。
+[E2 近期场景｜船厂札记6] 栈桥旁晒着洗净的细木板。
+
+输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
+
+可用 rule_id：
+- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
+- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；
+- semantic.false_depth：用大词制造不存在的意义或命运感；
+- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
+- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
+- semantic.fact_loss：正文对本次可核实依据作出了相反的事实断言；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
+
+要求：
+- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
+- FAIL 只用于确定问题；可疑但不确定用 WARN。
+- fact_loss 不凭空补充背景常识。
+- 不评价故事好坏，不打分，不重写正文。
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"3762ace42b114645","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":8,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"d4628df1c0c948d2","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":11,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"9a3a561d89f44cf0","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":8,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"84d3658f79264b4a","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":6,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"92518831d8324b0e","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":8,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"f2474e7e9ec04008","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":6,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"cccc12449b6e42d2","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":6,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"9820967d1ceb4b7f","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":6,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"58e25d19a9fe4dd6","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":6,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"cbdda3856737459d","method":"POST","path":"/api/v1/nodes/3fbafbdf-5f63-46f6-8a7d-bdc7c991b46a/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"0b0d4c616a6d49ea","method":"POST","path":"/api/v1/nodes/3fbafbdf-5f63-46f6-8a7d-bdc7c991b46a/content:generate","status":200,"duration_ms":30,"project_id":null,"user":null}
+FOBJECT_ASSERTION explicit_actual_after_order warning True comparison 涉及史实须给 source_id 或唯一 source_quote，核对同一主体与时点。没复述、曾转交、作者取舍不构成矛盾。
+[E1 历史原文｜船厂札记0] 母亲嘱咐杜宁把刻雁纹的白银怀表交给叔叔，杜宁当晚果然把刻雁纹的白银怀表交给了叔叔。
+[E2 近期场景｜船厂札记6] 栈桥旁晒着洗净的细木板。
+
+输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
+
+可用 rule_id：
+- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
+- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；
+- semantic.false_depth：用大词制造不存在的意义或命运感；
+- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
+- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
+- semantic.fact_loss：正文对本次可核实依据作出了相反的事实断言；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
+
+要求：
+- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
+- FAIL 只用于确定问题；可疑但不确定用 WARN。
+- fact_loss 不凭空补充背景常识。
+- 不评价故事好坏，不打分，不重写正文。
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"9bd0fc0a7cd24701","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"873f4705dff84b06","method":"POST","path":"/api/v1/projects/80457bb3-c57c-4419-aa2f-6786acd4c2c8/nodes","status":201,"duration_ms":11,"project_id":"80457bb3-c57c-4419-aa2f-6786acd4c2c8","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"949d6dbf90b3445e","method":"POST","path":"/api/v1/projects/80457bb3-c57c-4419-aa2f-6786acd4c2c8/nodes","status":201,"duration_ms":7,"project_id":"80457bb3-c57c-4419-aa2f-6786acd4c2c8","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"66983405f7cb4a93","method":"POST","path":"/api/v1/projects/80457bb3-c57c-4419-aa2f-6786acd4c2c8/nodes","status":201,"duration_ms":6,"project_id":"80457bb3-c57c-4419-aa2f-6786acd4c2c8","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"f8253d25105b4537","method":"POST","path":"/api/v1/projects/80457bb3-c57c-4419-aa2f-6786acd4c2c8/nodes","status":201,"duration_ms":6,"project_id":"80457bb3-c57c-4419-aa2f-6786acd4c2c8","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"68b54ebee7304335","method":"POST","path":"/api/v1/projects/80457bb3-c57c-4419-aa2f-6786acd4c2c8/nodes","status":201,"duration_ms":6,"project_id":"80457bb3-c57c-4419-aa2f-6786acd4c2c8","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"c67a458cdd3a4580","method":"POST","path":"/api/v1/projects/80457bb3-c57c-4419-aa2f-6786acd4c2c8/nodes","status":201,"duration_ms":6,"project_id":"80457bb3-c57c-4419-aa2f-6786acd4c2c8","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"3ddffb8c554c4faa","method":"POST","path":"/api/v1/projects/80457bb3-c57c-4419-aa2f-6786acd4c2c8/nodes","status":201,"duration_ms":6,"project_id":"80457bb3-c57c-4419-aa2f-6786acd4c2c8","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"80f2564e530b4b75","method":"POST","path":"/api/v1/projects/80457bb3-c57c-4419-aa2f-6786acd4c2c8/nodes","status":201,"duration_ms":7,"project_id":"80457bb3-c57c-4419-aa2f-6786acd4c2c8","user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"feaeea3efccd4a59","method":"POST","path":"/api/v1/nodes/5b50e09a-ceaf-481e-9ed3-7e27c0c59e41/select","status":200,"duration_ms":17,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"52efa4a00a3a41b7","method":"POST","path":"/api/v1/nodes/5b50e09a-ceaf-481e-9ed3-7e27c0c59e41/content:generate","status":200,"duration_ms":33,"project_id":null,"user":null}
+FOBJECT_ASSERTION speech_ends_then_act warning True comparison 涉及史实须给 source_id 或唯一 source_quote，核对同一主体与时点。没复述、曾转交、作者取舍不构成矛盾。
+[E1 历史原文｜船厂札记0] 杜宁说完便把刻雁纹的白银怀表交给叔叔。
+[E2 近期场景｜船厂札记6] 栈桥旁晒着洗净的细木板。
+
+输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
+
+可用 rule_id：
+- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
+- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；
+- semantic.false_depth：用大词制造不存在的意义或命运感；
+- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
+- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
+- semantic.fact_loss：正文对本次可核实依据作出了相反的事实断言；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
+
+要求：
+- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
+- FAIL 只用于确定问题；可疑但不确定用 WARN。
+- fact_loss 不凭空补充背景常识。
+- 不评价故事好坏，不打分，不重写正文。
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"51576bfe22994671","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"b17afae882f84b9b","method":"POST","path":"/api/v1/projects/03a56b67-970e-4d76-92b3-2b3ef8930f8d/nodes","status":201,"duration_ms":11,"project_id":"03a56b67-970e-4d76-92b3-2b3ef8930f8d","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"804727de20534e2a","method":"POST","path":"/api/v1/projects/03a56b67-970e-4d76-92b3-2b3ef8930f8d/nodes","status":201,"duration_ms":8,"project_id":"03a56b67-970e-4d76-92b3-2b3ef8930f8d","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"3b2ef303c78e4a20","method":"POST","path":"/api/v1/projects/03a56b67-970e-4d76-92b3-2b3ef8930f8d/nodes","status":201,"duration_ms":6,"project_id":"03a56b67-970e-4d76-92b3-2b3ef8930f8d","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"2d60a9e61f854902","method":"POST","path":"/api/v1/projects/03a56b67-970e-4d76-92b3-2b3ef8930f8d/nodes","status":201,"duration_ms":7,"project_id":"03a56b67-970e-4d76-92b3-2b3ef8930f8d","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"bab222f7c8a34a9f","method":"POST","path":"/api/v1/projects/03a56b67-970e-4d76-92b3-2b3ef8930f8d/nodes","status":201,"duration_ms":6,"project_id":"03a56b67-970e-4d76-92b3-2b3ef8930f8d","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"b922f30bef2a49c7","method":"POST","path":"/api/v1/projects/03a56b67-970e-4d76-92b3-2b3ef8930f8d/nodes","status":201,"duration_ms":6,"project_id":"03a56b67-970e-4d76-92b3-2b3ef8930f8d","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"7d7f69420e1a4e73","method":"POST","path":"/api/v1/projects/03a56b67-970e-4d76-92b3-2b3ef8930f8d/nodes","status":201,"duration_ms":6,"project_id":"03a56b67-970e-4d76-92b3-2b3ef8930f8d","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"60adb645b85e43a7","method":"POST","path":"/api/v1/projects/03a56b67-970e-4d76-92b3-2b3ef8930f8d/nodes","status":201,"duration_ms":6,"project_id":"03a56b67-970e-4d76-92b3-2b3ef8930f8d","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"a88e8744c3fa49d4","method":"POST","path":"/api/v1/nodes/81d053a0-3a77-4064-ad39-f4f031aa14fa/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"2fe5013e1613402f","method":"POST","path":"/api/v1/nodes/81d053a0-3a77-4064-ad39-f4f031aa14fa/content:generate","status":200,"duration_ms":118,"project_id":null,"user":null}
+.OBJECT_ASSERTION object_name_quoted_but_act_outside warning True comparison 涉及史实须给 source_id 或唯一 source_quote，核对同一主体与时点。没复述、曾转交、作者取舍不构成矛盾。
+[E1 历史原文｜船厂札记0] 杜宁把“刻雁纹的白银怀表”交给叔叔。
+[E2 近期场景｜船厂札记6] 栈桥旁晒着洗净的细木板。
+
+输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
+
+可用 rule_id：
+- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
+- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；
+- semantic.false_depth：用大词制造不存在的意义或命运感；
+- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
+- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
+- semantic.fact_loss：正文对本次可核实依据作出了相反的事实断言；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
+
+要求：
+- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
+- FAIL 只用于确定问题；可疑但不确定用 WARN。
+- fact_loss 不凭空补充背景常识。
+- 不评价故事好坏，不打分，不重写正文。
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"cc3390c9498a426f","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":6,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"443718fe7eb9458b","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":10,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"a894f6dda7704f16","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":8,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"20d6df159ad64417","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":5,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"1d887930bda64eef","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":6,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"2230f43a68cc4caa","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":6,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"ad38db405bb74fa5","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":6,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"e305ee02d7e2498f","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":5,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"174eda50912f4280","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":6,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"687e9535cd164423","method":"POST","path":"/api/v1/nodes/070c0310-d912-4b58-b399-bb744e39ece9/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"62c896bae9da40b5","method":"POST","path":"/api/v1/nodes/070c0310-d912-4b58-b399-bb744e39ece9/content:generate","status":200,"duration_ms":32,"project_id":null,"user":null}
+.OBJECT_ASSERTION actual_and_unrelated_denial warning False comparison 涉及史实须给 source_id 或唯一 source_quote，核对同一主体与时点。没复述、曾转交、作者取舍不构成矛盾。
+[E1 近期场景｜船厂札记6] 栈桥旁晒着洗净的细木板。
+
+输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
+
+可用 rule_id：
+- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
+- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；
+- semantic.false_depth：用大词制造不存在的意义或命运感；
+- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
+- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
+- semantic.fact_loss：正文对本次可核实依据作出了相反的事实断言；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
+
+要求：
+- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
+- FAIL 只用于确定问题；可疑但不确定用 WARN。
+- fact_loss 不凭空补充背景常识。
+- 不评价故事好坏，不打分，不重写正文。
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"1a7a5a6559954cc4","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":6,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"b79aa4841b634b16","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":14,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"be9901545c1e479c","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":8,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"11b77506794b4429","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":6,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"210cb15190ba4314","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":6,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"06eebabf58964ba6","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":6,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"b2cbbe38f7cd43b5","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":6,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"9edb07d5dfc54461","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":6,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"94222722fb9c471e","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":6,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"7abc662d5a4449f8","method":"POST","path":"/api/v1/nodes/f6d431ed-dc89-437e-9cf4-2187bdabf0fa/select","status":200,"duration_ms":15,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"5f298278636144b0","method":"POST","path":"/api/v1/nodes/f6d431ed-dc89-437e-9cf4-2187bdabf0fa/content:generate","status":200,"duration_ms":35,"project_id":null,"user":null}
+FOBJECT_ASSERTION explicit_same_act_retraction warning True comparison 涉及史实须给 source_id 或唯一 source_quote，核对同一主体与时点。没复述、曾转交、作者取舍不构成矛盾。
+[E1 历史原文｜船厂札记0] 杜宁把刻雁纹的白银怀表交给叔叔。
+[E2 近期场景｜船厂札记6] 栈桥旁晒着洗净的细木板。
+
+输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
+
+可用 rule_id：
+- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
+- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；
+- semantic.false_depth：用大词制造不存在的意义或命运感；
+- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
+- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
+- semantic.fact_loss：正文对本次可核实依据作出了相反的事实断言；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
+
+要求：
+- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
+- FAIL 只用于确定问题；可疑但不确定用 WARN。
+- fact_loss 不凭空补充背景常识。
+- 不评价故事好坏，不打分，不重写正文。
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"6884a04e68b34f27","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"c0e0d3183e2b44b6","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":10,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"38a8867f038d40a8","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":7,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"a242aa0850104aea","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":5,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"fa061d64a5da4dc0","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":5,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"b7372ad3f1c14041","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":6,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"4269fd81f7ab49e6","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":7,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"bcb9dbbbdf0c4e1e","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":6,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"0222dbd0612949e3","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":6,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"9f6eac196397496d","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":6,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"d930695efbb545be","method":"POST","path":"/api/v1/nodes/b8941f27-90da-4caa-ae87-ebf14e5352ec/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"9c4d3811aa814df6","method":"POST","path":"/api/v1/nodes/b8941f27-90da-4caa-ae87-ebf14e5352ec/content:generate","status":200,"duration_ms":33,"project_id":null,"user":null}
+FOBJECT_ASSERTION return_quoted_not_completed warning False comparison 涉及史实须给 source_id 或唯一 source_quote，核对同一主体与时点。没复述、曾转交、作者取舍不构成矛盾。
+[E1 历史原文｜船厂札记1] 叔叔说：「我会把刻雁纹的白银怀表还给你。
+[E2 历史原文｜船厂札记0] 杜宁把刻雁纹的白银怀表交给叔叔。
+[E3 近期场景｜船厂札记7] 栈桥旁晒着洗净的细木板。
+
+输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
+
+可用 rule_id：
+- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
+- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；
+- semantic.false_depth：用大词制造不存在的意义或命运感；
+- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
+- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
+- semantic.fact_loss：正文对本次可核实依据作出了相反的事实断言；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
+
+要求：
+- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
+- FAIL 只用于确定问题；可疑但不确定用 WARN。
+- fact_loss 不凭空补充背景常识。
+- 不评价故事好坏，不打分，不重写正文。
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"2d39567d6b4b44bd","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"98033a21b9d04d95","method":"POST","path":"/api/v1/projects/ad980acd-087a-4f79-b1fc-175f41598128/nodes","status":201,"duration_ms":12,"project_id":"ad980acd-087a-4f79-b1fc-175f41598128","user":null}
+{"ts":"2026-12-29T11:41:52Z","event":"request","request_id":"800e8bde6101404b","method":"POST","path":"/api/v1/projects/ad980acd-087a-4f79-b1fc-175f41598128/nodes","status":201,"duration_ms":9,"project_id":"ad980acd-087a-4f79-b1fc-175f41598128","user":null}
+{"ts":"2026-12-29T11:41:52Z","event":"request","request_id":"7412a835df18431d","method":"POST","path":"/api/v1/projects/ad980acd-087a-4f79-b1fc-175f41598128/nodes","status":201,"duration_ms":6,"project_id":"ad980acd-087a-4f79-b1fc-175f41598128","user":null}
+{"ts":"2026-12-29T11:41:52Z","event":"request","request_id":"f5c39acb5266489d","method":"POST","path":"/api/v1/projects/ad980acd-087a-4f79-b1fc-175f41598128/nodes","status":201,"duration_ms":6,"project_id":"ad980acd-087a-4f79-b1fc-175f41598128","user":null}
+{"ts":"2026-12-29T11:41:52Z","event":"request","request_id":"11e8d3117d1a4a7b","method":"POST","path":"/api/v1/projects/ad980acd-087a-4f79-b1fc-175f41598128/nodes","status":201,"duration_ms":6,"project_id":"ad980acd-087a-4f79-b1fc-175f41598128","user":null}
+{"ts":"2026-12-29T11:41:52Z","event":"request","request_id":"78eb3610ef9c446f","method":"POST","path":"/api/v1/projects/ad980acd-087a-4f79-b1fc-175f41598128/nodes","status":201,"duration_ms":6,"project_id":"ad980acd-087a-4f79-b1fc-175f41598128","user":null}
+{"ts":"2026-12-29T11:41:52Z","event":"request","request_id":"d2c4c8087f344841","method":"POST","path":"/api/v1/projects/ad980acd-087a-4f79-b1fc-175f41598128/nodes","status":201,"duration_ms":6,"project_id":"ad980acd-087a-4f79-b1fc-175f41598128","user":null}
+{"ts":"2026-12-29T11:41:52Z","event":"request","request_id":"ed33c0f6333348b3","method":"POST","path":"/api/v1/projects/ad980acd-087a-4f79-b1fc-175f41598128/nodes","status":201,"duration_ms":8,"project_id":"ad980acd-087a-4f79-b1fc-175f41598128","user":null}
+{"ts":"2026-12-29T11:41:52Z","event":"request","request_id":"95742ea41562408d","method":"POST","path":"/api/v1/projects/ad980acd-087a-4f79-b1fc-175f41598128/nodes","status":201,"duration_ms":6,"project_id":"ad980acd-087a-4f79-b1fc-175f41598128","user":null}
+{"ts":"2026-12-29T11:41:52Z","event":"request","request_id":"72f116d75b58491d","method":"POST","path":"/api/v1/nodes/d7633c93-cfbb-47d1-b481-05a96dd16497/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+{"ts":"2026-12-29T11:41:52Z","event":"request","request_id":"02f0eb3fa9d34856","method":"POST","path":"/api/v1/nodes/d7633c93-cfbb-47d1-b481-05a96dd16497/content:generate","status":200,"duration_ms":31,"project_id":null,"user":null}
+FOBJECT_ASSERTION actual_return warning False comparison 涉及史实须给 source_id 或唯一 source_quote，核对同一主体与时点。没复述、曾转交、作者取舍不构成矛盾。
+[E1 历史原文｜船厂札记1] 叔叔终于把刻雁纹的白银怀表交还给杜宁。
+[E2 历史原文｜船厂札记0] 杜宁把刻雁纹的白银怀表交给叔叔。
+[E3 近期场景｜船厂札记7] 栈桥旁晒着洗净的细木板。
+
+输出 JSON：
+{"findings": [{"rule_id": "semantic.hollow_assertion", "severity": "FAIL|WARN", "excerpt": "正文原句", "reason": "具体原因", "suggestion": "可执行改法"}]}
+
+可用 rule_id：
+- semantic.hollow_assertion：只有抽象判断，没有具体动作/物件/事实支撑；
+- semantic.over_explanation：动作已经表达清楚，又用一句话解释其含义；
+- semantic.false_depth：用大词制造不存在的意义或命运感；
+- semantic.emotion_label：直接命名情绪（如“他很悲伤”），没有落在动作/物件上；
+- semantic.voice_homogenization：不同人物对白语气、句法像同一个人；
+- semantic.fact_loss：正文对本次可核实依据作出了相反的事实断言；
+- semantic.unclear_reference：正文里某个代词/指代在文中找不到唯一所指
+  （例如前文出现过「一只手」，后文用「那只手」指另一件东西）；
+- semantic.self_contradiction：正文同一段或前后两句对同一事物给出矛盾描述
+  （例如先说帆船是积木拼的，后说那是一艘真正的帆船）。
+
+要求：
+- 只报有原文证据的问题，excerpt 必须是正文原句；没有就返回空数组。
+- FAIL 只用于确定问题；可疑但不确定用 WARN。
+- fact_loss 不凭空补充背景常识。
+- 不评价故事好坏，不打分，不重写正文。
+.
+================================== FAILURES ===================================
+_ test_object_assertion_through_actual_review_and_writer[indirect_order-prior0--\u4ea4\u7ed9\u53d4\u53d4\u4fdd\u7ba1] _
+tests\test_completeness_object_assertions.py:39: in test_object_assertion_through_actual_review_and_writer
+    assert warning == bool(anchor)
+E   AssertionError: assert True == False
+E    +  where False = bool('')
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:48Z","event":"request","request_id":"7becb7990af7460a","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":106,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"715c76774fc144b6","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":129,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"77ded7aff97246c5","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":8,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"35a2e1df3099488d","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":6,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"8d4c2dbdfab84e4a","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":17,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"b817925bfea841e7","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":7,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"c6f0c0945f084246","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":6,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"c38bf0bd10d84810","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":7,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"2247412285ee4208","method":"POST","path":"/api/v1/projects/8549c454-7086-4bea-8205-66f8c0693597/nodes","status":201,"duration_ms":8,"project_id":"8549c454-7086-4bea-8205-66f8c0693597","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"def342e07a414c16","method":"POST","path":"/api/v1/nodes/4ec4a4de-0a43-48a3-9d6e-adeaafc47806/select","status":200,"duration_ms":17,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"16fb40f4936c49a0","method":"POST","path":"/api/v1/nodes/4ec4a4de-0a43-48a3-9d6e-adeaafc47806/content:generate","status":200,"duration_ms":76,"project_id":null,"user":null}
+_ test_object_assertion_through_actual_review_and_writer[directive_after_comma-prior1--\u6258\u4ed8\u53d4\u53d4] _
+tests\test_completeness_object_assertions.py:39: in test_object_assertion_through_actual_review_and_writer
+    assert warning == bool(anchor)
+E   AssertionError: assert True == False
+E    +  where False = bool('')
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"b3a963384114469f","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":8,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"ba1045a414824a59","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":13,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"c1b07abb86ce4603","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":7,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"f1d014f4f7784b80","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":6,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"be71df6af80c455b","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":6,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"34ac09f146524e08","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":6,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"54130d886973486a","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":6,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"a7d597ec73fa43d0","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":6,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"059c263d33f64547","method":"POST","path":"/api/v1/projects/efadc4ad-ac5c-47d9-a61c-c95986d19bfb/nodes","status":201,"duration_ms":6,"project_id":"efadc4ad-ac5c-47d9-a61c-c95986d19bfb","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"66510529fb214899","method":"POST","path":"/api/v1/nodes/c13655d4-6725-4407-828e-4455d9352360/select","status":200,"duration_ms":15,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"007879181508447e","method":"POST","path":"/api/v1/nodes/c13655d4-6725-4407-828e-4455d9352360/content:generate","status":200,"duration_ms":33,"project_id":null,"user":null}
+_ test_object_assertion_through_actual_review_and_writer[quoted_multisentence-prior2--\u4ea4\u7ed9\u53d4\u53d4\u4fdd\u7ba1] _
+tests\test_completeness_object_assertions.py:39: in test_object_assertion_through_actual_review_and_writer
+    assert warning == bool(anchor)
+E   AssertionError: assert True == False
+E    +  where False = bool('')
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"34a2bac4aaa94c93","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"2048529b123644c8","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":11,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"556dd3a175484054","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":8,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"e3c505e779c9464b","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":6,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"090a0c1dae3745d6","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":6,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"c25cad10dfd940d4","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":7,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"b1e66f8b16814751","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":7,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"eb4d2e6476f34acc","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":6,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:49Z","event":"request","request_id":"5dcf93d7283245cb","method":"POST","path":"/api/v1/projects/77f8bcdc-7e88-42e4-be73-1755d27ea070/nodes","status":201,"duration_ms":6,"project_id":"77f8bcdc-7e88-42e4-be73-1755d27ea070","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"1f5f3fcc8f8f43a0","method":"POST","path":"/api/v1/nodes/6f15041d-80e0-49f0-9061-59f38a27d6c3/select","status":200,"duration_ms":16,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"29cd6e32649445b5","method":"POST","path":"/api/v1/nodes/6f15041d-80e0-49f0-9061-59f38a27d6c3/content:generate","status":200,"duration_ms":32,"project_id":null,"user":null}
+_ test_object_assertion_through_actual_review_and_writer[reported_question-prior3--\u4ea4\u7ed9\u53d4\u53d4\u4fdd\u7ba1] _
+tests\test_completeness_object_assertions.py:39: in test_object_assertion_through_actual_review_and_writer
+    assert warning == bool(anchor)
+E   AssertionError: assert True == False
+E    +  where False = bool('')
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"3248128fee7244a0","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"61ca8c8e7fbd45cb","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":14,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"78ced4c45e5044c5","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":8,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"e8eefcc4f51d4f88","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":6,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"577f62c825c14775","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":7,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"565d30f65a824b0c","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":6,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"cfec8fde59504c9f","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":6,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"2af69de0efe24ac2","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":6,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"dadd99607ffd4dc4","method":"POST","path":"/api/v1/projects/51530912-16fd-49ed-a35e-50bae4227613/nodes","status":201,"duration_ms":6,"project_id":"51530912-16fd-49ed-a35e-50bae4227613","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"b8bd0aa2cb154445","method":"POST","path":"/api/v1/nodes/10929df7-c34c-4f43-a0b1-da7061abeb43/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"c4e458d8d72d469c","method":"POST","path":"/api/v1/nodes/10929df7-c34c-4f43-a0b1-da7061abeb43/content:generate","status":200,"duration_ms":31,"project_id":null,"user":null}
+_ test_object_assertion_through_actual_review_and_writer[mixed_different_object-prior4--\u4ea4\u7ed9\u53d4\u53d4] _
+tests\test_completeness_object_assertions.py:39: in test_object_assertion_through_actual_review_and_writer
+    assert warning == bool(anchor)
+E   AssertionError: assert True == False
+E    +  where False = bool('')
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"b2c456dcfc474a19","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"ada57442953c429e","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":11,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"6f0d412e7b674c68","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":8,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"b6cf7e27a3dd4a87","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":6,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"321fda9b5f2c42c6","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":7,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"acb143ac85194e0a","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":7,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"66d4de5b645447ac","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":6,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"c03559917d6f439a","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":6,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"42cb43e27a154d31","method":"POST","path":"/api/v1/projects/cfbd773b-d7d7-4d95-9ad1-450739a3e9de/nodes","status":201,"duration_ms":6,"project_id":"cfbd773b-d7d7-4d95-9ad1-450739a3e9de","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"cb623a7af5b9401e","method":"POST","path":"/api/v1/nodes/e265f042-5234-456f-8fce-af66b54bc186/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"62e56e0f51e94cb1","method":"POST","path":"/api/v1/nodes/e265f042-5234-456f-8fce-af66b54bc186/content:generate","status":200,"duration_ms":33,"project_id":null,"user":null}
+_ test_object_assertion_through_actual_review_and_writer[explicit_actual_after_order-prior5-\u675c\u5b81\u5f53\u665a\u679c\u7136\u628a\u523b\u96c1\u7eb9\u7684\u767d\u94f6\u6000\u8868\u4ea4\u7ed9\u4e86\u53d4\u53d4\u3002-\u6bcd\u4eb2\u5631\u5490] _
+tests\test_completeness_object_assertions.py:45: in test_object_assertion_through_actual_review_and_writer
+    assert forbidden not in comparison
+E   AssertionError: assert '母亲嘱咐' not in '涉及史实须给 sour...坏，不打分，不重写正文。'
+E     
+E     '母亲嘱咐' is contained here:
+E       原文｜船厂札记0] 母亲嘱咐杜宁把刻雁纹的白银怀表交给叔叔，杜宁当晚果然把刻雁纹的白银怀表交给了叔叔。
+E     ?           ++++
+E       [E2 近期场景｜船厂札记6] 栈桥旁晒着洗净的细木板。
+E       
+E       输出 JSON：...
+E     
+E     ...Full output truncated, use '-vv' to show
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"3762ace42b114645","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":8,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"d4628df1c0c948d2","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":11,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"9a3a561d89f44cf0","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":8,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"84d3658f79264b4a","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":6,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"92518831d8324b0e","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":8,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"f2474e7e9ec04008","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":6,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"cccc12449b6e42d2","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":6,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"9820967d1ceb4b7f","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":6,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"58e25d19a9fe4dd6","method":"POST","path":"/api/v1/projects/67588371-4784-4f92-9119-b11dc853f868/nodes","status":201,"duration_ms":6,"project_id":"67588371-4784-4f92-9119-b11dc853f868","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"cbdda3856737459d","method":"POST","path":"/api/v1/nodes/3fbafbdf-5f63-46f6-8a7d-bdc7c991b46a/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:50Z","event":"request","request_id":"0b0d4c616a6d49ea","method":"POST","path":"/api/v1/nodes/3fbafbdf-5f63-46f6-8a7d-bdc7c991b46a/content:generate","status":200,"duration_ms":30,"project_id":null,"user":null}
+_ test_object_assertion_through_actual_review_and_writer[actual_and_unrelated_denial-prior8-\u675c\u5b81\u628a\u523b\u96c1\u7eb9\u7684\u767d\u94f6\u6000\u8868\u4ea4\u7ed9\u53d4\u53d4\uff0c-\u7d2b\u6a80\u6728\u68b3] _
+tests\test_completeness_object_assertions.py:39: in test_object_assertion_through_actual_review_and_writer
+    assert warning == bool(anchor)
+E   AssertionError: assert False == True
+E    +  where True = bool('杜宁把刻雁纹的白银怀表交给叔叔，')
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"cc3390c9498a426f","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":6,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"443718fe7eb9458b","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":10,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"a894f6dda7704f16","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":8,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"20d6df159ad64417","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":5,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"1d887930bda64eef","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":6,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"2230f43a68cc4caa","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":6,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"ad38db405bb74fa5","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":6,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"e305ee02d7e2498f","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":5,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"174eda50912f4280","method":"POST","path":"/api/v1/projects/d5d66663-7432-4c5b-a286-db196b56d825/nodes","status":201,"duration_ms":6,"project_id":"d5d66663-7432-4c5b-a286-db196b56d825","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"687e9535cd164423","method":"POST","path":"/api/v1/nodes/070c0310-d912-4b58-b399-bb744e39ece9/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"62c896bae9da40b5","method":"POST","path":"/api/v1/nodes/070c0310-d912-4b58-b399-bb744e39ece9/content:generate","status":200,"duration_ms":32,"project_id":null,"user":null}
+_ test_object_assertion_through_actual_review_and_writer[explicit_same_act_retraction-prior9--\u4ea4\u7ed9\u53d4\u53d4] _
+tests\test_completeness_object_assertions.py:39: in test_object_assertion_through_actual_review_and_writer
+    assert warning == bool(anchor)
+E   AssertionError: assert True == False
+E    +  where False = bool('')
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"1a7a5a6559954cc4","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":6,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"b79aa4841b634b16","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":14,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"be9901545c1e479c","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":8,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"11b77506794b4429","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":6,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"210cb15190ba4314","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":6,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"06eebabf58964ba6","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":6,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"b2cbbe38f7cd43b5","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":6,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"9edb07d5dfc54461","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":6,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"94222722fb9c471e","method":"POST","path":"/api/v1/projects/2bfe18e0-0e92-40e7-8464-254e7f8e19d2/nodes","status":201,"duration_ms":6,"project_id":"2bfe18e0-0e92-40e7-8464-254e7f8e19d2","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"7abc662d5a4449f8","method":"POST","path":"/api/v1/nodes/f6d431ed-dc89-437e-9cf4-2187bdabf0fa/select","status":200,"duration_ms":15,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"5f298278636144b0","method":"POST","path":"/api/v1/nodes/f6d431ed-dc89-437e-9cf4-2187bdabf0fa/content:generate","status":200,"duration_ms":35,"project_id":null,"user":null}
+_ test_object_assertion_through_actual_review_and_writer[return_quoted_not_completed-prior10-\u675c\u5b81\u628a\u523b\u96c1\u7eb9\u7684\u767d\u94f6\u6000\u8868\u4ea4\u7ed9\u53d4\u53d4\u3002-\u8fd8\u7ed9\u4f60] _
+tests\test_completeness_object_assertions.py:39: in test_object_assertion_through_actual_review_and_writer
+    assert warning == bool(anchor)
+E   AssertionError: assert False == True
+E    +  where True = bool('杜宁把刻雁纹的白银怀表交给叔叔。')
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"6884a04e68b34f27","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"c0e0d3183e2b44b6","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":10,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"38a8867f038d40a8","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":7,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"a242aa0850104aea","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":5,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"fa061d64a5da4dc0","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":5,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"b7372ad3f1c14041","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":6,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"4269fd81f7ab49e6","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":7,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"bcb9dbbbdf0c4e1e","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":6,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"0222dbd0612949e3","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":6,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"9f6eac196397496d","method":"POST","path":"/api/v1/projects/52dc2d73-3a01-442f-814c-7cd64fc3c7f6/nodes","status":201,"duration_ms":6,"project_id":"52dc2d73-3a01-442f-814c-7cd64fc3c7f6","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"d930695efbb545be","method":"POST","path":"/api/v1/nodes/b8941f27-90da-4caa-ae87-ebf14e5352ec/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T11:41:51Z","event":"request","request_id":"9c4d3811aa814df6","method":"POST","path":"/api/v1/nodes/b8941f27-90da-4caa-ae87-ebf14e5352ec/content:generate","status":200,"duration_ms":33,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_object_assertions.py::test_object_assertion_through_actual_review_and_writer[indirect_order-prior0--\u4ea4\u7ed9\u53d4\u53d4\u4fdd\u7ba1]
+FAILED tests/test_completeness_object_assertions.py::test_object_assertion_through_actual_review_and_writer[directive_after_comma-prior1--\u6258\u4ed8\u53d4\u53d4]
+FAILED tests/test_completeness_object_assertions.py::test_object_assertion_through_actual_review_and_writer[quoted_multisentence-prior2--\u4ea4\u7ed9\u53d4\u53d4\u4fdd\u7ba1]
+FAILED tests/test_completeness_object_assertions.py::test_object_assertion_through_actual_review_and_writer[reported_question-prior3--\u4ea4\u7ed9\u53d4\u53d4\u4fdd\u7ba1]
+FAILED tests/test_completeness_object_assertions.py::test_object_assertion_through_actual_review_and_writer[mixed_different_object-prior4--\u4ea4\u7ed9\u53d4\u53d4]
+FAILED tests/test_completeness_object_assertions.py::test_object_assertion_through_actual_review_and_writer[explicit_actual_after_order-prior5-\u675c\u5b81\u5f53\u665a\u679c\u7136\u628a\u523b\u96c1\u7eb9\u7684\u767d\u94f6\u6000\u8868\u4ea4\u7ed9\u4e86\u53d4\u53d4\u3002-\u6bcd\u4eb2\u5631\u5490]
+FAILED tests/test_completeness_object_assertions.py::test_object_assertion_through_actual_review_and_writer[actual_and_unrelated_denial-prior8-\u675c\u5b81\u628a\u523b\u96c1\u7eb9\u7684\u767d\u94f6\u6000\u8868\u4ea4\u7ed9\u53d4\u53d4\uff0c-\u7d2b\u6a80\u6728\u68b3]
+FAILED tests/test_completeness_object_assertions.py::test_object_assertion_through_actual_review_and_writer[explicit_same_act_retraction-prior9--\u4ea4\u7ed9\u53d4\u53d4]
+FAILED tests/test_completeness_object_assertions.py::test_object_assertion_through_actual_review_and_writer[return_quoted_not_completed-prior10-\u675c\u5b81\u628a\u523b\u96c1\u7eb9\u7684\u767d\u94f6\u6000\u8868\u4ea4\u7ed9\u53d4\u53d4\u3002-\u8fd8\u7ed9\u4f60]
+9 failed, 3 passed, 1 warning in 3.77s

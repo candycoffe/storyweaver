@@ -1,0 +1,18 @@
+{
+  "arguments": [
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "conftest",
+    "--basetemp",
+    "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\evidence\\pytest-I05-toggle01",
+    "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\evidence\\backend-I05-toggle-probe.py"
+  ],
+  "network": "loopback only",
+  "provider": "fake",
+  "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229\\work\\backend",
+  "exe": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+  "database": "isolated SQLite"
+}

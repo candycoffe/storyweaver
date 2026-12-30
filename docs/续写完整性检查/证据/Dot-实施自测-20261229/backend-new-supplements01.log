@@ -1,0 +1,461 @@
+.....................................................................FF. [ 43%]
+..FFF................................................................... [ 87%]
+....................                                                     [100%]
+================================== FAILURES ===================================
+__________ test_s01_nonselected_midbranch_two_projects_w_v_l_u[left] __________
+
+client = <starlette.testclient.TestClient object at 0x000001DCB5C02D20>
+db_session = <sqlalchemy.orm.session.Session object at 0x000001DCB5E27980>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DCB5E27E60>
+target_side = 'left'
+
+    @pytest.mark.parametrize("target_side", ["left", "right"])
+    def test_s01_nonselected_midbranch_two_projects_w_v_l_u(client, db_session, monkeypatch, target_side):
+        set_on(monkeypatch)
+        p = make_project(client, "冬栈记")
+        handover = "顾砚把铜壳航海钟交给姐姐保管。"
+        returned = "姐姐终于把铜壳航海钟交还给顾砚，钟底镌有秋槐暗刻。"
+        sibling_text = "顾砚从右支酒红木窗下经过。"
+        old_draft = "这本章的旧稿结尾标记是霜白折扇。"
+        downstream = "顾砚后来把铜壳航海钟归还馆长，橙釉门牌是后代标记。"
+        other_book = "顾砚把铜壳航海钟赠给另一位保管者，孤塔彩线标记。"
+        root = chapter(client, p, None, 0, handover)
+        l = chapter(client, p, root, 1, returned)
+        r = chapter(client, p, root, 2, sibling_text)
+        left, right = [l], [r]
+        for i in range(3, 8):
+            left.append(chapter(client, p, left[-1], i, "石阶旁的棉纱晾干了。"))
+            right.append(chapter(client, p, right[-1], i+10, "驳岸旁的绳索拉直了。"))
+        left_target = chapter(client, p, left[-1], 20, old_draft)
+        right_target = chapter(client, p, right[-1], 21, old_draft)
+        after_left = chapter(client, p, left_target, 22, downstream)
+        after_right = chapter(client, p, right_target, 23, downstream)
+        second = make_project(client, "秋灯集")
+        foreign = chapter(client, second, None, 0, other_book)
+        target, selected = ((left_target, after_right) if target_side == "left"
+                            else (right_target, after_left))
+        response = client.post(f"/api/v1/nodes/{selected}/select")
+        assert response.status_code == 200, response.text
+        draft = "顾砚拿出铜壳航海钟。"
+        calls = capture(monkeypatch, draft)
+        instruction = "顾砚拿出铜壳航海钟。保留棉纸的触感。"
+>       result = preview(client, target, instruction=instruction)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_completeness_history_security.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x000001DCB5C02D20>
+target = '503e9931-fd52-47d9-a67d-725c11ae14a3'
+payload = {'instruction': '顾砚拿出铜壳航海钟。保留棉纸的触感。'}
+
+    def preview(client, target, **payload):
+        result = client.post(f"/api/v1/nodes/{target}/content:generate",
+                             json={"preview": True, **payload})
+>       assert result.status_code == 200, result.text
+E       AssertionError: {"error":{"code":"NODE_NOT_ON_ACTIVE_PATH","message":"请先选中该节点再生成/检查正文","retryable":false}}
+E       assert 409 == 200
+E        +  where 409 = <Response [409 Conflict]>.status_code
+
+tests\test_completeness_history_security.py:23: AssertionError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"787935f97c6940f7","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":5,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"315c7e4ab40b4dfa","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":5,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"91dc2b781c05459f","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":5,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"3c82e8e9d5404209","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"40a7d473f0e54933","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"752ec4bd436546ef","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"24d04ec8ea864853","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"9d99bd8b79ec404d","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":2,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"2a6017e14f264206","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":4,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"ea1bfba7818d4103","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"08c40abd2cd24d42","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"e5c72c294c5b4844","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"9af132d94b5241fe","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"09eef97770a84f51","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"cf130030382248f7","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"f24c11503918431e","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":2,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"b79c9f08df534309","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"3abd2f328d9a4e55","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":2,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"34a31964b1b44d93","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":2,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"ddcff2aa78774f19","method":"POST","path":"/api/v1/projects/0dadf5d2-6ab8-4b4d-87b5-dd563170aa8b/nodes","status":201,"duration_ms":3,"project_id":"0dadf5d2-6ab8-4b4d-87b5-dd563170aa8b","user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"ee2d844964e74af1","method":"POST","path":"/api/v1/nodes/df91238d-7d0a-4a7a-992f-d0421d97af41/select","status":200,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"5ee5bf489aaf449f","method":"POST","path":"/api/v1/nodes/503e9931-fd52-47d9-a67d-725c11ae14a3/content:generate","status":409,"duration_ms":3,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"787935f97c6940f7","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":5,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"315c7e4ab40b4dfa","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":5,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"91dc2b781c05459f","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":5,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"3c82e8e9d5404209","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"40a7d473f0e54933","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"752ec4bd436546ef","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"24d04ec8ea864853","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"9d99bd8b79ec404d","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":2,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"2a6017e14f264206","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":4,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"ea1bfba7818d4103","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"08c40abd2cd24d42","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"e5c72c294c5b4844","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"9af132d94b5241fe","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"09eef97770a84f51","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"cf130030382248f7","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"f24c11503918431e","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":2,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"b79c9f08df534309","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":3,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"3abd2f328d9a4e55","method":"POST","path":"/api/v1/projects/17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890/nodes","status":201,"duration_ms":2,"project_id":"17fcfa4d-3fbf-4ffd-8bdd-d3ddb4506890","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"34a31964b1b44d93","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":2,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"ddcff2aa78774f19","method":"POST","path":"/api/v1/projects/0dadf5d2-6ab8-4b4d-87b5-dd563170aa8b/nodes","status":201,"duration_ms":3,"project_id":"0dadf5d2-6ab8-4b4d-87b5-dd563170aa8b","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"ee2d844964e74af1","method":"POST","path":"/api/v1/nodes/df91238d-7d0a-4a7a-992f-d0421d97af41/select","status":200,"duration_ms":7,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"5ee5bf489aaf449f","method":"POST","path":"/api/v1/nodes/503e9931-fd52-47d9-a67d-725c11ae14a3/content:generate","status":409,"duration_ms":3,"project_id":null,"user":null}
+_________ test_s01_nonselected_midbranch_two_projects_w_v_l_u[right] __________
+
+client = <starlette.testclient.TestClient object at 0x000001DCB56877A0>
+db_session = <sqlalchemy.orm.session.Session object at 0x000001DCB5ED3AA0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DCB5F00470>
+target_side = 'right'
+
+    @pytest.mark.parametrize("target_side", ["left", "right"])
+    def test_s01_nonselected_midbranch_two_projects_w_v_l_u(client, db_session, monkeypatch, target_side):
+        set_on(monkeypatch)
+        p = make_project(client, "冬栈记")
+        handover = "顾砚把铜壳航海钟交给姐姐保管。"
+        returned = "姐姐终于把铜壳航海钟交还给顾砚，钟底镌有秋槐暗刻。"
+        sibling_text = "顾砚从右支酒红木窗下经过。"
+        old_draft = "这本章的旧稿结尾标记是霜白折扇。"
+        downstream = "顾砚后来把铜壳航海钟归还馆长，橙釉门牌是后代标记。"
+        other_book = "顾砚把铜壳航海钟赠给另一位保管者，孤塔彩线标记。"
+        root = chapter(client, p, None, 0, handover)
+        l = chapter(client, p, root, 1, returned)
+        r = chapter(client, p, root, 2, sibling_text)
+        left, right = [l], [r]
+        for i in range(3, 8):
+            left.append(chapter(client, p, left[-1], i, "石阶旁的棉纱晾干了。"))
+            right.append(chapter(client, p, right[-1], i+10, "驳岸旁的绳索拉直了。"))
+        left_target = chapter(client, p, left[-1], 20, old_draft)
+        right_target = chapter(client, p, right[-1], 21, old_draft)
+        after_left = chapter(client, p, left_target, 22, downstream)
+        after_right = chapter(client, p, right_target, 23, downstream)
+        second = make_project(client, "秋灯集")
+        foreign = chapter(client, second, None, 0, other_book)
+        target, selected = ((left_target, after_right) if target_side == "left"
+                            else (right_target, after_left))
+        response = client.post(f"/api/v1/nodes/{selected}/select")
+        assert response.status_code == 200, response.text
+        draft = "顾砚拿出铜壳航海钟。"
+        calls = capture(monkeypatch, draft)
+        instruction = "顾砚拿出铜壳航海钟。保留棉纸的触感。"
+>       result = preview(client, target, instruction=instruction)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_completeness_history_security.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x000001DCB56877A0>
+target = '07fee297-fe74-487c-b815-fa0eacb3393f'
+payload = {'instruction': '顾砚拿出铜壳航海钟。保留棉纸的触感。'}
+
+    def preview(client, target, **payload):
+        result = client.post(f"/api/v1/nodes/{target}/content:generate",
+                             json={"preview": True, **payload})
+>       assert result.status_code == 200, result.text
+E       AssertionError: {"error":{"code":"NODE_NOT_ON_ACTIVE_PATH","message":"请先选中该节点再生成/检查正文","retryable":false}}
+E       assert 409 == 200
+E        +  where 409 = <Response [409 Conflict]>.status_code
+
+tests\test_completeness_history_security.py:23: AssertionError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"df758fd8268c4487","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"09b0d5f7cfdd4a29","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":5,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"6ee33195c5d74983","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":4,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"c53248c6d629495a","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"dd371bfd64e34eb5","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"c637e50a9f2f43f7","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"41e319039a864932","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"33c31f70678842ee","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"f62aac22cd4a4a12","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"835011019e404bff","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"946a42f47ae14e02","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"3190e674d0b44f0d","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"c0ebf7dc4e4042d9","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"94a7e8733b9f4d71","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":2,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"d34bfd2451684050","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"8ce1232126664ec7","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":2,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"dd060d5e9a2a4e87","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":2,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"31f0abe2a25f4937","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":2,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"bb284dc9e0974f68","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":2,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"f8cbfe68ec7446f7","method":"POST","path":"/api/v1/projects/3d2d4483-ffdf-430a-a100-e94fa0ab2cd6/nodes","status":201,"duration_ms":3,"project_id":"3d2d4483-ffdf-430a-a100-e94fa0ab2cd6","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"aa3c778ad2af4359","method":"POST","path":"/api/v1/nodes/bca9c2a1-1918-4f07-a452-b7a48941e137/select","status":200,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"5058d6e61e484475","method":"POST","path":"/api/v1/nodes/07fee297-fe74-487c-b815-fa0eacb3393f/content:generate","status":409,"duration_ms":3,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:31Z","event":"request","request_id":"df758fd8268c4487","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"09b0d5f7cfdd4a29","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":5,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"6ee33195c5d74983","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":4,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"c53248c6d629495a","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"dd371bfd64e34eb5","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"c637e50a9f2f43f7","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"41e319039a864932","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"33c31f70678842ee","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"f62aac22cd4a4a12","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"835011019e404bff","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"946a42f47ae14e02","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"3190e674d0b44f0d","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"c0ebf7dc4e4042d9","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"94a7e8733b9f4d71","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":2,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"d34bfd2451684050","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":3,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"8ce1232126664ec7","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":2,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"dd060d5e9a2a4e87","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":2,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"31f0abe2a25f4937","method":"POST","path":"/api/v1/projects/a5efaddc-aa4d-4864-af8a-1aaf4f0bc872/nodes","status":201,"duration_ms":2,"project_id":"a5efaddc-aa4d-4864-af8a-1aaf4f0bc872","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"bb284dc9e0974f68","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":2,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"f8cbfe68ec7446f7","method":"POST","path":"/api/v1/projects/3d2d4483-ffdf-430a-a100-e94fa0ab2cd6/nodes","status":201,"duration_ms":3,"project_id":"3d2d4483-ffdf-430a-a100-e94fa0ab2cd6","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"aa3c778ad2af4359","method":"POST","path":"/api/v1/nodes/bca9c2a1-1918-4f07-a452-b7a48941e137/select","status":200,"duration_ms":7,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"5058d6e61e484475","method":"POST","path":"/api/v1/nodes/07fee297-fe74-487c-b815-fa0eacb3393f/content:generate","status":409,"duration_ms":3,"project_id":null,"user":null}
+_ test_s06_current_name_and_alias_history_targets_without_guessing[unique_alias] _
+
+client = <starlette.testclient.TestClient object at 0x000001DCB6012120>
+db_session = <sqlalchemy.orm.session.Session object at 0x000001DCB61E8740>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DCB61E8F80>
+kind = 'unique_alias'
+
+    @pytest.mark.parametrize("kind", ["unique_alias", "renamed", "shared_alias"])
+    def test_s06_current_name_and_alias_history_targets_without_guessing(client, db_session, monkeypatch, kind):
+        set_on(monkeypatch)
+        monkeypatch.setattr(get_settings(), "context_budget_chars", 350)
+        p = make_project(client, "归渡")
+        first = "陆筝的故乡在芜津村。陆筝答应外婆，此生不再踏进芜津村。"
+        second = "邱栗的故乡在柳屿镇。邱栗答应长姐，永远不再踏进柳屿镇。"
+        a = chapter(client, p, None, 0, first)
+        b = chapter(client, p, a, 1, second)
+        current = b
+        for i in range(2, 9):
+            current = chapter(client, p, current, i, "溪边的行人将雨伞收进藤篮。")
+        target = chapter(client, p, current, 9, "")
+        cards = [SettingItem(project_id=p, type="character", name=n,
+                             description="候车旅人", traits_json=json.dumps({"aliases": aliases}, ensure_ascii=False))
+                 for n, aliases in [("陆筝", ["青羽"]), ("邱栗", ["青禾"])]]
+        db_session.add_all(cards)
+        db_session.commit()
+        if kind == "renamed":
+            cards[0].name = "陆听"
+            cards[0].traits_json = json.dumps({"aliases": ["陆筝", "青羽"]}, ensure_ascii=False)
+            db_session.commit()
+        elif kind == "shared_alias":
+            cards[1].traits_json = json.dumps({"aliases": ["青羽"]}, ensure_ascii=False)
+            db_session.commit()
+        actor = "陆听" if kind == "renamed" else "青羽"
+        sentence = f"{actor}踏上返乡的路。"
+        calls = capture(monkeypatch, sentence)
+>       result = preview(client, target, instruction=sentence)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_completeness_history_security.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x000001DCB6012120>
+target = '98968563-cb18-43cb-98dc-f91b725453a9'
+payload = {'instruction': '青羽踏上返乡的路。'}
+
+    def preview(client, target, **payload):
+        result = client.post(f"/api/v1/nodes/{target}/content:generate",
+                             json={"preview": True, **payload})
+>       assert result.status_code == 200, result.text
+E       AssertionError: {"error":{"code":"NODE_NOT_ON_ACTIVE_PATH","message":"请先选中该节点再生成/检查正文","retryable":false}}
+E       assert 409 == 200
+E        +  where 409 = <Response [409 Conflict]>.status_code
+
+tests\test_completeness_history_security.py:23: AssertionError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"044b5e326c924650","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"a71fdd47629d4a15","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":6,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"c18ea7817bae42f5","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":5,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"0565acb98f1346cc","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":3,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"6598d3a6bed943ca","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":3,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"d1a96766a87c4da3","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":3,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"33688b30f9af4870","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":4,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"1d6cd817fb4449c5","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":3,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"e0ea5969181947f1","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":3,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"d86ec25b71544d5a","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":4,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"4c711dad285b4d76","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":3,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"2e94f90aedf24c24","method":"POST","path":"/api/v1/nodes/98968563-cb18-43cb-98dc-f91b725453a9/content:generate","status":409,"duration_ms":3,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"044b5e326c924650","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"a71fdd47629d4a15","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":6,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"c18ea7817bae42f5","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":5,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"0565acb98f1346cc","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":3,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"6598d3a6bed943ca","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":3,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"d1a96766a87c4da3","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":3,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"33688b30f9af4870","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":4,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"1d6cd817fb4449c5","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":3,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"e0ea5969181947f1","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":3,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"d86ec25b71544d5a","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":4,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"4c711dad285b4d76","method":"POST","path":"/api/v1/projects/bd63ed0b-43bf-443f-979f-bbeb0551b7bd/nodes","status":201,"duration_ms":3,"project_id":"bd63ed0b-43bf-443f-979f-bbeb0551b7bd","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"2e94f90aedf24c24","method":"POST","path":"/api/v1/nodes/98968563-cb18-43cb-98dc-f91b725453a9/content:generate","status":409,"duration_ms":3,"project_id":null,"user":null}
+__ test_s06_current_name_and_alias_history_targets_without_guessing[renamed] __
+
+client = <starlette.testclient.TestClient object at 0x000001DCB61A32F0>
+db_session = <sqlalchemy.orm.session.Session object at 0x000001DCB60AEB70>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DCB60AEF30>
+kind = 'renamed'
+
+    @pytest.mark.parametrize("kind", ["unique_alias", "renamed", "shared_alias"])
+    def test_s06_current_name_and_alias_history_targets_without_guessing(client, db_session, monkeypatch, kind):
+        set_on(monkeypatch)
+        monkeypatch.setattr(get_settings(), "context_budget_chars", 350)
+        p = make_project(client, "归渡")
+        first = "陆筝的故乡在芜津村。陆筝答应外婆，此生不再踏进芜津村。"
+        second = "邱栗的故乡在柳屿镇。邱栗答应长姐，永远不再踏进柳屿镇。"
+        a = chapter(client, p, None, 0, first)
+        b = chapter(client, p, a, 1, second)
+        current = b
+        for i in range(2, 9):
+            current = chapter(client, p, current, i, "溪边的行人将雨伞收进藤篮。")
+        target = chapter(client, p, current, 9, "")
+        cards = [SettingItem(project_id=p, type="character", name=n,
+                             description="候车旅人", traits_json=json.dumps({"aliases": aliases}, ensure_ascii=False))
+                 for n, aliases in [("陆筝", ["青羽"]), ("邱栗", ["青禾"])]]
+        db_session.add_all(cards)
+        db_session.commit()
+        if kind == "renamed":
+            cards[0].name = "陆听"
+            cards[0].traits_json = json.dumps({"aliases": ["陆筝", "青羽"]}, ensure_ascii=False)
+            db_session.commit()
+        elif kind == "shared_alias":
+            cards[1].traits_json = json.dumps({"aliases": ["青羽"]}, ensure_ascii=False)
+            db_session.commit()
+        actor = "陆听" if kind == "renamed" else "青羽"
+        sentence = f"{actor}踏上返乡的路。"
+        calls = capture(monkeypatch, sentence)
+>       result = preview(client, target, instruction=sentence)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_completeness_history_security.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x000001DCB61A32F0>
+target = 'b79b766c-4c4b-4c83-9bba-f726086cc4f7'
+payload = {'instruction': '陆听踏上返乡的路。'}
+
+    def preview(client, target, **payload):
+        result = client.post(f"/api/v1/nodes/{target}/content:generate",
+                             json={"preview": True, **payload})
+>       assert result.status_code == 200, result.text
+E       AssertionError: {"error":{"code":"NODE_NOT_ON_ACTIVE_PATH","message":"请先选中该节点再生成/检查正文","retryable":false}}
+E       assert 409 == 200
+E        +  where 409 = <Response [409 Conflict]>.status_code
+
+tests\test_completeness_history_security.py:23: AssertionError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"da7ea250fec44260","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"2b4daad07e414b66","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":6,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"8ef54a27ee1347d9","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":5,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"828fb39a5fe341c9","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"340f07cf747f4d51","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"fd5707396c654aae","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"464e67d4614f4b12","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"965dffd414a84e5e","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"7021c48abd204977","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"856c869c77334c91","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"a6da0dab0ca94b37","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"429028d1223d4791","method":"POST","path":"/api/v1/nodes/b79b766c-4c4b-4c83-9bba-f726086cc4f7/content:generate","status":409,"duration_ms":2,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"da7ea250fec44260","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":3,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"2b4daad07e414b66","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":6,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"8ef54a27ee1347d9","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":5,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"828fb39a5fe341c9","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"340f07cf747f4d51","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"fd5707396c654aae","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"464e67d4614f4b12","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"965dffd414a84e5e","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"7021c48abd204977","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"856c869c77334c91","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"a6da0dab0ca94b37","method":"POST","path":"/api/v1/projects/7aad5277-0f71-4054-b556-1674bc80bc6e/nodes","status":201,"duration_ms":3,"project_id":"7aad5277-0f71-4054-b556-1674bc80bc6e","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"429028d1223d4791","method":"POST","path":"/api/v1/nodes/b79b766c-4c4b-4c83-9bba-f726086cc4f7/content:generate","status":409,"duration_ms":2,"project_id":null,"user":null}
+_ test_s06_current_name_and_alias_history_targets_without_guessing[shared_alias] _
+
+client = <starlette.testclient.TestClient object at 0x000001DCB4726870>
+db_session = <sqlalchemy.orm.session.Session object at 0x000001DCB62EAFF0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001DCB62EB1D0>
+kind = 'shared_alias'
+
+    @pytest.mark.parametrize("kind", ["unique_alias", "renamed", "shared_alias"])
+    def test_s06_current_name_and_alias_history_targets_without_guessing(client, db_session, monkeypatch, kind):
+        set_on(monkeypatch)
+        monkeypatch.setattr(get_settings(), "context_budget_chars", 350)
+        p = make_project(client, "归渡")
+        first = "陆筝的故乡在芜津村。陆筝答应外婆，此生不再踏进芜津村。"
+        second = "邱栗的故乡在柳屿镇。邱栗答应长姐，永远不再踏进柳屿镇。"
+        a = chapter(client, p, None, 0, first)
+        b = chapter(client, p, a, 1, second)
+        current = b
+        for i in range(2, 9):
+            current = chapter(client, p, current, i, "溪边的行人将雨伞收进藤篮。")
+        target = chapter(client, p, current, 9, "")
+        cards = [SettingItem(project_id=p, type="character", name=n,
+                             description="候车旅人", traits_json=json.dumps({"aliases": aliases}, ensure_ascii=False))
+                 for n, aliases in [("陆筝", ["青羽"]), ("邱栗", ["青禾"])]]
+        db_session.add_all(cards)
+        db_session.commit()
+        if kind == "renamed":
+            cards[0].name = "陆听"
+            cards[0].traits_json = json.dumps({"aliases": ["陆筝", "青羽"]}, ensure_ascii=False)
+            db_session.commit()
+        elif kind == "shared_alias":
+            cards[1].traits_json = json.dumps({"aliases": ["青羽"]}, ensure_ascii=False)
+            db_session.commit()
+        actor = "陆听" if kind == "renamed" else "青羽"
+        sentence = f"{actor}踏上返乡的路。"
+        calls = capture(monkeypatch, sentence)
+>       result = preview(client, target, instruction=sentence)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_completeness_history_security.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <starlette.testclient.TestClient object at 0x000001DCB4726870>
+target = '4c5a0857-975d-47d1-8023-9128011e767f'
+payload = {'instruction': '青羽踏上返乡的路。'}
+
+    def preview(client, target, **payload):
+        result = client.post(f"/api/v1/nodes/{target}/content:generate",
+                             json={"preview": True, **payload})
+>       assert result.status_code == 200, result.text
+E       AssertionError: {"error":{"code":"NODE_NOT_ON_ACTIVE_PATH","message":"请先选中该节点再生成/检查正文","retryable":false}}
+E       assert 409 == 200
+E        +  where 409 = <Response [409 Conflict]>.status_code
+
+tests\test_completeness_history_security.py:23: AssertionError
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"293b93ca80a54df4","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"c98423e1a08845f1","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":6,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+{"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"be82a56182c643f6","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":4,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+{"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"715e85b8576d4b65","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+{"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"8eb4b44bec1b4909","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+{"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"b5edfe36538048cf","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+{"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"33e438aadf304320","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+{"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"58ac528017c34953","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+{"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"6b9d702e61294ef2","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+{"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"5f21f01a47d64eab","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+{"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"3a753ba82fff438a","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+{"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"7d50851d2033448a","method":"POST","path":"/api/v1/nodes/4c5a0857-975d-47d1-8023-9128011e767f/content:generate","status":409,"duration_ms":3,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"293b93ca80a54df4","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":4,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"c98423e1a08845f1","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":6,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:32Z","event":"request","request_id":"be82a56182c643f6","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":4,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"715e85b8576d4b65","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"8eb4b44bec1b4909","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"b5edfe36538048cf","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"33e438aadf304320","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"58ac528017c34953","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"6b9d702e61294ef2","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"5f21f01a47d64eab","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"3a753ba82fff438a","method":"POST","path":"/api/v1/projects/c4261ed5-87e0-4e8a-834d-e8e229577563/nodes","status":201,"duration_ms":3,"project_id":"c4261ed5-87e0-4e8a-834d-e8e229577563","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T10:32:33Z","event":"request","request_id":"7d50851d2033448a","method":"POST","path":"/api/v1/nodes/4c5a0857-975d-47d1-8023-9128011e767f/content:generate","status":409,"duration_ms":3,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_history_security.py::test_s01_nonselected_midbranch_two_projects_w_v_l_u[left]
+FAILED tests/test_completeness_history_security.py::test_s01_nonselected_midbranch_two_projects_w_v_l_u[right]
+FAILED tests/test_completeness_history_security.py::test_s06_current_name_and_alias_history_targets_without_guessing[unique_alias]
+FAILED tests/test_completeness_history_security.py::test_s06_current_name_and_alias_history_targets_without_guessing[renamed]
+FAILED tests/test_completeness_history_security.py::test_s06_current_name_and_alias_history_targets_without_guessing[shared_alias]
+5 failed, 159 passed, 1 warning in 13.20s

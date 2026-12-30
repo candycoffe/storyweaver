@@ -1,0 +1,18 @@
+{
+  "eval_completeness_refits.py": {
+    "source_sha256": "9d9afe2e7845afa59cd7bb250d765d198d4f302f61d0b865de340182241616e0",
+    "copy_sha256": "9d9afe2e7845afa59cd7bb250d765d198d4f302f61d0b865de340182241616e0"
+  },
+  "eval_completeness_baseline.py": {
+    "source_sha256": "e86a422b40a8468093d40ca5e6afd9a427d9f88fe4303b2d517e8f6d5516310f",
+    "copy_sha256": "53bba5125c85f8ccfbbd87387030b3ecb3a8241839648b23a6ad3413954ee443"
+  },
+  "eval_completeness_perf.py": {
+    "source_sha256": "9408fe9073fdef1447c677986667c2ece2b1bcbf1716914b648f21d06fc2e6e1",
+    "copy_sha256": "9408fe9073fdef1447c677986667c2ece2b1bcbf1716914b648f21d06fc2e6e1"
+  },
+  "eval_completeness_fixtures.py": {
+    "source_sha256": "be72a423608046c2936d0693b2852763615e237f2ffe7b6ba758140ffce5dad5",
+    "copy_sha256": "be72a423608046c2936d0693b2852763615e237f2ffe7b6ba758140ffce5dad5"
+  }
+}

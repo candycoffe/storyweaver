@@ -20,6 +20,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Callable
 import hashlib
+import weakref
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -27,6 +28,8 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.llm import continuation_checks as completeness
+from app.llm.continuation_identity import IdentityNames
 from app.llm.context import build_content_prompt
 from app.llm.context_budget import Fit, Summary, _adjacent_text, select_fit, summary_text
 from app.llm.context_selection import rank_evidence
@@ -134,6 +137,11 @@ class ContentContext:
     source_stamp: tuple = field(default=(), repr=False)
     legacy_factory: Callable[[], ContentContext] | None = field(default=None, repr=False)
     last_delivered: dict | None = field(default=None, repr=False)
+    checks_history: completeness.HistorySnapshot | None = field(default=None, repr=False)
+    checks_plan: Callable | None = field(default=None, repr=False)
+    checks_rewrite_evidence: tuple = field(default=(), repr=False)
+    input_stamp: str | None = field(default=None, repr=False)
+    validate_inputs: Callable[[], None] | None = field(default=None, repr=False)
 
     @property
     def total_chars(self) -> int:
@@ -526,16 +534,23 @@ _POLICY_PARTS: tuple[tuple[str, str], ...] = (
 _UNFILTERABLE_PARTS: frozenset[str] = frozenset({"current_node", "intent"})
 
 
-def _alias_map(session,project,excluded=()):
+def _alias_map(session,project,excluded=(),*,identity_visibility=None):
     from app.models import SettingItem
     from app.services.setting_derive import extract_aliases
     rows=session.scalars(select(SettingItem).where(SettingItem.project_id==project.id)).all()
+    if identity_visibility is not None:
+        return IdentityNames((r.id,r.name,tuple(a for a in extract_aliases(r) if not identity_visibility.restricted(a)))
+                             for r in rows if r.name and r.id not in excluded
+                             and not identity_visibility.restricted(r.name))
     return {r.name:tuple(extract_aliases(r)) for r in rows if r.name and r.id not in excluded}
 
 
 def _augment_alias_hints(session:Session,project:Project,hints:str, rows=None)->str:
     """只用于检索/排序提示，不是额外故事事实；多角色共用别名时拒绝猜测归属。"""
     rows = _alias_map(session, project) if rows is None else rows
+    if isinstance(rows,IdentityNames):
+        names=rows.added_labels(hints)
+        return hints+" "+" ".join(sorted(names)) if names else hints
     aliases:dict[str,set[str]]={}
     for name, values in rows.items():
         for alias in values:
@@ -545,7 +560,8 @@ def _augment_alias_hints(session:Session,project:Project,hints:str, rows=None)->
 
 
 def render_character_cards(
-    session: Session, project: Project, node: Node, *, hints: str | None = None, fallback: bool = True, excluded_ids=()
+    session: Session, project: Project, node: Node, *, hints: str | None = None, fallback: bool = True, excluded_ids=(),
+    identities=None,
 ) -> tuple[str, list[dict[str, Any]]]:
     """P0：与本节点相关的人物设定（角色/描述/性格）。
 
@@ -572,11 +588,13 @@ def render_character_cards(
     text_hints = hints if hints is not None else _augment_alias_hints(session,project," ".join(
         [node.title or "", node.summary or "", node.core or "", node.content or ""]
     ))
-    relevant = [
-        item
-        for item in rows
-        if item.name and item.name in text_hints
-    ]
+    if identities is not None:
+        matched=identities.ids_in_text(text_hints)
+        relevant=[item for item in rows if item.id in matched]
+        # A shared spelling is not permission to guess either card.
+        if identities.has_mentions(text_hints):fallback=False
+    else:
+        relevant = [item for item in rows if item.name and item.name in text_hints]
     # 目标节点没点名任何人时，给全部人物卡（通常只有一两个主角）。
     chosen = relevant or (sorted(rows,key=lambda row:(row.created_at,row.id))[:3] if fallback else [])
     if not chosen:
@@ -677,6 +695,7 @@ def _chapter_summaries(
 def _assemble_context(
     strategy: str = "legacy",
     *,
+    checks_enabled: bool = False,
     session: Session,
     project: Project,
     node: Node,
@@ -760,9 +779,17 @@ def _assemble_context(
         constraints=render_author_constraints(resolved_settings), allow_reveal=mode != "polish",
         eligible_ids=(row.id for row in valid_relations) if allowed["ledger_relations"] else (),
     )
-    hints = " ".join(filter(None, [node.title, node.summary, node.core, node.content if mode == "polish" else "", direction, instruction]))
-    alias_map=_alias_map(session,project,excludes) if allowed["character_cards"] else {}
+    hint_fields = tuple(filter(None, [node.title, node.summary, node.core,
+                                      node.content if mode == "polish" else "", direction, instruction]))
+    hints = " ".join(hint_fields)
+    if checks_enabled:
+        hints=visibility.safe(hints).replace("〔本章不得揭示的信息已略去〕","")
+        alias_map=_alias_map(session,project,excludes,identity_visibility=visibility) if allowed["character_cards"] else IdentityNames()
+    else:
+        alias_map=_alias_map(session,project,excludes) if allowed["character_cards"] else {}
     hints = _augment_alias_hints(session,project,hints,alias_map)
+    def named(name,text):
+        return bool(name and (alias_map.match(name,text) if checks_enabled else name in text))
     pinned = set(policy.author_pins if policy else [])
     original_counts = {"ledger_facts": len(valid_facts), "ledger_relations": len(valid_relations), "open_events": len(open_events)}
     if mode == "polish":
@@ -879,7 +906,8 @@ def _assemble_context(
     summary_rows = safe_summaries
     # P0：人物设定（正文里此前完全没有人物信息来源）。
     character_cards_text, character_cards_refs = render_character_cards(
-        session, project, node, hints=hints, fallback=mode != "polish", excluded_ids=excludes
+        session, project, node, hints=hints, fallback=mode != "polish", excluded_ids=excludes,
+        identities=alias_map if checks_enabled else None
     )
     path_facts_text = render_path_facts(active_path, node.id) if allowed["path_facts"] else ""
     from app.services.story_bible import scoped_story_bible
@@ -1003,7 +1031,9 @@ def _assemble_context(
                 continue
             passage=Passage(n.id,n.title,text,path_order[n.id],content_hash=content_hash(text),revision=str(n.content_generation),source_length=len(text),
                 continuity=bool(prior and n.id==prior[-1].id), pinned=("adjacent_chapters" in pinned and n.id in recent),
-                navigation=visibility.safe(n.summary or ""))
+                navigation=(visibility.safe(n.summary or "") if not checks_enabled else
+                            visibility.safe(n.summary or "").replace("〔本章不得揭示的信息已略去〕","")
+                            if allowed["chapter_summaries"] and allowed["path_facts"] else ""))
             passages.extend(optional_spans(passage))
         if allowed["chapter_summaries"] and visible:
             summaries=session.scalars(select(NodeSummary).where(NodeSummary.project_id==project.id,NodeSummary.node_id.in_([n.id for n in visible]),NodeSummary.status=="active").order_by(NodeSummary.created_at.desc(),NodeSummary.id.desc())).all()
@@ -1023,27 +1053,54 @@ def _assemble_context(
                 passages.append(Passage(n.id,n.title,sm.summary,path_order[n.id],kind="summary",content_hash=sm.source_hash,revision=str(n.content_generation),
                   summary_id=sm.id,source_length=len(sm.summary),pinned="chapter_summaries" in pinned))
         wordhints=hints+" "+beat_text
-        def add(key,text,refs,weight=1,forced=False,subject=""):
+        def add(key,text,refs,weight=1,forced=False,subject="",evidence_origin="",evidence_text=""):
             if text and allowed.get(key,True):
                 text=visibility.safe(text);refs=visibility.refs(refs)
-                parts.append(Part(key,text,refs,weight,forced or key in pinned or any(r.get("id") in pinned for r in refs),subject))
+                if checks_enabled and key=="ledger_relations":
+                    text=text.split("｜演戏中：是（真实关系已隐藏",1)[0].split("｜真实关系已隐藏",1)[0]
+                parts.append(Part(key,text,refs,weight,forced or key in pinned or any(r.get("id") in pinned for r in refs),
+                                  subject,evidence_origin,evidence_text))
         # The prior scene is evidence of participation, not proof that a pronoun
         # identifies a particular actor. Retain key physical constraints for
         # named participants in that scene (when ambiguous, retain multiple).
         tail_hints=prior[-1].content[-1800:] if prior and prior[-1].id in allowed_ids and allowed["adjacent_chapters"] and not visibility.restricted(prior[-1].content) else ""
         for row in valid_facts:
-            active_subject=bool(row.subject_name and (row.subject_name in wordhints or row.subject_name in tail_hints))
             subject = constraint_subject(row)
-            add("ledger_facts",render_fact_block([row],timeline,include_evidence=source_allowed,visibility=visibility,ambiguous_names=ambiguous_names),
+            fact_owner=getattr(row,"subject_id",None)
+            if checks_enabled and fact_owner in alias_map.record_ids:
+                active_subject=fact_owner in alias_map.ids_in_text(wordhints) or fact_owner in alias_map.ids_in_text(tail_hints)
+            else:
+                active_subject=named(row.subject_name,wordhints) or named(row.subject_name,tail_hints)
+            # An explicit ambiguous *display name* can warrant showing multiple
+            # independent, current authorised author states. Each is rendered
+            # with its own stable-ID ambiguity label; none becomes an assumed
+            # identity or a bridge to another person's historical promise.
+            unresolved_state=bool(checks_enabled and fact_owner and row.subject_name in ambiguous_names
+                and getattr(row,"source",None)=="author" and getattr(row,"confidence",None)=="fact" and getattr(row,"status",None)=="active"
+                and (subject or row.predicate.lower() in {"state","status","condition","当前状态","状态","伤势","健康状况"})
+                and alias_map.explicit_same_display(fact_owner,row.subject_name,wordhints))
+            active_subject=active_subject or unresolved_state
+            origin=getattr(row,"_resolved_scope",None) or row.valid_from_node
+            # A row may be permitted even when its embedded original is not.
+            # A global/unknown origin cannot authorize a verbatim excerpt.
+            embedded=source_allowed and (not checks_enabled or (origin in allowed_ids and allowed["adjacent_chapters" if origin in recent else "related_memory"]))
+            if unresolved_state:
+                embedded=False  # keep each effective labelled author state; do not imply ambiguous prose identity
+            if checks_enabled and row.evidence and any(row.evidence[:120] in f.text for f in required_by_node.get(origin,())):
+                embedded=False  # the mandatory original already carries the exact evidence
+            add("ledger_facts",render_fact_block([row],timeline,include_evidence=embedded,visibility=visibility,ambiguous_names=ambiguous_names),
                 [{"type":"narrative_fact","id":row.id,"node_id":row.valid_from_node}],
-                3 if active_subject or row.id in pinned else 0,forced=bool(subject and active_subject),subject=subject)
+                3 if active_subject or row.id in pinned else 0,forced=bool(subject and active_subject),subject=subject,
+                evidence_origin=origin or "" if checks_enabled and embedded else "",
+                evidence_text=visibility.safe(row.evidence or "")[:120] if checks_enabled and embedded else "")
         for row in valid_relations:
             add("ledger_relations",render_relation_block([row],timeline,events=open_events,node=node,author_request=author_request,visibility=visibility),
-                [{"type":"character_relation","id":row.id,"node_id":row.valid_from_node}],3 if visibility.can_reveal(row) or row.a_name in wordhints or row.b_name in wordhints else 0,
+                [{"type":"character_relation","id":row.id,"node_id":row.valid_from_node}],3 if visibility.can_reveal(row) or named(row.a_name,wordhints) or named(row.b_name,wordhints) else 0,
                 forced=visibility.can_reveal(row))
         for row in open_events:
             add("open_events",render_event_block([row],timeline,node=node,visibility=visibility),[{"type":"narrative_event","id":row.id,"node_id":row.planted_node}],
-                3 if row.planned_reveal_node==node.id else int(any(w in wordhints for w in _string_list(row.keywords_json) if len(w)>=2)))
+                3 if row.planned_reveal_node==node.id else int(any((named(w,wordhints) if checks_enabled and w in alias_map.owners else w in wordhints)
+                                                             for w in _string_list(row.keywords_json) if len(w)>=2)))
         add("author_preferences",preference_text,[{"type":"author_preference","id":x.id} for x in prefs],2)
         add("character_cards",character_cards_text,character_cards_refs,1)
         add("conversation_handoff",handoff_text,[{"type":"conversation_handoff"}],2)
@@ -1072,20 +1129,77 @@ def _assemble_context(
                            fixed_chars=fit.fixed_chars + (delta if key in pinned else 0))
         return replace(fit, reference_text=text, reference_refs=tuple(refs))
 
-    diagnostics={"filtered":filtered_sources}; fit_cache={}
+    history = None
+    check_selection = None
+    prepared_search = {} if checks_enabled else None
+    diagnostics={"filtered":[r for r in filtered_sources if not checks_enabled or r.get("reason")!="restricted_visibility"]}; fit_cache={}
+    context_ref=None
+    if checks_enabled:
+        # All inputs are from this request, after path, source, revision and
+        # visibility checks. Fixed ranges stay available to independent review,
+        # but never re-enter the optional writing channel a second time.
+        forced_spans=[replace(f.passage,text=f.text,start=f.start,pinned=False,continuity=False) for f in required_fragments]
+        versions={row.id:(str(getattr(row,"_resolved_seq","") or ""),str(getattr(row,"updated_at","") or ""))
+                  for row in (*valid_facts,*valid_relations,*open_events)}
+        fact_identity={row.id:{"subject_id":getattr(row,"subject_id",None),"subject_type":row.subject_type,
+                       "author_confirmed":getattr(row,"source",None)=="author" and getattr(row,"confidence",None)=="fact" and getattr(row,"status",None)=="active"}
+                       for row in valid_facts}
+        history_parts=[]
+        for part in parts:
+            if part.key not in ("ledger_facts","ledger_relations","open_events"):continue
+            # Expose visible state, not the fact that hidden text was removed.
+            if "〔本章不得揭示的信息已略去〕" in part.text:continue
+            safe_text=part.text.split("｜演戏中：是（真实关系已隐藏",1)[0].split("｜真实关系已隐藏",1)[0]
+            # Internal, already-authorised row identity. The public writing
+            # manifest and reviewer source citation keep their existing IDs.
+            history_parts.append(replace(part,text=safe_text,refs=tuple({**r,"version":versions.get(r.get("id"),()),
+                    **(fact_identity.get(r.get("id"),{}) if part.key=="ledger_facts" else {})} for r in part.refs)))
+        try:
+            history=completeness.prepare_history((*passages,*forced_spans),history_parts,recent,alias_map)
+            # Preserve field boundaries for subject resolution. Lexical aliases
+            # are search hints, never additional speakers or enacted actions.
+            fields = (*hint_fields, beat_text) if allowed["beat_cards"] else hint_fields
+            check_selection=history.select(visibility.safe("\n".join(filter(None, fields))))
+        except AppError:raise
+        except SourceIntegrityError as exc:
+            raise AppError(422,"CONTEXT_SOURCE_INTEGRITY","源材料版本或原文区间冲突；本次未发送。") from exc
+        except (ValueError,RuntimeError,ArithmeticError,LookupError,TypeError,AttributeError):
+            diagnostics["checks_fallback"]="history_unavailable"
+    def active_checks():
+        current = context_ref() if context_ref else None
+        additions = current.checks_rewrite_evidence if current is not None else ()
+        if not additions or check_selection is None:return check_selection
+        # Internal group objects made from this authorised snapshot alone;
+        # never parse an author's permissions out of an instruction to rewrite.
+        chunks=list(check_selection.groups)
+        for group in additions:
+            if group.key not in {g.key for g in chunks}:chunks.append(group)
+        return replace(check_selection,groups=tuple(chunks[:6]),soft_limit_reached=len(chunks)>6 or check_selection.soft_limit_reached)
     def fit_budget(available: int, rewrite: str = "") -> Fit:
         if strategy=="candidate":
             # 上一稿可能引入新人物。仅提升经过授权和可见性过滤的既有约束，
             # 不把模型草稿当成检索原文、修改权限或揭示隐情的作者指令。
-            cache_key = (available, rewrite)
+            chosen_checks=active_checks()
+            cache_key = (available,rewrite,tuple(id(g) for g in chosen_checks.groups) if chosen_checks else ())
             if cache_key not in fit_cache:
+                # Only the latest fit can be reused immediately. Keep the
+                # search index and delivered snapshot independent of trials.
+                fit_cache.clear()
                 selected_parts = parts if not rewrite else [
                     replace(part, pinned=True)
-                    if part.constraint_subject and part.constraint_subject in rewrite else part
+                    if named(part.constraint_subject,rewrite) else part
                     for part in parts
                 ]
                 try:
-                    fit_cache[cache_key]=pack(passages=passages,parts=selected_parts,hints=hints+" "+beat_text,aliases=alias_map,available=max(0,available),pinned=frozenset(pinned),recent_ids=recent)
+                    base_args=dict(passages=passages,parts=selected_parts,hints=hints+" "+(beat_text if not checks_enabled or allowed["beat_cards"] else ""),aliases=alias_map,available=max(0,available),pinned=frozenset(pinned),recent_ids=recent)
+                    if chosen_checks is None:
+                        fit_cache[cache_key]=pack(**base_args)
+                    else:
+                        try:
+                            fit_cache[cache_key]=pack(**base_args,checks=chosen_checks,prepared_search=prepared_search)
+                        except completeness.ChecksUnavailable:
+                            diagnostics["checks_fallback"]="checks_unavailable"
+                            fit_cache[cache_key]=pack(**base_args)
                 except SourceIntegrityError as exc:
                     raise AppError(422,"CONTEXT_SOURCE_INTEGRITY","源材料版本或原文区间冲突；本次未发送。") from exc
                 except (TypeError, ValueError, RuntimeError, ArithmeticError, LookupError, AttributeError) as exc:
@@ -1504,7 +1618,7 @@ def _assemble_context(
     for block in blocks:
         block.text=visibility.safe(block.text)
         block.source_refs=visibility.refs(block.source_refs) if not block.dropped else []
-    return ContentContext(
+    context = ContentContext(
         system=system,
         user=user,
         blocks=blocks,
@@ -1524,7 +1638,10 @@ def _assemble_context(
         visibility=visibility, total_limit=total_limit, strategy=strategy, selection_diagnostics=diagnostics,
         source_stamp=source_stamp,
         required_originals=tuple(f.text for f in required_fragments),required_rendered=required_text,required_refs=tuple(required_refs),
+        checks_history=history,checks_plan=active_checks if history is not None else None,
     )
+    context_ref=weakref.ref(context)
+    return context
 
 
 class CandidateSelectionError(RuntimeError):
@@ -1540,22 +1657,35 @@ def build_content_context(**kwargs) -> ContentContext:
         raise AppError(422,"CONTEXT_STRATEGY_INVALID","不支持的续写策略")
     if kwargs.get("mode") != "generate":
         mode="legacy"
+    stamp=kwargs.pop("snapshot_token",None)
     if mode=="legacy":
         return _assemble_context(strategy="legacy",**kwargs)
+    enhanced=mode=="candidate" and getattr(settings,"continuation_checks",False)
+    if enhanced:
+        from app.services import continuation_flow
+        session=kwargs["session"]
+        project_id=kwargs["project"].id
+        stamp=stamp or continuation_flow.input_snapshot(session,project_id)
+    def bind(ctx):
+        if enhanced:
+            ctx.input_stamp=stamp
+            ctx.validate_inputs=lambda:continuation_flow.verify_input_snapshot(session,project_id,stamp)
+            ctx.validate_inputs()
+        return ctx
     with kwargs["session"].no_autoflush:
         try:
-            candidate=_assemble_context(strategy="candidate",**kwargs)
+            candidate=bind(_assemble_context(strategy="candidate",checks_enabled=enhanced,**kwargs))
         except AppError:
             raise  # 共同的硬约束错误不可回退。
         except CandidateSelectionError as exc:
-            legacy=_assemble_context(strategy="legacy",**kwargs)
+            legacy=bind(_assemble_context(strategy="legacy",**kwargs))
             legacy.selection_diagnostics.update(fallback=str(exc))
             legacy.degraded=True
             return legacy
         if mode == "candidate":
             def legacy_factory():
                 with kwargs["session"].no_autoflush:
-                    return _assemble_context(strategy="legacy", **kwargs)
+                    return bind(_assemble_context(strategy="legacy", **kwargs))
             candidate.legacy_factory = legacy_factory
             return candidate
         legacy=_assemble_context(strategy="legacy",**kwargs)
@@ -1611,6 +1741,7 @@ def fit_context_user(
         extra = (("\n\n" + instruction) if instruction else "") + note
         available = max(0, context.removable_budget - len(extra))
         if (extra,available) not in cached:
+            cached.clear()
             cached[(extra,available)]=render(available, extra)
         fit, user=cached[(extra,available)]
         actual = len(context.system) + len(user)
@@ -1654,12 +1785,20 @@ def fit_context_user(
         for block in context.blocks:
             block.text = context.visibility.safe(block.text)
             block.source_refs = context.visibility.refs(block.source_refs) if not block.dropped else []
+        if context.checks_plan is not None:
+            partial=completeness.final_coverage(context.checks_plan(),context.blocks,user)
+            context.selection_diagnostics["history_coverage"]=("unavailable" if context.selection_diagnostics.get("checks_fallback")
+                else "partial" if partial else "no_identified_gap")
         if model is not None:
             budget_record = dict(type="input_budget", model=model, strategy=context.strategy,
                 window=window, known_window=window is not None, reserved_output=output,
                 input_chars=context.total_chars, estimated_input_tokens=context.total_estimated_tokens,
                 retry_with_note=bool(note), soft_over=context.total_chars>context.total_limit)
             if fit is not None and context.strategy=="candidate":
+                if context.checks_history is not None:
+                    budget_record["history_coverage"]=context.selection_diagnostics.get("history_coverage","no_identified_gap")
+                if context.selection_diagnostics.get("checks_fallback"):
+                    budget_record["checks_fallback"]=context.selection_diagnostics["checks_fallback"]
                 budget_record.update(material_rounds=fit.rounds,optional_chars=fit.used_chars,fixed_selected_chars=fit.fixed_chars,
                                      missing_count=len(fit.missing),missing_codes=[x for x in fit.missing if x in ("action_result","recent_continuity")],dropped_count=len(context.selection_diagnostics.get("filtered",[])))
             if context.selection_diagnostics.get("fallback"):
@@ -1709,5 +1848,12 @@ def fit_context_user(
             saved = context.last_delivered
             vars(context).update(saved, last_delivered=saved, blocks=deepcopy(saved["blocks"]),
                                  attempt_budgets=list(saved["attempt_budgets"]))
+    def validate_for_send():
+        # Window trials are pure; only an imminent provider request checks the
+        # frozen inputs. Resolve dynamically because a legal fallback may
+        # replace context's fields while preserving its original stamp.
+        if context.validate_inputs is not None:
+            context.validate_inputs()
     result.keep, result.restore = keep, restore
+    result.validate_for_send = validate_for_send
     return result

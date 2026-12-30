@@ -1,0 +1,72 @@
+准备跑 2 个 spec：continuation-materials.cjs, continuation-source-kinds.cjs
+
+
+============================================================
+continuation-materials
+============================================================
+PASS  实际SSE请求报告服务端选材策略 :: {"expected":"candidate","actual":"candidate","input_chars":2900}
+PASS  候选真实选材包含远章独立来源 :: {"matches":[{"type":"node","node_id":"912f8420-bdcc-4668-aa56-c6d653cc2a55","title":"测试第1章","start":0,"end":510,"content_hash":"1a23447f2512e3520ee2d72d380456a57e1fd00b802cd7e1428a911d3c57a41e","revision":"1","summary_id":null,"source_kind":"node","reason":"combined","partial":true}],"adjacentRefs":[{"type":"node","node_id":"f7d67de2-dc9e-4ab2-9ce8-ffc7b8813700","title":"测试第4章","start":1580,"end":3380,"content_hash":"f372d29279fbf92ea984d9292fdb4fc846388bef08bfd4f38146a40de653905e","revision":"1","summary_id":null,"source_kind":"node","reason":"continuity","partial":true}]}
+PASS  清单显示实际选材策略
+PASS  首次材料指向已确认事实
+PASS  材料显示章节来源 :: P2
+近期原文与节选
+前文
+已截断
+1841 字 · 约 2844 tk
+排除
+
+来源：node_revision
+
+该块因限制被截断，未注入完整内容。
+
+分支：b6384d56e66cf524
+
+内容 hash：8a8807ea119f…
+
+· 节点「测试第4章」 · 正文第 1581–3380 字（按 Unicode 字符） · 校验 f372d29279fb… · 版本 1 · 作用：承接最近正文
+PASS  未排除材料正文区间可追踪 :: server strategy=candidate, passage range=true
+PASS  排除待下次生效
+PASS  后端重新生成确认作者排除
+PASS  取消未保存正文
+PASS  台账作者纠错成功
+PASS  台账读回新值
+PASS  实际SSE请求报告服务端选材策略 :: {"expected":"candidate","actual":"candidate","input_chars":2900}
+PASS  候选真实选材包含远章独立来源 :: {"matches":[{"type":"node","node_id":"912f8420-bdcc-4668-aa56-c6d653cc2a55","title":"测试第1章","start":0,"end":510,"content_hash":"1a23447f2512e3520ee2d72d380456a57e1fd00b802cd7e1428a911d3c57a41e","revision":"1","summary_id":null,"source_kind":"node","reason":"combined","partial":true}],"adjacentRefs":[{"type":"node","node_id":"f7d67de2-dc9e-4ab2-9ce8-ffc7b8813700","title":"测试第4章","start":1580,"end":3380,"content_hash":"f372d29279fbf92ea984d9292fdb4fc846388bef08bfd4f38146a40de653905e","revision":"1","summary_id":null,"source_kind":"node","reason":"continuity","partial":true}]}
+PASS  重新打开后已重新读取同一事实的新版本 :: 内容 hash：42fef9009c04… → 内容 hash：01089fe9370b…
+PASS  新材料不显示过期事实值
+PASS  采纳先写编辑草稿、未提前落库
+PASS  第一次保存接口成功
+SAVE RESPONSE 200 {"chars":245,"hash":"0d437dffe4cc73c82d3b7f40138c5f5e2889c3037c736a0ffc4704d393933fe0"}
+PASS  明确保存后正文变更 :: {"beforeChars":11,"afterChars":245}
+PASS  恢复原稿版本
+PASS  实际SSE请求报告服务端选材策略 :: {"expected":"candidate","actual":"candidate","input_chars":2900}
+PASS  候选真实选材包含远章独立来源 :: {"matches":[{"type":"node","node_id":"912f8420-bdcc-4668-aa56-c6d653cc2a55","title":"测试第1章","start":0,"end":510,"content_hash":"1a23447f2512e3520ee2d72d380456a57e1fd00b802cd7e1428a911d3c57a41e","revision":"1","summary_id":null,"source_kind":"node","reason":"combined","partial":true}],"adjacentRefs":[{"type":"node","node_id":"f7d67de2-dc9e-4ab2-9ce8-ffc7b8813700","title":"测试第4章","start":1580,"end":3380,"content_hash":"f372d29279fbf92ea984d9292fdb4fc846388bef08bfd4f38146a40de653905e","revision":"1","summary_id":null,"source_kind":"node","reason":"continuity","partial":true}]}
+PASS  回退后保存接口成功
+SAVE RESPONSE 200 {"chars":245,"hash":"0d437dffe4cc73c82d3b7f40138c5f5e2889c3037c736a0ffc4704d393933fe0"}
+PASS  回退后重新生成并明确保存 :: {"beforeChars":11,"afterChars":245}
+PASS  浏览器无非预期 console error
+PASS  浏览器请求无非预期失败
+
+[continuation-materials] 用时 9s
+
+25/25 通过
+
+[continuation-materials] 通过，用时 10s
+
+============================================================
+continuation-source-kinds
+============================================================
+WIRE_PROOF {"excluded":false,"farGen":"1","farRange":[0,510],"farHash":"1a23447f2512e3520ee2d72d380456a57e1fd00b802cd7e1428a911d3c57a41e","farCopies":1,"inputChars":2901,"inputHash":"7fb30226e4c86ee6f0b5cb7000f1adf8828bd50dfb5256ff7a4f10364235cf55"}
+PASS  真实首稿：近章结尾和远章原句分列，各区间取自正确原稿
+WIRE_PROOF {"excluded":true,"farGen":"1","farRange":[0,517],"farHash":"1a23447f2512e3520ee2d72d380456a57e1fd00b802cd7e1428a911d3c57a41e","farCopies":1,"inputChars":1065,"inputHash":"d92ce75f464464caf8f36867a708fe0cf40435e9b81548c6d175a2e70bdcd0be"}
+PASS  真实再生成：排除近期正文不删除远章原句，也不伪造近期来源
+PASS  取消不改变正文
+
+[continuation-source-kinds] 用时 5s
+
+3/3 通过
+
+[continuation-source-kinds] 通过，用时 5s
+
+============================================================
+全部 2 个 spec 通过

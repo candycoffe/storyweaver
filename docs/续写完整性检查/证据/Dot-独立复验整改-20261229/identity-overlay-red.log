@@ -1,0 +1,342 @@
+{"ts":"2026-12-29T12:19:39Z","event":"request","request_id":"5648d3c880b34534","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":65,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:19:39Z","event":"request","request_id":"05faa6799038445a","method":"POST","path":"/api/v1/projects/867d7582-d19d-432a-b781-a04a5a94ec91/nodes","status":201,"duration_ms":66,"project_id":"867d7582-d19d-432a-b781-a04a5a94ec91","user":null}
+{"ts":"2026-12-29T12:19:39Z","event":"request","request_id":"7bfd8d7c838d4a33","method":"POST","path":"/api/v1/projects/867d7582-d19d-432a-b781-a04a5a94ec91/nodes","status":201,"duration_ms":8,"project_id":"867d7582-d19d-432a-b781-a04a5a94ec91","user":null}
+{"ts":"2026-12-29T12:19:39Z","event":"request","request_id":"06d8b8c7dc2b4690","method":"POST","path":"/api/v1/projects/867d7582-d19d-432a-b781-a04a5a94ec91/nodes","status":201,"duration_ms":6,"project_id":"867d7582-d19d-432a-b781-a04a5a94ec91","user":null}
+{"ts":"2026-12-29T12:19:39Z","event":"request","request_id":"e746a69942a644c0","method":"POST","path":"/api/v1/nodes/936ccfcf-4694-4633-acfa-574efb30e31f/select","status":200,"duration_ms":13,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:19:39Z","event":"request","request_id":"029ec75cdcf54cae","method":"POST","path":"/api/v1/nodes/e778effc-4fd5-4f8a-8fbe-e9f790db3f71/select","status":200,"duration_ms":8,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"9a063eb4e86844c6","method":"POST","path":"/api/v1/nodes/e778effc-4fd5-4f8a-8fbe-e9f790db3f71/content:generate","status":500,"duration_ms":33,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"f46ade96527d4485","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"4f1de8d8a04c4c11","method":"POST","path":"/api/v1/projects/0f8ab325-fe8e-4b80-8a04-eb45485b9d1a/nodes","status":201,"duration_ms":11,"project_id":"0f8ab325-fe8e-4b80-8a04-eb45485b9d1a","user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"8e77e20cfd2e4653","method":"POST","path":"/api/v1/projects/0f8ab325-fe8e-4b80-8a04-eb45485b9d1a/nodes","status":201,"duration_ms":7,"project_id":"0f8ab325-fe8e-4b80-8a04-eb45485b9d1a","user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"a377d8b67c084dbc","method":"POST","path":"/api/v1/projects/0f8ab325-fe8e-4b80-8a04-eb45485b9d1a/nodes","status":201,"duration_ms":6,"project_id":"0f8ab325-fe8e-4b80-8a04-eb45485b9d1a","user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"2b5e39315ebd4f4e","method":"POST","path":"/api/v1/nodes/91686aff-0de9-4cbb-b81f-8012ce8ac29d/select","status":200,"duration_ms":13,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"cc9b959937d74a3b","method":"POST","path":"/api/v1/nodes/05c100f5-e69c-4e03-82d9-eb6a4bde4218/select","status":200,"duration_ms":9,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"c2bb305c5ed540d9","method":"POST","path":"/api/v1/nodes/05c100f5-e69c-4e03-82d9-eb6a4bde4218/content:generate:stream","status":200,"duration_ms":22,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"7d4a30af08574479","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"fc27a388b73c469d","method":"POST","path":"/api/v1/projects/63e0e6dd-20ec-425c-b10e-9b084381b5ad/nodes","status":201,"duration_ms":10,"project_id":"63e0e6dd-20ec-425c-b10e-9b084381b5ad","user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"285ee2eb31fa4038","method":"POST","path":"/api/v1/projects/63e0e6dd-20ec-425c-b10e-9b084381b5ad/nodes","status":201,"duration_ms":8,"project_id":"63e0e6dd-20ec-425c-b10e-9b084381b5ad","user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"bc4ee549ea8d4113","method":"POST","path":"/api/v1/projects/63e0e6dd-20ec-425c-b10e-9b084381b5ad/nodes","status":201,"duration_ms":5,"project_id":"63e0e6dd-20ec-425c-b10e-9b084381b5ad","user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"ec862fbd3c2441b5","method":"POST","path":"/api/v1/nodes/09c938c7-7048-45bb-9245-93823fc13944/select","status":200,"duration_ms":11,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"71beba633daf4e1c","method":"POST","path":"/api/v1/nodes/dea13950-95cd-4c66-9bd3-903738a79e94/select","status":200,"duration_ms":10,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"143627aa598a4dda","method":"POST","path":"/api/v1/nodes/dea13950-95cd-4c66-9bd3-903738a79e94/content:audit","status":500,"duration_ms":22,"project_id":null,"user":null}
+FFF
+================================== FAILURES ===================================
+_ test_s05_enhanced_review_never_overrides_explicit_ledger_exclusion[True-ordinary] _
+tests\test_completeness_contract_boundaries.py:107: in test_s05_enhanced_review_never_overrides_explicit_ledger_exclusion
+    out=entry(client,target,{"preview":True,"direction":DIRECTION,"ledger_patch":patch(fid,add),
+tests\test_continuation_matrix_entry.py:88: in ordinary
+    r=client.post(f"{NODES}/{target}/content:generate",json=payload)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:1144: in post
+    return self.request(
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:518: in request
+    return super().request(
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:928: in send
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:922: in send
+    response.read()
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:384: in iter_body
+    exit_stack.close()
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:618: in close
+    self.__exit__(None, None, None)
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:610: in __exit__
+    raise exc_details[1]
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:399: in close_app
+    raise exception
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\applications.py:1224: in __call__
+    await super().__call__(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\errors.py:186: in __call__
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+app\observability.py:204: in __call__
+    await self.app(scope, receive, send_wrapper)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\auth_guard.py:93: in auth_guard
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:2929: in app
+    await route.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1930: in _handle_selected
+    await route.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1945: in _handle_selected
+    await original_route.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1373: in handle
+    await effective_context.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:175: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:161: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:762: in app
+    raw_response = await run_endpoint_function(
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:383: in run_endpoint_function
+    return await run_in_threadpool(
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\telemetry\_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+app\routers\tree.py:1819: in generate_node_content
+    _run_content_pipeline(
+app\routers\tree.py:375: in _run_content_pipeline
+    context = build_content_context(
+app\llm\context_pack.py:1652: in build_content_context
+    candidate=_assemble_context(strategy="candidate",checks_enabled=(mode=="candidate" and getattr(settings,"continuation_checks",False)),**kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\llm\context_pack.py:1140: in _assemble_context
+    "author_confirmed":row.source=="author" and row.confidence=="fact" and row.status=="active"}
+                       ^^^^^^^^^^
+E   AttributeError: 'OverlayFact' object has no attribute 'source'
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:39Z","event":"request","request_id":"5648d3c880b34534","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":65,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:39Z","event":"request","request_id":"05faa6799038445a","method":"POST","path":"/api/v1/projects/867d7582-d19d-432a-b781-a04a5a94ec91/nodes","status":201,"duration_ms":66,"project_id":"867d7582-d19d-432a-b781-a04a5a94ec91","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:39Z","event":"request","request_id":"7bfd8d7c838d4a33","method":"POST","path":"/api/v1/projects/867d7582-d19d-432a-b781-a04a5a94ec91/nodes","status":201,"duration_ms":8,"project_id":"867d7582-d19d-432a-b781-a04a5a94ec91","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:39Z","event":"request","request_id":"06d8b8c7dc2b4690","method":"POST","path":"/api/v1/projects/867d7582-d19d-432a-b781-a04a5a94ec91/nodes","status":201,"duration_ms":6,"project_id":"867d7582-d19d-432a-b781-a04a5a94ec91","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:39Z","event":"request","request_id":"e746a69942a644c0","method":"POST","path":"/api/v1/nodes/936ccfcf-4694-4633-acfa-574efb30e31f/select","status":200,"duration_ms":13,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:39Z","event":"request","request_id":"029ec75cdcf54cae","method":"POST","path":"/api/v1/nodes/e778effc-4fd5-4f8a-8fbe-e9f790db3f71/select","status":200,"duration_ms":8,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"9a063eb4e86844c6","method":"POST","path":"/api/v1/nodes/e778effc-4fd5-4f8a-8fbe-e9f790db3f71/content:generate","status":500,"duration_ms":33,"project_id":null,"user":null}
+_ test_s05_enhanced_review_never_overrides_explicit_ledger_exclusion[True-sse] _
+tests\test_completeness_contract_boundaries.py:107: in test_s05_enhanced_review_never_overrides_explicit_ledger_exclusion
+    out=entry(client,target,{"preview":True,"direction":DIRECTION,"ledger_patch":patch(fid,add),
+tests\test_continuation_matrix_entry.py:98: in sse
+    assert len(done)==1,events
+E   AssertionError: [{'type': 'meta', 'request_id': None}, {'type': 'error', 'error': {'code': 'LLM_UNEXPECTED', 'message': '生成失败，请重试', 'retryable': False}}]
+E   assert 0 == 1
+E    +  where 0 = len([])
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"f46ade96527d4485","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"4f1de8d8a04c4c11","method":"POST","path":"/api/v1/projects/0f8ab325-fe8e-4b80-8a04-eb45485b9d1a/nodes","status":201,"duration_ms":11,"project_id":"0f8ab325-fe8e-4b80-8a04-eb45485b9d1a","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"8e77e20cfd2e4653","method":"POST","path":"/api/v1/projects/0f8ab325-fe8e-4b80-8a04-eb45485b9d1a/nodes","status":201,"duration_ms":7,"project_id":"0f8ab325-fe8e-4b80-8a04-eb45485b9d1a","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"a377d8b67c084dbc","method":"POST","path":"/api/v1/projects/0f8ab325-fe8e-4b80-8a04-eb45485b9d1a/nodes","status":201,"duration_ms":6,"project_id":"0f8ab325-fe8e-4b80-8a04-eb45485b9d1a","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"2b5e39315ebd4f4e","method":"POST","path":"/api/v1/nodes/91686aff-0de9-4cbb-b81f-8012ce8ac29d/select","status":200,"duration_ms":13,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"cc9b959937d74a3b","method":"POST","path":"/api/v1/nodes/05c100f5-e69c-4e03-82d9-eb6a4bde4218/select","status":200,"duration_ms":9,"project_id":null,"user":null}
+ERROR    app.routers.tree:tree.py:1971 流式正文生成失败（node=05c100f5-e69c-4e03-82d9-eb6a4bde4218）
+Traceback (most recent call last):
+  File "D:\故事编织机\.git\dot-takeover\completeness-20261229-independent-fix01\identity\backend\app\routers\tree.py", line 1927, in run_pipeline
+    _run_content_pipeline(
+  File "D:\故事编织机\.git\dot-takeover\completeness-20261229-independent-fix01\identity\backend\app\routers\tree.py", line 375, in _run_content_pipeline
+    context = build_content_context(
+              ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\故事编织机\.git\dot-takeover\completeness-20261229-independent-fix01\identity\backend\app\llm\context_pack.py", line 1652, in build_content_context
+    candidate=_assemble_context(strategy="candidate",checks_enabled=(mode=="candidate" and getattr(settings,"continuation_checks",False)),**kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\故事编织机\.git\dot-takeover\completeness-20261229-independent-fix01\identity\backend\app\llm\context_pack.py", line 1140, in _assemble_context
+    "author_confirmed":row.source=="author" and row.confidence=="fact" and row.status=="active"}
+                       ^^^^^^^^^^
+AttributeError: 'OverlayFact' object has no attribute 'source'
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"c2bb305c5ed540d9","method":"POST","path":"/api/v1/nodes/05c100f5-e69c-4e03-82d9-eb6a4bde4218/content:generate:stream","status":200,"duration_ms":22,"project_id":null,"user":null}
+_______ test_manual_audit_cache_keys_include_patch_and_scope[candidate] _______
+tests\test_remediation_review_overlay.py:133: in test_manual_audit_cache_keys_include_patch_and_scope
+    r = client.post(url, json=base)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:1144: in post
+    return self.request(
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:518: in request
+    return super().request(
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:928: in send
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:922: in send
+    response.read()
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\httpx\_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:384: in iter_body
+    exit_stack.close()
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:618: in close
+    self.__exit__(None, None, None)
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:610: in __exit__
+    raise exc_details[1]
+C:\Users\22284\AppData\Roaming\uv\python\cpython-3.12-windows-x86_64-none\Lib\contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:399: in close_app
+    raise exception
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\applications.py:1224: in __call__
+    await super().__call__(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\errors.py:186: in __call__
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\telemetry\_asgi.py:151: in __call__
+    await self.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+app\observability.py:204: in __call__
+    await self.app(scope, receive, send_wrapper)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\base.py:203: in __call__
+    response = await self.dispatch_func(request, call_next)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\auth_guard.py:93: in auth_guard
+    return await call_next(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\base.py:179: in call_next
+    raise app_exc from app_exc.__cause__ or app_exc.__context__
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\base.py:149: in coro
+    await self.app(scope, receive_or_disconnect, send_no_error)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\middleware\exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\middleware\asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:2929: in app
+    await route.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1930: in _handle_selected
+    await route.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1916: in handle
+    await self.original_router.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:3015: in handle
+    await included_router._handle_selected(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1945: in _handle_selected
+    await original_route.handle(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:1373: in handle
+    await effective_context.app(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:175: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:53: in wrapped_app
+    raise exc
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:161: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:762: in app
+    raw_response = await run_endpoint_function(
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\routing.py:383: in run_endpoint_function
+    return await run_in_threadpool(
+D:\故事编织机\backend\.venv\Lib\site-packages\starlette\concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\telemetry\_api.py:244: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+app\routers\tree.py:2277: in audit_node_content
+    scoped=build_content_context(session=session,project=project,node=node,active_path=active_path,
+app\llm\context_pack.py:1652: in build_content_context
+    candidate=_assemble_context(strategy="candidate",checks_enabled=(mode=="candidate" and getattr(settings,"continuation_checks",False)),**kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+app\llm\context_pack.py:1140: in _assemble_context
+    "author_confirmed":row.source=="author" and row.confidence=="fact" and row.status=="active"}
+                       ^^^^^^^^^^
+E   AttributeError: 'OverlayFact' object has no attribute 'source'
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"7d4a30af08574479","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"fc27a388b73c469d","method":"POST","path":"/api/v1/projects/63e0e6dd-20ec-425c-b10e-9b084381b5ad/nodes","status":201,"duration_ms":10,"project_id":"63e0e6dd-20ec-425c-b10e-9b084381b5ad","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"285ee2eb31fa4038","method":"POST","path":"/api/v1/projects/63e0e6dd-20ec-425c-b10e-9b084381b5ad/nodes","status":201,"duration_ms":8,"project_id":"63e0e6dd-20ec-425c-b10e-9b084381b5ad","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"bc4ee549ea8d4113","method":"POST","path":"/api/v1/projects/63e0e6dd-20ec-425c-b10e-9b084381b5ad/nodes","status":201,"duration_ms":5,"project_id":"63e0e6dd-20ec-425c-b10e-9b084381b5ad","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"ec862fbd3c2441b5","method":"POST","path":"/api/v1/nodes/09c938c7-7048-45bb-9245-93823fc13944/select","status":200,"duration_ms":11,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"71beba633daf4e1c","method":"POST","path":"/api/v1/nodes/dea13950-95cd-4c66-9bd3-903738a79e94/select","status":200,"duration_ms":10,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:19:40Z","event":"request","request_id":"143627aa598a4dda","method":"POST","path":"/api/v1/nodes/dea13950-95cd-4c66-9bd3-903738a79e94/content:audit","status":500,"duration_ms":22,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_completeness_contract_boundaries.py::test_s05_enhanced_review_never_overrides_explicit_ledger_exclusion[True-ordinary]
+FAILED tests/test_completeness_contract_boundaries.py::test_s05_enhanced_review_never_overrides_explicit_ledger_exclusion[True-sse]
+FAILED tests/test_remediation_review_overlay.py::test_manual_audit_cache_keys_include_patch_and_scope[candidate]
+3 failed, 1 warning in 2.25s

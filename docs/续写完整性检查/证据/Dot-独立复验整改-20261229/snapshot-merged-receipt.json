@@ -1,0 +1,37 @@
+[
+  {
+    "path": "backend/app/services/continuation_flow.py",
+    "work_before_merge": "7dfb96647f42062bccc527b1f78c8c89101fb16abe9f291d35cbbd5538b0ec6e",
+    "snapshot_candidate": "eeffb04d36ed910cbcbcac4f35acbc20a79b016bb3d5335600928fb9501b97b5",
+    "merged_sha": "eeffb04d36ed910cbcbcac4f35acbc20a79b016bb3d5335600928fb9501b97b5",
+    "overlap": false
+  },
+  {
+    "path": "backend/app/llm/context_pack.py",
+    "work_before_merge": "4fb738c4a53b02672aad0789ba363db9303c92fe41bb5afa5e639aba5c86360f",
+    "snapshot_candidate": "386bc9fdd6a6b2cd3a93b0263dca5b68c703a50899bd10a764116a651982f2db",
+    "merged_sha": "54f45b063022e043d496b891a4523935faaa5ea1c5aa35faadb6fb38f6ef6a2f",
+    "overlap": true
+  },
+  {
+    "path": "backend/app/routers/tree.py",
+    "work_before_merge": "8904fa67ccc122094d6fd7e28a9ee111b14a6790083b159b344c48fc94b675f6",
+    "snapshot_candidate": "42255775723f785fa6e9fcc13a703b55ccbe323628d05775fe33b49e0eccbdcd",
+    "merged_sha": "42255775723f785fa6e9fcc13a703b55ccbe323628d05775fe33b49e0eccbdcd",
+    "overlap": false
+  },
+  {
+    "path": "backend/app/agent/tools.py",
+    "work_before_merge": "4cbe345543f26335f51b964aa61a084a30af76f53b3400722a3beac22a2f635d",
+    "snapshot_candidate": "2045ecc1ea67d38f7996db14b88860bbb57b1531aceee28914d515e9b7da311c",
+    "merged_sha": "2045ecc1ea67d38f7996db14b88860bbb57b1531aceee28914d515e9b7da311c",
+    "overlap": false
+  },
+  {
+    "path": "backend/tests/test_concurrent_snapshot_boundaries.py",
+    "work_before_merge": null,
+    "snapshot_candidate": "6ab933f98bb14712de152c15d6505b23e3921aea1000c9a8ffff36c429f109da",
+    "merged_sha": "6ab933f98bb14712de152c15d6505b23e3921aea1000c9a8ffff36c429f109da",
+    "overlap": false
+  }
+]

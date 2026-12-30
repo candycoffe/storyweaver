@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { reviewScopeBody, type DraftReviewScope } from '@/lib/draft-review-scope'
 import { apiFetch } from './http'
 import type {
   ContentAudit,
@@ -178,18 +179,21 @@ export function useAuditNodeContent() {
       nodeId,
       content,
       ledgerPatch,
+      reviewScope,
       requestId,
       signal,
     }: {
       nodeId: string
       content: string
       ledgerPatch?: LedgerPatch | null
+      reviewScope?: DraftReviewScope
       requestId?: string
       signal?: AbortSignal
     }) =>
       apiFetch<ContentAudit>(`/nodes/${nodeId}/content:audit`, {
         method: 'POST',
         body: JSON.stringify({
+          ...reviewScopeBody(reviewScope),
           content,
           ...(ledgerPatch ? { ledger_patch: ledgerPatch } : {}),
           ...(requestId ? { request_id: requestId } : {}),

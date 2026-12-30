@@ -1,0 +1,81 @@
+{
+  "phase": "history-negation-final",
+  "status": "isolated named tests passed; not full final acceptance",
+  "targets": [
+    {
+      "path": "backend/app/llm/continuation_checks.py",
+      "before": null,
+      "current": null,
+      "candidate": "80B506AEA08DF72B752DB117FE509BBD9A3B10411C622CB0DE0A9CE735917E62",
+      "collision": false
+    },
+    {
+      "path": "backend/app/llm/continuation_selection.py",
+      "before": "70ECEE36F900690329C92439E49915F80557E5C864BAD937C875E5B583875448",
+      "current": "70ECEE36F900690329C92439E49915F80557E5C864BAD937C875E5B583875448",
+      "candidate": "93901D26589587E008B1FB3A7BC4D6A6436E8E1CFB6C1E7876BD278E0ED3F633",
+      "collision": false
+    },
+    {
+      "path": "backend/app/llm/continuation_fit.py",
+      "before": "CF38EBE4EA58C8E8461D9844079E6DAA2182BD71191D81CB7ADDC0947FB6F3F4",
+      "current": "CF38EBE4EA58C8E8461D9844079E6DAA2182BD71191D81CB7ADDC0947FB6F3F4",
+      "candidate": "3409422748C39CF48FD79E7F694AF032DA0822162DD095B45A62BF273355C7DE",
+      "collision": false
+    },
+    {
+      "path": "backend/app/llm/context_pack.py",
+      "before": "565D745B551DF73ED287C289AEC755CE0DDADD606934D208383C28AD03AB0101",
+      "current": "565D745B551DF73ED287C289AEC755CE0DDADD606934D208383C28AD03AB0101",
+      "candidate": "DE56F39BAA805BAA4A5E695142759830A4D50A3CE4BCC5E51F3314C4D9716742",
+      "collision": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_delivery.py",
+      "before": null,
+      "current": null,
+      "candidate": "8B0F4038E7887908E9724996B4DF547B4C5A8D3D063EBCF1EE1252AC79B3D84B",
+      "collision": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_lookup.py",
+      "before": null,
+      "current": null,
+      "candidate": "2CE78E22EB5183EBEFF4267AFBB1C52135EAB265D6F8531A3E37E072ADADA23F",
+      "collision": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_security.py",
+      "before": null,
+      "current": null,
+      "candidate": "07255DA1337FDFFB2DD93C2021B1E635DD86DE85703967A7B5241EDA552E3789",
+      "collision": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_remaining.py",
+      "before": null,
+      "current": null,
+      "candidate": "112E493100FBC4DD722815C11AB65AA38EF98596FC0325CBB8C9AEBB978348C4",
+      "collision": false
+    }
+  ],
+  "logs": [
+    {
+      "file": "backend-new-final03.log",
+      "sha256": "B8E6A8B97814A90F6A4F79D06D5C53C5C5D9B5F52612F3D399899FF53284BEBD",
+      "summary": "1 failed, 182 passed, 1 warning in 17.57s"
+    },
+    {
+      "file": "history-negation-r05-green.log",
+      "sha256": "04CAC10B3A8A533FA4CDCB4613621ACD3F87E14BD7B4E59D643ECB43242C39F7",
+      "summary": "1 passed, 6 deselected, 1 warning in 0.46s"
+    },
+    {
+      "file": "history-negation-final.log",
+      "sha256": "4491F7B9795BC5AC3A7389529EE062DAE1FB23AFCC139E57022CEC18D56E7C02",
+      "summary": "349 passed, 2 deselected, 1 warning in 25.91s"
+    }
+  ],
+  "previous_receipt_sha256": "686C45F2B853A73FE76D107A0A77C615CC3CAAB4C49EECC1F5FEBFC3D8340275",
+  "tests": "tests/test_completeness_contract_boundaries.py tests/test_completeness_gate.py tests/test_completeness_history_delivery.py tests/test_completeness_history_lookup.py tests/test_completeness_history_remaining.py tests/test_completeness_history_security.py tests/test_completeness_pipeline.py tests/test_completeness_review_public.py tests/test_completeness_review_remaining.py tests/test_completeness_review.py tests/test_remediation_selection.py tests/test_round2_materials.py tests/test_continuation_scope_http.py tests/test_required_multiple_scope.py tests/test_remediation_selection_cross_review.py tests/test_continuation_selection.py -k 'not r03_holdout and not r05_authorized_chain_plan_only_and_removed_text'"
+}

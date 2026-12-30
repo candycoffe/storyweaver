@@ -1,0 +1,8 @@
+[
+ "gatecase-ordinary",
+ "gatecase-soft",
+ "gatecase-contradiction",
+ "gatecase-review_failure",
+ "gatecase-rewrite_failure",
+ "gatecase-adaptive_soft"
+]

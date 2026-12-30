@@ -1,0 +1,70 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.15, pytest-9.2.0, pluggy-1.7.0 -- D:\故事编织机\backend\.venv\Scripts\python.exe
+rootdir: C:\Users\22284\AppData\Local\Temp\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r2\actual\backend
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 2 items
+
+{"ts":"2026-12-29T12:39:11Z","event":"request","request_id":"5b83f766fd2d451b","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":90,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:39:11Z","event":"request","request_id":"55ea4a7c46ba46a5","method":"POST","path":"/api/v1/projects/71d2187d-cb7a-43ac-a441-54020a26e3f6/nodes","status":201,"duration_ms":127,"project_id":"71d2187d-cb7a-43ac-a441-54020a26e3f6","user":null}
+{"ts":"2026-12-29T12:39:11Z","event":"request","request_id":"72390b887963408a","method":"POST","path":"/api/v1/projects/71d2187d-cb7a-43ac-a441-54020a26e3f6/nodes","status":201,"duration_ms":8,"project_id":"71d2187d-cb7a-43ac-a441-54020a26e3f6","user":null}
+{"ts":"2026-12-29T12:39:11Z","event":"request","request_id":"10e42f7eb79b4486","method":"POST","path":"/api/v1/projects/71d2187d-cb7a-43ac-a441-54020a26e3f6/nodes","status":201,"duration_ms":6,"project_id":"71d2187d-cb7a-43ac-a441-54020a26e3f6","user":null}
+{"ts":"2026-12-29T12:39:11Z","event":"request","request_id":"75d65c47bc3f454c","method":"POST","path":"/api/v1/projects/71d2187d-cb7a-43ac-a441-54020a26e3f6/nodes","status":201,"duration_ms":8,"project_id":"71d2187d-cb7a-43ac-a441-54020a26e3f6","user":null}
+{"ts":"2026-12-29T12:39:11Z","event":"request","request_id":"876fdcf3d2454172","method":"POST","path":"/api/v1/projects/71d2187d-cb7a-43ac-a441-54020a26e3f6/nodes","status":201,"duration_ms":9,"project_id":"71d2187d-cb7a-43ac-a441-54020a26e3f6","user":null}
+{"ts":"2026-12-29T12:39:11Z","event":"request","request_id":"643a33ebdd844fec","method":"POST","path":"/api/v1/projects/71d2187d-cb7a-43ac-a441-54020a26e3f6/nodes","status":201,"duration_ms":6,"project_id":"71d2187d-cb7a-43ac-a441-54020a26e3f6","user":null}
+{"ts":"2026-12-29T12:39:11Z","event":"request","request_id":"f120c70852cf4235","method":"POST","path":"/api/v1/projects/71d2187d-cb7a-43ac-a441-54020a26e3f6/nodes","status":201,"duration_ms":13,"project_id":"71d2187d-cb7a-43ac-a441-54020a26e3f6","user":null}
+{"ts":"2026-12-29T12:39:11Z","event":"request","request_id":"419f325c09954f1a","method":"POST","path":"/api/v1/projects/71d2187d-cb7a-43ac-a441-54020a26e3f6/nodes","status":201,"duration_ms":11,"project_id":"71d2187d-cb7a-43ac-a441-54020a26e3f6","user":null}
+{"ts":"2026-12-29T12:39:11Z","event":"request","request_id":"ec2ec9fe360a4906","method":"POST","path":"/api/v1/projects/71d2187d-cb7a-43ac-a441-54020a26e3f6/nodes","status":201,"duration_ms":6,"project_id":"71d2187d-cb7a-43ac-a441-54020a26e3f6","user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"b90de588dfb2414f","method":"POST","path":"/api/v1/projects/71d2187d-cb7a-43ac-a441-54020a26e3f6/nodes","status":201,"duration_ms":6,"project_id":"71d2187d-cb7a-43ac-a441-54020a26e3f6","user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"616915e5e07a425c","method":"POST","path":"/api/v1/nodes/e37b8699-121f-4e9f-a169-27f81d0a9439/select","status":200,"duration_ms":16,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"8aabd90a80af4a43","method":"POST","path":"/api/v1/nodes/e37b8699-121f-4e9f-a169-27f81d0a9439/content:generate","status":200,"duration_ms":110,"project_id":null,"user":null}
+tests/test_r2_independent_cross_identity_object.py::test_r2_distinct_prefix_names_and_shared_object_do_not_reassign_state[actual_short_transfer] R2 shared object actual_short_transfer notes= ['《船厂札记1》曾写「温恒把嵌月纹的青铜怀表交给姐姐保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。'] actualShort [['W', True], ['V', True]]
+PASSED
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"101bd00f609044be","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"af4b8c8bdbee4275","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":12,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"15cbb668ee904147","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":8,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"28a4301ffb654b2f","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":6,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"dad7fbe8ee074648","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":7,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"9a34a115ba014396","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":6,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"6ebd2086675f4c97","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":8,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"019836ddd51142c9","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":7,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"a76333cddf734265","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":7,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"a8b862c5ce594d7a","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":6,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"b2631a4ba63f4da0","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":6,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"3d34a8e194644c56","method":"POST","path":"/api/v1/nodes/46468d9a-8bc7-441e-a5d5-20232812c969/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+{"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"6ff3d7657e9d4bf0","method":"POST","path":"/api/v1/nodes/46468d9a-8bc7-441e-a5d5-20232812c969/content:generate","status":200,"duration_ms":67,"project_id":null,"user":null}
+tests/test_r2_independent_cross_identity_object.py::test_r2_distinct_prefix_names_and_shared_object_do_not_reassign_state[long_unperformed] R2 shared object long_unperformed notes= ['《船厂札记1》曾写「温恒把嵌月纹的青铜怀表交给姐姐保管。」；本稿再次使用相关物件，前文是否已取回可由作者核对。'] actualShort [['W', True], ['V', True]]
+FAILED
+
+================================== FAILURES ===================================
+_ test_r2_distinct_prefix_names_and_shared_object_do_not_reassign_state[long_unperformed] _
+tests\test_r2_independent_cross_identity_object.py:32: in test_r2_distinct_prefix_names_and_shared_object_do_not_reassign_state
+    assert not any("取回" in v or "是否" in v and "交" in v for v in notes),"different person or noncompleted command incorrectly linked to author's draft"
+E   AssertionError: different person or noncompleted command incorrectly linked to author's draft
+E   assert not True
+E    +  where True = any(<generator object test_r2_distinct_prefix_names_and_shared_object_do_not_reassign_state.<locals>.<genexpr> at 0x0000017AE4BB5630>)
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"101bd00f609044be","method":"POST","path":"/api/v1/projects","status":201,"duration_ms":7,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"af4b8c8bdbee4275","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":12,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"15cbb668ee904147","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":8,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"28a4301ffb654b2f","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":6,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"dad7fbe8ee074648","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":7,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"9a34a115ba014396","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":6,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"6ebd2086675f4c97","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":8,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"019836ddd51142c9","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":7,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"a76333cddf734265","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":7,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"a8b862c5ce594d7a","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":6,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"b2631a4ba63f4da0","method":"POST","path":"/api/v1/projects/e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347/nodes","status":201,"duration_ms":6,"project_id":"e9a4fd95-85a1-4d4b-99ae-cedb5cfbe347","user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"3d34a8e194644c56","method":"POST","path":"/api/v1/nodes/46468d9a-8bc7-441e-a5d5-20232812c969/select","status":200,"duration_ms":14,"project_id":null,"user":null}
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:39:12Z","event":"request","request_id":"6ff3d7657e9d4bf0","method":"POST","path":"/api/v1/nodes/46468d9a-8bc7-441e-a5d5-20232812c969/content:generate","status":200,"duration_ms":67,"project_id":null,"user":null}
+============================== warnings summary ===============================
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_r2_independent_cross_identity_object.py::test_r2_distinct_prefix_names_and_shared_object_do_not_reassign_state[long_unperformed] - AssertionError: different person or noncompleted command incorrectly linked to author's draft
+assert not True
+ +  where True = any(<generator object test_r2_distinct_prefix_names_and_shared_object_do_not_reassign_state.<locals>.<genexpr> at 0x0000017AE4BB5630>)
+=================== 1 failed, 1 passed, 1 warning in 1.53s ====================

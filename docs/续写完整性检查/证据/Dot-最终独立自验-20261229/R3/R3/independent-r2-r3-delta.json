@@ -1,0 +1,32 @@
+[
+  {
+    "path": "backend/app/llm/continuation_checks.py",
+    "r3_sha256_prior": "85020E622CBF6045F2BF2F31BDE811C21DA04159C73A70B9AB2560C696D91889",
+    "r3_sha256": "8D16B41265ADD5E7375F3EE13F72D5D90B81C6EE73CAE43EB6B696930F204099"
+  },
+  {
+    "path": "backend/app/services/continuation_review.py",
+    "r3_sha256_prior": "9F8BD040C135D0152DBF880AAA0D0D66CFA50753A539373EA03A4481A0F91E90",
+    "r3_sha256": "1EBAC60BE9C0EF1B42B7E95DAC2A9BD278821009A2B0EE6FF49E895217027DB3"
+  },
+  {
+    "path": "backend/tests/test_completeness_object_owner_bindings.py",
+    "r3_sha256_prior": null,
+    "r3_sha256": "3B6ECCBC6E324EB11C6B16ABAAB4BBCC4D9D631E93006BD4528CC4CF436C086C"
+  },
+  {
+    "path": "backend/tests/test_completeness_object_owner_local_clause.py",
+    "r3_sha256_prior": null,
+    "r3_sha256": "7A55F3E929620EE0C7F9CA5733954467AEACCB454E96E5C13F388056DDB64F85"
+  },
+  {
+    "path": "backend/tests/test_r2_independent_cross_identity_object.py",
+    "r3_sha256_prior": null,
+    "r3_sha256": "DF49BB5FBAFC51A7922BCF25193976B3DC2710F856A36708915EC177CA68B616"
+  },
+  {
+    "path": "backend/tests/test_r2_independent_cross_owner_return.py",
+    "r3_sha256_prior": null,
+    "r3_sha256": "C230C2DA2657230E0A92622913A08F66CBEDF0D43FA546A80C9640BDA7FA224A"
+  }
+]

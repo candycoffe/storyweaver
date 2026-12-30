@@ -1,0 +1,23 @@
+准备跑 1 个 spec：content-policy-preview.cjs
+
+
+============================================================
+content-policy-preview
+============================================================
+PASS  生成出预览
+PASS  清单里有前几章全文
+PASS  排除后提示下次生效
+PASS  请求带上 author_excludes :: {"instruction":null,"direction":null,"relaxed_rule_ids":[],"settings":null,"author_excludes":["adjacent_chapters"],"preview":true,"request_id":"7a5eb18c-5411-4ae0-8057-2d9cf95c2904"}
+PASS  起草走的是流式端点 :: http://127.0.0.1:50302/api/v1/nodes/5a7da2a2-6d75-418f-8463-739fde481a20/content:generate:stream
+PASS  新清单里标成作者排除
+PASS  非预期 console 错误为 0
+PASS  失败请求为 0
+
+[content-policy-preview] 用时 7s
+
+8/8 通过
+
+[content-policy-preview] 通过，用时 8s
+
+============================================================
+全部 1 个 spec 通过

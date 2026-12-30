@@ -1,0 +1,13 @@
+warning: in the working copy of 'backend/app/agent/tools.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/llm/context_pack.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/services/content_review.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/services/semantic_audit.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/openapi.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/api/ledger.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/api/schema.d.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/api/tree.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/generation/ai-content-preview-dialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/generation/content-conflict-panel.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/generation/context-manifest-list.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/generation/semantic-audit-panel.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/tree/content-audit-panel.tsx', LF will be replaced by CRLF the next time Git touches it

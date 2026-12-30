@@ -44,6 +44,10 @@ class QualityReport:
     # 模型调用彻底失败时回退上一版草稿；degraded 表示本次不是最终质量结果。
     degraded: bool = False
     degraded_reason: str | None = None
+    history_partial: bool | None = None
+    review_complete: bool | None = None
+    window_verified: bool | None = None
+    comparison_chars: int | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -62,6 +66,9 @@ class QualityReport:
             "notes": list(self.notes),
             "degraded": self.degraded,
             "degraded_reason": self.degraded_reason,
+            **{k: getattr(self, k) for k in (
+                "history_partial", "review_complete", "window_verified", "comparison_chars"
+            ) if getattr(self, k) is not None},
         }
 
 
@@ -118,6 +125,9 @@ def build_report(
             f"语义体检仅覆盖前 {semantic.get('coverage_chars')} 字"
             f"（正文 {semantic.get('text_chars')} 字）。"
         )
+    # Enhanced review notes are already scoped/sanitized by the reviewer.
+    if "review_complete" in semantic:
+        notes.extend(str(n) for n in (semantic.get("notes") or ()) if n and n not in notes)
     findings = semantic.get("findings") or []
     semantic_failures = sum(
         1 for item in findings if item.get("severity") == "FAIL"
@@ -128,9 +138,12 @@ def build_report(
             lint_passed(audit)
             and not blocking
             and semantic_ok(semantic)
+            and semantic.get("review_complete") is not False
+            and semantic.get("history_partial") is not True
             and not degraded
         ),
-        blocked=bool(blocking) and not degraded,
+        # A failed rewrite is not permission to deliver a still-conflicting draft.
+        blocked=bool(blocking),
         errors=errors,
         warnings=warnings,
         infos=infos,
@@ -144,6 +157,10 @@ def build_report(
         notes=notes,
         degraded=degraded,
         degraded_reason=degraded_reason,
+        history_partial=semantic.get("history_partial"),
+        review_complete=semantic.get("review_complete"),
+        window_verified=semantic.get("window_verified"),
+        comparison_chars=semantic.get("comparison_chars"),
     )
 
 
@@ -207,7 +224,13 @@ def build_semantic_rewrite_instruction(
     draft: str, semantic: dict[str, Any]
 ) -> str:
     """语义体检 FAIL/WARN 的定向重写；不改情节事实。"""
-    findings = (semantic.get("findings") or [])[:MAX_REPORT_CONFLICTS]
+    enhanced = "review_complete" in semantic
+    findings = semantic.get("findings") or []
+    # New historical uncertainties remain report-only. They cannot hitchhike
+    # on a genuine language or verified historical FAIL and force a plot edit.
+    if enhanced:
+        findings = [item for item in findings if item.get("severity") == "FAIL"]
+    findings = findings[:MAX_REPORT_CONFLICTS]
     lines = [_previous_block(draft), "", "【语义体检报告｜按此重写】"]
     for index, item in enumerate(findings, start=1):
         lines.append(
@@ -222,7 +245,8 @@ def build_semantic_rewrite_instruction(
         [
             "",
             "【重写要求】",
-            "- 逐条消除 FAIL，尽量消除 WARN；不要新增或改掉情节、人物、信息与结尾事实。",
+            ("- 只处理上述可核验的 FAIL；不要求处理待核疑点，也不要新增或改掉情节、人物、信息与结尾事实。"
+             if enhanced else "- 逐条消除 FAIL，尽量消除 WARN；不要新增或改掉情节、人物、信息与结尾事实。"),
             "- 台账冲突已清零；重写不得引入新的事实、关系、伏笔或位置变化。",
             "- 只改对应句子，保留其余段落与视角。",
             "- 只输出正文本身，不要标题、解释或检查过程。",
@@ -238,6 +262,7 @@ def run_gate(
     check_conflicts: Callable[[str], list[Conflict]],
     check_lint: Callable[[str], dict[str, Any]],
     check_semantic: Callable[[str], dict[str, Any]] | None = None,
+    safe_failure_detail: bool = False,
 ) -> tuple[str, dict[str, Any], list[Conflict], QualityReport]:
     """执行三段式门禁：台账冲突 → lint → 语义体检。
 
@@ -260,6 +285,15 @@ def run_gate(
     degraded_reason: str | None = None
     last_good = text
 
+    def nonrecoverable_context_error(exc):
+        from app.llm.continuation_selection import SourceIntegrityError
+        if safe_failure_detail and isinstance(exc,SourceIntegrityError):return True
+        return safe_failure_detail and isinstance(exc, AppError) and exc.code in {
+            "CONTEXT_SOURCE_CHANGED", "CONTEXT_REQUIRED_SOURCE_MISSING",
+            "CONTEXT_REQUIRED_SOURCE_UNRESOLVED", "CONTEXT_POLICY_INVALID",
+            "CONTEXT_MODEL_WINDOW_INVALID", "CONTEXT_SOURCE_INVALID",
+        }
+
     def safe_generate(instruction: str, stage: str) -> str | None:
         """失败先带原因重试一次；仍失败则回退上一版草稿，不丢整次结果。"""
         nonlocal degraded_reason, last_good
@@ -268,7 +302,10 @@ def run_gate(
         except Exception as exc:  # noqa: BLE001 - 统一降级，避免整次 502
             if isinstance(exc, AppError) and exc.code == "AI_CANCELLED":
                 raise
-            reason = _failure_reason(exc)
+            reason = ("模型或生成步骤未完成" if safe_failure_detail else _failure_reason(exc))
+            # These nonrecoverable business errors are not a new model attempt.
+            if nonrecoverable_context_error(exc):
+                raise
             if isinstance(exc,AppError) and exc.code == "CONTEXT_HARD_WINDOW":
                 degraded_reason = f"{stage}所需完整上一稿超过模型窗口；未覆盖原稿，须缩小修改范围。"
                 notes.append(degraded_reason)
@@ -279,7 +316,7 @@ def run_gate(
                     "请重新输出完整正文，避开同样的问题。"
                 )
             except Exception as second:  # noqa: BLE001 - 第二次失败才回退
-                if isinstance(second, AppError) and second.code == "AI_CANCELLED":
+                if (isinstance(second, AppError) and second.code == "AI_CANCELLED") or nonrecoverable_context_error(second):
                     raise
                 degraded_reason = (
                     f"{stage}模型调用失败：{reason}；"
@@ -310,6 +347,8 @@ def run_gate(
         if degraded_reason:
             text = last_good
             notes.append("模型调用失败，已返回上一版草稿；可重试。")
+            if blocking:
+                notes.append("上一版草稿仍有硬冲突，已禁止确认。")
         else:
             notes.append(
                 f"台账冲突重写 {conflict_rounds_phase1} 轮后仍未清零，已阻止确认。"

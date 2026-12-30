@@ -13,6 +13,8 @@ class Part:
     priority: int = 0
     pinned: bool = False
     constraint_subject: str = ""
+    evidence_origin: str = ""
+    evidence_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -52,18 +54,21 @@ class CandidateFit(Fit):
                 block.reason = REASON_BUDGET if "budget" in decisions else (
                     "low_relevance" if decisions else REASON_EMPTY)
             degraded |= block.reason == REASON_BUDGET
-        return degraded or self.over_budget or bool(self.missing)
+        return degraded or self.over_budget or any(not code.startswith("history_") for code in self.missing)
 
 
-def pack(*, passages, parts, hints, aliases, available, pinned, required=(), recent_ids=None):
+def pack(*, passages, parts, hints, aliases, available, pinned, required=(), recent_ids=None, checks=None, prepared_search=None):
     # Reserve room for continuity and independent text search before optional
     # background; pinning may exceed the soft budget but cannot bypass policy.
     sections, refs, omitted = {}, {}, {}
     decisions = []
     cost = 0
     fixed_cost=0
-    parts = sorted(parts, key=lambda p: (not p.pinned, -p.priority, p.key))
+    wanted={(p.key,r.get("id")) for g in (checks.groups if checks else ()) for p in g.parts for r in p.refs if r.get("id")}
+    def wanted_row(p):return any((p.key,r.get("id")) in wanted for r in p.refs) if wanted else False
+    parts = sorted(parts,key=lambda p:(not p.pinned,not wanted_row(p),-p.priority,p.key))
     chosen = set()
+    chosen_order = []
     seen = set()
 
     def contribution(p):
@@ -90,6 +95,7 @@ def pack(*, passages, parts, hints, aliases, available, pinned, required=(), rec
             if ref not in existing:
                 existing.append(ref)
         chosen.add(i)
+        chosen_order.append(i)
 
     pending = []
     for i, p in enumerate(parts):
@@ -102,13 +108,27 @@ def pack(*, passages, parts, hints, aliases, available, pinned, required=(), rec
             decisions.append({"part_key": p.key, "reason": "duplicate"})
             continue
         seen.add(identity)
-        if p.pinned or (p.priority >= 1 and cost + len(contribution(p)) + 2 <= available // 3):
+        if (checks and any(g.kind=="action" and g.status=="historical" and len(g.fragments)==2
+                           for g in checks.groups)
+                and p.key=="story_facts" and not p.pinned
+                and p.text.strip()=="【故事事实】\n（暂无故事事实）"):
+            # This placeholder has no actual fact to preserve. Consider it
+            # after a coherent causal pair, not before; if sent, charge it.
+            pending.append(i)
+            continue
+        # Nonmandatory background gets a smaller first share when concrete
+        # history is waiting. Exact pins remain independent of soft limits.
+        cap=available//3
+        if checks and checks.groups:
+            reserve=sum(len(f.text)+len(f.passage.title)+40 for f in checks.fragments())
+            cap=min(cap,max(0,available-reserve))
+        if p.pinned or (wanted_row(p) and cost+len(contribution(p))+2<=available) or (p.priority >= 1 and cost + len(contribution(p)) + 2 <= cap):
             add(i)
         else:
             pending.append(i)
     picked = select_continuation(passages=passages, hints=hints, budget=max(0, available-cost-2),
                                 recent_ids=recent_ids,
-                                aliases=aliases, required=required, pins=pinned)
+                                aliases=aliases, required=required, pins=pinned, checks=checks, prepared_search=prepared_search)
     adjacent, adjacent_refs = picked.adjacent, picked.adjacent_refs
     distant = ""
     if recent_ids is not None:
@@ -127,7 +147,7 @@ def pack(*, passages, parts, hints, aliases, available, pinned, required=(), rec
     material_cost=len(adjacent)+len(distant)+len(picked.summaries)+sum(2 for part in (adjacent,distant,picked.summaries) if part)
     for i in pending:
         p = parts[i]
-        if p.priority < 1:
+        if p.priority < 1 and not wanted_row(p):
             omitted[p.key] += 1
             decisions.append({"part_key": p.key, "reason": "low_relevance"})
             continue
@@ -136,6 +156,37 @@ def pack(*, passages, parts, hints, aliases, available, pinned, required=(), rec
             decisions.append({"part_key": p.key, "reason": "budget"})
             continue
         add(i)
+    # The state row and its literal corroboration are different things.
+    # Under the extension, if an exact *same-origin* original was delivered
+    # by the text chooser, keep the state and its row ref but do not repeat
+    # the already delivered embedded quote. Unselected or differently
+    # sourced text never removes evidence. No third selection pass.
+    if checks is not None and sections.get("ledger_facts"):
+        delivered = {}
+        for f in picked.fragments:
+            if f.passage.kind=="node":
+                delivered.setdefault(f.passage.node_id,[]).append(f.text)
+        rewritten=[]
+        saved=0
+        for i in chosen_order:
+            p=parts[i]
+            if p.key!="ledger_facts":continue
+            val=p.text
+            if rewritten and val.startswith("【") and "\n" in val:
+                val=val.split("\n",1)[1]
+            line="\n  原文证据："+p.evidence_text
+            if (p.evidence_origin and p.evidence_text and val.endswith(line) and
+                    any(p.evidence_text in text for text in delivered.get(p.evidence_origin,()))):
+                val=val[:-len(line)]
+                saved+=len(line)
+                if p.pinned:fixed_cost-=len(line)
+            rewritten.append(val)
+        if saved:
+            updated="\n".join(rewritten)
+            if len(sections["ledger_facts"])-len(updated)!=saved:
+                raise ValueError("inconsistent evidence removal accounting")
+            sections["ledger_facts"]=updated
+            cost-=saved
     for i in sorted(chosen):
         decisions.append({"part_key": parts[i].key, "reason": "included"})
     total=material_cost+cost

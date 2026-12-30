@@ -1,0 +1,62 @@
+[
+ {
+  "case": "letter1-recovered-valid-timeline",
+  "status": 200,
+  "signature": [
+   "0624e820a02bd92135e2fe36f2c8b75f2aaea580cb0b02a3e95a10a5fda14fc2",
+   "0624e820a02bd92135e2fe36f2c8b75f2aaea580cb0b02a3e95a10a5fda14fc2"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": false
+   },
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "writer": false,
+    "reviewer": false
+   }
+  ],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ },
+ {
+  "case": "letter2-recovered-valid-timeline",
+  "status": 200,
+  "signature": [
+   "8c97a079856c95744bb0b1c898b893056d3a825c8cea0707005cadab0e3705c1",
+   "8c97a079856c95744bb0b1c898b893056d3a825c8cea0707005cadab0e3705c1"
+  ],
+  "stable": true,
+  "writer": [],
+  "review": [],
+  "forbidden": [
+   {
+    "term": "钥匙藏在缝着蓝线的鞋底。",
+    "writer": false,
+    "reviewer": false
+   },
+   {
+    "term": "两人曾是灰雀信社的接线员。",
+    "writer": false,
+    "reviewer": false
+   }
+  ],
+  "comparison_chars_legacy": null,
+  "comparison_chars_new": 238,
+  "review_remaining_after_removing_draft": 977,
+  "route_calls": {
+   "writer": 1,
+   "semantic_audit": 1
+  }
+ }
+]

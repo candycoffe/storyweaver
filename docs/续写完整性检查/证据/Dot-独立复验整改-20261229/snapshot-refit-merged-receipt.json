@@ -1,0 +1,17 @@
+[
+  {
+    "path": "backend/app/llm/context_pack.py",
+    "before_merge": "54f45b063022e043d496b891a4523935faaa5ea1c5aa35faadb6fb38f6ef6a2f",
+    "after": "c9c3882cbabc8d1eef51fe7efa344cb6a921038fba890acff97248e15e6bb432"
+  },
+  {
+    "path": "backend/app/services/content_generation.py",
+    "before_merge": "6121ae7eeb512898489e4f5707c8f6adc0589c3ed4b31c56069a80553a9d0261",
+    "after": "d48f804089bf03823a97590a0fe55204863d73750ca2b243b1caed03a1856b2d"
+  },
+  {
+    "path": "backend/tests/test_snapshot_refit_send_boundary.py",
+    "before_merge": null,
+    "after": "e163b2e981359eb6ae9fb7c55654ce58261ce60129a4ba40250e985aa14f25eb"
+  }
+]

@@ -1,0 +1,4 @@
+entry C:\Users\22284\AppData\Local\Temp\sw-qa-01a2c20b\completeness-20261229\actual\backend\app\__init__.py
+python 3.12.15 (main, Oct 14 2026, 01:08:45) [MSC v.1944 64 bit (AMD64)] pytest 9.2.0 fastapi 0.165.0 SQLAlchemy 2.1.9
+provider fake fake-test strategy candidate checks False actual enhanced False budget 20000 30000 windows {} output 8000
+DNS guard ok

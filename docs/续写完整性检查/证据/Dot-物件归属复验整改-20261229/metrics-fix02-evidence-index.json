@@ -1,0 +1,2296 @@
+{
+  "count": 457,
+  "bytes": 13229288,
+  "source": "completeness-20261229-independent-fix02/work/backend",
+  "old_baseline_index_sha": "30060f9a711d1f11cea6c1112ccc0fca50f3d8ac11c60579a3b48e7e50c2fc90",
+  "fix01_index_sha": "1058437a76a93375567a7ab07c7d068efc8ac0c2ce29abb158a9f300d27bbda8",
+  "old_baseline_source": "metrics-evidence-index.json; 224 referenced comparator SHA verified in preflight.json",
+  "policy": "Explicit new synthetic Fake metrics evidence only; no original project, real data, runtime, temp SQLite, secrets or holdout.",
+  "entries": [
+    {
+      "rel": "evidence/metric-tooling/eval_completeness_aggregate.py",
+      "sha256": "85b040b611543b98c1584d3d3ae5603653e1a7de2db9e48eb3225a507373f101",
+      "bytes": 5268
+    },
+    {
+      "rel": "evidence/metric-tooling/eval_completeness_assess.py",
+      "sha256": "6a42f0b2706f362fe908769f58719f3bab9a004526abaf0fd6cc735a8aac6547",
+      "bytes": 8997
+    },
+    {
+      "rel": "evidence/metric-tooling/eval_completeness_baseline.py",
+      "sha256": "82baa72daca01465e596d7b9b06cef980dc779fd6a03255a4d4a0bd19f5abf07",
+      "bytes": 14974
+    },
+    {
+      "rel": "evidence/metric-tooling/eval_completeness_budget.py",
+      "sha256": "a61fcca45d09903b541f901801ba703abd19cb77fa203ace151a071a86ba3a09",
+      "bytes": 2572
+    },
+    {
+      "rel": "evidence/metric-tooling/eval_completeness_cases.py",
+      "sha256": "25b493401b2ec570ecb1259cadcaf5a333bf8f1f4499158a047d76655475746f",
+      "bytes": 2098
+    },
+    {
+      "rel": "evidence/metric-tooling/eval_completeness_fixtures.py",
+      "sha256": "be72a423608046c2936d0693b2852763615e237f2ffe7b6ba758140ffce5dad5",
+      "bytes": 9047
+    },
+    {
+      "rel": "evidence/metric-tooling/eval_completeness_journey_capture.py",
+      "sha256": "74314baca409b864f48a7a1646615725ad944e793f6a234aade81126ffde993c",
+      "bytes": 9221
+    },
+    {
+      "rel": "evidence/metric-tooling/eval_completeness_perf.py",
+      "sha256": "9408fe9073fdef1447c677986667c2ece2b1bcbf1716914b648f21d06fc2e6e1",
+      "bytes": 10394
+    },
+    {
+      "rel": "evidence/metric-tooling/eval_completeness_preview.py",
+      "sha256": "2d51ed860edc9f815a90846b377798990a9fdaa44dfe3ac0d22f40052cb7a64a",
+      "bytes": 4070
+    },
+    {
+      "rel": "evidence/metric-tooling/eval_completeness_probes.py",
+      "sha256": "34403237d50cd54257c75368d5f96d1a48ee29f80c829ccebf00bfd56e0c2121",
+      "bytes": 2012
+    },
+    {
+      "rel": "evidence/metric-tooling/eval_completeness_refits.py",
+      "sha256": "9d9afe2e7845afa59cd7bb250d765d198d4f302f61d0b865de340182241616e0",
+      "bytes": 3800
+    },
+    {
+      "rel": "evidence/metric-tooling/eval_completeness_timeline.py",
+      "sha256": "00951a56085d7a193d643187c3cb0c8f48e727942fe16f8f77d1ec71221bb9b6",
+      "bytes": 889
+    },
+    {
+      "rel": "evidence/metric-tooling/sitecustomize.py",
+      "sha256": "af03e0cad43033720254e52c1f6e42ae738b722fb1fc7bf2309f40a065b33247",
+      "bytes": 683
+    },
+    {
+      "rel": "evidence/metric-tooling/static-assets.json",
+      "sha256": "3dbcef14a2aaa21f7c1ad9e9df030d6daa501bb181027f4e37ecb830d9aadda9",
+      "bytes": 7308
+    },
+    {
+      "rel": "evidence/metric-tooling/tooling-copy-index.json",
+      "sha256": "0a72eb3ef4ac3c9b9f98c738915600fdcca0b0c0d5cc29fc72d9c53c0c332aef",
+      "bytes": 5635
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/aggregate-before-to-on.json",
+      "sha256": "99722bef6468e84f4507afc6eabf9b558dae6ad8618aa29149a22f634ec1d0fc",
+      "bytes": 90860
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/aggregate-before-to-on.log",
+      "sha256": "104af5b8d729c97705ddbf73023f1702848b0096c23b8021907ee8b5d272e24e",
+      "bytes": 71
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/aggregate-off-to-on.json",
+      "sha256": "fb7342943a3ca3ae2db2fb9961c8fbdc0c5ea63c6112baa4f6cb82002b642586",
+      "bytes": 93367
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/aggregate-off-to-on.log",
+      "sha256": "104af5b8d729c97705ddbf73023f1702848b0096c23b8021907ee8b5d272e24e",
+      "bytes": 71
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-assessment.json",
+      "sha256": "fa623c0788b890a7e2a7eb50fb6109c2b9b7dd1226926e6fa8595b6967f71157",
+      "bytes": 612624
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-assessment.log",
+      "sha256": "93d49c297468c6c17b970b51a895ca99da20a34eb5693d985170efa28af9f92b",
+      "bytes": 1302
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/environment.json",
+      "sha256": "b8bb9ebfb12ac713c0a087338df1ab29ea96c3cf95cb8b0fd4e945b38a819dd4",
+      "bytes": 636
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate1-centred-0.json",
+      "sha256": "0f1cc435d020192e1a6e6fd4db3b3988ff1caf3ba9f4b51f235035368daf79fc",
+      "bytes": 25593
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate1-centred-1.json",
+      "sha256": "d33dc169723e100389ac02628247fc961bb2ba0ac79b93b413e1f9341507d0e5",
+      "bytes": 25798
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate1-full-0.json",
+      "sha256": "865de86e282cb07d41ff6fbbb7c54000969746dccb5726f2c4ee42adee8a768b",
+      "bytes": 30134
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate1-full-1.json",
+      "sha256": "811c6cb2411164128eb05ba0cb43f4f54fe43d5897e0252e83c10828bf5d40b5",
+      "bytes": 30339
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate1-next-0.json",
+      "sha256": "e99d3d49deff7f70cfcfe26fd2c25540bb14f45294038010310642264a3db22f",
+      "bytes": 32723
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate1-next-1.json",
+      "sha256": "665550967c86428841aa39272223e28608c33d360bb8056dbb59e2a021b31e22",
+      "bytes": 32929
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate1-tail-0.json",
+      "sha256": "f61431d20cc31780b427f47eabcbd282c264620ca65fcb341ecd649c6133923d",
+      "bytes": 22238
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate1-tail-1.json",
+      "sha256": "974b69e8ef40485eec0ba68ff064f7f120e2d833287d755bf3338f4d9088059b",
+      "bytes": 22445
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate1-tight-0.json",
+      "sha256": "30e00ee8b1062e8ea2408962b4990aafbfdf30bf0cd2d3194df17def8891104f",
+      "bytes": 22319
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate1-tight-1.json",
+      "sha256": "70a0004bfe406cd19c579ab1d986f49d134b3826c14227855dc78d70a8160ba9",
+      "bytes": 22525
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate1-unknown-0.json",
+      "sha256": "d38e78ba2aa6a3063843f20b29d6a6e0252d8a921b13f89fe61df1d4397e7626",
+      "bytes": 26682
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate1-unknown-1.json",
+      "sha256": "916ef32c1554d49c48e86dcf4d1a91843b99144b063d9b4cfbe357d6d5ff3c0b",
+      "bytes": 26889
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate2-centred-0.json",
+      "sha256": "a2fabdf7d3910e79adeeda8211a5334d18eecc94f3f974538dab7add944aaa3a",
+      "bytes": 25544
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate2-centred-1.json",
+      "sha256": "cb3bc35abbd6e9670646dbaea082ed125eebeadac1ce9e7a17fc5e1335f05517",
+      "bytes": 25750
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate2-full-0.json",
+      "sha256": "0a23ca4a6d7114f509d11ba2a3d3a8dad278b34637d0d2f7712fd5c56a88568c",
+      "bytes": 30147
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate2-full-1.json",
+      "sha256": "0b31e50788e57eea0926e7c30d4be691d75f17531a70d2139c0a7b2699291d8c",
+      "bytes": 30355
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate2-next-0.json",
+      "sha256": "a34f89818fbb70091ad74784d6adc3a460032a9de217cb7bdbd4849527aec081",
+      "bytes": 32800
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate2-next-1.json",
+      "sha256": "5bbf09f14a91e0f34b35f1bb5238ae0b682bbc80d23807f70a33cc7b6f84f7ce",
+      "bytes": 33007
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate2-tail-0.json",
+      "sha256": "938b10ca01221f2b008cc4e6013ad060c45793d7347fc87054770b13a366f502",
+      "bytes": 22179
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate2-tail-1.json",
+      "sha256": "4625cda70b1b8b44cde212ecc9db1a3d19ca6cf86fa46f1f593d361e86fc6faf",
+      "bytes": 22384
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate2-tight-0.json",
+      "sha256": "960aad8996ef1ca016d63bb356df970b0c38df742bc12f6a72e4639d35d85db1",
+      "bytes": 22040
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate2-tight-1.json",
+      "sha256": "e158b152704ae4d1ac4eae2c43c2e0502176e1c818a9d073d00ebfa7ee4cf353",
+      "bytes": 22245
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate2-unknown-0.json",
+      "sha256": "d684032ebb60de6b0b7f0228bdf338466e4b08457768df611d6f81e57db3d579",
+      "bytes": 26762
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/gate2-unknown-1.json",
+      "sha256": "0295b10b923ca982b06593f099378404c03c075fc048287d93f1d969eb918997",
+      "bytes": 26967
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home1-deliberate-0.json",
+      "sha256": "7b21c0a54c25d9117aeafe1e3edaa98be2b01947fca82f0f72a1fda72e2199ff",
+      "bytes": 26962
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home1-deliberate-1.json",
+      "sha256": "aa1e564832d8fd418b49d9bfd59c636b397a5c653a206b941094f395805e9501",
+      "bytes": 27169
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home1-no_anchor-0.json",
+      "sha256": "e2dfd06264322fca44a5162a1745a7c1e2dcd94f419194e1e0e7cf1f8030c4fe",
+      "bytes": 21241
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home1-no_anchor-1.json",
+      "sha256": "874c412e293b50f8cb854205b85f3373588e4397a1d46ba4d65e7b7f19532760",
+      "bytes": 21447
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home1-release-0.json",
+      "sha256": "67ef7b1e56d6e88d9472ca1eef8dc5f97378a0335fa1b129e3ad1d5460e99165",
+      "bytes": 28883
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home1-release-1.json",
+      "sha256": "6f9550fd5a6fc9dcf25149aab6b5935bcf1c6332ab36f394954801a24bd36f6b",
+      "bytes": 29088
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home1-rumor-0.json",
+      "sha256": "7acfc13a56298845192d50eecef8fa7d95dc427763dbefc9434f8c63f079744f",
+      "bytes": 28478
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home1-rumor-1.json",
+      "sha256": "118296ba1bd2e2da7b99177376ac5f118fb16dbb61bb0b0f3df4748c537b1568",
+      "bytes": 28684
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home1-summary_ledger-0.json",
+      "sha256": "1351a23cefd3a9c1e906699d2003c8fabdc4edd1536ed5c5748b85fc5d48a704",
+      "bytes": 28404
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home1-summary_ledger-1.json",
+      "sha256": "28766b3316cf97f350eb3a28d664383e95ed3fe6bc3f8ec649fa25a268e6d101",
+      "bytes": 28609
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home1-vow-0.json",
+      "sha256": "330870be3603c31eaea8a3840233ab1c01460e7e515b268722c13c93247bf54f",
+      "bytes": 26920
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home1-vow-1.json",
+      "sha256": "7fe7604f4c6b5060a557bc5c421fc35337a2a43da91aae69a4c77c334a356216",
+      "bytes": 27125
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home2-deliberate-0.json",
+      "sha256": "bce10fa53d8caa9197d5e3506f1b44e4f3596fe70492f0a4a46eaa42b697bf2b",
+      "bytes": 27028
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home2-deliberate-1.json",
+      "sha256": "05bd9d1e31da04d3fb35d44d2e24c10890b815ab56f025bfbdb0baf21bbfe3a2",
+      "bytes": 27234
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home2-no_anchor-0.json",
+      "sha256": "c7cf68717c9019c6f477ec994ba556f2ba4969092823f67f53543072987b60b3",
+      "bytes": 21241
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home2-no_anchor-1.json",
+      "sha256": "1547615e13dd9adea057edd32defc98af8593ded3b8fd58553cc14efea1a5a42",
+      "bytes": 21448
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home2-release-0.json",
+      "sha256": "12f4860b047b67843ce0ee58eccfba29663afc10565c1014d3020b910bb51f3c",
+      "bytes": 28948
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home2-release-1.json",
+      "sha256": "5420e86b05b270a91716761d3c37c81a632b87cbe77fd0091cbac0de4955758a",
+      "bytes": 29154
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home2-rumor-0.json",
+      "sha256": "e5e40cc94f9d170381d3434fa090f3f464f2456ae43e83c5d2d1638266080bb9",
+      "bytes": 28544
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home2-rumor-1.json",
+      "sha256": "3ff389eb93bc6d139b592565cccbe144f4c278335dc23b1463108041db29029f",
+      "bytes": 28750
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home2-summary_ledger-0.json",
+      "sha256": "09a6d944ab5f2abc8468011abeae8c4abafd6d17c47893a76f758fcd415a9d4c",
+      "bytes": 28469
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home2-summary_ledger-1.json",
+      "sha256": "672955c137abd3c2405ed679e84de131841340c25eacd0bec7f90ddae899030a",
+      "bytes": 28675
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home2-vow-0.json",
+      "sha256": "914715049d5519e6f84d91b8fbee752c628ad03a39338c81b993b8579f3b23da",
+      "bytes": 26986
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/home2-vow-1.json",
+      "sha256": "fe7c02cc940eae730c76f7fe2f122c9df183e57c3330e9b51778b2b2c5eab4ac",
+      "bytes": 27191
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter1-due-0.json",
+      "sha256": "dc1b6e03222fb31a4edc4635aec2e8f532dcc9aae7194bbe4470979c3edd7671",
+      "bytes": 22953
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter1-due-1.json",
+      "sha256": "4c9a46dd7aac444207e3c7b2390cde5bbd3a86d29d16dc4295395b613f6d708b",
+      "bytes": 23160
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter1-open-0.json",
+      "sha256": "1359dae134b9f6c3a521ac53d30455f13270d9a221474bab787162ec15e3bca0",
+      "bytes": 23398
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter1-open-1.json",
+      "sha256": "e9e369b61f38c49f372edc0942f64e5d5ac60ff63bdb1b580a7b3db81a46bf45",
+      "bytes": 23604
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter1-other_branch-0.json",
+      "sha256": "7d35d6c8582d7f3f2451101597881f529b5572166550f7749c69815f4e56512a",
+      "bytes": 22892
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter1-other_branch-1.json",
+      "sha256": "fb141719d97750540a188e5c447ea4b47b1a57c1f96424a0aff7d919a457d73d",
+      "bytes": 23098
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter1-recovered-0.json",
+      "sha256": "2eff2542962ca7f01ab2e1e377f5e3912fdeae456805d6ce5f8f553fcea75d68",
+      "bytes": 22889
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter1-recovered-1.json",
+      "sha256": "d2ea1fed0d44e1e45c971f7dfe2354cb9b5272a2f099b4e39aab71a72bee1d05",
+      "bytes": 23095
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter1-veto-0.json",
+      "sha256": "f74b8ed2591526cd80de12fd2df015402d9aa6afc47857f4122013ce22ee7849",
+      "bytes": 23337
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter1-veto-1.json",
+      "sha256": "140ce68023858659a1427f6e8e26c14259c5575fd34bd6854442a7a31a235fd0",
+      "bytes": 23543
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter2-due-0.json",
+      "sha256": "2a6e5963555ea15114c132d35e8682317df97926255a6ac1e685e4396bc0d666",
+      "bytes": 22954
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter2-due-1.json",
+      "sha256": "52aa756bb1e9908a88c9b5319ad963767f1fd035c53eb0dd216d1daf5f8069c2",
+      "bytes": 23160
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter2-open-0.json",
+      "sha256": "a7dc8046d6ed4aa53f213467a54e59ab4e97b463ee78e03c082e4763f06dc22a",
+      "bytes": 23398
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter2-open-1.json",
+      "sha256": "7d3346cb44a3716fd7f164391c83e37095d4bec62cf0cbc86a1651a5dd79fb4c",
+      "bytes": 23603
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter2-other_branch-0.json",
+      "sha256": "15b14a76a9ec389e372b4c5b877556a49ffb7f582e1e682ab75c9b5c9f3f33b9",
+      "bytes": 22891
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter2-other_branch-1.json",
+      "sha256": "eeee0b011c3a0e6ac0e507dc11fe9d39d91b5d1c77b6d9981b40fafa1bbdcc2b",
+      "bytes": 23097
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter2-recovered-0.json",
+      "sha256": "a1ef098907f0ae21793a6ee85e65e836cff6538cd27a478a5b1396ccd2289cd7",
+      "bytes": 22888
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter2-recovered-1.json",
+      "sha256": "bb38ed7eb95226bb3cd47324b68cc10993af1d12838b63a31f48aa78cf19f331",
+      "bytes": 23094
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter2-veto-0.json",
+      "sha256": "7304cc1017adbd2103f5628a1deacf83f63e7003b4c2be0e9a2e6f4b1b3bab6d",
+      "bytes": 23336
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/letter2-veto-1.json",
+      "sha256": "b4848a292e388f8449bbf4c60eacc46c1f7b7af90ec5a4e4f6f6ab2ba3d039a4",
+      "bytes": 23543
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/review-many-records-0.json",
+      "sha256": "f87e68b99710bcc4318dd556d6bfc7e2a3b84f10aa10f1bba5cda9d8e3b8a2d7",
+      "bytes": 189375
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/review-many-records-1.json",
+      "sha256": "a087e27010b08ccafedc3a3ca472c9078c50bc6280f7200c7472e297dbcef4a3",
+      "bytes": 189581
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/summary.json",
+      "sha256": "10820fe277933a3e716e34d124d49a376557f977872ec954904423c42531d035",
+      "bytes": 39756
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-borrow-0.json",
+      "sha256": "8d73d9219d15dc037c5b275aab77e8b9ef9a88503a83d9fc0385d55224bc1328",
+      "bytes": 21564
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-borrow-1.json",
+      "sha256": "abe98fb1186fbbaf845abcda6ce0bfb0e04b898b50e82766ec4beedf297d8469",
+      "bytes": 21771
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-direct-0.json",
+      "sha256": "d25a2eaf4c1f4b7dc96bf1c86e96d791482aaaa815d6bd76921e0a701b9dcd0f",
+      "bytes": 27175
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-direct-1.json",
+      "sha256": "14c9a2e9583ecb80a5388d3bb48edc81084b831ccbc24a15ddbf18528dfff6fe",
+      "bytes": 27380
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-draft_only-0.json",
+      "sha256": "60304b74d124cda6fc0d642e4f1d4303364a7646952138a0f5fd720b2b76dce7",
+      "bytes": 21594
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-draft_only-1.json",
+      "sha256": "29406a74143795015a6f2a4e9f3a1948e13f14acda11d9a034d33f8f327e38c8",
+      "bytes": 21799
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-memory-0.json",
+      "sha256": "f1d5e86e8abd01a2ec1b8f77208ba759dbadcd8bafa08f6d892221709e34e08f",
+      "bytes": 21573
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-memory-1.json",
+      "sha256": "36d65b2d7fa113e62525c7764c095308151c041cfb68a07df71ce2bd8e11b661",
+      "bytes": 21780
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-other-0.json",
+      "sha256": "17010c8ce9da88145a8f44f25d06a20de7adf34f6a9730d0f88f4f5656861f1e",
+      "bytes": 21483
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-other-1.json",
+      "sha256": "14bd2091194b0698c7912c135888636180c5a308d49114e9eba03bf80492e483",
+      "bytes": 21689
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-planned-0.json",
+      "sha256": "83d438bf7d589299aecd8d491e56254ac32cde55bfd850d039073b77baef6b6d",
+      "bytes": 21476
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-planned-1.json",
+      "sha256": "8aa976a68987f702249ea3e849c135894ed737d150b038f69636fd0d12133cff",
+      "bytes": 21682
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-returned-0.json",
+      "sha256": "10b9ac5fd16bb258c0075f91383f31f1ad16ee3c03309ddb6efe77aa5f22abe0",
+      "bytes": 21707
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch1-returned-1.json",
+      "sha256": "e8c7517e8dccfb94c9b9be652df79d1603e0d3ed7ecd5444f8cedca7b8d34536",
+      "bytes": 21913
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-borrow-0.json",
+      "sha256": "913be1aa9e20789c3e4153743230f6e9db907b360a819be98d0191442e2d5f2c",
+      "bytes": 21574
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-borrow-1.json",
+      "sha256": "5750e5b9d41ac0542b156fe012a044399ef366f2f92f125e1c56c19004550127",
+      "bytes": 21779
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-direct-0.json",
+      "sha256": "45828f7cdcff45ceda0139bbe262804d23b05bb1bbabdc858aa5aab84e3e4ca6",
+      "bytes": 27184
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-direct-1.json",
+      "sha256": "39fc7fb4302de44263717ce4757975094d766983c688a272e8f18423aaac7c62",
+      "bytes": 27390
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-draft_only-0.json",
+      "sha256": "3e2c450be92f83cddf349dd298161c52a5dd2b957f561cf6f3795cc729eda727",
+      "bytes": 21597
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-draft_only-1.json",
+      "sha256": "3c04e7459d10bc7b9043c915972eead1a310b24483e73c04f677dea8bef1047c",
+      "bytes": 21802
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-memory-0.json",
+      "sha256": "e1ab33fd40f0352ba4bc988250cc306f1575adc6e66cd3b9b4d88099f269076a",
+      "bytes": 21573
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-memory-1.json",
+      "sha256": "ecbe77ead38813556986018b4bb0f8166f1dcb64d82cf5577b7846adc433235e",
+      "bytes": 21780
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-other-0.json",
+      "sha256": "13dc10bf3d77fcbcf063ea2f7b3937092b2ec8f677048c9ecb3291b1599a9da8",
+      "bytes": 21483
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-other-1.json",
+      "sha256": "499192d8c8510ac27ef99b5a25de4450afbc0b4d84f0b5e14d8c427cc750b40c",
+      "bytes": 21689
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-planned-0.json",
+      "sha256": "64bda7758fa375bdf6fddbcbda0c94f0568ded18ef616ac6aaddd96f7bfa2fd0",
+      "bytes": 21476
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-planned-1.json",
+      "sha256": "2d38ce73c5acae32d59d2ebd1f8f0dad1bb494bcdb5ca5f3509cd23d3727916a",
+      "bytes": 21681
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-returned-0.json",
+      "sha256": "4d3108e59eb3cae4fc2cc518bec431c498d9761c366704bd3fcacd70d6b6fa5d",
+      "bytes": 21713
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public/watch2-returned-1.json",
+      "sha256": "668b5886c598f5bd01986c202f4fee7d534c78a4e49ba1a8baa8d3d9bb2616d2",
+      "bytes": 21919
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/environment.json",
+      "sha256": "b8bb9ebfb12ac713c0a087338df1ab29ea96c3cf95cb8b0fd4e945b38a819dd4",
+      "bytes": 636
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-centred-cap100-0.json",
+      "sha256": "be194c584885dfd511d1e221b61ee585033992dee000db7aefc6ff629a41a121",
+      "bytes": 20147
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-centred-cap100-1.json",
+      "sha256": "a8c95e0fd17470e03f20e42ac6362f670785bb2941fac2711c1b65d2fa9c006c",
+      "bytes": 20352
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-centred-cap1050-0.json",
+      "sha256": "e246a04964952b64dfbf256b43201804d4c6af899b661f239efefc7b8a4a4b9d",
+      "bytes": 24142
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-centred-cap1050-1.json",
+      "sha256": "7f84b65c32106ae967b16db535d63ea6733c4ee046eeb7b9f574d35f1dcf2098",
+      "bytes": 24348
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-centred-cap170-0.json",
+      "sha256": "2c9cbf9985e1a5e51c67fb2ff8974824d59e904a2b798f0383ff150dfd7e8a1f",
+      "bytes": 20217
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-centred-cap170-1.json",
+      "sha256": "4357419ba78108c498e1c3ffa6947007a9cb6bd019a9539ec738723447e20a23",
+      "bytes": 20421
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-centred-cap275-0.json",
+      "sha256": "5e255e01ee6a5f35119c652cbfc9a64f52cc867a2a087de49323b29056893bb7",
+      "bytes": 20324
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-centred-cap275-1.json",
+      "sha256": "c42ec72ee03df25e5cd24233467dcc11e8a83b861c36d703e3df9e56147e2f49",
+      "bytes": 20529
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-centred-cap430-0.json",
+      "sha256": "157a1db93336c9ad9991b4ee6ac46523fe907b4b364577508b942d4666e5c38d",
+      "bytes": 21250
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-centred-cap430-1.json",
+      "sha256": "f51b80fa8684dea563667a9f468b260f13d7fa6fb9a44c42c9450d3f50b4f3a5",
+      "bytes": 21457
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-centred-cap700-0.json",
+      "sha256": "0d8b8582a3756bdc4a2a2b3574933c1367039f222b43ed6f61c11426ba3d7895",
+      "bytes": 22338
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-centred-cap700-1.json",
+      "sha256": "94ed52f05b1c20af602e4f8daa39268f6f070eecd2a9576ea93a53f67d48bc72",
+      "bytes": 22543
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-cap100-0.json",
+      "sha256": "750ff997df2a514fe2a2d03aba02a24e8fbea50e0ceb85cba4be24a6c4fc192a",
+      "bytes": 20142
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-cap100-1.json",
+      "sha256": "93da07b4954fa4420048f3485d8750b17daca890714fcf33e20c0514541c54fe",
+      "bytes": 20349
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-cap1050-0.json",
+      "sha256": "ed1f29d638481d03b7ff420c2e684fe0a49cef5c84985762270b3d39a8ea6ad9",
+      "bytes": 23936
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-cap1050-1.json",
+      "sha256": "5bb8bca236b7af372c5167a8853739e1fed9d83558319f4311358ae1950c4e35",
+      "bytes": 24143
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-cap170-0.json",
+      "sha256": "b36ce48a85eba3641a1de257ed140a981ebaeaf73005e5b9fb08a5db8f12772d",
+      "bytes": 20213
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-cap170-1.json",
+      "sha256": "82dc05fbde93cb7a5e3d467877e7a4efcd9cc024a4c5908980a9a8591f0a0a80",
+      "bytes": 20420
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-cap275-0.json",
+      "sha256": "bc39bfa172f3ac4374c611c7f068b018dfb4c9874067588923ced67a1ad82e32",
+      "bytes": 20320
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-cap275-1.json",
+      "sha256": "1e8a2991f5fae91137ba726883d3e3b6906550407ca6dbe46acb50d360db2549",
+      "bytes": 20526
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-cap430-0.json",
+      "sha256": "fa8e455cf138dfbd885707e3676bfff662ef11f95db4ae29405fc6b8b6760126",
+      "bytes": 21767
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-cap430-1.json",
+      "sha256": "236bada935a82f2d8ec752586dbf0c6dfdd930ce1c7bcb626a75422da00020ef",
+      "bytes": 21973
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-cap700-0.json",
+      "sha256": "aa894a59810d342238c0d072f0d06ea3edcb8b19251153607bee5145261d3ea4",
+      "bytes": 22375
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-cap700-1.json",
+      "sha256": "57a1238e0dadd4cd936eb6af5a472493ff62f789631545a2b1bf59b8a7e82383",
+      "bytes": 22581
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-large18-0.json",
+      "sha256": "0e88ca14670fef9d9f8494e102a1e358c0a3a1c1f473f084f7ca8c41d444dc0d",
+      "bytes": 29650
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-large18-1.json",
+      "sha256": "77fc1631be4ad07e6f88553610699e1cb378d7d71b256a9394043ecd757e4ece",
+      "bytes": 29854
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-large40-0.json",
+      "sha256": "9f2c48d36fcb6a4e8642e5d0912fe856bffad0e6b8cac1306c5643cb9f207545",
+      "bytes": 32467
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate1-full-large40-1.json",
+      "sha256": "6027ed5312d0d8e2c443b3747395a67847f9df5c794e1c249ac8bed4eb644476",
+      "bytes": 32671
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-cap100-0.json",
+      "sha256": "fea8003fefab3a17556c68a0f725e0567e56a7e2d8848de2e3e7cdbf80b2652d",
+      "bytes": 20144
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-cap100-1.json",
+      "sha256": "d737d138ae00af6a017e5937433afe00ca5711320a0d0ec33146d66fc5fa0ab3",
+      "bytes": 20349
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-cap1050-0.json",
+      "sha256": "753cded648608a1fad8507c556a1b57042fa0e9034610bc98f5978173fe83b8c",
+      "bytes": 23912
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-cap1050-1.json",
+      "sha256": "794fbca2b3f3f935470856cd0dfa6f03867c5f6ef5d230d1585fd35fa797e8f3",
+      "bytes": 24118
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-cap170-0.json",
+      "sha256": "f28688d4ae345ad42b83a7ca2c0949618a9a1064bfb9cbc7730bf0c0b59d71db",
+      "bytes": 20214
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-cap170-1.json",
+      "sha256": "857c57b5a008a3f9624dbdd341b25899dbe38d87a87697ebd9645552095f1d9c",
+      "bytes": 20419
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-cap275-0.json",
+      "sha256": "d283785865aa7de3a2f30a9a9ccc186bd108716d960841a17fdb56d021c8ea14",
+      "bytes": 20321
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-cap275-1.json",
+      "sha256": "3b7df55f5ec7e5cf6099baabb8199584c5b1e5a4b2e96ca1614fddc7b788f5ff",
+      "bytes": 20526
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-cap430-0.json",
+      "sha256": "e931982aa04fd8ac2f97a636490775a58699c0a4cf635f1e5a8aeda10c856657",
+      "bytes": 20476
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-cap430-1.json",
+      "sha256": "f69a173c4e5ff7b7a2769d5263b091eb752176c5868622434e9f56ec9a26e25e",
+      "bytes": 20681
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-cap700-0.json",
+      "sha256": "6c10ec82f9103e6aaf898e9be9bf12a3218901fbcf4a6df6accb9d8e0387183f",
+      "bytes": 22097
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-cap700-1.json",
+      "sha256": "efb6b8e4e3938aabc261c85266bfccc31c8f7f1e75e47b3ee2b2e2877b8a3805",
+      "bytes": 22302
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-large18-0.json",
+      "sha256": "51f5bbc87c0b6cf3008316791695e6c72bc9a4a97ba84ac3ff6c624a035f0579",
+      "bytes": 88525
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-large18-1.json",
+      "sha256": "fa95dbf82e46c9027bf06c96dd04b86b2e2cb9216bce0803ad1db7530d44e8d4",
+      "bytes": 88730
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-large40-0.json",
+      "sha256": "baa4af78f33d1903ba7b2288caf83c7ee716a1a56eaf9a75cee3d5d38e9b66fb",
+      "bytes": 99876
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-next-large40-1.json",
+      "sha256": "680219dd4e5220ff7a1e097300da321776015bafa600bb6e49cbfcd6f466d50b",
+      "bytes": 100082
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-tail-cap100-0.json",
+      "sha256": "ed999ada10f809314c26079a53ee9c6911c0b964265d8608dfcc61a803b82f9f",
+      "bytes": 20144
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-tail-cap100-1.json",
+      "sha256": "c70c044ddbbb646858ee8eca92ab254876a2ff8681d9334216acd58f61b22a18",
+      "bytes": 20350
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-tail-cap1050-0.json",
+      "sha256": "18c0edd9237afa7fb1c30ea1643d32791e0ae81e034ebdeb71de864bc2d3ad6f",
+      "bytes": 23909
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-tail-cap1050-1.json",
+      "sha256": "37aa61c90d01fd5f5f0704fbe67fa06c1283897495ecf2c54e611cc6d2ad9947",
+      "bytes": 24115
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-tail-cap170-0.json",
+      "sha256": "c8ac9e7c7c78e2a0b980f2df04a9b9e0782189b60b8210a5f84c62fabfb5a669",
+      "bytes": 20214
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-tail-cap170-1.json",
+      "sha256": "7e36b6bbe4f3b02b3b34f29df3c00e85c56adc46f79fd18ae50db05cfc9bdf04",
+      "bytes": 20420
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-tail-cap275-0.json",
+      "sha256": "59855b1261f08087035950e05fd0ad9fcfcd4be320fdc20d2f38edf618e28288",
+      "bytes": 20320
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-tail-cap275-1.json",
+      "sha256": "d4da0aa2d46de3faefd9abc089478c25c74c5abfc76dbc12d8daccdc1db2b4dc",
+      "bytes": 20527
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-tail-cap430-0.json",
+      "sha256": "26810cbbd145e6a196699194823e1bef5b4700ad2cf5e9a6917b8c9230e558f3",
+      "bytes": 21766
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-tail-cap430-1.json",
+      "sha256": "a3af1f3ad3c4889a45c6fe42dfdb9c1e9a6a3eb374032a3d6579acd2c9a3d560",
+      "bytes": 21972
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-tail-cap700-0.json",
+      "sha256": "9e7709475c01a6b89c77e175c55adfe357ede1c665768c0f8ca0329a5dfbaf6f",
+      "bytes": 22036
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/gate2-tail-cap700-1.json",
+      "sha256": "28acd0320dda169dc13b213cca0f2adc277a06652044c64cd5774ea6dc239871",
+      "bytes": 22241
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-cap100-0.json",
+      "sha256": "6c448e088cd954b65fdeec4c7bb38ffacfcee8351e5a16a0807a7df7a2cc4f3b",
+      "bytes": 19824
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-cap100-1.json",
+      "sha256": "1c283d497a395ef3292a100de39bf6bcfebf293df77f17cc6499e048138a10ed",
+      "bytes": 20029
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-cap1050-0.json",
+      "sha256": "97ee3d89cd2fc30cad06459d4dec4cb0473e0a3122511fac3933577c425fae4c",
+      "bytes": 23322
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-cap1050-1.json",
+      "sha256": "a9a3482c4b34abd59135843c9f71d110d7ea660837885d6aa486dbdbdde4c099",
+      "bytes": 23528
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-cap170-0.json",
+      "sha256": "32406006f0fe5b1536ed51d05b43600602cdc396fc60fa66ad6d185f6e202c67",
+      "bytes": 19895
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-cap170-1.json",
+      "sha256": "fe7776e84602169d0b8ad2c0a4aa576214702d40d0db548fb4884006068f10c6",
+      "bytes": 20101
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-cap275-0.json",
+      "sha256": "6e703ed9b308a9a5491ab2715f1ddeafa8c3b8819cefca52d9a55a9d5df23a72",
+      "bytes": 20000
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-cap275-1.json",
+      "sha256": "12866a12e67bd974e9545103584df5a6dad0a32fffab97742daac6d727832c0e",
+      "bytes": 20206
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-cap430-0.json",
+      "sha256": "066163283b30c12fb59339393a2af4f5536dfbcdff2998bedab097b5f5f3f07f",
+      "bytes": 21178
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-cap430-1.json",
+      "sha256": "e4d6c10ae3cd90c1698dab882737e19a3d36f3214e2962167297abf88a5ca110",
+      "bytes": 21384
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-cap700-0.json",
+      "sha256": "cdc53bddcbe97347634815cab75a95b234c1022a280c826b1505b370ff9d9e89",
+      "bytes": 21519
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-cap700-1.json",
+      "sha256": "4665c4af41e9ed0ba693103defc9938e51c97dc1cb58299682d83046d68c2a01",
+      "bytes": 21726
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-large18-0.json",
+      "sha256": "94cdd5b3eb17ac162ea3da78362d5946731e801d1c48de1e10265273fcf3ebb9",
+      "bytes": 23756
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-large18-1.json",
+      "sha256": "85ed609f3c7a6597e99636a3a382e733aacd864b2a811323848bdab0006945d6",
+      "bytes": 23959
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-large40-0.json",
+      "sha256": "ebc63ac6758be9964e3fa1eaa50fae403c3c86e2a4601bf44f8dfdc671867301",
+      "bytes": 26572
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home1-vow-large40-1.json",
+      "sha256": "4351807c2a5db0faadc4ce3572a75bbf73020dfd45fcc382fa2aae57622c15de",
+      "bytes": 26778
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home2-release-cap100-0.json",
+      "sha256": "daa8981f615241487d9879c872f30f4a493feaab2832b33093ac8a65ce904eb2",
+      "bytes": 20012
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home2-release-cap100-1.json",
+      "sha256": "29823362dfc8f0ecadb902ddc8c4006b91e68a920d6a69994aa7238cf716a500",
+      "bytes": 20218
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home2-release-cap1050-0.json",
+      "sha256": "d46f442283b24c6f69e4126e1f90ef884f69db5a3cd7e2c68ddb286e85212bb5",
+      "bytes": 23510
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home2-release-cap1050-1.json",
+      "sha256": "bf29091ecfb1aa0304cd6392df0650eed7ff895e0c8758dcf986d5a89e99ca3d",
+      "bytes": 23716
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home2-release-cap170-0.json",
+      "sha256": "19b22674cae14346aad0b116ba7bc67fe5f4430a236d16ffe9f86f03b503254e",
+      "bytes": 20082
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home2-release-cap170-1.json",
+      "sha256": "c3e855bfe303d1e00b6fd983a1fe1246467d76a686dd58ddede9e2361e832ab8",
+      "bytes": 20288
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home2-release-cap275-0.json",
+      "sha256": "b07744087b0f9f0ba85b6be0dfbc478e84b631c6bb903d7b25739708a5ca695b",
+      "bytes": 20187
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home2-release-cap275-1.json",
+      "sha256": "a07f4ea417e10ef4d54a5e129d22f84ebf9cd62746c8ea18bddb11961b610457",
+      "bytes": 20392
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home2-release-cap430-0.json",
+      "sha256": "0fcf40479ecc5d20d84269a3b561a309038a4276451f87214c5dd6fb84c9259d",
+      "bytes": 21363
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home2-release-cap430-1.json",
+      "sha256": "65812292c3c456dc35753193f65ab4c0cd255cf1c8605f31f0e0bf8fe6fc2d05",
+      "bytes": 21571
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home2-release-cap700-0.json",
+      "sha256": "6ac98529ec65d2b511508e61be03790be495cc1e71ea212916a67843f460a431",
+      "bytes": 21708
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/home2-release-cap700-1.json",
+      "sha256": "c4d846dd53cc36172d7f4d7cd741f7d17e609be205caf4498e6016ac77b21536",
+      "bytes": 21914
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement/summary.json",
+      "sha256": "3bbc7728a46a0d6a6ea9e1473c13b6134f0a6e785af5ac85dacae59dca7cc7ba",
+      "bytes": 38581
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public-supplement.log",
+      "sha256": "22a2ffe5bc849d649ab3536f295654656915c12d1cc5d77fbb55736604886d36",
+      "bytes": 4490
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-public.log",
+      "sha256": "acc2964f65e32ae583d5e1f65ad3d839f78d7e8ac73e611fb5a696f5096843d6",
+      "bytes": 4223
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-timeline/environment.json",
+      "sha256": "b8bb9ebfb12ac713c0a087338df1ab29ea96c3cf95cb8b0fd4e945b38a819dd4",
+      "bytes": 636
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-timeline/letter1-recovered-valid-timeline-0.json",
+      "sha256": "5c795ff97335d108acb0f3ee4384403e83e2f7a1832978e4ef6457214645944d",
+      "bytes": 22903
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-timeline/letter1-recovered-valid-timeline-1.json",
+      "sha256": "83d4db6e74cf0c92463262e857b0a4cd0906b90a604b4fa45200dc6949aaf52d",
+      "bytes": 23109
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-timeline/letter2-recovered-valid-timeline-0.json",
+      "sha256": "24a63ecde6bae3c9ed2f4006dd918c6f8145c026559ac03a6dfe0c8f36cebbcd",
+      "bytes": 22903
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-timeline/letter2-recovered-valid-timeline-1.json",
+      "sha256": "bb4eb67c6528f635ec13df0e7e904e0440c79fa14f3ad0dc2e17a8835e9e7f74",
+      "bytes": 23109
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-timeline/summary.json",
+      "sha256": "1b82085356ea051b776784bac6702716d1a6f00b138a76d7deeafd6358245842",
+      "bytes": 1455
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-off-completeness-timeline.log",
+      "sha256": "e871b6d402511bba611608304b968ea526542723ad5ff072492326f520222c45",
+      "bytes": 436
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/environment.json",
+      "sha256": "2767a91df59bfb07cb5aff322d24ebbc28bcb4b8a4e2cf23102c3e8cf2f7f83f",
+      "bytes": 635
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate1-centred-0.json",
+      "sha256": "3724a416b6b35b71dc6f75541ae948e80397291867161ebf0cd4649176a2038e",
+      "bytes": 22251
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate1-centred-1.json",
+      "sha256": "de3e82c377f7dcb9a6852cf30e3c5b128c95c72402853525df3dad52ea8b4b00",
+      "bytes": 22456
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate1-full-0.json",
+      "sha256": "38a3bdafc2efa99a8a8095ab583824e2660dabbb25592c52d33ddf273b1818de",
+      "bytes": 26799
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate1-full-1.json",
+      "sha256": "ed2a37e3d4688709fb8b89105d7b371e6fb8ba08fd903038e1692051c079cc5e",
+      "bytes": 27005
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate1-next-0.json",
+      "sha256": "50da1d133fd353c8f001d4e671298591ce4b8ad454cdf336e40c5f66e6218248",
+      "bytes": 29388
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate1-next-1.json",
+      "sha256": "b59a3e018d1ed7b58418f155f916ede8a554959b0da953168c0b051b51f591d1",
+      "bytes": 29593
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate1-tail-0.json",
+      "sha256": "c04a999ce6d4a46477b8c53e0e1f33649d9a5d46270c8adf438d36ce2ff2d2db",
+      "bytes": 19678
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate1-tail-1.json",
+      "sha256": "20e7ac0feb8b7dfd96615f4678ea027c76277b24258be0f8ecdd8e324e0057e0",
+      "bytes": 19884
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate1-tight-0.json",
+      "sha256": "0f59db9f1e3c6b041cf521862a937380bb85f62fbe71ac48e8f2b6c86297b46f",
+      "bytes": 19555
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate1-tight-1.json",
+      "sha256": "654532e4c6ff6c038054aa3264d5f161bc51df14e864e0951447a4ce5c755ed6",
+      "bytes": 19760
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate1-unknown-0.json",
+      "sha256": "8aaedaa4a634ab924ca3621b70a09bb0691fcb58ad056748ea596b0e9689097c",
+      "bytes": 23349
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate1-unknown-1.json",
+      "sha256": "ab1f282658c27d83384a917cef94823440735cf59d2219a36f1a8220dd4a9615",
+      "bytes": 23555
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate2-centred-0.json",
+      "sha256": "a61170a560a63570ef86b80d87333944a46f8c6bd2713b4e49e78fe7b7ca3a3f",
+      "bytes": 22201
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate2-centred-1.json",
+      "sha256": "58f378a40c6f2c46f8d9f3bf45167c6d2b3b517a26524fa1b177b01ad9191e91",
+      "bytes": 22408
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate2-full-0.json",
+      "sha256": "c48ceb20944e589b8dded2a870184fb47be9ac58804066a9b334a188cb7f85aa",
+      "bytes": 26814
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate2-full-1.json",
+      "sha256": "61d712f82ccf1b2a2e76db992014663eb7cc431b0a73f73b087fe642222e3d31",
+      "bytes": 27020
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate2-next-0.json",
+      "sha256": "5e1ea2345b15a1b618d56b32800a9cb6ac3ed450564696ac415ecab125238c0b",
+      "bytes": 29466
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate2-next-1.json",
+      "sha256": "b6d5ed734cfef227fe98743c5ac36f993d7e6b29f73bb1ff0658bd73f5d9bd25",
+      "bytes": 29672
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate2-tail-0.json",
+      "sha256": "80851eba0eb071cd58237899562dce7a935c0ca9a1a8023829b6b6ec40eacae6",
+      "bytes": 19616
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate2-tail-1.json",
+      "sha256": "e8f1e89b1af38082165fe450d984399456e6518a12636ce45be87f76ea35be23",
+      "bytes": 19821
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate2-tight-0.json",
+      "sha256": "05939210cb64c3c5da56d2048fde727230e588cf4fd40630b9f5a4cbb957f152",
+      "bytes": 19498
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate2-tight-1.json",
+      "sha256": "bc2e92be476216a9b1bc339cb1abdcb520c69b052a13ab9de2166d2421c084ca",
+      "bytes": 19703
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate2-unknown-0.json",
+      "sha256": "990e505a0ccc5b0bd80448dcf78d1eb8a768c854d0d5862ade9cc27566b48385",
+      "bytes": 23428
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/gate2-unknown-1.json",
+      "sha256": "1ebef2f9f26334c544f50c2a77437ae98e272af9ab2310ee17fbb0cbfa6957f5",
+      "bytes": 23633
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home1-deliberate-0.json",
+      "sha256": "55caab0affae68bfce41f558a2474bde0e48abcd835cbc6bdc658015121f50b6",
+      "bytes": 23679
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home1-deliberate-1.json",
+      "sha256": "a98a3735a2bc2f948380ca51d5651545fe8b06d7958445b15cae412208d88f87",
+      "bytes": 23885
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home1-no_anchor-0.json",
+      "sha256": "c558720d5d783ee13f9c8da71bb8b524199adbc7272dc218756fcfaea1d12031",
+      "bytes": 17970
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home1-no_anchor-1.json",
+      "sha256": "ac8b36379d8b97e92f6d30137a7c2f74524c3f5a821fc6efe598df992ee65193",
+      "bytes": 18177
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home1-release-0.json",
+      "sha256": "c6b4b02b8f523646dc99b8997c248cb85e4db500ab2f28e4b9d1d89d5886d471",
+      "bytes": 25600
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home1-release-1.json",
+      "sha256": "3fd19a724f544b554af16b7e106f70e37371827dcdf0e00acfe21b5b538d3055",
+      "bytes": 25805
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home1-rumor-0.json",
+      "sha256": "7e1d3eae1b67c76cea9d330e40b4d5cb1ad73fd018767caaa299b8bed72da440",
+      "bytes": 25194
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home1-rumor-1.json",
+      "sha256": "9206a58cf795df606f82c1c919e56420f294e117e8e2ead0745589d1ffc5deaf",
+      "bytes": 25401
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home1-summary_ledger-0.json",
+      "sha256": "3ea44f7bab78a2b3b454d54ee1eb542ab394346f9daa530b12b42dd088140ccf",
+      "bytes": 22136
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home1-summary_ledger-1.json",
+      "sha256": "ff13b97c31c48fdd1cf401b535cab6905fce6d72911a4eb677062ffac45e295f",
+      "bytes": 22342
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home1-vow-0.json",
+      "sha256": "3d54ca60aa054b69411039c390252cc1302e830c73cee3c8d96379ac4f7c1b0a",
+      "bytes": 23636
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home1-vow-1.json",
+      "sha256": "948dae6b6e63694b649790994bbf88184747e1d52eeb348a17dfaa079ea91205",
+      "bytes": 23842
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home2-deliberate-0.json",
+      "sha256": "45cae21b475729889d8f503e275fe58c31ebd122c0d8fdac0075aaf041c04abf",
+      "bytes": 23745
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home2-deliberate-1.json",
+      "sha256": "391ed1afe363ffc7d587bcc03a7b4c0bb56899414e613b57067929e648c80495",
+      "bytes": 23951
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home2-no_anchor-0.json",
+      "sha256": "7587235c7972119b2c5b4686c825382b73d0abfd1fd88794d640bfa605892bfe",
+      "bytes": 17970
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home2-no_anchor-1.json",
+      "sha256": "612d95369a663de2eadd283d7bde3401c00fdf48da3ad788b59a081538f3a174",
+      "bytes": 18176
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home2-release-0.json",
+      "sha256": "fd2c9aeb36cb74fb69e03bc9a3fdc22c8f8f81cfea611701e120e71982021082",
+      "bytes": 25665
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home2-release-1.json",
+      "sha256": "bebf3740083d3f5715ffbb225399e610701d32afd05508fa585cd8d662d5ce2a",
+      "bytes": 25871
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home2-rumor-0.json",
+      "sha256": "b8a67e03987aca8b3cd9a4d956f0a315ddda7993a1629131b28c5fb8390b0faf",
+      "bytes": 25260
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home2-rumor-1.json",
+      "sha256": "cb868d3d54781c961198e51266726f20cb2187ace7f4240ad9d1ce73ec863aed",
+      "bytes": 25466
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home2-summary_ledger-0.json",
+      "sha256": "dafef34fc37434da863c87c8a35862bde45d5dcfb8420d65f8ba65539ce16fea",
+      "bytes": 22230
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home2-summary_ledger-1.json",
+      "sha256": "779a4339b1a7b2dc96b9d5256d23c3b02fd75d71664e90dac0e526049adbf8ae",
+      "bytes": 22436
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home2-vow-0.json",
+      "sha256": "61cd7f1f067512fd4bd5f02cc42691b92d61bba49c4edaffbaac6e86b6b3d968",
+      "bytes": 23701
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/home2-vow-1.json",
+      "sha256": "a9f89529b6b98296bc2ec80e027448ddc0f5e0aa816c2099176d223bae098676",
+      "bytes": 23908
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter1-due-0.json",
+      "sha256": "e4b5116584cbfc3cafef0faf6311f13e3f0cf81568df781188cfffb730548ef4",
+      "bytes": 19152
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter1-due-1.json",
+      "sha256": "fbaf4089a68b6c2d785685f8badc563f34bcba02777459cb541a26feef63d9d3",
+      "bytes": 19358
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter1-open-0.json",
+      "sha256": "885bfa5b8d606166554c648eaddee7afbc43d177dadc15e4e575046c5a6ee0b1",
+      "bytes": 19660
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter1-open-1.json",
+      "sha256": "642631fdac55a0751e9510338da4d15579c4932fa24f1c1b6d6f082de186bfa7",
+      "bytes": 19866
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter1-other_branch-0.json",
+      "sha256": "6ac84ccc6e4b6eb1d68991d114a02f2fa8b52ff2129af917374fc775355483da",
+      "bytes": 19159
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter1-other_branch-1.json",
+      "sha256": "7ec6a02e9de69d68a0c96a8b2e4983f05d99e33f6c87043084a4904c132f9b2f",
+      "bytes": 19366
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter1-recovered-0.json",
+      "sha256": "dd3c8e6191b189d9c524663a4d3cdd0fe0e47523416a9cf43b2a8bc464038b67",
+      "bytes": 19156
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter1-recovered-1.json",
+      "sha256": "36ae953348abacd1f7a7cba0e8811413ea51577bfd2c92c3de9596c7a2a75763",
+      "bytes": 19362
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter1-veto-0.json",
+      "sha256": "b7a23ef384ff6f83807912b802abed95050f58af93b6054525793076c4235e55",
+      "bytes": 19533
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter1-veto-1.json",
+      "sha256": "4271949384519d196fb42b088d12c88ae385c242a2e6fa218a055b4b6f4c37fc",
+      "bytes": 19737
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter2-due-0.json",
+      "sha256": "37ca90a481ba187df06ecadfb049ae4cb1eca2efcaf6a228b0ef37cfa6ca7403",
+      "bytes": 19150
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter2-due-1.json",
+      "sha256": "af4237f8102f40da160b97e75637635922f074d7370e0b592cd32e8d89d3c920",
+      "bytes": 19358
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter2-open-0.json",
+      "sha256": "7fe16ed9c61f1041bfd6b2a1c9d6a7e73af11eed312be6881f4f12b3619ea68d",
+      "bytes": 19660
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter2-open-1.json",
+      "sha256": "155993a19e7e704bf7a09c819ceb3a6c9b9ff935c5af1a0f62a47310802f46ff",
+      "bytes": 19866
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter2-other_branch-0.json",
+      "sha256": "c747e62a9cc21af1ed2114ccce115f820663e09334608bbef8a3b65ab0f3b2e1",
+      "bytes": 19159
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter2-other_branch-1.json",
+      "sha256": "60dbd9cd7e52dc9adbb057a049d0834e3a8fb7db2416da0598402594ede61bf4",
+      "bytes": 19365
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter2-recovered-0.json",
+      "sha256": "6f7e63e2175f0245f30b8c0ebe0a327ffac72f997f7cd810bd0e87cf1570076e",
+      "bytes": 19155
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter2-recovered-1.json",
+      "sha256": "9030547a697efef8a1b3b37c414570d9347ffd67d55814cf8869735f7485766b",
+      "bytes": 19363
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter2-veto-0.json",
+      "sha256": "fddbf366c57e8065c51f44ec786706afefea4b2cb718a323b7ad75ffb73ad922",
+      "bytes": 19534
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/letter2-veto-1.json",
+      "sha256": "5fadd3426bf9c08af30067d117585cc8857740a0ec7b4d5b284157d0ee83dab6",
+      "bytes": 19739
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/review-many-records-0.json",
+      "sha256": "6ce8732caa6d2e2734e96d532db074eee15220581dff6cd90f1b8000a0f73e58",
+      "bytes": 18849
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/review-many-records-1.json",
+      "sha256": "76e5a6b11041803abdb979a529058e18c614e364667920da7bda99c804cfec35",
+      "bytes": 19055
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/summary.json",
+      "sha256": "7749969ca198b94090b139f9f8273cc4a2cd68ce6de55f31a8123fef9c9d0f3d",
+      "bytes": 40134
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-borrow-0.json",
+      "sha256": "538e420c2c9db270115301ef456cc972a0dc093d673b843b0e4f336395544127",
+      "bytes": 18287
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-borrow-1.json",
+      "sha256": "c2a9116e265e9569c6479aecc6d569cfc51deb0e86e439b7d5f9dfdd0e813c77",
+      "bytes": 18494
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-direct-0.json",
+      "sha256": "527ce8b9aa7e7afb1876309cce9777719b621ea653fffa372d6904c299cd9a0f",
+      "bytes": 24229
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-direct-1.json",
+      "sha256": "bf1e58b6ad186d4602d74b57ce98e9cf48f668f29230dc78d144c92314fd18a6",
+      "bytes": 24434
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-draft_only-0.json",
+      "sha256": "de2f9087127e3c5f4f60628349b4fa39ef3a5a0795ad2da98e0c9cf9f0869eb3",
+      "bytes": 18680
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-draft_only-1.json",
+      "sha256": "f61242dba9b8208ec1d8548307d3d2e8406e9cc625eb9b1598b84c4481578d94",
+      "bytes": 18886
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-memory-0.json",
+      "sha256": "81d6004ec5b6909f1a3461cdb240ff0fba2b3850de6574b6311c48c772779017",
+      "bytes": 18438
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-memory-1.json",
+      "sha256": "daa887ea2d6f4c0b9d8c4d4ae3a760f3832fbfd7e27f724c259397beff08da96",
+      "bytes": 18643
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-other-0.json",
+      "sha256": "2f0952a7d69f637d4e5919d296c93f2d7ada842c807ac0303683214bb49c37ef",
+      "bytes": 18205
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-other-1.json",
+      "sha256": "700f3c58fabf746ab1daadd95e026cc030f33289f7d2d79337180e8e8cb46b4d",
+      "bytes": 18412
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-planned-0.json",
+      "sha256": "23fb1c2f737385f5ac9bf2454f40405959ab78ad1c60ee4651f0884213582b63",
+      "bytes": 18460
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-planned-1.json",
+      "sha256": "36300ad24ab30178e5bb43f8a4731d34736145c02f7684a26027cfc770c95963",
+      "bytes": 18668
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-returned-0.json",
+      "sha256": "84be02d37eb6aa8d9126e583551091b3c72ed7c31e2beb2e3f428d07735b7122",
+      "bytes": 18664
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch1-returned-1.json",
+      "sha256": "d887b37c485ca910a55df47f1d49f607409611891bc821469157ab5238b54072",
+      "bytes": 18868
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-borrow-0.json",
+      "sha256": "8986fb30cd5b331c8ed84cebb33fe0860c312c07204048eccd25b5822adbb55a",
+      "bytes": 18296
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-borrow-1.json",
+      "sha256": "c3adf069a7dadd9048bc43bb4998086046aad83a9f68e062d21c12d2606cf62a",
+      "bytes": 18502
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-direct-0.json",
+      "sha256": "b9e3d3d714861a20d6a3100651b8b86c28fc6abb50c95809fa8c3b77081bded1",
+      "bytes": 24243
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-direct-1.json",
+      "sha256": "9d89d354798599268ebb8503a5a6add7a5cb4bc506ccaf81134084687461ce75",
+      "bytes": 24450
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-draft_only-0.json",
+      "sha256": "b211c413e5e748608d33159727cce2b465a28832275830091f5d89a6d2a527ed",
+      "bytes": 18689
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-draft_only-1.json",
+      "sha256": "8da46e158b2f58f69118389626d2620f7640f164f7ee804512ae55ff77cc4990",
+      "bytes": 18895
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-memory-0.json",
+      "sha256": "7e35999b688ef4187889732b025a2c0e7201fd1969d4053a4a94fffd2678b193",
+      "bytes": 18439
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-memory-1.json",
+      "sha256": "864ab40f890543448d0ba2bb48f1819def22f8646860566a8ee24039dc6987ea",
+      "bytes": 18646
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-other-0.json",
+      "sha256": "03e9aac7fec08f711049d16b0dfcfc17cfab72cc9af87b9874a250c1656407b4",
+      "bytes": 18205
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-other-1.json",
+      "sha256": "a5750c3b77931f7a819b6b5c518385291175c7ed96f4c2ffdbaca2746b4dd24c",
+      "bytes": 18412
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-planned-0.json",
+      "sha256": "d192f3a227914610096ff55a4995f2abc74b6934a07519d2cb530f35e03c0ce3",
+      "bytes": 18461
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-planned-1.json",
+      "sha256": "1fa16eca338f2f081c4f3e182de912f6cd7ba9d0d183c05c7b819150bc10d974",
+      "bytes": 18668
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-returned-0.json",
+      "sha256": "fec4d3d42190e2b602a19db9107849b1e9ede7da32a6c4a2c95d7059cee3f3a8",
+      "bytes": 18675
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public/watch2-returned-1.json",
+      "sha256": "583049b64b328fcda584ce13a1988fb4017e01ad69e8d67d170160f050a4102d",
+      "bytes": 18881
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/environment.json",
+      "sha256": "2767a91df59bfb07cb5aff322d24ebbc28bcb4b8a4e2cf23102c3e8cf2f7f83f",
+      "bytes": 635
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-centred-cap100-0.json",
+      "sha256": "78542cc6285be6bf1fb2f38fb41f7bd69fd8945bfeb87011947cc6e7237b797f",
+      "bytes": 17132
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-centred-cap100-1.json",
+      "sha256": "41c25b7e049cd2c83bcaabd1b9e7e98e91af30e030fd47917ee5f4e1ef2c4e5c",
+      "bytes": 17339
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-centred-cap1050-0.json",
+      "sha256": "cf19720d7a8ac0ba399cf376f785c97e1d690aa6abb1d78193fc730313f13605",
+      "bytes": 20818
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-centred-cap1050-1.json",
+      "sha256": "3b1bdc4821ce831bae96824df319c08e5bba800d49ab8b32d2d31b2b197c7fb1",
+      "bytes": 21025
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-centred-cap170-0.json",
+      "sha256": "b040bfb17ccd61b0ef875534b5c48c5c4a9248e7adc60c096326e5329c13d756",
+      "bytes": 18147
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-centred-cap170-1.json",
+      "sha256": "64d3eb8dae3ca325fd59098d8e7af8201560905fa9835b4618c90afd690e926b",
+      "bytes": 18353
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-centred-cap275-0.json",
+      "sha256": "b95533d7cf131e64e588871c58890ff3f9e563775a25d381090112d0792c74a9",
+      "bytes": 18573
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-centred-cap275-1.json",
+      "sha256": "2e770494b6188a857bdfd53a60e0b610d38f167fd00e626f1851a9a15eef813a",
+      "bytes": 18779
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-centred-cap430-0.json",
+      "sha256": "ce7b239f595b9e313f7bbf3943b98b2167c4b0d3c780917e73087d00f57cd175",
+      "bytes": 19259
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-centred-cap430-1.json",
+      "sha256": "b4d6d4e8865c275a6c286a0f25d2fd8c80617ba16cf99227a48bfca1104079a4",
+      "bytes": 19465
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-centred-cap700-0.json",
+      "sha256": "548e14e88140b8a9736f25ef98c6d718a0bee3546d1e8825c1c907d0f4a3ec25",
+      "bytes": 19756
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-centred-cap700-1.json",
+      "sha256": "b48d821f2f3e2ac94a613d1b09f86035050fa7468eaed81c0f7f18fe5b224c7d",
+      "bytes": 19963
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-cap100-0.json",
+      "sha256": "e317e3f353884b2dc3c92b4a9a677005a5a361f798bd866bf26d02caea7cf3c3",
+      "bytes": 17105
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-cap100-1.json",
+      "sha256": "0218294fb23d1eded26369b1bb69b27c70a384884efa013d5f12fa467bcd0793",
+      "bytes": 17311
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-cap1050-0.json",
+      "sha256": "c7103ca46f0ad78792ba7521e9a8a551fd99ce5de97a362f26ebf94f5f27aa89",
+      "bytes": 20612
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-cap1050-1.json",
+      "sha256": "fe2359f8631e5e838bdf7706561e6f2a3b0464d8f84cdccab009755a955b18d6",
+      "bytes": 20819
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-cap170-0.json",
+      "sha256": "8c7c7553d85d23268d005e014636d9cf5e5d97b14fed6bcd9f2247d9f3d6081e",
+      "bytes": 18145
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-cap170-1.json",
+      "sha256": "eaa9684eec78473c5b5cb877d89dc65b9eb09ae1f71d7dd217e12a6ab42e6cb2",
+      "bytes": 18353
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-cap275-0.json",
+      "sha256": "56f20d13fe1ffe26406dbf56b46995e5e12051eacf22a58da99e946252d9280a",
+      "bytes": 18574
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-cap275-1.json",
+      "sha256": "752016f1933b1332cc7f601fd449cc8f139b56c4aad36df67bd7034de6ca3d88",
+      "bytes": 18780
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-cap430-0.json",
+      "sha256": "b7d4df39a218761058386f5cddde452d8d35fa8f39d9ed48b1843dc6d0a9f47f",
+      "bytes": 18725
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-cap430-1.json",
+      "sha256": "43d2729fbc7f58830f990c3d74a79eea51c7c41c3246941838e40836a318b6aa",
+      "bytes": 18932
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-cap700-0.json",
+      "sha256": "b37813bb3f26e4a23562933eb4c8913952d000c1005a0383e1ed27beb575b3be",
+      "bytes": 19769
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-cap700-1.json",
+      "sha256": "cf28e5ef5d7b97ad10eee8b69c6d5f129f9622eff28faf0271c87042c6a338b6",
+      "bytes": 19976
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-large18-0.json",
+      "sha256": "1304e1afe62200febb31f543f35fa99ba9fdd3d0261571040346bec4b2b7abc6",
+      "bytes": 26311
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-large18-1.json",
+      "sha256": "1455d5d0e0b05f7cdb68f4f9b6328a2887be20154914b118329076c23119d75d",
+      "bytes": 26517
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-large40-0.json",
+      "sha256": "13065557eff10168e9af6fd0052925f743c42a44b447850cb8c59d2928c0fe48",
+      "bytes": 29127
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate1-full-large40-1.json",
+      "sha256": "093433254ce36e0c56aa58e6ec288a3305107bec12dcb067999b09892cf833e0",
+      "bytes": 29334
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-cap100-0.json",
+      "sha256": "b654e04f44a8e57946a95bf5633345bd54432cfb4b601f49fac7b1a60fd100bd",
+      "bytes": 17101
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-cap100-1.json",
+      "sha256": "c53118e767837cc352ecdc36f0f41dde859aa5cb49cb4833383305e5db2d5533",
+      "bytes": 17308
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-cap1050-0.json",
+      "sha256": "af2f6e5180906dd6f83e5df9105aeccfb19a27cdda285d00bc16c0f58ecf9cb7",
+      "bytes": 20588
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-cap1050-1.json",
+      "sha256": "e38b0f9ded51465c69dd82f91711e4691b7d39057ec6e57f4a633fd08a612561",
+      "bytes": 20795
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-cap170-0.json",
+      "sha256": "d6c52cada98fbd575ad593b27da9f278b4d81bf57b69560008ca7f43cb7e093c",
+      "bytes": 18138
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-cap170-1.json",
+      "sha256": "de77f4f61baad9f7b73adfaec46e875d90196b225aeb30be71349c6931b569cd",
+      "bytes": 18344
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-cap275-0.json",
+      "sha256": "7f910c98c604ad380e689e6e610f29630f62a39c87539e29755e790b7494a435",
+      "bytes": 18553
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-cap275-1.json",
+      "sha256": "2d34e30f0a5ab21981f2c2a61f7a101dd30a2a46e37d72914af5113a2252da44",
+      "bytes": 18759
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-cap430-0.json",
+      "sha256": "a21d2b27f1a83e945eef230b5a1dd8ca31e917db6657f77a69b8548f8f678acd",
+      "bytes": 18704
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-cap430-1.json",
+      "sha256": "804a2d0094c23f59f296489ef06f4d4db6ac6029f50175a28bc666d763444aa2",
+      "bytes": 18910
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-cap700-0.json",
+      "sha256": "648e7b31e980c049be74fac79b73f4f0846681d01e611fd23cea26b4cfffe758",
+      "bytes": 19530
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-cap700-1.json",
+      "sha256": "a016796647c6b522b3de3a62bf75bb358316c170399992534e90a478093d79fa",
+      "bytes": 19736
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-large18-0.json",
+      "sha256": "3129478204aa370ece93ef3ee7fd3c0105cb66df6005e4d3c7a43b8573de6b99",
+      "bytes": 85185
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-large18-1.json",
+      "sha256": "d34f1a89258f471570f20c87beaeb5f01959caa155f1786bee767b901be1580b",
+      "bytes": 85391
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-large40-0.json",
+      "sha256": "b9fb1dfcd90aa75b19b214029cdc9d6bfa938a8cd07503728b36ef54b798d1fd",
+      "bytes": 96537
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-next-large40-1.json",
+      "sha256": "d33540c58f2537915a1a7a6ef40fdad17e42f134d5814b994a2f006294f5261c",
+      "bytes": 96743
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-tail-cap100-0.json",
+      "sha256": "6e321910fc350f4b4b682fbc959a5dec1a5168cc0a8032d983f0d3927d21fce0",
+      "bytes": 17149
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-tail-cap100-1.json",
+      "sha256": "28c96206c3d59d571a4f6154913254416bc3922c718ac23c440200cef332e6b3",
+      "bytes": 17355
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-tail-cap1050-0.json",
+      "sha256": "c9469b87a7ded8380f1b6614b10b68f19e051a1627e78b696ff03b4893c04f55",
+      "bytes": 20585
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-tail-cap1050-1.json",
+      "sha256": "37af1dc975edfa70d9425a6b1e1b20946de2a8888a5252e986ca42afcde70eed",
+      "bytes": 20789
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-tail-cap170-0.json",
+      "sha256": "7607ccbc350f0da294c6030901e1c4c192dd93a376fde2a3282de776d1e2ce8c",
+      "bytes": 18141
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-tail-cap170-1.json",
+      "sha256": "f6d11766aaf6500ecd64d7942a55d45f4e44c81239e4f910bd76019a757b80ea",
+      "bytes": 18346
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-tail-cap275-0.json",
+      "sha256": "caf1cf3a9d68337b6a6e02f7ce58311e7c2a5136859ab8523abb3e69e28a6d84",
+      "bytes": 18554
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-tail-cap275-1.json",
+      "sha256": "d943398bbf46b949c2ba5361ad4e733717986cdb8515861ce9707fc416b226b4",
+      "bytes": 18762
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-tail-cap430-0.json",
+      "sha256": "fc7afdfa0ce4c26ba79de40d73d6273661c8d6d9341e6191158d87f6140cc466",
+      "bytes": 18707
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-tail-cap430-1.json",
+      "sha256": "b4e9ec7b24d23433a319901445c0153ba15d593ec3073e46224505c224e8f767",
+      "bytes": 18913
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-tail-cap700-0.json",
+      "sha256": "692a1b5872c3b701f7df2480b0673ad1616b6a877e6268dd3a670f4333b09b30",
+      "bytes": 19473
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/gate2-tail-cap700-1.json",
+      "sha256": "376a2fb787a2887c67f76764c50bbf26f933f355b515e3ecb55bfa5bc2e04e32",
+      "bytes": 19680
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-cap100-0.json",
+      "sha256": "8ec53f2ff6205a4fc308f69e725a9224dffc9c404c74b8b687d866bcce0b5ec2",
+      "bytes": 17109
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-cap100-1.json",
+      "sha256": "43196286852957e4fd7dcb917983d9fdf79ef836221693dd77e7dfc5e0549c44",
+      "bytes": 17315
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-cap1050-0.json",
+      "sha256": "6e52294a70e9d81e9c3777e97d6880c7ccd02e162f12e6bdefd45a1a7a5d5cd7",
+      "bytes": 20032
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-cap1050-1.json",
+      "sha256": "e860ed11fe4b1ad7ff137a1e4a16f151b5967bb43f68a635c26e9f205128d33f",
+      "bytes": 20237
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-cap170-0.json",
+      "sha256": "71c2a7f94421ed4fbc447f8c53bd95e5a10f747ae4f558bba206ca0a4cc71123",
+      "bytes": 17410
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-cap170-1.json",
+      "sha256": "7869c055b61f44237291cce614d50e48ea0e87a8902342804a75b2daeb04659c",
+      "bytes": 17616
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-cap275-0.json",
+      "sha256": "28f68e588a793b2a64b8deca8d8b3c5f2c0d8834de809b720be8fd3692a4c7b0",
+      "bytes": 17993
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-cap275-1.json",
+      "sha256": "b8546ce6aa09fac7cc315013abe976cbeede477082dc9534a346c1366fbfe179",
+      "bytes": 18198
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-cap430-0.json",
+      "sha256": "603107216d1af9bc111b5c9c69c0ea2d53bb66335d5bd2fcad8f0e6ed3cb8d30",
+      "bytes": 18148
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-cap430-1.json",
+      "sha256": "b7931f5a73b3cf191812e33489d3d8c4f305d3abc0615a3bd6817804e25c3b2c",
+      "bytes": 18354
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-cap700-0.json",
+      "sha256": "93e5083bda472f1e28a5ef4188069243b87aac97b767434152dffcd49ca32ef1",
+      "bytes": 18976
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-cap700-1.json",
+      "sha256": "9ab76fb3dee628f938025f77e0cc991fe7029651c7d247228834d01b5aa7e7eb",
+      "bytes": 19182
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-large18-0.json",
+      "sha256": "49e54d2014fb1578c66eeac6877b5974639f1d99f3a767314e2375b0db9fda4e",
+      "bytes": 21745
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-large18-1.json",
+      "sha256": "f1db9fb0002e5c569c295024bc0a35c269f7a23a62af2f1de25c72aa17cf6ad9",
+      "bytes": 21951
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-large40-0.json",
+      "sha256": "c45fcf041226efd63e5ca6d2eefb5c3f7691d1e2aaa52466077b1aa7faa99fe1",
+      "bytes": 24561
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home1-vow-large40-1.json",
+      "sha256": "3c66b0ca0becd82a9399a06f47754cbf414529eb6101243bb4e43b1902062697",
+      "bytes": 24767
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home2-release-cap100-0.json",
+      "sha256": "abe879578e5397bdf2699ea88c05490ef9c79a6ec736d02ff8f2504219531e28",
+      "bytes": 17068
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home2-release-cap100-1.json",
+      "sha256": "fab7ecfb47d9691cd3d08b0434c2d470e7a22531129fe817a43b3d8d49707078",
+      "bytes": 17275
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home2-release-cap1050-0.json",
+      "sha256": "5b6599b7eae72cf7acd5ff5f5e286112fa4e774b89f297691ad94fa408dada50",
+      "bytes": 20969
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home2-release-cap1050-1.json",
+      "sha256": "f1db8bcd13c50ca3eb6ba491301abded5f3c1b3cbd5b8d5a41aaf4413e112933",
+      "bytes": 21175
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home2-release-cap170-0.json",
+      "sha256": "0deab585f6e0a4ec26ef7e87d685dddac34bf42e2adb0f81d4c68a5107e1521f",
+      "bytes": 17616
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home2-release-cap170-1.json",
+      "sha256": "da57aa60d7eac8812b4891abdad31864d2352b752f981a4cd86229db28b274a9",
+      "bytes": 17822
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home2-release-cap275-0.json",
+      "sha256": "9cac1446b596f880450851cbd22f9ad0197daae92311fd2f8a9c29b1b40a3838",
+      "bytes": 18189
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home2-release-cap275-1.json",
+      "sha256": "afe82f3da538e90f08b7bccb03c8b56a8d39dc6aa5957504126b8f5b72009111",
+      "bytes": 18395
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home2-release-cap430-0.json",
+      "sha256": "44f799d7521cb810596cd4569bcbcad3ddcb032509e436e831f83cacc32411f0",
+      "bytes": 19086
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home2-release-cap430-1.json",
+      "sha256": "049441fdba69f40ffe104950e83d97ab42606cf22abba53bf9cf7b338efc5e2d",
+      "bytes": 19292
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home2-release-cap700-0.json",
+      "sha256": "4d05dc0691f818fc55afa2cdade21c39423e946bd9a797e78b80c493f750b8e0",
+      "bytes": 19913
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/home2-release-cap700-1.json",
+      "sha256": "f009f895bf71d31a8d82a3f8a023e73f0bddf0224badc862e11abd7dc40d2038",
+      "bytes": 20119
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement/summary.json",
+      "sha256": "841f019fce9338fe333976e71a234a3f408f70c7a364ca1a112e4cd8446472a4",
+      "bytes": 48781
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public-supplement.log",
+      "sha256": "b658051b7088ec82c713db3794ab80cbbd99a71f36333ea6fa36cd2fce990375",
+      "bytes": 4400
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-public.log",
+      "sha256": "85f789b5a2b0007faf7f0c9f5f863965e97bda9ef8487d5081aa22a824957379",
+      "bytes": 4210
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-timeline/environment.json",
+      "sha256": "2767a91df59bfb07cb5aff322d24ebbc28bcb4b8a4e2cf23102c3e8cf2f7f83f",
+      "bytes": 635
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-timeline/letter1-recovered-valid-timeline-0.json",
+      "sha256": "d5b3a4db78ff8a28b08312c80da54dfe001faef6193015ddb4dfef34526bd7e2",
+      "bytes": 19171
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-timeline/letter1-recovered-valid-timeline-1.json",
+      "sha256": "4c9ff1f9f1953a89f4c3488c1c16c93964c23cc059dbc7fd0adb32d9296a04c3",
+      "bytes": 19377
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-timeline/letter2-recovered-valid-timeline-0.json",
+      "sha256": "d53faf5558cd1d264747b1b773d0aebc93268681a4c5a3e2dd7cf39397263009",
+      "bytes": 19171
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-timeline/letter2-recovered-valid-timeline-1.json",
+      "sha256": "904a8fb6eec90313b52904ceaee6f0cddbfcd049b5669462782beaba084b9657",
+      "bytes": 19377
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-timeline/summary.json",
+      "sha256": "00aabd299ccf05dc56c7a1c0a2fffc4d40a233b66a6398e3233a95797199c7ea",
+      "bytes": 1455
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/B-on-completeness-timeline.log",
+      "sha256": "1419e6a4568fbd957f6f835cffe345f9c4dc7460f5e1a13826c51ebc3e982474",
+      "bytes": 436
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-off/environment.json",
+      "sha256": "b8bb9ebfb12ac713c0a087338df1ab29ea96c3cf95cb8b0fd4e945b38a819dd4",
+      "bytes": 636
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-off/gatecase-adaptive_soft-0.json",
+      "sha256": "f2f83b2aeb65cd3a57f25741e8bc856ba516707b84ccbd80e2461adbecb62a93",
+      "bytes": 21484
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-off/gatecase-contradiction-0.json",
+      "sha256": "acfaf487b030673c376e5036db3739881f26e42e145a020ff589f770cc4f077c",
+      "bytes": 27858
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-off/gatecase-ordinary-0.json",
+      "sha256": "94cc2be10d7e0723793a6714cd1840b1d8fabd8cfe3ddaa4268a36f3a161cdb7",
+      "bytes": 21389
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-off/gatecase-review_failure-0.json",
+      "sha256": "577e12e251e2e31cbba78f2de67285652adbc9b0dd40c21b01d25ae0615eaff2",
+      "bytes": 21426
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-off/gatecase-rewrite_failure-0.json",
+      "sha256": "81b71e435ebb342a3dbf8ffe0f10283a4789ab75096dc837be94dbeb9cf3bad4",
+      "bytes": 25669
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-off/gatecase-soft-0.json",
+      "sha256": "4642ebfc07ebaac9bc229a91a9e84d05ed97ee6584476b0e48f301f43b582175",
+      "bytes": 22028
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-off/summary.json",
+      "sha256": "809fcb63f78467059fdce3ecc30ed09494c29d7d5046852631dd2b78eb3eea4c",
+      "bytes": 2471
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-off.log",
+      "sha256": "c82f9a1ea878ff6457ab8c7e76afe8da0102aed1d6f973ef3526cc217a115c26",
+      "bytes": 700
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-on/environment.json",
+      "sha256": "2767a91df59bfb07cb5aff322d24ebbc28bcb4b8a4e2cf23102c3e8cf2f7f83f",
+      "bytes": 635
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-on/gatecase-adaptive_soft-0.json",
+      "sha256": "60563bca7ccacd0a62968e53a968b86b7f79900772f9f505de96d13455987b1e",
+      "bytes": 18964
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-on/gatecase-contradiction-0.json",
+      "sha256": "394d084e4a1112a1545397229a5c2ed12edc89a94f7d35828ea4a55a24f95413",
+      "bytes": 24707
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-on/gatecase-ordinary-0.json",
+      "sha256": "0eec51fcf0e09c5f8126e5c80485a99890a17eac970926a20aea490c42fcf15d",
+      "bytes": 18111
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-on/gatecase-review_failure-0.json",
+      "sha256": "02e7333e18da575493284d5bbf81ff1504cb129b1ae999b12767fedf247bc0fc",
+      "bytes": 18562
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-on/gatecase-rewrite_failure-0.json",
+      "sha256": "8f0ec56e5bcac147e1cd7b51dcc7a73fc5aea34954a6c8996023072191bdc476",
+      "bytes": 25707
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-on/gatecase-soft-0.json",
+      "sha256": "abee664c0f3dfd4e0bcdc7c10dc9af3e0dbabf9732c1976cfb3654df139fa4bc",
+      "bytes": 18954
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-on/summary.json",
+      "sha256": "94eed6325dad8af0740c09f73691d6aa3e906edf2d5cf98327e66fa7920091a0",
+      "bytes": 2465
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/C03-on.log",
+      "sha256": "e698b6a9100be75cb3aa31a44065e7cb18e79e9e1f0e8e19513580231e1e8511",
+      "bytes": 700
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/journey-off/events.jsonl",
+      "sha256": "21e793ee09e8948e44d59482d374ea5760f39a6c13bb89902ec687a04a8c7dd9",
+      "bytes": 321505
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/journey-off.log",
+      "sha256": "a7b39ebb8a1522998ffc08713b130f37601a8fae3c3bb57b5918c41d53a3e209",
+      "bytes": 2055
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/journey-on/events.jsonl",
+      "sha256": "0a82ecf75370acf98aedd7fee52a37e38fe9b2c69ebcd43fd58744a2c92c713c",
+      "bytes": 304082
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/journey-on.log",
+      "sha256": "89bc07a942e16bc4fc2f7ab516324d99f693928b08657ae0de501e0ff049aeeb",
+      "bytes": 2055
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/perf-cold-off/cold-process.json",
+      "sha256": "d6fa4f49124040f0df03651514d3acbcae4d7001969c9bb04f0c5d8aca0ccfb3",
+      "bytes": 2151
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/perf-cold-off/env.json",
+      "sha256": "5226d88c87ca88ce8687c854e588582aaf1314970c812575add682af63eb390d",
+      "bytes": 897
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/perf-cold-off.log",
+      "sha256": "1d9a5e5bdfbccb06f5517bb0d0d839f2274eebdfd3ac8308ab672422da092b82",
+      "bytes": 298
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/perf-cold-on/cold-process.json",
+      "sha256": "a06cb817f6211ed7f4c9c35120df614d696edc13edefc29139f0d9eeb7272890",
+      "bytes": 2566
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/perf-cold-on/env.json",
+      "sha256": "5226d88c87ca88ce8687c854e588582aaf1314970c812575add682af63eb390d",
+      "bytes": 897
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/perf-cold-on.log",
+      "sha256": "4fad8e92c625727242aca0b6f7b027bbc6112405d124de0f3e5466706bc96817",
+      "bytes": 297
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/perf-paired/env.json",
+      "sha256": "5226d88c87ca88ce8687c854e588582aaf1314970c812575add682af63eb390d",
+      "bytes": 897
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/perf-paired/raw.jsonl",
+      "sha256": "dd8cceb2b5616670ca98cc31c5069d93d8c59373716f64dcc793f67eb6b24fa5",
+      "bytes": 1421286
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/perf-paired/result.json",
+      "sha256": "cf5f5041f2b9675d70da0afacd50d222463cab396db94707083d75cd540c8bbf",
+      "bytes": 97907
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/perf-paired.log",
+      "sha256": "087b70e5daedd55b66b9136468697a5d8845749066cab02b1a629fd94edd5358",
+      "bytes": 1963
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/perf-refits.json",
+      "sha256": "495e140933619ea73657446faa7e573bc433e9c2c5da3d619341c214efd72403",
+      "bytes": 4667
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/perf-refits.log",
+      "sha256": "6cb0b2fc4a3c912c7bac9b5c4a25cf7242f514297424d7f24557ade28f8dafd1",
+      "bytes": 164
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/preflight.json",
+      "sha256": "a0d230a4192b3470e95923c44a53e72ced6e09dba3e8b23285de0fd6f02c8b2b",
+      "bytes": 22884
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/preview-off/events.jsonl",
+      "sha256": "8ef51fa60be2fcfb0c0622280cce460804230feb2064168cd6520146186d0186",
+      "bytes": 165155
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/preview-off/preview-responses.json",
+      "sha256": "a5650ae5b3ec9b61248bd7f6f09ff1935d71536647a0d0a68b3e4d7983d649a2",
+      "bytes": 119685
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/preview-off/same-snapshot-identity.json",
+      "sha256": "0debb04fa94f9e5d95b79da1214500ce17e47f9e95199acaba6a74cb906ceb91",
+      "bytes": 2461
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/preview-off.log",
+      "sha256": "d93476bb9f7b937b9b9e18af50593ec856f8db7a2fd603f616bd05103221d1ce",
+      "bytes": 338
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/preview-on/events.jsonl",
+      "sha256": "5e48b198d66b61f2bae9c979ae8f18541185339b46c7388e1c2d2ef7a1601abd",
+      "bytes": 147730
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/preview-on/preview-responses.json",
+      "sha256": "8cfbd5623e1d08a02da14bc037fcbcac546eed01f6739b198309475c84ee1a52",
+      "bytes": 120075
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/preview-on/same-snapshot-identity.json",
+      "sha256": "0debb04fa94f9e5d95b79da1214500ce17e47f9e95199acaba6a74cb906ceb91",
+      "bytes": 2461
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/preview-on.log",
+      "sha256": "d93476bb9f7b937b9b9e18af50593ec856f8db7a2fd603f616bd05103221d1ce",
+      "bytes": 338
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/source-after.json",
+      "sha256": "830fca9ae3500f2034242d719e4868e6df0d55395c618483fc69cc21d8ba97a7",
+      "bytes": 18603
+    },
+    {
+      "rel": "evidence/metrics-final-fix02/statuses.json",
+      "sha256": "9c63b2254dfda63d518c7280ee7640d88285a2af187f6d3cc95e6ddfda5d8ac6",
+      "bytes": 21382
+    },
+    {
+      "rel": "evidence/run-metrics-fix02.ps1",
+      "sha256": "7c26ad6b9e8f59062ba09e7a31d54d876ba16b8f1b4419d9785eaec228a18aa7",
+      "bytes": 8585
+    }
+  ]
+}

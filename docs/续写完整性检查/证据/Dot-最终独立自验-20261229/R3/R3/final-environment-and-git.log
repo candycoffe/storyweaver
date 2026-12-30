@@ -1,0 +1,21 @@
+Python 3.12.15 (main, Oct 14 2026, 01:08:45) [MSC v.1944 64 bit (AMD64)] pytest 9.2.0 app C:\Users\22284\AppData\Local\Temp\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\actual\backend\app\__init__.py
+default candidate False provider fake
+guard C:\Users\22284\AppData\Local\Temp\storyweaver-completeness-independent-beab6457fe6e496a9d679d565370f61d-r3\guard\sitecustomize.py
+v24.21.0
+0443766d3cf127e0b6bbe7627771411e7c4276bc
+w1/loop
+warning: in the working copy of 'HANDOFF.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/agent/tools.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/llm/context_pack.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/services/content_review.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'backend/app/services/semantic_audit.py', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/openapi.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/api/ledger.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/api/schema.d.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/api/tree.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/generation/ai-content-preview-dialog.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/generation/content-conflict-panel.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/generation/context-manifest-list.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/generation/semantic-audit-panel.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'frontend/src/components/tree/content-audit-panel.tsx', LF will be replaced by CRLF the next time Git touches it
+git_diff_check_exit=0;python_preflight_exit=0;node_exit=0

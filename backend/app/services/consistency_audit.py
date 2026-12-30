@@ -143,6 +143,10 @@ class Conflict:
     ledger_entry: str
     suggestion: str
     entity: str = ""
+    # Internal provenance for selecting safe outward diagnostic evidence;
+    # full deterministic logic still considers every effective rule.
+    source_id: str | None = None
+    source_type: str | None = None
 
 
 @dataclass(frozen=True)
@@ -339,6 +343,8 @@ def _conflict(
     ledger_entry: str,
     suggestion: str,
     entity: str = "",
+    source_id: str | None = None,
+    source_type: str | None = None,
 ) -> Conflict:
     return Conflict(
         rule_id=rule_id,
@@ -350,6 +356,8 @@ def _conflict(
         ledger_entry=_clean(ledger_entry, 160),
         suggestion=suggestion,
         entity=_clean(entity, 200),
+        source_id=source_id,
+        source_type=source_type,
     )
 
 
@@ -406,7 +414,7 @@ def _check_dead_characters(
                         "不要把已死亡角色写成在场行动；"
                         "若确实是回忆/幻觉/伪造消息，明确写出这层依据。"
                     ),
-                    entity=fact.subject_name,
+                    entity=fact.subject_name, source_id=fact.id, source_type="narrative_fact",
                 )
             )
     return conflicts
@@ -507,7 +515,7 @@ def _check_incapacitated(
                         "按台账写：这个人物此时无法这样行动。"
                         "若确实发生了变化，先在正文里交代转变的依据。"
                     ),
-                    entity=fact.subject_name,
+                    entity=fact.subject_name, source_id=fact.id, source_type="narrative_fact",
                 )
             )
     return conflicts
@@ -562,7 +570,7 @@ def _check_knowledge(
                         f"删掉{person}看穿真相的句子，"
                         "或先写揭示场景再更新 known_by。"
                     ),
-                    entity=str(person),
+                    entity=str(person), source_id=relation.id, source_type="character_relation",
                 )
             )
     return conflicts
@@ -609,7 +617,7 @@ def _check_events(
                                 "先写埋设/铺垫场景，把事件状态推进到 planted，"
                                 "再写揭示。"
                             ),
-                            entity=event.description,
+                            entity=event.description, source_id=event.id, source_type="narrative_event",
                         )
                     )
             elif event.state == "recovered" and event.kind == "foreshadow":
@@ -626,7 +634,7 @@ def _check_events(
                                 f"[foreshadow/recovered] {event.description}"
                             ),
                             suggestion="这条伏笔已回收；若要再提，改写成回忆或新事件。",
-                            entity=event.description,
+                            entity=event.description, source_id=event.id, source_type="narrative_event",
                         )
                     )
     return conflicts
@@ -685,7 +693,7 @@ def _check_location(
                         f"补一句从「{fact.value}」到「{other_scenes[0]}」的移动过程，"
                         "或把场景改回台账位置。"
                     ),
-                    entity=fact.subject_name,
+                    entity=fact.subject_name, source_id=fact.id, source_type="narrative_fact",
                 )
             )
     return conflicts
@@ -724,7 +732,7 @@ def _check_setting_hard_fields(
                             excerpt=sentence,
                             ledger_entry=f"设定卡：{entity.name}｜性别：{gender}",
                             suggestion="按设定卡写；要改性别就先改设定卡。",
-                            entity=entity.name,
+                            entity=entity.name, source_id=entity.setting_id, source_type="setting_item",
                         )
                     )
             elif "女" in gender:
@@ -740,7 +748,7 @@ def _check_setting_hard_fields(
                             excerpt=sentence,
                             ledger_entry=f"设定卡：{entity.name}｜性别：{gender}",
                             suggestion="按设定卡写；要改性别就先改设定卡。",
-                            entity=entity.name,
+                            entity=entity.name, source_id=entity.setting_id, source_type="setting_item",
                         )
                     )
 
@@ -758,7 +766,7 @@ def _check_setting_hard_fields(
                             excerpt=sentence,
                             ledger_entry=f"设定卡：{entity.name}｜标志特征：{signature}",
                             suggestion="按设定卡写左/右；不要镜像。",
-                            entity=entity.name,
+                            entity=entity.name, source_id=entity.setting_id, source_type="setting_item",
                         )
                     )
             elif "右" in signature:
@@ -774,7 +782,7 @@ def _check_setting_hard_fields(
                             excerpt=sentence,
                             ledger_entry=f"设定卡：{entity.name}｜标志特征：{signature}",
                             suggestion="按设定卡写左/右；不要镜像。",
-                            entity=entity.name,
+                            entity=entity.name, source_id=entity.setting_id, source_type="setting_item",
                         )
                     )
 
@@ -802,7 +810,7 @@ def _check_setting_hard_fields(
                             excerpt=sentence,
                             ledger_entry=f"设定卡：{entity.name}｜年龄：{age_text}",
                             suggestion="核对年龄；若是时间跳跃，写出时间跨度。",
-                            entity=entity.name,
+                            entity=entity.name, source_id=entity.setting_id, source_type="setting_item",
                         )
                     )
     return conflicts
@@ -817,6 +825,7 @@ def audit_draft(
     *,
     overlay: "LedgerOverlay | None" = None,
     state: ReviewState | None = None,
+    entities_snapshot: list[Entity] | None = None,
 ) -> list[Conflict]:
     """草稿审核：生成后、确认前跑；返回全部冲突。
 
@@ -827,7 +836,10 @@ def audit_draft(
         return []
     state = state or load_review_state(session, project, node, overlay)
     valid_facts, valid_relations, all_events = state.facts, state.relations, state.events
-    entities = load_entities(session, project.id, scoped_state=state)
+    # An enhanced writer can reuse the complete setting/entity snapshot from
+    # this request. Other callers retain the original freshly-loaded behavior.
+    entities = (entities_snapshot if entities_snapshot is not None else
+                load_entities(session, project.id, scoped_state=state))
     sentences = _sentences(text)
 
     conflicts: list[Conflict] = []

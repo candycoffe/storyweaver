@@ -1,0 +1,28 @@
+{
+  "tag": "independent-red-r01",
+  "start": "2026-12-29T20:36:42.7539238+09:00",
+  "python": "D:\\故事编织机\\backend\\.venv\\Scripts\\python.exe",
+  "cwd": "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix01\\work\\backend",
+  "args": [
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "pytest",
+    "-q",
+    "-s",
+    "--tb=short",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp",
+    "D:\\故事编织机\\.git\\dot-takeover\\completeness-20261229-independent-fix01\\evidence\\pytest-independent-red-r01",
+    "tests/test_independent_completeness_edges.py",
+    "tests/test_independent_named_identity.py"
+  ],
+  "provider": "fake",
+  "network": "loopback only",
+  "database": "isolated SQLite",
+  "checks": "true",
+  "exit": 1,
+  "end": "2026-12-29T20:36:49.8982681+09:00"
+}

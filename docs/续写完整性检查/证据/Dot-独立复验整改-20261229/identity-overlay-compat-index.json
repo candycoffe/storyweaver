@@ -1,0 +1,18 @@
+{
+  "target": "backend/app/llm/context_pack.py",
+  "old_sha256": "70803A9BE5221568F340818239CD6422A3B42C7BC2F68E6A2E3B37DEAF93CD5E",
+  "new_sha256": "84547E48D72190657BF509497CC74F3EDD0D4FD647EA4791A53C6340868D5F76",
+  "exact_change_count": 2,
+  "old_expression": "row.source==\"author\" and row.confidence==\"fact\" and row.status==\"active\"",
+  "new_expression": "getattr(row,\"source\",None)==\"author\" and getattr(row,\"confidence\",None)==\"fact\" and getattr(row,\"status\",None)==\"active\"",
+  "patch": "identity-overlay-compat.patch",
+  "patch_sha256": "9622FBE6DC20D3DEA051DD6AD66718F9293150948D1CE3559CFE1B1E53591F40",
+  "logs": {
+    "identity-overlay-red.log": "27C854961D4D071CC4A96BFA3A58C57453B70838F69339D3F669DB31DD42514B",
+    "identity-overlay-green.log": "F34B9602537A707A1E54EB22C19AEF32368DF2D98672BF399ABC7A64869C29B5",
+    "identity-overlay-related.log": "DA445082A3D6EEBCA8373C56195C9151B019155723E13E36BE8BF1585809D1D9"
+  },
+  "red": "3 failed: OverlayFact has no attribute source",
+  "green": "3 passed",
+  "related": "56 passed, 4 failed; failures are original candidate overlay tests asserting explicitly excluded ledger facts should be sent to semantic review, already incompatible with S05; tests unchanged"
+}

@@ -1,0 +1,3781 @@
+{
+  "formal_and_independent_source_files": 539,
+  "cumulative_delivery_verified": 3251,
+  "metric_files_verified": 204,
+  "all_match": true,
+  "rows": [
+    {
+      "path": ".gitignore",
+      "sha256": "40AB081EC4B6966CE6B120312FAFECB807F840FADB17B8A45E011EA11E120A23",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/app/__init__.py",
+      "sha256": "115A8BF95F20F719F316B00AC43EE507AA8100056CEC084EE722687E2A157946",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/agent/__init__.py",
+      "sha256": "2C3F77CA7ED513E4FBB3C8DA75DC23DFD1D41B93A8C8528E5CE4194BC563D0CD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/agent/base.py",
+      "sha256": "AA1DA6BEDAA9B03234A6F52D5E4CFDE4EEB545A3D748ACA00473501C40BBE23B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/agent/context.py",
+      "sha256": "852CCF18BCD21D827959762FB3DD0E4C9D014CD3C96FD142EBA0C39772A39BE6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/agent/prompts/__init__.py",
+      "sha256": "21484E65ACCEF19CBC9AC68B2881316612949DC0045CA0419EA0E2EAB52933BE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/agent/prompts/v1.md",
+      "sha256": "534B14A797671B961EB869DBAD05820B00C657097152C65FA1F0026FD6695923",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/agent/prompts/v2.md",
+      "sha256": "43742714A8A0E8061A263CED131B957EBD92D640833A17749803C0CFEC5E6797",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/agent/registry.py",
+      "sha256": "EB3E597E400DE03E7AC296663CBA4ECFBC59146F8F6936BC2C5FE1356AC9AE6B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/agent/runtime.py",
+      "sha256": "ED9913DD0C0F3A0A6ED672419BA40E16E43FB1802B402AA6639EDE0B5A66F064",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/agent/schemas.py",
+      "sha256": "11FD675B294B3044525B047BC928A1B80E1EAA8C2C8C68E7B06E0D9EF2FDE877",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/agent/tools.py",
+      "sha256": "2045ECC1EA67D38F7996DB14B88860BBB57B1531ACEEE28914D515E9B7DA311C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/agent/transcript.py",
+      "sha256": "2DF475BD2A5573C87FBBD68FA21B80CCFF7BDFF30CAF6ABE7CF465E3664E58ED",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/auth_guard.py",
+      "sha256": "08460566CCCC13599CC0728931C4AC7F5E93AE739310CC02A985D09BEB00B861",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/config.py",
+      "sha256": "8F79A325A46E99A1A4D879CE78870BDEC653F2C236D5E5193710D125C0CA4832",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/db.py",
+      "sha256": "CAC59EB4B60F08F072556B644B82C002DB7A8B75D22A3AEF6C3BA415D13AC9D7",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/deps.py",
+      "sha256": "641C665AD5BB09169E4525BEC8D5C9300DD9DFEA52E4D3D5BC6AA9D90805EBCF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/errors.py",
+      "sha256": "A615F5CD78BFF7B2B70415A7B01413B36508DB2B7A2815BFC3DFF3D7F2BDFDB1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/export.py",
+      "sha256": "EDC2807D884C357D6586862CFF0F97F6744654A94A67E3B141F42FD6AC0ECB8F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/health.py",
+      "sha256": "84AC7924A5E2F63DE2613BA0B43EBF5244AF708CAD82D218C5E22729A53A5BB0",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/knowledge.py",
+      "sha256": "A31776FA11695F01B8F932F82C32DE7374D09B79EEED4D2DCAA1277A9047ADBF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/__init__.py",
+      "sha256": "C2E7B36810BFD0B9F830DED1EFEC92A76B52E800E6F52BD351692468B7316F3F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/base.py",
+      "sha256": "F5B93803C1D4DD84D9B95BAEDCD43789D57E6963D1A439F567848DCAF574BDDC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/beats.py",
+      "sha256": "54D20F9F4DEAC8AB24727B12802670FDC846D2EFE716015D9A2FB636AE793543",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/context.py",
+      "sha256": "299D93CC0392959E122F1CE6D8C7AF428FDE5DAE7B50109E88EEEDD4B247346E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/context_budget.py",
+      "sha256": "C52BFB15A70F9185336521E6DC00F8C59A49DFD41BEE20D15ABE1209F91BD41F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/context_manifest.py",
+      "sha256": "4EDA05B1CA0FBE0F9E52410812DC18F4FC574C4DE3C1D40F75456488A9B066EE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/context_pack.py",
+      "sha256": "4120D356222610449C9FB8DE69EF4EC95DF4AA701995F9636D8CBE6D3F746C6E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/context_selection.py",
+      "sha256": "74D37EFD59DE3E82662A6B88C24D0F1C89EB8F9FCE01F76D1C986BA2293A3FE3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/continuation_checks.py",
+      "sha256": "8D16B41265ADD5E7375F3EE13F72D5D90B81C6EE73CAE43EB6B696930F204099",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/continuation_fit.py",
+      "sha256": "34DFD9984B755744D97D8FF529E4C28B3B999D03C2B85B5B0172654CF09EF4AA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/continuation_identity.py",
+      "sha256": "E1DFCEB8FD29A9C41B81781B38565EDF85F502FA9519F182E74614BF7B4CECDF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/continuation_limits.py",
+      "sha256": "DA2B2AE2D614C5873D83FBEA49AD08FDFB2717F01215C2262564C9762C92D2A0",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/continuation_required.py",
+      "sha256": "A4892981A64A97019F00F94EFC109E4BBE42AFC5B9DD3F8318C1B63DD65D868E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/continuation_selection.py",
+      "sha256": "5251C563E846900A0E6A64B2D4BE4871D2982C2AEE0E02179DB316AE5C46D1B8",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/continuation_visibility.py",
+      "sha256": "0182A429A71D1EEF5301096A090990B541103E0B8E0B841EC14E23A6BC177AAC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/direction_patch.py",
+      "sha256": "9979C4B396C4D8D319E5166CB7C320B0CFD71487F96BB43F2715008FFF26CB2A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/generation_settings.py",
+      "sha256": "F18893E2FF2AAD9555BA0F4F75F223F5FA92978881CC3EE7D848EC6A3DDC89A1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/inspirations.py",
+      "sha256": "C8CBB1D1434BD180D2BAA544A8A1423E22275DFACD8FD45DF483D521F4F4170B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/ledger_extraction.py",
+      "sha256": "E1B418202C851F89857507CFDE23DAC99FA371F5C09EF165667EA8D9D21ED3A4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/length_target.py",
+      "sha256": "57AAF393BEDAAB53F8ED4DAE2811AFB5ABE9F23559CE12EF69FCBDA6A4BC735E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/long_polish.py",
+      "sha256": "57CF93BBB589939D53807B49EC50D0E23828D2514E30DD52C84D4E1C7E7871D5",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/model_policy.py",
+      "sha256": "5EF19883C49C0747071713714B8B67BCB70881A493F58C4300CFAF749B0DA458",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/outline.py",
+      "sha256": "504586A7AE288EC93D07F3A36CAEE82A7D67723879474DB3A3E956FA02E2F4D1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/prompt_assembler.py",
+      "sha256": "01287F58450B0345DAB15B81E028E573F8D58B53AA441E4E55569748B615D0CE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/providers.py",
+      "sha256": "E639FF639E7A0EA0F5FFB7E8B39EE047609C7E4D47ECB9F413C433862D1E2503",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/sanitize.py",
+      "sha256": "B49C5690B0B37F55AF32ACCE987B407F45B517018FB28E63B3D9BB9BE14C3E18",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/service.py",
+      "sha256": "3499A1414D5A6A248F39EDF0602299ED79384FF38F347CAF32E95FB67299520F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/shot_context.py",
+      "sha256": "C17098E6C23C46D03909C6066977D56FD38C66149CC611FD48ED940F6D3E199A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/shot_options.py",
+      "sha256": "DFB60AE959517DE21D193E49A986D8BAB9202EFB77649EE8800AE2C59804FE62",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/shot_plan.py",
+      "sha256": "3FEA5E176A1658177CC7E6BC0B0B3596847C92A9B7E3CDBE027735F8C3E7F2C5",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/story_bible.py",
+      "sha256": "87B3D1E8A784FAF1AC76E039007FE7AD3DC51FAC15F140EBE6D404505DAF815D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/style_contract.py",
+      "sha256": "6618D9263BE926BD55EC8F0CEE3A25A0850C1EF4A37FFF5D0C45BE32A1F0D864",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/style_match.py",
+      "sha256": "6402CF75848F2CB33EFC3414DE7B217F21A8CFB0720F52FBFE4CC0AFC4F41A95",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/llm/style_options.py",
+      "sha256": "3C4833E59AE91AFCE084AE9DA4415082D72F84DBA91787E1D8D4AEA445C4923A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/main.py",
+      "sha256": "356BB56F6BBF10F8543FA52CAE09BB6B439DB72777971A3DD7F6413914F96CEA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/migrations.py",
+      "sha256": "190C326628D6DADA6B90A883B7FF3125E964DAF2CD959DC340E1F5B039F944EA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/mock_llm.py",
+      "sha256": "7B229DDCF8A630257B9626DC09F7C1BDDB08720865A4CC0BD34DD6832C37B15F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/models.py",
+      "sha256": "6AFEA8BB2A7624EA76A1FBE26FC6D6EC6B52903E05CE1E883F6A699FCEE49FF0",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/observability.py",
+      "sha256": "0013D332CACD73F5BFC1D12C04C541965666F33151E386403AEAA4A4CA3308DB",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/path_service.py",
+      "sha256": "709976ABF14A561F7803D6BDA60DA07DC656780EE8A0932550D4D379EC273F74",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/revisions.py",
+      "sha256": "7724DC9AEF420778F111C8EC40C866D3A3D620D341B2A836EA40967A48BB8DE7",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/__init__.py",
+      "sha256": "7E69A63A86204EE9CA771DD57F2C2B4F57BFB94C076E379BD159A4084E71DBB9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/admin.py",
+      "sha256": "CDA364F7AA49C5833694595712108F1B412D391835575417E1FC2B7DB3377552",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/agent.py",
+      "sha256": "42C35E65C2E7464E467E278D119EB260F817F9C1BCCC5B01376D4E9700F65D6D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/agent_handoff.py",
+      "sha256": "D0ACF262841E1AD32DA5A6817395A966F434E29EE9D03CD0A9FB16FBF71A08E4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/attachments.py",
+      "sha256": "664A0CC5DFBBC033A43F80508DF3A99F6638312D46A1E78FD35DEF3307BB78D5",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/auth.py",
+      "sha256": "4F0920D394FACA7182585E88CD39C5F0C6663CDA20369D34303FCD71DD855850",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/author_preferences.py",
+      "sha256": "A701EEA20493B274805F82B9C4F0E6C838E1197E0929DE6D910A5A8B5CE4C25D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/backup.py",
+      "sha256": "13E6486C2F17E16D821F1222696EB37ADD8450054ACEF45B5C15399AFDD2CB12",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/beats.py",
+      "sha256": "DB1C608B7126B8932DA3DA01233F282393C2B461865BCE4DF1DCD7025A283A06",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/export.py",
+      "sha256": "119E9570A545D67423B0290E7CBC0D5CCEE95109C081EFBDD3A9C47E6059666D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/inspirations.py",
+      "sha256": "8FBF20CB391C1F0FF6B429A849DB082D6D6429B52D44111BE01129313994E259",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/ledger.py",
+      "sha256": "550AD288050BB8FB25A61BF650CB6FE3C5FFD64E4C042404F2681A247B92623A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/literary_review.py",
+      "sha256": "570D458D95C0950E71F92BB2C155DF2AE1F8B6415733104083654E5501823462",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/metrics.py",
+      "sha256": "0211A6FF0A1DB8AF64E9C7041242ABE4B45424CFCA63F55DB0D00DB4224B2433",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/outline.py",
+      "sha256": "75C6563BA876654CC9F9F7AB18A7DBA97D30A7D225A38FF8AAE9A98844159A70",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/projects.py",
+      "sha256": "A65BFFEC7BA7E9501DA44173269DD2E9871E5B7DBF630E0A55DC2F1776993B46",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/search.py",
+      "sha256": "41485476D95330B330A3E02046D36ED42871365B4E42BB5E083D7886C4024648",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/settings.py",
+      "sha256": "725E8C0C90DA06FDC5B5D89344022794DAD95CE0685A993B49EDC3D398770370",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/shots.py",
+      "sha256": "F026E42AC7939609042FA89DD2BFCFA6CF6F3F96FC2C3B91A67F4A0CDEB320FA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/storyline.py",
+      "sha256": "2815DEEB068DB42CE0568A186ED2665B62B6EF06176D2C376337DBFDA49B4E3D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/style_options.py",
+      "sha256": "06283BBBCA492EE0C8DCE9D179E6B3CF1F1737506BFB2DF9F6B9DC4407A27B35",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/summaries.py",
+      "sha256": "2F8EC1720625287339E953BF96173D56AF85B7F71B370D0727BACDC9F142C1E6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/text_import.py",
+      "sha256": "492AB3225865F3DD50FBF5278E81C65E8AB0815F77366FEA0DC83594F336FAB2",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/routers/tree.py",
+      "sha256": "42255775723F785FA6E9FCC13A703B55CCBE323628D05775FE33B49E0ECCBDCD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/schemas.py",
+      "sha256": "2EF7C4ABC9BBD4E6CB0727E9E8D5EF23CE801281CB1E23EEDF8BA3293174B4AD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/seed.py",
+      "sha256": "1FDA444ED3F858706CFA5778EB93E0C35B99D51898E0A6F4C509B7ABF0798F52",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/__init__.py",
+      "sha256": "235782DE92B8E7ADC969C79329E3DF0AAA7D72FD9AF514CF43CD56BF17C61A64",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/accounts.py",
+      "sha256": "33711EE5E48D4B977D5A0C6AC4B843DE89E0E00C73C154923C4B8148EB4F3275",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/agent_handoff.py",
+      "sha256": "E3125D9DE8C2E8497A7206E30D27492602A8946425FC750BE441D4BF31B408BF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/agent_save.py",
+      "sha256": "9B61FE45A1F35CCFD609A793DC773D45745B5C3455E93C8DC0D6FFC461CABA76",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/ai_cancel.py",
+      "sha256": "D6467A72A1FB0F1799CEDB7B726AB27A6F498405F02685F503F3B0C250ACCC55",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/ai_quota.py",
+      "sha256": "A929D808ED16ED70B5429AA6898BCEF6FEB2E082D4F36FAE4C78B6DA889CDB44",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/ai_slots.py",
+      "sha256": "9214F4585EDF33ECA947425606A1DD5A2DB0682CEC95DFF3840642B42CE300DE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/attachments.py",
+      "sha256": "33139B61896A256A5ED541586D8DB29308DA325BBB41062A353FFFB829B1656E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/author_preferences.py",
+      "sha256": "B743CF2A4B4161C9C71A2AA9B1526324450F4AC408E0B205F5B124F22C8427E6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/batch_replace.py",
+      "sha256": "DEA5B051FAE5662EE05B21DD34BE3CBCF48151458939442C89898E63B022740F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/beats.py",
+      "sha256": "08E697384011D1D39CF32D889D6754F1B4B02033FC4B4FF29173AC46DFEC21FE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/consistency_audit.py",
+      "sha256": "A39B1ED8EC70660EB331FA2AF9D20391FB140D2CE918F3A1DF4D5B5F12109458",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/content_generation.py",
+      "sha256": "D48F804089BF03823A97590A0FE55204863D73750CA2B243B1CAED03A1856B2D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/content_review.py",
+      "sha256": "A5B8056E6EE69213D3E2751FCD274BBCAD0126B59476CD5B88DC1D978BB556BA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/content_save.py",
+      "sha256": "1901D6DF9B6203F6760F5B9DA076E67A22103AA100E02C0861920646B5BC52E6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/continuation_flow.py",
+      "sha256": "EEFFB04D36ED910CBCBCAC4F35ACBC20A79B016BB3D5335600928FB9501B97B5",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/continuation_review.py",
+      "sha256": "1EBAC60BE9C0EF1B42B7E95DAC2A9BD278821009A2B0EE6FF49E895217027DB3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/continuation_semantic.py",
+      "sha256": "A03330CB8E63E52CBD90EBCDD864D89925BF673AD43876F2D04262CFABD9F693",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/direction_audit.py",
+      "sha256": "0B2EF24D18C322716309A769E32D61A0244EF01DCAC496B6C1D6A6405E2EBAC4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/exact_review_cache.py",
+      "sha256": "905BFE90CB26DC16C5F1F1378C5F2300BB6D2C464C975B8B96F11742852D3C39",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/generation_usage.py",
+      "sha256": "C1EA71344A81E57EF6A59C9133F80AEDA3DA7899E1BE3F0D0469713CE263B704",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/handoff.py",
+      "sha256": "B5191F19AD1C9918B27D36505391723415D6B22B82466A71B37799B509D7EDBB",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/inspirations.py",
+      "sha256": "8E8D82CC6455F80BD9B37E4E540A5E637666143B920E3645727B242FFE8AFBA7",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/ledger.py",
+      "sha256": "B25B35FFB6AD41614DD74C6BE07F79C4CC360DE9C2014389597F6974D11922FC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/ledger_patch.py",
+      "sha256": "82FCD9C77AB195DD0E928271E9E3F2336B4E15788202F043F9EE564FE821955A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/ledger_sync.py",
+      "sha256": "AE22D080F4E57D4D634A25A3819AA133A897B8B192B64BE85B345739BC36B5EE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/literary_review.py",
+      "sha256": "5EC7E0C2DD2AECEA48400E5384225D56169001B4779AC771389FAA7248775F0D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/local_edit.py",
+      "sha256": "A490CDF5397C0AF021540C14DA256D91B23C226E8F49A35148621D0DC296D50A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/outline.py",
+      "sha256": "33A3A8B4C30F741DF7C078752A378A1869DC50E8815964E8605A4AA802662A31",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/project_archive.py",
+      "sha256": "732DEED68452C9BD44A7B5C8CCC9CBB48E037F2E4B04E9BDC649847F1ABAAF17",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/quality_gate.py",
+      "sha256": "95DC2AFC0D39A9CDE76D1F9892CFB17157A87081FDB6551A9084A021DF14AB40",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/reference_binding.py",
+      "sha256": "F0D04D66C1BBD3126974EC562CCB37838F93693641F61E3A89B62D0F5B0242A0",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/retrieval.py",
+      "sha256": "4B9CDD7B5386C45FBAD320AE25A3F169B9D2A1D2C8CE5F49D9C6E00AF91FBAAD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/review_state.py",
+      "sha256": "75E60957DC8AB000C896B3FBD361A1C52C8266E40D25D00974E7C8236F6D5085",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/runtime_metrics.py",
+      "sha256": "4A54583D0BDB660C069435FA9FE0D5A4FC590104E0C68A306F02BC7D01025509",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/semantic_audit.py",
+      "sha256": "E28877428993046EDCEFAE84B2963EC173FDE0C399B9457F8A47EF69884CA0DD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/setting_derive.py",
+      "sha256": "660F113C30CC0076FC1C043E36AB18DB90B53012033671A201D2D116CB4132A1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/shot_check.py",
+      "sha256": "46A76EBBB760C478C4C35B85BA3D1846649868B0CD5328DCFAF6779A20F663D1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/shot_plan_job.py",
+      "sha256": "696286F1FB83BF8DDA7DC5345ADB1A5B7C6B564F97F5D9FC8EC8DB42ED2BD82E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/snapshot_diff.py",
+      "sha256": "02EC574C6663E8FF57CD3828E419A07D3CFD9E7059E91B2A8390B43ABF4E8348",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/snapshot_retention.py",
+      "sha256": "785ACE60697A617991FCCC64632BCD6A42A921DC15BD671A17467A7884D94792",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/story_bible.py",
+      "sha256": "40F12A9D589B7BDCF955D79E596C71F3B5FCF66C73281E77A0F395DE390F7424",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/storyline.py",
+      "sha256": "6AB6D7949A81E21241E00181A664D3D91E53236CED1A171552ED98836E627667",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/summaries.py",
+      "sha256": "879EBCB9E680936E202E04006BB96535DCA99532009D91AD92D78EFD96FCCE35",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/text_import.py",
+      "sha256": "3D5129766787F509048B9B4B556FE829E7DB090C54C3D6051B9CE99265C95809",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/services/text_search.py",
+      "sha256": "5EECBC3621783208BED261946B4CC34B93B7CBEC1F55449750DE491F83264227",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/app/version.py",
+      "sha256": "2F4633997C2A6C86E1310BBB64410ACD6E8FBEB14F6DAD1D0513B5D204BB2232",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/pyproject.toml",
+      "sha256": "872D5C3C1DAB828385E50FEF80EF8981B6B1FCB5BD4362CB46DEA88BA6885F5C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/dump_openapi.py",
+      "sha256": "691489C2373AFEDC17D1BF246EC885425546B54B9457AEE897B83754CF16B95D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_agent_cases.py",
+      "sha256": "0E3C261D6D9CA3219BBBA9BC17A062ABF3BB7532F2E5287F1588F8B82D23D845",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_completeness_aggregate.py",
+      "sha256": "85B040B611543B98C1584D3D3AE5603653E1A7DE2DB9E48EB3225A507373F101",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_completeness_assess.py",
+      "sha256": "6A42F0B2706F362FE908769F58719F3BAB9A004526ABAF0FD6CC735A8AAC6547",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_completeness_baseline.py",
+      "sha256": "E86A422B40A8468093D40CA5E6AFD9A427D9F88FE4303B2D517E8F6D5516310F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_completeness_budget.py",
+      "sha256": "F37A216FCDB4ED9A9498B207234CB29F272C1463999E12F7C5F6D60C7756CC37",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_completeness_cases.py",
+      "sha256": "25B493401B2EC570ECB1259CADCAF5A333BF8F1F4499158A047D76655475746F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_completeness_fixtures.py",
+      "sha256": "BE72A423608046C2936D0693B2852763615E237F2FFE7B6BA758140FFCE5DAD5",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_completeness_journey_capture.py",
+      "sha256": "F177F3B9BA3565EDD38A3BD2362B820C19258F1BEF22F101BE8491F043E1A84E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_completeness_perf.py",
+      "sha256": "9408FE9073FDEF1447C677986667C2ECE2B1BCBF1716914B648F21D06FC2E6E1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_completeness_preview.py",
+      "sha256": "2D51ED860EDC9F815A90846B377798990A9FDAA44DFE3AC0D22F40052CB7A64A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_completeness_probes.py",
+      "sha256": "34403237D50CD54257C75368D5F96D1A48EE29F80C829CCEBF00BFD56E0C2121",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_completeness_refits.py",
+      "sha256": "9D9AFE2E7845AFA59CD7BB250D765D198D4F302F61D0B865DE340182241616E0",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_completeness_timeline.py",
+      "sha256": "00951A56085D7A193D643187C3CB0C8F48E727942FE16F8F77D1EC71221BB9B6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_context_tasks.py",
+      "sha256": "499F0A7C54FEEA44EEC61530CDA060B83373EC2CFFADB6A5223711AD65CF482A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_continuation_perf.py",
+      "sha256": "74A5F921F4AB94CAC52A77CCAF56806722DE8DE0D6DFB8FAC566D3D19D89AB1B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_continuation_remediation_messages.py",
+      "sha256": "533C0A5A1B77D4D9E04104C0150B581B2C04403900BC9C49F0E6730B89599B81",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_continuation_remediation_perf.py",
+      "sha256": "B9AA7061AA7BC530D9FDF72251E1F570E0636C3CA0B60F1C97B47D19976DF65E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_hybrid_retrieval.py",
+      "sha256": "7F12E84FF658951824F0CC7DF014DDC394E3EF05FE85DD85FDDBC90C04A3E6EA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_hybrid_retrieval_hard.py",
+      "sha256": "095B2399D566FBA9116B814FBB40104431DC7353970BD9BB37AA3CA9823D100B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_lexical_baseline.py",
+      "sha256": "3D5FA8D78B372E05FA8142CBFBCAC368D20FD387A914CB190F4FCF0755B1AF1E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/scripts/eval_style_distance.py",
+      "sha256": "016BEB80052D862E5CA9DA4A8F00137AE9D3927752EF9E75D6747C8E9606DDB8",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "backend/tests/conftest.py",
+      "sha256": "D720302CF87DC7DABBB7349A7C5AE487AFE1436831FA951D5A7E39158AD14FE9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/eval/cases.jsonl",
+      "sha256": "BA6F98F05B2E13BB3DBCE70C55D001D14D7C9E6762F60566C14DD273AFD29B04",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/eval/search_cases.jsonl",
+      "sha256": "E775DC896C085D1B52752CAEA8310897DBF092E2CADECA2E9C76FCE92FB5DDDE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/eval/story_fixture.json",
+      "sha256": "245DA433513828115C3D3057D7FD6E38E2E81440D369DFCDD086A41C765A9FD3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_accounts.py",
+      "sha256": "6C049AECB29AEF490AB48201BE8D77586D1BE5E05DE94332944B42D6FD73D6E7",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_agent_context_snapshot.py",
+      "sha256": "47970D98C9099C3CE356BA76324D24A97AC83D61C4883788A7766C55CA97C94B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_agent_contracts.py",
+      "sha256": "B4F334ADA6EBAA5CE5527120D5970A57AD296DAD1D74C6E0654687F69117280F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_agent_eval_assets.py",
+      "sha256": "7257F2B8D97269E053BA93CC475EEE7CC7C03CCEC3AE257DE57E934F6B073478",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_agent_eval_runner.py",
+      "sha256": "D7F7294AA4C14013C79EA2613574BBB8A4411BD20DD339D4CCEB47D180B559E6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_agent_handoff.py",
+      "sha256": "80C429EE34233DD12E0863FF10CAAD23C6D873E0A9316517D200D9E2EF1FB4D4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_agent_handoff_chain.py",
+      "sha256": "1A3C80C29C653D01909B2B43567CB2D36630D73DFFDC8A688F179C2DC64309A9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_agent_proposals_list.py",
+      "sha256": "1CCE63C46B9016990DFA5E299CE7F1DD19A6A3F7A9D0FE0E43E83D8FB3F82BDF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_agent_retrieval_eval.py",
+      "sha256": "276B83099FC56CF8A6343626ADAE0DA3DB020E688982206685CC05037EDE1F85",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_agent_runtime.py",
+      "sha256": "CAB5033B92202B1C4F7B8E54C5C89D481852AF2643ACF23E081CE10332347CF9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_agent_snapshot_diff.py",
+      "sha256": "DE903862F15A1C32995FD265DD02C782B1320B8838907BCF84567632503C0A35",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_ai_cancel.py",
+      "sha256": "696728FFF44063114B379836FF7E2764E483392FBCDE471ACAF732D3C2C464DC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_ai_cancel_db.py",
+      "sha256": "AE517117DA1E287DEC450664F768E4D9231008095348B297B04F32BE20B7BE4F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_ai_slots.py",
+      "sha256": "09034AFB984574076279CC317786B6B3B70E25EFBBACEF62BFB5DE41602F77EE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_attachment_cleanup.py",
+      "sha256": "AAD62CD998DB9928D84566EA54FB40538AB1862874AA54008E0E34BAAE904431",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_author_preferences.py",
+      "sha256": "E579781FCA6BD5B6740458B286A64ED41E9B25D898009908D019CA513175465E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_author_snippets.py",
+      "sha256": "0256ACB54FCF9CE1E8604BC0F6F85F159C66BA2E988E451E0D5640B5E5FC8070",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_beats.py",
+      "sha256": "98841C63BD1519D8F7ED3F5FC083AB5EF642E2B829DB5C55B40561B573825012",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_beats_export.py",
+      "sha256": "A78A238D9170C04076D80791763CD2F81A2D1B4B343498DA3AE776BCCD48801F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_beats_generate.py",
+      "sha256": "F94D29662D8ED249B38DD16C72B8C119550C30F7ABDC9D3FF6CF99E75A46B671",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_beats_legacy.py",
+      "sha256": "9AA7FD76CE1CD0E5E8DEC86404BC034FC381901585C7143FBD01FDAA9B839794",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_beats_reorder.py",
+      "sha256": "D3FE3DEED3029550C782CEE6DAB74589F5A988FE6768C6BB99106049D90B4727",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_browser_storage_scope.py",
+      "sha256": "AD2D9FC02F2D9439F6D7DEFD1F7CD03E6E6010D89FFD8D979B2E85829FAE1985",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_candidate_window_exact_isolated.py",
+      "sha256": "08FF3176B66EAD0119A7C28B325F2DAC5A46BF83A98718D92571FB66D98612C2",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_candidates_api.py",
+      "sha256": "1ACE42134D4EC3EC7DDE1769C33BFEF46FFB6A21D224F39532AF9B3530B47AAC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_chapter_impact_gate.py",
+      "sha256": "64DDF865FD536BA7BF4BA64E06F651BDDAA03F18C1D0C57BF9632C679482976B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_contract_boundaries.py",
+      "sha256": "4A0E60412AE3A70DBE2C84772C905AD95B96A9E614C41BD66DC996F0C7252CE8",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_gate.py",
+      "sha256": "3EBCDB5AF071462D3D1107AD8F9D1455C880161CAB74DDE41C694A2E0097E078",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_delivery.py",
+      "sha256": "8B0F4038E7887908E9724996B4DF547B4C5A8D3D063EBCF1EE1252AC79B3D84B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_lookup.py",
+      "sha256": "2CE78E22EB5183EBEFF4267AFBB1C52135EAB265D6F8531A3E37E072ADADA23F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_pair_budget.py",
+      "sha256": "1BAB52B6DCDB490869A3A5DE94D95A81F6FDAA4676D86DE5AF4DA596DEADF401",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_remaining.py",
+      "sha256": "112E493100FBC4DD722815C11AB65AA38EF98596FC0325CBB8C9AEBB978348C4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_history_security.py",
+      "sha256": "07255DA1337FDFFB2DD93C2021B1E635DD86DE85703967A7B5241EDA552E3789",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_current_states.py",
+      "sha256": "3E154BE842E2EBC69439256C413D16747CF2B1E016CFFCF9E515332B6C6AADC9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_g03_scope.py",
+      "sha256": "3A1ABCE840FB9170E8D86D7BCEE60A45BCFC27B53B171C1167C618636F3691B5",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_identity_resolution.py",
+      "sha256": "A9E33038974677B9821136DBEBC34F4A6AE5D5FB6748570FA430EE2ABB8DB55C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_object_assertions.py",
+      "sha256": "0A62D63AD34A8AD876E1D8316268A6394066C959CAE75C2E0FAE0845F6E42894",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_object_owner_bindings.py",
+      "sha256": "3B6ECCBC6E324EB11C6B16ABAAB4BBCC4D9D631E93006BD4528CC4CF436C086C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_object_owner_local_clause.py",
+      "sha256": "7A55F3E929620EE0C7F9CA5733954467AEACCB454E96E5C13F388056DDB64F85",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_pipeline.py",
+      "sha256": "9F87F8F56D5BD53761E39AAAF11CB4555C9E9BA88647D6C8DDCF0F0B3024350F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_recovered_authority.py",
+      "sha256": "5375A793D8A920D9B6B8E4123BE55335633A36CE9ECD80D2E5532C0EE9C81F0A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_review.py",
+      "sha256": "5C146E1F3ACE7BF9EE45B9B2A78E8EAD1DBB357F4CECF59C7427B2C48CB553AC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_review_public.py",
+      "sha256": "51B73BC0DB280A72C2C5CBF1DB32E1DCBE50AB7BDE404A487D5B5330398687B2",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_completeness_review_remaining.py",
+      "sha256": "F21E0D90F7E34C3A4E4AC8DF25E4DC8FFA23187C3CE167E0985C395C2446FEBC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_concurrent_snapshot_boundaries.py",
+      "sha256": "6AB933F98BB14712DE152C15D6505B23E3921AEA1000C9A8FFFF36C429F109DA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_confirmed_manuscript.py",
+      "sha256": "3A9D9E022DB60D87598032AFF7664FE2C6079B3815F2C1752A255C5F930E1737",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_consistency_audit.py",
+      "sha256": "8034FD187C0F88A72D3474EE547AC975A996FD359DE8B88F1CF43E3566361E05",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_content_api.py",
+      "sha256": "669C27DEEADF871E4AC07D82E6A566BBAAED6B2F1697D27ED6ECE9887C494AD3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_content_context_policy.py",
+      "sha256": "F6963A7BB9C8CF14DC9FAFD6A6FB41D72FB6BA25B9781FEBE4D2B658A14C49FD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_content_prompts.py",
+      "sha256": "A883C1126C9FE866686F03781C0BA3A4581C1B51512562AB450EA713ECA48F71",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_content_stream.py",
+      "sha256": "504FAAB7B7B2E922F590594B44C56F0D19BBCF71353E2440AEDF9C975C9192A0",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_context_assembly.py",
+      "sha256": "72D87430F93A0532FE2F228D468DC080C7CA780AAA17A893514B8E6BBB5F8750",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_context_character_cards.py",
+      "sha256": "3519B4959C13E497455909C21FDD59739A672A0377616021F835A2ECCB8CD918",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_context_pack.py",
+      "sha256": "0A22F51DF8120F74E12F0ED2ED7304B5C9CDA0DACC07C431EAB934C6AB68A6FD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_context_policy.py",
+      "sha256": "199A701E6994329E44F29E9AC648A5F42B9ECDCF25A55C5822ED28A252AACBBC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_continuation_default.py",
+      "sha256": "4C06BA8A53956A44B5C307A5C02D6910DE05D7222C188A83B42CF8347DDC9EB3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_continuation_dispatch.py",
+      "sha256": "1C78336E6B54F3E2B64F8ED6B60CA01E889A449C2940C6FBAB3A13080FB1998F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_continuation_matrix_entry.py",
+      "sha256": "77443B8FC8E11CD2C6EA4CBD827F022AD4CA43AD51DF207C5B9A87451E12B67A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_continuation_route_selection.py",
+      "sha256": "0D1A40E06953CF10A535CB7E0F586EDA2C8DCED622070EE4D4BBF2DEAF5C3AC4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_continuation_scope_http.py",
+      "sha256": "F3E991E653DAD381E3D6D701B596D8FC9DEAEAAA020541E0440437096A1ABD6A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_continuation_selection.py",
+      "sha256": "4074177050EB5CC59DF5FF101C45292BE1B0C02767371FD276140F019F9DCF19",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_continuation_state.py",
+      "sha256": "9359355B877BDC868026641D3872E9E085A106BD8490821FDDF2AD5C8A9D19DF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_continuation_windows.py",
+      "sha256": "3E4842D968C859EC0E5C89858B20F99BE00B2503288BF407B4F0C8FE374555DA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_db.py",
+      "sha256": "788CFD683780A5EE53E67F4AA0274D9D283CCE8C4EDD7F36D9044AE3E25D10B2",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_direction_audit.py",
+      "sha256": "E89EDAF7BDDC7B71EF3B830310CB408FF4E7CD3A421C7AE97F02CD28D97C9A15",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_direction_patch_api.py",
+      "sha256": "E0CCBD6FF2FCA7872F35193088C0EF060D1DA596B1D3BDA6565F351E91AFC617",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_exact_review_cache.py",
+      "sha256": "08100CBAC18B2D6F4B70AE139C7626B4AFDCEE0A15A0CFF4EB934FCBAD9004E6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_export_api.py",
+      "sha256": "FBA80F62FD84B5649557EDEBB8E568D5B39E53409DA48FD3BA7DF35290C68991",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_generation.py",
+      "sha256": "6FCA92D4303EC1D542AD7F70B46C5A6DF47031FBC98CFF7455D9E906AAE56045",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_handoff.py",
+      "sha256": "35273A819ECF4119C7427DB15D22A2EB65C6D08D0B22539A56F00B823D3AEFBC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_health.py",
+      "sha256": "F1976F39437C81954669E030E5B31C128AF739DE941C60B222B34D22035A8523",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_hybrid_retrieval_eval.py",
+      "sha256": "2801D3FBBAEA2D03982B1B6D3BF85215A874F6051BD3C943881904EAAA66C897",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_hybrid_retrieval_hard.py",
+      "sha256": "0A55A9B4053927013262531609D98D649FA7F4589D946DFB999A95DAB29525A5",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_incapacitated_conflict.py",
+      "sha256": "C7D962B7575F30CDBBB143E20BE4AE77C19CAD9962955FF766C4410D45D98D85",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_independent_completeness_edges.py",
+      "sha256": "52DC6198F3617B8B3B20C456C6525E5BB6A76F44D9A05E9920D66693F191902A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_independent_ledger_snapshot.py",
+      "sha256": "1B23AC735CB29D09A820ACE7E757F8F92BC360D9D768172B334639D07FC71EEB",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_independent_named_identity.py",
+      "sha256": "160FECD4E78139B9C95FD391F92E2DCA5E175351AF172785CA67C71CB9161FCA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_inspirations.py",
+      "sha256": "D7C9C6D6FA629287C04E8BF2C52D18E1025DE6417EF590397666E87A98C443A6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_ledger_api.py",
+      "sha256": "26A77C48EBC5D8E8E0EC672CE0B7736E526E60664DCCE93C24CD61116A851BFE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_ledger_patch.py",
+      "sha256": "A1A183394832B2330277187278B62E02C82E33614C2E8759F3661D7358F9BD1A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_ledger_raw_determinism.py",
+      "sha256": "C1A99D76E9C0D7A39D5B8C88F3F9EFC9FF20E4D130823001BA3363F5AD37413D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_ledger_service.py",
+      "sha256": "ECBC1C99CBA364771267151D66982175CADBB768CA9B67F219D4E700C41D8812",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_ledger_sync.py",
+      "sha256": "AB5A8070BF57E6FB3ADA35D3959DBD136EFEFD64031CC7317A7FA1422D309FAA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_ledger_sync_hardening.py",
+      "sha256": "1A9BDDA90A25E34EFBDAC85E1A5A62AC74606F7DAAD6FDD4DED611BD591CBF77",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_length_target.py",
+      "sha256": "D4483D0120E3BD797411DABB12C8D6B1E415E40C6AD89906DCF868F01B2DE2FF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_lexical_baseline.py",
+      "sha256": "3855B4DE3EEE4624C029F51351FFB353E86ABD0D05F066DFB260AB43349348FC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_lint_rules.py",
+      "sha256": "CD3E2D1E96D5DB79E303879359FE77E95C7376BBCFCAB6517EE715D6C491D6DB",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_literary_review.py",
+      "sha256": "C5623017F1A4C47708C57FA051F4645B8F208D7E9CB18C52D05F5290121CF52E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_llm.py",
+      "sha256": "B146ED6098DBA5ED4D287158CFB794CAF224D7A994EBDB42FDFDB34A419690DD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_local_diagnose.py",
+      "sha256": "ECF7B237673ACE3667A226777DCA13DAF4ABF63AD94DC164E66D9C6F2D5ABD34",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_local_edit.py",
+      "sha256": "B0308C9DE3E781A104BFC647D87645D2AFF12FF72E35AEE1C4A1FB8909D61E89",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_long_polish.py",
+      "sha256": "83326475735FE74045B9AD97E619EF882CFB2BB7EC0A63769E46EE4EA067DD59",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_metrics_endpoint.py",
+      "sha256": "CF14FD5DB528B2E9C1E9A3412CA1A5363573CF83D548223EF7A36CF356159CFA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_migrations.py",
+      "sha256": "63F472C209E25544D5D632A03441DB39A4F961B3304CDDE299D7EB354EF404A2",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_model_policy.py",
+      "sha256": "A2909279726A490D3B2E13D46DF3438A3BE16FC57BAB8DF83B071324D6D43E59",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_node_read_hash.py",
+      "sha256": "995F795F3B366E662F425AA7B7E547C2EAA113FD1FFAD4BB4F066E25050317CA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_node_revision_restore.py",
+      "sha256": "3B6DCEBA7D4593B6D1658986C85EA45AF2756557FE75065D493DCD79A26F1286",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_node_save_version.py",
+      "sha256": "61EAB9603FFE3AE2F02EB060EFDDD5A646B1C63E5EA7A574AD3CD016448AC121",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_observability.py",
+      "sha256": "6C7FBCBC8AE30DFE3AB8BC91487D74B2EC3F1C4152528894F99F563C5AD30CA8",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_opening_api.py",
+      "sha256": "C16537A1CF319E09B1874C3D4E083A9D9A64CDC40B96E3A278EB38ABE4DA676F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_outline_api.py",
+      "sha256": "B7FF9F92A387CEAE7256C343369C0EB2AED65509DA7DD2704789EAD439F91B8F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_project_adoption_guard.py",
+      "sha256": "1268AE3B6577298C8CC6E8585DC7E4E184FB67ABF1330AE12F75F8F9A1D02EC8",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_project_archive.py",
+      "sha256": "4B09771513114919B684F4B263C831093D7F66DE9B0666E25D2ED9BF413E7449",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_project_status_tags.py",
+      "sha256": "BE326E3FF863C3EFA9D8D31C166823B7C71D126AA7E92382E68A818235CEB21C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_projects_api.py",
+      "sha256": "0A4FFCF8F8558754539827428C3B81E721E2FCB07ECD46511594099A41E51834",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_prompt_assembler.py",
+      "sha256": "0539C610E1A3754D60EF371FE83948228A0F9A1E7AB6985A1057CACB620B5AE4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_quality_gate.py",
+      "sha256": "DB8078499D228AF7C1B5C8500B4C8F43E2F2281EE976A73592E2CC0C4886F23C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_r2_independent_cross_identity_object.py",
+      "sha256": "DF49BB5FBAFC51A7922BCF25193976B3DC2710F856A36708915EC177CA68B616",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_r2_independent_cross_owner_return.py",
+      "sha256": "C230C2DA2657230E0A92622913A08F66CBEDF0D43FA546A80C9640BDA7FA224A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_remediation_cross_ledger.py",
+      "sha256": "28870F35C508D59D08A88FD0CCC0537C3793EE04D53F558A1902BCB50163E0B3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_remediation_ledger_state.py",
+      "sha256": "4782BC5FA920AC70753F5DB1270527FDEB975679CA50362C550C95B178597870",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_remediation_review_overlay.py",
+      "sha256": "CB69621FD18F8D5F747A406A223D6465ABC25BF3A117882FD933B758B496376E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_remediation_save_sync.py",
+      "sha256": "6DC8504A60C05244511D236643D3015D3C9FE5BFBA7D8918286AB4E688706504",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_remediation_selection.py",
+      "sha256": "24A57D299C2D1A09F742D4938567F39DB3A404CBB93F798785FE81C43FAF2991",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_remediation_selection_cross_review.py",
+      "sha256": "E63D481A5E4DB490554DE4394D2852EFC7CB000683828C0640B57754BF9F7E63",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_remediation_visibility.py",
+      "sha256": "D5AEB6F9F3F2E80C5E9AA83D022C142AB2D42FCF9EAD0732358A916A6A3B159A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_required_multiple_scope.py",
+      "sha256": "D62B740C2C75182E31E5E7AC815DDDC1D9D606617965E4A0D0C326ACE1C7832F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_required_reveal_veto.py",
+      "sha256": "73E5E4BA75597EB7BF9382C37F6B4D15B5B2DC402AC43363798E96E2CC79765E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_required_span_terminal.py",
+      "sha256": "1D0D4B07E8FE415A2994F1BCA37A064A427D97752671E3F21DAFA7D2E8EDE13C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_retrieval_service.py",
+      "sha256": "206D6A566B359053FB2AEBA4EFF3734C69109AE43C7D5E67BFAB31BC507D2597",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_round2_ledger.py",
+      "sha256": "33536177C0523403EED08B2DECBDC2448632E8FD29D043C1C3BD69B8E1B822E8",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_round2_materials.py",
+      "sha256": "54241A40BD88716904E86747B13F298A3CE68EEAB83BDE7B699947EC4D551B5A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_round2_save.py",
+      "sha256": "13659183FDCFFCDD7F23EF50ED5F9509A8F7536D92F01932172A1FE739FB21B0",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_round2_visibility.py",
+      "sha256": "E6FFD80A6D9E020057FCB2330C31740D334FD817EE4F17F5C88054878FD061FE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_sanitize_content.py",
+      "sha256": "BA774DBED55699020B0355B688E2370152D7C0989E72F54E48370F0BFC66518E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_search_perf.py",
+      "sha256": "FD6B8A53A52CDE40C313095A9BFF19FEBB2D030855ED36E6ABE23899841EFAB9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_semantic_audit.py",
+      "sha256": "B283AD8604A414DEF577E00CC4310757C45CBEDAD034573992230CD399BC9BDA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_semantic_earlier_text.py",
+      "sha256": "2388D29EDF79DA622F272EE1CEAD947065141E7A6AC49ABD4CAA0C4258674888",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_service_limits.py",
+      "sha256": "F93263F7D52EA1BAD706E45308C784427CE932AC7826A6A0CD898B62603E805B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_setting_derive.py",
+      "sha256": "1268866D0617B200C5746913BC318619300F436A858ABDA0E8F0EBF29E1E29DB",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_setting_preview.py",
+      "sha256": "EFD4B21F41E0DBEC81E21F2FD9B444EF0FCDC2A78FEA4D1614B41DF56ECA5F80",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_settings_api.py",
+      "sha256": "6974347794506B67E9A15D74A7842EB7F06F412419E7F88EF4BB06F5003C604C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_shot_check.py",
+      "sha256": "2D551E3BE0828304F0601824AC2F6B5ADF66C17430F4B1F88307281C7B2ECA1C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_shot_context.py",
+      "sha256": "E01A6480054A71204E17D8EDC3B285FF88D190115AC0AF41170896B144B67F85",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_shot_plan_job.py",
+      "sha256": "78842F14FF43643219B612A8F981E42CE5024C16AD623BBD43479A74BF6231B0",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_shots_api.py",
+      "sha256": "4461122BBF29C6D89C1E3589FC5609743F2784F3225526EDBC299F1952086EA3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_snapshot_refit_send_boundary.py",
+      "sha256": "E163B2E981359EB6AE9FB7C55654CE58261CE60129A4BA40250E985AA14F25EB",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_snapshot_retention.py",
+      "sha256": "3DB21BFEE0DFEA4B4EF60F1088665FC131A8EAD2DC8725B615AC23DC45FB59A6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_start_entry.py",
+      "sha256": "3AF602371C72E6F3D7FA5482B8D91041E0A54C7FB1CC8D8FAA431656D9A644AC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_story_bible.py",
+      "sha256": "DDE2036F60AFCCA2D6559856C559F3340E7323EAC26E554957A340996A810211",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_storyline.py",
+      "sha256": "4D5FA363353305CE16FE30AFA987553E87F46E05B94AADA88466BCB600DA0EF6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_style_contract.py",
+      "sha256": "3A4D5A53D641F916B1D34C53C39B3EF8C6F667E6946FD2173E12D5A662EAEB5C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_summaries.py",
+      "sha256": "3780FBFA0228AD6B5641B5224F038C309ACAB0E09300BDCC98F6F76821CFF749",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_summary_refresh.py",
+      "sha256": "6FB2025A8A1BD3169BDB3A39D2DA18880BE69CF8F5FB602E36C270822D997996",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_text_import.py",
+      "sha256": "EEF54E4A43973595C9B530CA6B3D0296FA2562EED8B0F9490EE906B5DF79D9E9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_text_import_ledger.py",
+      "sha256": "317FC72452191B47E4E0ED61FB2B32E67E5BB1D01683D6CC26EC8166E197DCA3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_text_search.py",
+      "sha256": "3049AEC297E7B52A9D47ABC56065F587C54478CC2776E974EED9526E44EAD50D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_tree_api.py",
+      "sha256": "28DB5A572E3422479CD2C660E6A4585ACE83C5FBEBB3B16279E9C1AC2BA410BA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/tests/test_v04_atomic_replay.py",
+      "sha256": "A6BFA842DA8F87F3D7986011E6CA8E7B1096BEC4331DD6711A24147AE82F4037",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "backend/uv.lock",
+      "sha256": "8474AD5F5D0AA0DEB667A1345E31F3388D6D88D43D5F5FE1178D1EDE26DEE3FC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "docs/续写上下文/验收样本.json",
+      "sha256": "D5C905E498B775D9E20431B69D1F3C21217E8076DA714736413E5D7AE9C4A182",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "docs/续写完整性检查/实施方案.md",
+      "sha256": "876B9D814ABF680E3D99FE3D11CB843B24467196339684B1376A666B0D389806",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "docs/续写完整性检查/验收矩阵.md",
+      "sha256": "06BB7552CEDFCBF8B343E78600B0E7CC76774C2D8C345F43F7DA15E1B5D50107",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "e2e/README.md",
+      "sha256": "C1E58871239266F26317A58CDF3101BEBEDFA8D0ED5AD94EA7F214949339992A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/lib/harness.cjs",
+      "sha256": "418415FF2A75E7B778BE4409CC63C076D5E0C615065243DAF62D9B8819073AEE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/lib/source-probe/sitecustomize.py",
+      "sha256": "7A684B1B3C41D866E5E819C01ACF373441C6184913CC0522144B4CA7B3D7DDB2",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/package.json",
+      "sha256": "304D0744B8BE966982AC534B727F609FAB643BEF5126A612B57843CDFA887D30",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/perf-vitals.cjs",
+      "sha256": "BC01F40F4C1ED45594228F8A016BB38CC51B15496E46F5C6E509CC9C3CA16560",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/run-all.cjs",
+      "sha256": "0BB6B07E4CD5843875AA0F9C80FE5B47A495B76B1201F058F78C690F831D9FFC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/accounts.cjs",
+      "sha256": "3EBC8074995E8EE027784BC30A3B87A17357B8B1B6803E6F2E817F8CE1E89FF5",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/agent-handoff.cjs",
+      "sha256": "74B3B32B64DCE928E78E63D42538A373EC48FB3188AEC32C197E423CF3D86C6C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/attachment-cleanup.cjs",
+      "sha256": "62C29C77BAE6FF118604D11D4FBEC92F5B8B87EDDA14270FD35F4DA38ED03DB9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/author-journey.cjs",
+      "sha256": "7BDC2E03AE58C6E1EE4C16B56870305214CB0E9F63BB3E69C95F07CFB78B48CC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/backup-restore.cjs",
+      "sha256": "33522D2ACCB447337C0BD7F6B1D096511FC1D71DB25F9EB84C81C643615D5E7C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/beats.cjs",
+      "sha256": "052D9229CED1FF6E4811A2F8FF0F59AA1F835356343688FBF5BA9BF5A3ED451B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/chapter-impact.cjs",
+      "sha256": "64C7B1282201D850BEC59D357795E68894796711C339FB2982D6E4A80C4EBC88",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/completeness-draft-lifecycle.cjs",
+      "sha256": "BCEE64686355B03A822CBD2CCC6D5C66E05604658C734E46F1549B895E651B32",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/completeness-review-scope.cjs",
+      "sha256": "112FB39BBAF09DCDD6349A62683D4D7F452A3AC513191B82F7573C5F3CA8DF93",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/completeness-source-notes.cjs",
+      "sha256": "3369010ABA01C509AC95F931B5B5448FCC5434535B836F36B35F8DBD08B12BD2",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/completeness-style-rewrite.cjs",
+      "sha256": "BDC8C0EDACE26014D5266FD21C3587FA99472314B2A2A6C0A73175A7BF614D14",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/content-policy-preview.cjs",
+      "sha256": "8826B1FDA7608E3AB79AA4F1AE17146CA244104AC37B0B7318EEBAAB431370FD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/context-policy.cjs",
+      "sha256": "89BDB45C572DE5C222BCDF7BB7888C21722C79B801B9DF73F4B89D39F9EEAE46",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/continuation-materials.cjs",
+      "sha256": "3BF1F65FE96B647A42F24C5386728D6B0DFFB929F3C2779896BD03B35CBF102A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/continuation-source-kinds.cjs",
+      "sha256": "91B66F7323B19F4C2B898FC052A48E722CED928E746F3326B96A8532DC15A5AC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/diagnose.cjs",
+      "sha256": "F63570FF2C59ED9E757966F8D1C65CAF0A4914B025BF41C9E3AED3FE9EA624B2",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/draft-account-isolation.cjs",
+      "sha256": "55AEEB3FF5AFC78470DF6DA8AA78B2C70082EC6265DDB7B6752B26F36C3ED7D6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/draft-recovery.cjs",
+      "sha256": "526A70684AEE2988F03358E965C3DC3B77A167836310ADE9F83DD1EFF56B11A6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/focus-mode.cjs",
+      "sha256": "C7648D6D9709E78FE5593233513A1F89362200F0121BEC1B51A03D70C3AA53E6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/inspirations.cjs",
+      "sha256": "6572BC5788F3B6885125EEBB319FA397EF3DF752BE38163CCC61A8D136B889CB",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/interrupted-writing.cjs",
+      "sha256": "5E41FB53FBAE0D9F3E4C18DED67BFD45F30B06D6743F193689078338FCB95C4D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/ledger-pending-review.cjs",
+      "sha256": "AEAA772C412A8E54EDC0C9D65342AB8882C9C4D290F6D95B7420AC94D5E80D72",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/local-edit.cjs",
+      "sha256": "83681B97C76C748F94180A53D92D62D6B6E134681E3FACF824962EA8859BD674",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/narration-adoption.cjs",
+      "sha256": "94E2413352881CA1DAB7AB96BECD6B683A6562106C8A3BE760D608C7715CFDC1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/node-proposals.cjs",
+      "sha256": "B6746A0407BD2EACAB13735361A65A215F5C6C6483B8119FC4A492CEB174557B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/one-shot-reference.cjs",
+      "sha256": "24CAB444D737F523A7A47B1D13954D15B3A0DE3A009412336C4F3086BE8AE29A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/outline-template.cjs",
+      "sha256": "370B0861202297A529D9FFD8D36FE5BD047161ADCCB03BDDB67E2EA9F11D0F31",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/outline.cjs",
+      "sha256": "80ED90FE6C9709CB6B3F6A7088EDD85C8DA849E2BA5D82C24023348E06BA9FEB",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/probes/completeness-scope/sitecustomize.py",
+      "sha256": "2999D7B61648AC9C5BFDBF4A11E6A73A278302037CD679BA95B19B5FD2950B0F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/project-library.cjs",
+      "sha256": "F05C25C04AF1AB5FCEDA9AAD2007E173524AEEAB2DC9A4190A554CF284D3CAFA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/quick-writing.cjs",
+      "sha256": "D399C26A58BEA6D73BFCF2AA866FC96D7091C2371EE184E83B0D927CC523F13F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/reading-layout.cjs",
+      "sha256": "674A7AF30D0FE38B9F7CBAF3A07C3BD93A93BB4953CD52D3768A538BCC776FCC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/search-replace.cjs",
+      "sha256": "A0F4DFB129155621C183F5DE2AF525CBC2FECDB16CEF7A80955EDF80A8B2E61A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/snippet-reference.cjs",
+      "sha256": "47584217A68579D80E2D3B4F4CF7F56D042D86BA7033520E5F8EF02CF01F1152",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/start-entry.cjs",
+      "sha256": "F488D49F1E2B8590AB73E8C37EBF907637FDC33E4E6FCB1316AC57BAFA0FC119",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/story-adoption.cjs",
+      "sha256": "507285F0AD53E74E4F21E664233174684540EA8D1E83756AE06F67727FDBD867",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/storyline.cjs",
+      "sha256": "F17BB8A1DA5EAC4419B013A6182707C10B53BB88696B50D100328E0293468085",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/summary.cjs",
+      "sha256": "0265670DCF044002C627B1FA9C168EC23F9D50374D246D77ECF42376BAABFE45",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/text-import.cjs",
+      "sha256": "72D063B49A8450F9998C7A6CF0935FD09CF96D3BB9305551FE847B10140C87B1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "e2e/specs/visual-adoption.cjs",
+      "sha256": "13060E34096BCEEE3EE7ADDFE7EC5D4EE96A7991EAA3369BC5FEB45DA2C1C85A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": true
+    },
+    {
+      "path": "frontend/.oxlintrc.json",
+      "sha256": "B4D344818A1E1BF43997E4744A9153C8EEF770C98B58229CD86363DABB85DED4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/index.html",
+      "sha256": "8E812987F2EB67C51219846955AFCDA797D1D1413959329704716C22F6B23120",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/openapi.json",
+      "sha256": "80773685F6D9909A78261FB18E5BB6CF26F92CDF0583AC340AEE1C33E01A1C6C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/package.json",
+      "sha256": "DBA67B79BD6171A549C9EC71229241C89C1B99E2DBACB290ACA6A3B93FEB62BD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/pnpm-lock.yaml",
+      "sha256": "3D2B852B067E29797F1A8E383094800C9D8D658DE654594582CE91A53761ED36",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/public/favicon.svg",
+      "sha256": "EE1445B7378A652938B14370863D8496028870EA997FAEB61DDDC59D72115B53",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "sha256": "B3D61736E56172BC84140D37A4F8A90E002D1754E59A4D971EA585EEE6CD20B8",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/admin.ts",
+      "sha256": "E82C0A0B580F98D6A8FAD190381274C4DF6409FB4450C5088CCEA74292EA563F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/agent.ts",
+      "sha256": "2860343EC5DDB6EAA51317BBA917D97E4F242E028445A0BACE87AF9466B8E332",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/attachments.ts",
+      "sha256": "1F34501F11EA99331D7C74148A3589B6DE630CA0252C20712E6FB4081FCE78C0",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/auth.ts",
+      "sha256": "230B0F88D4743885021482D4B9313F3F490F00D2E268D30F8EAF999230069291",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/author-preferences.ts",
+      "sha256": "BFF7EAEF1D35899A80EA5233ACA80B418E17D801D7EA4F059837702B5DFE2E28",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/backup.ts",
+      "sha256": "E1C2CEB8C3D0A96BA8C62C434116EF7580A67D27A50E21FD6784FC3AE7B7AB74",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/beats.ts",
+      "sha256": "D75FB4F7B653608D669FF6438DC21D01006C5AF3C2034909832D0716F51494A4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/export.ts",
+      "sha256": "E5CDBE1F51B1CD7C4FD49FDAAF4ED66675CBDCA39444D0DFED59B03814956285",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/generation.ts",
+      "sha256": "FDBE2DE42D59E7E6968CDB77EE655EA5DDFC72A32194C03E280D22DB09054E56",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/http.ts",
+      "sha256": "4547046D3BBC2CCDC1444A393F17C16F346207D05F467FA147760A368BA38EF3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/inspirations.ts",
+      "sha256": "B0235DD5E4A18AE4B1100A35401BC327822F0C91868D036D10799FBD85DE68A3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/ledger.ts",
+      "sha256": "1D3E08E3A7A9F56D844B84986AD46F3991350A17D9F07114F6CCCB057F367AB6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/literary-review.ts",
+      "sha256": "CD8B8ABD9FC2990E66D10EC243D658435FE54D5AC1468CF5129AAE73BCB5FACF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/outline.ts",
+      "sha256": "9E7EE78C2A46674B082AF246D5D013E3B0B608314AB74886B28674A28EE4084D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/projects.ts",
+      "sha256": "45D128BA5A8F72A0DD4B9309EC1CB2DBF3F6F740D87ECCF7B03D1F5CE74F1B9C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/schema.d.ts",
+      "sha256": "1BE82ED7D42B60F195D44ABB765D3B589E3FE94B5E6075DB6E6932B7B58C8695",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/search.ts",
+      "sha256": "019C5FCF246A00B434B4B38C916A20A2C133C5771C59D9A7B2ECACEBEAB466A1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/settings.ts",
+      "sha256": "0B86BF54A5CE2A4F0C02B4B3AA65A537220E7797923199B4AEE9980617A7EE86",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/shots.ts",
+      "sha256": "507C8E15E106F818FFF43BCABF166F5523C11EB19F202E0D5FAEA315491AA625",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/storyline.ts",
+      "sha256": "7CFEFB0E730C16140A36CC4C2A7FF256E2150CF70651A1A8AAB59216DD339CCC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/style.ts",
+      "sha256": "E60A271DA5C2072F49BC7362E8D006A35A2E6F983CBE6D53CCAEBCFF4038A9FF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/summaries.ts",
+      "sha256": "F2E8A31FA404A06DC61B4F7A04D313752AA70B5A745C0F3BAADE123914EEEC70",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/text-import.ts",
+      "sha256": "B180E330001509C0E8E7D6018EE87F712DA6E86B07963644B6D82716BC2C1B43",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/tree.ts",
+      "sha256": "790C4F6936D20B419780AB2D21FE4229037964BB771F265A62078F693CDEEEFE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/api/types.ts",
+      "sha256": "96D19E6BADACB729C23C1FE3792E5E94E528059F147B13DCD6322605AF9F4323",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/app/app-shell.tsx",
+      "sha256": "8A2C37C8738A1AB5B7A7CE3395493A7E4471E0DB2BC00A2D966058FE8EFA3B08",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/app/guarded-layout.tsx",
+      "sha256": "5750020AA10421313A5EC0273760C7FAB318F9907CEB78C24B0203FB78732EB9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/app/lazy-pages.tsx",
+      "sha256": "19BE25FF1D567A0BAC72A4FD7EBBD4F25F5BD1BC2F64FE17BF371D954BA1D736",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/app/query-client.ts",
+      "sha256": "E539AD3CB1F289CCDF9BCAC23867FE4B951DEC4D4FA0389E09F564C0D4F212A0",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/app/router.tsx",
+      "sha256": "7C496063250F6297406C4C330EB157A5BB69790B6593D62636CFD5BBB676344A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/app/steps.ts",
+      "sha256": "D100B5017B100450190B8D96C2A5599E5A374344A332046D43647FACCE5B2870",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/agent/agent-handoff-dialog.tsx",
+      "sha256": "46B8F5D1DEF6DCFA8CAB45A5449BD89E1A27413866375E7DB7CE0E784F7AB20A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/agent/agent-panel.tsx",
+      "sha256": "A2B573835FF9D4E1F9F687437113ED592869D945CCA2C49483D26482265BCA94",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/agent/context-snapshot-panel.tsx",
+      "sha256": "03F2A9FCB476D239278F8D36319DB811B252F6B703790851098783755301480F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/agent/conversation-history.tsx",
+      "sha256": "111439415F6C87CD0B236B719003CF02822BB916CCB916135A34A7648961BFA7",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/agent/proposal-card.tsx",
+      "sha256": "6AA8C05CE551E61D3D6AB68391EF926A40A4DABC1DCA52C74721E9F7A3D2C611",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/agent/run-timeline.tsx",
+      "sha256": "C8519A5A3ADCC740496FD04E76082B520AC521551E9693F9191B10F26299FFC6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/agent/snapshot-diff-panel.tsx",
+      "sha256": "153DD880F871DEDE8BD3B671C6FAC1EB2160EA3EB6C8A461C55CB2565B1D1B9C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/auth/user-menu.tsx",
+      "sha256": "BEC541949B26A94F8B59B2393FB005869AEFF9C63DF010D300E42FB3BE9D085D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/common/text-diff-view.tsx",
+      "sha256": "491E3BF536F41DF8A25405AA69B7291060D323C385FD2A601C01A006AB5FE9D1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/export/backup-card.tsx",
+      "sha256": "906FCD52F8F3C3359264A114DD4D38D510DD9C03501F034FE84D6B8B5E65094E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/export/text-import-card.tsx",
+      "sha256": "3C94B253EED9C5BFD5896140FF46D1587D20BD0E6C77CAD3076287CE07B16DEC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/ai-content-preview-dialog.tsx",
+      "sha256": "31D22EC9CCD68608B1492F40E22B6EBF546E1198310362F05BC5553FD61C1AA0",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/author-preference-dialog.tsx",
+      "sha256": "979F60AAC0CA3DCA0E2A03DC27BB26438081BD163433990CCF66F20FBC42DDBF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/constraint-chips.tsx",
+      "sha256": "280E5D7895550E7D3BF7BA917C81890BAB64F814DD73D83CA9F5BC9688EE16A2",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/content-conflict-panel.tsx",
+      "sha256": "15D1005F42F5248396717EADDAFA83F4D3F3613AE4A6F77A9059F78BEE0EAFB9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/content-direction-fields.tsx",
+      "sha256": "E9E29E00936C7206467E3790901A35CC90EC64D6F333088A1355A71058066019",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/context-manifest-list.tsx",
+      "sha256": "689DA40DC3A23E49C1E0392411356944C873CA4AE877D1EE73C9A7A0C67631D7",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/generation-brief-dialog.tsx",
+      "sha256": "2E33E85C680FEF6C8AD9FEB9681B8B4C5FA99928E582A6EEE5ED7EB869B9C83B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/generation-settings-dialog.tsx",
+      "sha256": "3E848C4A2BA1A9D83FB449F5E52D64F5ED22A515756300AAE13EBFD79EEE1771",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/generation-usage-dialog.tsx",
+      "sha256": "9336AA54D7059CF7F86BF49A7BC9FADA8FBD692C089ED8B28B5C7F5C0C77F458",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/patch-not-applied-dialog.tsx",
+      "sha256": "78B847549DA155194D25E0F68E69450DC6349AFB4D2D1FFFB1D39220BA420B47",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/reference-picker.tsx",
+      "sha256": "90987ED23922F5DA55D525B3C178965BB8C093433C6A5DCCB806CBA9AC029F68",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/semantic-audit-panel.test.ts",
+      "sha256": "D100FC5DE6EAD7C417C2BC5B739EB517DBB0F827DC8E89DF33422F133E796755",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/generation/semantic-audit-panel.tsx",
+      "sha256": "D74C9DAC160445750C531954AB0E9F60ADC58178EBA5A7AF6FB80A22DFC4B04F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/help/help-button.tsx",
+      "sha256": "FD35A3F2A68900BDBB7E2F8D7AA40D52776BDB23238A57969A5CC3D7CAB46E7C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/help/help-dialog.tsx",
+      "sha256": "1B97D48735A5A106E3E7D4B66ED4F007CF27E9B7C6440A5F64C156C39D97D019",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/manuscript/impact-review.tsx",
+      "sha256": "EBC9438A735E258FF288E6512386479BF365D6A7A72BA288A42C88BADBFF73BF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/manuscript/literary-review-dialog.tsx",
+      "sha256": "AA5FBAEBFAF9A03F7B82E203749D929F6814FC5E9C51CA54D4EB10E04C76541F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/manuscript/reference-panel.tsx",
+      "sha256": "49B4C18BAC34B8E57B0ACEDA06377068665BF337B58678711880D8DB93D24B61",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/outline/outline-preview-dialog.tsx",
+      "sha256": "7C7E717F7F9DA8BCF0120DACD65CAD7F1AECF1FE186FEDCC273F189C569DEC3F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/outline/outline-template-dialog.tsx",
+      "sha256": "AE3552F05541BA3FA94038A4D57CA4583B3B8C7D8B249ED71307AC7B9753CD89",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/project-cover.tsx",
+      "sha256": "A0AE016F71A3AAA24A1EDE831F6C70200CA8D7DB2893B5CD29FCAFF1D65BD20E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/settings/import-candidates-dialog.tsx",
+      "sha256": "69D671281C9C8D45760F93B0D0FB1B04FA911C37058592BA8FEB9703C1333172",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/settings/orphan-attachments-dialog.tsx",
+      "sha256": "11242834EF0D1628F607C14F99045C55E88AC5FA1AC6F4DDF49CD177E620639E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/setup/generation-preview-dialog.tsx",
+      "sha256": "18AEA29A9EA3C07058E01A0CC7C179E841D753D276292DEEBAF870235F6AB181",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/setup/inspiration-garden.tsx",
+      "sha256": "F0FFBAC6DDDFDCD67A429520B18D082F4A87EAE7C851220D56E723F90B491DC8",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/setup/inspiration-guide-dialog.tsx",
+      "sha256": "4952343239BDD5639793CCAC21B63C9E31DB19E6EF9A09328D36DD8C21C06456",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/setup/preset-chips.tsx",
+      "sha256": "FB57623F0A0D8349253106126B9F7E74EF4A8D9A53DBEEC78307E42C77AEFA4D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/setup/start-guide.tsx",
+      "sha256": "DC2E6999B51C2C4E1C52665B9EBD2C7F6225CE91D7B2D11B002516932FFAD747",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/setup/story-bible-conflict-dialog.tsx",
+      "sha256": "0D9E58860AAFA339E986700A93A3A2E8DFBCB91DDB407108922A62F6AEFF358B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/setup/style-match-dialog.tsx",
+      "sha256": "1315D83CD5CD888EF59CD6B6AD4C3BC74FFFFA39570D84970F98804363D2AEF4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/setup/style-profile-card.tsx",
+      "sha256": "8D681177EC00DFB8569202AA73AA7836881F08ABEC547C609EFA62E7593F7824",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/setup/title-from-idea.test.ts",
+      "sha256": "93269F9F7A01F8FDB47FA108C3A6611E3B230F18F408F112C3D17D73631B9A80",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/setup/title-from-idea.ts",
+      "sha256": "B5C4CA9D41FA71EB36318DEE4D4C1ACEC2488AB50D9AD3FEDF8DD36CC7394231",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/shots/prompt-bindings-panel.tsx",
+      "sha256": "6FB4732451F06B92318359E3B2BDF61F2E5BAFB622BB8B3C3F70EDE2238F9B7B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/shots/prompt-blocks-panel.tsx",
+      "sha256": "4425F30EDFAF11BD86249E463FB6983BF5C913902AA454DAD26874F3C1208FAF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/shots/shot-checks-panel.tsx",
+      "sha256": "B8F7FCC9F34292F75501D40E172EEC2145E3F56C1A86BE3F5FE61F727373FF1A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/shots/shot-lock-bar.tsx",
+      "sha256": "6D6B80C45BFFB042CC3A0B4D290378A26F15AAAACCE9311D97DE2EBEC21BF0BC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/shots/shot-plan-progress.tsx",
+      "sha256": "BA82AEFC5A32D602BA8386BBB0C7E0FCBC5BB76A12909E5DA4B4F9DCCB2F12C3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/shots/shot-slot-select.tsx",
+      "sha256": "F04E2ACB5D0D0F0D78A421D0CB308B4F2C24BB7629131F174A1909D6B745E444",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/shots/visual-style-dialog.tsx",
+      "sha256": "B5983CD502A0746D22EAA4771D103D8BBB458E758C88EC14C39F18A5BC72D80D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/beat-cards.tsx",
+      "sha256": "1FCD73F569174860B1AC444709F413265D9A5D6A6914A0308BEBA10F352049C4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/beat-generate-dialog.tsx",
+      "sha256": "3FCF286FF54C126913BB08B7D12B5023BE9657AA52AF1FAF6E539354C840DB3F",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/candidate-panel.tsx",
+      "sha256": "19F265A68F36FC5832A4DA57FA8EE412996E743FDD1A18CF3501B6B4DC216B04",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/content-audit-panel.test.ts",
+      "sha256": "0370B3D1882190801E0A3A56F57813E646621079B6E4551B9601AEB99A13A7EF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/content-audit-panel.tsx",
+      "sha256": "12FC3F5174EAAD4E8FF57DB9B9DBA3E761D3D4A8729D58DEB9655E8ED7CE9BD6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/draft-recovery.tsx",
+      "sha256": "4E7823E6EF029AD53BD5358E38BB9D074A8C7488D0FE2E282C50B6947A8D717B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/local-edit-dialog.tsx",
+      "sha256": "72FE23735D7B1694427A307EA94CE020EA91AC8C9936231B413D7D3E6ABCE6EC",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/node-detail-panel.tsx",
+      "sha256": "B1E24B93A2B31B2961CBE2BBD5033E9B4E8488A9FCF4D08F2102F866444D39BF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/node-dialogs.tsx",
+      "sha256": "0FFB816C50C0FA00E54C8A655EA2A688029ADF9BBCC27F8B3F1A0E8913080245",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/node-outline-select.tsx",
+      "sha256": "B64354A90226821051313D2A6220E1F3899F970C5C64C013D7BC5C1AB95251B7",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/node-proposals-section.tsx",
+      "sha256": "1A85F36848C25B005D4663823556EE76FE051BCE8D454CAA916E723B7FC71068",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/node-summary-section.tsx",
+      "sha256": "8F34D9B6895266F8B92E37D47CC8D9E497053675415277FD23B4616AAC17858B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/opening-candidates.tsx",
+      "sha256": "F3A38063B5332315F8A74615B5A8EB87298776527D144B44F3EEE8198BEB2161",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/quick-chapter.tsx",
+      "sha256": "D632D284307550311D63894CDFC4C3EFB2199CE9C3A90A0D659F8C0CD07E1346",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/revision-history.tsx",
+      "sha256": "DAD428B8BC171D139861DE34E4E69F624F9944F5C138B7DD4F986BF717A2F696",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/save-conflict.tsx",
+      "sha256": "08BA283FA4E6557515DCE6BC07C0775CE76EA7E24A18A9757E991BEB1EA26668",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/story-node.tsx",
+      "sha256": "0E32C943C1D947BEC4E0A107FDFDEF95AC4BD9F13617255CB5464CB7EC09C2D3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/tree/tree-canvas.tsx",
+      "sha256": "B6DC52B21F770A9D2EAACEE16614E7405BC2FD3115D5B28235FD815C6AF85B0B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/ui/badge.tsx",
+      "sha256": "1E5C2F724B89E7B64DF39181D8E827B970E4AEE2B3BB203E7B4AE7FCD221A1F6",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/ui/button.tsx",
+      "sha256": "B774C7B20E0843EEF9B47ED7CAA3C9D9B632D4A9804A114207B269CF6B1C84F8",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/ui/callout.tsx",
+      "sha256": "08F8452E1F57C0036BC7270B9D87DB78B8C3E5FFD2F8F32A31F2E0F32E2CC0EB",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/ui/card.tsx",
+      "sha256": "C5EF6E88723EE798319E9A08848F33DA4058AA8B6740214054687127E931AD9E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/ui/dialog.tsx",
+      "sha256": "A9830963D48E6802E3C95AEFA2402CFAF8596837106135679E7FEAB216D13D81",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/ui/input.tsx",
+      "sha256": "EA9893D637C314A0045AA7492FB9EBEA069827CF90B4859EE3B1CB6063564D56",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/ui/label.tsx",
+      "sha256": "9179066B7A10AE985BC665BF3296D37159337E916D4A9C25C298292D343CB82D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/ui/page-header.tsx",
+      "sha256": "0217CA0804B40E8D872B1B0979522ABB847DA71D936B1B8389975C19BC70C5CE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/ui/textarea.tsx",
+      "sha256": "DB29DFC7DEA13AD758086546FC4F2A3D3E922E8BD0578B3E71088B0F0BFC707E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/ui/theme-toggle.tsx",
+      "sha256": "267B01B6700E435304A61EC4E4D5DB102879A815387DA7681F955B626CD339F5",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/components/ui/toast.tsx",
+      "sha256": "30E272DF4A14A3F5A41D1C89D51058C6B3C70AF02776ED1FA88C9E0259F396D0",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/index.css",
+      "sha256": "B322A33DF0213D9DB6C3A72FC9F0E34252F53336E24D6F4960DD2C54E01FFA00",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/base-path.ts",
+      "sha256": "0E44E4FC8753280481CC70CEF5904E265B0244701EA3486C21B7A1E4196468A9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/chapter-impact.test.ts",
+      "sha256": "9B1FBF5B187E40351B7248D232EAACF5B716B42DF1070C3FA7BB60C55A35EE0D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/chapter-impact.ts",
+      "sha256": "BB67537D5DA2C503D824230A398E9764F2459930DBC7924142F4B49577FA463A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/context-reasons.ts",
+      "sha256": "4BEBDDEE16E24BB4F73B6D2587A2B65A7CA13B5DEA0A4312FF1AA92A0DD011C1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/draft-review-scope.test.ts",
+      "sha256": "8E95B123D6FF8104923A80454F773AB16F61456F066D9B9C1C6401E119F2D8F7",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/draft-review-scope.ts",
+      "sha256": "526B023D912DC755057E3FE117513827DFE974EEEAAD1F6FF592E41A36999A7B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/draft-storage-scope.test.ts",
+      "sha256": "5347851046A400B60B2AC9C461274973778C5D2F439A103F47ACC659B7961293",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/draft-store.ts",
+      "sha256": "4803B7FE523017BC0FC4C07981362B38A9F2D6CFCBA13D97B9F9ED123D7F9922",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/errors.ts",
+      "sha256": "42B9DDAE9942C185F47B34C6E7C9D4ADAE18A20F8BCC7159484676AE1456263E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/focus-prefs.ts",
+      "sha256": "56E4650D6D3D5D5F726FFFC8D17FD9F3C749578EEE79B3A2724E64848288661D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/generation-settings.tsx",
+      "sha256": "16A5FE0D864AC3FF168F755B3B0727D428515D54F52D87D68F2C5738D1ED8166",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/help-content.ts",
+      "sha256": "21265F95B1A5CC19EC253C9BD75EDBE88A8301DE975B05B9BBD5BBDD827418BA",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/help-context.ts",
+      "sha256": "3E8D4ACCAADD7531A11CF52523BD818BB67518F01381CB753D9376EFF115D534",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/help.tsx",
+      "sha256": "87E60CA35279DC2257210821ECE55670D6D6FE0FB60D8DB3A4319C2CC45C425A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/inspiration-guide.ts",
+      "sha256": "D20800CE76C1A69CC8B3C1ABFE684B3705B59790F9A6F0018E200E2FA14DB8BB",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/ledger-sync.ts",
+      "sha256": "C5BAAF07953F51699142251332BE7EB5897F664C3D246943DDC0FD225D91ECA1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/outline-templates.ts",
+      "sha256": "176CFD718BD527383FD8B439812ECC81776285D6376BAA67556476716716C4C9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/preference-candidates.ts",
+      "sha256": "D65AEC888CD1929C406FFB014F1B8F781941299C6F598015C0BF549F6A47A8FE",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/project-status.ts",
+      "sha256": "6ACE72E5EE35808F9B38C320AB7FA428B3EAC5DB76EFF2D06EF8A088AB842A75",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/require-auth.tsx",
+      "sha256": "49A3BA4C7E098DA4AC8BB1AB734670A7D7A72C2D9D747D7B291E2962FD5B68ED",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/snippet-recommendation.test.ts",
+      "sha256": "7BDF4BD230A0DEF204CCF13A975B897D32ECC697668AB60A2DACB2BB2DB5F3BD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/snippet-recommendation.ts",
+      "sha256": "90CFCCFF50CBC463C1F74D1DEB7547DCE4B7024A93A5F44E3E9D9D3E6412EB8D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/sse-parser.test.ts",
+      "sha256": "7085FD2D91AABFD1000A856D235EFA32D6A37B743D348CB5D6BA7056FB4952D8",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/sse-parser.ts",
+      "sha256": "805C175AB61D957F967ED70886712AFD35578823471E3AAE563AE466B4500099",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/story-bible.ts",
+      "sha256": "01F1847C233A2E5A7DD5B0353A63D5370E7FE3485C50CE3CBC273FE298EB0C82",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/style-presets.ts",
+      "sha256": "70F66913BDCE656A1F060898A37B54C9A47A3C6E135DBBE005E7F57B178D43BD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/style-profile.ts",
+      "sha256": "D5145D2445737492214ABBAD293A8B661BFE96E9B36CDE6BC7EC4D6F377BD17D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/text-diff.test.ts",
+      "sha256": "577A4778229F2D71727943BA027EE8FD3387A79AEBFBBAA58ECA90613DCC57BD",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/text-diff.ts",
+      "sha256": "2F0844CFBC3CD7AA695D733CD4C095793E64C0C6B8A8E29C1A0E2C55D76BDB16",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/tree-graph.ts",
+      "sha256": "8F1E993FBD33980DE969411B5C4BD17C406C0D5071798B46983F8049CE6A2B0D",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/use-chapter-navigation.ts",
+      "sha256": "3CCE57F4845B8A712AAD8E31216C8F3816FBA026DC66BB01182205F7596A5973",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/use-node-draft.tsx",
+      "sha256": "CD16A2BC1FD2879530FE90B7E308AB62D6547755BB602B4F89CC2B1B66FB5EB8",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/utils.ts",
+      "sha256": "DFA18983D8A844A261B0BD30D21B32541270702FBA7DF2CE68BE5A34D5516991",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/word-count.test.ts",
+      "sha256": "D7D77AD51BCF302EFD0DF123C3A71BAC4392DC15C718F0DE6F1B915E1D4F6DC1",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/word-count.ts",
+      "sha256": "F2428E62CA5BAFFE1D862AFDE31D166A4AD5E88DC0CE6EAEC3CC49DA674C79EF",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/work-type.ts",
+      "sha256": "41FB195E8D13BCB50649709A1A28CA916F5FFABEAC0A3B8AFA2708C565FFF953",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/writing-resume.test.ts",
+      "sha256": "56DFC36AD211E4CE1166EAA62C520FEF385DDBC4451E816A133D94D02BDF1FD9",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/lib/writing-resume.ts",
+      "sha256": "751379CD14DD0C14E36C993E5673EAA5BCE0B1897B188F55E82688A9059BFC0A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "sha256": "0F5BE29A8F8ED9CCA136018CB63BB2F217010E60A9A1C0D9E643C8EEC9404E18",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/admin-page.tsx",
+      "sha256": "85399EA2A5107B163C805A0C5D69766208EED0BF4E5F2AE5D1C9914DF4C9DDF7",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/bible-page.tsx",
+      "sha256": "8F4EA19110C5D4FEE92D472393DC743D321E8075CA53B60A59224BBFBDF3654B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/export-page.tsx",
+      "sha256": "89D4E54B1ED3C4A338AACA99D4AC688668DFBD119E28F538B3AFDCA148D8440E",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/ledger-page.tsx",
+      "sha256": "35F75B8655A7366369CFDEF074A9D6F942B2BF708A6E0853E30D7665BB52B815",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/login-page.tsx",
+      "sha256": "582C6505119541ACB22A1E5DE806F305C6DAAB45FC2E16D5DD7C0092972BB17C",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/manuscript-page.tsx",
+      "sha256": "663105C1CD1E6EB170FC9806E0380A83D2A27231768A6CC4D9857EF1217312A4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/not-found-page.tsx",
+      "sha256": "69F89402818669D89323CA76BC255226390C146518D6ABD192505FEE03443744",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/outline-page.tsx",
+      "sha256": "FA84519529924D45FE05DD03314224BC4774AA462AD3146DDDAF774C9934A334",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/project-list-page.tsx",
+      "sha256": "1A7377E2E736EFD0CF9110D316DDC95EE58E1FE73E93B10E3BC3E05800D27915",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/search-page.tsx",
+      "sha256": "0C7B2A7998740A6E6F26167FF397246B2E34F478F272D2E0E8143B4A42325F72",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/setup-page.tsx",
+      "sha256": "A583EAE5BB9C02BFDEEAEA7A564DA286EB68A9E2A4B946FAA91EB08175891C3B",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/shots-page.tsx",
+      "sha256": "F9439E12FE374090167BC94417C5FACE6ABB4849C47442904EF1ECAC8FDE9F13",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/step-placeholder.tsx",
+      "sha256": "36C9D9366E1C74BD4DD4F6204DF229FF344999DC6B53E4C94BC64C66D427E005",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/storyline-page.tsx",
+      "sha256": "C95A3BF1F4B19ED18B0D408ED4D6D2DA645700DDCF3444D588AF2C3C30ED7AA3",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/src/pages/tree-page.tsx",
+      "sha256": "ECB1F5718C42DD9CF13763ACCAB89CBC9C17ACB6206BD757DD7777D06A7B417A",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/tsconfig.app.json",
+      "sha256": "905B210737BC4A86729701BA8C196FE10A2CAE10C519CB6A7BC7928485F632B4",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "sha256": "770B4140BBB581E2DFD9EA9946FFC9C75A1D86BA7D2DB5F77C83E37CBDF9D808",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/tsconfig.node.json",
+      "sha256": "D366CC0827139DB39C61815F22491BBFDA56C654354A42AD7795143D314E45E8",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/vite.config.ts",
+      "sha256": "CA3164ECA48B8404E33F7FED8A265A5E97AFC5768278112A5ADE785866D86E38",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    },
+    {
+      "path": "frontend/vitest.config.ts",
+      "sha256": "31613D7B9C019679F15CF3397CEA2389CFBCA02FA1329919CBA1BBB1416BB2E5",
+      "formal": true,
+      "independent": true,
+      "metric_if_present": false
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{"ts":"2026-12-29T12:05:30Z","event":"request","request_id":"17d998cc8c8d4792","method":"POST","path":"/api/v1/nodes/65e4edfc-8d71-4add-9623-e8fff197ebda/content:generate","status":200,"duration_ms":150,"project_id":null,"user":null}
+F
+================================== FAILURES ===================================
+__ test_same_name_distinct_stable_ids_not_presented_as_one_person[candidate] __
+tests\test_remediation_visibility.py:323: in test_same_name_distinct_stable_ids_not_presented_as_one_person
+    assert "左手骨折" in prompt and "右脚受伤" in prompt
+E   AssertionError: assert ('左手骨折' in '你是中文小说写作助手，负责起草单个故事节点的正文。【输出】只输出正文本身，不要标题、解释、Markdown 代码块或 JSON。【本次任务】\n请把当前节点写成一个完整场景，目标约 250–330 字（与前几章体量相当）。按 2–4 ... 0:7）\n来人住进南山。\n\n【当前节点】\n标题：第三场\n本节点事件链：林默蹲在码头边。\n结束时状态变化：（作者未指定——请按事件链自然推进，并让这一章结束时人物/局面的状态与开头不同）\n\n附加指令：观察林默现在的状态。')
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-29T12:05:30Z","event":"request","request_id":"17d998cc8c8d4792","method":"POST","path":"/api/v1/nodes/65e4edfc-8d71-4add-9623-e8fff197ebda/content:generate","status":200,"duration_ms":150,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\..\..\..\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_remediation_visibility.py::test_same_name_distinct_stable_ids_not_presented_as_one_person[candidate]
+1 failed, 1 warning in 0.71s

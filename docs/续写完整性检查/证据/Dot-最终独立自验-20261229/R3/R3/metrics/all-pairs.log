@@ -1,0 +1,18 @@
+D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+10:20 few {'median_ms': 23.045150000000007, 'p95_ms': 26.523099999999996} {'False': [25, 25], 'True': [36, 36]}
+10:20 many {'median_ms': 21.5914, 'p95_ms': 40.57480000000001} {'False': [25, 25], 'True': [36, 36]}
+10:200 few {'median_ms': 26.479599999999994, 'p95_ms': 91.66409999999998} {'False': [25, 25], 'True': [36, 36]}
+10:200 many {'median_ms': 25.407749999999997, 'p95_ms': 73.39430000000002} {'False': [25, 25], 'True': [36, 36]}
+100:20 few {'median_ms': 33.168150000000004, 'p95_ms': 47.175} {'False': [25, 25], 'True': [36, 36]}
+100:20 many {'median_ms': 28.5067, 'p95_ms': 45.507} {'False': [25, 25], 'True': [36, 36]}
+100:200 few {'median_ms': 35.59139999999999, 'p95_ms': 104.3114} {'False': [25, 25], 'True': [36, 36]}
+100:200 many {'median_ms': 36.758449999999996, 'p95_ms': 99.93480000000001} {'False': [25, 25], 'True': [36, 36]}
+300:20 few {'median_ms': 50.91150000000002, 'p95_ms': 137.47609999999997} {'False': [25, 25], 'True': [36, 36]}
+300:20 many {'median_ms': 48.5119, 'p95_ms': 135.905} {'False': [25, 25], 'True': [36, 36]}
+300:200 few {'median_ms': 58.95754999999998, 'p95_ms': 137.9067} {'False': [25, 25], 'True': [36, 36]}
+300:200 many {'median_ms': 53.4233, 'p95_ms': 135.06310000000002} {'False': [25, 25], 'True': [36, 36]}
+100:2001 few {'median_ms': 75.82119999999998, 'p95_ms': 173.2815} {'False': [25, 25], 'True': [36, 36]}
+100:2001 many {'median_ms': 108.07060000000001, 'p95_ms': 162.90250000000003} {'False': [25, 25], 'True': [36, 36]}
+22k few {'median_ms': 23.60725, 'p95_ms': 34.18330000000001} {'False': [25, 25], 'True': [36, 36]}
+22k many {'median_ms': 19.859849999999998, 'p95_ms': 30.8468} {'False': [25, 25], 'True': [36, 36]}
