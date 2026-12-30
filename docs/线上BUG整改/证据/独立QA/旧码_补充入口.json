@@ -1,0 +1,46 @@
+{
+  "root": "D:\\故事编织机_线上BUG旧版QA_20261231",
+  "results": [
+    {
+      "id": "SW-02",
+      "name": "explicit gate failure preserves candidate and background only with confirmation",
+      "ok": false,
+      "actual": {
+        "gate": 1,
+        "bg": 0,
+        "protectedBody": "",
+        "retained": true,
+        "offered": false,
+        "finalMatches": false
+      }
+    },
+    {
+      "id": "SW-11",
+      "name": "second chapter not labelled opening",
+      "ok": false,
+      "actual": {
+        "dialog": "开篇预览\n\n确认后保存本章，预览本身不会写库。\n\nAI 新稿（可编辑）\n235 字\nfake-test · 文风卡 #e3b0c44298fc\n一致性检查 · 1 条提醒\n更多文风与语义检查\n上下文清单\n\n本次生成输出 61 tokens。\n\n有 1 条 warning，不阻塞替换；可先手改再重新检查。\n\n稍后继续\n丢弃试稿\n调整要求\n重新生成\n采用并保存"
+      }
+    },
+    {
+      "id": "SW-14",
+      "name": "export check summary is not contradictory",
+      "ok": true,
+      "actual": {
+        "noBlockText": false,
+        "blockedText": true
+      }
+    },
+    {
+      "id": "SW-14",
+      "name": "B preview no A shot; incomplete export blocked",
+      "ok": false,
+      "actual": {
+        "hasA": true,
+        "hasB": true,
+        "check": "{\"story_bible\":false,\"setting_counts\":{\"character\":0,\"scene\":0,\"prop\":0},\"shot_count\":2,\"missing_content_nodes\":[],\"missing_prompt_shots\":[],\"warnings\":[\"故事圣经为空，导出文档会缺少世界观与人物总览。\",\"视觉设定为空，分镜提示词缺少角色/场景一致性锚点。\"],\"blocking_errors\":[\"路径第 2 个节点没有任何镜头\",\"镜头 2 挂在当前路径之外的节点上\"],\"blocking_codes\":[\"E01_COVERAGE\"],\"path_covered\":1,\"path_total\":2}",
+        "download": 422
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "root": "D:\\故事编织机_线上BUG修复_20261231",
+  "results": [
+    {
+      "id": "SW-03",
+      "name": "setup disjoint simultaneous fields",
+      "ok": true,
+      "actual": {
+        "s1": 200,
+        "s2": 409,
+        "title": "QA-标题甲",
+        "idea": "甲乙独立测试"
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "visual disjoint fields",
+      "ok": true,
+      "actual": {
+        "s1": 200,
+        "s2": 409,
+        "desc": "新增描述甲",
+        "clothes": "原服装",
+        "keys": [
+          "id",
+          "project_id",
+          "type",
+          "name",
+          "role",
+          "description",
+          "appearance",
+          "outfit",
+          "traits",
+          "three_view_prompt",
+          "view_prompts",
+          "reference_images",
+          "lock_words",
+          "tags",
+          "created_at",
+          "updated_at",
+          "revision"
+        ]
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "shots disjoint fields",
+      "ok": true,
+      "actual": {
+        "s1": 200,
+        "s2": 409,
+        "narration": "旁白甲保存",
+        "visual": "原画面"
+      }
+    }
+  ]
+}

@@ -119,10 +119,12 @@ def _lock_block(locks_by_item: dict[str, list[dict[str, Any]]], names: dict[str,
     return "\n".join(lines) if lines else "（本项目还没有定义任何锁定词）"
 
 
+from app.llm.shot_options import BEATS
+
 OUTPUT_SHAPE = """输出 JSON：
 {"shots": [{
   "node_index": 3,
-  "beat": "establish | turn | react | escalate | land | release",
+  "beat": "__BEATS__",
   "shot_type": "见上方枚举",
   "angle": "见上方枚举",
   "composition": "见上方枚举",
@@ -142,7 +144,7 @@ OUTPUT_SHAPE = """输出 JSON：
   "narration": "口语旁白，一镜一段，可朗读"
 }]}
 
-不要输出 positive_prompt / negative_prompt —— 提示词由程序装配，不由你写。"""
+不要输出 positive_prompt / negative_prompt —— 提示词由程序装配，不由你写。""".replace("__BEATS__", " | ".join(BEATS))
 
 
 def build_plan_prompt(

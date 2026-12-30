@@ -24,4 +24,19 @@ describe('countCharacters', () => {
   it('中英混排按字符累加', () => {
     expect(countCharacters('Hi 你好')).toBe(4)
   })
+  it('aligns with Python str.split() for uncommon Unicode whitespace and preserves actual code points', () => {
+    const sample = '甲\u001c\u001d\u001e\u001f\u0085\u00a0乙\ufeff\u200b🌙e\u0301'
+    // Python backend uses sum(map(len, text.split())); result is 7.
+    expect(countCharacters(sample)).toBe(7)
+    expect(countCharacters('e\u0301')).toBe(2)
+  })
+  it('excludes the complete Python isspace() code point set', () => {
+    const whitespaces = [
+      9, 10, 11, 12, 13, 28, 29, 30, 31, 32, 0x85, 0xa0, 0x1680,
+      ...Array.from({ length: 11 }, (_, i) => 0x2000 + i),
+      0x2028, 0x2029, 0x202f, 0x205f, 0x3000,
+    ]
+    expect(countCharacters('中' + String.fromCodePoint(...whitespaces) + '🌙')).toBe(2)
+  })
+
 })

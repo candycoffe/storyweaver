@@ -404,10 +404,11 @@ def assemble_prompt_blocks(
         # 既不把整个项目的锁强加给本镜，也不因重生成而丢掉锁。
         old = _json_obj(getattr(shot, "prompt_blocks_json", None))
         prior = " ".join(_text(old.get(k)) for k in ("subject", "environment"))
-        referenced = [
-            lock["id"] for lock in pool if lock.get("id")
-            and (word := _text(lock.get("words"))) and word in prior
-        ]
+        referenced = list(dict.fromkeys([
+            *(old.get("_lock_ids") or []),
+            *(lock["id"] for lock in pool if lock.get("id")
+              and (word := _text(lock.get("words"))) and word in prior),
+        ]))
     if isinstance(referenced, str):
         referenced = [referenced]
     referenced_ids = [_text(value) for value in referenced if _text(value)]

@@ -828,7 +828,10 @@ def _content_result(
                 "CONTENT_CONFLICTS_UNRESOLVED",
                 "台账冲突未清零，不能写入正文；请先手动修改并重新检查。",
             )
-        if not (report.degraded and text == (node.content or "")):
+        if report.degraded and text != (node.content or ""):
+            raise AppError(409, "CONTENT_GENERATION_DEGRADED",
+                           "生成未完成，未写入正文；请重新生成或人工修订并复检。", True)
+        if not report.degraded:
             _save_generated(session, node, text, payload, base_hash)
     if context and context.degraded:
         report.notes.append("部分非必要上下文因预算已筛选，作者要求保留；可展开上下文清单核对。")
@@ -2251,6 +2254,8 @@ def audit_node_content(
     session: Session = Depends(get_db),
 ) -> ContentAuditRead:
     """对预览里手动编辑后的草稿复检冲突 + lint；不写库。"""
+    from app.llm.content_integrity import require_intact
+    require_intact(payload.content)
     node = _get_node_or_404(session, node_id)
     project = _get_project_or_404(session, node.project_id)
     active_path = _writing_path(session, project, node)

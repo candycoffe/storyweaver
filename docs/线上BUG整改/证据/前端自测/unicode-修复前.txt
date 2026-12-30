@@ -1,0 +1,54 @@
+
+ RUN  v5.1.2 D:/故事编织机_线上BUG修复_20261231/frontend
+
+ ❯ src/lib/word-count.test.ts (7 tests | 2 failed) 26ms
+   ❯ countCharacters (7)
+     × aligns with Python str.split() for uncommon Unicode whitespace and preserves actual code points 13ms
+     × excludes the complete Python isspace() code point set 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/word-count.test.ts > countCharacters > aligns with Python str.split() for uncommon Unicode whitespace and preserves actual code points
+AssertionError: expected 11 to be 7 // Object.is equality
+
+- Expected
++ Received
+
+- 7
++ 11
+
+ ❯ src/lib/word-count.test.ts:30:37
+     28|     const sample = '甲\u001c\u001d\u001e\u001f\u0085\u00a0乙\ufeff\u200b…
+     29|     // Python backend uses sum(map(len, text.split())); result is 7.
+     30|     expect(countCharacters(sample)).toBe(7)
+       |                                     ^
+     31|     expect(countCharacters('e\u0301')).toBe(2)
+     32|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/word-count.test.ts > countCharacters > excludes the complete Python isspace() code point set
+AssertionError: expected 7 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 7
+
+ ❯ src/lib/word-count.test.ts:39:80
+     37|       0x2028, 0x2029, 0x202f, 0x205f, 0x3000,
+     38|     ]
+     39|     expect(countCharacters('中' + String.fromCodePoint(...whitespaces) …
+       |                                                                                ^
+     40|   })
+     41|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  04:13:16
+   Duration  583ms (transform 50%, import 24%, tests 16%, worker 9%)
+

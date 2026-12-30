@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { clearDraft, draftDiffersFrom, loadLegacyDrafts, type DraftRecord } from '@/lib/draft-store'
 import { isLocalStorageScope, useStorageScope } from '@/api/auth'
 import { cn } from '@/lib/utils'
+import { countCharacters } from '@/lib/word-count'
 
 interface DraftRecoveryProps {
   projectId: string
@@ -136,7 +137,7 @@ export function DraftRecovery({
   }
 
   const delta = draft
-    ? draft.content.trim().length - (officialContent ?? '').trim().length
+    ? countCharacters(draft.content) - countCharacters(officialContent)
     : 0
 
   return (
@@ -158,7 +159,7 @@ export function DraftRecovery({
               保存于 {formatTime(draft.updatedAt)}
             </span>
             <Badge variant="outline" className="font-normal">
-              {draft.content.trim().length} 字
+              {countCharacters(draft.content)} 字
               {delta > 0 ? ` · 比正式正文多 ${delta}` : delta < 0 ? ` · 少 ${-delta}` : ''}
             </Badge>
           </>
@@ -243,7 +244,7 @@ export function DraftRecovery({
         </Button>
         {legacy ? legacy.length ? <ul className="space-y-1">{legacy.map(item=>
           <li key={item.key} className="flex items-center gap-2">
-            <span>{formatTime(item.updatedAt)} · {item.content.length} 字</span>
+            <span>{formatTime(item.updatedAt)} · {countCharacters(item.content)} 字</span>
             <Button size="sm" variant="outline" onClick={()=>handleRecover(item)}>恢复此旧草稿副本</Button>
           </li>)}</ul> : <p>当前章节未找到旧版本草稿。</p> : null}
         <p className="text-[11px] text-muted-foreground">旧记录不会自动归属、迁移或删除。恢复只填到编辑器，确认保存前不覆盖正文。</p>
@@ -265,7 +266,7 @@ export function DraftRecovery({
                 className="flex flex-wrap items-center gap-2 rounded border bg-card px-2 py-1 text-[11px] text-muted-foreground"
               >
                 <span>
-                  {formatTime(item.updatedAt)} · {item.content.trim().length} 字
+                  {formatTime(item.updatedAt)} · {countCharacters(item.content)} 字
                 </span>
                 <Button
                   type="button"

@@ -52,7 +52,14 @@ def test_preview_cancel_selective_adoption_undo_and_invariants(client):
     undo=apply(client,old,data["fingerprint"],{
         key:data["previous_fields"][key] for key in ["description","traits","tags"]},True)
     assert undo.status_code==200,undo.text
-    assert {k:v for k,v in read(client,project).items() if k!="updated_at"} == {k:v for k,v in old.items() if k!="updated_at"}
+    restored=read(client,project)
+    # All original business fields still match exactly; revision is new
+    # mutation metadata, like updated_at. Undo must never resurrect an old token.
+    assert {k:v for k,v in restored.items() if k not in {"updated_at","revision"}} == {k:v for k,v in old.items() if k not in {"updated_at","revision"}}
+    assert len({old["revision"],after["revision"],restored["revision"]})==3
+    stale=client.patch(url(old),params={"expected_revision":old["revision"]},json={"description":"stale form"})
+    assert stale.status_code==409 and stale.json()["error"]["code"]=="SETTING_STALE"
+    assert read(client,project)==restored
 
 
 def test_stale_preview_and_undo_rejected(client):

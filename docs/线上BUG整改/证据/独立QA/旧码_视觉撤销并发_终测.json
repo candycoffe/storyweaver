@@ -1,0 +1,122 @@
+{
+  "root": "D:\\故事编织机_线上BUG旧版QA_20261231",
+  "rows": [
+    {
+      "id": "SW-03",
+      "name": "previous successful visual undo restores same semantic record, keeps author fields/revision",
+      "ok": false,
+      "actual": {
+        "preview_kept": true,
+        "selected_appearance": "假外观描述。",
+        "old_appearance": "青色长衣",
+        "author_fields_preserved": true,
+        "aliases_tags_preserved": true,
+        "undo_status": 200,
+        "semantic_exact": true,
+        "old_revision": null,
+        "applied_revision": null,
+        "restored_revision": null,
+        "three_distinct_revision": false,
+        "old_revision_patch": 200,
+        "stale_without_change": false
+      }
+    },
+    {
+      "id": "SW-07",
+      "name": "visual AI adoption AND undo invalidate referenced assembled shot",
+      "ok": false,
+      "actual": {
+        "stale_after_AI": null,
+        "blocked_after_AI": [],
+        "after_reassemble": null,
+        "stale_after_undo": null,
+        "blocked_after_undo": []
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "stale AI adoption/undo cannot overwrite concurrent manual changes",
+      "ok": true,
+      "actual": {
+        "stale_apply": 409,
+        "stale_undo": 409,
+        "role": "另一标签的真实手动修改",
+        "description": "作者新描述不可覆盖"
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "project simultaneous two-HTTP same-revision CAS",
+      "ok": true,
+      "actual": {
+        "statuses": [
+          409,
+          200
+        ],
+        "winner": [
+          1
+        ],
+        "initial_revision": "069df3e01f02217c1a5158fa3a381d3bb842e07a494f8a3225144667ab72a875",
+        "final_revision": "79763b556722ece5e01fb5656d96e3d48fef53b4156df61fa9354f602209c2ca",
+        "initial": {
+          "title": "QA race project",
+          "inspiration": "纯测试"
+        },
+        "actual": {
+          "title": "QA race project",
+          "inspiration": "并发写入1"
+        }
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "setting simultaneous two-HTTP same-revision CAS",
+      "ok": false,
+      "actual": {
+        "statuses": [
+          200,
+          200
+        ],
+        "winner": [
+          0,
+          1
+        ],
+        "initial_revision": null,
+        "final_revision": null,
+        "initial": {
+          "description": "原描述",
+          "outfit": "原服装"
+        },
+        "actual": {
+          "description": "并发写入0",
+          "outfit": "并发写入1"
+        }
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "shot simultaneous two-HTTP same-revision CAS",
+      "ok": false,
+      "actual": {
+        "statuses": [
+          200,
+          200
+        ],
+        "winner": [
+          0,
+          1
+        ],
+        "initial_revision": null,
+        "final_revision": null,
+        "initial": {
+          "narration": "原旁白",
+          "visual_description": "原画面"
+        },
+        "actual": {
+          "narration": "并发写入0",
+          "visual_description": "并发写入1"
+        }
+      }
+    }
+  ]
+}

@@ -42,6 +42,7 @@ import {useStorageScope} from '@/api/auth'
 import { useTakeGenerationSettings } from '@/lib/generation-settings'
 import { draftReviewScope, type DraftReviewScope } from '@/lib/draft-review-scope'
 import { countCharacters } from '@/lib/word-count'
+import { canAdoptPreviewQuality } from '@/lib/preview-adoption'
 
 interface PreviewResult {
   /** Present on newly generated drafts; old snapshots may have no effective scope. */
@@ -71,6 +72,7 @@ interface AiContentPreviewDialogProps {
     patch: LedgerPatch | null,
     patchHash: string | null,
     base: StoryNode,
+    ledgerSync?: 'gate' | 'background',
   ) => void | Promise<void>
   /** 快捷写作：只在明确点击后直接生成，采用时执行调用方的保存。 */
   autoStart?: boolean
@@ -124,6 +126,7 @@ interface PreviewSessionProps {
     patch: LedgerPatch | null,
     patchHash: string | null,
     base: StoryNode,
+    ledgerSync?: 'gate' | 'background',
   ) => void | Promise<void>
   autoStart: boolean
   roundSettings?: GenerationSettings | null
@@ -177,6 +180,7 @@ function PreviewSession({
   const [authorExcludes, setAuthorExcludes] = useState<string[]>(() => [...(restored?.result.reviewScope?.author_excludes ?? [])])
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [canSaveBackground, setCanSaveBackground] = useState(false)
   const [recordPreference,setRecordPreference]=useState(false)
   const savingRef = useRef(false)
   const requestRef = useRef<{
@@ -240,17 +244,19 @@ function PreviewSession({
   const audit = currentReport?.audit ?? null
   const conflicts = currentReport?.conflicts ?? []
   const quality = currentReport?.quality ?? null
-  const blocked = Boolean(quality?.blocked)
+  const blocked = Boolean(quality?.blocked || quality?.degraded)
+  const adoptionQualityOk = canAdoptPreviewQuality(result?.quality, quality, edited, checked !== null)
+  const degradedOriginal = Boolean(result?.quality?.degraded)
   const degradedNote = quality?.notes?.find((note) =>
     note.includes('已返回上一版草稿'),
   )
   const needsCheck = edited && checked === null
-  const busy = streaming || preview.isPending || saving
+  const busy = streaming || preview.isPending || saving || auditNodeContent.isPending
   const staleRestored = Boolean(result && result.base.content_hash !== node.content_hash)
   const canApply =
     Boolean(result) && !staleRestored &&
     draft.trim().length > 0 &&
-    !blocked &&
+    !blocked && adoptionQualityOk &&
     !needsCheck &&
     !busy
 
@@ -261,6 +267,7 @@ function PreviewSession({
   ) {
     setResumeNotice(false)
     forgetPartial()
+    setCanSaveBackground(false)
     setResult({
       reviewScope,
       base: response.node,
@@ -423,16 +430,27 @@ function PreviewSession({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  async function handleApply() {
+  async function handleApply(ledgerSync: 'gate' | 'background' = 'gate') {
     if (!result || !canApply || savingRef.current) return
     savingRef.current = true
     setSaving(true)
+    setCanSaveBackground(false)
     setError(null)
     try {
-      await onApply(draft, result.ledgerPatch, result.patchHash, result.base)
+      await onApply(draft, result.ledgerPatch, result.patchHash, result.base, ledgerSync)
       if (autoStart) clearQuickPreview(scope,node.project_id,node.id,mode)
     } catch (caught) {
-      setError(readableError(caught, '保存失败，草稿仍在，请重试或复制'))
+      const info = caught instanceof ApiError ? caught.details : {}
+      const details = typeof info.details === 'object' && info.details !== null
+        ? info.details as Record<string, unknown> : info
+      if (autoStart && ledgerSync === 'gate' && caught instanceof ApiError &&
+          caught.code === 'LEDGER_SYNC_FAILED' && details.can_save_background === true) {
+        setCanSaveBackground(true)
+        const reason = typeof details.last_error_message === 'string' ? details.last_error_message : ''
+        setError([readableError(caught, '台账同步失败，正文未保存'), reason, '草稿仍在，可重试，或明确选择后台同步。'].filter(Boolean).join('；'))
+      } else {
+        setError(readableError(caught, '保存失败，草稿仍在，请重试或复制'))
+      }
     } finally {
       savingRef.current = false
       setSaving(false)
@@ -573,6 +591,7 @@ function PreviewSession({
                 disabled={saving}
                 onChange={(event) => {
                   setDraft(event.target.value)
+                  setCanSaveBackground(false)
                   setChecked(null)
                 }}
                 className="min-h-24 text-sm leading-7"
@@ -585,13 +604,18 @@ function PreviewSession({
               : <Button type="button" variant="ghost" size="sm" onClick={()=>setRecordPreference(true)}>记录这次改稿偏好</Button>}
           </div> : null}
 
+          {degradedOriginal && !adoptionQualityOk ? (
+            <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs text-destructive">
+              本次生成或核对已降级，当前试稿不能直接采用。请重新生成，或实际修正内容后重新检查；这样才能解除采用限制。
+            </p>
+          ) : null}
           {degradedNote ? (
             <p className="rounded-md border border-warning/35 bg-warning-soft p-3 text-xs text-warning-foreground">
               {degradedNote}
             </p>
           ) : null}
 
-          {(!autoStart || blocked || conflicts.length > 0) ? (
+          {(!autoStart || blocked || conflicts.length > 0 || !adoptionQualityOk) ? (
             <ContentConflictPanel
               conflicts={conflicts}
               quality={quality}
@@ -754,7 +778,16 @@ function PreviewSession({
 
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
 
-          {quality && quality.warnings > 0 && !blocked ? (
+          {canSaveBackground && canApply ? (
+            <div role="status" className="flex flex-wrap items-center gap-2 rounded border border-warning/40 p-3 text-sm">
+              <span className="text-warning-foreground">正文尚未保存；若先保存，台账仍处于待同步状态，之后可重试。</span>
+              <Button variant="outline" disabled={busy} onClick={() => {
+                if (window.confirm('先保存当前正文并安排后台台账同步？这不会跳过冲突检查。')) void handleApply('background')
+              }}>先保存正文，后台同步台账</Button>
+            </div>
+          ) : null}
+
+          {quality && quality.warnings > 0 && !blocked && adoptionQualityOk ? (
             <p className="text-xs text-warning-foreground">
               有 {quality.warnings} 条 warning，不阻塞替换；可先手改再重新检查。
             </p>
@@ -763,7 +796,7 @@ function PreviewSession({
           <div className={`flex flex-wrap items-center justify-end gap-2 ${autoStart ? 'sticky bottom-0 border-t bg-card py-2' : ''}`}>
             {blocked ? (
               <span className="mr-auto text-xs text-destructive">
-                台账冲突未清零，先修改冲突句并重新检查。
+                当前检查未通过，先修正或重新生成，再重新检查。
               </span>
             ) : needsCheck ? (
               <span className="mr-auto text-xs text-warning-foreground">

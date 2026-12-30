@@ -17,6 +17,7 @@ from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.continuation_limits import PreparedPrompt
 from app.llm.sanitize import sanitize_generated_content
+from app.llm.content_integrity import require_intact
 from app.llm.style_contract import style_hash
 from app.models import Project
 from app.schemas import GenerationMeta
@@ -82,13 +83,19 @@ def generate_once(
                 **({"safe_error_detail":True} if safe_error_detail else {}),
             )
             if on_delta is not None:
+                tail = ""
+                def intact_delta(piece: str) -> None:
+                    nonlocal tail
+                    tail = (tail + piece)[-1536:]
+                    require_intact(tail)
+                    on_delta(piece)
                 return service.generate_text_stream(
                     endpoint=endpoint,
                     system=system,
                     user=actual_user,
                     temperature=temperature,
                     thinking=settings.content_thinking,
-                    on_delta=on_delta,
+                    on_delta=intact_delta,
                     should_stop=should_stop,
                 )
             return service.generate_text(
@@ -104,7 +111,8 @@ def generate_once(
             # Keep cancellation, retryability and code intact without carrying
             # arbitrary provider error text or response excerpts into the UI.
             message={"AI_CANCELLED":"生成已取消","LLM_TRUNCATED":"模型输出被截断",
-                     "LLM_AUTH_ERROR":"模型鉴权失败","LLM_RATE_LIMITED":"模型请求过于频繁"}.get(
+                     "LLM_AUTH_ERROR":"模型鉴权失败","LLM_RATE_LIMITED":"模型请求过于频繁",
+                     "LLM_CORRUPTED_OUTPUT":"模型产生异常正文，本次结果不可采用"}.get(
                          exc.code,"模型调用未完成")
             raise AppError(exc.status_code,exc.code,message,exc.retryable) from None
         finally:
@@ -131,6 +139,7 @@ def generate_once(
                 "可以压缩表达，但不要省略情节或收尾。",
             )
 
+        require_intact(result.text or "")
         text = sanitize_generated_content(result.text)
         if not text:
             raise AppError(502, "LLM_EMPTY_RESPONSE", "模型返回空正文", True)

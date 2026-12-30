@@ -32,6 +32,7 @@ from app.db import SessionLocal
 from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.prompt_assembler import assemble_prompt_blocks
+from app.llm.shot_options import BEATS
 from app.llm.generation_settings import render_author_constraints, resolve_generation_settings
 from app.llm.shot_plan import (
     batch_nodes,
@@ -122,6 +123,8 @@ def _setting_revision(session: Session, project_id: str) -> str:
 
 def _add_shot(session: Session, payload: dict[str, Any]) -> Shot:
     data = dict(payload)
+    if data.get("beat") is not None and data["beat"] not in BEATS:
+        raise AppError(422,"SHOT_BEAT_INVALID","分镜节拍不在受控词表中。")
     character_ids = data.pop("character_ids", [])
     blocks = data.pop("prompt_blocks", None)
     bindings = data.pop("reference_bindings", None)
@@ -155,6 +158,12 @@ def preview_action(session: Session, job: ShotPlanJob, action: str) -> ShotPlanJ
         return job
     if action == "apply" and state == "applied" or action == "undo" and state == "undone":
         return job  # Retry remains idempotent.
+    # An existing staged preview may predate this validation. Refuse
+    # adoption before *any* deletion, with the same actionable error.
+    if action=="apply" and state in {"ready","incomplete"} and any(
+            row.get("beat") is not None and row["beat"] not in BEATS
+            for row in snapshot.get("staged_shots",[])):
+        raise AppError(409,"PLAN_BEAT_INVALID","分镜预览仍含非法节拍；未采用，请重新生成。")
     if (action,state) not in {("apply","ready"),("undo","applied")}:
         raise AppError(409,"PLAN_PREVIEW_STATE","当前拆镜预览不能执行此操作")
     project=session.get(Project,job.project_id,populate_existing=True)
@@ -1046,8 +1055,17 @@ def _finish_succeeded(
             snapshot = load_json_value(job.result_json) or {}
             old = snapshot.get("replace_snapshot", {}) if isinstance(snapshot, dict) else {}
             if snapshot.get("preview_state") == "generating":
-                snapshot["preview_state"] = "ready"
-                job.status = "succeeded"
+                invalid = [index for index,row in enumerate(snapshot.get("staged_shots",[]),start=1)
+                           if row.get("beat") is not None and row["beat"] not in BEATS]
+                if invalid:
+                    snapshot["preview_state"]="incomplete"
+                    job.status="partial"
+                    job.last_error_code="PLAN_BEAT_INVALID"
+                    indices="、".join(map(str,invalid[:12]))
+                    job.last_error_message=f"第 {indices} 镜含非法节拍；旧镜头保留，请丢弃本稿并重新拆镜。"
+                else:
+                    snapshot["preview_state"] = "ready"
+                    job.status = "succeeded"
                 job.result_json = dump_json_value(snapshot)
                 job.heartbeat_at = utc_now_iso()
                 job.finished_at = utc_now_iso()

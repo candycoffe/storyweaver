@@ -816,6 +816,106 @@ def _check_setting_hard_fields(
     return conflicts
 
 
+_ABSOLUTE_DENIAL = re.compile(r"(?:一生|毕生)?(?:从未|从来没有|从不|更未|也从未|也未曾)")
+# A deliberately small, explicit vocabulary. Ordinary present-state changes
+# are not contradictions; only literal lifetime/history denials are examined.
+_DENIED_ACTION = re.compile(r"(?P<verb>去过|到过|来过|见过|持有|拥有|拿过|提过|保管过)(?:了)?(?P<object>[\u3400-\u9fffA-Za-z·]{2,18})")
+_HISTORY_ACTIONS = {
+    "去过": ("到", "去", "来到", "抵达", "走进", "踏入", "站在"),
+    "到过": ("到", "去", "来到", "抵达", "走进", "踏入", "站在"),
+    "来过": ("来到", "抵达", "走进", "踏入", "站在"),
+    "见过": ("看见", "见到", "望见", "遇见", "来到", "站在", "走进"),
+    "持有": ("持有", "拥有", "提着", "提起", "提", "拿着", "拿起", "手持", "握着", "携带", "带着", "保管", "持"),
+    "拥有": ("持有", "拥有", "手持", "握着", "携带", "保管"),
+    "拿过": ("拿着", "拿起", "手持", "握着"),
+    "提过": ("提着", "提起", "提", "手持", "携带"),
+    "保管过": ("保管", "持有", "拥有"),
+}
+_HISTORY_UNCERTAIN = re.compile(r"如果|假如|假设|可能|也许|听说|据说|传闻|梦见|梦里|似乎|不曾|从未|未曾|没有|并未|不在|不持有|不拥有|不见|没去|没到|没见")
+
+
+def _check_explicit_history_denial(session, project, node, sentences, entities, state):
+    if not any(_ABSOLUTE_DENIAL.search(sentence) for _,_,sentence in sentences):
+        return []
+    conflicts = []
+    prior = [(old.id, _sentences(old.content or "")) for old in state.path if old.id != node.id]
+    for start,end,sentence in sentences:
+        prose = _strip_dialogue(sentence)
+        if not _ABSOLUTE_DENIAL.search(prose):
+            continue
+        # Explicit identity in the assertion is required. Do not resolve
+        # pronouns or guess across unrelated clauses/characters.
+        subject = ""
+        for part in re.split(r"[，,；：:。！？]", prose):
+            mark = _ABSOLUTE_DENIAL.search(part)
+            if not mark:
+                continue
+            prefix = part[:mark.start()].strip().removesuffix("也").removesuffix("更")
+            if prefix:
+                exact = next((e.name for e in entities if prefix in (e.name,*e.aliases)), "")
+                subject = exact or (prefix if re.fullmatch(r"[\u3400-\u9fff]{2,6}",prefix) else "")
+            if not subject:
+                continue
+            action = _DENIED_ACTION.match(part[mark.end():].strip())
+            if not action:
+                continue
+            obj = action["object"]
+            verbs = _HISTORY_ACTIONS[action["verb"]]
+            source = None
+            # Review recognised named factual entries first.
+            for fact in state.facts:
+                if (fact.subject_name == subject and obj in fact.value and
+                    fact.confidence not in {"inferred","low"} and not _HISTORY_UNCERTAIN.search(fact.value) and
+                    (any(v in fact.value for v in verbs) or
+                     (action["verb"] in {"去过","到过","来过","见过"} and fact.predicate in {"location","位置","地点","所在"}) or
+                     (action["verb"] in {"持有","拥有","拿过","提过","保管过"} and fact.predicate in {"ownership","持有","物品","拥有","owner"}))):
+                    source=(fact.id,"narrative_fact",f"{subject}｜{fact.predicate}：{fact.value}")
+                    break
+            # Fall back to an actual earlier affirmative author-written clause.
+            if not source:
+                for source_id, rows in reversed(prior):
+                    for _,_,old in rows:
+                        for clause in re.split(r"[，,；：:。！？]", _strip_dialogue(old)):
+                            if _HISTORY_UNCERTAIN.search(clause):
+                                continue
+                            pattern = re.escape(subject) + r"(?:曾经|曾|正|此前|随后|就|已|一直|曾在)?(?:" + "|".join(map(re.escape,verbs)) + r")(?:了|在|过)?(?:一盏|一把|一本|一个|那盏|那本|那把)?"+re.escape(obj)
+                            if re.search(pattern,clause):
+                                source=(source_id,"node",clause.strip())
+                                break
+                        if source:break
+                    if source:break
+            if source:
+                sid,stype,proof=source
+                conflicts.append(_conflict(rule_id="history.absolute_denial",label="明确否认已发生事实",
+                    severity="warning",start=start,end=end,excerpt=sentence,ledger_entry=proof,
+                    suggestion="前文已有明确记录；若有意改写历史，先核对并说明改设定。",
+                    entity=subject,source_id=sid,source_type=stype))
+    # Exact time/event contradiction against current applicable world rule.
+    # Not a general temporal inference engine; require the same named subject,
+    # exact time and action, with an unambiguous permanent negative marker.
+    from app.services.story_bible import scoped_story_bible
+    bible=scoped_story_bible(session,project,node,resolved_facts=state.facts)
+    planned=(load_json(project.story_bible_meta_json) or {}).get("planned_fields",[])
+    for start,end,sentence in sentences:
+        prose=_strip_dialogue(sentence)
+        match=re.match(r"(?P<subject>[\u3400-\u9fff]{2,8}?)(?P<rest>只在[^，,。；]+[，,]|)(?:一生|从来)?(?:从不|从未|永不)在(?P<time>[零一二两三四五六七八九十百0-9点时分刻:：]{2,14})(?P<event>报时|鸣钟|开门|关门|开启|关闭)",prose)
+        if not match:continue
+        subject,when,event=match["subject"],match["time"],match["event"]
+        for field in ("rules","world"):
+            if field in planned: continue
+            for _,_,rule in _sentences(bible.get(field,"")):
+                pattern=re.escape(subject)+r"(?:每天|每日|固定|每晚|每夜|只|必须|总是|始终|只能|都会|会)*(?:在|于)?"+re.escape(when)+re.escape(event)
+                if not _HISTORY_UNCERTAIN.search(rule) and re.search(pattern,rule):
+                    conflicts.append(_conflict(rule_id="world.fixed_rule_denial",label="明确否认固定世界规则",
+                        severity="warning",start=start,end=end,excerpt=sentence,ledger_entry=rule,
+                        suggestion="核对当前适用的故事事实；如规则已改变，请明确交代。",
+                        entity=subject,source_id=project.id,source_type="story_bible"))
+                    break
+            else: continue
+            break
+    return conflicts
+
+
 def audit_draft(
     session: Session,
     project: Project,
@@ -849,6 +949,7 @@ def audit_draft(
     conflicts.extend(_check_events(sentences, all_events))
     conflicts.extend(_check_location(sentences, entities, valid_facts))
     conflicts.extend(_check_setting_hard_fields(sentences, entities))
+    conflicts.extend(_check_explicit_history_denial(session,project,node,sentences,entities,state))
     if overlay is not None:
         conflicts = [
             item

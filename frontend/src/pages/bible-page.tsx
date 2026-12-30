@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useUnsavedNavigationGuard } from '@/lib/unsaved-navigation'
 import type { ChangeEvent } from 'react'
 import {
   Layers,
@@ -137,13 +138,14 @@ export function BiblePage() {
   const activeId = selectedId ?? items[0]?.id ?? null
   const selected = items.find((item) => item.id === activeId) ?? items[0] ?? null
   const [draft, setDraft] = useState<Draft | null>(null)
-  const [baseline, setBaseline] = useState<{ id: string; draft: Draft } | null>(null)
+  const [baseline, setBaseline] = useState<{ id: string; draft: Draft; revision?: string } | null>(null)
   const [preview, setPreview] = useState<SettingPreview | null>(null)
   const [chosen, setChosen] = useState<SettingAIField[]>([])
   const [undo, setUndo] = useState<{ itemId: string; fingerprint: string; fields: SettingAIFields } | null>(null)
   const dirty = !!draft && !!baseline && !sameDraft(draft, baseline.draft)
   const busy = generateItem.isPending || applyPreview.isPending || updateItem.isPending ||
     createItem.isPending || uploadReference.isPending || deleteReference.isPending || deleteItem.isPending
+  useUnsavedNavigationGuard(dirty, updateItem.isPending || applyPreview.isPending, '视觉设定')
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
@@ -157,14 +159,16 @@ export function BiblePage() {
   useEffect(() => {
     if (!selected) return
     const next = toDraft(selected)
-    if (baseline?.id === selected.id && (dirty || sameDraft(baseline.draft, next))) return
-    setBaseline({ id: selected.id, draft: next })
+    const revision = (selected as SettingItem & { revision?: string }).revision
+    if (dirty) return
+    if (baseline?.id === selected.id && sameDraft(baseline.draft, next) && baseline.revision === revision) return
+    setBaseline({ id: selected.id, draft: next, revision })
     setDraft(next)
   }, [selected, baseline, dirty])
 
   function adoptDraft(item: SettingItem) {
     const next = toDraft(item)
-    setBaseline({ id: item.id, draft: next })
+    setBaseline({ id: item.id, draft: next, revision: (item as SettingItem & { revision?: string }).revision })
     setDraft(next)
   }
 
@@ -218,7 +222,8 @@ export function BiblePage() {
   }
 
   async function handleSave() {
-    if (!selected || !draft || busy) return
+    if (!selected || !draft || !baseline || busy) return
+    if (selected.id !== baseline.id) { setError('当前设定卡已变化，原修改仍保留，请先复制核对或放弃。'); return }
     setError(null)
     setMessage(null)
     try {
@@ -230,6 +235,7 @@ export function BiblePage() {
         .filter(Boolean)
       const item = await updateItem.mutateAsync({
         itemId: selected.id,
+        expectedRevision: baseline.revision,
         payload: {
           name: draft.name.trim(),
           role: draft.role.trim() || null,
@@ -245,7 +251,10 @@ export function BiblePage() {
       adoptDraft(item)
       setMessage('已保存')
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : '保存失败')
+      if (caught instanceof ApiError && caught.code === 'SETTING_STALE') {
+        setError('该设定卡已被其他操作更新。本地修改已保留，请复制所需修改，再放弃本地修改并核对最新设定卡。')
+        void query.refetch()
+      } else setError(caught instanceof Error ? caught.message : '保存失败')
     }
   }
 

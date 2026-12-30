@@ -65,13 +65,14 @@ export function useCreateShot(projectId: string) {
 interface UpdateVariables {
   shotId: string
   payload: ShotUpdate
+  expectedRevision?: string
 }
 
 export function useUpdateShot(projectId: string) {
   const invalidate = useInvalidateShots(projectId)
   return useMutation({
-    mutationFn: ({ shotId, payload }: UpdateVariables) =>
-      apiFetch<Shot>(`/shots/${shotId}`, {
+    mutationFn: ({ shotId, payload, expectedRevision }: UpdateVariables) =>
+      apiFetch<Shot>(`/shots/${shotId}${expectedRevision ? `?expected_revision=${encodeURIComponent(expectedRevision)}` : ''}`, {
         method: 'PATCH',
         body: JSON.stringify(payload),
       }),

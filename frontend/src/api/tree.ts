@@ -118,6 +118,7 @@ export function useUpdateNode(projectId: string) {
       void queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'storyline'] })
       void queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'search'] })
       void queryClient.invalidateQueries({ queryKey: ['nodes', saved.id, 'revisions'] })
+      void queryClient.invalidateQueries({ queryKey: ['nodes', saved.id, 'summary'] })
       void queryClient.invalidateQueries(
         { queryKey: projectQueryKey(projectId) },
         { cancelRefetch: false },
@@ -629,23 +630,27 @@ export function useRestoreRevision(projectId: string) {
           idempotency_key: idempotencyKey ?? null,
         }),
       }),
-    onSuccess: (_data, variables) => {
-      void queryClient.invalidateQueries(
-        { queryKey: treeQueryKey(projectId) },
-        { cancelRefetch: false },
-      )
-      void queryClient.invalidateQueries(
-        { queryKey: projectQueryKey(projectId) },
-        { cancelRefetch: false },
-      )
-      void queryClient.invalidateQueries(
-        { queryKey: ['nodes', variables.nodeId, 'revisions'] },
-        { cancelRefetch: false },
-      )
-      void queryClient.invalidateQueries(
-        { queryKey: ['projects', projectId, 'ledger-sync-jobs'] },
-        { cancelRefetch: false },
-      )
+    onSuccess: async (saved, variables) => {
+      // 与正常保存同样先用后端的真实响应更新正文，再刷新摘要及其他派生查询。
+      const prefix = treeQueryKey(projectId)
+      const fullKey = [...prefix, 'full']
+      const detailKey = [...prefix, 'node', saved.id]
+      const summaryKey = ['nodes', saved.id, 'summary']
+      await Promise.all([detailKey, fullKey, summaryKey].map((queryKey) => queryClient.cancelQueries({ queryKey })))
+      queryClient.setQueryData(detailKey, saved)
+      queryClient.setQueryData<StoryTree>(fullKey, old => old && ({
+        ...old,
+        nodes: old.nodes.map(node => node.id === saved.id ? saved : node),
+        opening_candidates: old.opening_candidates?.map(node => node.id === saved.id ? saved : node),
+      }))
+      queryClient.setQueryData<{source_hash:string; status:string} | null>(summaryKey, old =>
+        old && old.source_hash !== saved.content_hash ? { ...old, status: 'stale' } : old)
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: summaryKey }),
+        queryClient.invalidateQueries({ queryKey: ['nodes', variables.nodeId, 'revisions'] }),
+        queryClient.invalidateQueries({ queryKey: ['projects', projectId] }),
+        queryClient.invalidateQueries({ queryKey: ['projects', 'list'] }),
+      ])
     },
   })
 }

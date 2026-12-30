@@ -1,0 +1,237 @@
+{
+  "root": "D:\\故事编织机_线上BUG修复_20261231",
+  "rows": [
+    {
+      "id": "SW-01",
+      "name": "abnormal failed rewrite never persists old nonpreview path",
+      "ok": true,
+      "actual": {
+        "status": 502,
+        "quality": {},
+        "saved": "阿澄轻轻推开邮局门，窗下的信纸仍很干净。",
+        "provider_calls": 1
+      }
+    },
+    {
+      "id": "SW-01",
+      "name": "SSE contaminated stream indicates hard reject / no adopt",
+      "ok": true,
+      "actual": {
+        "status": 200,
+        "terminal": [
+          "delta",
+          "delta",
+          "delta",
+          "error"
+        ],
+        "quality": {},
+        "delta_chars": 70,
+        "stored": "阿澄轻轻推开邮局门，窗下的信纸仍很干净。"
+      }
+    },
+    {
+      "id": "SW-01",
+      "name": "structured multilingual prose remains usable",
+      "ok": true,
+      "actual": {
+        "status": 200,
+        "saved": true
+      }
+    },
+    {
+      "id": "SW-01",
+      "name": "contaminated multi-script sample without U+FFFD no formal write despite passing fake semantic checker",
+      "ok": true,
+      "actual": {
+        "status": 502,
+        "saved_unchanged": true
+      }
+    },
+    {
+      "id": "SW-02",
+      "name": "gate/manual asymmetry and false fact avoidance",
+      "ok": true,
+      "actual": {
+        "gate_status": 502,
+        "gate_error": {
+          "code": "LEDGER_SYNC_FAILED",
+          "message": "台账证据未通过核验，正文未保存；可重试，或明确选择先保存正文、后台同步。",
+          "retryable": false,
+          "mode": "gate",
+          "last_error_code": "LEDGER_EVIDENCE_UNCERTAIN",
+          "last_error_message": "该片段为否定、转述、计划或推测，不作当前客观状态",
+          "can_save_background": true
+        },
+        "gate_saved": "旧文。",
+        "manual_status": 200,
+        "manual_saved": "阿澄没有持有赤钥。她拿着蓝票走回邮局。",
+        "false_confirmed": [],
+        "contract": "explicit safe fallback UI is tested separately"
+      }
+    },
+    {
+      "id": "SW-04",
+      "name": "claim value supported by literal evidence and genuine claim passes",
+      "ok": true,
+      "actual": {
+        "unsupported": "rejected",
+        "unsupported_detail": "LEDGER_EVIDENCE_INVALID",
+        "supported": "accepted"
+      }
+    },
+    {
+      "id": "SW-04",
+      "name": "post-save actual ledger rejects unsupported old claim",
+      "ok": true,
+      "actual": {
+        "save": 200,
+        "visible_facts": [],
+        "unsupported": []
+      }
+    },
+    {
+      "id": "SW-05",
+      "name": "explicit history/ownership/world contradictions individually detected",
+      "ok": true,
+      "actual": {
+        "status": 200,
+        "conflicts": [
+          {
+            "rule_id": "history.absolute_denial",
+            "label": "明确否认已发生事实",
+            "severity": "warning",
+            "start": 0,
+            "end": 19,
+            "excerpt": "桑榆一生从未去过青屿港，更未见过白塔。",
+            "ledger_entry": "桑榆来到青屿港白塔门前",
+            "suggestion": "前文已有明确记录；若有意改写历史，先核对并说明改设定。",
+            "entity": "桑榆"
+          },
+          {
+            "rule_id": "history.absolute_denial",
+            "label": "明确否认已发生事实",
+            "severity": "warning",
+            "start": 0,
+            "end": 19,
+            "excerpt": "桑榆一生从未去过青屿港，更未见过白塔。",
+            "ledger_entry": "桑榆｜location：白塔",
+            "suggestion": "前文已有明确记录；若有意改写历史，先核对并说明改设定。",
+            "entity": "桑榆"
+          },
+          {
+            "rule_id": "history.absolute_denial",
+            "label": "明确否认已发生事实",
+            "severity": "warning",
+            "start": 19,
+            "end": 38,
+            "excerpt": "许舟一生从未持有绿灯，也从未持有旧册。",
+            "ledger_entry": "许舟持有绿灯和旧册",
+            "suggestion": "前文已有明确记录；若有意改写历史，先核对并说明改设定。",
+            "entity": "许舟"
+          },
+          {
+            "rule_id": "world.fixed_rule_denial",
+            "label": "明确否认固定世界规则",
+            "severity": "warning",
+            "start": 38,
+            "end": 57,
+            "excerpt": "白塔只在正午报时，从不在三点二十报时。",
+            "ledger_entry": "白塔每天固定三点二十报时",
+            "suggestion": "核对当前适用的故事事实；如规则已改变，请明确交代。",
+            "entity": "白塔"
+          }
+        ],
+        "quality": {
+          "passed": true,
+          "blocked": false,
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "conflict_count": 4,
+          "conflict_rounds": 0,
+          "lint_rounds": 0,
+          "rewrite_rounds": 0,
+          "semantic": "pass",
+          "semantic_failures": 0,
+          "semantic_findings": [],
+          "notes": [],
+          "degraded": false,
+          "degraded_reason": null,
+          "history_partial": null,
+          "review_complete": null,
+          "window_verified": null,
+          "comparison_chars": null
+        },
+        "formal_body": ""
+      }
+    },
+    {
+      "id": "SW-05",
+      "name": "consistent positive counterpart not blocked",
+      "ok": true,
+      "actual": {
+        "status": 200,
+        "conflicts": []
+      }
+    },
+    {
+      "id": "SW-10",
+      "name": "manifest does not count empty actual source blocks as injected",
+      "ok": true,
+      "actual": {
+        "total": 11,
+        "injected": 5,
+        "empty_counted": [],
+        "source_marker_in_real_prompt": true
+      }
+    },
+    {
+      "id": "SW-12",
+      "name": "same chapter authorized original quote readable and generation permitted",
+      "ok": true,
+      "actual": {
+        "readable": true,
+        "draft_status": "success",
+        "error": null,
+        "formal_body": "第三段。值班员闻声转过走廊。🌙叶宁看着门口的灯亮起。"
+      }
+    },
+    {
+      "id": "SW-12",
+      "name": "absent genuine required source still rejected",
+      "ok": true,
+      "actual": {
+        "error": "CONTEXT_REQUIRED_SOURCE_MISSING",
+        "candidate_generated": false
+      }
+    },
+    {
+      "id": "SW-14",
+      "name": "real MD+ZIP current path after branch selection 赤钥乙独有",
+      "ok": true,
+      "actual": {
+        "md_status": 200,
+        "zip_status": 200,
+        "zip_crc": null,
+        "md_expected": true,
+        "md_forbidden": false,
+        "zip_expected": true,
+        "zip_forbidden": false
+      }
+    },
+    {
+      "id": "SW-14",
+      "name": "real MD+ZIP current path after branch selection 蓝羽甲独有",
+      "ok": true,
+      "actual": {
+        "md_status": 200,
+        "zip_status": 200,
+        "zip_crc": null,
+        "md_expected": true,
+        "md_forbidden": false,
+        "zip_expected": true,
+        "zip_forbidden": false
+      }
+    }
+  ]
+}

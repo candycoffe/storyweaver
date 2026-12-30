@@ -1,0 +1,44 @@
+{
+  "root": "D:\\故事编织机_线上BUG修复_20261231",
+  "results": [
+    {
+      "id": "SW-08",
+      "name": "same sample counters",
+      "ok": true,
+      "actual": {
+        "chapter": "3",
+        "draft": "3",
+        "explicit": false,
+        "excerpt": "发现本地草稿\n保存于 2026/12/31 04:16:05\n3 字 · 比正式正文多 1\n\n这份草稿与正式正文不同。恢复只会填回编辑器，不会直接覆盖；确认后再 保存即可。\n\n恢复草稿\n收起差"
+      }
+    },
+    {
+      "id": "SW-08",
+      "name": "Python Unicode whitespace edge agrees in draft/formal/UI/API",
+      "ok": true,
+      "actual": {
+        "exactForm": true,
+        "chapter": "7",
+        "draft": "7",
+        "savedExact": true,
+        "savedChapter": "7",
+        "libraryWordCount": 7,
+        "codepoints": [
+          "7532",
+          "1c",
+          "1d",
+          "1e",
+          "1f",
+          "85",
+          "a0",
+          "4e59",
+          "feff",
+          "200b",
+          "1f319",
+          "65",
+          "301"
+        ]
+      }
+    }
+  ]
+}

@@ -499,7 +499,7 @@ def sync_story_bible(
         task="story_bible_sync",
     )
     additions, evidence, no_changes = story_bible.normalize_sync_result(
-        data, current_bible
+        data, current_bible, body_sources=context.body_sources
     )
     return StoryBibleSyncRead(
         additions=additions,
@@ -743,7 +743,11 @@ def update_project(
     if "writing_style" in data:
         project.writing_style_json = dump_json(data.pop("writing_style"))
     if "visual_style" in data:
-        project.visual_style_json = dump_json(data.pop("visual_style"))
+        updated_visual_style = dump_json(data.pop("visual_style"))
+        if updated_visual_style != project.visual_style_json:
+            from app.services.shot_prompt_state import invalidate_project_prompts
+            invalidate_project_prompts(session,project.id)
+        project.visual_style_json = updated_visual_style
 
     old_bible = load_json(project.story_bible_json) or {}
     new_bible = old_bible

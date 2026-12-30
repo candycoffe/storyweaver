@@ -1,0 +1,122 @@
+{
+  "root": "D:\\故事编织机_线上BUG修复_20261231",
+  "rows": [
+    {
+      "id": "SW-03",
+      "name": "previous successful visual undo restores same semantic record, keeps author fields/revision",
+      "ok": false,
+      "actual": {
+        "preview_kept": true,
+        "selected_appearance": "假外观描述。",
+        "old_appearance": "青色长衣",
+        "author_fields_preserved": true,
+        "aliases_tags_preserved": true,
+        "undo_status": 200,
+        "semantic_exact": false,
+        "old_revision": "a65a96a4c01303db5d0ba50dbd6d7cd613b2b5d2ce59d7044e05c8bc5d42729b",
+        "restored_revision": "d66292c8b06934d3324bd98d9aee2004e67a23b84b6970c5181e2d3e1e21b1e1"
+      }
+    },
+    {
+      "id": "SW-07",
+      "name": "visual AI adoption AND undo invalidate referenced assembled shot",
+      "ok": true,
+      "actual": {
+        "stale_after_AI": true,
+        "blocked_after_AI": [
+          "E07_STALE_PROMPT",
+          "E05_BLOCKS"
+        ],
+        "after_reassemble": false,
+        "stale_after_undo": true,
+        "blocked_after_undo": [
+          "E07_STALE_PROMPT",
+          "E05_BLOCKS"
+        ]
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "stale AI adoption/undo cannot overwrite concurrent manual changes",
+      "ok": true,
+      "actual": {
+        "stale_apply": 409,
+        "stale_undo": 409,
+        "role": "另一标签的真实手动修改",
+        "description": "作者新描述不可覆盖"
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "project simultaneous two-HTTP same-revision CAS",
+      "ok": true,
+      "actual": {
+        "statuses": [
+          200,
+          409
+        ],
+        "winner": [
+          0
+        ],
+        "initial_revision": "eb481ea9c435029ec94cbcdcef33907f0582cdcf62ef6693f52d11acc946fbea",
+        "final_revision": "4b0c42c2cb3b44b7939e27bbd0588579947edb803b35b54a066c90f88401e93c",
+        "initial": {
+          "title": "QA race project",
+          "inspiration": "纯测试"
+        },
+        "actual": {
+          "title": "并发写入0",
+          "inspiration": "纯测试"
+        }
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "setting simultaneous two-HTTP same-revision CAS",
+      "ok": true,
+      "actual": {
+        "statuses": [
+          409,
+          200
+        ],
+        "winner": [
+          1
+        ],
+        "initial_revision": "baec67649e1fb65d332c4fbcd25d8a7fe1aa488b3bc634669c34c35f2de9b9d2",
+        "final_revision": "634fdb35c1208f7ec029b3b8506a345370153b486d45ae13039773a38285aba4",
+        "initial": {
+          "description": "原描述",
+          "outfit": "原服装"
+        },
+        "actual": {
+          "description": "原描述",
+          "outfit": "并发写入1"
+        }
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "shot simultaneous two-HTTP same-revision CAS",
+      "ok": true,
+      "actual": {
+        "statuses": [
+          200,
+          409
+        ],
+        "winner": [
+          0
+        ],
+        "initial_revision": "4c9fbb74e9020f831d68f3b52e63dfb2195d500ecfab7aef339b98b89fb213ed",
+        "final_revision": "5d2f93bbb6c0d00c19e3c2b7e157193f454fc5e92afa994b6755e03dc8ef85eb",
+        "initial": {
+          "narration": "原旁白",
+          "visual_description": "原画面"
+        },
+        "actual": {
+          "narration": "并发写入0",
+          "visual_description": "原画面"
+        }
+      }
+    }
+  ]
+}

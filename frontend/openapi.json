@@ -4255,6 +4255,24 @@
               "type": "string",
               "title": "Item Id"
             }
+          },
+          {
+            "name": "expected_revision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Revision"
+            }
           }
         ],
         "requestBody": {
@@ -5100,6 +5118,24 @@
             "schema": {
               "type": "string",
               "title": "Shot Id"
+            }
+          },
+          {
+            "name": "expected_revision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Revision"
             }
           }
         ],
@@ -17413,6 +17449,17 @@
           "updated_at": {
             "type": "string",
             "title": "Updated At"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
           }
         },
         "type": "object",
@@ -18662,6 +18709,22 @@
           "updated_at": {
             "type": "string",
             "title": "Updated At"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "prompt_stale": {
+            "type": "boolean",
+            "title": "Prompt Stale",
+            "default": false
           }
         },
         "type": "object",

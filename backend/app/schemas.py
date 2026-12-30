@@ -1180,6 +1180,7 @@ class SettingItemRead(BaseModel):
     tags: list[str]
     created_at: str
     updated_at: str
+    revision: str | None = None
 
 
 class SettingItemList(BaseModel):
@@ -1486,6 +1487,8 @@ class ShotRead(BaseModel):
     narration_revision: str | None = None
     created_at: str
     updated_at: str
+    revision: str | None = None
+    prompt_stale: bool = False
 
 
 class ShotList(BaseModel):
@@ -1516,6 +1519,14 @@ class ShotCreate(BaseModel):
     start_state: str | None = None
     end_state: str | None = None
 
+    @field_validator("beat")
+    @classmethod
+    def _valid_beat(cls, value: str | None) -> str | None:
+        from app.llm.shot_options import BEATS
+        if value is not None and value not in BEATS:
+            raise ValueError("节拍必须为受控词表中的合法值")
+        return value
+
 
 class ShotUpdate(BaseModel):
     node_id: str | None = None
@@ -1541,6 +1552,14 @@ class ShotUpdate(BaseModel):
     focal_length: str | None = None
     start_state: str | None = None
     end_state: str | None = None
+
+    @field_validator("beat")
+    @classmethod
+    def _valid_beat(cls, value: str | None) -> str | None:
+        from app.llm.shot_options import BEATS
+        if value is not None and value not in BEATS:
+            raise ValueError("节拍必须为受控词表中的合法值")
+        return value
 
 
 class ShotGenerateRequest(BaseModel):
@@ -1711,10 +1730,14 @@ def dump_json_value(value: Any) -> str | None:
     return json.dumps(value, ensure_ascii=False)
 
 
-def project_revision(project: Project) -> str:
-    """全行内容指纹，避免秒级时间戳无法区分并发变更。"""
-    values = {col.name: getattr(project, col.name) for col in Project.__table__.columns}
+def row_revision(row: Any) -> str:
+    """Full-row fingerprint, rather than a seconds-resolution timestamp."""
+    values = {col.name: getattr(row, col.name) for col in row.__table__.columns}
     return hashlib.sha256(json.dumps(values, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+
+
+def project_revision(project: Project) -> str:
+    return row_revision(project)
 
 
 def project_to_read(project: Project) -> ProjectRead:
@@ -2246,6 +2269,8 @@ def shot_to_read(shot: Shot) -> ShotRead:
         approved_at=shot.approved_at,
         created_at=shot.created_at,
         updated_at=shot.updated_at,
+        revision=row_revision(shot),
+        prompt_stale=bool(isinstance(blocks,dict) and blocks.get("_stale") is True),
     )
 
 
@@ -2286,6 +2311,7 @@ def setting_item_to_read(item: SettingItem) -> SettingItemRead:
         else [],
         created_at=item.created_at,
         updated_at=item.updated_at,
+        revision=row_revision(item),
     )
 
 

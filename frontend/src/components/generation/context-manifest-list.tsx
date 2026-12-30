@@ -5,6 +5,7 @@ import type { ContextBlock } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
 // 文案单独放常量模块：组件文件只导出组件，热更新才不会整页刷新。
 import { REASON_LABELS } from '@/lib/context-reasons'
+import { contextBlockTone, contextManifestStats } from '@/lib/context-manifest'
 import { cn } from '@/lib/utils'
 
 const KIND_LABELS: Record<string, string> = {
@@ -94,13 +95,6 @@ function describeRef(ref: Record<string, unknown>): string {
   return type
 }
 
-function blockTone(block: ContextBlock): 'included' | 'author' | 'budget' | 'empty' {
-  if (block.reason === 'excluded_by_author') return 'author'
-  if (block.dropped) return 'budget'
-  if (block.reason === 'empty_source') return 'empty'
-  return 'included'
-}
-
 const TONE_BADGE = {
   included: 'secondary',
   author: 'warning',
@@ -141,19 +135,7 @@ export function ContextManifestList({
   const [showRefs, setShowRefs] = useState(defaultShowRefs)
   const [expanded, setExpanded] = useState<string | null>(null)
 
-  const stats = useMemo(() => {
-    const included = blocks.filter((block) => !block.dropped)
-    return {
-      total: blocks.length,
-      included: included.length,
-      dropped: blocks.length - included.length,
-      tokens: included.reduce(
-        (sum, block) => sum + (block.estimated_tokens ?? 0),
-        0,
-      ),
-      chars: included.reduce((sum, block) => sum + (block.chars ?? 0), 0),
-    }
-  }, [blocks])
+  const stats = useMemo(() => contextManifestStats(blocks), [blocks])
 
   if (blocks.length === 0) {
     return (
@@ -187,9 +169,10 @@ export function ContextManifestList({
 
       <ul className="space-y-1">
         {blocks.map((block) => {
-          const tone = blockTone(block)
+          const tone = contextBlockTone(block)
           // 已勾选但还没重新生成：标「下次生效」；重新生成后由后端 reason 接管。
-          const pendingExclude = excludedIds.includes(block.id) && !block.dropped
+          const canExcludeNext = !block.dropped && (tone === 'included' || tone === 'empty')
+          const pendingExclude = excludedIds.includes(block.id) && canExcludeNext
           const isOpen = expanded === block.id
           const hasDetail =
             Boolean(block.source_refs?.length) ||
@@ -229,7 +212,7 @@ export function ContextManifestList({
                 </span>
                 <span
                   className={cn(
-                    (block.dropped || pendingExclude) && 'line-through decoration-1',
+                    (tone !== 'included' || pendingExclude) && 'line-through decoration-1',
                   )}
                 >
                   {block.label}
@@ -238,13 +221,13 @@ export function ContextManifestList({
                   {kindLabel(block.kind)}
                 </Badge>
                 <Badge variant={pendingExclude ? 'warning' : TONE_BADGE[tone]}>
-                  {pendingExclude ? '已排除 · 下次生效' : reasonLabel(block.reason)}
+                  {pendingExclude ? (tone === 'empty' ? '已排除 · 下次生效（当前来源为空）' : '已排除 · 下次生效') : reasonLabel(block.reason)}
                 </Badge>
                 {block.temporary ? (
                   <Badge variant="warning">临时</Badge>
                 ) : null}
                 <span className="ml-auto tabular-nums text-muted-foreground">
-                  {block.dropped ? (
+                  {tone !== 'included' ? (
                     <span title={PRIORITY_HINT[block.priority] ?? ''}>
                       {block.chars > 0 ? `本应 ${block.chars} 字` : '空'}
                     </span>
@@ -262,7 +245,7 @@ export function ContextManifestList({
                   >
                     恢复
                   </button>
-                ) : onExclude && !block.dropped && !UNFILTERABLE_BLOCKS.has(block.id) ? (
+                ) : onExclude && canExcludeNext && !UNFILTERABLE_BLOCKS.has(block.id) ? (
                   <button
                     type="button"
                     className="rounded px-1.5 py-0.5 text-[11px] text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"

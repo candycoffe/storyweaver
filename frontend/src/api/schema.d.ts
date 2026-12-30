@@ -6243,6 +6243,8 @@ export interface components {
             created_at: string;
             /** Updated At */
             updated_at: string;
+            /** Revision */
+            revision?: string | null;
         };
         /** SettingItemUpdate */
         SettingItemUpdate: {
@@ -6629,6 +6631,13 @@ export interface components {
             created_at: string;
             /** Updated At */
             updated_at: string;
+            /** Revision */
+            revision?: string | null;
+            /**
+             * Prompt Stale
+             * @default false
+             */
+            prompt_stale: boolean;
         };
         /** ShotReorderRequest */
         ShotReorderRequest: {
@@ -10507,7 +10516,9 @@ export interface operations {
     };
     update_setting_item_api_v1_setting_items__item_id__patch: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_revision?: string | null;
+            };
             header?: never;
             path: {
                 item_id: string;
@@ -11070,7 +11081,9 @@ export interface operations {
     };
     update_shot_api_v1_shots__shot_id__patch: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_revision?: string | null;
+            };
             header?: never;
             path: {
                 shot_id: string;

@@ -42,12 +42,10 @@ export function useApplyTextImport(projectId: string) {
           body: JSON.stringify(payload),
         },
       ),
-    onSuccess: () => {
-      // 树变了：路径、节点数、目录都要重取。
-      void queryClient.invalidateQueries({ queryKey: treeQueryKey(projectId) })
-      void queryClient.invalidateQueries({
-        queryKey: ['projects', projectId, 'outline'],
-      })
+    onSuccess: async () => {
+      // 导入可能改变活动路径、故事树、导出检查和预览；等待当前页面的派生查询刷新。
+      await queryClient.invalidateQueries({ queryKey: ['projects', projectId] })
+      void queryClient.invalidateQueries({ queryKey: ['projects', 'list'] })
     },
   })
 }

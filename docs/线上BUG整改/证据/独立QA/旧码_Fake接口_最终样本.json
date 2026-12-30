@@ -1,0 +1,301 @@
+{
+  "root": "D:\\故事编织机_线上BUG旧版QA_20261231",
+  "rows": [
+    {
+      "id": "SW-01",
+      "name": "abnormal failed rewrite never persists old nonpreview path",
+      "ok": false,
+      "actual": {
+        "status": 200,
+        "quality": {
+          "passed": false,
+          "blocked": false,
+          "errors": 1,
+          "warnings": 0,
+          "infos": 0,
+          "conflict_count": 0,
+          "conflict_rounds": 0,
+          "lint_rounds": 0,
+          "rewrite_rounds": 0,
+          "semantic": "fail",
+          "semantic_failures": 1,
+          "semantic_findings": [
+            {
+              "rule_id": "semantic.hollow_assertion",
+              "label": "空洞断言",
+              "severity": "FAIL",
+              "excerpt": "总之",
+              "reason": "测试形态污染",
+              "suggestion": "重写为自然中文"
+            }
+          ],
+          "notes": [
+            "去 AI 味重写模型调用失败：QA_TIMEOUT: synthetic failed rewrite；已返回上一版可用草稿，可重试。",
+            "模型调用失败，已返回上一版草稿；可重试。",
+            "去 AI 味重写 0 轮后仍未达标，按约定交付并附完整报告。"
+          ],
+          "degraded": true,
+          "degraded_reason": "去 AI 味重写模型调用失败：QA_TIMEOUT: synthetic failed rewrite；已返回上一版可用草稿，可重试。",
+          "history_partial": null,
+          "review_complete": null,
+          "window_verified": null,
+          "comparison_chars": null
+        },
+        "saved": "总之，阿澄走进邮局。reluctantly 灰尘 dropped بس冷改 g_R grouping damaged轮。Щу жь لغة �。",
+        "provider_calls": 3
+      }
+    },
+    {
+      "id": "SW-01",
+      "name": "SSE contaminated stream indicates hard reject / no adopt",
+      "ok": false,
+      "actual": {
+        "status": 200,
+        "terminal": [
+          "delta",
+          "delta",
+          "delta",
+          "done"
+        ],
+        "quality": {
+          "passed": false,
+          "blocked": false,
+          "errors": 1,
+          "warnings": 0,
+          "infos": 0,
+          "conflict_count": 0,
+          "conflict_rounds": 0,
+          "lint_rounds": 0,
+          "rewrite_rounds": 0,
+          "semantic": "fail",
+          "semantic_failures": 1,
+          "semantic_findings": [
+            {
+              "rule_id": "semantic.hollow_assertion",
+              "label": "空洞断言",
+              "severity": "FAIL",
+              "excerpt": "总之",
+              "reason": "测试形态污染",
+              "suggestion": "重写为自然中文"
+            }
+          ],
+          "notes": [
+            "去 AI 味重写模型调用失败：QA_TIMEOUT: synthetic failed rewrite；已返回上一版可用草稿，可重试。",
+            "模型调用失败，已返回上一版草稿；可重试。",
+            "去 AI 味重写 0 轮后仍未达标，按约定交付并附完整报告。"
+          ],
+          "degraded": true,
+          "degraded_reason": "去 AI 味重写模型调用失败：QA_TIMEOUT: synthetic failed rewrite；已返回上一版可用草稿，可重试。",
+          "history_partial": null,
+          "review_complete": null,
+          "window_verified": null,
+          "comparison_chars": null
+        },
+        "delta_chars": 72,
+        "stored": "阿澄轻轻推开邮局门，窗下的信纸仍很干净。"
+      }
+    },
+    {
+      "id": "SW-01",
+      "name": "structured multilingual prose remains usable",
+      "ok": true,
+      "actual": {
+        "status": 200,
+        "saved": true
+      }
+    },
+    {
+      "id": "SW-01",
+      "name": "contaminated multi-script sample without U+FFFD no formal write despite passing fake semantic checker",
+      "ok": false,
+      "actual": {
+        "status": 200,
+        "saved_unchanged": false
+      }
+    },
+    {
+      "id": "SW-02",
+      "name": "gate/manual asymmetry and false fact avoidance",
+      "ok": false,
+      "actual": {
+        "gate_status": 422,
+        "gate_error": {
+          "code": "LEDGER_EVIDENCE_UNCERTAIN",
+          "message": "该片段为否定、转述、计划或推测，不作当前客观状态",
+          "retryable": false
+        },
+        "gate_saved": "旧文。",
+        "manual_status": 200,
+        "manual_saved": "阿澄没有持有赤钥。她拿着蓝票走回邮局。",
+        "false_confirmed": [],
+        "contract": "explicit safe fallback UI is tested separately"
+      }
+    },
+    {
+      "id": "SW-04",
+      "name": "claim value supported by literal evidence and genuine claim passes",
+      "ok": false,
+      "actual": {
+        "unsupported": "accepted",
+        "unsupported_detail": {
+          "subject_type": "prop",
+          "subject_name": "潮汐表",
+          "predicate": "status",
+          "value": "印着青铜鱼，由桑榆持有",
+          "confidence": "fact",
+          "evidence": "桑榆持有潮汐表，表上刻着春潮木签。",
+          "evidence_start": 0,
+          "evidence_end": 17
+        },
+        "supported": "accepted"
+      }
+    },
+    {
+      "id": "SW-04",
+      "name": "post-save actual ledger rejects unsupported old claim",
+      "ok": false,
+      "actual": {
+        "save": 200,
+        "visible_facts": [
+          {
+            "value": "印着青铜鱼，由桑榆持有",
+            "source": "confirmed_text",
+            "evidence": "桑榆持有潮汐表，表上刻着春潮木签。"
+          }
+        ],
+        "unsupported": [
+          {
+            "id": "031c6abd-dd6f-4356-9aef-09be7a325818",
+            "project_id": "b7b8990f-b42a-4c4d-9fb1-c5dcbca48963",
+            "subject_type": "prop",
+            "subject_id": null,
+            "subject_name": "潮汐表",
+            "predicate": "status",
+            "value": "印着青铜鱼，由桑榆持有",
+            "valid_from_node": "ca172dcf-54ae-4e35-b95b-df94fbf3edfe",
+            "valid_to_node": null,
+            "status": "active",
+            "confidence": "fact",
+            "evidence": "桑榆持有潮汐表，表上刻着春潮木签。",
+            "source": "confirmed_text",
+            "created_at": "2026-12-30T20:03:12Z",
+            "updated_at": "2026-12-30T20:03:12Z",
+            "valid_at_node": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "SW-05",
+      "name": "explicit history/ownership/world contradictions individually detected",
+      "ok": false,
+      "actual": {
+        "status": 200,
+        "conflicts": [],
+        "quality": {
+          "passed": true,
+          "blocked": false,
+          "errors": 0,
+          "warnings": 0,
+          "infos": 0,
+          "conflict_count": 0,
+          "conflict_rounds": 0,
+          "lint_rounds": 0,
+          "rewrite_rounds": 0,
+          "semantic": "pass",
+          "semantic_failures": 0,
+          "semantic_findings": [],
+          "notes": [],
+          "degraded": false,
+          "degraded_reason": null,
+          "history_partial": null,
+          "review_complete": null,
+          "window_verified": null,
+          "comparison_chars": null
+        },
+        "formal_body": ""
+      }
+    },
+    {
+      "id": "SW-05",
+      "name": "consistent positive counterpart not blocked",
+      "ok": true,
+      "actual": {
+        "status": 200,
+        "conflicts": []
+      }
+    },
+    {
+      "id": "SW-10",
+      "name": "manifest does not count empty actual source blocks as injected",
+      "ok": false,
+      "actual": {
+        "total": 11,
+        "injected": 10,
+        "empty_counted": [
+          {
+            "id": "path_facts",
+            "chars": 0,
+            "reason": "empty_source",
+            "dropped": false,
+            "included": true,
+            "source": "nodes"
+          },
+          {
+            "id": "ledger_facts",
+            "chars": 0,
+            "reason": "empty_source",
+            "dropped": false,
+            "included": true,
+            "source": "narrative_facts"
+          },
+          {
+            "id": "ledger_relations",
+            "chars": 0,
+            "reason": "empty_source",
+            "dropped": false,
+            "included": true,
+            "source": "character_relations"
+          },
+          {
+            "id": "open_events",
+            "chars": 0,
+            "reason": "empty_source",
+            "dropped": false,
+            "included": true,
+            "source": "narrative_events"
+          },
+          {
+            "id": "generation_settings",
+            "chars": 0,
+            "reason": "empty_source",
+            "dropped": false,
+            "included": true,
+            "source": "generation_settings"
+          }
+        ],
+        "source_marker_in_real_prompt": true
+      }
+    },
+    {
+      "id": "SW-12",
+      "name": "same chapter authorized original quote readable and generation permitted",
+      "ok": false,
+      "actual": {
+        "readable": true,
+        "draft_status": "error",
+        "error": "CONTEXT_REQUIRED_SOURCE_MISSING",
+        "formal_body": "第三段。值班员闻声转过走廊。🌙叶宁看着门口的灯亮起。"
+      }
+    },
+    {
+      "id": "SW-12",
+      "name": "absent genuine required source still rejected",
+      "ok": true,
+      "actual": {
+        "error": "CONTEXT_REQUIRED_SOURCE_MISSING",
+        "candidate_generated": false
+      }
+    }
+  ]
+}

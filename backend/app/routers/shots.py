@@ -20,6 +20,7 @@ from app.llm.context import (
     build_shots_prompt,
 )
 from app.llm.prompt_assembler import BLOCK_ORDER, assemble_shot
+from app.llm.shot_options import BEATS
 from app.models import Node, Project, SettingItem, Shot, ShotPlanJob, utc_now_iso
 from app.path_service import compute_active_path, compute_path_to_node
 from app.services import shot_plan_job
@@ -52,6 +53,7 @@ from app.schemas import (
     load_json_value,
     shot_to_read,
     project_revision,
+    row_revision,
 )
 
 router = APIRouter(tags=["shots"])
@@ -482,8 +484,15 @@ def update_shot(
     shot_id: str,
     payload: ShotUpdate,
     session: Session = Depends(get_db),
+    expected_revision: str | None = Query(default=None,min_length=64,max_length=64),
 ) -> ShotRead:
     shot = _get_shot_or_404(session, shot_id)
+    if expected_revision is not None:
+        session.execute(update(Shot).where(Shot.id == shot.id)
+            .values(updated_at=Shot.updated_at).execution_options(synchronize_session=False))
+        session.refresh(shot)
+        if row_revision(shot) != expected_revision:
+            raise AppError(409,"SHOT_STALE","镜头已被修改；保留草稿，核对最新版后再保存。")
     data: dict[str, Any] = payload.model_dump(exclude_unset=True)
     if "mode" in data and data["mode"] is None:
         raise AppError(422, "VALIDATION_ERROR", "镜头模式不能为空")
@@ -511,6 +520,20 @@ def update_shot(
         ):
             raise AppError(422, "INVALID_SCENE", "场景引用不存在")
 
+    # An explicitly changed prompt is a new author-authored value; merely
+    # resending an unchanged prompt from a full form does not refresh it.
+    dependencies = {"narration","visual_description","shot_type","angle","composition",
+                    "lighting","mood","character_ids_json","scene_id","continuity_note",
+                    "camera_motion","focal_length","start_state","end_state","beat","node_id"}
+    changed = any(key in data and data[key] != getattr(shot,key) for key in dependencies)
+    manual_prompt = "positive_prompt" in data and data["positive_prompt"] != shot.positive_prompt
+    blocks = load_json_value(shot.prompt_blocks_json)
+    if manual_prompt:
+        # A manually edited prompt no longer claims to be the old generated blocks.
+        shot.prompt_blocks_json = None
+    elif changed and (shot.positive_prompt or shot.negative_prompt):
+        shot.prompt_blocks_json = dump_json_value({**(blocks if isinstance(blocks,dict) else {}),"_stale":True})
+        shot.checks_json = None
     for field, value in data.items():
         setattr(shot, field, value)
     session.commit()
@@ -743,6 +766,8 @@ def generate_shots(
     for raw in raw_shots:
         if not isinstance(raw, dict):
             raise AppError(502, "LLM_INVALID_SCHEMA", "模型返回了无效镜头", True)
+        if raw.get("beat") is not None and raw["beat"] not in BEATS:
+            raise AppError(502,"SHOT_BEAT_INVALID","模型返回非法节拍，未生成分镜。",True)
         char_ids = raw.get("character_ids")
         char_ids = (
             [value for value in char_ids if isinstance(value, str) and value in valid_characters]
@@ -957,6 +982,8 @@ def assemble_shot_prompt(
             "该镜头已锁定，装配会覆盖审过的内容；先解锁",
             False,
         )
+    # A partial regeneration remains allowed, but assemble_shot preserves the
+    # stale marker. Only full reassembly resolves all outdated dependencies.
 
     characters, scenes, pool = _assemble_context(session, shot, project)
     assemble_shot(
@@ -997,6 +1024,8 @@ def generate_shot_prompt(
     """
     shot = _get_shot_or_404(session, shot_id)
     project = _get_project_or_404(session, shot.project_id)
+    if shot.approved_at:
+        raise AppError(409,"SHOT_LOCKED","该镜头已锁定，先解锁。")
     characters, scenes, pool = _assemble_context(session, shot, project)
     assemble_shot(
         project=project,

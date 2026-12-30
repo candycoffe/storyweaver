@@ -66,6 +66,8 @@ export function ExportPage() {
 
   const data = check.data
   const counts = data.setting_counts
+  const hasBlockers = data.blocking_errors.length > 0
+  const downloadDisabled = hasBlockers || check.isFetching
 
   return (
     <div className="mx-auto max-w-[1080px] space-y-4">
@@ -111,9 +113,10 @@ export function ExportPage() {
                 <li key={warning}>· {warning}</li>
               ))}
             </ul>
-          ) : (
+          ) : null}
+          {!hasBlockers && !check.isFetching ? (
             <p className="text-xs text-muted-foreground">没有阻塞项。</p>
-          )}
+          ) : null}
 
           {/* 阻断项必须显式列出：只有代码（E01_COVERAGE）人看不懂，
               但也别只给一句「有 3 个问题」——要说清是哪些。 */}
@@ -163,12 +166,24 @@ export function ExportPage() {
               </button>
             ))}
           </div>
-          <Button asChild className="max-sm:w-full">
-            <a href={exportDownloadUrl(projectId, format)} download>
-              <Download aria-hidden="true" />
-              下载 .{format}
-            </a>
-          </Button>
+          {downloadDisabled ? (
+            <>
+              <Button disabled className="max-sm:w-full">
+                <Download aria-hidden="true" />
+                下载 .{format}
+              </Button>
+              <p role="status" className="text-xs text-muted-foreground">
+                {hasBlockers ? '请先修复上述阻断项再下载。' : '正在重新检查导出内容…'}
+              </p>
+            </>
+          ) : (
+            <Button asChild className="max-sm:w-full">
+              <a href={exportDownloadUrl(projectId, format)} download>
+                <Download aria-hidden="true" />
+                下载 .{format}
+              </a>
+            </Button>
+          )}
           <details className="border-t pt-3 text-sm">
             <summary className="cursor-pointer font-medium text-primary">交接包里有什么</summary>
             <ul className="mt-3 space-y-2 text-xs">

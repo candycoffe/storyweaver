@@ -52,6 +52,8 @@ def _clauses(request: str):
 # quoted list inherits that binding. Explicit "前文/不限章节" starts a new
 # unrestricted (but still authorized) search. Do not infer a chapter
 # backward from some later quoted item.
+CURRENT_CHAPTER = -1
+_CURRENT_SOURCE = re.compile(r"本章|当前(?:章|章节)|目标(?:章|章节)")
 _GENERAL_SOURCE = re.compile(r"前文|此前正文|此前原文|历史正文|不限(?:定)?章(?:节)?|任意前文章节")
 _ITEM_CONNECTOR = r"(?:以及|并且|同时|但是|但|而且|另外|还有|还要|和|与|及|、|并)"
 _CONTINUATION = re.compile(r"^(?:" + _ITEM_CONNECTOR + r"|第)")
@@ -94,11 +96,19 @@ def _bind_quoted_sources(command, quotes, scope):
     offset = 0
     for quote in quotes:
         gap = command[offset:quote.start()]
+        # Replacement values are new author text, not source citations.
+        # A later explicitly mandatory quotation is still separately required.
+        replacement = re.search(r"改(?:为|成|写为)|修改为|替换(?:为|成)|换(?:成|为)|变为",gap)
+        if results and replacement and not re.search(r"必须|务必|逐字|原句|原话|引用|照录|摘录|保留",gap[replacement.end():]):
+            offset = quote.end()
+            continue
         chapters = {_ordinal(m.group(1)) for m in _CHAPTER.finditer(gap)}
         if len(chapters) > 1:
             _ambiguous_source()
         if chapters:
             scope = next(iter(chapters))
+        elif _CURRENT_SOURCE.search(gap):
+            scope = CURRENT_CHAPTER
         elif _GENERAL_SOURCE.search(gap):
             scope = None
         results.append(RequiredSource(scope, quote.group()[1:-1]))
@@ -109,7 +119,7 @@ def _bind_quoted_sources(command, quotes, scope):
     # preceding item/group scope. Ask the author rather than guessing.
     trailing = {_ordinal(m.group(1)) for m in _CHAPTER.finditer(command[offset:])}
     if trailing:
-        if len(quotes) != 1 or len(trailing) != 1:
+        if len(results) != 1 or len(trailing) != 1:
             _ambiguous_source()
         chapter = next(iter(trailing))
         local_prefix = {_ordinal(m.group(1)) for m in _CHAPTER.finditer(command[:quotes[0].start()])}
@@ -185,15 +195,16 @@ def chapter_title_index(timeline):
             result.setdefault(_ordinal(match.group(1)),set()).add(node.id)
     return result
 
-def resolve_required_sources(requirements, passages: list[Passage], *, chapters=None) -> tuple[Fragment,...]:
+def resolve_required_sources(requirements, passages: list[Passage], *, chapters=None, current_id=None) -> tuple[Fragment,...]:
     results=[]
     for requirement in requirements:
+        candidates = [p for p in passages if p.node_id != current_id or requirement.ordinal == CURRENT_CHAPTER]
         if chapters is not None and requirement.ordinal in chapters:
-            eligible=[p for p in passages if p.node_id in chapters[requirement.ordinal]]
+            eligible=[p for p in candidates if p.node_id in chapters[requirement.ordinal]]
         else:
-            named=[p for p in passages if (m:=_CHAPTER.search(p.title)) is not None
+            named=[p for p in candidates if (m:=_CHAPTER.search(p.title)) is not None
                 and requirement.ordinal is not None and _ordinal(m.group(1))==requirement.ordinal]
-            eligible=named or [p for p in passages if requirement.ordinal is None or p.order+1==requirement.ordinal]
+            eligible=named or [p for p in candidates if requirement.ordinal is None or p.order+1==requirement.ordinal]
         if not requirement.anchor:
             # A whole chapter is the reference if the author gave no narrower anchor.
             matches=[Fragment(p,p.start,p.end,"author_required") for p in eligible]

@@ -37,6 +37,11 @@ def utc_now_iso() -> str:
 # `OutlineItem` 有一个列叫 `text`，类体里再调用 sqlalchemy `text()` 会被列属性遮住，
 # 所以 server_default 在模块级先算好。
 ZERO_DEFAULT_SQL = text("0")
+
+
+def utc_edit_revision() -> str:
+    """Microsecond write identity for optimistic locking of setting/shot rows."""
+    return datetime.now(timezone.utc).isoformat(timespec="microseconds").replace("+00:00","Z")
 HUMAN_SOURCE_SQL = text("'human'")
 
 
@@ -426,7 +431,7 @@ class SettingItem(Base):
     tags_json: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
     updated_at: Mapped[str] = mapped_column(
-        Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
+        Text, nullable=False, default=utc_now_iso, onupdate=utc_edit_revision
     )
 
 
@@ -479,7 +484,7 @@ class Shot(Base):
     approved_at: Mapped[Optional[str]] = mapped_column(Text)
     created_at: Mapped[str] = mapped_column(Text, nullable=False, default=utc_now_iso)
     updated_at: Mapped[str] = mapped_column(
-        Text, nullable=False, default=utc_now_iso, onupdate=utc_now_iso
+        Text, nullable=False, default=utc_now_iso, onupdate=utc_edit_revision
     )
 
 

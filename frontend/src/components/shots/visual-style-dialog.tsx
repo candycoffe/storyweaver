@@ -70,7 +70,8 @@ export function VisualStyleDialog({
   const updateProject = useUpdateProject()
   const generateCards = useGenerateStyleCards()
   const override = useGenerationSettingsOverride()
-  const initialVisual = (project.visual_style ?? {}) as Record<string, unknown>
+  const [initialVisual] = useState((project.visual_style ?? {}) as Record<string, unknown>)
+  const [baseRevision] = useState(project.revision ?? undefined)
 
   const [presets, setPresets] = useState<string[]>(
     stringArray(initialVisual.presets),
@@ -111,6 +112,7 @@ export function VisualStyleDialog({
     try {
       await updateProject.mutateAsync({
         projectId,
+        expectedRevision: baseRevision,
         payload: { visual_style: buildVisualStyle() },
       })
       setMessage('已保存画风')

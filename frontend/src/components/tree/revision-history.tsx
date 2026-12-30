@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { readableError } from '@/lib/errors'
 import { cn } from '@/lib/utils'
+import { countCharacters } from '@/lib/word-count'
 import { diffLines, hasDiff } from '@/lib/text-diff'
 
 interface RevisionHistoryProps {
@@ -166,7 +167,7 @@ export function RevisionHistory({
                     </Badge>
                   ) : null}
                   <span className="ml-auto tabular-nums text-muted-foreground">
-                    {(revision.content ?? '').length} 字
+                    {countCharacters(revision.content)} 字
                   </span>
                 </div>
                 <p className="mt-1 leading-relaxed text-muted-foreground">

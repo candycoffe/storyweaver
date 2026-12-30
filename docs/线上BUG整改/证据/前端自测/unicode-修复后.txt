@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 D:/故事编织机_线上BUG修复_20261231/frontend
+
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  04:13:44
+   Duration  560ms (transform 50%, import 27%, tests 12%, worker 11%)
+

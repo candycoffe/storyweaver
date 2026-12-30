@@ -1,0 +1,194 @@
+{
+  "root": "D:\\故事编织机_线上BUG修复_20261231",
+  "results": [
+    {
+      "id": "SW-02",
+      "name": "explicit gate failure preserves candidate and background only with confirmation",
+      "ok": true,
+      "actual": {
+        "gate": 1,
+        "bg": 1,
+        "protectedBody": "",
+        "retained": true,
+        "offered": true,
+        "finalMatches": true
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "setup disjoint simultaneous fields",
+      "ok": true,
+      "actual": {
+        "s1": 200,
+        "s2": 409,
+        "title": "QA-标题甲",
+        "idea": "甲乙独立测试"
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "visual disjoint fields",
+      "ok": true,
+      "actual": {
+        "s1": 200,
+        "s2": 409,
+        "desc": "新增描述甲",
+        "clothes": "原服装",
+        "keys": [
+          "id",
+          "project_id",
+          "type",
+          "name",
+          "role",
+          "description",
+          "appearance",
+          "outfit",
+          "traits",
+          "three_view_prompt",
+          "view_prompts",
+          "reference_images",
+          "lock_words",
+          "tags",
+          "created_at",
+          "updated_at",
+          "revision"
+        ]
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "shots disjoint fields",
+      "ok": true,
+      "actual": {
+        "s1": 200,
+        "s2": 409,
+        "narration": "旁白甲保存",
+        "visual": "原画面"
+      }
+    },
+    {
+      "id": "SW-06",
+      "name": "visual cross-module dirty guard",
+      "ok": true,
+      "actual": {
+        "value": "未保存描述甲🌙",
+        "guard": true,
+        "ok": true
+      }
+    },
+    {
+      "id": "SW-06",
+      "name": "shot cross-module dirty guard",
+      "ok": true,
+      "actual": {
+        "value": "未保存镜头甲🌙",
+        "guard": true,
+        "ok": true
+      }
+    },
+    {
+      "id": "SW-06",
+      "name": "shot object switching dirty protection",
+      "ok": true,
+      "actual": {
+        "blocked": false,
+        "after": "次镜未保存唯一"
+      }
+    },
+    {
+      "id": "SW-06",
+      "name": "ledger object dirty guard",
+      "ok": true,
+      "actual": {
+        "guarded": true,
+        "value": "未提交紫色"
+      }
+    },
+    {
+      "id": "SW-08",
+      "name": "same sample counters",
+      "ok": true,
+      "actual": {
+        "chapter": "3",
+        "draft": "3",
+        "explicit": false,
+        "excerpt": "发现本地草稿\n保存于 2026/12/31 04:04:28\n3 字 · 比正式正文多 1\n\n这份草稿与正式正文不同。恢复只会填回编辑器，不会直接覆盖；确认后再 保存即可。\n\n恢复草稿\n收起差"
+      }
+    },
+    {
+      "id": "SW-11",
+      "name": "second chapter not labelled opening",
+      "ok": true,
+      "actual": {
+        "dialog": "续写预览\n\n确认后保存本章，预览本身不会写库。\n\nAI 新稿（可编辑）\n235 字\nfake-test · 文风卡 #e3b0c44298fc\n一致性检查 · 1 条提醒\n更多文风与语义检查\n上下文清单\n\n本次生成输出 61 tokens。\n\n有 1 条 warning，不阻塞替换；可先手改再重新检查。\n\n稍后继续\n丢弃试稿\n调整要求\n重新生成\n采用并保存"
+      }
+    },
+    {
+      "id": "SW-13",
+      "name": "outline unbinding visible immediately",
+      "ok": true,
+      "actual": {
+        "line": "当前路径上还没有归属的节点：根章、唯一解绑章",
+        "nodeOutline": null
+      }
+    },
+    {
+      "id": "SW-13",
+      "name": "import export preview immediate",
+      "ok": true,
+      "actual": {
+        "apiHas": true,
+        "uiHas": true
+      }
+    },
+    {
+      "id": "SW-13",
+      "name": "rollback summary not shown as current",
+      "ok": false,
+      "actual": {
+        "oldSummary": "假摘要：这一章里主角在现场确认了线索，局面从「不确定」变成「知道有人在隐瞒」，并留下一个尚未解释的细节。",
+        "status": "stale",
+        "visibleAsCurrent": true
+      }
+    },
+    {
+      "id": "SW-07",
+      "name": "prompt stale invalidated or explicit blocking",
+      "ok": true,
+      "actual": {
+        "samePrompt": true,
+        "flagged": true,
+        "checks": "{\"story_bible\":false,\"setting_counts\":{\"character\":0,\"scene\":0,\"prop\":0},\"shot_count\":1,\"missing_content_nodes\":[],\"missing_prompt_shots\":[1],\"warnings\":[\"故事圣经为空，导出文档会缺少世界观与人物总览。\",\"视觉设定为空，分镜提示词缺少角色/场景一致性锚点。\",\"有 1 个镜头缺少正向提示词：1。\"],\"blocking_errors\":[\"镜头 1 的提示词已过期，请重新装配后导出\",\"镜头 1 缺少装配块：aspect、style、framing、subject、expression、environment、light、exclusions\"],\"blocking_codes\":[\"E07_STALE_PROMPT\",\"E05_BLOCKS\"],\"path_covered\":1,\"path_total\":1}"
+      }
+    },
+    {
+      "id": "SW-09",
+      "name": "API reject invalid enum and no persisted bad beat",
+      "ok": true,
+      "actual": {
+        "status": 422,
+        "beats": []
+      }
+    },
+    {
+      "id": "SW-14",
+      "name": "export check summary is not contradictory",
+      "ok": true,
+      "actual": {
+        "noBlockText": false,
+        "blockedText": true
+      }
+    },
+    {
+      "id": "SW-14",
+      "name": "B preview no A shot; incomplete export blocked",
+      "ok": true,
+      "actual": {
+        "hasA": false,
+        "hasB": true,
+        "check": "{\"story_bible\":false,\"setting_counts\":{\"character\":0,\"scene\":0,\"prop\":0},\"shot_count\":1,\"missing_content_nodes\":[],\"missing_prompt_shots\":[],\"warnings\":[\"故事圣经为空，导出文档会缺少世界观与人物总览。\",\"视觉设定为空，分镜提示词缺少角色/场景一致性锚点。\"],\"blocking_errors\":[\"路径第 2 个节点没有任何镜头\"],\"blocking_codes\":[\"E01_COVERAGE\"],\"path_covered\":1,\"path_total\":2}",
+        "download": 422
+      }
+    }
+  ]
+}

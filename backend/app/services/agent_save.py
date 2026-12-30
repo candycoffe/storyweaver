@@ -41,6 +41,8 @@ def apply_content_proposal(
         raise AppError(404, "NODE_NOT_FOUND", "节点不存在")
     if not application.content.strip():
         raise AppError(422, "CONTENT_REQUIRED", "提案正文不能为空", False)
+    from app.llm.content_integrity import require_intact
+    require_intact(application.content)
     try:
         result = content_save.save_content(
             session,

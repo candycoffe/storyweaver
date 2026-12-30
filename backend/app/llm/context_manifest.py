@@ -384,7 +384,7 @@ class ContextBlock:
 
     @property
     def included(self) -> bool:
-        return not self.dropped
+        return not self.dropped and bool((self.text or "").strip()) and self.reason != REASON_EMPTY
 
     @property
     def chars(self) -> int:

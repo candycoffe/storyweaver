@@ -1,0 +1,50 @@
+{
+  "root": "D:\\故事编织机_线上BUG旧版QA_20261231",
+  "rows": [
+    {
+      "id": "SW-09",
+      "name": "Fake batch preview with illegal beat may not apply or remove prior formal shot",
+      "ok": false,
+      "actual": {
+        "fake_calls": [
+          10
+        ],
+        "job_status": "succeeded",
+        "preview_state": "ready",
+        "job_error": null,
+        "apply_status": 200,
+        "apply_error": null,
+        "old_kept": false,
+        "actual_formal_beats": [
+          "land",
+          "land",
+          "land",
+          "land",
+          "land",
+          "land",
+          "land",
+          "land",
+          "land",
+          "land"
+        ]
+      }
+    },
+    {
+      "id": "SW-07",
+      "name": "locked shot dependency invalidation blocks export/rebuild until explicit unlock",
+      "ok": false,
+      "actual": {
+        "locked": true,
+        "stale_locked": true,
+        "stale_flag": null,
+        "old_prompt_kept": true,
+        "blocking": [],
+        "locked_reassemble_status": 409,
+        "download_status": 200,
+        "unconfirmed_unlock": 422,
+        "rebuild_stale": null,
+        "new_appearance": true
+      }
+    }
+  ]
+}

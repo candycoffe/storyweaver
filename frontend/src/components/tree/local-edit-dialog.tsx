@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { readableError } from '@/lib/errors'
 import { cn } from '@/lib/utils'
+import { countCharacters } from '@/lib/word-count'
 
 interface LocalEditDialogProps {
   open: boolean
@@ -153,7 +154,7 @@ function LocalEditDialogInner({
       open={open}
       onOpenChange={onOpenChange}
       title="改这一段"
-      description={`选中 ${selected.length} 字。只改这一段，前后文一个字符都不会动。`}
+      description={`选中 ${countCharacters(selected)} 字。只改这一段，前后文一个字符都不会动。`}
       className="max-w-3xl"
     >
       <div className="space-y-4">
@@ -261,7 +262,7 @@ function LocalEditDialogInner({
                 诊断意见 {diagnosis.issues.length} 条
               </Badge>
               <span className="text-xs text-muted-foreground">
-                选中 {selected.length} 字
+                选中 {countCharacters(selected)} 字
               </span>
               {diagnosis.droppedIssues > 0 ? (
                 <span className="text-xs text-muted-foreground">
@@ -316,7 +317,7 @@ function LocalEditDialogInner({
                 {changed ? '有改动' : '与原文相同'}
               </Badge>
               <span className="text-xs text-muted-foreground">
-                {selected.length} → {suggestion.length} 字
+                {countCharacters(selected)} → {countCharacters(suggestion)} 字
               </span>
               {result.echoedContext ? (
                 <span className="text-xs text-muted-foreground">

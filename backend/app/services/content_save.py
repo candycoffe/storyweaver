@@ -360,6 +360,7 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
                     "attempts": attempts,
                     "last_error_code": last_code,
                     "last_error_message": last_message,
+                    "can_save_background": True,
                 },
             ) from exc
 
@@ -388,7 +389,19 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
         for field, value in data.items():
             setattr(node, field, value)
         session.flush()
-        parsed = validate_confirmed_extraction(outcome.parsed, node.content or "", strict=True)
+        try:
+            parsed = validate_confirmed_extraction(outcome.parsed, node.content or "", strict=True)
+        except AppError as exc:
+            if exc.code not in {"LEDGER_EVIDENCE_INVALID", "LEDGER_EVIDENCE_UNCERTAIN"}:
+                raise
+            session.rollback()
+            raise AppError(
+                502, "LEDGER_SYNC_FAILED",
+                "台账证据未通过核验，正文未保存；可重试，或明确选择先保存正文、后台同步。",
+                False,
+                details={"mode": "gate", "last_error_code": exc.code,
+                         "last_error_message": exc.message, "can_save_background": True},
+            ) from exc
         effective_patch = current_context.patch
         parsed, dropped = ledger_sync.filter_extraction_with_context(
             session, project, node, parsed, current_context

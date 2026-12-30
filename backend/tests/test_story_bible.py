@@ -311,7 +311,7 @@ def test_plan_rejects_empty_fields_after_repair(
     assert len(provider.calls) == 2
 
 
-def test_sync_only_appends_and_keeps_old_values(
+def test_sync_rejects_old_fixture_with_fabricated_body_evidence(
     client: TestClient, monkeypatch: pytest.MonkeyPatch, db_session: Session
 ) -> None:
     project = _create_project(client)
@@ -356,6 +356,67 @@ def test_sync_only_appends_and_keeps_old_values(
     response = client.post(f"/api/v1/projects/{project['id']}/story-bible:sync")
     assert response.status_code == 200, response.text
     body = response.json()
+    assert set(body["additions"]) == {"characters"}
+    assert body["additions"]["characters"] == "旧人物\n新增人物：守夜人。"
+    assert "world" not in body["additions"] and "rules" not in body["additions"]
+    assert set(body["evidence"]) == {"characters"}
+    assert body["no_changes"] is False
+    assert body["chapter_count"] == 1
+    assert body["content_chars"] == len("守夜人在雨夜出现，顺手关掉了店灯。")
+
+    prompt = provider.calls[-1]["user"]
+    assert "雨夜书店" not in prompt
+    assert "一本不该存在的书" not in prompt
+    assert "记忆与选择" not in prompt
+    assert "旧人物" in prompt
+    assert "守夜人在雨夜出现" in prompt
+
+
+def test_sync_only_appends_and_keeps_old_values(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, db_session: Session
+) -> None:
+    project = _create_project(client)
+    _set_bible(
+        client,
+        project["id"],
+        logline="旧梗概",
+        characters="旧人物",
+        world="",
+        tone="旧基调",
+        rules="",
+        ending_direction="旧结局",
+    )
+    _add_path(
+        db_session,
+        project["id"],
+        [("第一章", "守夜人出现", "守夜人在雨夜出现，顺手关掉了店灯。墙上的钟停在午夜。午夜不能开灯。")],
+    )
+    provider = _use_provider(
+        monkeypatch,
+        {
+            "additions": {
+                "characters": "新增人物：守夜人。",
+                "world": "新增世界：墙上的钟停在午夜。",
+                "rules": "新增规则：午夜不能开灯。",
+                "logline": "正文新梗概",
+                "tone": "正文新基调",
+                "ending_direction": "正文新结局",
+            },
+            "evidence": {
+                "characters": "守夜人在雨夜出现",
+                "world": "墙上的钟停在午夜",
+                "rules": "午夜不能开灯",
+                "logline": "正文新梗概",
+                "tone": "正文新基调",
+                "ending_direction": "正文新结局",
+            },
+            "no_changes": False,
+        },
+    )
+
+    response = client.post(f"/api/v1/projects/{project['id']}/story-bible:sync")
+    assert response.status_code == 200, response.text
+    body = response.json()
     assert set(body["additions"]) == {"characters", "world", "rules"}
     assert body["additions"]["characters"] == "旧人物\n新增人物：守夜人。"
     assert body["additions"]["world"] == "新增世界：墙上的钟停在午夜。"
@@ -363,7 +424,7 @@ def test_sync_only_appends_and_keeps_old_values(
     assert set(body["evidence"]) == {"characters", "world", "rules"}
     assert body["no_changes"] is False
     assert body["chapter_count"] == 1
-    assert body["content_chars"] == len("守夜人在雨夜出现，顺手关掉了店灯。")
+    assert body["content_chars"] == len("守夜人在雨夜出现，顺手关掉了店灯。墙上的钟停在午夜。午夜不能开灯。")
 
     prompt = provider.calls[-1]["user"]
     assert "雨夜书店" not in prompt

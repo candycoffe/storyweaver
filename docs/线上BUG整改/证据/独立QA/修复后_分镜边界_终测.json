@@ -1,0 +1,49 @@
+{
+  "root": "D:\\故事编织机_线上BUG修复_20261231",
+  "rows": [
+    {
+      "id": "SW-09",
+      "name": "Fake batch preview with illegal beat may not apply or remove prior formal shot",
+      "ok": true,
+      "actual": {
+        "fake_calls": [
+          10,
+          2
+        ],
+        "job_status": "partial",
+        "preview_state": "incomplete",
+        "job_error": "PLAN_BEAT_INVALID",
+        "apply_status": 409,
+        "apply_error": {
+          "code": "PLAN_BEAT_INVALID",
+          "message": "分镜预览仍含非法节拍；未采用，请重新生成。",
+          "retryable": false
+        },
+        "old_kept": true,
+        "actual_formal_beats": [
+          "action"
+        ]
+      }
+    },
+    {
+      "id": "SW-07",
+      "name": "locked shot dependency invalidation blocks export/rebuild until explicit unlock",
+      "ok": true,
+      "actual": {
+        "locked": true,
+        "stale_locked": true,
+        "stale_flag": true,
+        "old_prompt_kept": true,
+        "blocking": [
+          "E07_STALE_PROMPT",
+          "E05_BLOCKS"
+        ],
+        "locked_reassemble_status": 409,
+        "download_status": 422,
+        "unconfirmed_unlock": 422,
+        "rebuild_stale": false,
+        "new_appearance": true
+      }
+    }
+  ]
+}

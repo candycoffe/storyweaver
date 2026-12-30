@@ -1,6 +1,7 @@
 import { useGenerationSettingsOverride } from '@/lib/generation-settings'
 import { useEffect, useMemo, useState } from 'react'
-import { useBlocker, Link, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
+import { useUnsavedNavigationGuard } from '@/lib/unsaved-navigation'
 import {
   ArrowDown,
   ArrowUp,
@@ -161,30 +162,7 @@ function OutlineEditor({ projectId }: { projectId: string }) {
     return () => window.clearTimeout(timer)
   }, [toast])
 
-  // 未保存离开时提示（与项目设置页一致）。
-  const blocker = useBlocker(isDirty)
-  useEffect(() => {
-    if (blocker.state !== 'blocked') {
-      return
-    }
-    if (window.confirm('有未保存的修改，确定离开大纲页吗？')) {
-      blocker.proceed()
-    } else {
-      blocker.reset()
-    }
-  }, [blocker])
-
-  useEffect(() => {
-    if (!isDirty) {
-      return
-    }
-    const handler = (event: BeforeUnloadEvent) => {
-      event.preventDefault()
-      event.returnValue = ''
-    }
-    window.addEventListener('beforeunload', handler)
-    return () => window.removeEventListener('beforeunload', handler)
-  }, [isDirty])
+  useUnsavedNavigationGuard(isDirty, saveOutline.isPending, '大纲')
 
   // 当前路径上还没有归属的节点：删条目或手动改归属后会出现在这里。
   const activePath = useMemo(

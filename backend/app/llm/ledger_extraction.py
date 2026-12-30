@@ -100,6 +100,12 @@ def validate_confirmed_evidence(item: dict[str, Any], body: str) -> dict[str, An
     # Scope qualifiers to the assertion-bearing clause rather than dropping
     # actual observations merely because a separate object contains "明天".
     value = _text(item.get("value") or item.get("true_relation") or item.get("surface"))
+    # A literal inscription/object claim must be supported by the quoted sentence.
+    # This narrowly handles concrete text/mark assertions, not arbitrary paraphrases.
+    for literal in re.finditer(r"(?:印着|印有|刻着|刻有|写着|写有|绘着|绘有|画着)([^，,：:。！？；\n]{1,36})", value):
+        claimed = literal.group(1).strip().strip("“”「」『』\"")
+        if claimed and claimed not in clause:
+            raise AppError(422, "LEDGER_EVIDENCE_INVALID", "所声称的具体标记未出现在证据原句")
     parts = re.split(r"[，,：:。！？；\n]", clause)
     target_positions = [i for i,part in enumerate(parts) if value and value in part]
     assertion = "，".join(parts[i] for i in target_positions) if target_positions else clause
