@@ -3,6 +3,12 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
+## 2026-12-31 v3.1.0 受控试用（服务器开关已开）
+
+- 服务器 `/opt/storyweaver/backend/.env` 已设 `STORYWEAVER_CONTINUATION_CHECKS=true`（备份 `/var/www/_backup/loom-env-pre-checks-20261231-023425.env`，已确认 600）并重启：服务 active（MainPID 86104）；应用读到 `continuation_checks=True`、`continuation_strategy=candidate`、`provider=minimax`、`model=DeepSeek-Flash`、`auth_mode=multi_user`；`/health/ready` 返回 `schema_version: 11`。
+- 受控试用：游客 + 合成两章短篇、`preview` 生成，共试 3 次（生成请求各 1 次）：第 1 次 60.1 s 超时 `LLM_TIMEOUT`；第 2 次 200（3.97 s，152 字）；第 3 次 200（10.56 s，269 字），清单 12 块，`history_coverage=no_identified_gap`、`missing_count=0`、无 `checks_fallback`，`quality.history_partial=false`、`comparison_chars=180`、`window_verified=true`、`blocked=false`。两次成功的 `quality.semantic=error`（`review_complete=false`，提示部分审核意见无法核实），但 `llm_calls` 中语义调用本身成功。
+- 观测：开关已生效，完整性诊断字段出现；MiniMax 有偶发慢响应（第 1 次 60 s 超时）。测试项目均已删除；留下 3 个游客账号 `guest-7cfd0eb1` / `guest-1e1c41fe` / `guest-bff6941d`（projects 仍 3、users 10、guests 9）。开关目前保持 `true`；回退把 `STORYWEAVER_CONTINUATION_CHECKS` 改 `false` 并重启即可。详见 `docs/3.1.0受控试用记录.md`。
+
 ## 2026-12-31 v3.1.0 提交与部署
 
 - **版本**：v3.1.0（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致，tag `v3.1.0`）；schema 仍为 **v11**（无新迁移）。

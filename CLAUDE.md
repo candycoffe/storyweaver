@@ -74,7 +74,7 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 - **版本**：v3.1.0（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致）。
 - **数据库**：schema **v11**（自定义迁移链，见 `backend/app/migrations.py`；v9–v11 迁移旧台账分支范围、稿件身份与范围凭证）。
-- **线上**：https://cuijincheng.cn/loom/（`multi_user`）；2026-12-31 已部署 v3.1.0，`/health/ready` 返回 `schema_version: 11`；模型为 MiniMax 中国区 `DeepSeek-Flash`；`STORYWEAVER_CONTINUATION_CHECKS` 保持默认关闭。
+- **线上**：https://cuijincheng.cn/loom/（`multi_user`）；2026-12-31 已部署 v3.1.0，`/health/ready` 返回 `schema_version: 11`；模型为 MiniMax 中国区 `DeepSeek-Flash`；`STORYWEAVER_CONTINUATION_CHECKS` 已于 2026-12-31 设为 `true` 作受控试用（见 `docs/3.1.0受控试用记录.md`）。
 - **验证基线**：后端 `uv run pytest -q` → **1882 passed / 1 skipped / 2 deselected**（2026-12-31 实测）；前端 `pnpm test` 47 passed；浏览器 39 个 spec（本次未全量复跑）；`pnpm build` 通过、`pnpm lint` 0 error / 11 warning。
 - **对外能力清单**：见 `README.md`「现在能做什么」；V1 基线见设计说明，V1.1+ 见设计说明 §12。
 - **未完成 / 风险 / 下一步**：见 `HANDOFF.md` §4 与 §7。

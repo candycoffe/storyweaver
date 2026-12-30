@@ -91,7 +91,7 @@ STORYWEAVER_CONTENT_MODEL_WINDOWS='{"DeepSeek-Flash":1000000}'
 | Web Vitals | 作品库 LCP 616 ms / CLS 0.000；树页 592 ms / 0.001（1 次 70 ms 长任务）；见 `docs/WebVitals-2026-12-10.md` |
 | 前端 | `pnpm build` 通过；`pnpm lint` 0 error / 11 warning |
 | 数据库 | schema **v11**；项目表随归档冻结 |
-| 线上 | `multi_user`；2026-12-31 已部署 v3.1.0，`/health/ready` 返回 schema 11（db / schema / uploads 均就绪）；模型为 MiniMax 中国区 `DeepSeek-Flash`；完整性检查默认关闭（部署记录见 `docs/3.1.0部署记录.md`） |
+| 线上 | `multi_user`；2026-12-31 已部署 v3.1.0，`/health/ready` 返回 schema 11（db / schema / uploads 均就绪）；模型为 MiniMax 中国区 `DeepSeek-Flash`；完整性检查已开启作受控试用（2026-12-31，`docs/3.1.0受控试用记录.md`） |
 
 CI 分两条：`.github/workflows/ci.yml`（push / PR：pytest、前端单测与 build、OpenAPI 漂移）；`.github/workflows/e2e.yml`（每天北京时间 03:00 + 手动触发，跑全套 23 个 spec，用 fake provider 与临时库）。
 
