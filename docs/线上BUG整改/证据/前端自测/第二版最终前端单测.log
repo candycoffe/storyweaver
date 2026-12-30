@@ -1,0 +1,13 @@
+
+> frontend@3.1.0 test D:\故事编织机_线上BUG修复_20261231\frontend
+> vitest run
+
+
+ RUN  v5.1.2 D:/故事编织机_线上BUG修复_20261231/frontend
+
+
+ Test Files  14 passed (14)
+      Tests  54 passed (54)
+   Start at  05:27:05
+   Duration  1.56s (import 54%, transform 24%, worker 12%, tests 9%, environment 1%)
+

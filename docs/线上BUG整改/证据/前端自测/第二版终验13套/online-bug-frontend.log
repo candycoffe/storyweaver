@@ -1,0 +1,25 @@
+PASS  SW03 项目旧表单拒绝 409 :: 409
+PASS  SW03 项目冲突保留草稿
+PASS  SW03 项目并发新值未覆盖
+PASS  SW03 视觉卡旧版本拒绝 409
+PASS  SW03 视觉卡草稿未丢
+PASS  SW03 视觉卡新衣装保留
+PASS  SW06 视觉卡取消切换，草稿保留 :: 视觉设定有未保存的修改，离开会丢弃这些修改。确定离开？
+PASS  SW06 台账分类切换取消后保留事实草稿
+PASS  SW06 台账跨模块取消后仍处台账
+PASS  SW06 分镜切换不丢草稿
+PASS  SW03 分镜旧版本拒绝 409
+PASS  SW03 分镜保留本地草稿
+PASS  SW03 分镜并发新值保留
+PASS  SW03 核对最新基线后能够正常保存
+PASS  SW07 变更画面即提示旧提示词不能用
+PASS  SW09 非法节拍被拒绝 :: 422
+PASS  SW14 有阻断时不谎报无阻断
+PASS  SW14 阻断下载按钮不可用
+PASS  SW14 导出预览不暴露过期提示词
+PASS  SW13 导入成功后导出预览自动显示新正文
+PASS  非预期 JS console 错误为0
+
+[online-bug-frontend] 用时 10s
+
+21/21 通过

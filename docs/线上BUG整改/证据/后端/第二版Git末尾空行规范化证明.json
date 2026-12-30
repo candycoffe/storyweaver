@@ -1,0 +1,55 @@
+{
+  "reason": "Git cached diff-check detected only trailing new blank lines; trim EOF on six new tests/QA scripts, no product source or business assertion change",
+  "tested_snapshot_sha256": "fda8ac2f6541721afe5e29a45e12aab52ab3bbf51ef35252f63157c49562d3e8",
+  "files": [
+    {
+      "path": "backend/tests/test_online_history_denials.py",
+      "before_sha256": "e48b482b07a6e0930a7d7624962c8f2bf0f7643206b87a78a0f174d1e74cc5b8",
+      "after_sha256": "d4109c95f97379c650ab0a0a7331b89af445dbdf7274c89658d0741353a2c261",
+      "removed_eof_bytes": 2,
+      "python_AST_with_locations_equal": true,
+      "all_non_EOL_bytes_identical": true
+    },
+    {
+      "path": "backend/tests/test_online_shot_branch_scope.py",
+      "before_sha256": "b139de471b069aae9e20ae72ef145cf1645703d0bae055815139c332843307bd",
+      "after_sha256": "0f0448fc874a7bafdbf088624f7777bae4a02e1886f86f3530ed398f10834fc3",
+      "removed_eof_bytes": 2,
+      "python_AST_with_locations_equal": true,
+      "all_non_EOL_bytes_identical": true
+    },
+    {
+      "path": "e2e/qa/independent-loom-recovery-browser.cjs",
+      "before_sha256": "9ceda56b7092fe662adf7aa7c60e63e8736cd1c3bdc1e810a790aa3553cc00a2",
+      "after_sha256": "f88dc552602fafa02ca886e0f98ab844a44ec8611dacc2b83946f6a1c559273c",
+      "removed_eof_bytes": 2,
+      "python_AST_with_locations_equal": null,
+      "all_non_EOL_bytes_identical": true
+    },
+    {
+      "path": "e2e/qa/independent-online-branch-scope.py",
+      "before_sha256": "7767d4d22e2c4bcb01d13acb364b55123155f93f78f9ffc3a01ebbca8a962bdd",
+      "after_sha256": "4d8dd955327a102aa7ed0bc32cad50c291d128d2fe711da02160393679c10e19",
+      "removed_eof_bytes": 2,
+      "python_AST_with_locations_equal": true,
+      "all_non_EOL_bytes_identical": true
+    },
+    {
+      "path": "e2e/qa/independent_loom_recovery_host.py",
+      "before_sha256": "5270185a7c5aa8f0b89515fd8dc32d2f5714c6c325e78874dca02a6b8368dc2a",
+      "after_sha256": "6a2448deb31ec587f9c471b98a4fe5c630cd8bc92b0ec61b8f672e0979dd450b",
+      "removed_eof_bytes": 2,
+      "python_AST_with_locations_equal": true,
+      "all_non_EOL_bytes_identical": true
+    },
+    {
+      "path": "e2e/qa/sw14-branch-scope-browser.cjs",
+      "before_sha256": "00fa3cb90ef928b1ca055ce6c5996c5bfc8a7acd070ee3a912b187ea56b1b24a",
+      "after_sha256": "2f22a4ad732d45020f67d89481122bae7287ea8ae0507431b0efc9ddb8768d2d",
+      "removed_eof_bytes": 1,
+      "python_AST_with_locations_equal": null,
+      "all_non_EOL_bytes_identical": true
+    }
+  ],
+  "all_other_backend_file_hashes_match_tested_snapshot": true
+}

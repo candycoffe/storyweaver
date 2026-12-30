@@ -1,0 +1,630 @@
+{
+  "file_count": 125,
+  "files": [
+    {
+      "path": "docs/线上BUG整改/P0与当前章来源线上补修记录.md",
+      "bytes": 6196,
+      "sha256": "85d1c77df86417a498f1027ac476f8bab977ee1d5dcf7135bea7d0d430d44931"
+    },
+    {
+      "path": "docs/线上BUG整改/SW14分支数据安全原版本核验.md",
+      "bytes": 2204,
+      "sha256": "9219bcff682d9355a8c574a6d4c3510ad70ce665cf135308ea003efc93fe6271"
+    },
+    {
+      "path": "docs/线上BUG整改/候选发布及线上复验方案.md",
+      "bytes": 5152,
+      "sha256": "de2cf4c40b822c1d806d09452d68ac48ed46049144c2795cd4528fa93b182731"
+    },
+    {
+      "path": "docs/线上BUG整改/性能验收补充.md",
+      "bytes": 1969,
+      "sha256": "1900acde40c0de228b4dacd502465cfc7dcd8e0ef352fb257e90994dbad65fa7"
+    },
+    {
+      "path": "docs/线上BUG整改/整改实施记录.md",
+      "bytes": 12003,
+      "sha256": "ef118493317e026cd5edc8c85f68a47302348168f1ce097a815c7b5fb55e4742"
+    },
+    {
+      "path": "docs/线上BUG整改/第一轮线上复现报告.md",
+      "bytes": 22590,
+      "sha256": "28f8f4666a1153dbb5e2a3b373c794ca10ea32825475b5351fdeb7e552bb226a"
+    },
+    {
+      "path": "docs/线上BUG整改/第三轮增量与源码定位.md",
+      "bytes": 25514,
+      "sha256": "72994be4f344285d18b53769f8ddc1cf709f79fd8341ae62d6b1e8e1de5fff9f"
+    },
+    {
+      "path": "docs/线上BUG整改/第二版最终候选交付及上线门禁.md",
+      "bytes": 4655,
+      "sha256": "f59f36ff5fe6518284bdfcf2c3fd96757f3e2dfe07bf6290767a9ff50f7e6e9c"
+    },
+    {
+      "path": "docs/线上BUG整改/第二版最终后端验收.md",
+      "bytes": 4193,
+      "sha256": "49f1c0894aea00df04f5a3fbad74db31c0f2b97968d226611c12b7003e13c7cb"
+    },
+    {
+      "path": "docs/线上BUG整改/第二轮线上增量报告.md",
+      "bytes": 21414,
+      "sha256": "b7b45680e631e2cb1ef592fd1841f4475ba074ce53c75d0f5c20a2917886c36c"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/author-journey.txt",
+      "bytes": 2058,
+      "sha256": "47b2fdb33483ff11ff624769fe9897f3bd93b666bdef5127e280494479fd3bd9"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/build.txt",
+      "bytes": 3942,
+      "sha256": "8435079b1fd9e26ba53492ebd41577051212401ce8d4bab5b44e7e6394230d5d"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/completeness-draft-lifecycle.txt",
+      "bytes": 809,
+      "sha256": "d2c5eeca24a7ac6ab46fbc0be23942237825ea7f46198b32e0d098fdb29dcad8"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/content-policy-preview.txt",
+      "bytes": 618,
+      "sha256": "4f6a508f169eec722962cfeda7a77457c891df3d5069ea96d3670f95b674b9f6"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/draft-recovery.txt",
+      "bytes": 1957,
+      "sha256": "1565f4e523bb27c1ba94aa780092bb4184513b96fac0c6027cdd313f26930232"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/lint.txt",
+      "bytes": 4220,
+      "sha256": "775bf32754ffc7368786a2a10306085ca0340ea54d9ffcc877f0aecc10ebe0cc"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/local-edit.txt",
+      "bytes": 2253,
+      "sha256": "2db6b8bfee5b797d930547f8103411e924ae5d71022a0adf4b52b8aba6dfe15f"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/narration-adoption.txt",
+      "bytes": 220,
+      "sha256": "e255b61f9a8d963ccd412ec1a3a2599864f0be3b5438571be5369557a6e34d00"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/online-bug-frontend.txt",
+      "bytes": 1056,
+      "sha256": "e05f8568ae54243fc7ffc5fa6459a8564e7e8a81b92a72912513d246cf91e498"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/outline.txt",
+      "bytes": 1336,
+      "sha256": "a521fbf4d69ea8f459a0651d0e2a7a4e5d63c5a179b3c635cf9136a89184e876"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/quick-writing.txt",
+      "bytes": 929,
+      "sha256": "1d9303cd93e84223561425d2458796585b4248b4f5a08624a663f3edaea9048c"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/story-adoption.txt",
+      "bytes": 602,
+      "sha256": "1ce83218598a69dea866b57c1c02ea03b608f12c2244ea5bcf0777230a464050"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/summary.txt",
+      "bytes": 475,
+      "sha256": "76fd8ff88d04614d1a2aa80cac4450a0bd3508eece9d1a42827d03ed9a888fd5"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/text-import.txt",
+      "bytes": 918,
+      "sha256": "9693b75cebacaec895220c40a52a713c8282f7f22b3e004265daa857b140010c"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/typecheck.txt",
+      "bytes": 16,
+      "sha256": "bfd598f44d4226213dcb657bde39cf16794b8458085ddaaf683bf97d118a9b5d"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/unicode-python.txt",
+      "bytes": 235,
+      "sha256": "bae235e6ce0002f2a6cb33b58530f5936683af214fe8ea075cac42f88cbb652f"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/unicode-修复前.txt",
+      "bytes": 1884,
+      "sha256": "2e655b2832cf41fb015af83437933aa84e5bf0a6fdf32e4e9977458ea8c7a082"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/unicode-修复后.txt",
+      "bytes": 223,
+      "sha256": "b3c70e84e6304241d54c022ed6b713718bb61b82387d5ab65ca764977d813bb0"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/visual-adoption.txt",
+      "bytes": 537,
+      "sha256": "18c3a3b763aacaddde08c3d15dede9f7a8eb7721bcca3cf01daf35df3e219392"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/vitest.txt",
+      "bytes": 251,
+      "sha256": "96e401518ba424b3e732c323a113769f12bb5afc2e341d47774078f931aa913d"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/前端自验记录.md",
+      "bytes": 8942,
+      "sha256": "50db7869d90db64663c94cc79c6c095572c0627bfccbf6b5ebe25faaca2edc12"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版最终loom构建.log",
+      "bytes": 4049,
+      "sha256": "d9747fdaf3ba783585a23f2a8fdf66bc23a0bee112ce3cf9cb551e572408ffd1"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版最终前端lint.log",
+      "bytes": 4797,
+      "sha256": "35e452ced0c4dd003ce72c462c4823992983139ac32a15380542c369111198c7"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版最终前端lint_含临时普通构建扫描原始.log",
+      "bytes": 538238,
+      "sha256": "658e0ba9d602dbf6cf6083bcf909989eb99909dff4f9411b7f2ec4185866603f"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版最终前端单测.log",
+      "bytes": 336,
+      "sha256": "3f707a9e49cdbf07c675af3d98a48184adff61d461c927907bde7bdc305d02fe"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版最终前端源码lint.log",
+      "bytes": 4693,
+      "sha256": "2186ec810e42dc27f8627c36cf14092698f39cbb746180777c199d91746e693d"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/author-journey.log",
+      "bytes": 2057,
+      "sha256": "b6533ae2c4aa8447ce3bb6bce56c62e5a27f0c341f175b94ddd87b9539cbd3a6"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/completeness-draft-lifecycle.log",
+      "bytes": 809,
+      "sha256": "ebafb96817117e89f9c27923dad360e01ef664e4c465298f61446b77ea8963c1"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/content-policy-preview.log",
+      "bytes": 617,
+      "sha256": "973e32269bdf4c7172369be85128fd958be7fa8f9e6be1f50ebb7545b96e9687"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/draft-recovery.log",
+      "bytes": 1957,
+      "sha256": "2881c5bce37c749a0b6082767efa06091b28b9dee4d0e5946805b6105cf4d275"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/final-run-manifest.json",
+      "bytes": 3347,
+      "sha256": "8fb9b8072bbed4ef35d814b1c5af3b0f0b5bb14506b82551da7dbb3ca8c28d39"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/local-edit.log",
+      "bytes": 2253,
+      "sha256": "3d40144b4d8cc9342a245650e3e54d8b2edeaa04026183b9d386035438d9e09b"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/narration-adoption.log",
+      "bytes": 220,
+      "sha256": "2702f14bbd9b4e5cd93faa38c67f2da5c0315010224dd4223509318853a01d2c"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/online-bug-frontend.log",
+      "bytes": 1056,
+      "sha256": "9b19a8a0d77964a7983db6383603257bfd8f2834c8c8ad1bec5d44336da8b2fa"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/outline.log",
+      "bytes": 1336,
+      "sha256": "e7f1704726fd9b88b654ac8fd475c2e729596e500ac7317f8873f359ce57aa27"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/quick-writing.log",
+      "bytes": 929,
+      "sha256": "005ce80a5d65d067a99d4ed4d6175598bb2f9e80187d5501173af4bb7a33fb7e"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/run-manifest.json",
+      "bytes": 3062,
+      "sha256": "534ca47e5b7bd4e288732b4237cb7514c08b1172f81624cb3eef6b922ddd82d6"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/story-adoption.log",
+      "bytes": 601,
+      "sha256": "9e1d7c760a4c3072e2530168a615064f1e7c7a61d5d6e6dafc901c075299254a"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/summary.log",
+      "bytes": 475,
+      "sha256": "d5e037a8fadb3b090f881b8253ef14b1ec21fea9e63824be9c955281a70d39d3"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/text-import.log",
+      "bytes": 917,
+      "sha256": "7945d2379e069f914742b4c60c8ae9f2f0c8105baf77d43a8b29feeb79c0a2cc"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/visual-adoption.log",
+      "bytes": 604,
+      "sha256": "eb82e1f8bfc1f0bfdc0583d0efc0b1dc7dcb6e7922310d22f09adacbce549e7d"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版终验13套/visual-adoption_路由计数修正后.log",
+      "bytes": 663,
+      "sha256": "2b08ad2efa1800071b53e1e888288da5b20ac1c70824a28b459079956892172a"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版路径加载保护补强前_loom构建.log",
+      "bytes": 4049,
+      "sha256": "7c1cb04e6882e85a0ad6dac1724e08efe2094eba90009c09baa8cc4020415f89"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版路径加载保护补强前_前端lint.log",
+      "bytes": 4783,
+      "sha256": "f121df4fff1a39d6d558638edf89c659dd7123469a7fcf3f9f89c9cdd9d10fc1"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/前端自测/第二版路径加载保护补强前_前端单测.log",
+      "bytes": 337,
+      "sha256": "9a2c2b036c69fba892f961668bc506181efa34d9671d1adc7fcb3dbd59f40153"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/pytest-cas-final.log",
+      "bytes": 707,
+      "sha256": "65917d4159e88c654805cfbd151226547b1759fcef4c4fe84e1527710e883029"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/pytest-focused-final.log",
+      "bytes": 789,
+      "sha256": "79b43333d25cce9ead862be308c98eb9363ecc87cca2ac01c6aaf6be21a6da6f"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/pytest-full-final.log",
+      "bytes": 2770,
+      "sha256": "e5c551a35a9f232f9af9c3ccc58a138be1a0085b49ad3b8bf32ed04f369cbb04"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/pytest-full.log",
+      "bytes": 8715,
+      "sha256": "2adccd034904975e345d5bb8a54e22d3c8c95a1aec7de13420b0df60ce7381ad"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/pytest-online-bugs-candidate-checks-on.log",
+      "bytes": 625,
+      "sha256": "f6e124e98e91e942ea8883e0af7982f5f031f84b75ed0b1b9d5d90ea8a930063"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/pytest-perf-supplement-utf8.log",
+      "bytes": 660,
+      "sha256": "d77b863c27f14b0249b548eaedb54a95bd121789bd186f3c6924fe174aefe7f9"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/pytest-perf-supplement.log",
+      "bytes": 707,
+      "sha256": "70595b16cc77e2232ddec40f28bb0be530d05d3a5a1507d9da90e51681d7663d"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/pytest-shot-boundary-final.log",
+      "bytes": 708,
+      "sha256": "82fd2f4205cb5c10ae06ecfc142ca3b6a72f32800b1a15b0bd37af4c2da0afc5"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/第二版Agent旧硬门禁红灯_实际摘录.txt",
+      "bytes": 721,
+      "sha256": "0e85009fec11ecd0ebab0530a31593ddea7a5eda860bc3e810984de2320f29ad"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/第二版Git末尾换行规范化_受影响新测试.log",
+      "bytes": 626,
+      "sha256": "d24ad8b8d376c3f34a049e49cb8364d73f63eda317e040a3a405611b831f6141"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/第二版Git末尾空行规范化证明.json",
+      "bytes": 2631,
+      "sha256": "064d1b095567910aff57aded0393daa022f6cb4f9b4bb710c4b49ececc20dbd9"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/第二版全量最终回归.log",
+      "bytes": 2835,
+      "sha256": "3d1651252c1124995d4bd91a60697420511bcfa2214c829543f63f52de2bbb32"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/第二版全量源码快照.json",
+      "bytes": 58296,
+      "sha256": "a0d1694faab215d091579d8891721560944e25f929eb54039c8def0a2eb300a8"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/第二版初次全量中断_既有硬门禁失败.log",
+      "bytes": 1215,
+      "sha256": "28a25089c84f3acfd45f5d833e5d16f4473cef923c663a05afb43cb6aaf2ca2e"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/第二版初次全量源码快照.json",
+      "bytes": 58296,
+      "sha256": "7cd828b87093b7f491883af2525c4ca2c3d6fa4a5ac332046017791599190187"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/第二版初次生产对等候选专项.log",
+      "bytes": 854,
+      "sha256": "3877b27787193851d42f5001a6b8559306dd368da3fce9586b253378fa124f64"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/第二版最终性能补验.log",
+      "bytes": 660,
+      "sha256": "c2289038aa24f54e5b403da62202517bc2107276d7789d5f1e01777cd244954f"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/后端/第二版生产对等候选专项.log",
+      "bytes": 1026,
+      "sha256": "21a09d3801fbe98a8a40de0da2cd8c17da4d457015ad4099fdcea7afe665f0f8"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/二轮修复后_独立分支连续性与镜头替换.json",
+      "bytes": 2237,
+      "sha256": "a1a3810fc34a14696d5ac4c92bbc210e89ab010224f8dca8e24131a33bf8f6c3"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/修复中_Fake接口_提前检查.json",
+      "bytes": 4720,
+      "sha256": "9cae96987a556be291c40fe575b7c9616f8bac4754abb02fa77861f37001c923"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/修复中_浏览器HTTP_提前检查.json",
+      "bytes": 6043,
+      "sha256": "66d339f8094a04f35a822544eb3d08d0e3047d4b470cc27187fb809570b8719e"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/修复中_视觉撤销并发_复现.json",
+      "bytes": 3565,
+      "sha256": "e4774eec54c215f03d233fa6c646a0c2ef4a95aea6d58718af9ef57c28957866"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/修复后_Fake接口.json",
+      "bytes": 7476,
+      "sha256": "9e1fd19c686cc8d95da0e55a98fd2d3c754a0578277d8cbb751820f0bb8c2478"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/修复后_Unicode计数_终测.json",
+      "bytes": 1086,
+      "sha256": "51e211367ba96484a68e79614c2b75825c7017587e8f34fa629ad307fe1991f7"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/修复后_分镜边界.json",
+      "bytes": 1311,
+      "sha256": "a16db7441100b0f2947ca210de5e40dd7a263d926852b85dde5461b092600c61"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/修复后_分镜边界_终测.json",
+      "bytes": 1329,
+      "sha256": "3a1f45eeaf2539d351c9c76ee3c5e7f1d693ac88cca68c7447a8daaaf2c88419"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/修复后_并发浏览器_最终复验.json",
+      "bytes": 1174,
+      "sha256": "cdbd11eeca84f118ae5923e29094c0d4cae940237e70627766a26d5f9d20b5e1"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/修复后_浏览器HTTP.json",
+      "bytes": 6043,
+      "sha256": "f06d247521a7db38ed50ccd799c821f02c828beb9cd43c1732a66850e5f3283d"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/修复后_视觉撤销并发_终测.json",
+      "bytes": 3777,
+      "sha256": "314db60bb04b45f69b33bb1c11a9897c815811994cd8a98ce3975bdd024013fa"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/修复后_降级预览浏览器.json",
+      "bytes": 507,
+      "sha256": "2d9dc245f95f4ccf6d2425657941d870fd80d1a45a59f54da55e76fc7c90e1ae"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/修复后_降级预览浏览器_终测.json",
+      "bytes": 550,
+      "sha256": "82c7d916ed197633d02cabf01f5e9a4cb2f7b13a899da800ca1884d59328e0d3"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/原正式5269fb2_独立分支连续性与镜头替换.json",
+      "bytes": 3415,
+      "sha256": "c1ccfcfaf0b71f02894147e17957363e30d3b54ede1a2bfd78ff9d218951aa4a"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_Fake接口.json",
+      "bytes": 8468,
+      "sha256": "2ca5ea1c6b4617e12983ffdf2fbc2e809da8638e3fff750a365ba52b6b1cf438"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_Fake接口_全同样本.json",
+      "bytes": 10471,
+      "sha256": "a96cd1b501b10b2bdac9b814f3c989bf61a41861caaead15a2df8ae39d26475a"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_Fake接口_最终样本.json",
+      "bytes": 9721,
+      "sha256": "748aceeea947e94ee5fad8b29b288ae11dbeb219459317b2851abf3082e85593"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_Fake接口_精确反例.json",
+      "bytes": 9264,
+      "sha256": "42885e2a56b3279bd4b7887f7aa5f38d2cfe3840512ca2884bfba2ab5763185c"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_Unicode计数_终测.json",
+      "bytes": 1093,
+      "sha256": "32b9c35f2aa5a1d6e25a42a5bfa4676e8f884b4722056a7b1a7a5d067de01bee"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_分镜边界.json",
+      "bytes": 1238,
+      "sha256": "ecf0c74a7876e809c07fdae89002e5915eff680d1fbbe57ef992431b26a38dae"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_浏览器HTTP.json",
+      "bytes": 4534,
+      "sha256": "4efbbf5450d32fedbf0b4c905f3c1aa507112a3d5966a1bacb3d5a1cf7d551c2"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_浏览器HTTP_完整.json",
+      "bytes": 4840,
+      "sha256": "18932e65dc0b4634eb6e02719cf1e59ba4168806643cff6f800fcf72b13c7b98"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_浏览器HTTP_最终同样本.json",
+      "bytes": 5814,
+      "sha256": "4864f5ff3fd2bf230499072799bceecfabd7977c8697fd1c4956e89ed5573633"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_补充入口.json",
+      "bytes": 1900,
+      "sha256": "8c4b62f724d52531b4f64d4bcaef47882e7a5e928e81ddab50cdceb74a1ef9fd"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_视觉撤销并发_终测.json",
+      "bytes": 3262,
+      "sha256": "a5b6ec8c2c7ead787ab0a8f70589df02cf33893a2c045d69207e4a5308ad0bcd"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_降级预览浏览器.json",
+      "bytes": 509,
+      "sha256": "fe29ecccd3a9c6fe20cd603629663f06a14936a7c11c1c8c79ffaa992b0bc71c"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/旧码_降级预览浏览器_终测.json",
+      "bytes": 555,
+      "sha256": "a5b0f04b747c010c499f53c8fd5150777c107c85058079c789ab6e59dedd8161"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/独立QA前后对照.md",
+      "bytes": 14153,
+      "sha256": "2b0d1601712249331bfe220cd545ce79e5905fa2ac15b0f82a3d98d03cf0cbc9"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/独立既有回归_后端.log",
+      "bytes": 773,
+      "sha256": "02def851e0e2ed2109c657c19034aef3e6add17b982135eea1583b01edfff5f3"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/独立既有回归_视觉撤销.log",
+      "bytes": 608,
+      "sha256": "4caef779775cfb902161f0d4381292358a33ba6884fc1675542ede5cfa073c2c"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/第一轮正式发布9999f5b_独立分支连续性与镜头替换.json",
+      "bytes": 3472,
+      "sha256": "a62494241d17a83dbbeafed16de0c72c673e1aad87efa22196ad849eac9c4e02"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/第一轮正式线上_独立复验与新增反例.md",
+      "bytes": 7320,
+      "sha256": "a4b788fd4c90cb8a168ca549728ed1e0afb088fd8d7f619524150d8b407ade19"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/第二轮_修复前_独立分支连续性与镜头替换.json",
+      "bytes": 2239,
+      "sha256": "2655e37b9692f4329f1eecb88d5d61f1973f4753500436877da0fc9293a74269"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/第二轮发布前_新增缺陷专项独立复验.md",
+      "bytes": 4960,
+      "sha256": "9a68cd82254efbae5293fa5e48b3a845b0a8bcb91cda51de177b5dd5e2c739c2"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/第二轮发布前_独立P0_SW12_专项.log",
+      "bytes": 624,
+      "sha256": "82787053964d0fb778984211d3663ba052adfe710c80310dd15094c445c626cc"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/第二轮发布前_独立P0正式正文唯一写入.log",
+      "bytes": 623,
+      "sha256": "247beabe26f23adc7967549579545069af187f44ceab3d6f77d1daa61c583150"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/第二轮发布前_独立浏览器SSE恢复.json",
+      "bytes": 2414,
+      "sha256": "e70e122eb64b4cb949764e2d84466e58f9199e512e8a26cfad0561a54cdcec72"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/第二轮发布前_独立浏览器SSE恢复_终测.json",
+      "bytes": 2410,
+      "sha256": "08d3724cd03c15650b93a2fe295ddebb3c1c242aec485fb568f84c967fa5799c"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/第二轮最终冻结_独立Agent来源硬门禁.log",
+      "bytes": 640,
+      "sha256": "5cca3d03121eab298759bdfc276df7c9fbfb6fd526abfdc84830ff0622beb645"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/第二轮最终冻结_独立分支26项.log",
+      "bytes": 625,
+      "sha256": "b87517a24f70070f242a01624c7d58d39c61ceac346322e09d8f952c47bff3fe"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/第二轮最终冻结_独立原5项分支对照.json",
+      "bytes": 2237,
+      "sha256": "a1a3810fc34a14696d5ac4c92bbc210e89ab010224f8dca8e24131a33bf8f6c3"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/独立QA/第二轮最终冻结_独立旧I03硬门禁.log",
+      "bytes": 624,
+      "sha256": "91f1518f86accd85bb191bf0da5fdc435ee5c8d2cb5e3ecdeee24f6d69d12e9b"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/生产发布/生产发布结果.json",
+      "bytes": 1606,
+      "sha256": "8c352aa62357ceb8f319bf217a97e0583b8f8b76e340244315bb3c621b0b8f2a"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/生产发布/首版上线后模型原始SSE诊断.json",
+      "bytes": 2098,
+      "sha256": "c28bac61b8bdd89ebecc0ab60079ff057685fc1a48be6b4e56815a59c6df3827"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/自测_SW14_分支隔离真实浏览器.json",
+      "bytes": 20966,
+      "sha256": "62f78fd6c335ff1e0f0bdc46c72803de0fc22d7cc1559bd95f2a891ccb45b703"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/自测_SW14_旧标签路径红灯.json",
+      "bytes": 22487,
+      "sha256": "2f9a80e7f6ed9c7ba8ed69e546105b80129558b640622428602895841ecfe43f"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/自测_SW14_旧标签路径红灯_复核.json",
+      "bytes": 25933,
+      "sha256": "88cd83ccc1eb307ff9efc33d4cda4ef3452dead8b957bdce45907e78bd5abce9"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/自测_SW14_最终guard全部20项_真实Edge.json",
+      "bytes": 30331,
+      "sha256": "b4a60bbe69d541112f7d85952ffb8d4d202ddb154f2dec0f2d4954d9075c66e2"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/自测_SW14_预期路径终版真实浏览器.json",
+      "bytes": 29691,
+      "sha256": "82fd5ea0af2b484ec080f78406d233e4ebaa20f6996a734305c09878c5e4bb7f"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/自测_SW14_首次路径失败缓存_修前.json",
+      "bytes": 7803,
+      "sha256": "eb2a5d7a8a7eb8c58c19e88f16f2585ca832f533edd5fa19f58b657cb74e1b92"
+    },
+    {
+      "path": "docs/线上BUG整改/证据/自测_SW14_首次路径失败缓存_修后.json",
+      "bytes": 6721,
+      "sha256": "ce76620271b4444f1d27452eb56bd664afd1ca88bc2084ff816349938bc870ea"
+    },
+    {
+      "path": "docs/线上BUG整改/证据索引.sha256.json",
+      "bytes": 14127,
+      "sha256": "21f1b6dd473fd6fcc77e40f78688a393f0227ee931a3bf77ff75349eb05fb994"
+    }
+  ]
+}

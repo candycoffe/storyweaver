@@ -1,0 +1,62 @@
+{
+  "state": "released",
+  "utc": "2026-12-30T20:45:09.153366+00:00",
+  "candidate": "ec547eb1deada8b62ea5cf41f241183f5b8d4cee",
+  "code": "9999f5beca03ea45c74ecea03486c20d9acb569b",
+  "service": "active",
+  "local_health": {
+    "status": "ready",
+    "checks": {
+      "db": true,
+      "schema": true,
+      "uploads": true
+    },
+    "schema_version": 11,
+    "expected_schema_version": 11
+  },
+  "public_health": {
+    "status": "ready",
+    "checks": {
+      "db": true,
+      "schema": true,
+      "uploads": true
+    },
+    "schema_version": 11,
+    "expected_schema_version": 11
+  },
+  "asset": "/loom/assets/index-BfF82pmS.js",
+  "asset_sha256": "686ef04f592b01f796614d0c8c4cfcc1f4cb35f08ae6c29ddeeb1ce34a1b8a08",
+  "api_fields_verified": true,
+  "config_unchanged": true,
+  "sqlite_integrity": "ok",
+  "schema": 11,
+  "precutover": {
+    "db": {
+      "sha256": "76dd59658c51915b373ca415ea5a2366c6faa75f911480f441d64f596036c9ae",
+      "bytes": 1118208,
+      "schema": 11,
+      "integrity": "ok",
+      "counts": {
+        "projects": 12,
+        "users": 11,
+        "nodes": 22,
+        "ledger_state_changes": 210
+      }
+    },
+    "data": {
+      "sha256": "37c36d22c03102fd4a220507b061a7b0866415ba281d81e8eac88c11b66e0dac",
+      "bytes": 223,
+      "files": 0
+    }
+  },
+  "post_counts": {
+    "projects": 12,
+    "users": 11,
+    "nodes": 22,
+    "ledger_state_changes": 210
+  },
+  "retained_assets": 116,
+  "downtime_seconds": 3.051,
+  "backup": "/var/www/_backup/loom-release-9999f5b-1pmdrj6x",
+  "package_sha256": "47dde460300bd9434917fa33035203120466cceb1b0a784b1571b75f008f81ef"
+}

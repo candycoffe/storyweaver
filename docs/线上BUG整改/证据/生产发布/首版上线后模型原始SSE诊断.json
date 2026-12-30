@@ -1,0 +1,48 @@
+{
+  "observation_utc": "2026-12-30T20:54~20:56Z",
+  "scope": "仅合成虚构章节《多响的一下》，未读取作者作品、未改变生产设置，实际两次既有供应商HTTP请求，每次max_tokens=384",
+  "provider": "minimax",
+  "model": "DeepSeek-Flash",
+  "thinking": false,
+  "system": "你是小说正文作者。只输出完整、自然的简体中文小说正文，不输出标题、分析、解释、编辑评论或标记。以现实主义风格、短句节奏书写，保持情节连续。",
+  "user": "本章《多响的一下》。阿禾把蓝色玻璃收进盒子。镇上的钟停了九日，今日再次报时。写一个完整的约120字短章，结尾自然收住。只输出正文。",
+  "attempts": [
+    {
+      "temperature": 1.2,
+      "http_status": 200,
+      "raw_utf8_or_json_invalid": false,
+      "decoded_sse_json_events": 8,
+      "codepoints": 134,
+      "u_fffd": 0,
+      "rare_script_counts": {
+        "CYRILLIC": 0,
+        "ARABIC": 0,
+        "THAI": 0
+      },
+      "guard_reason": null,
+      "finish_reason": "stop",
+      "done": true,
+      "completion_tokens": 101,
+      "upstream_content_sample": "钉锤hingga打直"
+    },
+    {
+      "temperature": 0.65,
+      "http_status": 200,
+      "raw_utf8_or_json_invalid": false,
+      "decoded_sse_json_events": 7,
+      "codepoints": 117,
+      "u_fffd": 0,
+      "rare_script_counts": {
+        "CYRILLIC": 0,
+        "ARABIC": 0,
+        "THAI": 0
+      },
+      "guard_reason": null,
+      "finish_reason": "stop",
+      "done": true,
+      "completion_tokens": 93,
+      "upstream_content_sample": "阿禾把最后一块蓝色玻璃收进盒子，用旧报纸垫好边角。镇上那口钟停了九日，今早忽然响了。"
+    }
+  ],
+  "conclusion": "收到的原始data JSON本身已含无关外语词；不是浏览器渲染、UTF8替换导致该次插入。两次短样本不是严重乱码全量重现，也不能证明温度是唯一根因或稳定疗效。单个合理外文片段不应被通用防乱码规则一律拒绝。"
+}

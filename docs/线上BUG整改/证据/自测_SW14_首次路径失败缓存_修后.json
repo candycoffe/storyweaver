@@ -1,0 +1,58 @@
+{
+  "checks": [
+    {
+      "name": "isolated Fake provider",
+      "ok": true,
+      "actual": "fake"
+    },
+    {
+      "name": "failed fresh tree cannot bind cached A leaf or request old branch",
+      "ok": true,
+      "actual": {
+        "failures": 1,
+        "oldLeafRequests": [],
+        "showsTreeFailure": true,
+        "showsCacheA": false,
+        "body": "作品库\n\nSW14路径失败缓存独立对照\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n当前路径加载失败\n重试\n创作 Agent\n\n当前目标：缓存A\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n缓存共根（其他分支）\n缓存A（当前路径）\n缓存B（其他分支）\n本次读取范围\n开始任务"
+      }
+    },
+    {
+      "name": "successful retry binds real B, not cached A",
+      "ok": true,
+      "actual": {
+        "recovered": "\t2\tCACHE_B_VISIBLE_0520\t—\t—\tprompt\t—\t",
+        "oldLeafRequests": []
+      }
+    }
+  ],
+  "requests": [],
+  "logs": [
+    "INFO:     127.0.0.1:63119 - \"GET /assets/export-page-34jgxjPK.js HTTP/1.1\" 200 OK\r\n",
+    "INFO:     127.0.0.1:63117 - \"GET /assets/upload-7NOu6MfD.js HTTP/1.1\" 200 OK\r\n",
+    "INFO:     127.0.0.1:63118 - \"GET /assets/archive-OCuOOsLn.js HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:26:12Z\",\"event\":\"request\",\"request_id\":\"fcc41313e2ab4579\",\"method\":\"GET\",\"path\":\"/assets/upload-7NOu6MfD.js\",\"status\":200,\"duration_ms\":12,\"project_id\":null,\"user\":null}\r\n",
+    "{\"ts\":\"2026-12-30T21:26:12Z\",\"event\":\"request\",\"request_id\":\"aeb87caea758414d\",\"method\":\"GET\",\"path\":\"/assets/archive-OCuOOsLn.js\",\"status\":200,\"duration_ms\":14,\"project_id\":null,\"user\":null}\r\n",
+    "INFO:     127.0.0.1:55640 - \"POST /api/v1/nodes/3ac03643-a307-49fd-9d0e-46c3743b23f4/select HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:26:12Z\",\"event\":\"request\",\"request_id\":\"1827e855f58b40fe\",\"method\":\"POST\",\"path\":\"/api/v1/nodes/3ac03643-a307-49fd-9d0e-46c3743b23f4/select\",\"status\":200,\"duration_ms\":10,\"project_id\":null,\"user\":null}\r\n",
+    "{\"ts\":\"2026-12-30T21:26:12Z\",\"event\":\"request\",\"request_id\":\"6788f41b4ec54a44\",\"method\":\"GET\",\"path\":\"/assets/export-page-34jgxjPK.js\",\"status\":200,\"duration_ms\":43,\"project_id\":null,\"user\":null}\r\n",
+    "INFO:     127.0.0.1:63119 - \"GET /api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/export/check HTTP/1.1\" 200 OK\r\n",
+    "INFO:     127.0.0.1:63118 - \"GET /api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/export/preview HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:26:12Z\",\"event\":\"request\",\"request_id\":\"9106745d92b14e9b\",\"method\":\"GET\",\"path\":\"/api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/export/check\",\"status\":200,\"duration_ms\":20,\"project_id\":\"8337ee27-c82c-4938-88c2-508e28d0d68b\",\"user\":null}\r\n",
+    "{\"ts\":\"2026-12-30T21:26:12Z\",\"event\":\"request\",\"request_id\":\"163a71770bcb47e3\",\"method\":\"GET\",\"path\":\"/api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/export/preview\",\"status\":200,\"duration_ms\":17,\"project_id\":\"8337ee27-c82c-4938-88c2-508e28d0d68b\",\"user\":null}\r\n",
+    "INFO:     127.0.0.1:63118 - \"GET /api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/backup/hint HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:26:12Z\",\"event\":\"request\",\"request_id\":\"f5a724759dca4df9\",\"method\":\"GET\",\"path\":\"/api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/backup/hint\",\"status\":200,\"duration_ms\":6,\"project_id\":\"8337ee27-c82c-4938-88c2-508e28d0d68b\",\"user\":null}\r\n",
+    "INFO:     127.0.0.1:63119 - \"GET /favicon.svg HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:26:12Z\",\"event\":\"request\",\"request_id\":\"cc11d1ff30b345b8\",\"method\":\"GET\",\"path\":\"/favicon.svg\",\"status\":200,\"duration_ms\":13,\"project_id\":null,\"user\":null}\r\n",
+    "INFO:     127.0.0.1:63118 - \"GET /api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/setting-items%3Aderive?active_path_only=true HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:26:12Z\",\"event\":\"request\",\"request_id\":\"0d45233a6d4f4248\",\"method\":\"GET\",\"path\":\"/api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/setting-items:derive\",\"status\":200,\"duration_ms\":19,\"project_id\":\"8337ee27-c82c-4938-88c2-508e28d0d68b\",\"user\":null}\r\n",
+    "INFO:     127.0.0.1:63118 - \"GET /api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/tree?include_content=false HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:26:13Z\",\"event\":\"request\",\"request_id\":\"be5f3400b9a1419e\",\"method\":\"GET\",\"path\":\"/api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/tree\",\"status\":200,\"duration_ms\":5,\"project_id\":\"8337ee27-c82c-4938-88c2-508e28d0d68b\",\"user\":null}\r\n",
+    "INFO:     127.0.0.1:63119 - \"GET /api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/shots-jobs?current_path=true&expected_active_leaf=3ac03643-a307-49fd-9d0e-46c3743b23f4 HTTP/1.1\" 200 OK\r\n",
+    "INFO:     127.0.0.1:63118 - \"GET /api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/shots?current_path=true&expected_active_leaf=3ac03643-a307-49fd-9d0e-46c3743b23f4 HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:26:13Z\",\"event\":\"request\",\"request_id\":\"2cddcfa1a9f4465e\",\"method\":\"GET\",\"path\":\"/api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/shots\",\"status\":200,\"duration_ms\":13,\"project_id\":\"8337ee27-c82c-4938-88c2-508e28d0d68b\",\"user\":null}\r\n{\"ts\":\"2026-12-30T21:26:13Z\",\"event\":\"request\",\"request_id\":\"5b175309c82d4560\",\"method\":\"GET\",\"path\":\"/api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/shots-jobs\",\"status\":200,\"duration_ms\":11,\"project_id\":\"8337ee27-c82c-4938-88c2-508e28d0d68b\",\"user\":null}\r\n",
+    "INFO:     127.0.0.1:63118 - \"GET /api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/shots/checks?expected_active_leaf=3ac03643-a307-49fd-9d0e-46c3743b23f4 HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:26:13Z\",\"event\":\"request\",\"request_id\":\"58cb63038ea14936\",\"method\":\"GET\",\"path\":\"/api/v1/projects/8337ee27-c82c-4938-88c2-508e28d0d68b/shots/checks\",\"status\":200,\"duration_ms\":7,\"project_id\":\"8337ee27-c82c-4938-88c2-508e28d0d68b\",\"user\":null}\r\n"
+  ],
+  "provider": "fake",
+  "dist": "D:\\故事编织机_线上BUG修复_20261231\\frontend\\dist-sw14-selftest"
+}

@@ -1,0 +1,569 @@
+{
+  "checks": [
+    {
+      "name": "isolated Fake provider",
+      "ok": true,
+      "actual": "fake"
+    },
+    {
+      "name": "A isolated preview ready",
+      "ok": true,
+      "actual": {
+        "job": "839c990b-7f7b-4542-8cd8-3ced4b13c917",
+        "nodes": [
+          "e61d26fe-5625-4807-b028-cf22fff74ff2",
+          "e61d26fe-5625-4807-b028-cf22fff74ff2",
+          "0775d313-5e1d-488d-83c9-cbc2dc8696d6",
+          "0775d313-5e1d-488d-83c9-cbc2dc8696d6",
+          "0775d313-5e1d-488d-83c9-cbc2dc8696d6",
+          "0775d313-5e1d-488d-83c9-cbc2dc8696d6",
+          "0775d313-5e1d-488d-83c9-cbc2dc8696d6",
+          "0775d313-5e1d-488d-83c9-cbc2dc8696d6",
+          "0775d313-5e1d-488d-83c9-cbc2dc8696d6",
+          "0775d313-5e1d-488d-83c9-cbc2dc8696d6"
+        ]
+      }
+    },
+    {
+      "name": "A browser shows root+A and own ready preview",
+      "ok": true,
+      "actual": {
+        "aTable": "\t1\t共享根末镜 ROOT_SHARED_0510\t—\t—\tprompt\t—\t\n\n\t2\tA专属北门 A_ONLY_OMIT_0510\t—\t—\tprompt\t—\t"
+      }
+    },
+    {
+      "name": "B browser hides A and stale A preview",
+      "ok": true,
+      "actual": {
+        "bTable": "\t1\t共享根末镜 ROOT_SHARED_0510\t—\t—\tprompt\t—\t"
+      }
+    },
+    {
+      "name": "B generated independent preview and no write before adoption",
+      "ok": true,
+      "actual": {
+        "job": "cea587ad-9f6c-4035-bec5-e48f8f0e31dc",
+        "origin": "839c990b-7f7b-4542-8cd8-3ced4b13c917",
+        "nodes": [
+          "e61d26fe-5625-4807-b028-cf22fff74ff2",
+          "e61d26fe-5625-4807-b028-cf22fff74ff2",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+        ]
+      }
+    },
+    {
+      "name": "preview discloses shared-node effects",
+      "ok": true,
+      "actual": true
+    },
+    {
+      "name": "B adoption preserves A, B table no sibling",
+      "ok": true,
+      "actual": {
+        "all": [
+          {
+            "id": "02cd92af-1483-403a-a769-32e4e0506d1a",
+            "node": "e61d26fe-5625-4807-b028-cf22fff74ff2"
+          },
+          {
+            "id": "c0b7750a-f174-4baa-a2aa-d943947aa666",
+            "node": "e61d26fe-5625-4807-b028-cf22fff74ff2"
+          },
+          {
+            "id": "1ad33df3-4162-4df1-8a16-4f1221e533e6",
+            "node": "e61d26fe-5625-4807-b028-cf22fff74ff2"
+          },
+          {
+            "id": "afc40853-5d40-4157-b0e0-14f2b958e7d6",
+            "node": "0775d313-5e1d-488d-83c9-cbc2dc8696d6"
+          },
+          {
+            "id": "2b2647e3-d122-497e-835d-0f9c7cfce4cb",
+            "node": "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+          },
+          {
+            "id": "7054ee65-ee27-46a5-8a17-d24c7b285b47",
+            "node": "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+          },
+          {
+            "id": "aa6403ac-5eaa-4643-a645-5402bdf1c602",
+            "node": "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+          },
+          {
+            "id": "0d7e3b5e-d483-4d90-bd6b-03b5274d5ab1",
+            "node": "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+          },
+          {
+            "id": "88a231f3-9cdc-4302-8b99-791eb1702121",
+            "node": "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+          },
+          {
+            "id": "41bfdb1a-d94b-48f6-86c0-06e3ab5a7f19",
+            "node": "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+          },
+          {
+            "id": "92fbe0a8-1b84-4590-a8d6-6b35a2e2a5b6",
+            "node": "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+          },
+          {
+            "id": "08a4bfce-e46f-481d-b6ee-e49d2b0c6276",
+            "node": "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+          }
+        ],
+        "visible": [
+          "e61d26fe-5625-4807-b028-cf22fff74ff2",
+          "e61d26fe-5625-4807-b028-cf22fff74ff2",
+          "e61d26fe-5625-4807-b028-cf22fff74ff2",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+          "91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+        ]
+      }
+    },
+    {
+      "name": "B browser undo restores entire prior state",
+      "ok": true,
+      "actual": true
+    },
+    {
+      "name": "B browser drag sends scoped reorder, no sibling row change",
+      "ok": true,
+      "actual": {
+        "http": 200,
+        "ids": [
+          "02cd92af-1483-403a-a769-32e4e0506d1a",
+          "111e3030-8cdf-4967-be18-67f415fdb9c4",
+          "8f353257-18e5-498c-9fc6-f1dd574f9311"
+        ]
+      }
+    },
+    {
+      "name": "B browser scoped batch lock leaves A unlocked",
+      "ok": true,
+      "actual": {
+        "status": 200,
+        "a": null
+      }
+    },
+    {
+      "name": "switching back to A shows preserved A and hides B",
+      "ok": true,
+      "actual": {
+        "returnedA": "\t1\t共享根末镜 ROOT_SHARED_0510\t—\t—\tprompt\t\n\t\n\n\t2\tA专属北门 A_ONLY_OMIT_0510\t—\t—\tprompt\t—\t"
+      }
+    },
+    {
+      "name": "actual browser queried scoped list and scoped jobs",
+      "ok": true,
+      "actual": [
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "POST /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/reorder?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "POST /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots:lock?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6",
+        "GET /api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6"
+      ]
+    },
+    {
+      "name": "stale B page lock never mutates A",
+      "ok": true,
+      "actual": {
+        "http": 409,
+        "oldPage": "\t2\tSTALE_B_VIS_lock\t—\t—\tprompt\t—\t",
+        "visibleBeforeClick": "\t2\tSTALE_B_VIS_lock\t—\t—\tprompt\t—\t",
+        "aLocked": false,
+        "bLocked": false
+      }
+    },
+    {
+      "name": "409 preserves old B visible content before explicit refresh",
+      "ok": true,
+      "actual": "\t2\tSTALE_B_VIS_lock\t—\t—\tprompt\t—\t"
+    },
+    {
+      "name": "explicit refresh reveals actual A without wrong write",
+      "ok": true,
+      "actual": "\t1\tSTALE_A_LOCK_lock\t—\t—\tprompt\t—\t"
+    },
+    {
+      "name": "stale B page plan never starts A job",
+      "ok": true,
+      "actual": {
+        "http": 409,
+        "oldPage": "\t2\tSTALE_B_VIS_plan\t—\t—\tprompt\t—\t",
+        "visibleBeforeClick": "\t2\tSTALE_B_VIS_plan\t—\t—\tprompt\t—\t",
+        "A": "5bd10c5c-2f16-45b0-8f43-e7de58e2826b",
+        "B": "8b5149c5-1c8f-483b-8030-923130c04be0",
+        "jobs": 0
+      }
+    },
+    {
+      "name": "409 rejects stale plan without silently switching B",
+      "ok": true,
+      "actual": "\t2\tSTALE_B_VIS_plan\t—\t—\tprompt\t—\t"
+    },
+    {
+      "name": "all new scoped browser requests carry expected leaf",
+      "ok": true,
+      "actual": true
+    },
+    {
+      "name": "failed fresh tree cannot bind cached A leaf or request old branch",
+      "ok": true,
+      "actual": {
+        "failures": 1,
+        "oldLeafRequests": [],
+        "showsTreeFailure": true,
+        "showsCacheA": false,
+        "body": "作品库\n\nSW14路径失败缓存独立对照\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n当前路径加载失败\n重试\n创作 Agent\n\n当前目标：缓存A\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n缓存A（当前路径）\n缓存共根（其他分支）\n缓存B（其他分支）\n本次读取范围\n开始任务"
+      }
+    },
+    {
+      "name": "successful retry binds real B, not cached A",
+      "ok": true,
+      "actual": {
+        "recovered": "\t2\tCACHE_B_VISIBLE_0520\t—\t—\tprompt\t—\t",
+        "oldLeafRequests": []
+      }
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/shots-jobs/839c990b-7f7b-4542-8cd8-3ced4b13c917"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots:plan?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/shots-jobs/cea587ad-9f6c-4035-bec5-e48f8f0e31dc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/shots-jobs/cea587ad-9f6c-4035-bec5-e48f8f0e31dc/preview/apply?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/shots-jobs/cea587ad-9f6c-4035-bec5-e48f8f0e31dc"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/shots-jobs/cea587ad-9f6c-4035-bec5-e48f8f0e31dc/preview/undo?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/shots-jobs/cea587ad-9f6c-4035-bec5-e48f8f0e31dc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/reorder?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots:lock?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=91fe0b05-92a8-4bca-a6c7-2b4e82933fa0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots-jobs?current_path=true&expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/shots-jobs/839c990b-7f7b-4542-8cd8-3ced4b13c917"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots/checks?expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/bb52da3f-f86e-4551-901a-672422d242ef/shots?current_path=true&expected_active_leaf=0775d313-5e1d-488d-83c9-cbc2dc8696d6"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/3f60e8dd-e8b4-456e-823c-3dd4c1dc7e42/shots?current_path=true&expected_active_leaf=a341e6b7-074f-45ce-af39-a2b340d83866"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/3f60e8dd-e8b4-456e-823c-3dd4c1dc7e42/shots-jobs?current_path=true&expected_active_leaf=a341e6b7-074f-45ce-af39-a2b340d83866"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/3f60e8dd-e8b4-456e-823c-3dd4c1dc7e42/shots/checks?expected_active_leaf=a341e6b7-074f-45ce-af39-a2b340d83866"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/3f60e8dd-e8b4-456e-823c-3dd4c1dc7e42/shots:lock?current_path=true&expected_active_leaf=a341e6b7-074f-45ce-af39-a2b340d83866"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/3f60e8dd-e8b4-456e-823c-3dd4c1dc7e42/shots?current_path=true&expected_active_leaf=b94ae723-4817-415e-849c-0010151932b9"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/3f60e8dd-e8b4-456e-823c-3dd4c1dc7e42/shots-jobs?current_path=true&expected_active_leaf=b94ae723-4817-415e-849c-0010151932b9"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/3f60e8dd-e8b4-456e-823c-3dd4c1dc7e42/shots/checks?expected_active_leaf=b94ae723-4817-415e-849c-0010151932b9"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/ecde1b41-d1e4-4c9d-9ff5-11143b02c6e2/shots?current_path=true&expected_active_leaf=8b5149c5-1c8f-483b-8030-923130c04be0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/ecde1b41-d1e4-4c9d-9ff5-11143b02c6e2/shots-jobs?current_path=true&expected_active_leaf=8b5149c5-1c8f-483b-8030-923130c04be0"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/ecde1b41-d1e4-4c9d-9ff5-11143b02c6e2/shots/checks?expected_active_leaf=8b5149c5-1c8f-483b-8030-923130c04be0"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/ecde1b41-d1e4-4c9d-9ff5-11143b02c6e2/shots:plan?expected_active_leaf=8b5149c5-1c8f-483b-8030-923130c04be0"
+    }
+  ],
+  "logs": [
+    "INFO:     127.0.0.1:64798 - \"GET /assets/upload-7NOu6MfD.js HTTP/1.1\" 200 OK\r\n",
+    "INFO:     127.0.0.1:64793 - \"GET /assets/export-page-34jgxjPK.js HTTP/1.1\" 200 OK\r\n",
+    "INFO:     127.0.0.1:64794 - \"GET /assets/archive-OCuOOsLn.js HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:27:21Z\",\"event\":\"request\",\"request_id\":\"09d37d50d29d4c05\",\"method\":\"GET\",\"path\":\"/assets/upload-7NOu6MfD.js\",\"status\":200,\"duration_ms\":11,\"project_id\":null,\"user\":null}\r\n",
+    "{\"ts\":\"2026-12-30T21:27:21Z\",\"event\":\"request\",\"request_id\":\"5a1213acfad3402e\",\"method\":\"GET\",\"path\":\"/assets/export-page-34jgxjPK.js\",\"status\":200,\"duration_ms\":14,\"project_id\":null,\"user\":null}\r\n",
+    "{\"ts\":\"2026-12-30T21:27:21Z\",\"event\":\"request\",\"request_id\":\"2f2291e956e64754\",\"method\":\"GET\",\"path\":\"/assets/archive-OCuOOsLn.js\",\"status\":200,\"duration_ms\":13,\"project_id\":null,\"user\":null}\r\n",
+    "INFO:     127.0.0.1:63612 - \"POST /api/v1/nodes/aa28ba88-c7af-4a71-ba9e-6f81f80bd570/select HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:27:22Z\",\"event\":\"request\",\"request_id\":\"d59cffb7c0a64861\",\"method\":\"POST\",\"path\":\"/api/v1/nodes/aa28ba88-c7af-4a71-ba9e-6f81f80bd570/select\",\"status\":200,\"duration_ms\":20,\"project_id\":null,\"user\":null}\r\n",
+    "INFO:     127.0.0.1:64793 - \"GET /api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/export/preview HTTP/1.1\" 200 OK\r\n",
+    "INFO:     127.0.0.1:64794 - \"GET /api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/export/check HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:27:22Z\",\"event\":\"request\",\"request_id\":\"9312f9b68b4148db\",\"method\":\"GET\",\"path\":\"/api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/export/preview\",\"status\":200,\"duration_ms\":19,\"project_id\":\"9e44b5d1-14b4-43f2-92a0-d0b49f757598\",\"user\":null}\r\n",
+    "{\"ts\":\"2026-12-30T21:27:22Z\",\"event\":\"request\",\"request_id\":\"3ca63f7bb61449b9\",\"method\":\"GET\",\"path\":\"/api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/export/check\",\"status\":200,\"duration_ms\":23,\"project_id\":\"9e44b5d1-14b4-43f2-92a0-d0b49f757598\",\"user\":null}\r\n",
+    "INFO:     127.0.0.1:64794 - \"GET /api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/backup/hint HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:27:22Z\",\"event\":\"request\",\"request_id\":\"d27ecc74303f4f4f\",\"method\":\"GET\",\"path\":\"/api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/backup/hint\",\"status\":200,\"duration_ms\":6,\"project_id\":\"9e44b5d1-14b4-43f2-92a0-d0b49f757598\",\"user\":null}\r\n",
+    "INFO:     127.0.0.1:64794 - \"GET /favicon.svg HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:27:22Z\",\"event\":\"request\",\"request_id\":\"3e43dcc1b19d47b1\",\"method\":\"GET\",\"path\":\"/favicon.svg\",\"status\":200,\"duration_ms\":7,\"project_id\":null,\"user\":null}\r\n",
+    "INFO:     127.0.0.1:64794 - \"GET /api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/setting-items%3Aderive?active_path_only=true HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:27:22Z\",\"event\":\"request\",\"request_id\":\"4dbd8bb80752494a\",\"method\":\"GET\",\"path\":\"/api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/setting-items:derive\",\"status\":200,\"duration_ms\":11,\"project_id\":\"9e44b5d1-14b4-43f2-92a0-d0b49f757598\",\"user\":null}\r\n",
+    "INFO:     127.0.0.1:64794 - \"GET /api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/tree?include_content=false HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:27:23Z\",\"event\":\"request\",\"request_id\":\"403c152705894fb6\",\"method\":\"GET\",\"path\":\"/api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/tree\",\"status\":200,\"duration_ms\":5,\"project_id\":\"9e44b5d1-14b4-43f2-92a0-d0b49f757598\",\"user\":null}\r\n",
+    "INFO:     127.0.0.1:64793 - \"GET /api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/shots-jobs?current_path=true&expected_active_leaf=aa28ba88-c7af-4a71-ba9e-6f81f80bd570 HTTP/1.1\" 200 OK\r\n",
+    "INFO:     127.0.0.1:64794 - \"GET /api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/shots?current_path=true&expected_active_leaf=aa28ba88-c7af-4a71-ba9e-6f81f80bd570 HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:27:23Z\",\"event\":\"request\",\"request_id\":\"16191ae99aee4102\",\"method\":\"GET\",\"path\":\"/api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/shots\",\"status\":200,\"duration_ms\":13,\"project_id\":\"9e44b5d1-14b4-43f2-92a0-d0b49f757598\",\"user\":null}\r\n{\"ts\":\"2026-12-30T21:27:23Z\",\"event\":\"request\",\"request_id\":\"3170ffd642704d3a\",\"method\":\"GET\",\"path\":\"/api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/shots-jobs\",\"status\":200,\"duration_ms\":11,\"project_id\":\"9e44b5d1-14b4-43f2-92a0-d0b49f757598\",\"user\":null}\r\n",
+    "INFO:     127.0.0.1:64794 - \"GET /api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/shots/checks?expected_active_leaf=aa28ba88-c7af-4a71-ba9e-6f81f80bd570 HTTP/1.1\" 200 OK\r\n",
+    "{\"ts\":\"2026-12-30T21:27:23Z\",\"event\":\"request\",\"request_id\":\"beb2ef6d103d4f11\",\"method\":\"GET\",\"path\":\"/api/v1/projects/9e44b5d1-14b4-43f2-92a0-d0b49f757598/shots/checks\",\"status\":200,\"duration_ms\":9,\"project_id\":\"9e44b5d1-14b4-43f2-92a0-d0b49f757598\",\"user\":null}\r\n"
+  ],
+  "provider": "fake",
+  "dist": "D:\\故事编织机_线上BUG修复_20261231\\frontend\\dist-sw14-selftest"
+}

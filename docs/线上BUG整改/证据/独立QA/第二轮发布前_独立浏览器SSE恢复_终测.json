@@ -1,0 +1,49 @@
+{
+  "root": "D:\\故事编织机_线上BUG修复_20261231",
+  "asset": "index-9x79cuOY.js",
+  "sha256": "5be507acbdf981f9497d7c101c9b5d42d0ef8ca938328fcfcdc7001701efe590",
+  "rows": [
+    {
+      "id": "SW01-SSE-success reset drops corrupt first visible and persisted fragment",
+      "ok": true,
+      "actual": {
+        "storedBefore": true,
+        "reset": {
+          "visible": false,
+          "stored": false
+        },
+        "final": "合法新正文唯一标记。青禾在邮局门前等候。",
+        "oldMarkerInStorage": false,
+        "formalBeforeAdopt": ""
+      }
+    },
+    {
+      "id": "SW01-SSE-twice-bad reset does not recover corrupt fragment or write",
+      "ok": true,
+      "actual": {
+        "storedBefore": true,
+        "reset": {
+          "visible": false,
+          "stored": false
+        },
+        "finalOldMarker": false,
+        "oldMarkerInStorage": false,
+        "adoptEnabled": false,
+        "formal": "",
+        "bodyTail": "作品库\n\nQA recovery twice bad\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n正文\n?\n1 章 · 0 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n唯一章节\n0 字\n\n第 1 章 · 0 字\n\n唯一章节\n编辑\nAI 起草本章\n\n本章还没有正文。\n\n写正文\nAI 起草本章\n继续试写本章\n作者工具 · 偏好、文学审稿、生成记录\n起草方向\n\n唯一章节 · 先选写作方向；结果只作预览，不会自动写回节点。\n\nAI 建议\n帮我想重写策略\n自己写方向（可选）\n\n模型异常，已尝试一次恢复但仍未得到完整可靠正文；本次结果不可采用，原稿未改变。\n\n直接起草\n取消\n创作 Agent\n\n当前目标：唯一章节\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n唯一章节（当前路径）\n本次读取范围\n开始任务"
+      }
+    },
+    {
+      "id": "SW01 provider calls actual browser tests exactly 4 total",
+      "ok": true,
+      "actual": {
+        "attempts": [
+          "QA_PROVIDER_ATTEMPT 1",
+          "QA_PROVIDER_ATTEMPT 2",
+          "QA_PROVIDER_ATTEMPT 3",
+          "QA_PROVIDER_ATTEMPT 4"
+        ]
+      }
+    }
+  ]
+}

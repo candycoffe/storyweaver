@@ -1,0 +1,112 @@
+{
+  "root": "C:\\Users\\22284\\AppData\\Local\\Temp\\sw14-old-matrix-28018b8921bb40bf845564890411bb27",
+  "source": "D:\\故事编织机_线上BUG修复_20261231",
+  "guardSha": "4457B3D42F65E1F1EEF3C2F5B1EB92AFC0155CA865DDAB51D78AB23EE1211299",
+  "copiedBackendFiles": 265,
+  "results": [
+    {
+      "passed": 10,
+      "spec": "visual-adoption",
+      "seconds": 12.9,
+      "failed": 1,
+      "exit": 1,
+      "sha": "EB82E1F8BFC1F0BFDC0583D0EFC0B1DC7DCB6E7922310D22F09ADACBCE549E7D"
+    },
+    {
+      "passed": 42,
+      "spec": "author-journey",
+      "seconds": 25.1,
+      "failed": 0,
+      "exit": 0,
+      "sha": "B6533AE2C4AA8447CE3BB6BCE56C62E5A27F0C341F175B94DDD87B9539CBD3A6"
+    },
+    {
+      "passed": 29,
+      "spec": "outline",
+      "seconds": 12.4,
+      "failed": 0,
+      "exit": 0,
+      "sha": "E7F1704726FD9B88B654AC8FD475C2E729596E500AC7317F8873F359CE57AA27"
+    },
+    {
+      "passed": 40,
+      "spec": "draft-recovery",
+      "seconds": 23.0,
+      "failed": 0,
+      "exit": 0,
+      "sha": "2881C5BCE37C749A0B6082767EFA06091B28B9DEE4D0E5946805B6105CF4D275"
+    },
+    {
+      "passed": 11,
+      "spec": "completeness-draft-lifecycle",
+      "seconds": 11.3,
+      "failed": 0,
+      "exit": 0,
+      "sha": "EBAFB96817117E89F9C27923DAD360E01EF664E4C465298F61446B77EA8963C1"
+    },
+    {
+      "passed": 18,
+      "spec": "text-import",
+      "seconds": 8.1,
+      "failed": 0,
+      "exit": 0,
+      "sha": "7945D2379E069F914742B4C60C8AE9F2F0C8105BAF77D43A8B29FEEB79C0A2CC"
+    },
+    {
+      "passed": 8,
+      "spec": "content-policy-preview",
+      "seconds": 8.0,
+      "failed": 0,
+      "exit": 0,
+      "sha": "973E32269BDF4C7172369BE85128FD958BE7FA8F9E6BE1F50EBB7545B96E9687"
+    },
+    {
+      "passed": 21,
+      "spec": "online-bug-frontend",
+      "seconds": 10.4,
+      "failed": 0,
+      "exit": 0,
+      "sha": "9B19A8A0D77964A7983DB6383603257BFD8F2834C8C8AD1BEC5D44336DA8B2FA"
+    },
+    {
+      "passed": 13,
+      "spec": "summary",
+      "seconds": 10.5,
+      "failed": 0,
+      "exit": 0,
+      "sha": "D5E037A8FADB3B090F881B8253EF14B1EC21FEA9E63824BE9C955281A70D39D3"
+    },
+    {
+      "passed": 5,
+      "spec": "story-adoption",
+      "seconds": 7.9,
+      "failed": 0,
+      "exit": 0,
+      "sha": "9E1D7C760A4C3072E2530168A615064F1E7C7A61D5D6E6DAFC901C075299254A"
+    },
+    {
+      "passed": 21,
+      "spec": "quick-writing",
+      "seconds": 12.5,
+      "failed": 0,
+      "exit": 0,
+      "sha": "005CE80A5D65D067A99D4ED4D6175598BB2F9E80187D5501173AF4BB7A33FB7E"
+    },
+    {
+      "passed": 5,
+      "spec": "narration-adoption",
+      "seconds": 8.1,
+      "failed": 0,
+      "exit": 0,
+      "sha": "2702F14BBD9B4E5CD93FAA38C67F2DA5C0315010224DD4223509318853A01D2C"
+    },
+    {
+      "passed": 37,
+      "spec": "local-edit",
+      "seconds": 12.9,
+      "failed": 0,
+      "exit": 0,
+      "sha": "3D40144B4D8CC9342A245650E3E54D8B2EDEAA04026183B9D386035438D9E09B"
+    }
+  ]
+}

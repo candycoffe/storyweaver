@@ -1,0 +1,106 @@
+{
+  "root": "D:\\故事编织机_线上BUG旧版QA_20261231",
+  "rows": [
+    {
+      "id": "SW14-EXT2",
+      "name": "current-path pre-check and export exclude legitimate sibling shots",
+      "ok": false,
+      "actual": {
+        "path_covered": 1,
+        "path_total": 2,
+        "shot_issues": [
+          {
+            "level": "error",
+            "code": "E01_COVERAGE",
+            "shot_id": null,
+            "shot_index": null,
+            "field": "node_id",
+            "message": "路径第 2 个节点没有任何镜头",
+            "fix_hint": "给这个节点补至少一镜；纯过渡可用空镜表达"
+          },
+          {
+            "level": "error",
+            "code": "E01_COVERAGE",
+            "shot_id": "da8ebdf8-4c03-4ce7-b3e3-f547c4d1d25b",
+            "shot_index": 2,
+            "field": "node_id",
+            "message": "镜头 2 挂在当前路径之外的节点上",
+            "fix_hint": "删除该镜头，或先把它所属节点加到当前路径"
+          },
+          {
+            "level": "error",
+            "code": "E01_COVERAGE",
+            "shot_id": "507c1888-4797-4b4e-bfee-c29e5e7176ff",
+            "shot_index": 3,
+            "field": "node_id",
+            "message": "镜头 3 挂在当前路径之外的节点上",
+            "fix_hint": "删除该镜头，或先把它所属节点加到当前路径"
+          },
+          {
+            "level": "error",
+            "code": "E08_SAME",
+            "shot_id": "507c1888-4797-4b4e-bfee-c29e5e7176ff",
+            "shot_index": 3,
+            "field": "shot_type",
+            "message": "镜头 2、3 的景别/角度/构图/光线完全相同",
+            "fix_hint": "改一个维度；同场戏内景别至少挪一档，或换机位/光线"
+          }
+        ],
+        "export_codes": [
+          "E01_COVERAGE"
+        ],
+        "offpath_error": true
+      }
+    },
+    {
+      "id": "SW14-EXT1",
+      "name": "append current path must not carry sibling previous_end into model prompt or preview",
+      "ok": false,
+      "actual": {
+        "job_status": "succeeded",
+        "preview_state": "ready",
+        "calls": 1,
+        "a_end_in_prompt": true,
+        "a_body_in_prompt": false,
+        "shared_end_in_prompt": false,
+        "b_body_in_prompt": true,
+        "a_marker_in_preview": true,
+        "a_siblings_unchanged": true
+      }
+    },
+    {
+      "id": "SW14-EXT3",
+      "name": "preview replacement and undo preserve locked and unlocked sibling shots",
+      "ok": false,
+      "actual": {
+        "apply_status": 200,
+        "preview_state": "ready",
+        "siblings_kept": false,
+        "old_active_removed": true,
+        "undo_status": 200,
+        "siblings_after_undo": true,
+        "old_active_restored": true
+      }
+    },
+    {
+      "id": "SW14-EXT3",
+      "name": "legacy background replacement does not delete sibling shots",
+      "ok": false,
+      "actual": {
+        "job_status": "succeeded",
+        "siblings_kept": false,
+        "old_active_removed": true
+      }
+    },
+    {
+      "id": "SW14-EXT3",
+      "name": "legacy synchronous replacement does not delete sibling shots",
+      "ok": false,
+      "actual": {
+        "status": 200,
+        "siblings_kept": false,
+        "old_active_removed": true
+      }
+    }
+  ]
+}
