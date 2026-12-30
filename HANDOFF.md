@@ -8,7 +8,7 @@
 - **版本**：v3.1.0（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致，tag `v3.1.0`）；schema 仍为 **v11**（无新迁移）。
 - **范围**：续写完整性检查（`STORYWEAVER_CONTINUATION_CHECKS`，默认 **false**）：写前补查历史依据、草稿每版反查新增对象、审核对照精简、确定性门禁修正（blocked 只由返回稿硬冲突决定）、Agent 授权快照与来源校验、外发诊断脱敏；只作用于 `candidate` 续写及其规则 / 语义审核，`legacy` / `shadow` / 润色不走该增量。默认继续 `candidate`，本轮开关保持关闭。
 - **验证**：后端 **1882 passed / 1 skipped / 2 deselected**（2026-12-31 实测，235.6 s）；前端 `pnpm test` 47 passed、`pnpm build` 通过、`pnpm lint` 0 error / 11 warning；OpenAPI 两次生成 hash 一致。浏览器 39 个 spec 本次未全量复跑。最新复验报告 `docs/续写完整性检查/性能与误补复验报告.md` 记录 48 项工程判定通过，建议默认关闭并受控试用；真实模型与文学质量未验证。
-- **部署**：待部署；线上不设置 `STORYWEAVER_CONTINUATION_CHECKS`（保持默认 false）。完成后更新本节。
+- **部署**：2026-12-31 已部署到 https://cuijincheng.cn/loom/（`pnpm build --mode loom` → `_pack_loom.py`（227 文件、1.12 MB，未带 `.env`）→ 上传 → 解包 → 重启）。部署前备份在服务器 `/var/www/_backup/`（`loom-db-v3.0.0-20261231-013757.db`、`loom-data-dir-v3.0.0-20261231-013759.tar.gz`、`loom-code-v3.0.0-20261231-013759.tar.gz`）。上线后：服务 active（MainPID 85877）；`/loom/api/v1/health/ready` 返回 `schema_version: 11`；`/loom/api/v1/openapi.json` 为 3.1.0；`/loom/` 与 `/loom/login` 200，引用 `index-Br4WGE3p.js`（200）；线上配置 `provider=minimax`、`model=DeepSeek-Flash`、`continuation_strategy=candidate`、`continuation_checks=False`（默认关闭）、`auth_mode=multi_user`；数据库 schema 11、integrity ok、行数不变；未登录账号、未调用真实模型。详见 `docs/3.1.0部署记录.md`。
 
 ## 2026-12-29 续写完整性检查 · 待 Dot 实施
 
