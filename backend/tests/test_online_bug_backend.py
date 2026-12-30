@@ -294,3 +294,309 @@ def test_setting_ai_preview_apply_and_undo_invalidate_dependent_shot(client,db_s
     undo=client.post(card_url+"/apply-preview",json={"base_fingerprint":applied.json()["fingerprint"],"fields":{"appearance":"原衣服"},"undo":True})
     assert undo.status_code==200,undo.text
     assert client.get(f"/api/v1/projects/{p.id}/shots").json()["items"][0]["prompt_stale"]
+
+
+@pytest.mark.parametrize("rephrase", ["保留指令", "节点章节声明"])
+@pytest.mark.parametrize("missing", [False, True])
+def test_real_agent_instruction_cannot_invent_author_source_requirements(
+    client, session_factory, monkeypatch, rephrase, missing
+):
+    import json
+    from app.agent.runtime import run_agent
+    from app.agent.tools import build_registry
+    from app.models import AgentRun, AgentDraft, Node
+    from test_agent_runtime import _create_project, _create_node, _make_run, _scripted
+
+    original = "阿禾把蓝色玻璃收进了盒子。"
+    replacement = "阿禾将蓝玻璃藏进木盒。"
+    text = original + "钟停了九日，今日敲过六声又添一响。他没有去北塔，也不认识值钟人。"
+    goal_quote = "作者要求但实际不存在的原句。" if missing else original
+    goal = f"只做一个局部正文修改提案：必须逐字引用本章的原句“{goal_quote}”改为“{replacement}”。其他文字不动，只出提案，找不到就停止，不要自动保存。"
+    p = _create_project(client)
+    n = _create_node(client, p, text)
+    run = _make_run(client, session_factory, p, n["id"])
+    with session_factory() as session:
+        r = session.get(AgentRun, run.id)
+        r.user_goal = goal
+        session.commit()
+    if rephrase == "保留指令":
+        instruction = f"只做一处局部替换：把本章开头的原句“{goal_quote}”逐字改为“{replacement}”。其余所有文字（包括标点、引号、句序）必须逐字保持不变，不得增删任何其他内容，不得改写、润色或调整风格。"
+    else:
+        instruction = f"必须引用的原文章节：节点 {n['id']}「{n['title']}」。必须引用的原句：“{goal_quote}”。任务：仅将该原句逐字替换为“{replacement}”，其余文字（含标点、引号、句序）逐字保持不变，不增删、不改写、不润色。"
+    provider = _scripted([
+         {"kind": "tool", "tool_name": "read_source", "arguments": {"node_id": n["id"]}},
+         {"kind": "tool", "tool_name": "generate_content_draft", "arguments": {"instruction": instruction}},
+         {"kind": "final", "message": "仅提案，停止"},
+    ])
+    generated = []
+    def generate(self, **kw):
+        generated.append(kw)
+        return LLMResult(text=text.replace(original, replacement), model=self.model)
+    monkeypatch.setattr(FakeProvider, "generate_text", generate)
+    with session_factory() as session:
+        result = run_agent(session, run.id, provider_override=provider, tool_registry=build_registry())
+        source_step = next(s for s in result.steps if s.tool_name == "read_source")
+        step = next(s for s in result.steps if s.tool_name == "generate_content_draft")
+        assert source_step.error_code is None
+        assert session.get(Node, n["id"]).content == text
+        drafts = session.query(AgentDraft).filter_by(run_id=run.id).all()
+        if missing:
+            assert step.error_code in ("CONTEXT_REQUIRED_SOURCE_MISSING", "CONTEXT_REQUIRED_SOURCE_UNRESOLVED"), step.error_code
+            assert not generated and not drafts
+        else:
+            assert step.error_code is None, step.error_code
+            assert len(drafts) == 1 and len(generated) == 1
+            assert drafts[0].content == text.replace(original, replacement)
+            assert any(ref.get("node_id") == n["id"] and "start" in ref
+                       and original in text[ref["start"]:ref["end"]]
+                       for ref in json.loads(drafts[0].source_refs_json))
+
+
+@pytest.mark.parametrize("outcome", ["recover", "twice_bad", "clean", "foreign", "invalid_sse", "interrupted", "cancelled"])
+def test_bounded_prose_recovery_http_stream(client, db_session, monkeypatch, outcome):
+    from app.errors import AppError
+    from test_content_stream import _read_stream
+    p, path = chain(db_session, [], "恢复测试")
+    node = path[-1]
+    original, good = "作者正式原稿。", "灯照着青石。雨停以后，阿禾合上窗，轻轻地笑了。"
+    foreign = "她问：Hello! 他答：Привет! 来客说：مرحبا。"
+    node.content = original
+    db_session.commit()
+    node_id = node.id
+    calls = []
+    def stream(self, **kwargs):
+        calls.append(kwargs)
+        is_retry = len(calls) == 2
+        emit = kwargs["on_delta"]
+        if outcome == "clean" or outcome == "foreign":
+            text = foreign if outcome == "foreign" else good
+            emit(text)
+            return LLMResult(text=text, model=self.model, finish_reason="stop")
+        if is_retry and outcome in ("recover", "invalid_sse"):
+            emit(good)
+            return LLMResult(text=good, model=self.model, finish_reason="stop")
+        emit("坏稿的开头。")
+        if outcome == "invalid_sse":
+            raise AppError(502, "LLM_STREAM_INVALID", "invalid stream", True)
+        if outcome == "interrupted":
+            raise AppError(502, "LLM_STREAM_INCOMPLETE", "disconnected", True)
+        if outcome == "cancelled":
+            raise AppError(499, "AI_CANCELLED", "cancelled", False)
+        emit("坏稿包含\ufffd。")
+        raise AssertionError("invalid delta must already be rejected")
+    monkeypatch.setattr(FakeProvider, "generate_text_stream", stream)
+    events, _ = _read_stream(client, node_id, {"preview": True, "direction": "正文保持短句。"})
+    recovery = [e for e in events if e["type"] == "status" and e.get("reset_draft")]
+    if outcome in ("recover", "invalid_sse", "twice_bad"):
+        assert len(calls) == 2 and len(recovery) == 1, events
+        assert calls[1]["temperature"] == min(calls[0]["temperature"], 0.65)
+        assert "正文保持短句" in calls[1]["user"]
+        assert "坏稿的开头" not in calls[1]["user"]
+        assert not any(e["type"] == "delta" for e in events[events.index(recovery[0])+1:]), events
+    else:
+        assert len(calls) == 1 and not recovery, events
+    if outcome in ("recover", "invalid_sse", "clean", "foreign"):
+        assert events[-1]["type"] == "done", events
+        assert events[-1]["result"]["content"] == (foreign if outcome == "foreign" else good)
+        assert "坏稿" not in events[-1]["result"]["content"]
+    else:
+        assert events[-1]["type"] == "error", events
+        assert not any(e["type"] == "done" for e in events)
+    db_session.expire_all()
+    assert db_session.get(type(node), node_id).content == original
+
+
+@pytest.mark.parametrize("endpoint,allow,count", [
+    ("nodes:content:generate", True, 2),
+    ("nodes:content:generate:rewrite", True, 1),
+    ("nodes:content:polish:chunk", True, 1),
+    ("agent:generate:content", False, 1),
+])
+def test_nonstream_recovery_allowance_and_agent_budget(db_session, monkeypatch, endpoint, allow, count):
+    from app.errors import AppError
+    from app.services.content_generation import generate_once
+    p, path = chain(db_session, [], "恢复预算")
+    calls = []
+    def generate(self, **kwargs):
+        calls.append(kwargs)
+        return LLMResult(text="坏稿\ufffd" if len(calls) == 1 else "可靠的新正文。", model=self.model)
+    monkeypatch.setattr(FakeProvider, "generate_text", generate)
+    kwargs=dict(project=p, session=db_session, endpoint=endpoint,
+                system="只输出正文",user="保留原事实，写一段",retry_truncated=allow)
+    if count == 2:
+        result = generate_once(**kwargs)
+        assert result.text == "可靠的新正文。" and result.meta.temperature == min(calls[0]["temperature"],0.65)
+    else:
+        with pytest.raises(AppError) as error:
+            generate_once(**kwargs)
+        assert error.value.code == "LLM_CORRUPTED_OUTPUT"
+    assert len(calls) == count
+
+def test_recovery_cancellation_before_second_provider_call(db_session, monkeypatch):
+    from app.errors import AppError
+    from app.services.content_generation import generate_once
+    p, path = chain(db_session, [], "停止恢复")
+    calls, cancelled = [], []
+    def stream(self, **kwargs):
+        calls.append(kwargs)
+        kwargs["on_delta"]("坏稿\ufffd")
+        raise AssertionError("invalid delta not rejected")
+    monkeypatch.setattr(FakeProvider, "generate_text_stream", stream)
+    with pytest.raises(AppError) as error:
+        generate_once(project=p,session=db_session,endpoint="nodes:content:generate:stream",
+                      system="只输出正文",user="写一段",on_delta=lambda _:None,
+                      should_stop=lambda:bool(cancelled),on_recovery=lambda _:cancelled.append(True))
+    assert error.value.code=="AI_CANCELLED"
+    assert len(calls)==1
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+def test_recovery_rejects_400_without_dropping_temperature_or_third_http_request(db_session, streaming):
+    import json
+    import httpx
+    from app.errors import AppError
+    from app.llm.providers import MiniMaxProvider
+    from app.services.content_generation import generate_once
+    p, _ = chain(db_session, [], "恢复HTTP次数")
+    payloads = []
+    def response(request):
+        body = json.loads(request.content)
+        payloads.append(body)
+        if len(payloads) > 1:
+            return httpx.Response(400, json={"error": "unsupported optional parameter"})
+        if streaming:
+            chunk = {"choices": [{"delta":{"content":"坏稿\ufffd"},"finish_reason":"stop"}]}
+            return httpx.Response(200, content=("data: "+json.dumps(chunk)+"\n\ndata: [DONE]\n\n").encode())
+        return httpx.Response(200,json={"choices":[{"message":{"content":"坏稿\ufffd"},"finish_reason":"stop"}]})
+    factory=lambda _: MiniMaxProvider(api_key="offline-stub",base_url="https://test.invalid/v1",model="fake",
+                                       client=httpx.Client(transport=httpx.MockTransport(response)))
+    kwargs=dict(on_delta=lambda _:None,on_recovery=lambda _:None) if streaming else {}
+    endpoint="nodes:content:generate:stream" if streaming else "nodes:content:generate"
+    with pytest.raises(AppError) as error:
+        generate_once(project=p,session=db_session,endpoint=endpoint,system="只输出正文",user="正文",
+                      provider_factory=factory,**kwargs)
+    assert error.value.code == "LLM_REQUEST_ERROR"
+    assert len(payloads) == 2 and payloads[1]["temperature"] == min(payloads[0]["temperature"], 0.65)
+
+def test_recovery_respects_request_deadline_before_second_call(db_session, monkeypatch):
+    import time
+    from app.errors import AppError
+    from app.services.content_generation import generate_once
+    p, _ = chain(db_session, [], "恢复总时限")
+    calls = []
+    clock = time.monotonic()
+    def stream(self, **kwargs):
+        calls.append(kwargs)
+        kwargs["on_delta"]("坏稿\ufffd")
+        raise AssertionError("bad delta not rejected")
+    def expire(_):
+        monkeypatch.setattr(time, "monotonic", lambda: clock+1000)
+    monkeypatch.setattr(FakeProvider, "generate_text_stream", stream)
+    with pytest.raises(AppError) as error:
+        generate_once(project=p,session=db_session,endpoint="nodes:content:generate:stream",
+                      system="只输出正文",user="正文",on_delta=lambda _:None,
+                      on_recovery=expire,deadline=clock+120,safe_error_detail=True)
+    assert error.value.code=="AI_DEADLINE_EXCEEDED" and len(calls)==1
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+def test_recovered_completed_prose_is_the_only_canonical_write(client, db_session, monkeypatch, streaming):
+    from app.models import Node, LLMCall
+    from test_content_stream import _read_stream
+    p, path = chain(db_session, [], "恢复后正式写入")
+    node_id, project_id = path[-1].id, p.id
+    path[-1].content = "作者原稿。"
+    db_session.commit()
+    good = "雨声停了。阿禾拉开窗，把手伸到灯下，轻轻地笑了。"
+    calls = []
+    def generate(self, **kwargs):
+        calls.append(kwargs)
+        text = good if len(calls) == 2 else "首次异常稿\ufffd"
+        if "on_delta" in kwargs:
+            kwargs["on_delta"](text)
+        return LLMResult(text=text, model=self.model, finish_reason="stop")
+    monkeypatch.setattr(FakeProvider, "generate_text_stream" if streaming else "generate_text", generate)
+    if streaming:
+        events,_ = _read_stream(client, node_id, {"preview": False})
+        assert events[-1]["type"]=="done",events
+        result = events[-1]["result"]
+    else:
+        response=client.post(f"/api/v1/nodes/{node_id}/content:generate",json={"preview":False})
+        assert response.status_code==200,response.text
+        result=response.json()
+    assert result["content"]==good and not result["quality"]["degraded"]
+    assert len(calls)==2
+    db_session.expire_all()
+    assert db_session.get(Node,node_id).content==good
+    records=db_session.query(LLMCall).filter_by(project_id=project_id).all()
+    requests=[r for r in records if r.endpoint.startswith("nodes:content:generate")]
+    assert len(requests)==2 and sum(r.endpoint.endswith(":recovery") for r in requests)==1
+
+
+@pytest.mark.parametrize("instruction,blocked", [
+    ("只写局部提案，其余所有文字必须逐字保持不变，不得增删。",False),
+    ("必须逐字引用本章原句“阿禾把蓝色玻璃收进了盒子。”，其他部分必须逐字保持不变。",False),
+    ("必须逐字引用本章原句“阿禾把蓝色玻璃收进了盒子。”，并且其余原文必须逐字保持不变。",False),
+    ("必须逐字引用本章原句“阿禾把蓝色玻璃收进了盒子。”，并且将该原句逐字改为“阿禾将蓝玻璃藏进木盒。”，其余原文必须逐字保持不变。",False),
+    ("必须逐字引用本章原句“缺少的句子。”，其他部分必须逐字保持不变。",True),
+    ("必须逐字引用第99章原话“银针到了。”",True),
+])
+def test_model_operational_explicit_sources_keep_existing_hard_gate(
+    client, session_factory, monkeypatch, instruction, blocked
+):
+    from app.agent.runtime import run_agent
+    from app.agent.tools import build_registry
+    from app.models import AgentRun, AgentDraft
+    from test_agent_runtime import _create_project, _create_node, _make_run, _scripted
+    p=_create_project(client)
+    n=_create_node(client,p,"阿禾把蓝色玻璃收进了盒子。")
+    r=_make_run(client,session_factory,p,n["id"])
+    with session_factory() as db:
+        db.get(AgentRun,r.id).user_goal="仅生成改写草稿，不自动保存。"
+        db.commit()
+    calls=[]
+    def fake(self,**kw):
+        calls.append(kw)
+        return LLMResult(text="阿禾把蓝色玻璃收进了盒子。",model=self.model)
+    monkeypatch.setattr(FakeProvider,"generate_text",fake)
+    provider=_scripted([
+        {"kind":"tool","tool_name":"generate_content_draft","arguments":{"instruction":instruction}},
+        {"kind":"final","message":"停止"},
+    ])
+    with session_factory() as db:
+        result=run_agent(db,r.id,provider_override=provider,tool_registry=build_registry())
+        step=next(s for s in result.steps if s.tool_name=="generate_content_draft")
+        drafts=db.query(AgentDraft).filter_by(run_id=r.id).count()
+        if blocked:
+            assert step.error_code=="CONTEXT_REQUIRED_SOURCE_MISSING"
+            assert not calls and drafts==0
+        else:
+            assert step.error_code is None and len(calls)==1 and drafts==1
+
+
+def test_distinct_agent_required_source_is_still_checked_with_valid_author_quote(client,session_factory,monkeypatch):
+    from app.agent.runtime import run_agent
+    from app.agent.tools import build_registry
+    from app.models import AgentRun, AgentDraft
+    from test_agent_runtime import _create_project,_create_node,_make_run,_scripted
+    project=_create_project(client)
+    n=_create_node(client,project,"阿禾把蓝色玻璃收进了盒子。")
+    r=_make_run(client,session_factory,project,n["id"])
+    with session_factory() as db:
+        db.get(AgentRun,r.id).user_goal="必须逐字引用本章原句“阿禾把蓝色玻璃收进了盒子。”"
+        db.commit()
+    calls=[]
+    def fake(self,**kw):
+        calls.append(kw)
+        return LLMResult(text="非预期稿",model=self.model)
+    monkeypatch.setattr(FakeProvider,"generate_text",fake)
+    provider=_scripted([
+         {"kind":"tool","tool_name":"generate_content_draft","arguments":{
+          "instruction":"必须逐字引用第99章原话“银针到了。”"}},
+         {"kind":"final","message":"停止"},
+    ])
+    with session_factory() as db:
+        result=run_agent(db,r.id,provider_override=provider,tool_registry=build_registry())
+        step=next(s for s in result.steps if s.tool_name=="generate_content_draft")
+        assert step.error_code=="CONTEXT_REQUIRED_SOURCE_MISSING"
+        assert not calls and db.query(AgentDraft).filter_by(run_id=r.id).count()==0

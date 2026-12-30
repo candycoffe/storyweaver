@@ -4728,6 +4728,32 @@
               "type": "string",
               "title": "Project Id"
             }
+          },
+          {
+            "name": "current_path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Current Path"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
+            }
           }
         ],
         "responses": {
@@ -4820,6 +4846,22 @@
             "schema": {
               "type": "string",
               "title": "Project Id"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
             }
           }
         ],
@@ -4927,6 +4969,32 @@
               "default": 10,
               "title": "Limit"
             }
+          },
+          {
+            "name": "current_path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Current Path"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
+            }
           }
         ],
         "responses": {
@@ -5024,6 +5092,22 @@
               "type": "string",
               "title": "Action"
             }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
+            }
           }
         ],
         "responses": {
@@ -5076,6 +5160,22 @@
               "type": "boolean",
               "default": false,
               "title": "Persist"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
             }
           }
         ],
@@ -5186,6 +5286,22 @@
             "schema": {
               "type": "string",
               "title": "Shot Id"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
             }
           }
         ],
@@ -5431,6 +5547,32 @@
               "type": "string",
               "title": "Project Id"
             }
+          },
+          {
+            "name": "current_path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Current Path"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
+            }
           }
         ],
         "requestBody": {
@@ -5490,6 +5632,32 @@
               "type": "string",
               "title": "Project Id"
             }
+          },
+          {
+            "name": "current_path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Current Path"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
+            }
           }
         ],
         "requestBody": {
@@ -5541,6 +5709,22 @@
             "schema": {
               "type": "string",
               "title": "Project Id"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
             }
           }
         ],

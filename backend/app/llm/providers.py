@@ -852,6 +852,9 @@ class DeepSeekProvider:
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.model = model
+        # A bounded low-temperature recovery must not silently drop that
+        # temperature or send another HTTP request after an upstream 400.
+        self.allow_parameter_fallback = True
         self._client = client or httpx.Client(timeout=timeout_seconds)
 
     def close(self) -> None:
@@ -906,7 +909,7 @@ class DeepSeekProvider:
         try:
             response = post(payload)
             # 某些模型/代理会拒绝 thinking/temperature；去掉后重试一次。
-            if response.status_code == 400 and (
+            if self.allow_parameter_fallback and response.status_code == 400 and (
                 "thinking" in payload or "temperature" in payload
             ):
                 fallback = {
@@ -1050,7 +1053,7 @@ class DeepSeekProvider:
 
         manager, response = open_stream(payload)
         try:
-            if response.status_code == 400 and (
+            if self.allow_parameter_fallback and response.status_code == 400 and (
                 "thinking" in payload
                 or "temperature" in payload
                 or "stream_options" in payload

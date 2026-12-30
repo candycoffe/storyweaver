@@ -75,6 +75,30 @@ def _get_shot_or_404(session: Session, shot_id: str) -> Shot:
     return shot
 
 
+def _require_active_leaf(path_ids: list[str], expected_active_leaf: str | None) -> None:
+    """The node ID is the exact leaf of an immutable-parent story path.
+
+    Empty string means the author's displayed path had no selected nodes.
+    None preserves the historical API contract for old direct callers.
+    """
+    if expected_active_leaf is not None and expected_active_leaf != (path_ids[-1] if path_ids else ""):
+        raise AppError(409, "PLAN_PATH_CHANGED", "活动路径已变化，当前操作未执行；请刷新并核对当前路径。")
+
+
+def _guarded_path(
+    session: Session, project_id: str, expected_active_leaf: str | None, *, write: bool = False,
+) -> list[str]:
+    if write and expected_active_leaf is not None:
+        # Serialize selection versus branch-sensitive mutation. The no-op
+        # UPDATE takes SQLite's write lock without changing project revision.
+        session.execute(update(Project).where(Project.id == project_id)
+                        .values(updated_at=Project.updated_at))
+        session.expire_all()
+    path_ids = shot_plan_job.active_shot_ids(session, project_id)
+    _require_active_leaf(path_ids, expected_active_leaf)
+    return path_ids
+
+
 def _str_or_none(value: Any) -> str | None:
     return value.strip() if isinstance(value, str) and value.strip() else None
 
@@ -173,20 +197,17 @@ def _settings_maps(
 
 
 def run_project_checks(
-    session: Session, project: Project, *, legacy: bool = False
+    session: Session, project: Project, *, legacy: bool = False,
+    path_ids: list[str] | None = None,
 ) -> tuple[Report, dict[str, ShotChecks]]:
-    """对一个项目的全部镜头跑门禁；返回总报告与逐镜结果。
+    """对当前路径（含共享未绑定镜头）跑门禁；返回总报告与逐镜结果。
 
     `legacy` 由调用方给：项目里存在没有装配块的老镜头时，E04/E05/E06
     降级为警告，避免老项目一打开就满屏红点。
     """
-    rows = session.scalars(
-        select(Shot)
-        .where(Shot.project_id == project.id)
-        .order_by(Shot.order_index, Shot.created_at, Shot.id)
-    ).all()
-    active_path = compute_active_path(session, project.id)
-    path_ids = [node.id for node in active_path]
+    if path_ids is None:
+        path_ids = shot_plan_job.active_shot_ids(session, project.id)
+    rows = shot_plan_job.scoped_shots(session, project.id, path_ids)
     characters, scenes, locks = _settings_maps(session, project.id)
 
     enriched: list[dict[str, Any]] = []
@@ -245,13 +266,14 @@ def persist_checks(session: Session, checks: dict[str, ShotChecks]) -> None:
 
 
 @router.get("/projects/{project_id}/shots", response_model=ShotList)
-def list_shots(project_id: str, session: Session = Depends(get_db)) -> ShotList:
+def list_shots(
+    project_id: str, current_path: bool = False, expected_active_leaf: str | None = None,
+    session: Session = Depends(get_db),
+) -> ShotList:
     _get_project_or_404(session, project_id)
-    rows = session.scalars(
-        select(Shot)
-        .where(Shot.project_id == project_id)
-        .order_by(Shot.order_index, Shot.created_at, Shot.id)
-    ).all()
+    path_ids = _guarded_path(session, project_id, expected_active_leaf) if (
+        current_path or expected_active_leaf is not None) else None
+    rows = shot_plan_job.scoped_shots(session, project_id, path_ids)
     return ShotList(items=[shot_to_read(row) for row in rows], total=len(rows))
 
 
@@ -276,6 +298,7 @@ def _session_factory(session: Session) -> Any:
 def plan_shots(
     project_id: str,
     payload: ShotPlanRequest,
+    expected_active_leaf: str | None = None,
     session: Session = Depends(get_db),
 ) -> ShotPlanJobRead:
     """创建后台拆镜任务；立即返回 job_id，前端轮询进度。
@@ -286,22 +309,27 @@ def plan_shots(
     project = _get_project_or_404(session, project_id)
     # 同一作品只有一个活动拆镜任务；重载或并发点击复用它，不再增加模型调用。
     session.execute(update(Project).where(Project.id == project_id).values(updated_at=Project.updated_at))
+    path_nodes = compute_active_path(session, project_id)
+    path_ids = [node.id for node in path_nodes]
+    _require_active_leaf(path_ids, expected_active_leaf)
+    if not path_nodes:
+        raise AppError(409, "EMPTY_PATH", "当前路径没有节点，先写正文再拆镜")
     existing = session.scalars(select(ShotPlanJob).where(
         ShotPlanJob.project_id == project_id, ShotPlanJob.status.in_(['pending', 'running']),
     ).order_by(ShotPlanJob.created_at.desc())).first()
     if existing is not None:
+        if (load_json_value(existing.path_json) or []) != path_ids:
+            raise AppError(409, "PLAN_PATH_CHANGED", "另一条路径的拆镜任务尚未结束；请稍后重试。")
         session.commit()
         return _plan_job_read(existing)
     if payload.preview:
         recent = session.scalars(select(ShotPlanJob).where(ShotPlanJob.project_id==project_id)
+                    .where(ShotPlanJob.path_json == dump_json_value(path_ids))
                     .order_by(ShotPlanJob.created_at.desc(), ShotPlanJob.id.desc()).limit(20)).all()
         for item in recent:
             if shot_plan_job.preview_info(item)[0] == "ready":
                 session.commit()
                 return _plan_job_read(item)
-    path_nodes = compute_active_path(session, project_id)
-    if not path_nodes:
-        raise AppError(409, "EMPTY_PATH", "当前路径没有节点，先写正文再拆镜")
 
     job = shot_plan_job.create_job(
         session,
@@ -334,15 +362,17 @@ def get_plan_job(job_id: str, session: Session = Depends(get_db)) -> ShotPlanJob
 def list_plan_jobs(
     project_id: str,
     limit: int = Query(default=10, ge=1, le=50),
+    current_path: bool = False,
+    expected_active_leaf: str | None = None,
     session: Session = Depends(get_db),
 ) -> list[ShotPlanJobRead]:
     _get_project_or_404(session, project_id)
-    rows = session.scalars(
-        select(ShotPlanJob)
-        .where(ShotPlanJob.project_id == project_id)
-        .order_by(ShotPlanJob.created_at.desc())
-        .limit(limit)
-    ).all()
+    query = select(ShotPlanJob).where(ShotPlanJob.project_id == project_id)
+    if current_path or expected_active_leaf is not None:
+        query = query.where(ShotPlanJob.path_json == dump_json_value(
+            _guarded_path(session, project_id, expected_active_leaf)))
+    rows = session.scalars(query.order_by(ShotPlanJob.created_at.desc(), ShotPlanJob.id.desc())
+                           .limit(limit)).all()
     return [_plan_job_read(job, include_preview=False) for job in rows]
 
 
@@ -358,12 +388,15 @@ def cancel_plan_job(
 
 
 @router.post("/shots-jobs/{job_id}/preview/{action}", response_model=ShotPlanJobRead)
-def change_plan_preview(job_id: str, action: str, session: Session=Depends(get_db)) -> ShotPlanJobRead:
+def change_plan_preview(job_id: str, action: str, expected_active_leaf: str | None = None,
+                        session: Session=Depends(get_db)) -> ShotPlanJobRead:
     if action not in {"apply","discard","undo"}:
         raise AppError(422,"PLAN_PREVIEW_ACTION","未知预览操作")
     job=session.get(ShotPlanJob,job_id)
     if job is None:
         raise AppError(404,"JOB_NOT_FOUND","拆镜任务不存在")
+    if action in {"apply", "undo"} and expected_active_leaf is not None:
+        _guarded_path(session, job.project_id, expected_active_leaf, write=True)
     return _plan_job_read(shot_plan_job.preview_action(session,job,action))
 
 
@@ -394,6 +427,7 @@ def _plan_job_read(job: ShotPlanJob, *, include_preview: bool=True) -> ShotPlanJ
 def get_shot_checks(
     project_id: str,
     persist: bool = False,
+    expected_active_leaf: str | None = None,
     session: Session = Depends(get_db),
 ) -> ShotChecksRead:
     """跑一次分镜门禁，返回总报告与逐镜结果。
@@ -402,13 +436,11 @@ def get_shot_checks(
     便于前端打开检查面板时不产生写操作。
     """
     project = _get_project_or_404(session, project_id)
-    report, by_shot = run_project_checks(session, project)
+    path_ids = _guarded_path(session, project_id, expected_active_leaf, write=persist)
+    report, by_shot = run_project_checks(session, project, path_ids=path_ids)
     if persist:
         persist_checks(session, by_shot)
         session.commit()
-
-    active_path = compute_active_path(session, project_id)
-    path_ids = [node.id for node in active_path]
     rows = session.scalars(
         select(Shot.node_id).where(Shot.project_id == project_id)
     ).all()
@@ -646,6 +678,8 @@ def unlock_shot(
 def lock_project_shots(
     project_id: str,
     payload: ShotLockRequest | None = None,
+    current_path: bool = False,
+    expected_active_leaf: str | None = None,
     session: Session = Depends(get_db),
 ) -> ShotLockResult:
     """批量锁定整个项目里「可锁」的镜头。
@@ -654,9 +688,9 @@ def lock_project_shots(
     一起锁掉，等于把问题钉死在库里，后续重生成也不再修它。
     """
     _get_project_or_404(session, project_id)
-    rows = session.scalars(
-        select(Shot).where(Shot.project_id == project_id).order_by(Shot.order_index)
-    ).all()
+    path_ids = _guarded_path(session, project_id, expected_active_leaf, write=True) if (
+        current_path or expected_active_leaf is not None) else None
+    rows = shot_plan_job.scoped_shots(session, project_id, path_ids)
 
     locked_rows: list[Shot] = []
     skipped: list[str] = []
@@ -684,8 +718,14 @@ def lock_project_shots(
 
 
 @router.delete("/shots/{shot_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_shot(shot_id: str, session: Session = Depends(get_db)) -> Response:
+def delete_shot(shot_id: str, expected_active_leaf: str | None = None,
+                session: Session = Depends(get_db)) -> Response:
     shot = _get_shot_or_404(session, shot_id)
+    if expected_active_leaf is not None:
+        path_ids = _guarded_path(session, shot.project_id, expected_active_leaf, write=True)
+        shot = _get_shot_or_404(session, shot_id)
+        if shot.node_id is not None and shot.node_id not in path_ids:
+            raise AppError(409, "PLAN_PATH_CHANGED", "所选镜头不属于当前路径，未删除；请刷新并核对。")
     if shot.approved_at:
         raise AppError(
             409,
@@ -705,14 +745,21 @@ def delete_shot(shot_id: str, session: Session = Depends(get_db)) -> Response:
 def reorder_shots(
     project_id: str,
     payload: ShotReorderRequest,
+    current_path: bool = False,
+    expected_active_leaf: str | None = None,
     session: Session = Depends(get_db),
 ) -> ShotList:
     _get_project_or_404(session, project_id)
-    rows = session.scalars(select(Shot).where(Shot.project_id == project_id)).all()
+    current_path = current_path or expected_active_leaf is not None
+    path_ids = _guarded_path(session, project_id, expected_active_leaf, write=True) if current_path else None
+    rows = shot_plan_job.scoped_shots(session, project_id, path_ids)
     by_id = {row.id: row for row in rows}
     if len(payload.order) != len(rows) or set(payload.order) != set(by_id):
-        raise AppError(422, "INVALID_ORDER", "排序必须包含项目内全部镜头")
-    for index, shot_id in enumerate(payload.order, start=1):
+        raise AppError(422, "INVALID_ORDER",
+                       "排序必须包含当前路径全部镜头" if current_path else "排序必须包含项目内全部镜头")
+    # Reuse only the visible slots; never move hidden sibling shots.
+    slots = [row.order_index for row in rows] if current_path else range(1, len(rows) + 1)
+    for index, shot_id in zip(slots, payload.order):
         by_id[shot_id].order_index = index
     session.commit()
     ordered = sorted(rows, key=lambda row: row.order_index)
@@ -726,12 +773,17 @@ def reorder_shots(
 def generate_shots(
     project_id: str,
     payload: ShotGenerateRequest,
+    expected_active_leaf: str | None = None,
     session: Session = Depends(get_db),
 ) -> ShotGenerateRead:
     project = _get_project_or_404(session, project_id)
+    if expected_active_leaf is not None:
+        _guarded_path(session, project_id, expected_active_leaf, write=True)
     active_path = compute_active_path(session, project_id)
     if not active_path:
         raise AppError(422, "EMPTY_PATH", "当前路径为空，先在故事树里建一条路径", False)
+    path_ids = [node.id for node in active_path]
+    versions = {node.id: shot_plan_job._node_fingerprint(node) for node in active_path}
     settings_items = session.scalars(
         select(SettingItem).where(SettingItem.project_id == project_id)
     ).all()
@@ -746,6 +798,10 @@ def generate_shots(
         user, session, project, payload.settings,
         allowed_node_ids={node.id for node in active_path},
     )
+    # The validated prompt and its source versions are now frozen. Release
+    # the preflight lock before a slow external call; validate again at write.
+    if expected_active_leaf is not None:
+        session.commit()
     parsed, meta = _generate_json(
         project_id=project_id,
         session=session,
@@ -798,24 +854,25 @@ def generate_shots(
             }
         )
 
-    existing = session.scalars(select(Shot).where(Shot.project_id == project_id)).all()
+    # The synchronous compatibility endpoint must not apply generated data
+    # with a different active path after the model has returned.
+    session.execute(update(Project).where(Project.id == project_id)
+                    .values(updated_at=Project.updated_at))
+    session.expire_all()
+    current_nodes = compute_active_path(session, project_id)
+    if [node.id for node in current_nodes] != path_ids or any(
+        versions[node.id] != shot_plan_job._node_fingerprint(node) for node in current_nodes
+    ):
+        raise AppError(409, "PLAN_SOURCE_CHANGED", "拆镜期间正文或活动路径已变化，原镜头保留。")
+    existing = shot_plan_job.scoped_shots(session, project_id, path_ids)
     skipped_locked = [shot.id for shot in existing if shot.approved_at]
     if payload.replace_existing:
-        # 替换模式下保留已锁镜头：锁定的意思就是「别动这镜」，
-        # 整批替换把它一起删掉，锁定就形同虚设。
         for old in existing:
             if not old.approved_at:
                 session.delete(old)
         session.flush()
-        start_index = max(
-            (int(shot.order_index or 0) for shot in existing if shot.approved_at),
-            default=0,
-        )
-    else:
-        # 追加模式：保留旧镜头，新镜头排在现有最大序号之后。
-        start_index = max(
-            (int(shot.order_index or 0) for shot in existing), default=0
-        )
+    # Allocate project-wide unique order slots before placing generated shots.
+    start_index = max((r.order_index for r in shot_plan_job.scoped_shots(session, project_id)), default=0)
 
     created = [
         Shot(
@@ -827,6 +884,8 @@ def generate_shots(
         for index, draft in enumerate(drafts, start=1)
     ]
     session.add_all(created)
+    session.flush()
+    shot_plan_job.place_generated_shots(session, project_id, created)
     session.commit()
     return ShotGenerateRead(
         shots=[shot_to_read(row) for row in created],

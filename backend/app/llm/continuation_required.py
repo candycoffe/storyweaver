@@ -33,6 +33,20 @@ _NEGATE = re.compile(r"不必|不需要|无需|不用|不要|不要求|不一定
 _STOP = re.compile(r"(?:找不到|无法找到|没有原文|缺少原文|无法引用|不在前文).{0,16}(?:停止|暂停|不要继续|不要生成|不继续|不生成)")
 _OPEN = {"「":"」","『":"』","“":"”","‘":"’",'"':'"'}
 
+# An editing command to preserve the other words does not by itself order a
+# mandatory retrieval of some unspecified original. Agent operation prose
+# also mentions node identity labels and replacement destinations.
+_SOURCE_ACTION = re.compile(r"原文|原话|原句|引用|照录|摘录|照抄")
+_EDIT_PRESERVE = re.compile(r"保持|保留|不变|原样|不动")
+_EDIT_REST = re.compile(r"其余|其他|剩余|选区外|未修改部分|未改部分")
+_CITATION_ACTION = re.compile(r"引用|照录|摘录|照抄")
+_REPLACEMENT = re.compile(r"改(?:为|成|写为)|修改为|替换(?:为|成)|换(?:成|为)|变为")
+_OPERATION_NODE_LABEL = re.compile(
+    r"(?:原文章节|原文节点|引用的?章节|来源章节|来源节点).*?(?:节点\s*)?"
+    r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"
+)
+
+
 def _clauses(request: str):
     """Split author instructions only outside quoted original text."""
     close=None; start=0
@@ -98,7 +112,7 @@ def _bind_quoted_sources(command, quotes, scope):
         gap = command[offset:quote.start()]
         # Replacement values are new author text, not source citations.
         # A later explicitly mandatory quotation is still separately required.
-        replacement = re.search(r"改(?:为|成|写为)|修改为|替换(?:为|成)|换(?:成|为)|变为",gap)
+        replacement = _REPLACEMENT.search(gap)
         if results and replacement and not re.search(r"必须|务必|逐字|原句|原话|引用|照录|摘录|保留",gap[replacement.end():]):
             offset = quote.end()
             continue
@@ -130,7 +144,7 @@ def _bind_quoted_sources(command, quotes, scope):
     return results, scope
 
 
-def parse_required_sources(request: str) -> tuple[RequiredSource,...]:
+def parse_required_sources(request: str, *, operation: bool = False) -> tuple[RequiredSource,...]:
     results=[]
     clauses=list(_clauses(request))
     items=[]
@@ -148,6 +162,35 @@ def parse_required_sources(request: str) -> tuple[RequiredSource,...]:
         command=_QUOTE.sub(lambda match:" "*len(match.group()),clause)
         bare_quote = after_comma and quote_matches and not command.strip()
         inherited = preceding_required and bool(_CONTINUATION.match(command) or bare_quote)
+        # "其余所有文字必须逐字保持不变" restricts editing, not source
+        # retrieval. Quoted/identified originals and actual source requests
+        # retain the hard gate, including missing chapter/anchor errors.
+        generic_preservation = (not quote_matches
+            and not _CHAPTER.search(command) and not _CURRENT_SOURCE.search(command)
+            and _EDIT_PRESERVE.search(command)
+            and (not _SOURCE_ACTION.search(command)
+                 or (_EDIT_REST.search(command) and not _CITATION_ACTION.search(command))))
+        if generic_preservation:
+            preceding_required=False
+            scope=None
+            continue
+        if operation and quote_matches:
+            # A generated "原文章节：节点 <UUID>「标题」" identifies the
+            # chapter; its title is not a quoted sentence from the chapter.
+            if (_OPERATION_NODE_LABEL.search(command)
+                    and not re.search(r"原句|原话", command)):
+                preceding_required=False
+                scope=None
+                continue
+            # A model may describe the new value in a separate clause after
+            # the true original. The first quote following "替换为" in such
+            # an operation is a destination, not another original.
+            prefix = command[:quote_matches[0].start()]
+            change = _REPLACEMENT.search(prefix)
+            if change and not _SOURCE_ACTION.search(prefix[change.end():]):
+                preceding_required=False
+                scope=None
+                continue
         explicit = (_SOURCE.search(command) or quote_matches) and re.search(
             r"引用|逐字|原话|原句|参考|照录|摘录|保留|照抄", command)
         inherited_source = inherited and bool(quote_matches or _SOURCE.search(command))

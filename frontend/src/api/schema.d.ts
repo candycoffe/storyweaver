@@ -10791,7 +10791,10 @@ export interface operations {
     };
     list_shots_api_v1_projects__project_id__shots_get: {
         parameters: {
-            query?: never;
+            query?: {
+                current_path?: boolean;
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 project_id: string;
@@ -10857,7 +10860,9 @@ export interface operations {
     };
     plan_shots_api_v1_projects__project_id__shots_plan_post: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 project_id: string;
@@ -10925,6 +10930,8 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                current_path?: boolean;
+                expected_active_leaf?: string | null;
             };
             header?: never;
             path: {
@@ -10987,7 +10994,9 @@ export interface operations {
     };
     change_plan_preview_api_v1_shots_jobs__job_id__preview__action__post: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 job_id: string;
@@ -11021,6 +11030,7 @@ export interface operations {
         parameters: {
             query?: {
                 persist?: boolean;
+                expected_active_leaf?: string | null;
             };
             header?: never;
             path: {
@@ -11052,7 +11062,9 @@ export interface operations {
     };
     delete_shot_api_v1_shots__shot_id__delete: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 shot_id: string;
@@ -11251,7 +11263,10 @@ export interface operations {
     };
     lock_project_shots_api_v1_projects__project_id__shots_lock_post: {
         parameters: {
-            query?: never;
+            query?: {
+                current_path?: boolean;
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 project_id: string;
@@ -11286,7 +11301,10 @@ export interface operations {
     };
     reorder_shots_api_v1_projects__project_id__shots_reorder_post: {
         parameters: {
-            query?: never;
+            query?: {
+                current_path?: boolean;
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 project_id: string;
@@ -11321,7 +11339,9 @@ export interface operations {
     };
     generate_shots_api_v1_projects__project_id__shots_generate_post: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 project_id: string;

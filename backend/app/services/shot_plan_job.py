@@ -24,7 +24,7 @@ from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, or_, select, update
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -114,6 +114,88 @@ def _fingerprints(session: Session, project_id: str) -> dict[str, str]:
     return {row.id: _shot_fingerprint(row) for row in rows}
 
 
+def shot_scope(project_id: str, path_ids: list[str] | None = None):
+    """Bound shots belong to their node; legacy unbound shots remain shared."""
+    scope = Shot.project_id == project_id
+    if path_ids is not None:
+        scope = scope & or_(Shot.node_id.is_(None), Shot.node_id.in_(path_ids))
+    return scope
+
+
+def scoped_shots(session: Session, project_id: str, path_ids: list[str] | None = None):
+    return list(session.scalars(
+        select(Shot).where(shot_scope(project_id, path_ids))
+        .order_by(Shot.order_index, Shot.created_at, Shot.id)
+    ))
+
+
+def active_shot_ids(session: Session, project_id: str) -> list[str]:
+    return [node.id for node in compute_active_path(session, project_id)]
+
+
+def place_generated_shots(session: Session, project_id: str, created: list[Shot]) -> None:
+    """Insert generated shots near their own chapter, preserving retained order.
+
+    Appending a new common-root shot globally after an old sibling's ending
+    would make the sibling timeline invalid. Keep every retained shot in its
+    relative order, insert only new rows ahead of their actual descendants,
+    and adjust ordinal slots without touching retained content or timestamps.
+    """
+    if not created:
+        return
+    session.flush()
+    created_ids = {shot.id for shot in created}
+    retained = [row for row in scoped_shots(session, project_id) if row.id not in created_ids]
+    parents = dict(session.execute(select(Node.id, Node.parent_id)
+                                  .where(Node.project_id == project_id)).all())
+    ancestors = {}
+    for node_id in parents:
+        seen = set()
+        parent = parents.get(node_id)
+        while parent and parent not in seen:
+            seen.add(parent)
+            parent = parents.get(parent)
+        ancestors[node_id] = seen
+
+    # Use input order within each node (not random IDs or timestamp ties).
+    groups: dict[str | None, list[Shot]] = {}
+    for row in created:
+        groups.setdefault(row.node_id, []).append(row)
+    for node_id, group in groups.items():
+        if node_id is None:
+            retained.extend(group)
+            continue
+        descendants = [i for i, row in enumerate(retained)
+                       if node_id in ancestors.get(row.node_id, set())]
+        same = [i for i, row in enumerate(retained) if row.node_id == node_id]
+        if descendants:
+            index = min(descendants)
+        elif same:
+            index = max(same) + 1
+        else:
+            index = len(retained)
+        retained[index:index] = group
+    for index, shot in enumerate(retained, start=1):
+        if shot.order_index != index:
+            # Ordering is distinct from content revision timestamps. Full row
+            # revision still changes, and preview undo can restore exact slots.
+            session.execute(update(Shot).where(Shot.id == shot.id)
+                .values(order_index=index, updated_at=shot.updated_at))
+    session.flush()
+
+
+def _place_job_created(session: Session, job: ShotPlanJob, snapshot=None) -> None:
+    stored = snapshot if snapshot is not None else _snapshot(job)
+    ids = stored.get("created_ids", [])
+    if not ids:
+        return
+    fingerprints = stored.get("created_fingerprints", {})
+    path_ids = load_json_value(job.path_json) or []
+    by_id = {row.id: row for row in scoped_shots(session, job.project_id, path_ids)
+             if row.id in fingerprints and fingerprints[row.id] == _shot_fingerprint(row)}
+    place_generated_shots(session, job.project_id, [by_id[sid] for sid in ids if sid in by_id])
+
+
 def _setting_revision(session: Session, project_id: str) -> str:
     rows = session.scalars(select(SettingItem).where(SettingItem.project_id == project_id)
                            .order_by(SettingItem.id)).all()
@@ -172,13 +254,23 @@ def preview_action(session: Session, job: ShotPlanJob, action: str) -> ShotPlanJ
     if project is None or [row.id for row in path] != (load_json_value(job.path_json) or []) or any(
          versions.get(row.id) != _node_fingerprint(row) for row in path) or        snapshot.get("project_revision") != project_revision(project) or        snapshot.get("setting_revision") != _setting_revision(session,job.project_id):
         raise AppError(409,"PLAN_PREVIEW_STALE","正文、项目或视觉设定已变化，请重新拆镜")
+    path_ids = [row.id for row in path]
     current=_fingerprints(session,job.project_id)
     if action == "apply":
+        active = scoped_shots(session, job.project_id, path_ids)
+        if snapshot.get("branch_scope_version") != 1 and len(active) != len(current):
+            raise AppError(409,"PLAN_PREVIEW_STALE","旧版本预览可能混入其他分支，未采用；请重新拆镜。")
+        if any(row.get("node_id") is None or row["node_id"] not in path_ids
+               for row in snapshot.get("staged_shots", [])):
+            raise AppError(409,"PLAN_PREVIEW_STALE","预览镜头与当前路径不符，未采用。")
         if current != snapshot.get("all_shots"):
             raise AppError(409,"PLAN_PREVIEW_STALE","正式镜头已修改，预览未覆盖任何旧镜头")
         old=[]
+        original_orders = {r.id: r.order_index for r in scoped_shots(session, job.project_id)}
         if job.replace_existing:
-            for row in session.scalars(select(Shot).where(Shot.project_id==job.project_id,Shot.approved_at.is_(None))).all():
+            for row in active:
+                if row.approved_at:
+                    continue
                 old.append({col.name:getattr(row,col.name) for col in Shot.__table__.columns})
                 session.delete(row)
         session.flush()
@@ -187,7 +279,9 @@ def preview_action(session: Session, job: ShotPlanJob, action: str) -> ShotPlanJ
         for index,payload in enumerate(snapshot.get("staged_shots",[]),start=1):
             created.append(_add_shot(session,{**payload,"order_index":max_order+index}))
         session.flush()
+        place_generated_shots(session, job.project_id, created)
         snapshot.update({"preview_state":"applied","staged_shots":[],"replaced_rows":old,
+                         "original_orders":original_orders,
                          "created_ids":[row.id for row in created],"after_shots":_fingerprints(session,job.project_id)})
     else:
         if current != snapshot.get("after_shots"):
@@ -196,6 +290,12 @@ def preview_action(session: Session, job: ShotPlanJob, action: str) -> ShotPlanJ
             session.delete(row)
         session.flush()
         for old in snapshot.get("replaced_rows",[]): session.add(Shot(**old))
+        session.flush()
+        for row in scoped_shots(session, job.project_id):
+            order = snapshot.get("original_orders", {}).get(row.id)
+            if order is not None and order != row.order_index:
+                session.execute(update(Shot).where(Shot.id == row.id)
+                    .values(order_index=order, updated_at=row.updated_at))
         snapshot={"preview_state":"undone"}
     job.result_json=dump_json_value(snapshot)
     session.commit()
@@ -231,6 +331,8 @@ def create_job(
     snapshot = {
         "source_versions": {item.id: _node_fingerprint(item) for item in path_nodes},
         "replace_snapshot": {},
+        "branch_scope_version": 1,
+        "created_ids": [],
     }
     if preview:
         snapshot.update({"preview_state":"generating", "staged_shots":[],
@@ -239,7 +341,7 @@ def create_job(
                          "setting_revision": _setting_revision(session, project.id)})
     if replace_existing:
         old = session.scalars(select(Shot).where(
-            Shot.project_id == project.id, Shot.approved_at.is_(None),
+            shot_scope(project.id, [node.id for node in path_nodes]), Shot.approved_at.is_(None),
         )).all()
         snapshot["replace_snapshot"] = {shot.id: _shot_fingerprint(shot) for shot in old}
     job.result_json = dump_json_value(snapshot)
@@ -357,7 +459,7 @@ def _run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
         path_ids = load_json_value(job.path_json) or []
         current_nodes = compute_active_path(session, project.id)
         current_ids = [node.id for node in current_nodes]
-        if path_ids and current_ids[: len(path_ids)] != list(path_ids):
+        if path_ids and current_ids != list(path_ids):
             job.status = "cancelled"
             job.last_error_code = "PLAN_PATH_CHANGED"
             job.last_error_message = "活动路径已变化，本次拆镜结果作废"
@@ -375,6 +477,15 @@ def _run_job(job_id: str, session_factory: Callable[[], Session]) -> None:
             session.commit()
             return
 
+        # A historical job may predate source fingerprints (including a
+        # recovered legacy checkpoint). Freeze the *current* verified path
+        # before its next model call. Such a job cannot delete old rows if it
+        # lacks the original replacement snapshot.
+        snapshot = _snapshot(job)
+        if not snapshot.get("source_versions") and snapshot.get("branch_scope_version") != 1:
+            snapshot["source_versions"] = {item.id: _node_fingerprint(item) for item in ordered_nodes}
+            snapshot.setdefault("replace_snapshot", {})
+            job.result_json = dump_json_value(snapshot)
         # status/started_at 已由 _claim_job 原子写入；这里只续心跳。
         job.heartbeat_at = utc_now_iso()
         # 生成期间不动旧镜头。仅全部成功后，原子替换创建任务时已确认且未手改、未锁定的旧镜头。
@@ -602,8 +713,11 @@ def _run_batch(
         names = {item.id: item.name for item in items}
 
         job = session.get(ShotPlanJob, job_id)
+        path_ids = (load_json_value(job.path_json) or []) if job else active_shot_ids(session, project_id)
         previous_end = None if job and job.replace_existing and job.completed_batches == 0 else (
-            _previous_end_state(session, project_id, order_start)
+            # The batch starts at start_index (1-based). A later chapter's
+            # ending, even on the same path, cannot precede this batch's root.
+            _previous_end_state(session, project_id, order_start, path_ids[:start_index])
         )
         staged = _snapshot(job).get("staged_shots", []) if job else []
         if staged:
@@ -713,13 +827,13 @@ def _run_batch(
 
 
 def _previous_end_state(
-    session: Session, project_id: str, order_start: int
+    session: Session, project_id: str, order_start: int, path_ids: list[str]
 ) -> str | None:
     """上一镜的结束状态；本批首镜要靠它接力。"""
     row = session.scalars(
         select(Shot.end_state)
-        .where(Shot.project_id == project_id, Shot.order_index < order_start)
-        .order_by(Shot.order_index.desc())
+        .where(shot_scope(project_id, path_ids), Shot.order_index < order_start)
+        .order_by(Shot.order_index.desc(), Shot.created_at.desc(), Shot.id.desc())
         .limit(1)
     ).first()
     return row or None
@@ -998,21 +1112,26 @@ def _commit_batch(
         ids = load_json_value(job.path_json) or []
         stored = load_json_value(job.result_json) or {}
         versions = stored.get("source_versions", {}) if isinstance(stored, dict) else {}
-        if [item.id for item in path][:len(ids)] != ids or any(
-            item.id in versions and versions[item.id] != _node_fingerprint(item) for item in path
-        ):
+        if [item.id for item in path] != ids or any(
+            versions.get(item.id) != _node_fingerprint(item) for item in path
+        ) or any(payload.get("node_id") not in ids for payload in shot_payloads):
             job.status = "cancelled"
             job.last_error_code = "PLAN_SOURCE_CHANGED"
             job.last_error_message = "拆镜期间原稿或活动路径已变化，旧镜头保留"
             job.finished_at = utc_now_iso()
+            _place_job_created(session, job, stored)
             session.commit()
             return
         if stored.get("preview_state") == "generating":
             stored["staged_shots"].extend(shot_payloads)
             job.result_json = dump_json_value(stored)
         else:
-            for payload in shot_payloads:
-                _add_shot(session, payload)
+            created = [_add_shot(session, payload) for payload in shot_payloads]
+            session.flush()
+            stored.setdefault("created_ids", []).extend(row.id for row in created)
+            stored.setdefault("created_fingerprints", {}).update(
+                {row.id: _shot_fingerprint(row) for row in created})
+            job.result_json = dump_json_value(stored)
         job.completed_batches += 1
         job.total_shots += len(shot_payloads)
         job.tokens_used += tokens
@@ -1051,6 +1170,7 @@ def _finish_succeeded(
             job.status = "partial"
             job.last_error_code = "PLAN_BATCH_FAILED"
             job.last_error_message = "有批次未完成，旧镜头保留，已生成镜头可继续编辑"
+            _place_job_created(session, job)
         else:
             snapshot = load_json_value(job.result_json) or {}
             old = snapshot.get("replace_snapshot", {}) if isinstance(snapshot, dict) else {}
@@ -1071,14 +1191,29 @@ def _finish_succeeded(
                 job.finished_at = utc_now_iso()
                 session.commit()
                 return
+            target_ids = load_json_value(job.path_json) or []
+            path = compute_active_path(session, job.project_id)
+            versions = snapshot.get("source_versions", {})
+            if [node.id for node in path] != target_ids or any(
+                versions.get(node.id) != _node_fingerprint(node) for node in path
+            ):
+                job.status = "cancelled"
+                job.last_error_code = "PLAN_SOURCE_CHANGED"
+                job.last_error_message = "拆镜期间原稿或活动路径已变化，旧镜头保留。"
+                job.finished_at = utc_now_iso()
+                _place_job_created(session, job, snapshot)
+                session.commit()
+                return
             if job.replace_existing and old:
                 rows = session.scalars(select(Shot).where(
-                    Shot.project_id == job.project_id, Shot.id.in_(list(old)),
+                    shot_scope(job.project_id, target_ids), Shot.id.in_(list(old)),
                     Shot.approved_at.is_(None),
                 )).all()
                 for shot in rows:
                     if old.get(shot.id) == _shot_fingerprint(shot):
                         session.delete(shot)
+            session.flush()
+            _place_job_created(session, job, snapshot)
             job.status = "succeeded"
             # 保留计数，不再保留旧快照。
             job.result_json = dump_json_value({"needs_review": job.needs_review})
@@ -1100,6 +1235,7 @@ def _finish_partial(
         job.status = "partial"
         job.last_error_code = code
         job.last_error_message = message
+        _place_job_created(session, job)
         job.heartbeat_at = utc_now_iso()
         job.finished_at = utc_now_iso()
         session.commit()
@@ -1107,8 +1243,13 @@ def _finish_partial(
 
 def cancel_job(session: Session, job: ShotPlanJob) -> ShotPlanJob:
     """取消任务；已完成的批次保留（删了会连带删掉镜头，更糟）。"""
+    session.execute(update(ShotPlanJob).where(ShotPlanJob.id == job.id)
+                    .values(heartbeat_at=ShotPlanJob.heartbeat_at))
+    session.refresh(job)
     if job.status in ("succeeded", "failed", "partial", "cancelled"):
+        session.commit()
         return job
+    _place_job_created(session, job)
     job.status = "cancelled"
     job.last_error_code = "PLAN_CANCELLED"
     job.last_error_message = "用户取消"

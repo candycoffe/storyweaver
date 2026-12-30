@@ -220,6 +220,7 @@ def _generate_text(
     mode: str = "generate",
     on_delta: Callable[[str], None] | None = None,
     should_stop: Callable[[], bool] | None = None,
+    on_recovery: Callable[[str], None] | None = None,
     safe_error_detail: bool = False,
 ) -> tuple[str, GenerationMeta]:
     """调用一次文本生成；失败时不改节点。
@@ -238,6 +239,7 @@ def _generate_text(
         mode=mode,
         on_delta=on_delta,
         should_stop=should_stop,
+        on_recovery=on_recovery,
         provider_factory=build_provider,
         **({"safe_error_detail": True} if safe_error_detail else {}),
     )
@@ -347,6 +349,7 @@ def _run_content_pipeline(
     # 只用于首稿：门禁可能重写，重写轮次不再往前端推 delta，否则会拼稿。
     on_delta: Callable[[str], None] | None = None,
     should_stop: Callable[[], bool] | None = None,
+    on_recovery: Callable[[str], None] | None = None,
 ) -> tuple[
     str,
     GenerationMeta,
@@ -457,6 +460,8 @@ def _run_content_pipeline(
         if pending_delta is not None:
             call_kwargs["on_delta"] = pending_delta
             call_kwargs["should_stop"] = should_stop
+            if on_recovery is not None:
+                call_kwargs["on_recovery"] = on_recovery
         text, meta = _generate_text(**call_kwargs)
         # 首稿已经流出去；后续门禁重写（instruction 非空）不再推 delta。
         pending_delta = None
@@ -1895,6 +1900,12 @@ async def _content_stream_response(
             queue.put_nowait, {"type": "delta", "text": chunk}
         )
 
+    def emit_recovery(code: str) -> None:
+        loop.call_soon_threadsafe(queue.put_nowait, {
+            "type": "status", "reset_draft": True, "reason_code": code,
+            "message": "模型返回异常正文，已撤下旧预览，正在尝试一次恢复生成…",
+        })
+
     def should_stop() -> bool:
         return stop.is_set() or ai_cancel.is_cancelled(payload.request_id)
 
@@ -1946,6 +1957,7 @@ async def _content_stream_response(
                             ledger_patch=payload.ledger_patch,
                             on_delta=emit_delta,
                             should_stop=should_stop,
+                            on_recovery=emit_recovery,
                         )
                     )
 

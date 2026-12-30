@@ -954,7 +954,20 @@ def _assemble_context(
     prior=[n for n in timeline[:-1] if (n.content or "").strip()]
     recent=recent_ids
     source_allowed=policy is None or policy.source_allowed("node_revision")
-    requirements=parse_required_sources("\n".join(filter(None,(instruction,direction,boundary_text))))
+    # The author's actual request and authored boundaries are authoritative.
+    # An Agent may additionally request a clearly identified original, which
+    # still requires a real, authorized source (and must fail before a provider
+    # call when missing). Its operational paraphrase cannot override the
+    # author's binding for the same literal or turn a title/new replacement/
+    # preserve-other-words instruction into an extra quoted original.
+    if reveal_author_request is None:
+        requirements=parse_required_sources("\n".join(filter(None,(instruction,direction,boundary_text))))
+    else:
+        authored=parse_required_sources("\n".join(filter(None,(reveal_author_request,boundary_text))))
+        operations=parse_required_sources(instruction or "",operation=True)
+        authored_anchors={r.anchor for r in authored if r.anchor is not None}
+        requirements=tuple(dict.fromkeys((*authored,*(r for r in operations
+            if r.anchor is None or r.anchor not in authored_anchors))))
     if requirements and not allowed.get("required_originals",True):
         raise AppError(422,"CONTEXT_REQUIRED_SOURCE_MISSING","作者指定的必需原文来源已被排除；本次未发送。")
     # Chapter ordinal and offsets are measured on the original full path.

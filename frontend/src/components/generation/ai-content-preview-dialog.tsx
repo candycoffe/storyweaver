@@ -336,6 +336,14 @@ function PreviewSession({
             return
           }
           if (event.type === 'status') {
+            if (event.reset_draft === true) {
+              // The rejected provider attempt is not a recoverable draft.
+              // Keep any previous complete candidate, never concatenate attempts.
+              streamed.length = 0
+              setStreamDraft('')
+              forgetPartial()
+              lastPartialSave.current = 0
+            }
             setStreamStatus(
               typeof event.message === 'string' ? event.message : null,
             )
