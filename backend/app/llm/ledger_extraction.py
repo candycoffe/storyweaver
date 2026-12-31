@@ -78,15 +78,18 @@ def validate_confirmed_evidence(item: dict[str, Any], body: str) -> dict[str, An
     evidence = _text(item.get("evidence"))
     start = body.find(evidence) if evidence else -1
     if start < 0:
-        raise AppError(422, "LEDGER_EVIDENCE_INVALID", "原文不存在该证据")
+        raise AppError(422, "LEDGER_EVIDENCE_INVALID", "原文不存在该证据",
+                       details={"candidate_issue": "not_in_text"})
     end = start + len(evidence)
     if "evidence_start" in item or "evidence_end" in item:
         start, end = item.get("evidence_start"), item.get("evidence_end")
         if (type(start) is not int or type(end) is not int or
                 not 0 <= start < end <= len(body) or body[start:end] != evidence):
-            raise AppError(422, "LEDGER_EVIDENCE_INVALID", "证据坐标与确认稿不匹配")
+            raise AppError(422, "LEDGER_EVIDENCE_INVALID", "证据坐标与确认稿不匹配",
+                           details={"candidate_issue": "position_mismatch"})
     elif body.find(evidence, end) >= 0:
-        raise AppError(422, "LEDGER_EVIDENCE_INVALID", "重复引文必须给出明确原文区间")
+        raise AppError(422, "LEDGER_EVIDENCE_INVALID", "重复引文必须给出明确原文区间",
+                       details={"candidate_issue": "ambiguous_quote"})
     # 引文可能只是句子的一部分；检查相邻完整句，避免把否定/转述/假设
     # 中的词组抽成客观当前事实。自由文本语义无法完全用确定性规则判断。
     import re
@@ -105,7 +108,8 @@ def validate_confirmed_evidence(item: dict[str, Any], body: str) -> dict[str, An
     for literal in re.finditer(r"(?:印着|印有|刻着|刻有|写着|写有|绘着|绘有|画着)([^，,：:。！？；\n]{1,36})", value):
         claimed = literal.group(1).strip().strip("“”「」『』\"")
         if claimed and claimed not in clause:
-            raise AppError(422, "LEDGER_EVIDENCE_INVALID", "所声称的具体标记未出现在证据原句")
+            raise AppError(422, "LEDGER_EVIDENCE_INVALID", "所声称的具体标记未出现在证据原句",
+                           details={"candidate_issue": "literal_mismatch"})
     parts = re.split(r"[，,：:。！？；\n]", clause)
     target_positions = [i for i,part in enumerate(parts) if value and value in part]
     assertion = "，".join(parts[i] for i in target_positions) if target_positions else clause
@@ -139,12 +143,15 @@ def validate_confirmed_evidence(item: dict[str, Any], body: str) -> dict[str, An
 def validate_confirmed_extraction(
     parsed: dict[str, Any], body: str, *, strict: bool,
     uncertain_rejections: dict[str, int] | None = None,
+    invalid_rejections: dict[str, int] | None = None,
+    invalid_reasons: dict[str, int] | None = None,
 ) -> dict[str, Any]:
-    """保留有效原文；调用方可明确跳过语义不确定项，但不能放宽证据准确性。
+    """Strict validation; only the server's extracted candidates may opt into isolation.
 
-    严格模式的缺失引文、坐标不符等结构性错误仍整批失败。
-    None 槽保留给写入层计 skipped，不能伪造 no_changes 或成功同步。
-    未提供计数字典时保持原严格校验契约。
+    Passing invalid_rejections explicitly permits only four locally classified
+    quote-level failures; scope, malformed batch, authoritative writes and stale
+    versions are validated separately and never swallowed by this filter.
+    Keep None slots for skipped counts. No candidate becomes a confirmed fact.
     """
     clean = dict(parsed)
     for key in ("facts", "relations", "events"):
@@ -158,6 +165,15 @@ def validate_confirmed_extraction(
             except AppError as exc:
                 if exc.code == "LEDGER_EVIDENCE_UNCERTAIN" and uncertain_rejections is not None:
                     uncertain_rejections[key] = uncertain_rejections.get(key, 0) + 1
+                elif (exc.code == "LEDGER_EVIDENCE_INVALID"
+                      and invalid_rejections is not None
+                      and exc.details.get("candidate_issue") in {
+                          "not_in_text", "position_mismatch", "ambiguous_quote", "literal_mismatch",
+                      }):
+                    invalid_rejections[key] = invalid_rejections.get(key, 0) + 1
+                    issue = exc.details["candidate_issue"]
+                    if invalid_reasons is not None:
+                        invalid_reasons[issue] = invalid_reasons.get(issue, 0) + 1
                 elif strict:
                     raise
                 result.append(None)
@@ -331,7 +347,14 @@ def run_ledger_extraction(
                 existing_summary=existing_summary,
                 text=cleaned_text,
             )
-            user += "\n每条 evidence 必须逐字引用已确认正文，不能引用标题、计划或其他章。否定、传闻、预告、假设、人物自我评价不代表当前客观状态；不要写成已发生事实。模型不能指定来源或版本。"
+            user += (
+                "\n每条 evidence 必须从【已确认正文】逐字复制一个连续的、足以支持条目内容的原文片段；"
+                "逐项核对标点、姓名、物品标记，禁止改写、拼接、补词和引用标题、摘要、已有台账或其他章。"
+                "如原文片段重复，扩大到唯一且完整的上下文；无法找到唯一、可信引文就不输出该候选，"
+                "不要猜测 evidence_start/evidence_end 或上报来源、版本。"
+                "否定、传闻、预告、假设、人物自我评价不代表当前客观状态；不要写成已发生事实。"
+                "只输出证据明确的实际变化，宁可少写，也不要捏造。"
+            )
             user += _mode_suffix(mode, last_error_message=last_error_message)
             log_session = _log_session(session_factory)
             try:

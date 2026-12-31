@@ -31,6 +31,7 @@ export function QuickChapter({ projectId, parent, existingNode, candidateId, onC
   async function save(content: string, patch: LedgerPatch | null, patchHash: string | null, base: StoryNode, ledgerSync: 'gate' | 'background' = 'gate') {
     const payload = {
       content, base_content_hash: base.content_hash, ledger_sync: ledgerSync,
+      ledger_candidate_policy: 'safe_partial' as const,
       ...(patch ? { ledger_patch: patch, patch_hash: patchHash } : {}),
     }
     const fingerprint = JSON.stringify(payload)

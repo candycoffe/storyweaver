@@ -181,7 +181,7 @@ def extract_ledger(
                             cache.row_scope(facts),cache.row_scope(relations),cache.row_scope(events),
                             context.existing_summary, payload.source,
                             committed_patch.model_dump() if committed_patch is not None else None,
-                            cache.config_identity(get_settings(),"ledger:extract"))
+                            cache.config_identity(get_settings(),"ledger:extract"), payload.ledger_candidate_policy or "strict")
     session.rollback()
     outcome = cache.get(key)
     reused = outcome is not None
@@ -203,9 +203,13 @@ def extract_ledger(
     current_context = ledger_sync.require_context(session, project, node, context, replay_patch_hash=replay_patch_hash)
     ledger.validate_extraction_scope(session, project, node, outcome.parsed)
     uncertain_rejections: dict[str, int] = {}
+    invalid_rejections: dict[str, int] = {}
+    invalid_reasons: dict[str, int] = {}
     parsed = validate_confirmed_extraction(
         outcome.parsed, raw or "", strict=True,
         uncertain_rejections=uncertain_rejections,
+        invalid_rejections=(invalid_rejections if payload.ledger_candidate_policy == "safe_partial" else None),
+        invalid_reasons=invalid_reasons,
     )
 
     parsed, dropped = ledger_sync.filter_extraction_with_context(
@@ -247,6 +251,10 @@ def extract_ledger(
     result = _read_ledger(session, project, node_id=node.id)
     return LedgerExtractRead(
         counts=counts,
+        status="partial" if actual_skipped or uncertain_rejections or invalid_rejections or outcome.accepted_empty else "succeeded",
+        uncertain_skipped=uncertain_rejections,
+        invalid_evidence_skipped=invalid_rejections,
+        invalid_evidence_reasons=invalid_reasons,
         deferred_count=deferred,
         conflicts=_conflict_reads(conflicts),
         facts=result.facts,

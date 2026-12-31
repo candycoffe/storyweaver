@@ -4318,6 +4318,24 @@ export interface components {
                 };
             };
             /**
+             * Status
+             * @default succeeded
+             * @enum {string}
+             */
+            status: "succeeded" | "partial";
+            /** Uncertain Skipped */
+            uncertain_skipped?: {
+                [key: string]: number;
+            };
+            /** Invalid Evidence Skipped */
+            invalid_evidence_skipped?: {
+                [key: string]: number;
+            };
+            /** Invalid Evidence Reasons */
+            invalid_evidence_reasons?: {
+                [key: string]: number;
+            };
+            /**
              * Deferred Count
              * @default 0
              */
@@ -4343,6 +4361,11 @@ export interface components {
              * @enum {string}
              */
             source: "confirmed_text" | "model_declared";
+            /**
+             * Ledger Candidate Policy
+             * @description 缺省 strict 保留旧门禁；显式 safe_partial 仅隔离服务器提取的无效候选，不改变原文、分支、事务和作者证据校验。
+             */
+            ledger_candidate_policy?: ("strict" | "safe_partial") | null;
             ledger_patch?: components["schemas"]["LedgerPatch"] | null;
         };
         /** LedgerFactRead */
@@ -5035,6 +5058,11 @@ export interface components {
             patch_hash?: string | null;
             /** Ledger Sync */
             ledger_sync?: ("gate" | "background") | null;
+            /**
+             * Ledger Candidate Policy
+             * @description 缺省 strict 保留旧门禁；显式 safe_partial 仅隔离服务器提取的无效候选，不改变原文、分支、事务和作者证据校验。
+             */
+            ledger_candidate_policy?: ("strict" | "safe_partial") | null;
             /** Idempotency Key */
             idempotency_key?: string | null;
             /** Allow Empty */

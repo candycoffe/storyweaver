@@ -235,6 +235,7 @@ export function NodeDetailPanel({
       ...(dirtyFields.core ? { core: values.core.trim() } : {}),
       content: values.content.trim() ? values.content : null,
       ledger_sync: options.syncMode,
+      ledger_candidate_policy: 'safe_partial' as const,
       idempotency_key: options.idempotencyKey,
       base_content_hash: values.baseHash,
       ...(options.patchAction

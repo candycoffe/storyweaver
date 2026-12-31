@@ -12072,6 +12072,36 @@
             "type": "object",
             "title": "Counts"
           },
+          "status": {
+            "type": "string",
+            "enum": [
+              "succeeded",
+              "partial"
+            ],
+            "title": "Status",
+            "default": "succeeded"
+          },
+          "uncertain_skipped": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Uncertain Skipped"
+          },
+          "invalid_evidence_skipped": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Invalid Evidence Skipped"
+          },
+          "invalid_evidence_reasons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Invalid Evidence Reasons"
+          },
           "deferred_count": {
             "type": "integer",
             "title": "Deferred Count",
@@ -12138,6 +12168,22 @@
             ],
             "title": "Source",
             "default": "confirmed_text"
+          },
+          "ledger_candidate_policy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "strict",
+                  "safe_partial"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Candidate Policy",
+            "description": "缺省 strict 保留旧门禁；显式 safe_partial 仅隔离服务器提取的无效候选，不改变原文、分支、事务和作者证据校验。"
           },
           "ledger_patch": {
             "anyOf": [
@@ -14303,6 +14349,22 @@
               }
             ],
             "title": "Ledger Sync"
+          },
+          "ledger_candidate_policy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "strict",
+                  "safe_partial"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Candidate Policy",
+            "description": "缺省 strict 保留旧门禁；显式 safe_partial 仅隔离服务器提取的无效候选，不改变原文、分支、事务和作者证据校验。"
           },
           "idempotency_key": {
             "anyOf": [

@@ -925,7 +925,8 @@ def build_ledger_extraction_prompt_text(
     system = (
         "你是中文故事的叙事台账提取助手。只从已确认正文中提取可复用的事实、"
         "人物关系与伏笔/转折变化。只输出合法 JSON 对象，不要 Markdown 代码块或解释。"
-        "没有证据的条目不要写；不确定的标为 inferred。"
+        "没有可逐字定位的证据不写；有明确原文支持但属于稳妥推断的标为 inferred，"
+        "不要把推测、传言、未完成计划或引语当成客观事实。"
     )
     user = f"""项目标题：{project_title}
 当前节点：{node_title}｜{node_summary}

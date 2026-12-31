@@ -870,9 +870,12 @@ def _run_job(job_id: str, session_factory: Callable[[], Session]) -> bool | None
             ledger.validate_extraction_scope(session, project, node_now, outcome.parsed,
                                              source="confirmed_text")
             uncertain_rejections: dict[str, int] = {}
+            invalid_rejections: dict[str, int] = {}
+            invalid_reasons: dict[str, int] = {}
             parsed = validate_confirmed_extraction(
                 outcome.parsed, node_now.content or "", strict=False,
                 uncertain_rejections=uncertain_rejections,
+                invalid_rejections=invalid_rejections, invalid_reasons=invalid_reasons,
             )
             parsed, dropped = filter_extraction_with_context(session, project, node_now, parsed, context)
             counts = ledger.apply_extraction(
@@ -897,13 +900,15 @@ def _run_job(job_id: str, session_factory: Callable[[], Session]) -> bool | None
                     "accepted_empty": outcome.accepted_empty,
                     "skipped": skipped,
                     "uncertain_skipped": uncertain_rejections,
+                    "invalid_evidence_skipped": invalid_rejections,
+                    "invalid_evidence_reasons": invalid_reasons,
                 })
             job_now.last_error_code = None
             job_now.last_error_message = None
             job_now.next_retry_at = None
             job_now.heartbeat_at = utc_now_iso()
             job_now.finished_at = utc_now_iso()
-            job_now.status = "partial" if skipped > 0 or uncertain_rejections or outcome.accepted_empty else "succeeded"
+            job_now.status = "partial" if skipped > 0 or uncertain_rejections or invalid_rejections or outcome.accepted_empty else "succeeded"
             # 只有完整成功才消费 marker。partial 重试同稿仍需保留过滤语义；
             # 同一个任务认领/版本/hash 在写锁内核验后才可清除。
             if job_now.status == "succeeded":

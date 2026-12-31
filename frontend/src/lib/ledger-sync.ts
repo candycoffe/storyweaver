@@ -38,18 +38,31 @@ export function ledgerSyncFailureHint(code: string, retryable: boolean): string 
   return ' · 请查看失败原因'
 }
 
+function sumRejections(raw: unknown): number {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return 0
+  return Object.values(raw).reduce<number>((sum, value) =>
+    sum + (typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : 0), 0)
+}
+
 /** Distinguish a saved manuscript from unconfirmed model-derived ledger items. */
 export function ledgerSyncPartialHint(job: LedgerSyncJob): string | undefined {
   if (job.status !== 'partial') return undefined
-  const raw = job.result?.uncertain_skipped
-  let uncertain = 0
-  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-    for (const value of Object.values(raw)) {
-      if (typeof value === 'number' && Number.isInteger(value) && value > 0) uncertain += value
+  const uncertain = sumRejections(job.result?.uncertain_skipped)
+  const invalid = sumRejections(job.result?.invalid_evidence_skipped)
+  const reasons: string[] = []
+  if (uncertain > 0) reasons.push(`${uncertain} 条否定、转述、计划或推测未写入台账`)
+  if (invalid > 0) {
+    const codes = job.result?.invalid_evidence_reasons
+    const labels: Record<string, string> = {
+      not_in_text: '找不到原文', position_mismatch: '坐标不符',
+      ambiguous_quote: '引文不唯一', literal_mismatch: '具体标记不符',
     }
+    const detail = codes && typeof codes === 'object' && !Array.isArray(codes)
+      ? Object.entries(codes).filter(([key, n]) => key in labels && typeof n === 'number' && n > 0)
+        .map(([key]) => labels[key]).join('、') : ''
+    reasons.push(`${invalid} 条引用证据未写入台账${detail ? `（${detail}）` : ''}`)
   }
-  if (uncertain > 0) return `正文已保存；${uncertain} 条否定、转述、计划或推测未写入台账。`
-  return '正文已保存；部分台账条目尚未同步。'
+  return reasons.length > 0 ? `正文已保存；${reasons.join('；')}。` : '正文已保存；部分台账条目尚未同步。'
 }
 
 /** A successful HTTP save is not proof that every derived ledger item is synced. */

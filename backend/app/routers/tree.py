@@ -2429,6 +2429,7 @@ def update_node(
             ledger_patch=payload.ledger_patch,
             provided_patch_hash=payload.patch_hash,
             ledger_sync_mode=payload.ledger_sync or "background",
+            ledger_candidate_policy=payload.ledger_candidate_policy or "strict",
             idempotency_key=payload.idempotency_key,
             allow_empty=payload.allow_empty,
             patch_not_applied_action=payload.patch_not_applied_action,

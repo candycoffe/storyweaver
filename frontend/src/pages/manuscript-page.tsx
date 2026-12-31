@@ -420,6 +420,7 @@ export function ManuscriptPage() {
         payload: {
           content: savedContent,
           ledger_sync: syncMode,
+          ledger_candidate_policy: 'safe_partial' as const,
           idempotency_key: idempotencyKey,
           base_content_hash: editingNode.content_hash,
           ...(options.patchAction

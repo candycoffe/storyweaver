@@ -60,7 +60,7 @@ export function useExtractLedger(projectId: string) {
     mutationFn: (payload: LedgerExtractRequest) =>
       apiFetch<LedgerExtract>(`/projects/${projectId}/ledger:extract`, {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ ...payload, ledger_candidate_policy: 'safe_partial' }),
       }),
     onSuccess: invalidate,
   })

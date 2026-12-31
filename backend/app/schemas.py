@@ -1834,6 +1834,11 @@ class NodeUpdate(BaseModel):
     patch_hash: str | None = Field(default=None, max_length=64)
     # 12.12：gate = AI 稿先提取成功才落库；background（默认）= 先存后同步。
     ledger_sync: Literal["gate", "background"] | None = None
+    # Legacy gate requests keep strict evidence rejection. Normal product UI
+    # explicitly opts in to isolating invalid model-generated candidates.
+    ledger_candidate_policy: Literal["strict", "safe_partial"] | None = Field(
+        default=None, description="缺省 strict 保留旧门禁；显式 safe_partial 仅隔离服务器提取的无效候选，不改变原文、分支、事务和作者证据校验。",
+    )
     idempotency_key: str | None = Field(default=None, max_length=100)
     # 长正文空提取需作者确认后，再带 allow_empty=true 重试保存。
     allow_empty: bool | None = None
@@ -2470,12 +2475,19 @@ class LedgerExtractRequest(BaseModel):
     # 不传时用节点当前正文；允许前端把预览里编辑后的稿子传进来。
     text: str | None = Field(default=None, max_length=20000)
     source: Literal["confirmed_text", "model_declared"] = "confirmed_text"
+    ledger_candidate_policy: Literal["strict", "safe_partial"] | None = Field(
+        default=None, description="缺省 strict 保留旧门禁；显式 safe_partial 仅隔离服务器提取的无效候选，不改变原文、分支、事务和作者证据校验。",
+    )
     # 12.11：可显式带补丁；不带时后端读保存时写入的「已提交」标记。
     ledger_patch: LedgerPatch | None = None
 
 
 class LedgerExtractRead(BaseModel):
     counts: dict[str, dict[str, int]]
+    status: Literal["succeeded", "partial"] = "succeeded"
+    uncertain_skipped: dict[str, int] = Field(default_factory=dict)
+    invalid_evidence_skipped: dict[str, int] = Field(default_factory=dict)
+    invalid_evidence_reasons: dict[str, int] = Field(default_factory=dict)
     # 本章计划回收但未回收的伏笔数（review_count 已递增）
     deferred_count: int = 0
     conflicts: list[ConflictRead] = Field(default_factory=list)
