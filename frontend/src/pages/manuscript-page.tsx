@@ -57,7 +57,7 @@ import {
   saveFocusPrefs,
   type FocusPrefs,
 } from '@/lib/focus-prefs'
-import { UNSYNCED_LABELS, findNodeJob } from '@/lib/ledger-sync'
+import { UNSYNCED_LABELS, findNodeJob, ledgerSyncFailureHint, ledgerSyncPartialHint, ledgerSaveMessage } from '@/lib/ledger-sync'
 import { useChapterNavigation } from '@/lib/use-chapter-navigation'
 import { useNodeDraft } from '@/lib/use-node-draft'
 import { currentTabSessionId, loadDraft } from '@/lib/draft-store'
@@ -447,9 +447,7 @@ export function ManuscriptPage() {
       void clearDraft()
       const suffix = options.patchAction === 'discard' ? '（补丁未登记）' : ''
       setToastMessage(
-        syncMode === 'gate'
-          ? `正文与台账已同步${suffix}`
-          : saved.content ? `正文已保存，台账同步中${suffix}` : '正文已清空，原稿已保留在版本历史中',
+        ledgerSaveMessage(saved.ledger_sync, saved.content) + suffix,
       )
       setEditingNode(null)
       setDraft('')
@@ -910,11 +908,11 @@ export function ManuscriptPage() {
                                   : 'outline'
                               }
                               title={
-                                chapterJob.last_error_message ??
+                                chapterJob.last_error_message ?? ledgerSyncPartialHint(chapterJob) ??
                                 `已尝试 ${chapterJob.attempts} 次`
                               }
                             >
-                              {UNSYNCED_LABELS[chapterJob.status]}
+                              {UNSYNCED_LABELS[chapterJob.status]}{chapterJob.status === 'partial' && chapterJob.skipped > 0 ? ` · 跳过 ${chapterJob.skipped} 条` : ''}
                             </Badge>
                           ) : null}
                         </div>
@@ -1005,7 +1003,7 @@ export function ManuscriptPage() {
                               </p>
                               <p className="mt-1 text-xs opacity-80">
                                 {syncFailure.code}
-                                {syncFailure.retryable ? ' · 可重试' : ' · 请检查模型配置'}
+                                {ledgerSyncFailureHint(syncFailure.code, syncFailure.retryable)}
                               </p>
                               <div className="mt-2.5 flex flex-wrap gap-2">
                                 <Button

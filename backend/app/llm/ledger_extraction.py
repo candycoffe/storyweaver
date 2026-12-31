@@ -136,8 +136,16 @@ def validate_confirmed_evidence(item: dict[str, Any], body: str) -> dict[str, An
     return clean
 
 
-def validate_confirmed_extraction(parsed: dict[str, Any], body: str, *, strict: bool) -> dict[str, Any]:
-    """严格门禁失败整批回滚；后台保留有效条目并以 skipped 明示无效项。"""
+def validate_confirmed_extraction(
+    parsed: dict[str, Any], body: str, *, strict: bool,
+    uncertain_rejections: dict[str, int] | None = None,
+) -> dict[str, Any]:
+    """保留有效原文；调用方可明确跳过语义不确定项，但不能放宽证据准确性。
+
+    严格模式的缺失引文、坐标不符等结构性错误仍整批失败。
+    None 槽保留给写入层计 skipped，不能伪造 no_changes 或成功同步。
+    未提供计数字典时保持原严格校验契约。
+    """
     clean = dict(parsed)
     for key in ("facts", "relations", "events"):
         entries = parsed.get(key)
@@ -147,8 +155,10 @@ def validate_confirmed_extraction(parsed: dict[str, Any], body: str, *, strict: 
         for item in entries:
             try:
                 result.append(validate_confirmed_evidence(item, body))
-            except AppError:
-                if strict:
+            except AppError as exc:
+                if exc.code == "LEDGER_EVIDENCE_UNCERTAIN" and uncertain_rejections is not None:
+                    uncertain_rejections[key] = uncertain_rejections.get(key, 0) + 1
+                elif strict:
                     raise
                 result.append(None)
         clean[key] = result

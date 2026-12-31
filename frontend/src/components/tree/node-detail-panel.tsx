@@ -46,7 +46,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Toast } from '@/components/ui/toast'
 import { readableError } from '@/lib/errors'
-import { UNSYNCED_LABELS, findNodeJob } from '@/lib/ledger-sync'
+import { UNSYNCED_LABELS, findNodeJob, ledgerSyncFailureHint, ledgerSyncPartialHint, ledgerSaveMessage } from '@/lib/ledger-sync'
 
 const nodeSchema = z.object({
   title: z.string().trim().min(1, '请输入标题'),
@@ -287,9 +287,7 @@ export function NodeDetailPanel({
       void clearDraft()
       const suffix = options.patchAction === 'discard' ? '（补丁未登记）' : ''
       setSaveMessage(
-        options.syncMode === 'gate'
-          ? `正文与台账已同步${suffix}`
-          : `正文已保存，台账同步中${suffix}`,
+        ledgerSaveMessage(saved.ledger_sync, saved.content) + suffix,
       )
       return true
     } catch (error) {
@@ -540,11 +538,11 @@ export function NodeDetailPanel({
                 nodeSyncJob.status === 'failed' ? 'destructive' : 'outline'
               }
               title={
-                nodeSyncJob.last_error_message ??
+                nodeSyncJob.last_error_message ?? ledgerSyncPartialHint(nodeSyncJob) ??
                 `已尝试 ${nodeSyncJob.attempts} 次`
               }
             >
-              {UNSYNCED_LABELS[nodeSyncJob.status]}
+              {UNSYNCED_LABELS[nodeSyncJob.status]}{nodeSyncJob.status === 'partial' && nodeSyncJob.skipped > 0 ? ` · 跳过 ${nodeSyncJob.skipped} 条` : ''}
             </Badge>
           ) : null}
         </div>
@@ -760,7 +758,7 @@ export function NodeDetailPanel({
             </p>
             <p className="text-xs">
               错误码：{syncFailure.code}
-              {syncFailure.retryable ? ' · 可重试' : ' · 请检查模型配置'}
+              {ledgerSyncFailureHint(syncFailure.code, syncFailure.retryable)}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button

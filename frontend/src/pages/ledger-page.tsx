@@ -27,7 +27,7 @@ import { Label } from '@/components/ui/label'
 import { PageHeader } from '@/components/ui/page-header'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
-import { UNSYNCED_LABELS } from '@/lib/ledger-sync'
+import { UNSYNCED_LABELS, ledgerSyncPartialHint } from '@/lib/ledger-sync'
 import { cn } from '@/lib/utils'
 
 type TabKey = LedgerKind
@@ -598,6 +598,9 @@ export function LedgerPage() {
                       {job.skipped > 0 ? ` · 跳过 ${job.skipped} 条` : ''}
                     </span>
                   </div>
+                  {ledgerSyncPartialHint(job) ? (
+                    <p className="mt-0.5 text-xs text-muted-foreground">{ledgerSyncPartialHint(job)}</p>
+                  ) : null}
                   {job.last_error_message ? (
                     <p
                       className="mt-0.5 truncate text-xs text-muted-foreground"

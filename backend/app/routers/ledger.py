@@ -202,7 +202,11 @@ def extract_ledger(
     project = session.get(Project, project_id, populate_existing=True)
     current_context = ledger_sync.require_context(session, project, node, context, replay_patch_hash=replay_patch_hash)
     ledger.validate_extraction_scope(session, project, node, outcome.parsed)
-    parsed = validate_confirmed_extraction(outcome.parsed, raw or "", strict=True)
+    uncertain_rejections: dict[str, int] = {}
+    parsed = validate_confirmed_extraction(
+        outcome.parsed, raw or "", strict=True,
+        uncertain_rejections=uncertain_rejections,
+    )
 
     parsed, dropped = ledger_sync.filter_extraction_with_context(
         session, project, node, parsed, current_context)

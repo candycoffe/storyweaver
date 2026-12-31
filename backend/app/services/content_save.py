@@ -392,8 +392,12 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
         for field, value in data.items():
             setattr(node, field, value)
         session.flush()
+        uncertain_rejections: dict[str, int] = {}
         try:
-            parsed = validate_confirmed_extraction(outcome.parsed, node.content or "", strict=True)
+            parsed = validate_confirmed_extraction(
+                outcome.parsed, node.content or "", strict=True,
+                uncertain_rejections=uncertain_rejections,
+            )
         except AppError as exc:
             if exc.code not in {"LEDGER_EVIDENCE_INVALID", "LEDGER_EVIDENCE_UNCERTAIN"}:
                 raise
@@ -402,7 +406,7 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
                 502, "LEDGER_SYNC_FAILED",
                 "台账证据未通过核验，正文未保存；可重试，或明确选择先保存正文、后台同步。",
                 False,
-                details={"mode": "gate", "last_error_code": exc.code,
+                details={"mode": "gate", "attempts": outcome.attempts, "last_error_code": exc.code,
                          "last_error_message": exc.message, "can_save_background": True},
             ) from exc
         effective_patch = current_context.patch
@@ -422,7 +426,7 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
         if dropped:
             counts["facts"]["skipped"] += dropped
         deferred = ledger.mark_due_events_deferred(session, project.id, node.id)
-        partial = bool(skipped or outcome.accepted_empty)
+        partial = bool(skipped or uncertain_rejections or outcome.accepted_empty)
         # partial 仍需保留本次已采用的补丁供同稿重试，而不是再套临时 overlay。
         if partial and effective_patch is not None:
             save_committed_patch(session, node.id, effective_patch, patch_hash(effective_patch))
@@ -452,6 +456,7 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
                 "reason": outcome.reason,
                 "accepted_empty": outcome.accepted_empty,
                 "skipped": skipped,
+                "uncertain_skipped": uncertain_rejections,
             })
         job.finished_at = utc_now_iso()
         if command.commit:
