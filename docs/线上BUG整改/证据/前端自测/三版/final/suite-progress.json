@@ -1,0 +1,114 @@
+[
+  {
+    "spec": "third-preview-integrity",
+    "exit": 0,
+    "passed": 8,
+    "failed": 0,
+    "seconds": 8.58,
+    "logSHA256": "468AFE4FA6FC5E30BAFCF8DA324048CBD58D86EBD150A8271C2626F5128E831B"
+  },
+  {
+    "spec": "author-journey",
+    "exit": 0,
+    "passed": 42,
+    "failed": 0,
+    "seconds": 18.9,
+    "logSHA256": "F263F49917A1CB3D1CCC909178E943324816B3ABF5314FF00ABE20F9D38A5EBE"
+  },
+  {
+    "spec": "outline",
+    "exit": 0,
+    "passed": 29,
+    "failed": 0,
+    "seconds": 9.77,
+    "logSHA256": "37F904E66A245403C6DB82C57A6491524DEDC6A7356B6C61820BB11C06AF22AD"
+  },
+  {
+    "spec": "draft-recovery",
+    "exit": 0,
+    "passed": 40,
+    "failed": 0,
+    "seconds": 20.94,
+    "logSHA256": "C4EC159FD50942D6FA4981CB38313F806FB334375466AD138F012EB79D8EF8A8"
+  },
+  {
+    "spec": "completeness-draft-lifecycle",
+    "exit": 0,
+    "passed": 11,
+    "failed": 0,
+    "seconds": 10.46,
+    "logSHA256": "09B38F771A3DE112097280A6AE2A21241F9627AFADAA6BCF1929A0005F24ADBC"
+  },
+  {
+    "spec": "text-import",
+    "exit": 0,
+    "passed": 18,
+    "failed": 0,
+    "seconds": 7.39,
+    "logSHA256": "0371421521A2E4A2DA06A800BAC69835D923BD5975BC83A6853AA2BAE1463FFF"
+  },
+  {
+    "spec": "content-policy-preview",
+    "exit": 0,
+    "passed": 8,
+    "failed": 0,
+    "seconds": 6.95,
+    "logSHA256": "CC105706009B07688F54A283F0B03AA98FD04520BFD4B16BEF527340E90C70A4"
+  },
+  {
+    "spec": "online-bug-frontend",
+    "exit": 0,
+    "passed": 21,
+    "failed": 0,
+    "seconds": 8.5,
+    "logSHA256": "8B348F1756DEA075D4FB11AF5FF1CEA100E328F5E7F78CD47B4CA1C79C991594"
+  },
+  {
+    "spec": "summary",
+    "exit": 0,
+    "passed": 13,
+    "failed": 0,
+    "seconds": 8.76,
+    "logSHA256": "3A0EFE09545ACFE22C46BF75A88DCF9B8FCBF33E279BFEA02B974C96B2E3AD80"
+  },
+  {
+    "spec": "story-adoption",
+    "exit": 0,
+    "passed": 5,
+    "failed": 0,
+    "seconds": 6.08,
+    "logSHA256": "0C9204EFD3BE683AAA75AC17FB543A5F3FE96A641F9C46A5D80B457E6F429ECC"
+  },
+  {
+    "spec": "quick-writing",
+    "exit": 0,
+    "passed": 21,
+    "failed": 0,
+    "seconds": 10.47,
+    "logSHA256": "4E94D8C38E1ECB54312D1CF1241FB5B0F27BFEDF0F0726D367D9D4D753CD44D9"
+  },
+  {
+    "spec": "narration-adoption",
+    "exit": 0,
+    "passed": 5,
+    "failed": 0,
+    "seconds": 6.5,
+    "logSHA256": "F300541B7F7A04C5BE6CDBA163C0D7472BB8451B0738C624ED49AE38F443CF5F"
+  },
+  {
+    "spec": "local-edit",
+    "exit": 0,
+    "passed": 37,
+    "failed": 0,
+    "seconds": 11.3,
+    "logSHA256": "3662943E210E1EBBC7962AD4137A4076F450E397DA1F319D81EF35F09AF298E4"
+  },
+  {
+    "spec": "visual-adoption",
+    "exit": 0,
+    "passed": 11,
+    "failed": 0,
+    "seconds": 9.58,
+    "logSHA256": "E9840457D731061D23A34FD0765D63AFA2C5A8D8C8D008EE5EC062D23DEEB733"
+  }
+]

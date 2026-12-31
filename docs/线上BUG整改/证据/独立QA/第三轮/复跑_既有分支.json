@@ -1,0 +1,79 @@
+{
+  "root": "D:\\故事编织机_线上BUG修复_20261231",
+  "rows": [
+    {
+      "id": "SW14-EXT2",
+      "name": "current-path pre-check and export exclude legitimate sibling shots",
+      "ok": true,
+      "actual": {
+        "path_covered": 1,
+        "path_total": 2,
+        "shot_issues": [
+          {
+            "level": "error",
+            "code": "E01_COVERAGE",
+            "shot_id": null,
+            "shot_index": null,
+            "field": "node_id",
+            "message": "路径第 2 个节点没有任何镜头",
+            "fix_hint": "给这个节点补至少一镜；纯过渡可用空镜表达"
+          }
+        ],
+        "export_codes": [
+          "E01_COVERAGE"
+        ],
+        "offpath_error": false
+      }
+    },
+    {
+      "id": "SW14-EXT1",
+      "name": "append current path must not carry sibling previous_end into model prompt or preview",
+      "ok": true,
+      "actual": {
+        "job_status": "succeeded",
+        "preview_state": "ready",
+        "calls": 1,
+        "a_end_in_prompt": false,
+        "a_body_in_prompt": false,
+        "shared_end_in_prompt": true,
+        "b_body_in_prompt": true,
+        "a_marker_in_preview": false,
+        "a_siblings_unchanged": true
+      }
+    },
+    {
+      "id": "SW14-EXT3",
+      "name": "preview replacement and undo preserve locked and unlocked sibling shots",
+      "ok": true,
+      "actual": {
+        "apply_status": 200,
+        "preview_state": "ready",
+        "siblings_kept": true,
+        "old_active_removed": true,
+        "undo_status": 200,
+        "siblings_after_undo": true,
+        "old_active_restored": true
+      }
+    },
+    {
+      "id": "SW14-EXT3",
+      "name": "legacy background replacement does not delete sibling shots",
+      "ok": true,
+      "actual": {
+        "job_status": "succeeded",
+        "siblings_kept": true,
+        "old_active_removed": true
+      }
+    },
+    {
+      "id": "SW14-EXT3",
+      "name": "legacy synchronous replacement does not delete sibling shots",
+      "ok": true,
+      "actual": {
+        "status": 200,
+        "siblings_kept": true,
+        "old_active_removed": true
+      }
+    }
+  ]
+}

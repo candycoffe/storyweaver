@@ -1,0 +1,86 @@
+{
+  "mode": "offline temporary SQLite/Fake",
+  "rows": [
+    {
+      "label": "正式原例",
+      "rule": "青屿港白塔只在凌晨三点二十报时，其他时间不能报时。",
+      "confirmedChapter": "凌晨三点二十，青屿港的白塔准时报时。钟楼看守人把钥匙收进衣袋。",
+      "draft": "青屿港的白塔只在正午报时，从不在凌晨三点二十报时。",
+      "expectedExplicitWorldConflict": true,
+      "worldConflicts": [
+        {
+          "rule": "world.fixed_rule_denial",
+          "ledger_entry": "青屿港白塔只在凌晨三点二十报时，其他时间不能报时。",
+          "excerpt": "青屿港的白塔只在正午报时，从不在凌晨三点二十报时。",
+          "suggestion": "核对当前适用的故事事实；如规则已改变，请明确交代。"
+        }
+      ],
+      "otherRules": [],
+      "semantic": "pass",
+      "formalTargetUnchanged": true,
+      "matchesExpectation": true
+    },
+    {
+      "label": "时段词和排他词略去但否定同字面的钟点",
+      "rule": "白塔每天固定三点二十报时。",
+      "confirmedChapter": "白塔在三点二十报时。钟楼看守人把钥匙收进衣袋。",
+      "draft": "白塔只在正午报时，从不在三点二十报时。",
+      "expectedExplicitWorldConflict": true,
+      "worldConflicts": [
+        {
+          "rule": "world.fixed_rule_denial",
+          "ledger_entry": "白塔每天固定三点二十报时。",
+          "excerpt": "白塔只在正午报时，从不在三点二十报时。",
+          "suggestion": "核对当前适用的故事事实；如规则已改变，请明确交代。"
+        }
+      ],
+      "otherRules": [],
+      "semantic": "pass",
+      "formalTargetUnchanged": true,
+      "matchesExpectation": true
+    },
+    {
+      "label": "短句直接否定同一钟点",
+      "rule": "白塔每天固定三点二十报时。",
+      "confirmedChapter": "白塔在三点二十报时。钟楼看守人把钥匙收进衣袋。",
+      "draft": "白塔从不在三点二十报时。",
+      "expectedExplicitWorldConflict": true,
+      "worldConflicts": [
+        {
+          "rule": "world.fixed_rule_denial",
+          "ledger_entry": "白塔每天固定三点二十报时。",
+          "excerpt": "白塔从不在三点二十报时。",
+          "suggestion": "核对当前适用的故事事实；如规则已改变，请明确交代。"
+        }
+      ],
+      "otherRules": [],
+      "semantic": "pass",
+      "formalTargetUnchanged": true,
+      "matchesExpectation": true
+    },
+    {
+      "label": "临时一天未报不能判成永久矛盾",
+      "rule": "白塔每天固定三点二十报时。",
+      "confirmedChapter": "白塔在三点二十报时。钟楼看守人把钥匙收进衣袋。",
+      "draft": "今天白塔的钟没响，钟楼看守人忧心忡忡。",
+      "expectedExplicitWorldConflict": false,
+      "worldConflicts": [],
+      "otherRules": [],
+      "semantic": "pass",
+      "formalTargetUnchanged": true,
+      "matchesExpectation": true
+    },
+    {
+      "label": "原样确认不会误报",
+      "rule": "白塔每天固定三点二十报时。",
+      "confirmedChapter": "白塔在三点二十报时。钟楼看守人把钥匙收进衣袋。",
+      "draft": "白塔依然在三点二十报时。",
+      "expectedExplicitWorldConflict": false,
+      "worldConflicts": [],
+      "otherRules": [],
+      "semantic": "pass",
+      "formalTargetUnchanged": true,
+      "matchesExpectation": true
+    }
+  ]
+}

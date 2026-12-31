@@ -1,0 +1,33 @@
+PASS  步骤条显示大纲步骤
+PASS  步骤条共有 10 步
+PASS  预览显示 14 条 AI 大纲
+PASS  预览期间没有落库
+PASS  应用后草稿 13 条
+PASS  应用后仍未落库
+PASS  显示未保存标记
+PASS  保存后接口返回 13 条 :: total=13
+PASS  保存按钮在无修改时禁用
+PASS  刷新后仍是 13 条
+PASS  上移后原第 3 条到了第 2 条
+PASS  删除后 12 条
+PASS  编辑保存后第 1 条是手改内容 :: 修表，发现表慢那天有人失踪
+PASS  最后一条是新增内容 :: 真相：把表修好的人会消失
+PASS  未保存时点其他步骤弹确认框
+PASS  点取消后仍留在大纲页
+PASS  确认离开后进入故事树
+PASS  开篇区显示对应大纲第一条
+PASS  根节点归属第一条
+PASS  候选卡标出「进入第 2 条」
+PASS  候选卡标出「第 1 条」
+PASS  选中的 advance 候选归属第二条
+PASS  第一条下有 1 个节点
+PASS  第二条下有 1 个节点
+PASS  点节点名跳到故事树并带上 node 参数
+PASS  故事树里选中了该节点
+PASS  手动改归属后第三条有节点 :: [{"id":"a3cf7d5c-3422-4bae-a702-3b0b3bb4432f","title":"假候选1-3","status":"selected","on_active_path":true}]
+PASS  第二条下不再有该节点
+PASS  无异常 console 错误
+
+[outline] 用时 9s
+
+29/29 通过

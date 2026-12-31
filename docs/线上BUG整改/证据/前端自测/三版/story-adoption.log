@@ -1,0 +1,9 @@
+PASS  生成的事实尚未落库 :: {"before":{"logline":"作者原有事实","extra":"手工保留字段"},"newText":"一个用于测试的故事。"}
+PASS  一次采用直接保存并保留非AI字段 :: {"logline":"一个用于测试的故事。","extra":"手工保留字段","characters":"主角：测试角色。","world":"测试世界。","tone":"克制。","rules":"测试规则。","ending_direction":"测试结局。"}
+PASS  撤销精确恢复采用前的故事事实
+PASS  预览取消不改变正式事实
+PASS  无异常网络和控制台
+
+[story-adoption] 用时 5s
+
+5/5 通过

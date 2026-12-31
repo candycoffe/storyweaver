@@ -1,0 +1,48 @@
+
+ RUN  v5.1.2 D:/故事编织机_线上BUG修复_20261231/frontend
+
+ ❯ src/components/generation/semantic-audit-panel.test.ts (6 tests | 2 failed) 32ms
+   ❯ honest scope for an interrupted semantic review (2)
+     × discloses a semantic error as an incomplete review even when an older server omits review_complete 6ms
+     × never presents an empty deterministic style report as an all-clear 11ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/generation/semantic-audit-panel.test.ts > honest scope for an interrupted semantic review > discloses a semantic error as an incomplete review even when an older server omits review_complete
+AssertionError: expected '<div class="space-y-1"><p class="flex…' to contain '本次审核未完成'
+
+Expected: "本次审核未完成"
+Received: "<div class="space-y-1"><p class="flex items-center gap-1 text-xs text-muted-foreground"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-info size-3.5" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>语义体检调用未完成；请以已有检查结果为准。</p></div>"
+
+ ❯ src/components/generation/semantic-audit-panel.test.ts:46:38
+     44| describe('honest scope for an interrupted semantic review', () => {
+     45|   it('discloses a semantic error as an incomplete review even when an …
+     46|     expect(show({semantic:'error'})).toContain('本次审核未完成')
+       |                                      ^
+     47|   })
+     48|   it('never presents an empty deterministic style report as an all-cle…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/components/generation/semantic-audit-panel.test.ts > honest scope for an interrupted semantic review > never presents an empty deterministic style report as an all-clear
+AssertionError: expected '<p class="flex items-center gap-1 tex…' not to contain '体检：未发现明显问题'
+
+Expected: "体检：未发现明显问题"
+Received: "<p class="flex items-center gap-1 text-xs text-success-foreground"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-circle-check lucide-check-circle-2 size-3.5" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m16 9-5.5 5.5L8 12"></path></svg>体检：未发现明显问题</p>"
+
+ ❯ src/components/generation/semantic-audit-panel.test.ts:53:22
+     51|       audit: {issues: [], errors: 0, warnings: 0, infos: 0} as never,
+     52|     }))
+     53|     expect(html).not.toContain('体检：未发现明显问题')
+       |                      ^
+     54|     expect(html).toContain('文风规则')
+     55|   })
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  18:30:24
+   Duration  784ms (import 57%, transform 32%, tests 8%, worker 2%)
+

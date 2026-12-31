@@ -1,0 +1,52 @@
+..F.......F.......                                                       [100%]
+================================== FAILURES ===================================
+_ test_valid_mixed_language_prose_is_not_blocked[\u4ed6\u8fd0\u884cgit status\u67e5\u770b\u72b6\u6001\uff0c\u518d\u6267\u884cgit diff\u786e\u8ba4\u6539\u52a8\uff0c\u968f\u540e\u7528python\u811a\u672c\u6574\u7406\u65e5\u5fd7\u3002HTTP request\u5931\u8d25\u65f6\uff0c\u5de5\u7a0b\u5e08\u5728\u7ec8\u7aef\u8bb0\u5f55 error code \u5e76\u91cd\u8bd5\u3002] _
+
+text = '他运行git status查看状态，再执行git diff确认改动，随后用python脚本整理日志。HTTP request失败时，工程师在终端记录 error code 并重试。'
+
+    @pytest.mark.parametrize("text", [
+        "阿禾在窗边遇见 Alice 和 Bob。Alice 说：“Good morning, my friend.” 他笑着点头。",
+        "他运行git status查看状态，再执行git diff确认改动，随后用python脚本整理日志。HTTP request失败时，工程师在终端记录 error code 并重试。",
+        "她对来客说：“bonjour mes amis。”伊万答：『Привет!』来客又说：“مرحبا。”阿禾笑着递给他茶杯。",
+        "她读出英语单词 apple 苹果、book 书、river 河流、morning 早晨；孩子们认真跟读。",
+        "他拿出名片，nguyễn和李安都在名单上，阿禾把他们的名字抄进自己的簿子。",
+        "先读这一段英文：She went back along the quiet road and waited until morning. 阿禾终于走进老钟楼。",
+        "他在技术会议上讨论 Node.js、OpenAI API、TCP/IP 和 JSON schema。随后比对 HTTP request 与 response body，更新 Python 文档。",
+        "阿禾用一个 `git status` 命令确认状态，接着读 `git diff`，记录 `python -m pytest` 的结果。窗外起风了。",
+    ])
+    def test_valid_mixed_language_prose_is_not_blocked(text):
+        from app.llm.content_integrity import corruption_reason
+>       assert corruption_reason(text) is None
+E       AssertionError: assert '正文出现多处碎片化外文与中文异常粘连，疑似生成异常' is None
+E        +  where '正文出现多处碎片化外文与中文异常粘连，疑似生成异常' = <function corruption_reason at 0x00000277FB179F80>('他运行git status查看状态，再执行git diff确认改动，随后用python脚本整理日志。HTTP request失败时，工程师在终端记录 error code 并重试。')
+
+tests\test_online_prose_latin_integrity.py:49: AssertionError
+_ test_explicit_author_language_not_default_or_multilingual[\u53ea\u7528\u4e2d\u6587\u5199\u5b8c\u8fd9\u4e00\u7ae0\uff0c\u4e0d\u8981\u5939\u5165\u65e0\u5173\u5916\u8bed\u3002-True] _
+
+direction = '只用中文写完这一章，不要夹入无关外语。', expected = True
+
+    @pytest.mark.parametrize("direction,expected", [
+        (AUTHOR_DIRECTION, True),
+        ("只用中文写完这一章，不要夹入无关外语。", True),
+        ("请写一段纯中文短章。", True),
+        ("请写现代小说，情节紧凑。", False),
+        ("用简体中文叙事，保留英文对话与人名。", False),
+        ("中英双语写作，中文正文中夹入英文对话。", False),
+    ])
+    def test_explicit_author_language_not_default_or_multilingual(direction,expected):
+        from app.llm.content_integrity import author_requests_chinese
+>       assert author_requests_chinese(direction) is expected
+E       AssertionError: assert False is True
+E        +  where False = <function author_requests_chinese at 0x00000277FB179E40>('只用中文写完这一章，不要夹入无关外语。')
+
+tests\test_online_prose_latin_integrity.py:63: AssertionError
+============================== warnings summary ===============================
+..\..\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\故事编织机\backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_online_prose_latin_integrity.py::test_valid_mixed_language_prose_is_not_blocked[\u4ed6\u8fd0\u884cgit status\u67e5\u770b\u72b6\u6001\uff0c\u518d\u6267\u884cgit diff\u786e\u8ba4\u6539\u52a8\uff0c\u968f\u540e\u7528python\u811a\u672c\u6574\u7406\u65e5\u5fd7\u3002HTTP request\u5931\u8d25\u65f6\uff0c\u5de5\u7a0b\u5e08\u5728\u7ec8\u7aef\u8bb0\u5f55 error code \u5e76\u91cd\u8bd5\u3002]
+FAILED tests/test_online_prose_latin_integrity.py::test_explicit_author_language_not_default_or_multilingual[\u53ea\u7528\u4e2d\u6587\u5199\u5b8c\u8fd9\u4e00\u7ae0\uff0c\u4e0d\u8981\u5939\u5165\u65e0\u5173\u5916\u8bed\u3002-True]
+2 failed, 16 passed, 1 warning in 0.67s

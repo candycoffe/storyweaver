@@ -1,0 +1,106 @@
+[
+  {
+    "spec": "author-journey",
+    "exit": 0,
+    "passed": 42,
+    "failed": 0,
+    "seconds": 21.09,
+    "logSHA256": "70B02A5955DB5DB7CDB2E3A3E6043FEC66E6F987E009404E920F1FD23FFEE22F"
+  },
+  {
+    "spec": "outline",
+    "exit": 0,
+    "passed": 29,
+    "failed": 0,
+    "seconds": 10.13,
+    "logSHA256": "BF902C39A162586C2823BDED387C87A0CA1C7BE1C10E37D42004D71E9547D61A"
+  },
+  {
+    "spec": "draft-recovery",
+    "exit": 0,
+    "passed": 40,
+    "failed": 0,
+    "seconds": 19.52,
+    "logSHA256": "FE7F872C303D4F4AF6F116B30CE38BC357512944054A649A87E7E5EE3CDA0A50"
+  },
+  {
+    "spec": "completeness-draft-lifecycle",
+    "exit": 0,
+    "passed": 11,
+    "failed": 0,
+    "seconds": 9.7,
+    "logSHA256": "C6F3F57A29AC6C85789A535DAD7BAC337AA6D6748D4613F96047D771A7827812"
+  },
+  {
+    "spec": "text-import",
+    "exit": 0,
+    "passed": 18,
+    "failed": 0,
+    "seconds": 6.73,
+    "logSHA256": "8C4B27BAB813C1F6E3B74321C70DD14F1F5CDABBA4FD1B10A2B330CB82D793F7"
+  },
+  {
+    "spec": "content-policy-preview",
+    "exit": 0,
+    "passed": 8,
+    "failed": 0,
+    "seconds": 6.38,
+    "logSHA256": "A67F3D2741F0068C6DF87D759FD2659991A9169F1DAE117BD7997B97D89B8B1C"
+  },
+  {
+    "spec": "online-bug-frontend",
+    "exit": 0,
+    "passed": 21,
+    "failed": 0,
+    "seconds": 9.03,
+    "logSHA256": "8B348F1756DEA075D4FB11AF5FF1CEA100E328F5E7F78CD47B4CA1C79C991594"
+  },
+  {
+    "spec": "summary",
+    "exit": 0,
+    "passed": 13,
+    "failed": 0,
+    "seconds": 8.87,
+    "logSHA256": "3A0EFE09545ACFE22C46BF75A88DCF9B8FCBF33E279BFEA02B974C96B2E3AD80"
+  },
+  {
+    "spec": "story-adoption",
+    "exit": 0,
+    "passed": 5,
+    "failed": 0,
+    "seconds": 5.99,
+    "logSHA256": "0C9204EFD3BE683AAA75AC17FB543A5F3FE96A641F9C46A5D80B457E6F429ECC"
+  },
+  {
+    "spec": "quick-writing",
+    "exit": 0,
+    "passed": 21,
+    "failed": 0,
+    "seconds": 10.37,
+    "logSHA256": "4E94D8C38E1ECB54312D1CF1241FB5B0F27BFEDF0F0726D367D9D4D753CD44D9"
+  },
+  {
+    "spec": "narration-adoption",
+    "exit": 0,
+    "passed": 5,
+    "failed": 0,
+    "seconds": 6.96,
+    "logSHA256": "F300541B7F7A04C5BE6CDBA163C0D7472BB8451B0738C624ED49AE38F443CF5F"
+  },
+  {
+    "spec": "local-edit",
+    "exit": 0,
+    "passed": 37,
+    "failed": 0,
+    "seconds": 11.31,
+    "logSHA256": "3B8D41DB125B00F5F717CBB487CDE44F81C3A5ABB48678985BE81B5167646DFD"
+  },
+  {
+    "spec": "visual-adoption",
+    "exit": 0,
+    "passed": 11,
+    "failed": 0,
+    "seconds": 10.98,
+    "logSHA256": "A93967BEA81D2248978B849B7697BEEFDD876A92B829F69340B7E2CBF0A437A2"
+  }
+]

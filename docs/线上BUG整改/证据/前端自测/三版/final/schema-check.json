@@ -1,0 +1,6 @@
+{
+  "generatedSHA256": "E0CD8223AF591323EFB62A966673FF078D1974D0D26E1105663CEF8ECBD03BBB",
+  "frontSHA256": "E0CD8223AF591323EFB62A966673FF078D1974D0D26E1105663CEF8ECBD03BBB",
+  "matches": true,
+  "route": "check_node_content_integrity_api_v1_nodes__node_id__content_integrity_post"
+}

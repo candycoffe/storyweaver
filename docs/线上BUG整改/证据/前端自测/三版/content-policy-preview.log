@@ -1,0 +1,12 @@
+PASS  生成出预览
+PASS  清单中的近期章节标签符合策略
+PASS  排除后提示下次生效
+PASS  请求带上 author_excludes :: {"instruction":null,"direction":null,"relaxed_rule_ids":[],"settings":null,"author_excludes":["adjacent_chapters"],"preview":true,"request_id":"aa1fe9fd-00c3-4c54-9e21-5ddfb1bdeeeb"}
+PASS  起草走的是流式端点 :: http://127.0.0.1:62634/api/v1/nodes/9b7516b9-4062-491e-88cb-0565a2a05ec9/content:generate:stream
+PASS  新清单里标成作者排除
+PASS  非预期 console 错误为 0
+PASS  失败请求为 0
+
+[content-policy-preview] 用时 6s
+
+8/8 通过

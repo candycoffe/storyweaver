@@ -1,0 +1,9 @@
+"""Re-score stored formal-site output using the public wire contract; no network, no model, no rewriting original evidence."""
+import hashlib,json,pathlib,sys
+root=pathlib.Path(sys.argv[1]).resolve();folder=root/'docs'/'线上BUG整改'/'证据'/'独立QA'/'第三轮'
+origin=folder/'第四版真实线上_每天固定时刻.json';raw=json.loads(origin.read_text(encoding='utf-8'));actual=raw['rows'][0]['actual']
+schema=json.loads((root/'frontend'/'openapi.json').read_text(encoding='utf-8-sig'))['components']['schemas']['ConflictRead']
+fields=sorted(schema['properties']);r=actual['result'];strict=(len(r)==1 and r[0]['rule']=='world.fixed_rule_denial' and r[0]['source']==actual['rule']=='白塔每天固定三点二十报时。' and r[0]['excerpt']==actual['draft']=='白塔只在正午报时，从不在三点二十报时。' and actual['status']==200 and actual['formalUnchanged'] is True and raw['owned']==[actual['project']] and 'source_id' not in fields)
+obj={'pass':strict,'originalEvidenceFile':origin.name,'originalSHA256':hashlib.sha256(origin.read_bytes()).hexdigest(),'originalExtraAssertion':'public_conflict.source_id == created_project.id','whyOriginalHadFail':'The independent test mistakenly imposed an internal source_id property of the service-domain object on the public ConflictRead, which omits this property. Raw JSON is preserved. The actual source citation and exact offending excerpt must both equal the known author-provided rule and sentence in this guest-owned project, plus HTTP=200 and formal text unchanged.','publicConflictFields':fields,'actual':actual,'scope':'Deterministic clock-rule success only. Semantic review incomplete; not a pass. This check reuses the same response with zero extra generation.'}
+(folder/'第四版真实线上_按公开接口契约复核.json').write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding='utf-8')
+print('public-contract result:',strict,'; semantic:',actual['semantic'],actual['reviewComplete']);sys.exit(not strict)

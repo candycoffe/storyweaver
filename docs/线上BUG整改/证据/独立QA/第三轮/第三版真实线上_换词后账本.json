@@ -1,0 +1,76 @@
+{
+  "started": "2026-12-31T10:43:27.652Z",
+  "rows": [
+    {
+      "id": "SW-04",
+      "name": "真实搜索替换并跟踪此次抽取，旧名字只留在标题/摘要不带入已确认事实",
+      "ok": false,
+      "actual": {
+        "project": "bbc77cb2-d23d-440f-8a08-db1a455495d9",
+        "chapter": "f80f2399-d268-4344-8d8a-9296cf6c3710",
+        "batch": "batch-2026-12-31T10:43:28Z-1",
+        "job": "4b54287e-1fa6-46c8-8d99-82fc286ca619",
+        "status": null,
+        "attempts": null,
+        "last_error_code": null,
+        "realBodyChanged": true,
+        "titleStillContainsOld": true,
+        "positiveNewEvidence": 1,
+        "confirmedCount": 5,
+        "rejectedOldConfirmed": true,
+        "observed": [
+          {
+            "subject": "桑榆",
+            "value": "潮汐表",
+            "source": "confirmed_text",
+            "evidence": "桑榆持有潮汐表。"
+          },
+          {
+            "subject": "潮汐表",
+            "value": "春潮木签",
+            "source": "confirmed_text",
+            "evidence": "潮汐表上印着春潮木签。"
+          },
+          {
+            "subject": "桑榆",
+            "value": "木桌前",
+            "source": "confirmed_text",
+            "evidence": "桑榆在木桌前把潮汐表收进蓝布袋，然后锁上门。"
+          },
+          {
+            "subject": "潮汐表",
+            "value": "蓝布袋",
+            "source": "confirmed_text",
+            "evidence": "桑榆在木桌前把潮汐表收进蓝布袋，然后锁上门。"
+          },
+          {
+            "subject": "木桌旁的门",
+            "value": "已上锁",
+            "source": "confirmed_text",
+            "evidence": "桑榆在木桌前把潮汐表收进蓝布袋，然后锁上门。"
+          }
+        ],
+        "note": "获得含新词且有文本引用的确认记录。"
+      }
+    }
+  ],
+  "owned": [
+    "bbc77cb2-d23d-440f-8a08-db1a455495d9"
+  ],
+  "release": {
+    "asset": "/loom/assets/index-D4B6fygX.js",
+    "actual": "bfb0cc80af3120a4504dbac8b8d62bcf592de5bbc61b83f64988e0caea892a26",
+    "expected": "bfb0cc80af3120a4504dbac8b8d62bcf592de5bbc61b83f64988e0caea892a26"
+  },
+  "guestVerified": true,
+  "extract": {
+    "project": "bbc77cb2-d23d-440f-8a08-db1a455495d9",
+    "chapter": "f80f2399-d268-4344-8d8a-9296cf6c3710",
+    "batch": "batch-2026-12-31T10:43:28Z-1",
+    "job": "4b54287e-1fa6-46c8-8d99-82fc286ca619",
+    "status": null,
+    "attempts": null,
+    "last_error_code": null
+  },
+  "finished": "2026-12-31T10:44:30.223Z"
+}

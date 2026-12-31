@@ -1,0 +1,116 @@
+FFFFFFFFFFFFFFFFF.                                                       [100%]
+================================== FAILURES ===================================
+____________ test_actual_online_latin_corruption_is_not_adoptable _____________
+tests\test_online_prose_latin_integrity.py:33: in test_actual_online_latin_corruption_is_not_adoptable
+    assert corruption_reason(ACTUAL_BAD), "actual previously adoptable corrupt preview must be blocked"
+E   AssertionError: actual previously adoptable corrupt preview must be blocked
+E   assert None
+E    +  where None = <function corruption_reason at 0x00000264D1B4DA80>('闃跨鎶婇晣鍏墍鍚庨櫌閭ｆ墖閽熼潰涓嬬殑閾侀棬鏍撴娊鍑猴紝鎵嶇湅瑙侀挓妤奸噷閫氬線閽熸満鐨勬湪姊凡缁忔溄浜嗕笁闃躲€備粬韪╃┖鍗婃锛屾墜鎵朵綇澧欙紝绋充綇韬瓙鍙堝線涓婅蛋銆傛獝涓嬪仠浜嗕節澶╃殑鏃ч挓灏辨槸浠栨潵鏀剁殑瀹朵粈銆俓n\n浠栧厛鍗搁挓鎽嗐€傞摐閿ょН鐏帮紝钀芥墜鏃舵簿浜嗕竴鎺岀伆鑵汇€傚啀鎶婃満鑺３涓婄殑鍥涢鏂瑰ご铻洪拤鎸?..涓€涓嬶紝涓や笅锛屼笁涓嬨€傞樋绂炬暟鍒板叚锛岃厱鑵规壋浜嗗仠鎽嗛攣姝荤殑鎵ｉ攢銆傞敜鍙堣嚜宸辨姟浜嗕竴涓嬨€傜涓冧笅銆俓n\n閽熼敜璇渿鐨勫彲鑳芥湁锛岀閿ゆ部浠庡皬鍒板ぇ銆佹渶鏃╀竴鑺?drilled massage 涓€涔熻 dummy鍏変簡鍥涘懆鏂规噦鎸囩敳鍑€ donkey lands ho瓢.')
+_ test_valid_mixed_language_prose_is_not_blocked[\u963f\u79be\u5728\u7a97\u8fb9\u9047\u89c1 Alice \u548c Bob\u3002Alice \u8bf4\uff1a\u201cGood morning, my friend.\u201d \u4ed6\u7b11\u7740\u70b9\u5934\u3002] _
+tests\test_online_prose_latin_integrity.py:50: in test_valid_mixed_language_prose_is_not_blocked
+    assert corruption_reason(text, expect_chinese=True) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: corruption_reason() got an unexpected keyword argument 'expect_chinese'
+_ test_valid_mixed_language_prose_is_not_blocked[\u4ed6\u8fd0\u884cgit status\u67e5\u770b\u72b6\u6001\uff0c\u518d\u6267\u884cgit diff\u786e\u8ba4\u6539\u52a8\uff0c\u968f\u540e\u7528python\u811a\u672c\u6574\u7406\u65e5\u5fd7\u3002HTTP request\u5931\u8d25\u65f6\uff0c\u5de5\u7a0b\u5e08\u5728\u7ec8\u7aef\u8bb0\u5f55 error code \u5e76\u91cd\u8bd5\u3002] _
+tests\test_online_prose_latin_integrity.py:50: in test_valid_mixed_language_prose_is_not_blocked
+    assert corruption_reason(text, expect_chinese=True) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: corruption_reason() got an unexpected keyword argument 'expect_chinese'
+_ test_valid_mixed_language_prose_is_not_blocked[\u5979\u5bf9\u6765\u5ba2\u8bf4\uff1a\u201cbonjour mes amis\u3002\u201d\u4f0a\u4e07\u7b54\uff1a\u300e\u041f\u0440\u0438\u0432\u0435\u0442!\u300f\u6765\u5ba2\u53c8\u8bf4\uff1a\u201c\u0645\u0631\u062d\u0628\u0627\u3002\u201d\u963f\u79be\u7b11\u7740\u9012\u7ed9\u4ed6\u8336\u676f\u3002] _
+tests\test_online_prose_latin_integrity.py:50: in test_valid_mixed_language_prose_is_not_blocked
+    assert corruption_reason(text, expect_chinese=True) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: corruption_reason() got an unexpected keyword argument 'expect_chinese'
+_ test_valid_mixed_language_prose_is_not_blocked[\u5979\u8bfb\u51fa\u82f1\u8bed\u5355\u8bcd apple \u82f9\u679c\u3001book \u4e66\u3001river \u6cb3\u6d41\u3001morning \u65e9\u6668\uff1b\u5b69\u5b50\u4eec\u8ba4\u771f\u8ddf\u8bfb\u3002] _
+tests\test_online_prose_latin_integrity.py:50: in test_valid_mixed_language_prose_is_not_blocked
+    assert corruption_reason(text, expect_chinese=True) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: corruption_reason() got an unexpected keyword argument 'expect_chinese'
+_ test_valid_mixed_language_prose_is_not_blocked[\u4ed6\u62ff\u51fa\u540d\u7247\uff0cnguy\u1ec5n\u548c\u674e\u5b89\u90fd\u5728\u540d\u5355\u4e0a\uff0c\u963f\u79be\u628a\u4ed6\u4eec\u7684\u540d\u5b57\u6284\u8fdb\u81ea\u5df1\u7684\u7c3f\u5b50\u3002] _
+tests\test_online_prose_latin_integrity.py:50: in test_valid_mixed_language_prose_is_not_blocked
+    assert corruption_reason(text, expect_chinese=True) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: corruption_reason() got an unexpected keyword argument 'expect_chinese'
+_ test_valid_mixed_language_prose_is_not_blocked[\u5148\u8bfb\u8fd9\u4e00\u6bb5\u82f1\u6587\uff1aShe went back along the quiet road and waited until morning. \u963f\u79be\u7ec8\u4e8e\u8d70\u8fdb\u8001\u949f\u697c\u3002] _
+tests\test_online_prose_latin_integrity.py:50: in test_valid_mixed_language_prose_is_not_blocked
+    assert corruption_reason(text, expect_chinese=True) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: corruption_reason() got an unexpected keyword argument 'expect_chinese'
+_ test_valid_mixed_language_prose_is_not_blocked[\u4ed6\u5728\u6280\u672f\u4f1a\u8bae\u4e0a\u8ba8\u8bba Node.js\u3001OpenAI API\u3001TCP/IP \u548c JSON schema\u3002\u968f\u540e\u6bd4\u5bf9 HTTP request \u4e0e response body\uff0c\u66f4\u65b0 Python \u6587\u6863\u3002] _
+tests\test_online_prose_latin_integrity.py:50: in test_valid_mixed_language_prose_is_not_blocked
+    assert corruption_reason(text, expect_chinese=True) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: corruption_reason() got an unexpected keyword argument 'expect_chinese'
+_ test_valid_mixed_language_prose_is_not_blocked[\u963f\u79be\u7528\u4e00\u4e2a `git status` \u547d\u4ee4\u786e\u8ba4\u72b6\u6001\uff0c\u63a5\u7740\u8bfb `git diff`\uff0c\u8bb0\u5f55 `python -m pytest` \u7684\u7ed3\u679c\u3002\u7a97\u5916\u8d77\u98ce\u4e86\u3002] _
+tests\test_online_prose_latin_integrity.py:50: in test_valid_mixed_language_prose_is_not_blocked
+    assert corruption_reason(text, expect_chinese=True) is None
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: corruption_reason() got an unexpected keyword argument 'expect_chinese'
+_ test_explicit_author_language_not_default_or_multilingual[\u4ee5\u81ea\u7136\u7684\u7b80\u4f53\u4e2d\u6587\u5199\u7ea6250\u5b57\u5b8c\u6574\u77ed\u7ae0\u3002\u53ea\u5199\u963f\u79be\u53d1\u73b0\u84dd\u73bb\u7483\u3001\u65e7\u949f\u591a\u54cd\u4e00\u58f0\u3001\u51b3\u5b9a\u5929\u4eae\u5bfb\u95ee\u4e09\u4e2a\u52a8\u4f5c\uff0c\u73b0\u5b9e\u4e3b\u4e49\uff0c\u53e5\u5b50\u7b80\u77ed\uff0c\u7ed3\u5c3e\u81ea\u7136\u6536\u675f\u3002\u53ea\u8f93\u51fa\u6b63\u6587\u3002-True] _
+tests\test_online_prose_latin_integrity.py:62: in test_explicit_author_language_not_default_or_multilingual
+    from app.llm.content_integrity import author_requests_chinese
+E   ImportError: cannot import name 'author_requests_chinese' from 'app.llm.content_integrity' (D:\鏁呬簨缂栫粐鏈篲绾夸笂BUG淇_20261231\backend\app\llm\content_integrity.py)
+_ test_explicit_author_language_not_default_or_multilingual[\u53ea\u7528\u4e2d\u6587\u5199\u5b8c\u8fd9\u4e00\u7ae0\uff0c\u4e0d\u8981\u5939\u5165\u65e0\u5173\u5916\u8bed\u3002-True] _
+tests\test_online_prose_latin_integrity.py:62: in test_explicit_author_language_not_default_or_multilingual
+    from app.llm.content_integrity import author_requests_chinese
+E   ImportError: cannot import name 'author_requests_chinese' from 'app.llm.content_integrity' (D:\鏁呬簨缂栫粐鏈篲绾夸笂BUG淇_20261231\backend\app\llm\content_integrity.py)
+_ test_explicit_author_language_not_default_or_multilingual[\u8bf7\u5199\u4e00\u6bb5\u7eaf\u4e2d\u6587\u77ed\u7ae0\u3002-True] _
+tests\test_online_prose_latin_integrity.py:62: in test_explicit_author_language_not_default_or_multilingual
+    from app.llm.content_integrity import author_requests_chinese
+E   ImportError: cannot import name 'author_requests_chinese' from 'app.llm.content_integrity' (D:\鏁呬簨缂栫粐鏈篲绾夸笂BUG淇_20261231\backend\app\llm\content_integrity.py)
+_ test_explicit_author_language_not_default_or_multilingual[\u8bf7\u5199\u73b0\u4ee3\u5c0f\u8bf4\uff0c\u60c5\u8282\u7d27\u51d1\u3002-False] _
+tests\test_online_prose_latin_integrity.py:62: in test_explicit_author_language_not_default_or_multilingual
+    from app.llm.content_integrity import author_requests_chinese
+E   ImportError: cannot import name 'author_requests_chinese' from 'app.llm.content_integrity' (D:\鏁呬簨缂栫粐鏈篲绾夸笂BUG淇_20261231\backend\app\llm\content_integrity.py)
+_ test_explicit_author_language_not_default_or_multilingual[\u7528\u7b80\u4f53\u4e2d\u6587\u53d9\u4e8b\uff0c\u4fdd\u7559\u82f1\u6587\u5bf9\u8bdd\u4e0e\u4eba\u540d\u3002-False] _
+tests\test_online_prose_latin_integrity.py:62: in test_explicit_author_language_not_default_or_multilingual
+    from app.llm.content_integrity import author_requests_chinese
+E   ImportError: cannot import name 'author_requests_chinese' from 'app.llm.content_integrity' (D:\鏁呬簨缂栫粐鏈篲绾夸笂BUG淇_20261231\backend\app\llm\content_integrity.py)
+_ test_explicit_author_language_not_default_or_multilingual[\u4e2d\u82f1\u53cc\u8bed\u5199\u4f5c\uff0c\u4e2d\u6587\u6b63\u6587\u4e2d\u5939\u5165\u82f1\u6587\u5bf9\u8bdd\u3002-False] _
+tests\test_online_prose_latin_integrity.py:62: in test_explicit_author_language_not_default_or_multilingual
+    from app.llm.content_integrity import author_requests_chinese
+E   ImportError: cannot import name 'author_requests_chinese' from 'app.llm.content_integrity' (D:\鏁呬簨缂栫粐鏈篲绾夸笂BUG淇_20261231\backend\app\llm\content_integrity.py)
+_____ test_stream_actual_bad_prose_recovers_bounded_without_concatenation _____
+tests\test_online_prose_latin_integrity.py:80: in test_stream_actual_bad_prose_recovers_bounded_without_concatenation
+    assert len(calls)==2
+E   AssertionError: assert 1 == 2
+E    +  where 1 = len([{'system': '浣犳槸涓枃灏忚鍐欎綔鍔╂墜锛岃礋璐ｈ捣鑽夊崟涓晠浜嬭妭鐐圭殑姝ｆ枃銆傘€愯緭鍑恒€戝彧杈撳嚭姝ｆ枃鏈韩锛屼笉瑕佹爣棰樸€佽В閲娿€丮arkdown 浠ｇ爜鍧楁垨 JSON銆?, 'user': '銆愭湰娆″啓浣滄柟鍚戙€慭n浠ヨ嚜鐒剁殑绠€浣撲腑鏂囧啓绾?50瀛楀畬鏁寸煭绔犮€?.., 'max_tokens': 8000, 'on_delta': <function LLMService.generate_text_stream.<locals>.emit at 0x00000264D2C632E0>, ...}])
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-30T21:43:31Z","event":"request","request_id":"177c039d54be4ce2","method":"POST","path":"/api/v1/nodes/b9393a5b-dbb8-4e7c-b624-c35b026d5160/content:generate:stream","status":200,"duration_ms":246,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-30T21:43:31Z","event":"request","request_id":"177c039d54be4ce2","method":"POST","path":"/api/v1/nodes/b9393a5b-dbb8-4e7c-b624-c35b026d5160/content:generate:stream","status":200,"duration_ms":246,"project_id":null,"user":null}
+__ test_integrity_pre_adoption_audit_and_gate_veto_actual_bad_without_model ___
+tests\test_online_prose_latin_integrity.py:103: in test_integrity_pre_adoption_audit_and_gate_veto_actual_bad_without_model
+    assert r.status_code==502,r.text
+E   AssertionError: {"error":{"code":"METHOD_NOT_ALLOWED","message":"Method Not Allowed","retryable":false}}
+E   assert 405 == 502
+E    +  where 405 = <Response [405 Method Not Allowed]>.status_code
+---------------------------- Captured stderr call -----------------------------
+{"ts":"2026-12-30T21:43:31Z","event":"request","request_id":"ee2720fa29fb4cc6","method":"POST","path":"/api/v1/nodes/fc27dbd0-aeef-4079-a825-c5465b74f6bd/content:integrity","status":405,"duration_ms":105,"project_id":null,"user":null}
+------------------------------ Captured log call ------------------------------
+INFO     app.access:observability.py:172 {"ts":"2026-12-30T21:43:31Z","event":"request","request_id":"ee2720fa29fb4cc6","method":"POST","path":"/api/v1/nodes/fc27dbd0-aeef-4079-a825-c5465b74f6bd/content:integrity","status":405,"duration_ms":105,"project_id":null,"user":null}
+============================== warnings summary ===============================
+..\..\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\鏁呬簨缂栫粐鏈篭backend\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_online_prose_latin_integrity.py::test_actual_online_latin_corruption_is_not_adoptable
+FAILED tests/test_online_prose_latin_integrity.py::test_valid_mixed_language_prose_is_not_blocked[\u963f\u79be\u5728\u7a97\u8fb9\u9047\u89c1 Alice \u548c Bob\u3002Alice \u8bf4\uff1a\u201cGood morning, my friend.\u201d \u4ed6\u7b11\u7740\u70b9\u5934\u3002]
+FAILED tests/test_online_prose_latin_integrity.py::test_valid_mixed_language_prose_is_not_blocked[\u4ed6\u8fd0\u884cgit status\u67e5\u770b\u72b6\u6001\uff0c\u518d\u6267\u884cgit diff\u786e\u8ba4\u6539\u52a8\uff0c\u968f\u540e\u7528python\u811a\u672c\u6574\u7406\u65e5\u5fd7\u3002HTTP request\u5931\u8d25\u65f6\uff0c\u5de5\u7a0b\u5e08\u5728\u7ec8\u7aef\u8bb0\u5f55 error code \u5e76\u91cd\u8bd5\u3002]
+FAILED tests/test_online_prose_latin_integrity.py::test_valid_mixed_language_prose_is_not_blocked[\u5979\u5bf9\u6765\u5ba2\u8bf4\uff1a\u201cbonjour mes amis\u3002\u201d\u4f0a\u4e07\u7b54\uff1a\u300e\u041f\u0440\u0438\u0432\u0435\u0442!\u300f\u6765\u5ba2\u53c8\u8bf4\uff1a\u201c\u0645\u0631\u062d\u0628\u0627\u3002\u201d\u963f\u79be\u7b11\u7740\u9012\u7ed9\u4ed6\u8336\u676f\u3002]
+FAILED tests/test_online_prose_latin_integrity.py::test_valid_mixed_language_prose_is_not_blocked[\u5979\u8bfb\u51fa\u82f1\u8bed\u5355\u8bcd apple \u82f9\u679c\u3001book \u4e66\u3001river \u6cb3\u6d41\u3001morning \u65e9\u6668\uff1b\u5b69\u5b50\u4eec\u8ba4\u771f\u8ddf\u8bfb\u3002]
+FAILED tests/test_online_prose_latin_integrity.py::test_valid_mixed_language_prose_is_not_blocked[\u4ed6\u62ff\u51fa\u540d\u7247\uff0cnguy\u1ec5n\u548c\u674e\u5b89\u90fd\u5728\u540d\u5355\u4e0a\uff0c\u963f\u79be\u628a\u4ed6\u4eec\u7684\u540d\u5b57\u6284\u8fdb\u81ea\u5df1\u7684\u7c3f\u5b50\u3002]
+FAILED tests/test_online_prose_latin_integrity.py::test_valid_mixed_language_prose_is_not_blocked[\u5148\u8bfb\u8fd9\u4e00\u6bb5\u82f1\u6587\uff1aShe went back along the quiet road and waited until morning. \u963f\u79be\u7ec8\u4e8e\u8d70\u8fdb\u8001\u949f\u697c\u3002]
+FAILED tests/test_online_prose_latin_integrity.py::test_valid_mixed_language_prose_is_not_blocked[\u4ed6\u5728\u6280\u672f\u4f1a\u8bae\u4e0a\u8ba8\u8bba Node.js\u3001OpenAI API\u3001TCP/IP \u548c JSON schema\u3002\u968f\u540e\u6bd4\u5bf9 HTTP request \u4e0e response body\uff0c\u66f4\u65b0 Python \u6587\u6863\u3002]
+FAILED tests/test_online_prose_latin_integrity.py::test_valid_mixed_language_prose_is_not_blocked[\u963f\u79be\u7528\u4e00\u4e2a `git status` \u547d\u4ee4\u786e\u8ba4\u72b6\u6001\uff0c\u63a5\u7740\u8bfb `git diff`\uff0c\u8bb0\u5f55 `python -m pytest` \u7684\u7ed3\u679c\u3002\u7a97\u5916\u8d77\u98ce\u4e86\u3002]
+FAILED tests/test_online_prose_latin_integrity.py::test_explicit_author_language_not_default_or_multilingual[\u4ee5\u81ea\u7136\u7684\u7b80\u4f53\u4e2d\u6587\u5199\u7ea6250\u5b57\u5b8c\u6574\u77ed\u7ae0\u3002\u53ea\u5199\u963f\u79be\u53d1\u73b0\u84dd\u73bb\u7483\u3001\u65e7\u949f\u591a\u54cd\u4e00\u58f0\u3001\u51b3\u5b9a\u5929\u4eae\u5bfb\u95ee\u4e09\u4e2a\u52a8\u4f5c\uff0c\u73b0\u5b9e\u4e3b\u4e49\uff0c\u53e5\u5b50\u7b80\u77ed\uff0c\u7ed3\u5c3e\u81ea\u7136\u6536\u675f\u3002\u53ea\u8f93\u51fa\u6b63\u6587\u3002-True]
+FAILED tests/test_online_prose_latin_integrity.py::test_explicit_author_language_not_default_or_multilingual[\u53ea\u7528\u4e2d\u6587\u5199\u5b8c\u8fd9\u4e00\u7ae0\uff0c\u4e0d\u8981\u5939\u5165\u65e0\u5173\u5916\u8bed\u3002-True]
+FAILED tests/test_online_prose_latin_integrity.py::test_explicit_author_language_not_default_or_multilingual[\u8bf7\u5199\u4e00\u6bb5\u7eaf\u4e2d\u6587\u77ed\u7ae0\u3002-True]
+FAILED tests/test_online_prose_latin_integrity.py::test_explicit_author_language_not_default_or_multilingual[\u8bf7\u5199\u73b0\u4ee3\u5c0f\u8bf4\uff0c\u60c5\u8282\u7d27\u51d1\u3002-False]
+FAILED tests/test_online_prose_latin_integrity.py::test_explicit_author_language_not_default_or_multilingual[\u7528\u7b80\u4f53\u4e2d\u6587\u53d9\u4e8b\uff0c\u4fdd\u7559\u82f1\u6587\u5bf9\u8bdd\u4e0e\u4eba\u540d\u3002-False]
+FAILED tests/test_online_prose_latin_integrity.py::test_explicit_author_language_not_default_or_multilingual[\u4e2d\u82f1\u53cc\u8bed\u5199\u4f5c\uff0c\u4e2d\u6587\u6b63\u6587\u4e2d\u5939\u5165\u82f1\u6587\u5bf9\u8bdd\u3002-False]
+FAILED tests/test_online_prose_latin_integrity.py::test_stream_actual_bad_prose_recovers_bounded_without_concatenation
+FAILED tests/test_online_prose_latin_integrity.py::test_integrity_pre_adoption_audit_and_gate_veto_actual_bad_without_model
+17 failed, 1 passed, 1 warning in 1.72s

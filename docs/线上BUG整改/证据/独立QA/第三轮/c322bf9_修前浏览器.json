@@ -1,0 +1,113 @@
+{
+  "root": "C:\\Users\\22284\\AppData\\Local\\Temp\\sw-third-qa-e9fc01fbb7d145eeb7e9619d263440f4\\c322bf9",
+  "asset": "index-CZyQpePk.js",
+  "sha256": "e970f44b429a0b0f14d2cd0146b3ed5512433ef8700ec989c44b807db22df981",
+  "rows": [
+    {
+      "mode": "recover",
+      "ok": false,
+      "streamingObserved": {
+        "visible": true,
+        "cached": true
+      },
+      "observedReset": false,
+      "resetState": null,
+      "oldAtEnd": {
+        "visible": true,
+        "cached": true
+      },
+      "editable": true,
+      "exactFinal": false,
+      "adoptEnabled": true,
+      "formalUnchanged": true,
+      "errorClear": false,
+      "cancelClear": false,
+      "tail": "设定\n分镜\n导出\n正文\n?\n1 章 · 0 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n独立合成钟楼\n0 字\n\n第 1 章 · 0 字\n\n独立合成钟楼\n编辑\nAI 起草本章\n\n本章还没有正文。\n\n写正文\nAI 起草本章\n继续试写本章\n作者工具 · 偏好、文学审稿、生成记录\n开篇预览\n\n确认后保存本章，预览本身不会写库。\n\nAI 新稿（可编辑）\n585 字\nfake-test · 文风卡 #e3b0c44298fc\n一致性检查 · 未发现阻塞冲突\n更多文风与语义检查\n上下文清单\n稍后继续\n丢弃试稿\n调整要求\n重新生成\n采用并保存\n创作 Agent\n\n当前目标：独立合成钟楼\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成钟楼（当前路径）\n本次读取范围\n开始任务"
+    },
+    {
+      "mode": "double",
+      "ok": false,
+      "streamingObserved": {
+        "visible": true,
+        "cached": true
+      },
+      "observedReset": false,
+      "resetState": null,
+      "oldAtEnd": {
+        "visible": true,
+        "cached": true
+      },
+      "editable": true,
+      "exactFinal": false,
+      "adoptEnabled": true,
+      "formalUnchanged": true,
+      "errorClear": false,
+      "cancelClear": false,
+      "tail": "设定\n分镜\n导出\n正文\n?\n1 章 · 0 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n独立合成钟楼\n0 字\n\n第 1 章 · 0 字\n\n独立合成钟楼\n编辑\nAI 起草本章\n\n本章还没有正文。\n\n写正文\nAI 起草本章\n继续试写本章\n作者工具 · 偏好、文学审稿、生成记录\n开篇预览\n\n确认后保存本章，预览本身不会写库。\n\nAI 新稿（可编辑）\n585 字\nfake-test · 文风卡 #e3b0c44298fc\n一致性检查 · 未发现阻塞冲突\n更多文风与语义检查\n上下文清单\n稍后继续\n丢弃试稿\n调整要求\n重新生成\n采用并保存\n创作 Agent\n\n当前目标：独立合成钟楼\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成钟楼（当前路径）\n本次读取范围\n开始任务"
+    },
+    {
+      "mode": "normal",
+      "ok": true,
+      "streamingObserved": {
+        "visible": true,
+        "cached": true
+      },
+      "observedReset": false,
+      "resetState": null,
+      "oldAtEnd": {
+        "visible": false,
+        "cached": false
+      },
+      "editable": true,
+      "exactFinal": true,
+      "adoptEnabled": true,
+      "formalUnchanged": true,
+      "errorClear": false,
+      "cancelClear": false,
+      "tail": "觉设定\n分镜\n导出\n正文\n?\n1 章 · 0 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n独立合成钟楼\n0 字\n\n第 1 章 · 0 字\n\n独立合成钟楼\n编辑\nAI 起草本章\n\n本章还没有正文。\n\n写正文\nAI 起草本章\n继续试写本章\n作者工具 · 偏好、文学审稿、生成记录\n开篇预览\n\n确认后保存本章，预览本身不会写库。\n\nAI 新稿（可编辑）\n37 字\nfake-test · 文风卡 #e3b0c44298fc\n一致性检查 · 未发现阻塞冲突\n更多文风与语义检查\n上下文清单\n稍后继续\n丢弃试稿\n调整要求\n重新生成\n采用并保存\n创作 Agent\n\n当前目标：独立合成钟楼\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成钟楼（当前路径）\n本次读取范围\n开始任务"
+    },
+    {
+      "mode": "cancel",
+      "ok": true,
+      "streamingObserved": {
+        "visible": true,
+        "cached": true
+      },
+      "observedReset": false,
+      "resetState": null,
+      "oldAtEnd": {
+        "visible": false,
+        "cached": false
+      },
+      "editable": false,
+      "exactFinal": false,
+      "adoptEnabled": false,
+      "formalUnchanged": true,
+      "errorClear": false,
+      "cancelClear": true,
+      "tail": "楼\n0 字\n\n第 1 章 · 0 字\n\n独立合成钟楼\n编辑\nAI 起草本章\n\n本章还没有正文。\n\n写正文\nAI 起草本章\n继续试写本章\n作者工具 · 偏好、文学审稿、生成记录\n起草方向\n\n独立合成钟楼 · 先选写作方向；结果只作预览，不会自动写回节点。\n\n已保留未完成试稿（不是完整结果，不会自动调用模型或保存）\n\n可先复制片段。模型不支持从断开位置续传；明确重新生成会从头请求，不会把旧片段伪装成完整稿。\n\n丢弃未完成片段\n重新生成完整试稿\nAI 建议\n帮我想重写策略\n自己写方向（可选）\n\n生成已停止，未完成片段未写入正式正文。\n\n直接起草\n取消\n创作 Agent\n\n当前目标：独立合成钟楼\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成钟楼（当前路径）\n本次读取范围\n开始任务"
+    },
+    {
+      "mode": "bounds",
+      "ok": false,
+      "calls": [
+        [
+          "recover",
+          1
+        ],
+        [
+          "double",
+          1
+        ],
+        [
+          "normal",
+          1
+        ],
+        [
+          "cancel",
+          1
+        ]
+      ]
+    }
+  ]
+}

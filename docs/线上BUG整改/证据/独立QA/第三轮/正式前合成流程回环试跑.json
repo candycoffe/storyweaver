@@ -1,0 +1,165 @@
+{
+  "started": "2026-12-31T10:40:29.703Z",
+  "rows": [
+    {
+      "id": "SW-03",
+      "name": "双标签编辑不同设置字段不会静默覆盖先保存值",
+      "ok": true,
+      "actual": {
+        "aStatus": 200,
+        "bStatus": 409,
+        "title": "DOT-QA-三版-双标签设置",
+        "idea": "独立验收的虚构短篇，不含真人作品。"
+      }
+    },
+    {
+      "id": "SW-06",
+      "name": "视觉卡尚未保存时切换页面，作者编辑能保留或明确拦截",
+      "ok": true,
+      "actual": {
+        "dialog": true,
+        "recovered": true
+      }
+    },
+    {
+      "id": "SW-08",
+      "name": "实编辑中文+换行+emoji，阅读/草稿字数口径",
+      "ok": true,
+      "actual": {
+        "reading": "3",
+        "draft": "3",
+        "explicit": false
+      }
+    },
+    {
+      "id": "SW-09",
+      "name": "正常选择的节拍写入并读回",
+      "ok": true,
+      "actual": {
+        "beat": "establish",
+        "scope": "real accepted enum; invalid enum tested offline"
+      }
+    },
+    {
+      "id": "SW-14",
+      "name": "两个真实合成兄弟分支来回切换，导出预览/正式MD只含对应镜头",
+      "ok": true,
+      "actual": {
+        "outputs": [
+          {
+            "md": 200,
+            "preview": 200,
+            "mdOwn": true,
+            "mdNotSibling": true,
+            "previewOwn": true,
+            "previewNotSibling": true,
+            "ids": [
+              "fae90d93-bb2b-4396-a454-3a5d68e55410",
+              "cc1582dc-e778-42ac-a658-82e4e99e0767"
+            ],
+            "leaf": "353cc05b-2402-4483-b6d7-ccb0bd66c229"
+          },
+          {
+            "md": 200,
+            "preview": 200,
+            "mdOwn": true,
+            "mdNotSibling": true,
+            "previewOwn": true,
+            "previewNotSibling": true,
+            "ids": [
+              "fae90d93-bb2b-4396-a454-3a5d68e55410",
+              "4d19b3e2-0552-4e3a-a8fa-46fdaea8786a"
+            ],
+            "leaf": "c4f53aca-331a-42a2-a9e6-7c0a17ad6ce0"
+          }
+        ]
+      }
+    },
+    {
+      "id": "SW-07",
+      "name": "修改画面后正式导出不再混用旧提示",
+      "ok": true,
+      "actual": {
+        "stale": true,
+        "officialDownloadStatus": 422,
+        "oldNewMixed": false,
+        "blocked": true,
+        "exportErrors": null
+      }
+    },
+    {
+      "id": "SW-13",
+      "name": "删除自己的合成大纲绑定后即时刷新未归属",
+      "ok": true,
+      "actual": {
+        "line": "当前路径上还没有归属的节点：唯一解绑章、根章",
+        "actualBinding": null
+      }
+    },
+    {
+      "id": "SW-04",
+      "name": "人工建账后事实可读回（不是自动抽取旧词/无证据的负例）",
+      "ok": true,
+      "actual": {
+        "confirmedOwnFacts": [
+          [
+            "桑榆",
+            "location",
+            "白塔"
+          ],
+          [
+            "许舟",
+            "owns",
+            "绿灯"
+          ],
+          [
+            "许舟",
+            "owns",
+            "旧册"
+          ],
+          [
+            "白塔",
+            "rule",
+            "三点二十报时"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "SW-05",
+      "name": "一次实时审核，显式设定矛盾分别定位且不将审核结果当正式文本",
+      "ok": false,
+      "actual": {
+        "status": 200,
+        "conflicts": [
+          {
+            "rule": "history.absolute_denial"
+          },
+          {
+            "rule": "history.absolute_denial"
+          },
+          {
+            "rule": "history.absolute_denial"
+          }
+        ],
+        "quality": {
+          "semantic": "pass",
+          "review_complete": true,
+          "windows_verified": false
+        }
+      }
+    }
+  ],
+  "owned": [
+    "99f1421d-305e-423a-b589-7a60c79c5ce8",
+    "b6492847-2602-4428-99bc-10a24f46b685",
+    "b4a2bf7c-dbc3-4134-b86a-5864aeccdb90"
+  ],
+  "release": {
+    "asset": "/loom/assets/index-D4B6fygX.js",
+    "actual": "bfb0cc80af3120a4504dbac8b8d62bcf592de5bbc61b83f64988e0caea892a26",
+    "expected": "bfb0cc80af3120a4504dbac8b8d62bcf592de5bbc61b83f64988e0caea892a26"
+  },
+  "mode": "LOOPBACK_FAKE_DRYRUN",
+  "finished": "2026-12-31T10:40:37.530Z"
+}

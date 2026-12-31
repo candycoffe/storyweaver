@@ -1,0 +1,57 @@
+{
+  "bundles": [
+    {
+      "asset": "index-CZyQpePk.js",
+      "sha256": "e970f44b429a0b0f14d2cd0146b3ed5512433ef8700ec989c44b807db22df981"
+    },
+    {
+      "asset": "index-D4B6fygX.js",
+      "sha256": "bfb0cc80af3120a4504dbac8b8d62bcf592de5bbc61b83f64988e0caea892a26"
+    }
+  ],
+  "rows": [
+    {
+      "case": "double old seed in ordinary UI",
+      "ok": true,
+      "seeded": true,
+      "hasEdit": false
+    },
+    {
+      "case": "recover old seed in ordinary UI",
+      "ok": true,
+      "seeded": true,
+      "hasEdit": true
+    },
+    {
+      "case": "unedited legacy bad snapshot withdrawn with no visible or cached bad text and cannot adopt",
+      "ok": true,
+      "v": null,
+      "hasBad": false,
+      "allow": false,
+      "formalBefore": "",
+      "gates": [
+        502
+      ]
+    },
+    {
+      "case": "author edit retained through second close/reopen; stale bad source discarded; explicit recheck required",
+      "ok": true,
+      "v": "作者修订：蓝玻璃碰响木盒，阿禾等到天亮才去敲门。",
+      "after": "作者修订：蓝玻璃碰响木盒，阿禾等到天亮才去敲门。",
+      "hasBad": false,
+      "hasEdit": true,
+      "allow": false,
+      "allowAfter": false,
+      "formalBefore": "",
+      "gates": [
+        502,
+        204
+      ]
+    },
+    {
+      "case": "restoring caches generated no new prose",
+      "ok": true,
+      "generationCalls": 0
+    }
+  ]
+}

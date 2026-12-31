@@ -1,0 +1,39 @@
+{
+  "pass": true,
+  "originalEvidenceFile": "第四版真实线上_每天固定时刻.json",
+  "originalSHA256": "37e3e38636be9b06dc59cd2d4073f4eb2fb4f075de187a90f6e39151334b07a6",
+  "originalExtraAssertion": "public_conflict.source_id == created_project.id",
+  "whyOriginalHadFail": "The independent test mistakenly imposed an internal source_id property of the service-domain object on the public ConflictRead, which omits this property. Raw JSON is preserved. The actual source citation and exact offending excerpt must both equal the known author-provided rule and sentence in this guest-owned project, plus HTTP=200 and formal text unchanged.",
+  "publicConflictFields": [
+    "end",
+    "entity",
+    "excerpt",
+    "label",
+    "ledger_entry",
+    "rule_id",
+    "severity",
+    "start",
+    "suggestion"
+  ],
+  "actual": {
+    "project": "8cbf92cd-100c-4581-85cb-4a302286ec6e",
+    "rule": "白塔每天固定三点二十报时。",
+    "draft": "白塔只在正午报时，从不在三点二十报时。",
+    "status": 200,
+    "formalUnchanged": true,
+    "result": [
+      {
+        "rule": "world.fixed_rule_denial",
+        "source": "白塔每天固定三点二十报时。",
+        "excerpt": "白塔只在正午报时，从不在三点二十报时。",
+        "suggestion": "核对当前适用的故事事实；如规则已改变，请明确交代。"
+      }
+    ],
+    "semantic": "error",
+    "reviewComplete": false,
+    "notes": [
+      "部分审核意见无法由本稿和本次对照核实。"
+    ]
+  },
+  "scope": "Deterministic clock-rule success only. Semantic review incomplete; not a pass. This check reuses the same response with zero extra generation."
+}

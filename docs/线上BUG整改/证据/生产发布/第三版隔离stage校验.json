@@ -1,0 +1,16 @@
+{
+  "candidate": "05b5d9d155c15250c934e0a54120504ad035d75e",
+  "code": "05b5d9d155c15250c934e0a54120504ad035d75e",
+  "package_sha256": "c27e224d7a2101f7d1bfa76d75acbd38de0134ab5d4195c36d7a26091293ba00",
+  "files_verified": 189,
+  "compatibility": {
+    "counts_match": true,
+    "schema": 11,
+    "integrity": "ok",
+    "provider": "fake",
+    "new_integrity_and_splice_verified": true
+  },
+  "asset": "/loom/assets/index-D4B6fygX.js",
+  "asset_sha256": "bfb0cc80af3120a4504dbac8b8d62bcf592de5bbc61b83f64988e0caea892a26",
+  "backup": "/var/www/_backup/loom-release-v3-uoi3qc21"
+}

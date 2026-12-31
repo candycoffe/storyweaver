@@ -1,0 +1,224 @@
+{
+  "started": "2026-12-31T10:41:36.390Z",
+  "rows": [
+    {
+      "id": "SW-12",
+      "name": "真实 Agent 按作者目标生成单一逐字提案，人工批准后正式保存",
+      "ok": true,
+      "actual": {
+        "status": "completed",
+        "proposalCount": 1,
+        "action": "replace_content",
+        "tools": [
+          "get_project_snapshot",
+          "read_source",
+          "generate_content_draft",
+          "generate_content_draft",
+          "check_content_draft",
+          "create_content_proposal"
+        ],
+        "sourceSameBefore": true,
+        "outsideFirstSentenceEqual": true,
+        "exact": true,
+        "firstLine": "阿禾将蓝玻璃藏进木盒。",
+        "expectedSHA": "a9630dd415b5936f4f68c1833a1cfa7c76032e83f27ecdad77a351c2ff0f778d",
+        "actualSHA": "a9630dd415b5936f4f68c1833a1cfa7c76032e83f27ecdad77a351c2ff0f778d",
+        "applyStatus": 200,
+        "readbackMatches": true,
+        "error": null
+      }
+    },
+    {
+      "id": "SW-02",
+      "name": "正常、由作者确认的正文提案保存后重新读取（正向路径）",
+      "ok": true,
+      "actual": {
+        "via": "agent proposal approval; not ledger rejection recovery",
+        "saved": true
+      }
+    },
+    {
+      "id": "SW-03",
+      "name": "双标签编辑不同设置字段不会静默覆盖先保存值",
+      "ok": true,
+      "actual": {
+        "aStatus": 200,
+        "bStatus": 409,
+        "title": "DOT-QA-三版-双标签设置",
+        "idea": "独立验收的虚构短篇，不含真人作品。"
+      }
+    },
+    {
+      "id": "SW-06",
+      "name": "视觉卡尚未保存时切换页面，作者编辑能保留或明确拦截",
+      "ok": true,
+      "actual": {
+        "dialog": true,
+        "recovered": true
+      }
+    },
+    {
+      "id": "SW-08",
+      "name": "实编辑中文+换行+emoji，阅读/草稿字数口径",
+      "ok": true,
+      "actual": {
+        "reading": "3",
+        "draft": "3",
+        "explicit": false
+      }
+    },
+    {
+      "id": "SW-09",
+      "name": "正常选择的节拍写入并读回",
+      "ok": true,
+      "actual": {
+        "beat": "establish",
+        "scope": "real accepted enum; invalid enum tested offline"
+      }
+    },
+    {
+      "id": "SW-14",
+      "name": "两个真实合成兄弟分支来回切换，导出预览/正式MD只含对应镜头",
+      "ok": true,
+      "actual": {
+        "outputs": [
+          {
+            "md": 200,
+            "preview": 200,
+            "mdOwn": true,
+            "mdNotSibling": true,
+            "previewOwn": true,
+            "previewNotSibling": true,
+            "ids": [
+              "f0a308c0-92fc-4225-93f2-c5f48d476f6f",
+              "d5fe22c6-0b2f-4b3f-b9de-27ecee8a8b1c"
+            ],
+            "leaf": "526149f4-2c61-454f-ae1a-aba6ecec3799"
+          },
+          {
+            "md": 200,
+            "preview": 200,
+            "mdOwn": true,
+            "mdNotSibling": true,
+            "previewOwn": true,
+            "previewNotSibling": true,
+            "ids": [
+              "f0a308c0-92fc-4225-93f2-c5f48d476f6f",
+              "24c93db7-0970-428e-ba9f-e2769aff4a94"
+            ],
+            "leaf": "c61db7dd-2998-42e6-8a42-27d6a29abd59"
+          }
+        ]
+      }
+    },
+    {
+      "id": "SW-07",
+      "name": "修改画面后正式导出不再混用旧提示",
+      "ok": true,
+      "actual": {
+        "stale": true,
+        "officialDownloadStatus": 422,
+        "oldNewMixed": false,
+        "blocked": true,
+        "exportErrors": null
+      }
+    },
+    {
+      "id": "SW-13",
+      "name": "删除自己的合成大纲绑定后即时刷新未归属",
+      "ok": true,
+      "actual": {
+        "line": "当前路径上还没有归属的节点：唯一解绑章、根章",
+        "actualBinding": null
+      }
+    },
+    {
+      "id": "SW-04",
+      "name": "人工建账后事实可读回（不是自动抽取旧词/无证据的负例）",
+      "ok": true,
+      "actual": {
+        "confirmedOwnFacts": [
+          [
+            "霁禾",
+            "location",
+            "青屿港白塔内"
+          ],
+          [
+            "卫澜",
+            "location",
+            "白塔内"
+          ],
+          [
+            "绿灯",
+            "holder",
+            "卫澜"
+          ],
+          [
+            "潮汐旧册",
+            "holder",
+            "卫澜"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "SW-05",
+      "name": "一次实时审核，显式设定矛盾分别定位且不将审核结果当正式文本",
+      "ok": true,
+      "actual": {
+        "status": 200,
+        "conflicts": [
+          {
+            "rule": "history.absolute_denial",
+            "excerpt": "霁禾一生从未去过青屿港，更未见过白塔。",
+            "source": "霁禾｜location：青屿港白塔内",
+            "suggestion": "前文已有关于「青屿港」的明确记录；若有意改写历史，先核对并说明改设定。"
+          },
+          {
+            "rule": "history.absolute_denial",
+            "excerpt": "卫澜一生从未持有绿灯，也从未持有潮汐旧册。",
+            "source": "绿灯｜holder：卫澜",
+            "suggestion": "前文已有关于「绿灯」的明确记录；若有意改写历史，先核对并说明改设定。"
+          },
+          {
+            "rule": "history.absolute_denial",
+            "excerpt": "卫澜一生从未持有绿灯，也从未持有潮汐旧册。",
+            "source": "潮汐旧册｜holder：卫澜",
+            "suggestion": "前文已有关于「潮汐旧册」的明确记录；若有意改写历史，先核对并说明改设定。"
+          },
+          {
+            "rule": "world.fixed_rule_denial",
+            "excerpt": "青屿港的白塔只在正午报时，从不在凌晨三点二十报时。",
+            "source": "青屿港白塔只在凌晨三点二十报时，其他时间不能报时。",
+            "suggestion": "核对当前适用的故事事实；如规则已改变，请明确交代。"
+          }
+        ],
+        "quality": {
+          "semantic": "error",
+          "review_complete": false,
+          "windows_verified": true
+        }
+      }
+    }
+  ],
+  "owned": [
+    "07b63b63-304c-4d2f-9512-79a0518c1bca",
+    "43d645e7-b04b-4993-9535-cce7f44a2a42",
+    "a1c674db-edcf-4684-9973-6d81713081dd"
+  ],
+  "release": {
+    "asset": "/loom/assets/index-D4B6fygX.js",
+    "actual": "bfb0cc80af3120a4504dbac8b8d62bcf592de5bbc61b83f64988e0caea892a26",
+    "expected": "bfb0cc80af3120a4504dbac8b8d62bcf592de5bbc61b83f64988e0caea892a26"
+  },
+  "guestVerified": true,
+  "agent": {
+    "project": "07b63b63-304c-4d2f-9512-79a0518c1bca",
+    "node": "9bbc810a-f1be-48a9-a541-91c7778bb9d5",
+    "conversation": "89e0f939-b3b4-418e-8dc6-c3b903751e21",
+    "run": "670b96d0-6ea6-48c1-946b-a78e72d01777",
+    "proposal": "f4c20a9a-dc44-4771-9fdb-77580a40e283",
+    "status": "completed"
+  },
+  "finished": "2026-12-31T10:42:00.820Z"
+}

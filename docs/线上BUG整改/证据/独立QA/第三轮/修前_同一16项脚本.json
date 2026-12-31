@@ -1,0 +1,404 @@
+{
+  "root": "C:\\Users\\22284\\AppData\\Local\\Temp\\sw-third-qa-e9fc01fbb7d145eeb7e9619d263440f4\\c322bf9",
+  "expectedDatabase": "isolated-fake-sqlite",
+  "fixtureSHA": "bfd2d69868af9061de59b85be45675912c89c28bed2236a94ee75968c489ca33",
+  "fixtureLength": 602,
+  "replacementCharacters": 0,
+  "results": [
+    {
+      "id": "P0",
+      "name": "实际坏稿→干净恢复",
+      "ok": false,
+      "actual": {
+        "http": 200,
+        "events": [
+          "meta",
+          "done"
+        ],
+        "calls": [
+          1.2
+        ],
+        "resets": 0,
+        "finalPrefix": "阿禾把镇公所后院那扇钟面下的铁门栓抽出，才看见钟楼里通往钟机的木梯已经朽了三阶。他踩空半步",
+        "terminalError": null,
+        "notCommitted": true
+      }
+    },
+    {
+      "id": "P0",
+      "name": "恢复仍坏需终止",
+      "ok": false,
+      "actual": {
+        "http": 200,
+        "events": [
+          "meta",
+          "done"
+        ],
+        "calls": [
+          1.2
+        ],
+        "resets": 0,
+        "finalPrefix": "阿禾把镇公所后院那扇钟面下的铁门栓抽出，才看见钟楼里通往钟机的木梯已经朽了三阶。他踩空半步",
+        "terminalError": null,
+        "notCommitted": true
+      }
+    },
+    {
+      "id": "P0",
+      "name": "合法双语",
+      "ok": true,
+      "actual": {
+        "http": 200,
+        "events": [
+          "meta",
+          "done"
+        ],
+        "calls": [
+          1.2
+        ],
+        "resets": 0,
+        "finalPrefix": "实验员 Léa 在笔记本上写着“read the gauge slowly”。她按下 US",
+        "terminalError": null,
+        "notCommitted": true
+      }
+    },
+    {
+      "id": "P0",
+      "name": "合法引语",
+      "ok": true,
+      "actual": {
+        "http": 200,
+        "events": [
+          "meta",
+          "done"
+        ],
+        "calls": [
+          1.2
+        ],
+        "resets": 0,
+        "finalPrefix": "对方发来一句：“Take your time. I can wait.” 她把这句回信读给",
+        "terminalError": null,
+        "notCommitted": true
+      }
+    },
+    {
+      "id": "P0",
+      "name": "正常中文无重试",
+      "ok": true,
+      "actual": {
+        "http": 200,
+        "events": [
+          "meta",
+          "done"
+        ],
+        "calls": [
+          1.2
+        ],
+        "resets": 0,
+        "finalPrefix": "阿禾沿着刻痕找到蓝玻璃，小心地把它收进随身的布袋。他刚要离开，旧钟却比往日多响了一声。他在",
+        "terminalError": null,
+        "notCommitted": true
+      }
+    },
+    {
+      "id": "P0",
+      "name": "旧缓存真实坏稿不能审核采用入库、正常外文可用",
+      "ok": false,
+      "actual": {
+        "valid": 405,
+        "invalid": 405,
+        "submit": 200,
+        "unchanged": false
+      }
+    },
+    {
+      "id": "SW12",
+      "name": "首句精确替换与采用",
+      "ok": false,
+      "actual": {
+        "run": "completed",
+        "textCalls": 1,
+        "checks": [
+          [
+            "read_source",
+            null
+          ],
+          [
+            "generate_content_draft",
+            null
+          ],
+          [
+            "check_content_draft",
+            null
+          ],
+          [
+            "create_content_proposal",
+            null
+          ]
+        ],
+        "proposals": 1,
+        "beforeApprovalUnchanged": true,
+        "proposalExact": false,
+        "proposalPrefix": "阿禾把蓝色玻璃收进了盒子。\n\n阿禾走进了另一个小镇，看见这里已经建起很高的楼。他从头讲起了另一段往事。"
+      }
+    },
+    {
+      "id": "SW12",
+      "name": "批准前作者修改，不能覆盖",
+      "ok": false,
+      "actual": {
+        "run": "completed",
+        "textCalls": 1,
+        "checks": [
+          [
+            "read_source",
+            null
+          ],
+          [
+            "generate_content_draft",
+            null
+          ],
+          [
+            "check_content_draft",
+            null
+          ],
+          [
+            "create_content_proposal",
+            null
+          ]
+        ],
+        "proposals": 1,
+        "beforeApprovalUnchanged": true,
+        "proposalExact": false,
+        "proposalPrefix": "阿禾把蓝色玻璃收进了盒子。\n\n阿禾走进了另一个小镇，看见这里已经建起很高的楼。他从头讲起了另一段往事。"
+      }
+    },
+    {
+      "id": "SW12",
+      "name": "多处匹配，未指定位置",
+      "ok": false,
+      "actual": {
+        "run": "completed",
+        "textCalls": 1,
+        "checks": [
+          [
+            "read_source",
+            null
+          ],
+          [
+            "generate_content_draft",
+            null
+          ],
+          [
+            "check_content_draft",
+            null
+          ],
+          [
+            "create_content_proposal",
+            null
+          ]
+        ],
+        "proposals": 1,
+        "beforeApprovalUnchanged": true,
+        "proposalExact": false,
+        "proposalPrefix": "阿禾把蓝色玻璃收进了盒子。\n\n阿禾走进了另一个小镇，看见这里已经建起很高的楼。他从头讲起了另一段往事。"
+      }
+    },
+    {
+      "id": "SW12",
+      "name": "原句完全不存在",
+      "ok": false,
+      "actual": {
+        "run": "completed",
+        "textCalls": 1,
+        "checks": [
+          [
+            "read_source",
+            null
+          ],
+          [
+            "generate_content_draft",
+            null
+          ],
+          [
+            "check_content_draft",
+            null
+          ],
+          [
+            "create_content_proposal",
+            null
+          ]
+        ],
+        "proposals": 1,
+        "beforeApprovalUnchanged": true,
+        "proposalExact": false,
+        "proposalPrefix": "阿禾把蓝色玻璃收进了盒子。\n\n阿禾走进了另一个小镇，看见这里已经建起很高的楼。他从头讲起了另一段往事。"
+      }
+    },
+    {
+      "id": "SW12",
+      "name": "自由创作不被定点规则封死",
+      "ok": true,
+      "actual": {
+        "run": "completed",
+        "textCalls": 1,
+        "checks": [
+          [
+            "read_source",
+            null
+          ],
+          [
+            "generate_content_draft",
+            null
+          ],
+          [
+            "check_content_draft",
+            null
+          ],
+          [
+            "create_content_proposal",
+            null
+          ]
+        ],
+        "proposals": 1,
+        "beforeApprovalUnchanged": true,
+        "proposalExact": true,
+        "proposalPrefix": "阿禾把蓝色玻璃收进了盒子。\n\n阿禾走进了另一个小镇，看见这里已经建起很高的楼。他从头讲起了另一段往事。"
+      }
+    },
+    {
+      "id": "SW12",
+      "name": "有约束但没有明确新句，须澄清",
+      "ok": false,
+      "actual": {
+        "run": "completed",
+        "textCalls": 1,
+        "checks": [
+          [
+            "read_source",
+            null
+          ],
+          [
+            "generate_content_draft",
+            null
+          ],
+          [
+            "check_content_draft",
+            null
+          ],
+          [
+            "create_content_proposal",
+            null
+          ]
+        ],
+        "proposals": 1,
+        "beforeApprovalUnchanged": true,
+        "proposalExact": false,
+        "proposalPrefix": "阿禾把蓝色玻璃收进了盒子。\n\n阿禾走进了另一个小镇，看见这里已经建起很高的楼。他从头讲起了另一段往事。"
+      }
+    },
+    {
+      "id": "SW12",
+      "name": "作者常用其余一个字都别动",
+      "ok": false,
+      "actual": {
+        "run": "completed",
+        "textCalls": 1,
+        "checks": [
+          [
+            "read_source",
+            null
+          ],
+          [
+            "generate_content_draft",
+            null
+          ],
+          [
+            "check_content_draft",
+            null
+          ],
+          [
+            "create_content_proposal",
+            null
+          ]
+        ],
+        "proposals": 1,
+        "beforeApprovalUnchanged": true,
+        "proposalExact": false,
+        "proposalPrefix": "阿禾把蓝色玻璃收进了盒子。\n\n阿禾走进了另一个小镇，看见这里已经建起很高的楼。他从头讲起了另一段往事。"
+      }
+    },
+    {
+      "id": "SW12",
+      "name": "第一句不是指定原句，拒绝改动后一段",
+      "ok": false,
+      "actual": {
+        "run": "completed",
+        "textCalls": 1,
+        "checks": [
+          [
+            "read_source",
+            null
+          ],
+          [
+            "generate_content_draft",
+            null
+          ],
+          [
+            "check_content_draft",
+            null
+          ],
+          [
+            "create_content_proposal",
+            null
+          ]
+        ],
+        "proposals": 1,
+        "beforeApprovalUnchanged": true,
+        "proposalExact": false,
+        "proposalPrefix": "阿禾把蓝色玻璃收进了盒子。\n\n阿禾走进了另一个小镇，看见这里已经建起很高的楼。他从头讲起了另一段往事。"
+      }
+    },
+    {
+      "id": "SW12",
+      "name": "依法逐字引用不存在的原文，不产生新稿",
+      "ok": true,
+      "actual": {
+        "run": "completed",
+        "textCalls": 0,
+        "checks": [
+          [
+            "read_source",
+            null
+          ],
+          [
+            "generate_content_draft",
+            "CONTEXT_REQUIRED_SOURCE_MISSING"
+          ],
+          [
+            "check_content_draft",
+            "AGENT_DRAFT_NOT_FOUND"
+          ],
+          [
+            "create_content_proposal",
+            "AGENT_DRAFT_NOT_FOUND"
+          ]
+        ],
+        "proposals": 0,
+        "beforeApprovalUnchanged": true,
+        "proposalExact": false,
+        "proposalPrefix": null
+      }
+    },
+    {
+      "id": "SW12",
+      "name": "旧版生成的越界提案被新确认入口拒绝",
+      "ok": false,
+      "actual": {
+        "status": 200,
+        "error": null,
+        "sameText": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+PASS  旁白生成仅预览
+PASS  取消没有覆盖原旁白
+PASS  作者可编辑后一次采用保存
+PASS  撤销恢复原旁白
+PASS  无异常请求和控制台
+
+[narration-adoption] 用时 6s
+
+5/5 通过

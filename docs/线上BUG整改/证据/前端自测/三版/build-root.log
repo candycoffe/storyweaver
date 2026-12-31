@@ -1,0 +1,58 @@
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 2464 modules transformed.
+
+(!) outDir C:\Users\22284\AppData\Local\Temp\sw-third-ui-68a72315\frontend\dist is not inside project root and will not be emptied.
+Use --emptyOutDir to override.
+
+rendering chunks...
+computing gzip size...
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/index.html                                    0.70 kB │ gzip:   0.39 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/tree-page-DLioOiRN.css                15.41 kB │ gzip:   2.56 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/index-CyvT-gKl.css                    73.49 kB │ gzip:  12.33 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/storyline-qIjzxcvl.js                  0.19 kB │ gzip:   0.17 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/word-count-Ci6mcPm6.js                 0.23 kB │ gzip:   0.17 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/lock-sEMP_i3s.js                       0.23 kB │ gzip:   0.21 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/circle-check-CMdRfKi2.js               0.23 kB │ gzip:   0.20 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/upload-7NOu6MfD.js                     0.25 kB │ gzip:   0.21 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/archive-OCuOOsLn.js                    0.28 kB │ gzip:   0.22 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/scissors-ogdxK2v4.js                   0.33 kB │ gzip:   0.23 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/shield-check-DlLRn375.js               0.34 kB │ gzip:   0.26 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/trash-BedO-MzV.js                      0.37 kB │ gzip:   0.24 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/story-bible-DAf0iO-U.js                0.38 kB │ gzip:   0.32 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/grip-vertical-O32nT3rv.js              0.39 kB │ gzip:   0.21 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/unsaved-navigation-CpOo0E63.js         0.55 kB │ gzip:   0.43 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/not-found-page-DcObwN53.js             0.57 kB │ gzip:   0.40 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/help-button-BcXo-DbG.js                0.64 kB │ gzip:   0.42 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/project-status-rthqmGcg.js             0.69 kB │ gzip:   0.47 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/page-header-BSI0MaRl.js                0.71 kB │ gzip:   0.37 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/work-type-p72ePEkI.js                  0.82 kB │ gzip:   0.61 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/writing-resume-BHmJ7Ehw.js             1.25 kB │ gzip:   0.54 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/toast-5Wq0t9MZ.js                      1.72 kB │ gzip:   0.73 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/callout-DS3EIRt0.js                    2.12 kB │ gzip:   0.96 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/ledger-sync-nuR66EGJ.js                2.29 kB │ gzip:   1.01 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/errors-BSLw-saE.js                     2.42 kB │ gzip:   1.26 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/text-diff-view-Wjc7YRCw.js             3.99 kB │ gzip:   1.84 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/generation-brief-dialog-knracENz.js    4.15 kB │ gzip:   1.84 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/preset-chips-CDv_qo4H.js               4.76 kB │ gzip:   1.95 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/login-page-DEJNjJ57.js                 4.82 kB │ gzip:   1.87 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/settings-BtsWZA9H.js                   6.93 kB │ gzip:   1.94 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/storyline-page-CH_A3gkr.js             8.50 kB │ gzip:   2.57 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/search-page-4iWiz9ES.js               12.12 kB │ gzip:   4.44 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/admin-page-TcIScfw3.js                18.91 kB │ gzip:   4.92 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/project-list-page-BfdogVKc.js         21.08 kB │ gzip:   7.45 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/outline-page-B-lzVMbB.js              21.19 kB │ gzip:   7.83 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/export-page-qq2xBhVS.js               23.27 kB │ gzip:   7.53 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/ledger-page-CvZ_G_ks.js               23.34 kB │ gzip:   6.53 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/bible-page-B8jcFvdq.js                30.26 kB │ gzip:   9.24 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/http-DuwWsd9X.js                      34.31 kB │ gzip:  11.24 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/manuscript-page-Cyzq4hHX.js           45.82 kB │ gzip:  15.84 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/setup-page-BAZf6aUs.js                48.82 kB │ gzip:  14.33 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/shots-page-DimRwJnF.js                51.45 kB │ gzip:  15.81 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/use-node-draft-CzBV0sDy.js            74.80 kB │ gzip:  22.52 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/schemas-ChWHpLeJ.js                  122.65 kB │ gzip:  37.17 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/utils-B7NOrQZ5.js                    134.47 kB │ gzip:  43.98 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/tree-page-DX5nYGLI.js                293.05 kB │ gzip:  94.48 kB
+C:/Users/22284/AppData/Local/Temp/sw-third-ui-68a72315/frontend/dist/assets/index-Dvc3e1A_.js                    341.62 kB │ gzip: 106.26 kB
+
+✓ built in 1.61s

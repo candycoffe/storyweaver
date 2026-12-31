@@ -1,0 +1,167 @@
+{
+  "root": "D:\\故事编织机_线上BUG修复_20261231",
+  "asset": "index-D4B6fygX.js",
+  "sha256": "bfb0cc80af3120a4504dbac8b8d62bcf592de5bbc61b83f64988e0caea892a26",
+  "rows": [
+    {
+      "mode": "recover",
+      "ok": true,
+      "streamingObserved": {
+        "visible": true,
+        "cached": true
+      },
+      "observedReset": true,
+      "resetState": {
+        "visible": false,
+        "cached": false
+      },
+      "oldAtEnd": {
+        "visible": false,
+        "cached": false
+      },
+      "editable": true,
+      "exactFinal": true,
+      "adoptEnabled": true,
+      "formalUnchanged": true,
+      "errorClear": false,
+      "cancelClear": false,
+      "tail": "觉设定\n分镜\n导出\n正文\n?\n1 章 · 0 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n独立合成钟楼\n0 字\n\n第 1 章 · 0 字\n\n独立合成钟楼\n编辑\nAI 起草本章\n\n本章还没有正文。\n\n写正文\nAI 起草本章\n继续试写本章\n作者工具 · 偏好、文学审稿、生成记录\n开篇预览\n\n确认后保存本章，预览本身不会写库。\n\nAI 新稿（可编辑）\n37 字\nfake-test · 文风卡 #e3b0c44298fc\n一致性检查 · 未发现阻塞冲突\n更多文风与语义检查\n上下文清单\n稍后继续\n丢弃试稿\n调整要求\n重新生成\n采用并保存\n创作 Agent\n\n当前目标：独立合成钟楼\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成钟楼（当前路径）\n本次读取范围\n开始任务",
+      "semanticIncomplete": false,
+      "falsePass": false,
+      "semanticProviderInterrupted": false
+    },
+    {
+      "mode": "double",
+      "ok": true,
+      "streamingObserved": {
+        "visible": true,
+        "cached": true
+      },
+      "observedReset": true,
+      "resetState": {
+        "visible": false,
+        "cached": false
+      },
+      "oldAtEnd": {
+        "visible": false,
+        "cached": false
+      },
+      "editable": false,
+      "exactFinal": false,
+      "adoptEnabled": false,
+      "formalUnchanged": true,
+      "errorClear": true,
+      "cancelClear": false,
+      "tail": "搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n正文\n?\n1 章 · 0 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n独立合成钟楼\n0 字\n\n第 1 章 · 0 字\n\n独立合成钟楼\n编辑\nAI 起草本章\n\n本章还没有正文。\n\n写正文\nAI 起草本章\n继续试写本章\n作者工具 · 偏好、文学审稿、生成记录\n起草方向\n\n独立合成钟楼 · 先选写作方向；结果只作预览，不会自动写回节点。\n\nAI 建议\n帮我想重写策略\n自己写方向（可选）\n\n模型异常，已尝试一次恢复但仍未得到完整可靠正文；本次结果不可采用，原稿未改变。\n\n直接起草\n取消\n创作 Agent\n\n当前目标：独立合成钟楼\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成钟楼（当前路径）\n本次读取范围\n开始任务",
+      "semanticIncomplete": false,
+      "falsePass": false,
+      "semanticProviderInterrupted": false
+    },
+    {
+      "mode": "normal",
+      "ok": true,
+      "streamingObserved": {
+        "visible": true,
+        "cached": true
+      },
+      "observedReset": false,
+      "resetState": null,
+      "oldAtEnd": {
+        "visible": false,
+        "cached": false
+      },
+      "editable": true,
+      "exactFinal": true,
+      "adoptEnabled": true,
+      "formalUnchanged": true,
+      "errorClear": false,
+      "cancelClear": false,
+      "tail": "觉设定\n分镜\n导出\n正文\n?\n1 章 · 0 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n独立合成钟楼\n0 字\n\n第 1 章 · 0 字\n\n独立合成钟楼\n编辑\nAI 起草本章\n\n本章还没有正文。\n\n写正文\nAI 起草本章\n继续试写本章\n作者工具 · 偏好、文学审稿、生成记录\n开篇预览\n\n确认后保存本章，预览本身不会写库。\n\nAI 新稿（可编辑）\n37 字\nfake-test · 文风卡 #e3b0c44298fc\n一致性检查 · 未发现阻塞冲突\n更多文风与语义检查\n上下文清单\n稍后继续\n丢弃试稿\n调整要求\n重新生成\n采用并保存\n创作 Agent\n\n当前目标：独立合成钟楼\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成钟楼（当前路径）\n本次读取范围\n开始任务",
+      "semanticIncomplete": false,
+      "falsePass": false,
+      "semanticProviderInterrupted": false
+    },
+    {
+      "mode": "cancel",
+      "ok": true,
+      "streamingObserved": {
+        "visible": true,
+        "cached": true
+      },
+      "observedReset": false,
+      "resetState": null,
+      "oldAtEnd": {
+        "visible": false,
+        "cached": false
+      },
+      "editable": false,
+      "exactFinal": false,
+      "adoptEnabled": false,
+      "formalUnchanged": true,
+      "errorClear": false,
+      "cancelClear": true,
+      "tail": "楼\n0 字\n\n第 1 章 · 0 字\n\n独立合成钟楼\n编辑\nAI 起草本章\n\n本章还没有正文。\n\n写正文\nAI 起草本章\n继续试写本章\n作者工具 · 偏好、文学审稿、生成记录\n起草方向\n\n独立合成钟楼 · 先选写作方向；结果只作预览，不会自动写回节点。\n\n已保留未完成试稿（不是完整结果，不会自动调用模型或保存）\n\n可先复制片段。模型不支持从断开位置续传；明确重新生成会从头请求，不会把旧片段伪装成完整稿。\n\n丢弃未完成片段\n重新生成完整试稿\nAI 建议\n帮我想重写策略\n自己写方向（可选）\n\n生成已停止，未完成片段未写入正式正文。\n\n直接起草\n取消\n创作 Agent\n\n当前目标：独立合成钟楼\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成钟楼（当前路径）\n本次读取范围\n开始任务",
+      "semanticIncomplete": false,
+      "falsePass": false,
+      "semanticProviderInterrupted": false
+    },
+    {
+      "mode": "semantic",
+      "ok": true,
+      "streamingObserved": {
+        "visible": true,
+        "cached": true
+      },
+      "observedReset": false,
+      "resetState": null,
+      "oldAtEnd": {
+        "visible": false,
+        "cached": false
+      },
+      "editable": true,
+      "exactFinal": true,
+      "adoptEnabled": true,
+      "formalUnchanged": true,
+      "errorClear": false,
+      "cancelClear": false,
+      "tail": "篇预览\n\n确认后保存本章，预览本身不会写库。\n\nAI 新稿（可编辑）\n37 字\nfake-test · 文风卡 #e3b0c44298fc\n一致性检查 · 未发现阻塞冲突\n更多文风与语义检查\n\n文风规则：未命中已启用的规则，不代表语义审核通过。\n\n语义体检调用未完成；请以已有检查结果为准。\n\n本稿审核范围\n\n本次审核未完成，不代表整篇正文已经通过。\n\n部分历史依据尚未核实。\n\n模型输入窗口未核实。\n\n上下文清单\n语义审核未完成。采用前请人工核对，或重新检查本稿；未完成不等于通过。\n重新核对本稿\n稍后继续\n丢弃试稿\n调整要求\n重新生成\n采用并保存\n创作 Agent\n\n当前目标：独立合成钟楼\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成钟楼（当前路径）\n本次读取范围\n开始任务",
+      "semanticIncomplete": true,
+      "falsePass": false,
+      "semanticProviderInterrupted": true
+    },
+    {
+      "mode": "bounds",
+      "ok": true,
+      "calls": [
+        [
+          "recover",
+          1
+        ],
+        [
+          "recover",
+          2
+        ],
+        [
+          "double",
+          1
+        ],
+        [
+          "double",
+          2
+        ],
+        [
+          "normal",
+          1
+        ],
+        [
+          "cancel",
+          1
+        ],
+        [
+          "semantic",
+          1
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "started": "2026-12-31T10:48:50.461Z",
+  "rows": [
+    {
+      "id": "SW-05",
+      "name": "四版新增：明确“每天固定”但缺少凌晨字样，作者稿字面否定同一时刻，单条规则定位且不写入",
+      "ok": false,
+      "actual": {
+        "project": "8cbf92cd-100c-4581-85cb-4a302286ec6e",
+        "rule": "白塔每天固定三点二十报时。",
+        "draft": "白塔只在正午报时，从不在三点二十报时。",
+        "status": 200,
+        "formalUnchanged": true,
+        "result": [
+          {
+            "rule": "world.fixed_rule_denial",
+            "source": "白塔每天固定三点二十报时。",
+            "excerpt": "白塔只在正午报时，从不在三点二十报时。",
+            "suggestion": "核对当前适用的故事事实；如规则已改变，请明确交代。"
+          }
+        ],
+        "semantic": "error",
+        "reviewComplete": false,
+        "notes": [
+          "部分审核意见无法由本稿和本次对照核实。"
+        ]
+      }
+    }
+  ],
+  "owned": [
+    "8cbf92cd-100c-4581-85cb-4a302286ec6e"
+  ],
+  "release": {
+    "asset": "/loom/assets/index-D4B6fygX.js",
+    "actual": "bfb0cc80af3120a4504dbac8b8d62bcf592de5bbc61b83f64988e0caea892a26",
+    "expected": "bfb0cc80af3120a4504dbac8b8d62bcf592de5bbc61b83f64988e0caea892a26"
+  },
+  "guestVerified": true,
+  "finished": "2026-12-31T10:48:53.600Z"
+}

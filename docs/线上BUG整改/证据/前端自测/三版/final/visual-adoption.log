@@ -1,0 +1,15 @@
+PASS  视觉设定生成只预览
+PASS  取消不修改设定
+PASS  仅所选人物描述发生改变
+PASS  人物卡撤销恢复原有业务字段
+PASS  分镜候选生成无正式镜头写入
+PASS  8章都有有效预览镜头和提示词
+PASS  分镜生成结果刷新恢复，不重复提交 :: {"firstJob":"f9ca43b2-8092-489e-9b3a-f4f63d906f3f","reloadedJob":"f9ca43b2-8092-489e-9b3a-f4f63d906f3f","planPostCount":1}
+PASS  采用后锁定镜头保留、旧未锁镜头被替换
+PASS  分镜导出前检查覆盖8章
+PASS  撤销分镜精确恢复旧镜头及锁定
+PASS  无异常网络或控制台
+
+[visual-adoption] 用时 9s
+
+11/11 通过

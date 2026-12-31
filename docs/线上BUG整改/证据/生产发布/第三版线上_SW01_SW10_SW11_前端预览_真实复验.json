@@ -1,0 +1,87 @@
+{
+  "dateBeijing": "2026-12-31 18:43–18:44",
+  "frontendEntry": "/loom/assets/index-D4B6fygX.js",
+  "browser": "Chrome, live production standard guest UI, no route interception or service changes",
+  "project": {
+    "id": "09a3cd51-0379-4a1b-bed7-0ba79f6f3210",
+    "title": "DOT-QA-三版-前端-1839",
+    "url": "https://cuijincheng.cn/loom/projects/09a3cd51-0379-4a1b-bed7-0ba79f6f3210/tree",
+    "firstNode": "91040b21-1435-4b94-8fc5-6cc344ebba04",
+    "secondNode": "49d9491e-efc9-4d40-8ff5-9a80aac98cb8",
+    "firstContent": "旧钟停了九天。阿禾从钟机壳的齿轮下面找出一片蓝色玻璃。她把玻璃放进木盒，抄下修钟账册的日期，约定第二天回钟楼找老周。",
+    "firstExactMatchAfterRefresh": true,
+    "secondContentBeforePreview": "",
+    "secondContentAfterRefresh": ""
+  },
+  "normal": {
+    "requestedDirection": "请用简体中文写本章，约250字。阿禾带着蓝色玻璃回钟楼，向老周核实多响一下的缘故。保持前章事实与第三人称。仅保留一句有意的外语原文引语：“Good morning, Alice.”，其他部分用自然流畅的简体中文，不夹杂无关外语。语气简洁，不解释写作过程。",
+    "dialog": "AI 起草",
+    "startedAtUTC": "2026-12-31T10:43:29.578Z",
+    "terminalObservedAtUTC": "2026-12-31T10:43:36.325Z",
+    "countedAtUTC": "2026-12-31T10:43:40.387Z",
+    "model": "DeepSeek-Flash",
+    "content": "阿禾到钟楼时，老周正坐在台阶上，手里捏着块软布，慢吞吞擦一把铜钥匙。听到脚步，他没抬头，只说：“门没锁。”\n\n她上楼，把木盒放在钟机壳边，打开，玻璃在窗光里显出一截深蓝。老周拎着铜钥匙跟进来，眯眼看了半晌，说：“六号那天，有人来修过它。”\n\n“账册也记了六号。”阿禾从口袋里掏出抄下的日期。\n\n老周沉默了一小会儿，把铜钥匙挂在钟柱的钉子上，转身翻开墙角一沓皱巴巴的记录纸，逐行往下点，点到第三行停住。“敲钟的次数，没全写清楚。”他指给她看，“这里空了一道，像漏记了一响。”\n\n“所以它多响，是有人改过？”阿禾问。\n\n老周没答，只把那张纸摊平，压在钟机壳上。“你先别动钟，先对记录。”",
+    "uiChars": 281,
+    "unicodeCodePoints": 291,
+    "nonWhitespaceCodePoints": 281,
+    "HanCodePoints": 230,
+    "LatinCodePoints": 0,
+    "completionTokens": 214,
+    "quality": {
+      "semanticVisible": "语义体检：通过",
+      "ledgerConflicts": 0,
+      "styleVisible": "文风规则：未命中已启用的规则，不代表语义审核通过。",
+      "visibleAdoptionButtonEnabled": true
+    },
+    "explicitQuoteIncluded": false,
+    "recoveryStatusObserved": false,
+    "naturallyCorruptOutputObserved": false
+  },
+  "manifest": {
+    "displayTotal": 11,
+    "displayInjected": 8,
+    "displayNotInjected": 3,
+    "approxTokens": 946,
+    "chars": 655,
+    "injected": [
+      "故事事实",
+      "有效事实",
+      "人物关系",
+      "未回收伏笔与转折",
+      "文风合同",
+      "当前节点",
+      "本次意图/方向/禁令",
+      "近期原文与节选"
+    ],
+    "notInjectedEmpty": [
+      "当前路径摘要",
+      "本次可选参考",
+      "相关早期正文证据"
+    ]
+  },
+  "legitimateQuoteAudit": {
+    "kind": "human edit directly in visible preview, actual production recheck",
+    "content": "阿禾到钟楼时，老周正坐在台阶上，手里捏着块软布，慢吞吞擦一把铜钥匙。听到脚步，他没抬头，只说：“Good morning, Alice.”随后补了一句：“门没锁。”\n\n她上楼，把木盒放在钟机壳边，打开，玻璃在窗光里显出一截深蓝。老周拎着铜钥匙跟进来，眯眼看了半晌，说：“六号那天，有人来修过它。”\n\n“账册也记了六号。”阿禾从口袋里掏出抄下的日期。\n\n老周沉默了一小会儿，把铜钥匙挂在钟柱的钉子上，转身翻开墙角一沓皱巴巴的记录纸，逐行往下点，点到第三行停住。“敲钟的次数，没全写清楚。”他指给她看，“这里空了一道，像漏记了一响。”\n\n“所以它多响，是有人改过？”阿禾问。\n\n老周没答，只把那张纸摊平，压在钟机壳上。“你先别动钟，先对记录。”",
+    "exactlyPreserved": true,
+    "uiChars": 308,
+    "semanticVisible": "语义体检：通过",
+    "adoptionButtonEnabledAfterRecheck": true
+  },
+  "corruptAudit": {
+    "kind": "manual replay of locally fixed regression fixture containing real previous failure fragments, not the entire exact historical preview, not an induced model/provider error",
+    "content": "阿禾继续修理那座钟。碎玻璃打碎了它的边缘，老钟停在黄昏里。drilled massage 一也让 dummy光了。他靠在墙上，机芯还响着，凸轮却歪了，钢丝边上是浓重的油污，齿轮互相蹭过。donkey lands hoư。",
+    "visibleError": "正文出现多处碎片化外文与中文异常粘连，疑似生成异常；本次结果不可采用，请重新生成或复制后人工修订。",
+    "manualEditStillEditable": true,
+    "adoptionButtonDisabled": true,
+    "badPreviewNotRestoredAfterCloseRefreshReopen": true,
+    "partialPreviewAbsentOnReopen": true,
+    "bothNodesFormalContentUnchanged": true
+  },
+  "limitations": [
+    "未自然出现异常恢复提示；并不凭此断言低温恢复已线上被触发。",
+    "模型遗漏明确要求的英文引语；人工手改后的正向完整性门禁证明合法外语没有被拦，不等于模型字句遵循满分。",
+    "281 UI字比约250多12.4%；230汉字，原始291字符含换行。不宣称严格字数控制。",
+    "没有自然语义未完成的样本，失败展示和恢复边界由独立隔离真实浏览器与可重复后端夹具支持。",
+    "未点击替换到正文、未写入第二章，旧正式首章未变。没有更改全局配置、密钥、其他作品。"
+  ]
+}

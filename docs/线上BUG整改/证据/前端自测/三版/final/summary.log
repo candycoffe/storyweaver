@@ -1,0 +1,17 @@
+PASS  未生成时显示徽标
+PASS  节点详情里有摘要区
+PASS  生成后显示摘要正文
+PASS  生成后徽标变可用
+PASS  接口里有摘要
+PASS  同正文复用提示
+PASS  故事线显示「摘要」徽标
+PASS  故事线显示摘要正文
+PASS  正文变后显示已过期
+PASS  接口里也是 stale
+PASS  摘要接口仍可读（含 stale）
+PASS  非预期 console 错误为 0
+PASS  失败请求为 0
+
+[summary] 用时 8s
+
+13/13 通过
