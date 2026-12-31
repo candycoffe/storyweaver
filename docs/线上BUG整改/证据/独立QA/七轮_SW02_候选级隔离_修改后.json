@@ -1,0 +1,1095 @@
+{
+  "provider": "fake/scripted, no network",
+  "rows": [
+    {
+      "name": "mixed-gate",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "calls": 1,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 2,
+        "job": [
+          {
+            "id": "baad6d01-3d6e-451c-8e5b-40eadf64c5f5",
+            "status": "partial",
+            "skipped": 9,
+            "result": {
+              "counts": {
+                "facts": {
+                  "created": 1,
+                  "superseded": 0,
+                  "skipped": 5
+                },
+                "relations": {
+                  "created": 1,
+                  "superseded": 0,
+                  "skipped": 2
+                },
+                "events": {
+                  "created": 1,
+                  "updated": 0,
+                  "skipped": 2
+                }
+              },
+              "deferred_count": 0,
+              "no_changes": false,
+              "reason": null,
+              "accepted_empty": false,
+              "skipped": 9,
+              "uncertain_skipped": {
+                "facts": 1,
+                "relations": 1,
+                "events": 1
+              },
+              "invalid_evidence_skipped": {
+                "facts": 4,
+                "relations": 1,
+                "events": 1
+              },
+              "invalid_evidence_reasons": {
+                "not_in_text": 3,
+                "position_mismatch": 1,
+                "ambiguous_quote": 1,
+                "literal_mismatch": 1
+              },
+              "request_fingerprint": "48d337b800ab9522d5dfa32c1a9ce21df13fd5a35fe3f38987676d8be443a59e"
+            },
+            "last_error": null
+          }
+        ],
+        "facts": [
+          {
+            "subject": "陆遥",
+            "value": "河堤",
+            "evidence": "陆遥在河堤。",
+            "source": "confirmed_text"
+          }
+        ],
+        "relations": [
+          {
+            "a": "安琴",
+            "b": "曾英",
+            "surface": "姐妹",
+            "evidence": "安琴与曾英是姐妹。"
+          }
+        ],
+        "events": [
+          {
+            "description": "白石灯塔倒塌",
+            "evidence": "白石灯塔已经倒塌。"
+          }
+        ],
+        "changes": 3,
+        "revision_count": 1
+      },
+      "before": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": {
+        "http": 200,
+        "id": "baad6d01-3d6e-451c-8e5b-40eadf64c5f5",
+        "calls": 1
+      },
+      "policy_replay": 409,
+      "retry": {
+        "http": 200,
+        "state": {
+          "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+          "generation": 2,
+          "job": [
+            {
+              "id": "baad6d01-3d6e-451c-8e5b-40eadf64c5f5",
+              "status": "succeeded",
+              "skipped": 0,
+              "result": {
+                "counts": {
+                  "facts": {
+                    "created": 0,
+                    "superseded": 0,
+                    "skipped": 0
+                  },
+                  "relations": {
+                    "created": 0,
+                    "superseded": 0,
+                    "skipped": 0
+                  },
+                  "events": {
+                    "created": 0,
+                    "updated": 1,
+                    "skipped": 0
+                  }
+                },
+                "deferred_count": 0,
+                "no_changes": false,
+                "reason": null,
+                "accepted_empty": false,
+                "skipped": 0,
+                "uncertain_skipped": {},
+                "invalid_evidence_skipped": {},
+                "invalid_evidence_reasons": {},
+                "request_fingerprint": "48d337b800ab9522d5dfa32c1a9ce21df13fd5a35fe3f38987676d8be443a59e"
+              },
+              "last_error": null
+            }
+          ],
+          "facts": [
+            {
+              "subject": "陆遥",
+              "value": "河堤",
+              "evidence": "陆遥在河堤。",
+              "source": "confirmed_text"
+            }
+          ],
+          "relations": [
+            {
+              "a": "安琴",
+              "b": "曾英",
+              "surface": "姐妹",
+              "evidence": "安琴与曾英是姐妹。"
+            }
+          ],
+          "events": [
+            {
+              "description": "白石灯塔倒塌",
+              "evidence": "白石灯塔已经倒塌。"
+            }
+          ],
+          "changes": 3,
+          "revision_count": 1
+        },
+        "calls": 2
+      }
+    },
+    {
+      "name": "all-invalid-gate",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "calls": 1,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 2,
+        "job": [
+          {
+            "id": "01368767-27fa-48cf-bb1e-08833c1ea887",
+            "status": "partial",
+            "skipped": 6,
+            "result": {
+              "counts": {
+                "facts": {
+                  "created": 0,
+                  "superseded": 0,
+                  "skipped": 4
+                },
+                "relations": {
+                  "created": 0,
+                  "superseded": 0,
+                  "skipped": 1
+                },
+                "events": {
+                  "created": 0,
+                  "updated": 0,
+                  "skipped": 1
+                }
+              },
+              "deferred_count": 0,
+              "no_changes": false,
+              "reason": null,
+              "accepted_empty": false,
+              "skipped": 6,
+              "uncertain_skipped": {},
+              "invalid_evidence_skipped": {
+                "facts": 4,
+                "relations": 1,
+                "events": 1
+              },
+              "invalid_evidence_reasons": {
+                "not_in_text": 3,
+                "position_mismatch": 1,
+                "ambiguous_quote": 1,
+                "literal_mismatch": 1
+              },
+              "request_fingerprint": "fda91446e2f03c2e521263502e74e411a000c4eb5e935c8c8ef7ae740ee8dd2b"
+            },
+            "last_error": null
+          }
+        ],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 1
+      },
+      "before": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": {
+        "http": 200,
+        "id": "01368767-27fa-48cf-bb1e-08833c1ea887",
+        "calls": 1
+      },
+      "policy_replay": 409,
+      "retry": null
+    },
+    {
+      "name": "mixed-explicit",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "calls": 1,
+      "write_fault_count": 0,
+      "response_counts": {
+        "facts": {
+          "created": 1,
+          "superseded": 0,
+          "skipped": 5
+        },
+        "relations": {
+          "created": 1,
+          "superseded": 0,
+          "skipped": 2
+        },
+        "events": {
+          "created": 1,
+          "updated": 0,
+          "skipped": 2
+        }
+      },
+      "first": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [
+          {
+            "subject": "陆遥",
+            "value": "河堤",
+            "evidence": "陆遥在河堤。",
+            "source": "confirmed_text"
+          }
+        ],
+        "relations": [
+          {
+            "a": "安琴",
+            "b": "曾英",
+            "surface": "姐妹",
+            "evidence": "安琴与曾英是姐妹。"
+          }
+        ],
+        "events": [
+          {
+            "description": "白石灯塔倒塌",
+            "evidence": "白石灯塔已经倒塌。"
+          }
+        ],
+        "changes": 3,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "all-invalid-explicit",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "calls": 1,
+      "write_fault_count": 0,
+      "response_counts": {
+        "facts": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 4
+        },
+        "relations": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "events": {
+          "created": 0,
+          "updated": 0,
+          "skipped": 1
+        }
+      },
+      "first": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "mixed-background",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "calls": 1,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 2,
+        "job": [
+          {
+            "id": "5a9781a7-aade-426b-a969-01f57023bd5d",
+            "status": "partial",
+            "skipped": 9,
+            "result": {
+              "counts": {
+                "facts": {
+                  "created": 1,
+                  "superseded": 0,
+                  "skipped": 5
+                },
+                "relations": {
+                  "created": 1,
+                  "superseded": 0,
+                  "skipped": 2
+                },
+                "events": {
+                  "created": 1,
+                  "updated": 0,
+                  "skipped": 2
+                }
+              },
+              "deferred_count": 0,
+              "no_changes": false,
+              "reason": null,
+              "accepted_empty": false,
+              "skipped": 9,
+              "uncertain_skipped": {
+                "facts": 1,
+                "relations": 1,
+                "events": 1
+              },
+              "invalid_evidence_skipped": {
+                "facts": 4,
+                "relations": 1,
+                "events": 1
+              },
+              "invalid_evidence_reasons": {
+                "not_in_text": 3,
+                "position_mismatch": 1,
+                "ambiguous_quote": 1,
+                "literal_mismatch": 1
+              },
+              "request_fingerprint": "7a649a2ff9c7652276f814824b60de1e88323952f318a39848adefeeccc6ad9b"
+            },
+            "last_error": null
+          }
+        ],
+        "facts": [
+          {
+            "subject": "陆遥",
+            "value": "河堤",
+            "evidence": "陆遥在河堤。",
+            "source": "confirmed_text"
+          }
+        ],
+        "relations": [
+          {
+            "a": "安琴",
+            "b": "曾英",
+            "surface": "姐妹",
+            "evidence": "安琴与曾英是姐妹。"
+          }
+        ],
+        "events": [
+          {
+            "description": "白石灯塔倒塌",
+            "evidence": "白石灯塔已经倒塌。"
+          }
+        ],
+        "changes": 3,
+        "revision_count": 1
+      },
+      "before": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": {
+        "http": 200,
+        "id": "5a9781a7-aade-426b-a969-01f57023bd5d",
+        "calls": 1
+      },
+      "policy_replay": 409,
+      "retry": {
+        "http": 200,
+        "state": {
+          "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+          "generation": 2,
+          "job": [
+            {
+              "id": "5a9781a7-aade-426b-a969-01f57023bd5d",
+              "status": "succeeded",
+              "skipped": 0,
+              "result": {
+                "counts": {
+                  "facts": {
+                    "created": 0,
+                    "superseded": 0,
+                    "skipped": 0
+                  },
+                  "relations": {
+                    "created": 0,
+                    "superseded": 0,
+                    "skipped": 0
+                  },
+                  "events": {
+                    "created": 0,
+                    "updated": 1,
+                    "skipped": 0
+                  }
+                },
+                "deferred_count": 0,
+                "no_changes": false,
+                "reason": null,
+                "accepted_empty": false,
+                "skipped": 0,
+                "uncertain_skipped": {},
+                "invalid_evidence_skipped": {},
+                "invalid_evidence_reasons": {},
+                "request_fingerprint": "7a649a2ff9c7652276f814824b60de1e88323952f318a39848adefeeccc6ad9b"
+              },
+              "last_error": null
+            }
+          ],
+          "facts": [
+            {
+              "subject": "陆遥",
+              "value": "河堤",
+              "evidence": "陆遥在河堤。",
+              "source": "confirmed_text"
+            }
+          ],
+          "relations": [
+            {
+              "a": "安琴",
+              "b": "曾英",
+              "surface": "姐妹",
+              "evidence": "安琴与曾英是姐妹。"
+            }
+          ],
+          "events": [
+            {
+              "description": "白石灯塔倒塌",
+              "evidence": "白石灯塔已经倒塌。"
+            }
+          ],
+          "changes": 3,
+          "revision_count": 1
+        },
+        "calls": 2
+      }
+    },
+    {
+      "name": "all-invalid-background",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "calls": 1,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 2,
+        "job": [
+          {
+            "id": "b36496dd-1766-4861-831d-6522b018cff9",
+            "status": "partial",
+            "skipped": 6,
+            "result": {
+              "counts": {
+                "facts": {
+                  "created": 0,
+                  "superseded": 0,
+                  "skipped": 4
+                },
+                "relations": {
+                  "created": 0,
+                  "superseded": 0,
+                  "skipped": 1
+                },
+                "events": {
+                  "created": 0,
+                  "updated": 0,
+                  "skipped": 1
+                }
+              },
+              "deferred_count": 0,
+              "no_changes": false,
+              "reason": null,
+              "accepted_empty": false,
+              "skipped": 6,
+              "uncertain_skipped": {},
+              "invalid_evidence_skipped": {
+                "facts": 4,
+                "relations": 1,
+                "events": 1
+              },
+              "invalid_evidence_reasons": {
+                "not_in_text": 3,
+                "position_mismatch": 1,
+                "ambiguous_quote": 1,
+                "literal_mismatch": 1
+              },
+              "request_fingerprint": "a0b29562d3648b102a9a3a020cb6f5331e6836350129b1f76608bd5c3cbaaa28"
+            },
+            "last_error": null
+          }
+        ],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 1
+      },
+      "before": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "all-valid-gate",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "calls": 1,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 2,
+        "job": [
+          {
+            "id": "deeb53dd-2c18-48ed-a3d5-4e7962137f9b",
+            "status": "succeeded",
+            "skipped": 0,
+            "result": {
+              "counts": {
+                "facts": {
+                  "created": 1,
+                  "superseded": 0,
+                  "skipped": 0
+                },
+                "relations": {
+                  "created": 1,
+                  "superseded": 0,
+                  "skipped": 0
+                },
+                "events": {
+                  "created": 1,
+                  "updated": 0,
+                  "skipped": 0
+                }
+              },
+              "deferred_count": 0,
+              "no_changes": false,
+              "reason": null,
+              "accepted_empty": false,
+              "skipped": 0,
+              "uncertain_skipped": {},
+              "invalid_evidence_skipped": {},
+              "invalid_evidence_reasons": {},
+              "request_fingerprint": "3883f98117bc13dabed13948cb4a519c6c25b4a26df7b4ea403105480ebc66a6"
+            },
+            "last_error": null
+          }
+        ],
+        "facts": [
+          {
+            "subject": "陆遥",
+            "value": "河堤",
+            "evidence": "陆遥在河堤。",
+            "source": "confirmed_text"
+          }
+        ],
+        "relations": [
+          {
+            "a": "安琴",
+            "b": "曾英",
+            "surface": "姐妹",
+            "evidence": "安琴与曾英是姐妹。"
+          }
+        ],
+        "events": [
+          {
+            "description": "白石灯塔倒塌",
+            "evidence": "白石灯塔已经倒塌。"
+          }
+        ],
+        "changes": 3,
+        "revision_count": 1
+      },
+      "before": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "bad-schema-gate",
+      "passed": true,
+      "http": 502,
+      "error": "LEDGER_SYNC_FAILED",
+      "last_code": "LLM_INVALID_SCHEMA",
+      "calls": 3,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "strict-compat-gate",
+      "passed": true,
+      "http": 502,
+      "error": "LEDGER_SYNC_FAILED",
+      "last_code": "LEDGER_EVIDENCE_INVALID",
+      "calls": 1,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "strict-compat-extract",
+      "passed": true,
+      "http": 422,
+      "error": "LEDGER_EVIDENCE_INVALID",
+      "last_code": null,
+      "calls": 1,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "foreign-scope-gate",
+      "passed": true,
+      "http": 422,
+      "error": "LEDGER_INVALID_SCOPE",
+      "last_code": null,
+      "calls": 1,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "mid-transaction-db-gate",
+      "passed": true,
+      "http": 500,
+      "error": null,
+      "last_code": null,
+      "calls": 1,
+      "write_fault_count": 1,
+      "response_counts": null,
+      "first": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "concurrent-gate",
+      "passed": true,
+      "http": 409,
+      "error": "NODE_CONTENT_STALE",
+      "last_code": null,
+      "calls": 1,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "并发新版。",
+        "generation": 2,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "hard-constraint-gate",
+      "passed": true,
+      "http": 409,
+      "error": "CONTENT_CONFLICTS_UNRESOLVED",
+      "last_code": null,
+      "calls": 0,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [
+          {
+            "subject": "老周",
+            "value": "已死亡",
+            "evidence": null,
+            "source": "author"
+          }
+        ],
+        "relations": [],
+        "events": [],
+        "changes": 1,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "风停了。",
+        "generation": 1,
+        "job": [],
+        "facts": [
+          {
+            "subject": "老周",
+            "value": "已死亡",
+            "evidence": null,
+            "source": "author"
+          }
+        ],
+        "relations": [],
+        "events": [],
+        "changes": 1,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "manual-invalid-range",
+      "passed": true,
+      "http": 422,
+      "error": "LEDGER_INVALID_EVIDENCE",
+      "last_code": null,
+      "calls": 0,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "manual-author-no-quote",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "calls": 0,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [
+          {
+            "subject": "作者确认",
+            "value": "见证人",
+            "evidence": null,
+            "source": "author"
+          }
+        ],
+        "relations": [],
+        "events": [],
+        "changes": 1,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "explicit-unsaved-text",
+      "passed": true,
+      "http": 409,
+      "error": "LEDGER_UNSAVED_TEXT",
+      "last_code": null,
+      "calls": 0,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    },
+    {
+      "name": "explicit-forged-source",
+      "passed": true,
+      "http": 422,
+      "error": "LEDGER_SOURCE_INVALID",
+      "last_code": null,
+      "calls": 0,
+      "write_fault_count": 0,
+      "response_counts": null,
+      "first": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "before": {
+        "content": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。木牌印着蓝雀。安琴与曾英是姐妹。白石灯塔已经倒塌。船靠岸了。船靠岸了。",
+        "generation": 1,
+        "job": [],
+        "facts": [],
+        "relations": [],
+        "events": [],
+        "changes": 0,
+        "revision_count": 0
+      },
+      "replay": null,
+      "policy_replay": null,
+      "retry": null
+    }
+  ],
+  "passed": 18,
+  "total": 18
+}
