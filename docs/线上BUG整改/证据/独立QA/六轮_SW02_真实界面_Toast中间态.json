@@ -1,0 +1,84 @@
+{
+  "asset": "index-DAe85NWn.js",
+  "sha256": "ec1212d2e754e68221c4f15271effdb1a18b5587e9b8c8275ca625dfa2512b2a",
+  "rows": [
+    {
+      "mode": "mixed",
+      "route": "quick",
+      "draft": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "initial": "",
+      "statuses": [
+        200
+      ],
+      "formal": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "body": "作品库\n\nSW02 UI synthetic mixed quick\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n正文\n?\n1 章 · 38 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n独立合成章\n38 字\n\n第 1 章 · 38 字\n\n独立合成章\n台账部分同步 · 跳过 3 条\n编辑\nAI 重写本章\n陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。\n接着写\n制作分镜\n作者工具 · 偏好、文学审稿、生成记录\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "falseSyncToast": false,
+      "wrongConfigHint": false,
+      "partialVisible": true,
+      "jobs": [
+        {
+          "status": "partial",
+          "skipped": 3,
+          "uncertain": {
+            "facts": 1,
+            "relations": 1,
+            "events": 1
+          }
+        }
+      ],
+      "ok": true,
+      "ledgerBody": "作品库\n\nSW02 UI synthetic mixed quick\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n叙事台账\n共 1 条\n新增事实\n未同步章节（1）\n独立合成章\n台账部分同步\n尝试 1 次 · 跳过 3 条\n\n正文已保存；3 条否定、转述、计划或推测未写入台账。\n\n重试\n手动补录\n台账分类\n事实 (1)\n关系 (0)\n伏笔 (0)\n全部\n当前有效\n推断\n已覆盖\n含已覆盖\n陆遥 · location\n有效\n\n河堤\n\n事实\n\n选一条查看，或点「新增」。\n\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "explanation": true
+    },
+    {
+      "mode": "mixed",
+      "route": "rewrite",
+      "draft": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "initial": "旧正文。",
+      "statuses": [
+        200
+      ],
+      "formal": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "body": "作品库\n\nSW02 UI synthetic mixed rewrite\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n正文\n?\n1 章 · 38 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n独立合成章\n38 字\n\n第 1 章 · 38 字\n\n独立合成章\n台账部分同步 · 跳过 3 条\n编辑\nAI 重写本章\n陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。\n接着写\n制作分镜\n作者工具 · 偏好、文学审稿、生成记录\n正文与台账已同步\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "falseSyncToast": true,
+      "wrongConfigHint": false,
+      "partialVisible": true,
+      "jobs": [
+        {
+          "status": "partial",
+          "skipped": 3,
+          "uncertain": {
+            "facts": 1,
+            "relations": 1,
+            "events": 1
+          }
+        }
+      ],
+      "ok": false,
+      "ledgerBody": "作品库\n\nSW02 UI synthetic mixed rewrite\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n叙事台账\n共 1 条\n新增事实\n未同步章节（1）\n独立合成章\n台账部分同步\n尝试 1 次 · 跳过 3 条\n\n正文已保存；3 条否定、转述、计划或推测未写入台账。\n\n重试\n手动补录\n台账分类\n事实 (1)\n关系 (0)\n伏笔 (0)\n全部\n当前有效\n推断\n已覆盖\n含已覆盖\n陆遥 · location\n有效\n\n河堤\n\n事实\n\n选一条查看，或点「新增」。\n\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "explanation": true
+    },
+    {
+      "mode": "wrong-evidence",
+      "route": "rewrite",
+      "draft": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "initial": "旧正文。",
+      "statuses": [
+        502
+      ],
+      "formal": "旧正文。",
+      "body": "作品库\n\nSW02 UI synthetic wrong-evidence rewrite\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n正文\n?\n1 章 · 38 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n独立合成章\n38 字\n\n第 1 章 · 38 字\n\n独立合成章\n本地草稿恢复\n恢复草稿\n丢弃草稿\n查看旧版本历史草稿（本机单用户）\n\n旧记录不会自动归属、迁移或删除。恢复只填到编辑器，确认保存前不覆盖正文。\n\n台账同步失败，正文未保存；可重试同步或复制正文。\n\n台账同步失败，正文未保存（已尝试 1 次）：原文不存在该证据\n\nLEDGER_EVIDENCE_INVALID · 请核对原文证据\n\n重试同步\n先保存正文，后台同步台账\n复制正文\n取消\n未保存修改\n取消\n保存并同步台账\n作者工具 · 偏好、文学审稿、生成记录\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "falseSyncToast": false,
+      "wrongConfigHint": false,
+      "partialVisible": false,
+      "correctHint": true,
+      "canBackground": true,
+      "ok": true
+    }
+  ],
+  "calls": [
+    "mixed",
+    "mixed",
+    "wrong-evidence"
+  ]
+}

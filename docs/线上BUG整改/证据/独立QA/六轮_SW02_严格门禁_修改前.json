@@ -1,0 +1,283 @@
+{
+  "provider": "fake/scripted, no network",
+  "rows": [
+    {
+      "name": "mixed-gate",
+      "passed": false,
+      "http": 502,
+      "error": "LEDGER_SYNC_FAILED",
+      "last_code": "LEDGER_EVIDENCE_UNCERTAIN",
+      "body_ok": false,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "all-nonfacts-gate",
+      "passed": false,
+      "http": 502,
+      "error": "LEDGER_SYNC_FAILED",
+      "last_code": "LEDGER_EVIDENCE_UNCERTAIN",
+      "body_ok": false,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "mixed-background",
+      "passed": false,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "body_ok": true,
+      "values": [
+        "河堤"
+      ],
+      "relations": 0,
+      "events": 0,
+      "changes": 1,
+      "revisions": 1,
+      "job_status": [
+        "partial"
+      ],
+      "job_skips": [
+        3
+      ],
+      "counts": {
+        "facts": {
+          "created": 1,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "relations": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "events": {
+          "created": 0,
+          "updated": 0,
+          "skipped": 1
+        }
+      },
+      "job_result_no_changes": false,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": [
+        200,
+        "8ef77733-7de6-4e1b-ad8b-b138130da68c"
+      ]
+    },
+    {
+      "name": "all-nonfacts-background",
+      "passed": false,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 1,
+      "job_status": [
+        "partial"
+      ],
+      "job_skips": [
+        3
+      ],
+      "counts": {
+        "facts": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "relations": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "events": {
+          "created": 0,
+          "updated": 0,
+          "skipped": 1
+        }
+      },
+      "job_result_no_changes": false,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "true-invalid-evidence-gate",
+      "passed": false,
+      "http": 502,
+      "error": "LEDGER_SYNC_FAILED",
+      "last_code": "LEDGER_EVIDENCE_UNCERTAIN",
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "forbidden-foreign-id-gate",
+      "passed": true,
+      "http": 422,
+      "error": "LEDGER_INVALID_SCOPE",
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "forced-db-write-failure-gate",
+      "passed": false,
+      "http": 502,
+      "error": "LEDGER_SYNC_FAILED",
+      "last_code": "LEDGER_EVIDENCE_UNCERTAIN",
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "concurrent-edit-gate",
+      "passed": true,
+      "http": 409,
+      "error": "NODE_CONTENT_STALE",
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "mixed-explicit",
+      "passed": false,
+      "http": 422,
+      "error": "LEDGER_EVIDENCE_UNCERTAIN",
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "all-nonfacts-explicit",
+      "passed": false,
+      "http": 422,
+      "error": "LEDGER_EVIDENCE_UNCERTAIN",
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "true-invalid-evidence-explicit",
+      "passed": false,
+      "http": 422,
+      "error": "LEDGER_EVIDENCE_UNCERTAIN",
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    }
+  ],
+  "pass": 2,
+  "total": 11
+}

@@ -1,0 +1,378 @@
+{
+  "provider": "fake/scripted, no network",
+  "rows": [
+    {
+      "name": "mixed-gate",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "body_ok": true,
+      "values": [
+        "河堤"
+      ],
+      "relations": 0,
+      "events": 0,
+      "changes": 1,
+      "revisions": 1,
+      "job_status": [
+        "partial"
+      ],
+      "job_skips": [
+        3
+      ],
+      "counts": {
+        "facts": {
+          "created": 1,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "relations": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "events": {
+          "created": 0,
+          "updated": 0,
+          "skipped": 1
+        }
+      },
+      "job_result_no_changes": false,
+      "uncertain_skipped": {
+        "facts": 1,
+        "relations": 1,
+        "events": 1
+      },
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": [
+        200,
+        "1c7ea188-7c93-4910-af52-5bdf69419f19"
+      ]
+    },
+    {
+      "name": "all-nonfacts-gate",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 1,
+      "job_status": [
+        "partial"
+      ],
+      "job_skips": [
+        3
+      ],
+      "counts": {
+        "facts": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "relations": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "events": {
+          "created": 0,
+          "updated": 0,
+          "skipped": 1
+        }
+      },
+      "job_result_no_changes": false,
+      "uncertain_skipped": {
+        "facts": 1,
+        "relations": 1,
+        "events": 1
+      },
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "mixed-background",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "body_ok": true,
+      "values": [
+        "河堤"
+      ],
+      "relations": 0,
+      "events": 0,
+      "changes": 1,
+      "revisions": 1,
+      "job_status": [
+        "partial"
+      ],
+      "job_skips": [
+        3
+      ],
+      "counts": {
+        "facts": {
+          "created": 1,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "relations": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "events": {
+          "created": 0,
+          "updated": 0,
+          "skipped": 1
+        }
+      },
+      "job_result_no_changes": false,
+      "uncertain_skipped": {
+        "facts": 1,
+        "relations": 1,
+        "events": 1
+      },
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": [
+        200,
+        "3b0a5f12-bda7-4bca-b0d4-7e7e3a3c4ca6"
+      ]
+    },
+    {
+      "name": "all-nonfacts-background",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 1,
+      "job_status": [
+        "partial"
+      ],
+      "job_skips": [
+        3
+      ],
+      "counts": {
+        "facts": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "relations": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "events": {
+          "created": 0,
+          "updated": 0,
+          "skipped": 1
+        }
+      },
+      "job_result_no_changes": false,
+      "uncertain_skipped": {
+        "facts": 1,
+        "relations": 1,
+        "events": 1
+      },
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "true-invalid-evidence-gate",
+      "passed": true,
+      "http": 502,
+      "error": "LEDGER_SYNC_FAILED",
+      "last_code": "LEDGER_EVIDENCE_INVALID",
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "forbidden-foreign-id-gate",
+      "passed": true,
+      "http": 422,
+      "error": "LEDGER_INVALID_SCOPE",
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "forced-db-write-failure-gate",
+      "passed": true,
+      "http": 500,
+      "error": null,
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 1,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "concurrent-edit-gate",
+      "passed": true,
+      "http": 409,
+      "error": "NODE_CONTENT_STALE",
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "mixed-explicit",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "body_ok": true,
+      "values": [
+        "河堤"
+      ],
+      "relations": 0,
+      "events": 0,
+      "changes": 1,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {
+        "facts": {
+          "created": 1,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "relations": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "events": {
+          "created": 0,
+          "updated": 0,
+          "skipped": 1
+        }
+      },
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "all-nonfacts-explicit",
+      "passed": true,
+      "http": 200,
+      "error": null,
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {
+        "facts": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "relations": {
+          "created": 0,
+          "superseded": 0,
+          "skipped": 1
+        },
+        "events": {
+          "created": 0,
+          "updated": 0,
+          "skipped": 1
+        }
+      },
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    },
+    {
+      "name": "true-invalid-evidence-explicit",
+      "passed": true,
+      "http": 422,
+      "error": "LEDGER_EVIDENCE_INVALID",
+      "last_code": null,
+      "body_ok": true,
+      "values": [],
+      "relations": 0,
+      "events": 0,
+      "changes": 0,
+      "revisions": 0,
+      "job_status": [],
+      "job_skips": [],
+      "counts": {},
+      "job_result_no_changes": null,
+      "uncertain_skipped": null,
+      "db_writes_observed": 0,
+      "calls": 1,
+      "replay": null
+    }
+  ],
+  "pass": 11,
+  "total": 11
+}

@@ -1,0 +1,131 @@
+{
+  "asset": "index-BpHBrnqi.js",
+  "sha256": "b2fefb5c691d72d5477218feb19d3c500dae077a95d564f765c3cfea561a3317",
+  "rows": [
+    {
+      "mode": "mixed",
+      "route": "quick",
+      "draft": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "initial": "",
+      "statuses": [
+        200
+      ],
+      "formal": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "body": "作品库\n\nSW02 UI synthetic mixed quick\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n正文\n?\n1 章 · 38 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n独立合成章\n38 字\n\n第 1 章 · 38 字\n\n独立合成章\n台账部分同步 · 跳过 3 条\n编辑\nAI 重写本章\n陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。\n接着写\n制作分镜\n作者工具 · 偏好、文学审稿、生成记录\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "falseSyncToast": false,
+      "wrongConfigHint": false,
+      "partialVisible": true,
+      "jobs": [
+        {
+          "status": "partial",
+          "skipped": 3,
+          "uncertain": {
+            "facts": 1,
+            "relations": 1,
+            "events": 1
+          }
+        }
+      ],
+      "ok": true,
+      "ledgerBody": "作品库\n\nSW02 UI synthetic mixed quick\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n叙事台账\n共 1 条\n新增事实\n未同步章节（1）\n独立合成章\n台账部分同步\n尝试 1 次 · 跳过 3 条\n\n正文已保存；3 条否定、转述、计划或推测未写入台账。\n\n重试\n手动补录\n台账分类\n事实 (1)\n关系 (0)\n伏笔 (0)\n全部\n当前有效\n推断\n已覆盖\n含已覆盖\n陆遥 · location\n有效\n\n河堤\n\n事实\n\n选一条查看，或点「新增」。\n\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "explanation": true
+    },
+    {
+      "mode": "mixed",
+      "route": "rewrite",
+      "draft": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "initial": "旧正文。",
+      "statuses": [
+        200
+      ],
+      "formal": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "body": "作品库\n\nSW02 UI synthetic mixed rewrite\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n正文\n?\n1 章 · 38 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n独立合成章\n38 字\n\n第 1 章 · 38 字\n\n独立合成章\n台账部分同步 · 跳过 3 条\n编辑\nAI 重写本章\n陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。\n接着写\n制作分镜\n作者工具 · 偏好、文学审稿、生成记录\n正文已保存，台账部分同步（跳过 3 条）\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "falseSyncToast": false,
+      "wrongConfigHint": false,
+      "partialVisible": true,
+      "jobs": [
+        {
+          "status": "partial",
+          "skipped": 3,
+          "uncertain": {
+            "facts": 1,
+            "relations": 1,
+            "events": 1
+          }
+        }
+      ],
+      "ok": true,
+      "ledgerBody": "作品库\n\nSW02 UI synthetic mixed rewrite\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n叙事台账\n共 1 条\n新增事实\n未同步章节（1）\n独立合成章\n台账部分同步\n尝试 1 次 · 跳过 3 条\n\n正文已保存；3 条否定、转述、计划或推测未写入台账。\n\n重试\n手动补录\n台账分类\n事实 (1)\n关系 (0)\n伏笔 (0)\n全部\n当前有效\n推断\n已覆盖\n含已覆盖\n陆遥 · location\n有效\n\n河堤\n\n事实\n\n选一条查看，或点「新增」。\n\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "explanation": true
+    },
+    {
+      "mode": "mixed",
+      "route": "tree-rewrite",
+      "draft": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "initial": "旧正文。",
+      "statuses": [
+        200
+      ],
+      "formal": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "body": "作品库\n\nSW02 UI synthetic mixed tree-rewrite\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n故事树\n1 节点\n生成分支\n标记结束\n隐藏画布\n隐藏侧栏\n\n独立合成章\n\n合成四种语义\n\n当前路径\n当前节点\n定位所选\nReact Flow\n节点详情\n当前路径\n台账部分同步 · 跳过 3 条\n标题\n一句话事件\n核心 / 作用\n所属大纲\n未归属\n\n还没有大纲\n\n节拍卡\nAI 生成\n0\n\n还没有节拍卡\n\n场景\n节拍\n信息\n转折\n冲突\n钩子\n添加\n章节摘要\n未生成\n生成摘要\n\n正文足够长时才生成；摘要只用于检索导航，不是正文的一部分。\n\n正文（可选）\n设为样例\nAI 重新起草\n润色\n改选中段\n本地草稿恢复\n恢复草稿\n丢弃草稿\n查看旧版本历史草稿（本机单用户）\n\n旧记录不会自动归属、迁移或删除。恢复只填到编辑器，确认保存前不覆盖正文。\n\n版本历史\n最近 1 个\nv1\n2026/12/31 20:26:44\n+1 / −1 行\n4 字\n\n旧正文。\n\n展开全文\n比较差异\n恢复此版本\n保存修改\n已是当前节点\n从此分支\n标记结束\n删除节点及子分支\n正文已保存，台账部分同步（跳过 3 条）\n候选分支\n?\n换一批\n自己写一个\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "falseSyncToast": false,
+      "wrongConfigHint": false,
+      "partialVisible": true,
+      "jobs": [
+        {
+          "status": "partial",
+          "skipped": 3,
+          "uncertain": {
+            "facts": 1,
+            "relations": 1,
+            "events": 1
+          }
+        }
+      ],
+      "ok": true,
+      "ledgerBody": "作品库\n\nSW02 UI synthetic mixed tree-rewrite\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n叙事台账\n共 1 条\n新增事实\n未同步章节（1）\n独立合成章\n台账部分同步\n尝试 1 次 · 跳过 3 条\n\n正文已保存；3 条否定、转述、计划或推测未写入台账。\n\n重试\n手动补录\n台账分类\n事实 (1)\n关系 (0)\n伏笔 (0)\n全部\n当前有效\n推断\n已覆盖\n含已覆盖\n陆遥 · location\n有效\n\n河堤\n\n事实\n\n选一条查看，或点「新增」。\n\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "explanation": true
+    },
+    {
+      "mode": "wrong-evidence",
+      "route": "rewrite",
+      "draft": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "initial": "旧正文。",
+      "statuses": [
+        502
+      ],
+      "formal": "旧正文。",
+      "body": "作品库\n\nSW02 UI synthetic wrong-evidence rewrite\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n正文\n?\n1 章 · 38 字\n16\n18\n20\n22\n参考栏\n专注\n目录\n1 章\n01\n独立合成章\n38 字\n\n第 1 章 · 38 字\n\n独立合成章\n本地草稿恢复\n恢复草稿\n丢弃草稿\n查看旧版本历史草稿（本机单用户）\n\n旧记录不会自动归属、迁移或删除。恢复只填到编辑器，确认保存前不覆盖正文。\n\n台账同步失败，正文未保存；可重试同步或复制正文。\n\n台账同步失败，正文未保存（已尝试 1 次）：原文不存在该证据\n\nLEDGER_EVIDENCE_INVALID · 请核对原文证据\n\n重试同步\n先保存正文，后台同步台账\n复制正文\n取消\n未保存修改\n取消\n保存并同步台账\n作者工具 · 偏好、文学审稿、生成记录\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "falseSyncToast": false,
+      "wrongConfigHint": false,
+      "partialVisible": false,
+      "correctHint": true,
+      "canBackground": true,
+      "ok": true
+    },
+    {
+      "mode": "wrong-evidence",
+      "route": "tree-rewrite",
+      "draft": "陆遥在河堤。方宁没到码头。有人说陈禾与钟林是朋友。假如灯塔倾倒，归人会迷路。",
+      "initial": "旧正文。",
+      "statuses": [
+        502
+      ],
+      "formal": "旧正文。",
+      "body": "作品库\n\nSW02 UI synthetic wrong-evidence tree-rewrite\n\n创作 Agent\nAI 写作设置\n使用说明\n模拟模型\n项目设置\n大纲\n故事树\n正文\n搜索替换\n故事线\n叙事台账\n视觉设定\n分镜\n导出\n故事树\n1 节点\n生成分支\n标记结束\n隐藏画布\n隐藏侧栏\n\n独立合成章\n\n合成四种语义\n\n当前路径\n当前节点\n定位所选\nReact Flow\n节点详情\n当前路径\n未保存修改\n标题\n一句话事件\n核心 / 作用\n所属大纲\n未归属\n\n还没有大纲\n\n节拍卡\nAI 生成\n0\n\n还没有节拍卡\n\n场景\n节拍\n信息\n转折\n冲突\n钩子\n添加\n章节摘要\n未生成\n生成摘要\n\n正文足够长时才生成；摘要只用于检索导航，不是正文的一部分。\n\n正文（可选）\n设为样例\nAI 重新起草\n润色\n改选中段\n本地草稿恢复\n恢复草稿\n丢弃草稿\n查看旧版本历史草稿（本机单用户）\n\n旧记录不会自动归属、迁移或删除。恢复只填到编辑器，确认保存前不覆盖正文。\n\n版本历史\n\n还没有历史版本；正文第一次被覆盖后会出现在这里。\n\n台账同步失败，正文未保存（已尝试 1 次）：原文不存在该证据\n\n错误码：LEDGER_EVIDENCE_INVALID · 请核对原文证据\n\n重试同步\n先保存正文，后台同步台账\n复制正文\n取消\n保存并同步台账\n已是当前节点\n从此分支\n标记结束\n删除节点及子分支\n候选分支\n?\n换一批\n自己写一个\n创作 Agent\n\n当前目标：独立合成章\n\n直接说出你想完成的创作目标\n\nAgent 会先查项目状态，再生成、检查和修订。正式正文只有在你确认提案后才会保存。\n\n目标章节或分支\n独立合成章（当前路径）\n本次读取范围\n开始任务",
+      "falseSyncToast": false,
+      "wrongConfigHint": false,
+      "partialVisible": false,
+      "correctHint": true,
+      "canBackground": true,
+      "ok": true
+    }
+  ],
+  "calls": [
+    "mixed",
+    "mixed",
+    "mixed",
+    "wrong-evidence",
+    "wrong-evidence"
+  ]
+}
