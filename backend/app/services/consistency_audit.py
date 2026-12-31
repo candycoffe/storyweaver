@@ -975,6 +975,8 @@ _CLOCK_MODES = {
 _CLOCK_MODE = {word: mode for mode, words in _CLOCK_MODES.items() for word in words}
 _CLOCK_MODE.update({fixed + exclusive: "exclusive" for fixed in _CLOCK_MODES["fixed"]
                     for exclusive in _CLOCK_MODES["exclusive"]})
+# A frequency followed by 固定 is one clock modifier, not part of a place name.
+_CLOCK_MODE.update({frequency + "固定": "fixed" for frequency in ("每天", "每日", "每晚", "每夜")})
 _CLOCK_STATEMENT = re.compile(
     r"(?P<subject>[\u3400-\u9fffA-Za-z0-9·]{0,24}?)"
     r"(?P<mode>" + "|".join(map(re.escape, sorted(_CLOCK_MODE, key=len, reverse=True))) + r")"
