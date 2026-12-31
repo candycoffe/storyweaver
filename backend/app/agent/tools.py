@@ -694,9 +694,11 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext, *, snapshot
     # 方案 C1/C4：装配前先取本次 Run 固定的策略；pin/exclude 在硬过滤之后
     # 才生效，跨分支范围未授权时不会因子句而放宽。
     policy = run_policy(context, node)
+    from app.services.agent_literal_edit import parse_literal_edit
+    literal = parse_literal_edit(context.run.user_goal)
     checks_enabled=continuation_flow.enabled()
     if checks_enabled:_validate_run_scope(context)
-    else:
+    elif literal is None:
         _begin_provider_call(context)
     content_context = build_content_context(
         session=context.session,
@@ -722,21 +724,43 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext, *, snapshot
         continuation_flow.validate_timeline(context.session,content_context)
         _begin_provider_call(context)
     prompt=fit_context_user(content_context)
-    generated = content_generation.generate_once(
-        project=context.project,
-        session=context.session,
-        endpoint="agent:generate:content",
-        system=content_context.system,
-        # 作者指令已由 build_content_context 写入，首稿不再当成重写指令重复追加。
-        user=prompt,
-        mode="generate",
-        retry_truncated=False,
-        run_id=context.run.id,
-        step_id=context.current_step_id,
-        **({"safe_error_detail":True,"before_provider_call":begin_scoped_call}
-           if checks_enabled else {}),
-    )
-    text = generated.text
+    if literal is not None:
+        # Author goal alone authorizes the mapping. The assembled scoped
+        # context still validates independently required (including model-
+        # restated) sources before this branch. Never expose excluded text.
+        visibility = writing_visibility(context, node)
+        if (node.id != context.run.target_node_id or node.id in policy.author_excludes
+                or "required_originals" in policy.author_excludes or not policy.source_allowed("node_revision")
+                or policy.path_ids and node.id not in policy.path_ids
+                or visibility.restricted(node.content or "") or visibility.restricted(node.title)):
+            raise AppError(422, "CONTEXT_REQUIRED_SOURCE_MISSING", "指定原句不在当前可用来源范围内。")
+        _validate_run_scope(context)
+        validate = getattr(prompt, "validate_for_send", None)
+        if validate:
+            validate()
+        text = literal.apply(node.content or "")
+        from app.llm.content_integrity import require_intact
+        require_intact(text)
+        used_prompt = used_completion = 0
+    else:
+        generated = content_generation.generate_once(
+            project=context.project,
+            session=context.session,
+            endpoint="agent:generate:content",
+            system=content_context.system,
+            # 作者指令已由 build_content_context 写入，首稿不再当成重写指令重复追加。
+            user=prompt,
+            mode="generate",
+            author_direction=context.run.user_goal,
+            retry_truncated=False,
+            run_id=context.run.id,
+            step_id=context.current_step_id,
+            **({"safe_error_detail":True,"before_provider_call":begin_scoped_call}
+               if checks_enabled else {}),
+        )
+        text = generated.text
+        used_prompt = generated.meta.prompt_tokens or 0
+        used_completion = generated.meta.completion_tokens or 0
     if checks_enabled:
         _validate_run_scope(context)
         continuation_flow.validate_timeline(context.session,content_context)
@@ -757,8 +781,8 @@ def generate_content_draft(args: GenerateArgs, context: ToolContext, *, snapshot
             delivered_refs_hash=_ref_digest(list(actual_refs.values())),
             notes=list(inspected.notes),
             history_partial=bool(inspected.history_partial or diagnostic.get("history_coverage")=="partial"))
-    context.run.prompt_tokens += generated.meta.prompt_tokens or 0
-    context.run.completion_tokens += generated.meta.completion_tokens or 0
+    context.run.prompt_tokens += used_prompt
+    context.run.completion_tokens += used_completion
     manifest_json = encode_manifest(
         content_context.manifest(),
         fingerprint,
@@ -991,6 +1015,8 @@ def create_content_proposal(args: ProposalArgs, context: ToolContext) -> dict[st
         raise AppError(404, "NODE_NOT_FOUND", "草稿目标节点不存在")
     if content_hash(node.content) != draft.base_content_hash:
         raise AppError(409, "AGENT_PROPOSAL_STALE", "正文已变化，草稿已过期", False)
+    from app.services.agent_literal_edit import verify_literal_result
+    verify_literal_result(context.run.user_goal, node.content or "", draft.content)
     scoped=None
     if continuation_flow.enabled():
         path=_context_path(context,node)

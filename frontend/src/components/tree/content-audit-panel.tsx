@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertTriangle, CheckCircle2, Info, Sparkles } from 'lucide-react'
+import { AlertTriangle, Info, Sparkles } from 'lucide-react'
 
 import type { TextAudit } from '@/api/types'
 import { Badge } from '@/components/ui/badge'
@@ -37,9 +37,9 @@ export function ContentAuditPanel({
       return null
     }
     return (
-      <p className="flex items-center gap-1 text-xs text-success-foreground">
-        <CheckCircle2 className="size-3.5" aria-hidden="true" />
-        体检：未发现明显问题
+      <p className="flex items-center gap-1 text-xs text-muted-foreground">
+        <Info className="size-3.5" aria-hidden="true" />
+        文风规则：未命中已启用的规则，不代表语义审核通过。
       </p>
     )
   }
@@ -52,7 +52,7 @@ export function ContentAuditPanel({
   return (
     <div className="rounded-md border bg-muted/20 p-3 text-xs">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium">体检</span>
+        <span className="text-sm font-medium">文风规则检查</span>
         <Badge variant={errorCount > 0 ? 'destructive' : 'secondary'}>
           {issues.length} 处
         </Badge>

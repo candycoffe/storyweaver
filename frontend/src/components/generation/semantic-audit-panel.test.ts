@@ -40,3 +40,17 @@ describe('final draft review scope', () => {
     expect(show({ semantic: 'future-state', semantic_findings: [] })).not.toContain('语义体检：通过')
   })
 })
+
+describe('honest scope for an interrupted semantic review', () => {
+  it('discloses a semantic error as an incomplete review even when an older server omits review_complete', () => {
+    expect(show({semantic:'error'})).toContain('本次审核未完成')
+  })
+  it('never presents an empty deterministic style report as an all-clear', async () => {
+    const { ContentAuditPanel } = await import('../tree/content-audit-panel')
+    const html = renderToStaticMarkup(createElement(ContentAuditPanel, {
+      audit: {issues: [], stats: {}, counts: {}},
+    }))
+    expect(html).not.toContain('体检：未发现明显问题')
+    expect(html).toContain('文风规则')
+  })
+})

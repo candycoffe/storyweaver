@@ -252,6 +252,9 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
     duplicate = _duplicate_save(session, node, command)
     if duplicate:
         return duplicate
+    if sync_mode == "gate" and data.get("content"):
+        from app.llm.content_integrity import require_intact
+        require_intact(data["content"])
     expected = node.content
     expected_generation = node.content_generation
     # 只提交补丁或要求 gate 重提取时，也在采用调用方看到的那份稿件。

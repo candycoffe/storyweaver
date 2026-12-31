@@ -3774,6 +3774,52 @@
         }
       }
     },
+    "/api/v1/nodes/{node_id}/content:integrity": {
+      "post": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Check Node Content Integrity",
+        "description": "Deterministic preview check. No model invocation, revisions or writes.",
+        "operationId": "check_node_content_integrity_api_v1_nodes__node_id__content_integrity_post",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentAuditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/nodes/{node_id}/content:audit": {
       "post": {
         "tags": [

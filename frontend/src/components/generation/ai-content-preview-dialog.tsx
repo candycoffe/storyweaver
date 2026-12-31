@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Loader2, RefreshCw, Sparkles } from 'lucide-react'
 
-import { ApiError, cancelAiRequest } from '@/api/http'
+import { ApiError, apiFetch, cancelAiRequest } from '@/api/http'
 import { useAuditNodeContent } from '@/api/ledger'
 import {
   usePreviewNodeContent,
@@ -25,6 +25,7 @@ import {
   ContentDirectionFields,
   type ContentDirectionConfirmPayload,
 } from '@/components/generation/content-direction-fields'
+import { isSemanticReviewIncomplete } from '@/lib/semantic-review'
 import { SemanticAuditPanel } from '@/components/generation/semantic-audit-panel'
 import {
   ContentAuditPanel,
@@ -40,11 +41,15 @@ import {suggestPreference} from '@/lib/preference-candidates'
 import { readQuickPreview, writeQuickPreview, clearQuickPreview,readInterruptedPreview,writeInterruptedPreview,clearInterruptedPreview,type InterruptedPreview } from '@/lib/writing-resume'
 import {useStorageScope} from '@/api/auth'
 import { useTakeGenerationSettings } from '@/lib/generation-settings'
-import { draftReviewScope, type DraftReviewScope } from '@/lib/draft-review-scope'
+import { draftReviewScope, reviewScopeBody, type DraftReviewScope } from '@/lib/draft-review-scope'
 import { countCharacters } from '@/lib/word-count'
 import { canAdoptPreviewQuality } from '@/lib/preview-adoption'
 
 interface PreviewResult {
+  /** Issued only after the current server accepted the immutable generated text. */
+  integrityVersion?: 1
+  /** Rejected legacy source removed; retain a distinct author edit in memory for rechecking. */
+  discardedLegacySource?: boolean
   /** Present on newly generated drafts; old snapshots may have no effective scope. */
   reviewScope?: DraftReviewScope
   base: StoryNode
@@ -171,11 +176,18 @@ function PreviewSession({
   const [result, setResult] = useState<PreviewResult | null>(restored?.result ?? null)
   const [lastCheck, setChecked] = useState<ContentAudit | null>(null)
   const [draft, setDraft] = useState(restored?.draft ?? '')
+  // A checked, distinct human edit may survive migration even though its old
+  // generated source was rejected. It still requires the usual semantic audit.
+  const [intactLegacyEdit, setIntactLegacyEdit] = useState<string | null>(
+    restored?.result.discardedLegacySource ? restored.draft : null)
   const [lastBrief, setLastBrief] =
     useState<ContentDirectionConfirmPayload | null>(restored?.brief ?? null)
   useEffect(() => {
-    if (autoStart && result) writeQuickPreview(scope,node.project_id,node.id,mode,{result,draft,brief:lastBrief})
-  }, [autoStart,result,draft,lastBrief,node.id,node.project_id,mode,scope])
+    if (autoStart && result?.integrityVersion === 1 &&
+        (!result.discardedLegacySource || intactLegacyEdit === draft || lastCheck?.content === draft)) {
+      writeQuickPreview(scope,node.project_id,node.id,mode,{result,draft,brief:lastBrief})
+    }
+  }, [autoStart,result,draft,lastBrief,lastCheck,intactLegacyEdit,node.id,node.project_id,mode,scope])
   // F1：作者在清单里排除的块；下一次生成才生效，所以不在点击时立刻重跑。
   const [authorExcludes, setAuthorExcludes] = useState<string[]>(() => [...(restored?.result.reviewScope?.author_excludes ?? [])])
   const [error, setError] = useState<string | null>(null)
@@ -189,6 +201,59 @@ function PreviewSession({
     seq: number
   } | null>(null)
   const seqRef = useRef(0)
+  const [legacyRetry, setLegacyRetry] = useState(0)
+  const [legacyCheckFailed, setLegacyCheckFailed] = useState(false)
+  const draftRef = useRef(draft)
+  useEffect(() => { draftRef.current = draft }, [draft])
+  const legacySource = result && result.integrityVersion !== 1 ? result : null
+  useEffect(() => {
+    if (!legacySource) return
+    const controller = new AbortController()
+    // The old cache predates the current integrity gate. Verify the ORIGINAL
+    // once without a model call; subsequent edits follow the ordinary audit.
+    void apiFetch<void>(`/nodes/${node.id}/content:integrity`, {
+      method: 'POST', signal: controller.signal,
+      body: JSON.stringify({...reviewScopeBody(legacySource.reviewScope), content: legacySource.content}),
+    }).then(() => {
+      if (!controller.signal.aborted) setResult({...legacySource, integrityVersion: 1})
+    }, async (failure: unknown) => {
+      if (controller.signal.aborted) return
+      if (failure instanceof ApiError && failure.code === 'LLM_CORRUPTED_OUTPUT') {
+        const authorEdit = draftRef.current
+        let verifiedEdit: string | null = null
+        if (authorEdit !== legacySource.content && authorEdit.trim()) {
+          // The source and author's edit are different records. Do not lose
+          // the latter on close while migration is in flight, or certify it
+          // merely because it differs by a single character.
+          try {
+            await apiFetch<void>(`/nodes/${node.id}/content:integrity`, {
+              method: 'POST', signal: controller.signal,
+              body: JSON.stringify({...reviewScopeBody(legacySource.reviewScope), content: authorEdit}),
+            })
+            verifiedEdit = authorEdit
+          } catch { /* still editable in this window, never saved as a known-good candidate */ }
+          if (controller.signal.aborted) return
+        }
+        clearQuickPreview(scope,node.project_id,node.id,mode)
+        setResumeNotice(false)
+        setChecked(null)
+        if (draftRef.current !== legacySource.content && draftRef.current.trim()) {
+          setIntactLegacyEdit(verifiedEdit)
+          setResult({...legacySource, content: '', integrityVersion: 1, discardedLegacySource: true,
+            quality: null, audit: null, conflicts: []})
+          setError(verifiedEdit === draftRef.current
+            ? '旧缓存中的模型原稿未通过完整性检查，已撤下；你的手动改稿仍在，已保留，复检后才能采用。'
+            : '旧缓存中的模型原稿未通过完整性检查，已撤下；你的手动改稿仍在此窗口，尚未通过复检，关闭前请复制或修正并复检。')
+        } else {
+          setResult(null); setDraft('')
+          setError('旧试稿未通过正文完整性检查，已从缓存撤下；原稿未修改，请重新生成。')
+        }
+      } else {
+        setLegacyCheckFailed(true)
+      }
+    })
+    return () => controller.abort()
+  }, [legacySource, legacyRetry, scope, node.id, node.project_id, mode])
 
   function beginRequest(): { id: string; controller: AbortController; seq: number } {
     const previous = requestRef.current
@@ -244,6 +309,7 @@ function PreviewSession({
   const audit = currentReport?.audit ?? null
   const conflicts = currentReport?.conflicts ?? []
   const quality = currentReport?.quality ?? null
+  const incompleteReview = isSemanticReviewIncomplete(quality)
   const blocked = Boolean(quality?.blocked || quality?.degraded)
   const adoptionQualityOk = canAdoptPreviewQuality(result?.quality, quality, edited, checked !== null)
   const degradedOriginal = Boolean(result?.quality?.degraded)
@@ -254,7 +320,7 @@ function PreviewSession({
   const busy = streaming || preview.isPending || saving || auditNodeContent.isPending
   const staleRestored = Boolean(result && result.base.content_hash !== node.content_hash)
   const canApply =
-    Boolean(result) && !staleRestored &&
+    Boolean(result) && !legacySource && !staleRestored &&
     draft.trim().length > 0 &&
     !blocked && adoptionQualityOk &&
     !needsCheck &&
@@ -269,6 +335,7 @@ function PreviewSession({
     forgetPartial()
     setCanSaveBackground(false)
     setResult({
+      integrityVersion: 1,
       reviewScope,
       base: response.node,
       content: response.content,
@@ -335,6 +402,7 @@ function PreviewSession({
           ) {
             return
           }
+          if (holder.error) return
           if (event.type === 'status') {
             if (event.reset_draft === true) {
               // The rejected provider attempt is not a recoverable draft.
@@ -371,6 +439,11 @@ function PreviewSession({
               code?: string
               message?: string
               retryable?: boolean
+            }
+            if (info.code === 'LLM_CORRUPTED_OUTPUT' || info.code === 'LLM_STREAM_INVALID') {
+              streamed.length = 0
+              setStreamDraft('')
+              forgetPartial()
             }
             holder.error = new ApiError(
               info.message || '生成失败',
@@ -415,8 +488,16 @@ function PreviewSession({
             failure = fallback
           }
         }
-        persistPartial()
-        if(partialRef.current)setInterrupted(partialRef.current)
+        if (request.controller.signal.aborted || seqRef.current !== request.seq) return
+        if (failure instanceof ApiError && (failure.code === 'LLM_CORRUPTED_OUTPUT' ||
+            failure.code === 'LLM_STREAM_INVALID')) {
+          streamed.length = 0
+          setStreamDraft('')
+          forgetPartial()
+        } else {
+          persistPartial()
+          if (partialRef.current) setInterrupted(partialRef.current)
+        }
         setError(readableError(failure, '生成正文失败，请明确重试'))
       } finally {
         if(seqRef.current===request.seq)setStreaming(false)
@@ -660,7 +741,7 @@ function PreviewSession({
             </div>
           ) : null}
 
-          {autoStart ? <details className="rounded-md border p-3">
+          {autoStart ? <details className="rounded-md border p-3" open={incompleteReview || undefined}>
             <summary className="cursor-pointer text-sm text-muted-foreground">更多文风与语义检查</summary>
             {audit ? <ContentAuditPanel audit={audit} isRewriting={busy} /> : null}
             <SemanticAuditPanel quality={quality} />
@@ -785,6 +866,17 @@ function PreviewSession({
           ) : null}
 
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
+
+          {legacySource ? <p role="status" className="flex items-center gap-2 rounded border p-2 text-xs">
+            {legacyCheckFailed ? '旧试稿的完整性检查未完成，已保留，尚不可采用。' : '正在核对旧试稿的完整性，尚不可采用。'}
+            {legacyCheckFailed ? <Button type="button" size="sm" variant="outline" onClick={() => { setLegacyCheckFailed(false); setLegacyRetry(n => n + 1) }}>重试完整性检查</Button> : null}
+          </p> : null}
+
+          {incompleteReview ? <div role="status" className="flex flex-wrap items-center gap-2 rounded border border-warning/40 p-3 text-xs text-warning-foreground">
+            <span>语义审核未完成。采用前请人工核对，或重新检查本稿；未完成不等于通过。</span>
+            <Button type="button" variant="outline" size="sm" disabled={busy || !!legacySource}
+              onClick={() => void handleRecheck()}>重新核对本稿</Button>
+          </div> : null}
 
           {canSaveBackground && canApply ? (
             <div role="status" className="flex flex-wrap items-center gap-2 rounded border border-warning/40 p-3 text-sm">

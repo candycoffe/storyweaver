@@ -1,6 +1,7 @@
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react'
 
 import type { QualityReport } from '@/api/types'
+import { isSemanticReviewIncomplete } from '@/lib/semantic-review'
 import { Badge } from '@/components/ui/badge'
 
 interface SemanticAuditPanelProps {
@@ -10,10 +11,7 @@ interface SemanticAuditPanelProps {
 /** 语义体检：6 类模型检查；FAIL 触发重写，2 轮后仍 FAIL 时随报告交付。 */
 export function SemanticAuditPanel({ quality }: SemanticAuditPanelProps) {
   if (!quality) return null
-  const notes = quality.notes ?? []
-  // Old reports predate the structured flags but already disclose clipped text in notes.
-  const limitedText = notes.some((note) => note.startsWith('语义体检仅覆盖前 '))
-  const incomplete = quality.review_complete === false || limitedText
+  const incomplete = isSemanticReviewIncomplete(quality)
   const partial = quality.history_partial === true
   const failed = quality.semantic === 'error'
   if (quality.semantic === 'skipped' && !incomplete && !partial) return null

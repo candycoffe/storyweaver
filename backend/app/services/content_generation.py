@@ -18,7 +18,7 @@ from app.errors import AppError
 from app.llm import LLMService, build_provider
 from app.llm.continuation_limits import PreparedPrompt
 from app.llm.sanitize import sanitize_generated_content
-from app.llm.content_integrity import require_intact
+from app.llm.content_integrity import author_requests_chinese, require_intact
 from app.llm.style_contract import style_hash
 from app.models import Project
 from app.schemas import GenerationMeta
@@ -40,6 +40,7 @@ def generate_once(
     deadline: float | None = None,
     mode: str = "generate",
     retry_truncated: bool = True,
+    author_direction: str | None = None,
     # 流式起草：每段文本立即回调；截断重试会从开头再推一遍，所以流式路径禁用。
     on_delta: Callable[[str], None] | None = None,
     should_stop: Callable[[], bool] | None = None,
@@ -63,6 +64,10 @@ def generate_once(
         if mode == "polish"
         else settings.content_temperature
     )
+
+    expect_chinese = author_requests_chinese(author_direction)
+    if expect_chinese and mode == "generate":
+        temperature = min(temperature, 0.8)
 
     def call(max_tokens: int, note: str = "", *, actual_temperature: float = temperature,
              recovering: bool = False):
@@ -112,7 +117,7 @@ def generate_once(
                     if recovering and check_stop():
                         raise AppError(499, "AI_CANCELLED", "生成已取消", False)
                     tail = (tail + piece)[-1536:]
-                    require_intact(tail)
+                    require_intact(tail, final=False)
                     if not recovering:
                         on_delta(piece)
                 return service.generate_text_stream(
@@ -149,7 +154,7 @@ def generate_once(
                 close()
 
     def validate(result):
-        require_intact(result.text or "")
+        require_intact(result.text or "", expect_chinese=expect_chinese)
         text = sanitize_generated_content(result.text)
         if not text:
             raise AppError(502, "LLM_EMPTY_RESPONSE", "模型返回空正文", True)

@@ -211,6 +211,7 @@ def _remove_unselected_ai_siblings(session: Session, node: Node) -> int:
 
 def _generate_text(
     *,
+    author_direction: str | None = None,
     project: Project,
     session: Session,
     endpoint: str,
@@ -241,6 +242,7 @@ def _generate_text(
         should_stop=should_stop,
         on_recovery=on_recovery,
         provider_factory=build_provider,
+        **({"author_direction":author_direction} if author_direction else {}),
         **({"safe_error_detail": True} if safe_error_detail else {}),
     )
     return generated.text, generated.meta
@@ -455,6 +457,9 @@ def _run_content_pipeline(
             "deadline": deadline,
             "mode": mode,
         }
+        from app.llm.content_integrity import author_requests_chinese
+        if author_requests_chinese(payload.direction):
+            call_kwargs["author_direction"] = payload.direction
         if checks_enabled:
             call_kwargs["safe_error_detail"]=True
         if pending_delta is not None:
@@ -2259,6 +2264,16 @@ def local_edit_node_content(
     )
 
 
+@router.post("/nodes/{node_id}/content:integrity", status_code=204)
+def check_node_content_integrity(node_id: str, payload: ContentAuditRequest,
+                                 session: Session = Depends(get_db)) -> Response:
+    """Deterministic preview check. No model invocation, revisions or writes."""
+    from app.llm.content_integrity import author_requests_chinese, require_intact
+    _get_node_or_404(session, node_id)
+    require_intact(payload.content, expect_chinese=author_requests_chinese(payload.direction))
+    return Response(status_code=204)
+
+
 @router.post("/nodes/{node_id}/content:audit", response_model=ContentAuditRead)
 def audit_node_content(
     node_id: str,
@@ -2266,9 +2281,9 @@ def audit_node_content(
     session: Session = Depends(get_db),
 ) -> ContentAuditRead:
     """对预览里手动编辑后的草稿复检冲突 + lint；不写库。"""
-    from app.llm.content_integrity import require_intact
-    require_intact(payload.content)
+    from app.llm.content_integrity import author_requests_chinese, require_intact
     node = _get_node_or_404(session, node_id)
+    require_intact(payload.content, expect_chinese=author_requests_chinese(payload.direction))
     project = _get_project_or_404(session, node.project_id)
     active_path = _writing_path(session, project, node)
     base_contract = compile_style_contract(project)

@@ -345,7 +345,8 @@ def test_real_agent_instruction_cannot_invent_author_source_requirements(
             assert not generated and not drafts
         else:
             assert step.error_code is None, step.error_code
-            assert len(drafts) == 1 and len(generated) == 1
+            # This exact pair is now a deterministic splice, not an LLM call.
+            assert len(drafts) == 1 and not generated
             assert drafts[0].content == text.replace(original, replacement)
             assert any(ref.get("node_id") == n["id"] and "start" in ref
                        and original in text[ref["start"]:ref["end"]]
