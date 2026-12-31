@@ -46,7 +46,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { Toast } from '@/components/ui/toast'
 import { readableError } from '@/lib/errors'
-import { UNSYNCED_LABELS, findNodeJob } from '@/lib/ledger-sync'
+import { UNSYNCED_LABELS, findNodeJob, ledgerSyncFailureHint, ledgerSyncPartialHint, ledgerSaveMessage } from '@/lib/ledger-sync'
 
 const nodeSchema = z.object({
   title: z.string().trim().min(1, '请输入标题'),
@@ -79,6 +79,7 @@ interface NodeDetailPanelProps {
   parentTitle?: string
   /** 「从此分支」生成成功后通知页面把侧栏滚到候选区。 */
   onCandidatesGenerated?: () => void
+  onEditState?: (state: { dirty: boolean; saving: boolean }) => void
 }
 
 /** 右侧节点详情：编辑字段、AI 起草/润色、选中/生成分支/删除（设计说明 2.2）。 */
@@ -90,6 +91,7 @@ export function NodeDetailPanel({
   onBackToParent,
   parentTitle,
   onCandidatesGenerated,
+  onEditState,
 }: NodeDetailPanelProps) {
   const updateNode = useUpdateNode(projectId)
   const syncJobsQuery = useLedgerSyncJobs(projectId)
@@ -113,7 +115,7 @@ export function NodeDetailPanel({
   } | null>(null)
   // AI 预览替换后的保存走 gate；保存成功/放弃后清除。
   const [aiDraft, setAiDraft] = useState(false)
-  const [saveKey, setSaveKey] = useState<string | null>(null)
+  const [saveKey, setSaveKey] = useState<{ fingerprint: string; key: string } | null>(null)
   const [patchNotApplied, setPatchNotApplied] = useState<{
     events: UnappliedPatchEvent[]
   } | null>(null)
@@ -130,6 +132,8 @@ export function NodeDetailPanel({
     code: string
     message: string
     retryable: boolean
+    canSaveBackground: boolean
+    patchAction?: 'register' | 'discard'
   } | null>(null)
   const {
     control,
@@ -143,6 +147,10 @@ export function NodeDetailPanel({
     resolver: zodResolver(nodeSchema),
     defaultValues: node ? toFormValues(node) : undefined,
   })
+  useEffect(() => {
+    onEditState?.({ dirty: isDirty, saving: isSubmitting || updateNode.isPending })
+    return () => onEditState?.({ dirty: false, saving: false })
+  }, [isDirty, isSubmitting, updateNode.isPending, onEditState])
   const contentValue = useWatch({ control, name: 'content' })
   const baseHash = useWatch({ control, name: 'baseHash' })
   // 局部编辑要先拿到 textarea 的真实选区；受控组件自己记不住光标。
@@ -227,6 +235,7 @@ export function NodeDetailPanel({
       ...(dirtyFields.core ? { core: values.core.trim() } : {}),
       content: values.content.trim() ? values.content : null,
       ledger_sync: options.syncMode,
+      ledger_candidate_policy: 'safe_partial' as const,
       idempotency_key: options.idempotencyKey,
       base_content_hash: values.baseHash,
       ...(options.patchAction
@@ -256,8 +265,11 @@ export function NodeDetailPanel({
     setStaleConflictNodeId(null)
     setSyncFailure(null)
     setSaveMessage(null)
-    const idempotencyKey = saveKey ?? crypto.randomUUID()
-    setSaveKey(idempotencyKey)
+    const fingerprint = JSON.stringify(nodePayload(values, {
+      syncMode: options.syncMode, idempotencyKey: '', patchAction: options.patchAction,
+    }))
+    const idempotencyKey = saveKey?.fingerprint === fingerprint ? saveKey.key : crypto.randomUUID()
+    setSaveKey({ fingerprint, key: idempotencyKey })
     try {
       const saved = await updateNode.mutateAsync({
         nodeId: node.id,
@@ -276,9 +288,7 @@ export function NodeDetailPanel({
       void clearDraft()
       const suffix = options.patchAction === 'discard' ? '（补丁未登记）' : ''
       setSaveMessage(
-        options.syncMode === 'gate'
-          ? `正文与台账已同步${suffix}`
-          : `正文已保存，台账同步中${suffix}`,
+        ledgerSaveMessage(saved.ledger_sync, saved.content) + suffix,
       )
       return true
     } catch (error) {
@@ -305,6 +315,8 @@ export function NodeDetailPanel({
             error.details.last_error_message ?? error.message,
           ),
           retryable: Boolean(error.details.retryable ?? error.retryable),
+          canSaveBackground: error.details.can_save_background === true,
+          patchAction: options.patchAction,
         })
         return false
       }
@@ -416,6 +428,7 @@ export function NodeDetailPanel({
     try {
       await updateProject.mutateAsync({
         projectId,
+        expectedRevision: project.revision ?? undefined,
         payload: {
           writing_style: {
             ...(project.writing_style ?? {}),
@@ -526,18 +539,18 @@ export function NodeDetailPanel({
                 nodeSyncJob.status === 'failed' ? 'destructive' : 'outline'
               }
               title={
-                nodeSyncJob.last_error_message ??
+                nodeSyncJob.last_error_message ?? ledgerSyncPartialHint(nodeSyncJob) ??
                 `已尝试 ${nodeSyncJob.attempts} 次`
               }
             >
-              {UNSYNCED_LABELS[nodeSyncJob.status]}
+              {UNSYNCED_LABELS[nodeSyncJob.status]}{nodeSyncJob.status === 'partial' && nodeSyncJob.skipped > 0 ? ` · 跳过 ${nodeSyncJob.skipped} 条` : ''}
             </Badge>
           ) : null}
         </div>
         {isDirty ? <span className="text-xs text-muted-foreground">未保存修改</span> : null}
       </div>
 
-      <form onChange={() => setSaveKey(null)} onSubmit={onSave} className="space-y-3.5 px-4 py-4">
+      <form onChange={() => { setSaveKey(null); setSyncFailure(null) }} onSubmit={onSave} className="space-y-3.5 px-4 py-4">
         <div className="space-y-1.5">
           <Label htmlFor="node-title">标题</Label>
           <Input
@@ -582,7 +595,7 @@ export function NodeDetailPanel({
         <BeatCards projectId={projectId} nodeId={node.id} />
 
         {/* C2：章节摘要（派生内容，正文一变即过期）。 */}
-        <NodeSummarySection projectId={projectId} nodeId={node.id} />
+        <NodeSummarySection projectId={projectId} nodeId={node.id} contentHash={node.content_hash} />
 
         {/* §3.9：待确认的 Agent 提案（没有就不渲染）。 */}
         <NodeProposalsSection projectId={projectId} nodeId={node.id} />
@@ -741,12 +754,12 @@ export function NodeDetailPanel({
         {syncFailure ? (
           <div className="space-y-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">
             <p>
-              台账同步失败（已尝试 {syncFailure.attempts}/3）：
+              台账同步失败，正文未保存（已尝试 {syncFailure.attempts || 1} 次）：
               {syncFailure.message}
             </p>
             <p className="text-xs">
               错误码：{syncFailure.code}
-              {syncFailure.retryable ? ' · 可重试' : ' · 请检查模型配置'}
+              {ledgerSyncFailureHint(syncFailure.code, syncFailure.retryable)}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -755,11 +768,15 @@ export function NodeDetailPanel({
                 variant="outline"
                 disabled={updateNode.isPending}
                 onClick={() =>
-                  void submitSave(getValues(), { syncMode: 'gate' })
+                  void submitSave(getValues(), { syncMode: 'gate', patchAction: syncFailure.patchAction })
                 }
               >
                 重试同步
               </Button>
+              {syncFailure.canSaveBackground && saveKey ? <Button type="button" size="sm" variant="outline" disabled={updateNode.isPending}
+                onClick={() => {
+                  if (window.confirm('先保存当前正文并安排后台台账同步？这不会跳过冲突检查。')) void submitSave(getValues(), { syncMode: 'background', patchAction: syncFailure.patchAction })
+                }}>先保存正文，后台同步台账</Button> : null}
               <Button
                 type="button"
                 size="sm"

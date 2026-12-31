@@ -46,6 +46,7 @@ class StoryPathContext:
     content_chars: int
     full_content_chapters: int = 0
     omitted_chapters: int = 0
+    body_sources: tuple[tuple[int, str], ...] = ()
 
 
 def _clip(text: str, limit: int) -> str:
@@ -84,6 +85,7 @@ def render_story_path(
 
     lines = ["【当前路径】"]
     omitted = 0
+    body_sources: list[tuple[int, str]] = []
     for index, node in enumerate(path):
         label = f"节点{index + 1}"
         lines.append(f"{label}｜id={node.id}")
@@ -93,8 +95,11 @@ def render_story_path(
             lines.append(f"核心：{node.core.strip()}")
         if index in selected:
             body = contents[index]
+            included_body = body[:share] if share is not None else body
+            if included_body:
+                body_sources.append((index + 1, included_body))
             if share is not None and len(body) > share:
-                body = body[:share] + "\n（本章正文超出同步预算，已截断）"
+                body = included_body + "\n（本章正文超出同步预算，已截断）"
             lines.append(f"正文：\n{body or '（本章暂无正文）'}")
         else:
             omitted += 1
@@ -107,6 +112,7 @@ def render_story_path(
         content_chars=content_chars,
         full_content_chapters=len(selected_list),
         omitted_chapters=omitted,
+        body_sources=tuple(body_sources),
     )
 
 
@@ -176,11 +182,11 @@ def build_story_bible_sync_prompt(
 - ending_direction：保留；正文没写到结局就不补，additions 里不要出现这个字段。
 - 正文与旧值不一致时不要修改旧值，也不要在 additions 里裁决；留给作者手动处理。
 - additions 只放「新增部分」的原文，不要重复旧值；没有新内容就返回空对象。
-- 每个有增补的字段都要在 evidence 里给出一句正文证据。
+- 每个有增补的字段都必须在 evidence 里逐字引用实际给出的正文原句；标题、事件、核心、摘要、旧故事事实或单独节点编号都不是正文证据。
 
 请输出 JSON：
 {{"additions": {{"characters": "只写新增内容", "world": "只写新增内容", "rules": "只写新增内容"}},
-  "evidence": {{"characters": "正文原句或节点编号", "world": "…", "rules": "…"}},
+  "evidence": {{"characters": "正文逐字原句", "world": "…", "rules": "…"}},
   "no_changes": false}}
 允许 additions 为空对象 {{}}；没有可补充的新事实时 no_changes 为 true。"""
     return system, user, context

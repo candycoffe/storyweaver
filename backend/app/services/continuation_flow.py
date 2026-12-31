@@ -36,6 +36,19 @@ def visible_conflicts(conflicts, visibility, context=None):
     if history is not None:
         allowed_refs={(part.key,ref.get("id")) for part in history.parts for ref in part.refs}
     def authorised(item):
+        if item.source_type == "node":
+            return bool(policy and history and policy.source_allowed("node") and item.source_id not in excludes
+                        and any(p.kind=="node" and p.node_id==item.source_id and item.ledger_entry in p.text
+                                for p in history.passages))
+        if item.source_type == "story_bible":
+            # The completeness-history snapshot deliberately excludes project
+            # metadata; validate against the already scoped story-facts block,
+            # including its authorised reference and exact visible text.
+            block=context.block("story_facts") if context is not None else None
+            return bool(policy and block and policy.source_allowed("story_bible") and
+                        item.source_id not in excludes and "story_facts" not in excludes and block_allowed.get("story_facts",False)
+                        and block.included and item.ledger_entry.rstrip("。") in block.text
+                        and any(ref.get("id")==item.source_id for ref in block.source_refs))
         key=keys.get(item.source_type)
         if (policy is None or not key or not item.source_id or item.source_id in excludes
                 or key in excludes or not block_allowed.get(key,False)

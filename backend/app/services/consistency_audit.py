@@ -816,6 +816,346 @@ def _check_setting_hard_fields(
     return conflicts
 
 
+# These are deliberately bounded literal checks, not a general NER or clock
+# inference engine. Current-state changes, unconfirmed plans, and characters'
+# reported claims are not established history.
+_ABSOLUTE_DENIAL = re.compile(r"(?:一生|毕生)?(?:也从未|也未曾|也从不|更未曾|更未|从来没有|从来不|从未|未曾|从不)")
+_DENIED_ACTION = re.compile(
+    r"(?P<verb>去过|到过|来过|见过|持有|拥有|拿过|提过|保管过)(?:过|了)?"
+    r"(?P<object>[\u3400-\u9fffA-Za-z0-9·、]{2,60})$"
+)
+_VISIT_VERBS = ("去过", "到过", "来过", "见过")
+_HISTORY_ACTIONS = {
+    "去过": ("来到", "抵达", "走进", "踏入", "站在", "到", "去"),
+    "到过": ("来到", "抵达", "走进", "踏入", "站在", "到", "去"),
+    "来过": ("来到", "抵达", "走进", "踏入", "站在"),
+    "见过": ("看见", "见到", "望见", "遇见", "来到", "站在", "走进"),
+    "持有": ("持有", "拥有", "提着", "提起", "拿着", "拿起", "手持", "握着", "携带", "带着", "保管", "提", "持"),
+    "拥有": ("持有", "拥有", "手持", "握着", "携带", "保管", "拿着"),
+    "拿过": ("拿着", "拿起", "手持", "握着"),
+    "提过": ("提着", "提起", "手持", "携带", "提"),
+    "保管过": ("保管", "持有", "拥有"),
+}
+_HISTORY_NONFACTUAL = re.compile(
+    r"如果|假如|假设|倘若|要是|可能|也许|或许|听说|据说|传闻|"
+    r"梦见|梦里|似乎|仿佛|设想|想象|计划|打算|假装|谎称|声称|"
+    r"自称|宣称|转述|怀疑|误以为|以为|说过|说道|写道|记载称"
+)
+_HISTORY_UNCERTAIN = re.compile(
+    _HISTORY_NONFACTUAL.pattern + r"|不曾|从未|未曾|没有|并未|不在|不持有|不拥有|不见|没去|没到|没见"
+)
+_OBJECT_JOIN = re.compile(r"以及|和|与|及|、")
+_CLASSIFIER = re.compile(r"^(?:一盏|一把|一本|一个|一件|那盏|那本|那把|那个|那件)")
+_PROP_HOLDER_PREDICATES = {
+    "holder", "owner", "held_by", "owned_by", "carried_by", "possessor",
+    "持有人", "持有者", "所有者", "所有人", "持有", "归属", "保管人", "保管者",
+}
+_CHARACTER_HOLD_PREDICATES = {"ownership", "possessions", "owns", "owner", "持有", "物品", "拥有", "保管"}
+
+
+def _history_unquoted(rows: list[tuple[int, int, str]]):
+    """Keep quote state across sentence boundaries, without merging words."""
+    closers = []
+    openers = {**_DIALOGUE_OPENERS, "『": "』", "‘": "’"}
+    for start, end, sentence in rows:
+        out = []
+        for char in sentence:
+            if closers:
+                if char == closers[-1]:
+                    closers.pop()
+                elif char in openers:
+                    closers.append(openers[char])
+                out.append(" ")
+            elif char in openers:
+                closers.append(openers[char])
+                out.append(" ")
+            else:
+                out.append(char)
+        yield start, end, sentence, "".join(out)
+
+
+def _history_name(value: str, entities: list[Entity]) -> str:
+    value = value.strip()
+    # Ambiguous aliases are not evidence of a particular person's identity.
+    exact = next((entry.name for entry in entities if entry.name == value), None)
+    if exact:
+        return exact
+    aliases = {entry.name for entry in entities if value in entry.aliases}
+    if len(aliases) == 1:
+        return next(iter(aliases))
+    return value if not aliases else ""
+
+
+def _history_forms(name: str, entities: list[Entity]) -> set[str]:
+    return {name, *(alias for entry in entities if entry.name == name
+                    for alias in entry.aliases if _history_name(alias, entities) == name)}
+
+
+def _history_objects(value: str) -> set[str]:
+    # Preserve an exact compound name too; split only conventional coordination.
+    value = _CLASSIFIER.sub("", value.strip()).removesuffix("了")
+    return {value, *(_CLASSIFIER.sub("", item.strip()) for item in _OBJECT_JOIN.split(value))}
+
+
+def _history_source(facts, prior, entities, subject, verb, obj):
+    visit = verb in _VISIT_VERBS
+    subject_forms = _history_forms(subject, entities)
+    object_forms = _history_forms(obj, entities)
+    for fact in facts:
+        if fact.confidence != "fact" or _HISTORY_UNCERTAIN.search(fact.value):
+            continue
+        predicate = fact.predicate.strip().casefold()
+        fact_subject = _history_name(fact.subject_name, entities)
+        if visit:
+            matches = (
+                fact_subject == subject and predicate in LOCATION_PREDICATES
+                and any(item in fact.value for item in object_forms)
+            )
+        else:
+            # The extraction schema commonly records prop|holder rather than
+            # character|owns. Match the exact role and identity, not substrings.
+            holder = fact.value.strip()
+            holder_forms = {form for name in subject_forms for form in (
+                name, f"由{name}持有", f"{name}持有", f"由{name}保管", f"{name}保管",
+            )}
+            matches = (
+                fact.subject_type == "prop" and fact_subject == obj
+                and predicate in _PROP_HOLDER_PREDICATES
+                and holder in holder_forms
+            ) or (
+                fact.subject_type == "character" and fact_subject == subject
+                and predicate in _CHARACTER_HOLD_PREDICATES
+                and bool(object_forms & _history_objects(fact.value))
+            )
+        if matches:
+            return (fact.id, "narrative_fact", f"{fact.subject_name}｜{fact.predicate}：{fact.value}")
+    # If extraction missed the fact or a later valid holder has replaced it,
+    # an earlier directly asserted completed action is still historical proof.
+    actors = "|".join(map(re.escape, sorted(subject_forms, key=len, reverse=True)))
+    verbs = "|".join(map(re.escape, sorted(_HISTORY_ACTIONS[verb], key=len, reverse=True)))
+    action = re.compile(
+        r"^(?:" + actors + r")(?:曾经|曾|正|此前|随后|就|已|已经|一直|亲手|亲自|当时|曾在)*"
+        r"(?:" + verbs + r")(?:了|在|过)?(?P<objects>[\u3400-\u9fffA-Za-z0-9·、]{2,100})$"
+    )
+    for source_id, rows in reversed(prior):
+        for _, _, _, old in rows:
+            if _HISTORY_UNCERTAIN.search(old):
+                continue
+            # Do not split a coordinated noun list on 、.
+            for clause in re.split(r"[，,；;。！？!?]", old):
+                matched = action.fullmatch(clause.strip())
+                if not matched:
+                    continue
+                values = _history_objects(matched["objects"])
+                if visit:
+                    found = any(
+                        value == item or re.fullmatch(re.escape(item) + r"(?:门前|门口|内部|外面|里|内|外|中|旁|边|附近)", value)
+                        for item in object_forms for value in values
+                    )
+                else:
+                    found = bool(values & object_forms)
+                if found:
+                    return source_id, "node", clause.strip()
+    return None
+
+
+_CLOCK_PERIOD = r"(?:凌晨|清晨|早晨|上午|中午|正午|午时|下午|傍晚|晚上|午夜|夜间|半夜|黎明)"
+_CLOCK_NUMBER = r"[零〇一二两三四五六七八九十百0-9]{1,3}"
+_CLOCK_TIME = (
+    r"(?:" + _CLOCK_PERIOD + r")?"
+    r"(?:[0-9]{1,2}[:：][0-9]{2}|" + _CLOCK_NUMBER + r"[点时]"
+    r"(?:" + _CLOCK_NUMBER + r"分?|半|一刻|三刻)?)"
+    r"|(?:正午|中午|午时|午夜|半夜)"
+)
+_CLOCK_MODES = {
+    "exclusive": ("只能", "只", "仅仅", "仅"),
+    "fixed": ("每天", "每日", "每晚", "每夜", "固定", "必须", "总是", "始终", "永远"),
+    "denial": ("从来没有", "从来不", "从不", "从未", "未曾", "永不", "绝不"),
+}
+_CLOCK_MODE = {word: mode for mode, words in _CLOCK_MODES.items() for word in words}
+_CLOCK_MODE.update({fixed + exclusive: "exclusive" for fixed in _CLOCK_MODES["fixed"]
+                    for exclusive in _CLOCK_MODES["exclusive"]})
+# A frequency followed by 固定 is one clock modifier, not part of a place name.
+_CLOCK_MODE.update({frequency + "固定": "fixed" for frequency in ("每天", "每日", "每晚", "每夜")})
+_CLOCK_STATEMENT = re.compile(
+    r"(?P<subject>[\u3400-\u9fffA-Za-z0-9·]{0,24}?)"
+    r"(?P<mode>" + "|".join(map(re.escape, sorted(_CLOCK_MODE, key=len, reverse=True))) + r")"
+    r"(?:都会|会)?(?:在|于)?(?P<time>" + _CLOCK_TIME + r")"
+    r"(?:都会|会)?(?:准时|按时|固定|正常)?(?P<event>报时|鸣钟|敲钟|开门|关门|开启|关闭)$"
+)
+
+
+def _clock_number(s: str) -> int | None:
+    if s.isascii() and s.isdigit():
+        return int(s)
+    digits = dict(zip("零一二三四五六七八九", range(10)), 〇=0, 两=2)
+    if "十" in s:
+        lead, tail = s.split("十", 1)
+        if (not lead or lead in digits) and (not tail or tail in digits):
+            return (digits.get(lead, 1) * 10) + digits.get(tail, 0)
+        return None
+    if s and all(char in digits for char in s):
+        return int("".join(str(digits[char]) for char in s))
+    return None
+
+
+def _clock_minutes(text: str) -> frozenset[int]:
+    """An unlabeled 3点 may mean either 03:00 or 15:00; do not guess."""
+    if text in {"正午", "中午", "午时"}:
+        return frozenset({12 * 60})
+    if text in {"午夜", "半夜"}:
+        return frozenset({0})
+    period = re.match(_CLOCK_PERIOD, text)
+    value = text[period.end():] if period else text
+    numeric = re.fullmatch(r"([0-9]{1,2})[:：]([0-9]{2})", value)
+    if numeric:
+        hour, minute = map(int, numeric.groups())
+    else:
+        m = re.fullmatch(r"(" + _CLOCK_NUMBER + r")[点时](.*)", value)
+        if not m:
+            return frozenset()
+        hour = _clock_number(m[1])
+        tail = m[2].removesuffix("分")
+        minute = {"": 0, "半": 30, "一刻": 15, "三刻": 45}.get(tail)
+        if minute is None:
+            minute = _clock_number(tail)
+    if hour is None or minute is None or not (0 <= hour < 24 and 0 <= minute < 60):
+        return frozenset()
+    if period:
+        name = period[0]
+        if name in {"下午", "傍晚", "晚上", "夜间", "中午", "正午", "午时"}:
+            hour = hour + 12 if 1 <= hour < 12 else hour
+        elif hour == 12 and name in {"凌晨", "午夜", "半夜"}:
+            hour = 0
+        return frozenset({hour * 60 + minute})
+    if numeric or hour == 0 or hour > 12:
+        return frozenset({hour * 60 + minute})
+    return frozenset({(hour % 12) * 60 + minute, (hour % 12 + 12) * 60 + minute})
+
+
+def _clock_statements(prose: str):
+    if _HISTORY_NONFACTUAL.search(prose):
+        return
+    subject = ""
+    for clause in re.split(r"[，,；;。！？!?]", prose):
+        match = _CLOCK_STATEMENT.fullmatch(clause.strip())
+        if not match:
+            subject = ""
+            continue
+        subject = match["subject"] or subject
+        when = _clock_minutes(match["time"])
+        if subject and when:
+            yield subject, _CLOCK_MODE[match["mode"]], when, match["event"]
+
+
+def _same_clock_subject(left: str, right: str) -> bool:
+    # Exact full-name equality modulo possessive 的; never match a suffix
+    # (e.g. 东港白塔 and 青屿港白塔 are different towers).
+    return left.replace("的", "") == right.replace("的", "")
+
+
+def _check_explicit_history_denial(session, project, node, sentences, entities, state):
+    conflicts = []
+    seen = set()
+    rows = list(_history_unquoted(sentences))
+    prior = None
+    for start, end, sentence, prose in rows:
+        if not _ABSOLUTE_DENIAL.search(prose) or _HISTORY_NONFACTUAL.search(prose):
+            continue
+        subject = ""
+        # A subject may carry only between adjacent coordinated denials.
+        for part in re.split(r"[，,；;：:。！？!?]", prose):
+            mark = _ABSOLUTE_DENIAL.search(part)
+            if not mark:
+                subject = ""
+                continue
+            prefix = part[:mark.start()].strip()
+            coordinated = mark[0].startswith(("也", "更")) or prefix.endswith(("也", "更", "亦"))
+            if prefix:
+                prefix = prefix.removesuffix("也").removesuffix("更").removesuffix("亦")
+            if prefix:
+                subject = _history_name(prefix, entities)
+                if not re.fullmatch(r"[\u3400-\u9fffA-Za-z·]{2,24}", subject):
+                    subject = ""
+            elif not coordinated:
+                subject = ""
+            action = _DENIED_ACTION.fullmatch(part[mark.end():].strip())
+            if not subject or not action:
+                subject = ""
+                continue
+            verb = action["verb"]
+            obj_text = action["object"]
+            # A coordinated list is a claim about each item, not a third
+            # compound item, unless that entire phrase is a known entity.
+            if any(obj_text in (entry.name, *entry.aliases) for entry in entities):
+                objects = [obj_text]
+            else:
+                objects = sorted({_CLASSIFIER.sub("", part.strip())
+                                  for part in _OBJECT_JOIN.split(obj_text) if part.strip()})
+            if prior is None:
+                prior = [(old.id, list(_history_unquoted(_sentences(old.content or ""))))
+                         for old in state.path if old.id != node.id]
+            for item in objects:
+                obj = _history_name(item, entities)
+                if not obj:
+                    continue
+                source = _history_source(state.facts, prior, entities, subject, verb, obj)
+                if source is None:
+                    continue
+                sid, stype, proof = source
+                # Location aliases in one sentence can point to the same
+                # historical fact. Keep separate item-denials even if the
+                # earlier factual clause described two items together.
+                key = (start, end, subject, sid, stype, proof, None if verb in _VISIT_VERBS else obj)
+                if key in seen:
+                    continue
+                seen.add(key)
+                conflicts.append(_conflict(
+                    rule_id="history.absolute_denial", label="明确否认已发生事实",
+                    severity="warning", start=start, end=end, excerpt=sentence, ledger_entry=proof,
+                    suggestion=f"前文已有关于「{obj}」的明确记录；若有意改写历史，先核对并说明改设定。",
+                    entity=subject, source_id=sid, source_type=stype,
+                ))
+
+    # Only explicitly permanent negatives or mutually exclusive schedules
+    # contradict a fixed rule. A single skipped occurrence is not such a claim.
+    clock_rows = [(start, end, sentence, list(_clock_statements(prose)))
+                  for start, end, sentence, prose in rows]
+    if not any(statements for _, _, _, statements in clock_rows):
+        return conflicts
+    from app.services.story_bible import scoped_story_bible
+    bible = scoped_story_bible(session, project, node, resolved_facts=state.facts)
+    planned = (load_json(project.story_bible_meta_json) or {}).get("planned_fields", [])
+    rules = []
+    for field in ("rules", "world"):
+        if field in planned:
+            continue
+        for _, _, rule, prose in _history_unquoted(_sentences(bible.get(field, ""))):
+            for subject, mode, when, event in _clock_statements(prose):
+                if mode in {"fixed", "exclusive"}:
+                    rules.append((subject, when, event, rule))
+    for start, end, sentence, statements in clock_rows:
+        for subject, mode, when, event in statements:
+            for rule_subject, rule_when, rule_event, proof in rules:
+                if not _same_clock_subject(subject, rule_subject) or event != rule_event:
+                    continue
+                incompatible = (
+                    mode == "denial" and rule_when.issubset(when)
+                    or mode == "exclusive" and rule_when.isdisjoint(when)
+                )
+                key = (start, end, rule_subject, rule_event, proof)
+                if not incompatible or key in seen:
+                    continue
+                seen.add(key)
+                conflicts.append(_conflict(
+                    rule_id="world.fixed_rule_denial", label="明确否认固定世界规则",
+                    severity="warning", start=start, end=end, excerpt=sentence, ledger_entry=proof,
+                    suggestion="核对当前适用的故事事实；如规则已改变，请明确交代。",
+                    entity=rule_subject, source_id=project.id, source_type="story_bible",
+                ))
+    return conflicts
+
+
 def audit_draft(
     session: Session,
     project: Project,
@@ -849,6 +1189,7 @@ def audit_draft(
     conflicts.extend(_check_events(sentences, all_events))
     conflicts.extend(_check_location(sentences, entities, valid_facts))
     conflicts.extend(_check_setting_hard_fields(sentences, entities))
+    conflicts.extend(_check_explicit_history_denial(session,project,node,sentences,entities,state))
     if overlay is not None:
         conflicts = [
             item

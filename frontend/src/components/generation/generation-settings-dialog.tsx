@@ -102,6 +102,7 @@ function GenerationSettingsForm({
   onClose: () => void
 }) {
   const updateProject = useUpdateProject()
+  const [baseRevision] = useState(project.revision ?? undefined)
   const treeQuery = useStoryTree(project.id, true)
   const previewSettings = usePreviewGenerationSettings()
   const { override, overrideKind, writingSnippet,setOverride, clearOverride } = useGenerationSettingsActions()
@@ -197,6 +198,7 @@ function GenerationSettingsForm({
     try {
       await updateProject.mutateAsync({
         projectId: project.id,
+        expectedRevision: baseRevision,
         payload: { generation_settings: isEmpty ? null : payload },
       })
       clearOverride()

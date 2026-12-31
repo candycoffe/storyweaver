@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useUnsavedNavigationGuard } from '@/lib/unsaved-navigation'
 import type {
   CSSProperties,
   KeyboardEvent as ReactKeyboardEvent,
@@ -103,6 +104,12 @@ export function TreePage() {
   const discardOpening = useDiscardOpening(projectId)
 
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(focusNodeId)
+  const [editState, setEditState] = useState({ dirty: false, saving: false })
+  useUnsavedNavigationGuard(editState.dirty, editState.saving, '故事树')
+  function allowSwitch() {
+    if (editState.saving) { window.alert('正在保存节点，请等待保存结果。'); return false }
+    return !editState.dirty || window.confirm('当前节点有未保存修改，确定放弃并切换？')
+  }
   const [newNodeOpen, setNewNodeOpen] = useState(false)
   const [newNodeParent, setNewNodeParent] = useState<StoryNode | null>(null)
   const [generateOpen, setGenerateOpen] = useState(false)
@@ -178,6 +185,7 @@ export function TreePage() {
     : []
 
   function openNewNode(parent: StoryNode | null) {
+    if (!allowSwitch()) return
     setNewNodeParent(parent)
     setNewNodeOpen(true)
   }
@@ -224,6 +232,7 @@ export function TreePage() {
   }
 
   function toggleSidebar() {
+    if (!inspector.hidden && !allowSwitch()) return
     setInspector((current) => {
       if (current.hidden) {
         return { ...current, hidden: false }
@@ -251,11 +260,13 @@ export function TreePage() {
   }
 
   function handleCanvasSelectNode(nodeId: string) {
+    if (nodeId !== selectedNode?.id && !allowSwitch()) return
     setSelectedNodeId(nodeId)
     showInspector()
   }
 
   function handleEditCandidate(node: StoryNode) {
+    if (node.id !== selectedNode?.id && !allowSwitch()) return
     setSelectedNodeId(node.id)
     showInspector()
   }
@@ -336,6 +347,7 @@ export function TreePage() {
   }
 
   async function handleSelectNode(nodeId: string) {
+    if (nodeId !== selectedNode?.id && !allowSwitch()) return
     setActionError(null)
     try {
       await selectNode.mutateAsync(nodeId)
@@ -632,7 +644,8 @@ export function TreePage() {
                     projectId={projectId}
                     node={detail.data}
                     isActiveNode={Boolean(selectedNode && selectedNode.id === activeNodeId)}
-                    onDelete={setDeleteTarget}
+                    onEditState={setEditState}
+                    onDelete={(target) => { if (allowSwitch()) setDeleteTarget(target) }}
                     onBackToParent={
                       selectedParent
                         ? () => {

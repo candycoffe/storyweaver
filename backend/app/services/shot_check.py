@@ -283,7 +283,7 @@ def check_shots(
         if beat and beat not in SLOT_BY_ID["beat"].options:
             report.issues.append(
                 Issue(
-                    level="warning",
+                    level="error",
                     code="W06_BEAT",
                     message=f"镜头 {index} 节拍「{beat}」不在枚举内",
                     shot_id=shot_id,
@@ -292,6 +292,12 @@ def check_shots(
                 )
             )
 
+        # A changed drawing/narration cannot silently reuse its previous prompt.
+        blocks = _get(shot, "prompt_blocks")
+        if _get(shot, "prompt_stale") or isinstance(blocks, dict) and blocks.get("_stale") is True:
+            report.issues.append(Issue(level="error",code="E07_STALE_PROMPT",
+                message=f"镜头 {index} 的提示词已过期，请重新装配后导出",
+                shot_id=shot_id,shot_index=index,field="positive_prompt"))
         # E04 起止状态（下一镜接力依赖它）
         start_state = _text(_get(shot, "start_state"))
         end_state = _text(_get(shot, "end_state"))

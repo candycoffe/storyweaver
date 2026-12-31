@@ -28,9 +28,10 @@ export function QuickChapter({ projectId, parent, existingNode, candidateId, onC
   const [roundSnapshot,setRoundSnapshot]=useState<GenerationSettings|null|undefined>(undefined)
   const attempt = useRef<{ payload: string; key: string } | null>(null)
 
-  async function save(content: string, patch: LedgerPatch | null, patchHash: string | null, base: StoryNode) {
+  async function save(content: string, patch: LedgerPatch | null, patchHash: string | null, base: StoryNode, ledgerSync: 'gate' | 'background' = 'gate') {
     const payload = {
-      content, base_content_hash: base.content_hash, ledger_sync: 'gate' as const,
+      content, base_content_hash: base.content_hash, ledger_sync: ledgerSync,
+      ledger_candidate_policy: 'safe_partial' as const,
       ...(patch ? { ledger_patch: patch, patch_hash: patchHash } : {}),
     }
     const fingerprint = JSON.stringify(payload)
@@ -67,7 +68,7 @@ export function QuickChapter({ projectId, parent, existingNode, candidateId, onC
         roundSettings={roundSnapshot}
         node={node}
         mode="generate"
-        title={parent ? '续写预览' : '开篇预览'}
+        title={node.parent_id || parent ? '续写预览' : '开篇预览'}
         onOpenChange={onOpenChange}
         onApply={save}
       />

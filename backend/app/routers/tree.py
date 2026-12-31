@@ -211,6 +211,7 @@ def _remove_unselected_ai_siblings(session: Session, node: Node) -> int:
 
 def _generate_text(
     *,
+    author_direction: str | None = None,
     project: Project,
     session: Session,
     endpoint: str,
@@ -220,6 +221,7 @@ def _generate_text(
     mode: str = "generate",
     on_delta: Callable[[str], None] | None = None,
     should_stop: Callable[[], bool] | None = None,
+    on_recovery: Callable[[str], None] | None = None,
     safe_error_detail: bool = False,
 ) -> tuple[str, GenerationMeta]:
     """调用一次文本生成；失败时不改节点。
@@ -238,7 +240,9 @@ def _generate_text(
         mode=mode,
         on_delta=on_delta,
         should_stop=should_stop,
+        on_recovery=on_recovery,
         provider_factory=build_provider,
+        **({"author_direction":author_direction} if author_direction else {}),
         **({"safe_error_detail": True} if safe_error_detail else {}),
     )
     return generated.text, generated.meta
@@ -347,6 +351,7 @@ def _run_content_pipeline(
     # 只用于首稿：门禁可能重写，重写轮次不再往前端推 delta，否则会拼稿。
     on_delta: Callable[[str], None] | None = None,
     should_stop: Callable[[], bool] | None = None,
+    on_recovery: Callable[[str], None] | None = None,
 ) -> tuple[
     str,
     GenerationMeta,
@@ -452,11 +457,16 @@ def _run_content_pipeline(
             "deadline": deadline,
             "mode": mode,
         }
+        from app.llm.content_integrity import author_requests_chinese
+        if author_requests_chinese(payload.direction):
+            call_kwargs["author_direction"] = payload.direction
         if checks_enabled:
             call_kwargs["safe_error_detail"]=True
         if pending_delta is not None:
             call_kwargs["on_delta"] = pending_delta
             call_kwargs["should_stop"] = should_stop
+            if on_recovery is not None:
+                call_kwargs["on_recovery"] = on_recovery
         text, meta = _generate_text(**call_kwargs)
         # 首稿已经流出去；后续门禁重写（instruction 非空）不再推 delta。
         pending_delta = None
@@ -828,7 +838,10 @@ def _content_result(
                 "CONTENT_CONFLICTS_UNRESOLVED",
                 "台账冲突未清零，不能写入正文；请先手动修改并重新检查。",
             )
-        if not (report.degraded and text == (node.content or "")):
+        if report.degraded and text != (node.content or ""):
+            raise AppError(409, "CONTENT_GENERATION_DEGRADED",
+                           "生成未完成，未写入正文；请重新生成或人工修订并复检。", True)
+        if not report.degraded:
             _save_generated(session, node, text, payload, base_hash)
     if context and context.degraded:
         report.notes.append("部分非必要上下文因预算已筛选，作者要求保留；可展开上下文清单核对。")
@@ -1892,6 +1905,12 @@ async def _content_stream_response(
             queue.put_nowait, {"type": "delta", "text": chunk}
         )
 
+    def emit_recovery(code: str) -> None:
+        loop.call_soon_threadsafe(queue.put_nowait, {
+            "type": "status", "reset_draft": True, "reason_code": code,
+            "message": "模型返回异常正文，已撤下旧预览，正在尝试一次恢复生成…",
+        })
+
     def should_stop() -> bool:
         return stop.is_set() or ai_cancel.is_cancelled(payload.request_id)
 
@@ -1943,6 +1962,7 @@ async def _content_stream_response(
                             ledger_patch=payload.ledger_patch,
                             on_delta=emit_delta,
                             should_stop=should_stop,
+                            on_recovery=emit_recovery,
                         )
                     )
 
@@ -2244,6 +2264,16 @@ def local_edit_node_content(
     )
 
 
+@router.post("/nodes/{node_id}/content:integrity", status_code=204)
+def check_node_content_integrity(node_id: str, payload: ContentAuditRequest,
+                                 session: Session = Depends(get_db)) -> Response:
+    """Deterministic preview check. No model invocation, revisions or writes."""
+    from app.llm.content_integrity import author_requests_chinese, require_intact
+    _get_node_or_404(session, node_id)
+    require_intact(payload.content, expect_chinese=author_requests_chinese(payload.direction))
+    return Response(status_code=204)
+
+
 @router.post("/nodes/{node_id}/content:audit", response_model=ContentAuditRead)
 def audit_node_content(
     node_id: str,
@@ -2251,7 +2281,9 @@ def audit_node_content(
     session: Session = Depends(get_db),
 ) -> ContentAuditRead:
     """对预览里手动编辑后的草稿复检冲突 + lint；不写库。"""
+    from app.llm.content_integrity import author_requests_chinese, require_intact
     node = _get_node_or_404(session, node_id)
+    require_intact(payload.content, expect_chinese=author_requests_chinese(payload.direction))
     project = _get_project_or_404(session, node.project_id)
     active_path = _writing_path(session, project, node)
     base_contract = compile_style_contract(project)
@@ -2397,6 +2429,7 @@ def update_node(
             ledger_patch=payload.ledger_patch,
             provided_patch_hash=payload.patch_hash,
             ledger_sync_mode=payload.ledger_sync or "background",
+            ledger_candidate_policy=payload.ledger_candidate_policy or "strict",
             idempotency_key=payload.idempotency_key,
             allow_empty=payload.allow_empty,
             patch_not_applied_action=payload.patch_not_applied_action,

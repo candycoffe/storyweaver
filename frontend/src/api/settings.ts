@@ -52,14 +52,15 @@ export function useCreateSettingItem(projectId: string) {
 interface UpdateVariables {
   itemId: string
   payload: SettingItemUpdate
+  expectedRevision?: string
 }
 
 export function useUpdateSettingItem(projectId: string) {
   const queryClient = useQueryClient()
   const invalidate = useInvalidateSettings(projectId)
   return useMutation({
-    mutationFn: ({ itemId, payload }: UpdateVariables) =>
-      apiFetch<SettingItem>(`/setting-items/${itemId}`, {
+    mutationFn: ({ itemId, payload, expectedRevision }: UpdateVariables) =>
+      apiFetch<SettingItem>(`/setting-items/${itemId}${expectedRevision ? `?expected_revision=${encodeURIComponent(expectedRevision)}` : ''}`, {
         method: 'PATCH',
         body: JSON.stringify(payload),
       }),

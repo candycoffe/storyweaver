@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import { Loader2, RefreshCw, Save, Sparkles } from 'lucide-react'
-import { useBlocker, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
+import { useUnsavedNavigationGuard } from '@/lib/unsaved-navigation'
 import { z } from 'zod'
 
 import {
@@ -292,6 +293,8 @@ function SetupForm({ project }: { project: Project }) {
   const takeGenerationSettings = useTakeGenerationSettings()
 
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [formBase, setFormBase] = useState(project)
+  const latestProject = useProject(project.id)
   const [generationError, setGenerationError] = useState<string | null>(null)
   const [generationMessage, setGenerationMessage] = useState<string | null>(
     null,
@@ -377,39 +380,33 @@ function SetupForm({ project }: { project: Project }) {
   const generationBusy =
     generateBible.isPending || syncBible.isPending || auditBible.isPending
 
-  // 未保存离开时提示（设计说明 2.1）；保存成功后 isDirty 归零再导航，不会误触。
-  const blocker = useBlocker(isDirty)
+  useUnsavedNavigationGuard(isDirty, isSubmitting || updateProject.isPending || auditBible.isPending, '项目设置')
+  const staleForm = projectRevision(formBase) !== projectRevision(project)
   useEffect(() => {
-    if (blocker.state !== 'blocked') {
-      return
+    if (isDirty || isSubmitting || updateProject.isPending || !staleForm) return
+    reset(toFormValues(project))
+    setFormBase(project)
+  }, [isDirty, isSubmitting, updateProject.isPending, staleForm, project, reset])
+
+  async function reloadSettings() {
+    if (!window.confirm('放弃未保存修改，从服务器重新加载当前设置？')) return
+    const result = await latestProject.refetch()
+    if (result.data) {
+      reset(toFormValues(result.data))
+      setFormBase(result.data)
+      setSaveError(null)
+      setConflict(null)
     }
-    if (window.confirm('有未保存的修改，确定离开项目设置吗？')) {
-      blocker.proceed()
-    } else {
-      blocker.reset()
-    }
-  }, [blocker])
+  }
 
   useEffect(() => {
-    if (!isDirty) {
-      return
-    }
-    const handler = (event: BeforeUnloadEvent) => {
-      event.preventDefault()
-      event.returnValue = ''
-    }
-    window.addEventListener('beforeunload', handler)
-    return () => window.removeEventListener('beforeunload', handler)
-  }, [isDirty])
-
-  useEffect(() => {
-    if (!destination || isDirty) return
+    if (!destination || isDirty || isSubmitting || updateProject.isPending) return
     if (destination === 'opening') {
       navigate(`/projects/${project.id}/tree?start=opening`, { state: { startOpening: true } })
     } else {
       navigate(`/projects/${project.id}/outline`)
     }
-  }, [destination, isDirty, navigate, project.id])
+  }, [destination, isDirty, isSubmitting, updateProject.isPending, navigate, project.id])
 
   function validateStyle(values: SetupFormValues): boolean {
     const options = styleOptionsQuery.data
@@ -471,7 +468,7 @@ function SetupForm({ project }: { project: Project }) {
     meta?: StoryBibleMetaUpdate,
     intent?: BibleSaveIntent,
   ) {
-    const payload: ProjectUpdate = buildUpdatePayload(intent?.base ?? project, values)
+    const payload: ProjectUpdate = buildUpdatePayload(intent?.base ?? formBase, values)
     if (intent && 'rawRestore' in intent) payload.story_bible = intent.rawRestore
     if (meta) {
       payload.story_bible_meta = meta
@@ -479,9 +476,10 @@ function SetupForm({ project }: { project: Project }) {
     const updated = await updateProject.mutateAsync({
       projectId: project.id,
       payload,
-      expectedRevision: intent ? projectRevision(intent.base) : undefined,
+      expectedRevision: projectRevision(intent?.base ?? formBase),
     })
     reset(toFormValues(updated))
+      setFormBase(updated)
     setBibleUndo(intent?.adoption ? {before:intent.base,afterVersion:projectRevision(updated)} : null)
     if (intent?.adoption) setGenerationMessage('故事事实已采用并保存')
     else if (intent) setGenerationMessage('已恢复采用前的故事事实')
@@ -500,7 +498,7 @@ function SetupForm({ project }: { project: Project }) {
     if (!validateStyle(values)) {
       return
     }
-    const changedFields = changedBibleFields(project, values)
+    const changedFields = changedBibleFields(intent?.base ?? formBase, values)
     if (!hasContent || Object.keys(changedFields).length === 0) {
       try {
         await performSave(values, navigateAfter, undefined, intent)
@@ -514,7 +512,7 @@ function SetupForm({ project }: { project: Project }) {
       const audit = await auditBible.mutateAsync({
         projectId: project.id,
         changedFields,
-        oldStoryBible: bibleFromProject(project),
+        oldStoryBible: bibleFromProject(intent?.base ?? formBase),
       })
       const conflictFields = (audit.fields ?? []).filter(
         (field) => field.verdict !== 'no_conflict',
@@ -629,10 +627,11 @@ function SetupForm({ project }: { project: Project }) {
       // 先保存当前标题/灵感/内容边界，再按这些值重新规划。
       const updated = await updateProject.mutateAsync({
         projectId: project.id,
-        payload: buildUpdatePayload(project, values),
-        expectedRevision: projectRevision(project),
+        payload: buildUpdatePayload(formBase, values),
+        expectedRevision: projectRevision(formBase),
       })
       reset(toFormValues(updated))
+      setFormBase(updated)
       setBibleUndo(null)
       const pending=takeGenerationSettings()
       const roundSettings=settings===undefined?pending:settings
@@ -781,6 +780,7 @@ function SetupForm({ project }: { project: Project }) {
       />
 
       {saveError ? <Callout tone="danger">{saveError}</Callout> : null}
+      {(staleForm && isDirty) || saveError ? <Button variant="outline" size="sm" disabled={isSubmitting || updateProject.isPending || latestProject.isFetching} onClick={() => void reloadSettings()}>重新加载最新设置（放弃本地修改）</Button> : null}
       {generationError ? <Callout tone="danger">{generationError}</Callout> : null}
       {generationMessage ? <Callout>{generationMessage}</Callout> : null}
 

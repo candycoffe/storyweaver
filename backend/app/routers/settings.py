@@ -46,6 +46,7 @@ from app.schemas import (
     dump_json_value,
     load_json_value,
     setting_item_to_read,
+    row_revision,
 )
 from app.services import accounts, attachments
 from app.services.setting_derive import (
@@ -128,6 +129,11 @@ def _cas_apply(session: Session, snapshot: dict[str, Any], values: dict[str, Any
     previous = setting_item_to_read(SettingItem(**snapshot)).model_dump()
     next_values = {**snapshot, **changed}
     item = setting_item_to_read(SettingItem(**next_values))
+    visual_dependencies={"description","appearance","outfit","traits_json","view_prompts_json","three_view_prompt"}
+    if visual_dependencies.intersection(changed):
+        from app.services.shot_prompt_state import invalidate_project_prompts
+        invalidate_project_prompts(session,snapshot["project_id"],setting_id=snapshot["id"],
+                                  old_lock_words=load_json_value(snapshot["lock_words_json"]))
     session.commit()
     return SettingApplyRead(item=item, fingerprint=_fingerprint(next_values),
                             previous_fields=SettingAIFields(**previous))
@@ -230,9 +236,19 @@ def update_setting_item(
     payload: SettingItemUpdate,
     session: Session = Depends(get_db),
     current: accounts.CurrentUser = Depends(get_current_user),
+    expected_revision: str | None = Query(default=None,min_length=64,max_length=64),
 ) -> SettingItemRead:
     item = _get_item_or_404(session, item_id, current)
+    if expected_revision is not None:
+        session.execute(update(SettingItem).where(SettingItem.id == item.id)
+            .values(updated_at=SettingItem.updated_at).execution_options(synchronize_session=False))
+        session.refresh(item)
+        if row_revision(item) != expected_revision:
+            raise AppError(409,"SETTING_STALE","设定卡已被修改；保留草稿，核对最新版后再保存。")
     data: dict[str, Any] = payload.model_dump(exclude_unset=True)
+    from app.services.shot_prompt_state import invalidate_project_prompts
+    before_revision = row_revision(item)
+    old_lock_words = load_json_value(item.lock_words_json)
 
     for field in ("type", "name"):
         if field in data and data[field] is None:
@@ -257,6 +273,8 @@ def update_setting_item(
     if "tags" in data:
         item.tags_json = dump_json_value(data.pop("tags"))
 
+    if row_revision(item) != before_revision:
+        invalidate_project_prompts(session,item.project_id,setting_id=item.id,old_lock_words=old_lock_words)
     session.commit()
     return setting_item_to_read(item)
 
@@ -268,6 +286,8 @@ def delete_setting_item(
     current: accounts.CurrentUser = Depends(get_current_user),
 ) -> None:
     item = _get_item_or_404(session, item_id, current)
+    from app.services.shot_prompt_state import invalidate_project_prompts
+    invalidate_project_prompts(session,item.project_id,setting_id=item.id,old_lock_words=load_json_value(item.lock_words_json))
     session.delete(item)
     session.commit()
 

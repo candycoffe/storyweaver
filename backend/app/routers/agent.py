@@ -721,6 +721,13 @@ def apply_proposal(
                     messages.get(state, "提案已过期，请重新生成"),
                     False,
                 )
+        from app.services.agent_literal_edit import verify_literal_result
+        from app.services.agent_save import content_hash
+        target = session.get(Node, proposal.target_id)
+        if (target is not None and target.project_id == project_id
+                and content_hash(target.content) == proposal.base_content_hash):
+            run = _run(session, project_id, proposal.run_id)
+            verify_literal_result(run.user_goal, target.content or "", content)
         node, duplicate = apply_content_proposal(
             session,
             ProposalApplication(

@@ -22,6 +22,7 @@ export function ContentConflictPanel({
     return null
   }
 
+  const blocking = Boolean(quality.blocked || quality.degraded)
   const visibleNotes = [...new Set(quality.notes ?? [])]
   const notes = visibleNotes.length ? (
     <details className="mt-2 rounded border p-2 text-muted-foreground">
@@ -31,6 +32,21 @@ export function ContentConflictPanel({
       </ul>
     </details>
   ) : null
+
+  if (conflicts.length === 0 && (quality.blocked || quality.degraded)) {
+    return (
+      <div role="alert" className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <AlertTriangle className="size-4 text-destructive" aria-hidden="true" />
+          <span className="font-medium text-destructive">核对未完成或未通过，不能采用本稿。</span>
+          {onRecheck ? <Button type="button" size="sm" variant="outline" disabled={isChecking} onClick={onRecheck}>
+            {isChecking ? '检查中…' : '重新检查冲突'}
+          </Button> : null}
+        </div>
+        {notes}
+      </div>
+    )
+  }
 
   if (conflicts.length === 0) {
     return (
@@ -50,12 +66,12 @@ export function ContentConflictPanel({
   }
 
   return (
-    <div className="rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs">
+    <div className={blocking ? 'rounded-md border border-destructive/40 bg-destructive/5 p-3 text-xs' : 'rounded-md border border-warning/40 bg-warning-soft p-3 text-xs'}>
       <div className="flex flex-wrap items-center gap-2">
-        <AlertTriangle className="size-4 text-destructive" aria-hidden="true" />
+        <AlertTriangle className={blocking ? 'size-4 text-destructive' : 'size-4 text-warning-foreground'} aria-hidden="true" />
         <span className="text-sm font-medium">台账冲突</span>
-        <Badge variant="destructive">{conflicts.length}</Badge>
-        <span className="text-destructive">冲突未清零，不能替换到正文。</span>
+        <Badge variant={blocking ? 'destructive' : 'warning'}>{conflicts.length}</Badge>
+        <span className={blocking ? 'text-destructive' : 'text-warning-foreground'}>{blocking ? '冲突未清零，不能替换到正文。' : '这些是非阻断提醒，请核对后再决定是否采用。'}</span>
         {onRecheck ? (
           <Button
             type="button"

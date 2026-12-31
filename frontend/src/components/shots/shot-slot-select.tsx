@@ -17,7 +17,7 @@ export const SLOT_FALLBACKS: Record<string, string[]> = {
   focal_length: ['24mm', '35mm', '50mm', '85mm'],
   lighting: ['顺光', '侧光', '逆光'],
   composition: ['三分', '中心对称', '对角线'],
-  beat: ['establish', 'turn', 'react'],
+  beat: ['establish', 'turn', 'react', 'action', 'insert', 'silent'],
 }
 
 export function useShotSlots(): Map<string, ShotSlot> {

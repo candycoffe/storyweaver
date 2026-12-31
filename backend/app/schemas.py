@@ -1180,6 +1180,7 @@ class SettingItemRead(BaseModel):
     tags: list[str]
     created_at: str
     updated_at: str
+    revision: str | None = None
 
 
 class SettingItemList(BaseModel):
@@ -1486,6 +1487,8 @@ class ShotRead(BaseModel):
     narration_revision: str | None = None
     created_at: str
     updated_at: str
+    revision: str | None = None
+    prompt_stale: bool = False
 
 
 class ShotList(BaseModel):
@@ -1516,6 +1519,14 @@ class ShotCreate(BaseModel):
     start_state: str | None = None
     end_state: str | None = None
 
+    @field_validator("beat")
+    @classmethod
+    def _valid_beat(cls, value: str | None) -> str | None:
+        from app.llm.shot_options import BEATS
+        if value is not None and value not in BEATS:
+            raise ValueError("节拍必须为受控词表中的合法值")
+        return value
+
 
 class ShotUpdate(BaseModel):
     node_id: str | None = None
@@ -1541,6 +1552,14 @@ class ShotUpdate(BaseModel):
     focal_length: str | None = None
     start_state: str | None = None
     end_state: str | None = None
+
+    @field_validator("beat")
+    @classmethod
+    def _valid_beat(cls, value: str | None) -> str | None:
+        from app.llm.shot_options import BEATS
+        if value is not None and value not in BEATS:
+            raise ValueError("节拍必须为受控词表中的合法值")
+        return value
 
 
 class ShotGenerateRequest(BaseModel):
@@ -1711,10 +1730,14 @@ def dump_json_value(value: Any) -> str | None:
     return json.dumps(value, ensure_ascii=False)
 
 
-def project_revision(project: Project) -> str:
-    """全行内容指纹，避免秒级时间戳无法区分并发变更。"""
-    values = {col.name: getattr(project, col.name) for col in Project.__table__.columns}
+def row_revision(row: Any) -> str:
+    """Full-row fingerprint, rather than a seconds-resolution timestamp."""
+    values = {col.name: getattr(row, col.name) for col in row.__table__.columns}
     return hashlib.sha256(json.dumps(values, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+
+
+def project_revision(project: Project) -> str:
+    return row_revision(project)
 
 
 def project_to_read(project: Project) -> ProjectRead:
@@ -1811,6 +1834,11 @@ class NodeUpdate(BaseModel):
     patch_hash: str | None = Field(default=None, max_length=64)
     # 12.12：gate = AI 稿先提取成功才落库；background（默认）= 先存后同步。
     ledger_sync: Literal["gate", "background"] | None = None
+    # Legacy gate requests keep strict evidence rejection. Normal product UI
+    # explicitly opts in to isolating invalid model-generated candidates.
+    ledger_candidate_policy: Literal["strict", "safe_partial"] | None = Field(
+        default=None, description="缺省 strict 保留旧门禁；显式 safe_partial 仅隔离服务器提取的无效候选，不改变原文、分支、事务和作者证据校验。",
+    )
     idempotency_key: str | None = Field(default=None, max_length=100)
     # 长正文空提取需作者确认后，再带 allow_empty=true 重试保存。
     allow_empty: bool | None = None
@@ -2246,6 +2274,8 @@ def shot_to_read(shot: Shot) -> ShotRead:
         approved_at=shot.approved_at,
         created_at=shot.created_at,
         updated_at=shot.updated_at,
+        revision=row_revision(shot),
+        prompt_stale=bool(isinstance(blocks,dict) and blocks.get("_stale") is True),
     )
 
 
@@ -2286,6 +2316,7 @@ def setting_item_to_read(item: SettingItem) -> SettingItemRead:
         else [],
         created_at=item.created_at,
         updated_at=item.updated_at,
+        revision=row_revision(item),
     )
 
 
@@ -2444,12 +2475,19 @@ class LedgerExtractRequest(BaseModel):
     # 不传时用节点当前正文；允许前端把预览里编辑后的稿子传进来。
     text: str | None = Field(default=None, max_length=20000)
     source: Literal["confirmed_text", "model_declared"] = "confirmed_text"
+    ledger_candidate_policy: Literal["strict", "safe_partial"] | None = Field(
+        default=None, description="缺省 strict 保留旧门禁；显式 safe_partial 仅隔离服务器提取的无效候选，不改变原文、分支、事务和作者证据校验。",
+    )
     # 12.11：可显式带补丁；不带时后端读保存时写入的「已提交」标记。
     ledger_patch: LedgerPatch | None = None
 
 
 class LedgerExtractRead(BaseModel):
     counts: dict[str, dict[str, int]]
+    status: Literal["succeeded", "partial"] = "succeeded"
+    uncertain_skipped: dict[str, int] = Field(default_factory=dict)
+    invalid_evidence_skipped: dict[str, int] = Field(default_factory=dict)
+    invalid_evidence_reasons: dict[str, int] = Field(default_factory=dict)
     # 本章计划回收但未回收的伏笔数（review_count 已递增）
     deferred_count: int = 0
     conflicts: list[ConflictRead] = Field(default_factory=list)

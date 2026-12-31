@@ -269,7 +269,7 @@ function PreviewSession({
                     />
                     {proof ? (
                       <p className="text-xs text-muted-foreground">
-                        正文证据：{proof}
+                        {newText === initialValues[field.key] ? '原提案引用的正文证据：' : '原提案引用（手改后须重新核对）：'}{proof}
                       </p>
                     ) : null}
                   </div>

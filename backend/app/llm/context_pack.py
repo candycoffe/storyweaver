@@ -949,12 +949,25 @@ def _assemble_context(
     from app.llm.continuation_fit import Part, pack
     from app.llm.continuation_selection import Passage, Fragment, SourceIntegrityError, _merge, _render
     from dataclasses import replace
-    from app.llm.continuation_required import parse_required_sources, resolve_required_sources, chapter_title_index
+    from app.llm.continuation_required import CURRENT_CHAPTER, parse_required_sources, resolve_required_sources, chapter_title_index
     passages=[]; parts=[]
     prior=[n for n in timeline[:-1] if (n.content or "").strip()]
     recent=recent_ids
     source_allowed=policy is None or policy.source_allowed("node_revision")
-    requirements=parse_required_sources("\n".join(filter(None,(instruction,direction,boundary_text))))
+    # The author's actual request and authored boundaries are authoritative.
+    # An Agent may additionally request a clearly identified original, which
+    # still requires a real, authorized source (and must fail before a provider
+    # call when missing). Its operational paraphrase cannot override the
+    # author's binding for the same literal or turn a title/new replacement/
+    # preserve-other-words instruction into an extra quoted original.
+    if reveal_author_request is None:
+        requirements=parse_required_sources("\n".join(filter(None,(instruction,direction,boundary_text))))
+    else:
+        authored=parse_required_sources("\n".join(filter(None,(reveal_author_request,boundary_text))))
+        operations=parse_required_sources(instruction or "",operation=True)
+        authored_anchors={r.anchor for r in authored if r.anchor is not None}
+        requirements=tuple(dict.fromkeys((*authored,*(r for r in operations
+            if r.anchor is None or r.anchor not in authored_anchors))))
     if requirements and not allowed.get("required_originals",True):
         raise AppError(422,"CONTEXT_REQUIRED_SOURCE_MISSING","作者指定的必需原文来源已被排除；本次未发送。")
     # Chapter ordinal and offsets are measured on the original full path.
@@ -970,7 +983,21 @@ def _assemble_context(
                 continue
             required_passages.append(Passage(n.id,n.title,n.content,idx,content_hash=content_hash(n.content),
                   revision=str(n.content_generation),source_length=len(n.content)))
-    required_fragments=list(resolve_required_sources(requirements,required_passages,chapters=chapter_title_index(timeline[:-1])))
+    chapter_index = chapter_title_index(timeline[:-1])
+    # The author may explicitly require an anchor from the current target
+    # for revision. Do not broaden generic "previous text" retrieval or
+    # bypass any author exclusion, source scope, or visibility rule.
+    if any(r.ordinal == CURRENT_CHAPTER for r in requirements):
+        chapter_index[CURRENT_CHAPTER] = {node.id}
+        if (node.id not in excludes and source_allowed and
+                (policy is None or not policy.path_ids or node.id in policy.path_ids) and
+                allowed.get("required_originals", True) and node.content and
+                not visibility.restricted(node.content) and not visibility.restricted(node.title)):
+            required_passages.append(Passage(node.id,node.title,node.content,len(timeline)-1,
+                content_hash=content_hash(node.content),revision=str(node.content_generation),
+                source_length=len(node.content)))
+    required_fragments=list(resolve_required_sources(requirements,required_passages,
+        chapters=chapter_index,current_id=node.id))
     for passage in required_passages:
         if passage.node_id in pinned:
             required_fragments.append(Fragment(passage,passage.start,passage.end,"pinned"))

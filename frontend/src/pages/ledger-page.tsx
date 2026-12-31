@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useUnsavedNavigationGuard } from '@/lib/unsaved-navigation'
 import { Loader2, Plus, RefreshCw, Save } from 'lucide-react'
 import { useParams } from 'react-router-dom'
 
@@ -26,7 +27,7 @@ import { Label } from '@/components/ui/label'
 import { PageHeader } from '@/components/ui/page-header'
 import { Textarea } from '@/components/ui/textarea'
 import { readableError } from '@/lib/errors'
-import { UNSYNCED_LABELS } from '@/lib/ledger-sync'
+import { UNSYNCED_LABELS, ledgerSyncPartialHint } from '@/lib/ledger-sync'
 import { cn } from '@/lib/utils'
 
 type TabKey = LedgerKind
@@ -245,6 +246,18 @@ export function LedgerPage() {
   const [tab, setTab] = useState<TabKey>('fact')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [draft, setDraft] = useState<DraftState>(emptyDraft())
+  const [baseline, setBaseline] = useState<DraftState>(emptyDraft())
+  const dirty = JSON.stringify(draft) !== JSON.stringify(baseline)
+  const saving = updateLedger.isPending || resolveLedger.isPending
+  useUnsavedNavigationGuard(dirty, saving, '叙事台账')
+  function installDraft(next: DraftState) {
+    setBaseline(next)
+    setDraft(next)
+  }
+  function allowReplaceDraft() {
+    if (saving) { window.alert('台账正在保存，请等待保存结果。'); return false }
+    return !dirty || window.confirm('当前台账有未保存修改，确定放弃这些修改？')
+  }
   const [isNew, setIsNew] = useState(false)
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('all')
@@ -290,6 +303,7 @@ export function LedgerPage() {
   const pendingReviews = ledgerQuery.data?.pending_review ?? []
 
   async function confirmPending(kind: LedgerKind, id: string, global: boolean) {
+    if (dirty || saving) { setError('请先保存或重置当前台账的修改。'); return }
     const scope = global ? '全局（所有章节）' : '当前章节及其后续支线'
     if (!window.confirm(`你正在由作者重新认领旧台账，确认其在${scope}有效吗？原始待核记录会保留。`)) return
     setError(null)
@@ -319,52 +333,57 @@ export function LedgerPage() {
 
   /** 手动补录：切到新增事实并预选该章节，作者填写内容后保存。 */
   function startManualEntry(job: LedgerSyncJob) {
-    switchTab('fact')
+    if (!switchTab('fact')) return
     setSelectedId(null)
     setIsNew(true)
-    setDraft({ ...emptyDraft(), valid_from_node: job.node_id })
+    installDraft({ ...emptyDraft(), valid_from_node: job.node_id })
     setMessage(
       `已切到新增事实，并预选章节「${job.node_title ?? '本节点'}」。`,
     )
   }
 
   function switchTab(next: TabKey) {
+    if (!allowReplaceDraft()) return false
     setTab(next)
     setSelectedId(null)
     setIsNew(false)
-    setDraft(emptyDraft())
+    installDraft(emptyDraft())
     setQuery('')
     setFilter('all')
     setError(null)
     setMessage(null)
+    return true
   }
 
   function selectEntry(entry: LedgerFact | LedgerRelation | LedgerEvent) {
+    if (!allowReplaceDraft()) return
     setSelectedId(entry.id)
     setIsNew(false)
     setError(null)
     setMessage(null)
-    if (tab === 'fact') setDraft(factToDraft(entry as LedgerFact))
+    if (tab === 'fact') installDraft(factToDraft(entry as LedgerFact))
     else if (tab === 'relation') {
-      setDraft(relationToDraft(entry as LedgerRelation))
+      installDraft(relationToDraft(entry as LedgerRelation))
     } else {
-      setDraft(eventToDraft(entry as LedgerEvent))
+      installDraft(eventToDraft(entry as LedgerEvent))
     }
   }
 
   function startNew() {
+    if (!allowReplaceDraft()) return
     setSelectedId(null)
     setIsNew(true)
-    setDraft(emptyDraft())
+    installDraft(emptyDraft())
     setError(null)
     setMessage(null)
   }
 
   function update<K extends keyof DraftState>(key: K, value: DraftState[K]) {
-    setDraft((current) => ({ ...current, [key]: value }))
+    if (!saving) setDraft((current) => ({ ...current, [key]: value }))
   }
 
   async function handleSave() {
+    if (saving) return
     setError(null)
     setMessage(null)
     try {
@@ -425,8 +444,13 @@ export function LedgerPage() {
         node_id: activeNodeId ?? undefined,
         data,
       })
+      setBaseline(draft)
       setMessage(isNew ? '已新增' : '已保存')
-      setIsNew(false)
+      if (isNew) {
+        setIsNew(false)
+        setSelectedId(null)
+        installDraft(emptyDraft())
+      }
     } catch (caught) {
       setError(
         caught instanceof Error ? caught.message : '保存台账失败，请重试',
@@ -435,7 +459,8 @@ export function LedgerPage() {
   }
 
   async function handleResolve(action: string) {
-    if (!selected) return
+    if (!selected || saving) return
+    if (dirty) { setError('请先保存或重置当前台账的修改。'); return }
     setError(null)
     setMessage(null)
     try {
@@ -573,6 +598,9 @@ export function LedgerPage() {
                       {job.skipped > 0 ? ` · 跳过 ${job.skipped} 条` : ''}
                     </span>
                   </div>
+                  {ledgerSyncPartialHint(job) ? (
+                    <p className="mt-0.5 text-xs text-muted-foreground">{ledgerSyncPartialHint(job)}</p>
+                  ) : null}
                   {job.last_error_message ? (
                     <p
                       className="mt-0.5 truncate text-xs text-muted-foreground"

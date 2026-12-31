@@ -86,9 +86,27 @@ def _dedupe_addition(old: str, addition: str) -> str:
     return addition if addition and addition not in old_clean else ""
 
 
+def _verified_body_proof(value: Any, body_sources: tuple[tuple[int, str], ...]) -> str:
+    """Only actual words from an included manuscript body qualify, never metadata."""
+    raw = _evidence_text(value)
+    if not raw:
+        return ""
+    # Preserve exact text first; optionally unwrap a recognized node label or quotation.
+    variants = [raw, raw.strip("“”「」『』\"")]
+    match = re.fullmatch(r"节点\s*(\d+)\s*[：:]\s*(.+)", raw, re.DOTALL)
+    if match:
+        index = int(match.group(1))
+        quote = match.group(2).strip().strip("“”「」『』\"")
+        if quote and any(i == index and quote in body for i, body in body_sources):
+            return quote
+    return next((q for q in variants if q and any(q in body for _, body in body_sources)), "")
+
+
 def normalize_sync_result(
     parsed: dict[str, Any],
     current_bible: dict[str, Any],
+    *,
+    body_sources: tuple[tuple[int, str], ...],
 ) -> tuple[dict[str, str], dict[str, str], bool]:
     """按设计规则合并同步结果；返回 (additions, evidence, no_changes)。"""
     if not isinstance(parsed, dict):
@@ -121,7 +139,7 @@ def normalize_sync_result(
                 continue
             merged[field] = addition
         if field in merged:
-            proof = _evidence_text(evidence.get(field))
+            proof = _verified_body_proof(evidence.get(field), body_sources)
             # 没有正文证据的内容不写入，避免模型凭空补充。
             if not proof:
                 merged.pop(field, None)

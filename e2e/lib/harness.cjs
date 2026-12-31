@@ -123,6 +123,7 @@ async function startServer(options = {}) {
     STORYWEAVER_DATABASE_URL: `sqlite:///${path.join(dataDir, 'e2e.db').replace(/\\/g, '/')}`,
     STORYWEAVER_UPLOAD_DIR: path.join(dataDir, 'uploads'),
     STORYWEAVER_LLM_PROVIDER: 'fake',
+    PYTHONDONTWRITEBYTECODE: '1',
     // 清掉可能从 .env 漏进来的 key，避免「以为在用 fake，其实在花钱」。
     STORYWEAVER_DEEPSEEK_API_KEY: '',
     STORYWEAVER_MINIMAX_API_KEY: '',
@@ -141,8 +142,9 @@ async function startServer(options = {}) {
   // 不到 EOF（表现是整个 run-all 卡住然后被 SIGTERM）。直接 spawn uv 的
   // 可执行文件，pid 才是真正的父进程。
   const child = spawn(
-    process.platform === 'win32' ? 'uv.exe' : 'uv',
-    ['run', '--frozen', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', String(port)],
+    process.env.SW_E2E_PYTHON || (process.platform === 'win32' ? 'uv.exe' : 'uv'),
+    [...(process.env.SW_E2E_PYTHON ? ['-m', 'uvicorn'] : ['run', '--frozen', 'uvicorn']),
+      'app.main:app', '--host', '127.0.0.1', '--port', String(port)],
     {
       cwd: BACKEND_DIR,
       env,

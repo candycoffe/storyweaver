@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { ApiError } from '@/api/http'
+import { useUnsavedNavigationGuard } from '@/lib/unsaved-navigation'
 import {
   Clapperboard,
   GripVertical,
@@ -16,6 +19,7 @@ import { useParams } from 'react-router-dom'
 import { useProject } from '@/api/projects'
 import { useBulkCreateSettingItems, useSettingCandidates, useSettingItems } from '@/api/settings'
 import {
+  shotsQueryKey,
   useAddBinding,
   useAssemblePrompt,
   useCreateShot,
@@ -34,18 +38,19 @@ import {
   useApplyNarration,
   useShots,
   useShotChecks,
+  useShotActivePath,
   useSplitShot,
   useUnlockShot,
   useUpdateShot,
 } from '@/api/shots'
-import type { Shot } from '@/api/types'
+import type { Shot, ShotList } from '@/api/types'
 import { HelpButton } from '@/components/help/help-button'
 import { PromptBindingsPanel } from '@/components/shots/prompt-bindings-panel'
 import { PromptBlocksPanel } from '@/components/shots/prompt-blocks-panel'
 import { ShotChecksPanel } from '@/components/shots/shot-checks-panel'
 import { ShotLockBar } from '@/components/shots/shot-lock-bar'
 import { ShotPlanProgress } from '@/components/shots/shot-plan-progress'
-import { ShotSlotSelect, useShotSlots } from '@/components/shots/shot-slot-select'
+import { ShotSlotSelect, useShotSlots, slotAccepts } from '@/components/shots/shot-slot-select'
 import {
   VisualStyleDialog,
   hasVisualStyle,
@@ -116,30 +121,44 @@ function toDraft(shot: Shot): ShotDraft {
 export function ShotsPage() {
   const { projectId = '' } = useParams()
   const projectQuery = useProject(projectId)
+  const queryClient = useQueryClient()
   const project = projectQuery.data
-  const shotsQuery = useShots(projectId)
+  // Bind the visible editor to a freshly observed actual path, not mutable
+  // project.active_node_id. Keep it until the author explicitly refreshes;
+  // an external selection must not reinterpret clicks or discard a draft.
+  const pathQuery = useShotActivePath(projectId)
+  const [boundPath,setBoundPath] = useState<{projectId:string;leaf:string}|null>(null)
+  const pathKey = boundPath?.projectId === projectId ? boundPath.leaf : null
+  const observedLeaf = pathQuery.data ? pathQuery.data.active_path.at(-1) ?? '' : null
+  useEffect(() => {
+    if (pathKey === null && observedLeaf !== null && pathQuery.isFetchedAfterMount && pathQuery.isSuccess && !pathQuery.isFetching) {
+      setBoundPath({projectId,leaf:observedLeaf})
+    }
+  }, [projectId,pathKey,observedLeaf,pathQuery.isFetchedAfterMount,pathQuery.isSuccess,pathQuery.isFetching])
+  const shotsQuery = useShots(projectId, pathKey)
   const settingsQuery = useSettingItems(projectId)
   const settingCandidates = useSettingCandidates(projectId, true, true)
   const bulkCreateSettings = useBulkCreateSettingItems(projectId)
   const [autoSettings, setAutoSettings] = useState(false)
   const createShot = useCreateShot(projectId)
   const updateShot = useUpdateShot(projectId)
-  const deleteShot = useDeleteShot(projectId)
-  const planShots = usePlanShots(projectId)
-  const [activeJobId, setActiveJobId] = useState<string | null>(null)
-  const jobs = usePlanJobs(projectId)
+  const deleteShot = useDeleteShot(projectId, pathKey)
+  const planShots = usePlanShots(projectId, pathKey)
+  const [activeJob, setActiveJob] = useState<{id:string;pathKey:string|null} | null>(null)
+  const activeJobId = activeJob?.pathKey === pathKey ? activeJob?.id ?? null : null
+  const jobs = usePlanJobs(projectId, pathKey)
   const recoveredJobId = (jobs.data?.find(job => job.status === 'pending' || job.status === 'running' || job.preview_state === 'ready' || job.preview_state === 'incomplete') ?? jobs.data?.find(job=>job.preview_state==='applied'))?.id ?? null
   const [dismissedJobId, setDismissedJobId] = useState<string | null>(null)
   const planJobId = activeJobId ?? (recoveredJobId !== dismissedJobId ? recoveredJobId : null)
   const planJob = usePlanJob(projectId, planJobId)
   useEffect(() => {
-    if (!activeJobId && recoveredJobId && recoveredJobId !== dismissedJobId) setActiveJobId(recoveredJobId)
-  }, [activeJobId,recoveredJobId,dismissedJobId])
+    if (!activeJobId && recoveredJobId && recoveredJobId !== dismissedJobId) setActiveJob({id:recoveredJobId,pathKey})
+  }, [activeJobId,recoveredJobId,dismissedJobId,pathKey])
   const cancelPlan = useCancelPlan(projectId)
-  const previewAction = usePlanPreviewAction(projectId)
+  const previewAction = usePlanPreviewAction(projectId, pathKey)
   const previewState = planJob.data?.preview_state
   const needsPreviewDecision = previewState === 'ready' || previewState === 'incomplete'
-  const reorderShots = useReorderShots(projectId)
+  const reorderShots = useReorderShots(projectId, pathKey)
   const rewriteNarration = useRewriteNarration(projectId)
   const applyNarration = useApplyNarration(projectId)
   const [narrationPreview,setNarrationPreview]=useState<{shotId:string;before:string|null;text:string;revision:string}|null>(null)
@@ -149,12 +168,12 @@ export function ShotsPage() {
   const mergeShots = useMergeShots(projectId)
   const lockShot = useLockShot(projectId)
   const unlockShot = useUnlockShot(projectId)
-  const lockAllShots = useLockAllShots(projectId)
+  const lockAllShots = useLockAllShots(projectId, pathKey)
   const addBinding = useAddBinding(projectId)
   const removeBinding = useRemoveBinding(projectId)
   const shotSlots = useShotSlots()
   // 没镜头时没必要打检查接口：E01 必然报「没有生成任何镜头」，纯噪音。
-  const checksQuery = useShotChecks(projectId, (shotsQuery.data?.total ?? 0) > 0)
+  const checksQuery = useShotChecks(projectId, pathKey, (shotsQuery.data?.total ?? 0) > 0)
 
   const shots = shotsQuery.data?.items ?? []
   const settings = settingsQuery.data?.items ?? []
@@ -172,7 +191,13 @@ export function ShotsPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = shots.find((shot) => shot.id === selectedId) ?? shots[0] ?? null
   const [draft, setDraft] = useState<ShotDraft | null>(null)
-  const draftDirty = Boolean(selected && draft && JSON.stringify(draft) !== JSON.stringify(toDraft(selected)))
+  const [baseline, setBaseline] = useState<{ id: string; revision?: string; draft: ShotDraft } | null>(null)
+  const draftDirty = Boolean(baseline && draft && JSON.stringify(draft) !== JSON.stringify(baseline.draft))
+  const shotBusy = updateShot.isPending || createShot.isPending || deleteShot.isPending ||
+    reorderShots.isPending || assemblePrompt.isPending || splitShot.isPending || mergeShots.isPending ||
+    lockShot.isPending || unlockShot.isPending || lockAllShots.isPending || addBinding.isPending ||
+    removeBinding.isPending || applyNarration.isPending || previewAction.isPending
+  useUnsavedNavigationGuard(draftDirty, shotBusy, '分镜')
   const [mergeSelection, setMergeSelection] = useState<string[]>([])
   const [draggingId, setDraggingId] = useState<string | null>(null)
   const [generateMode, setGenerateMode] = useState<'prompt' | 'handoff'>('handoff')
@@ -182,12 +207,72 @@ export function ShotsPage() {
   const hasVisual = hasVisualStyle(project)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
+  const pathConflict = (pathKey !== null && observedLeaf !== null && pathKey !== observedLeaf) ||
+    [shotsQuery.error, checksQuery.error, jobs.error].some(e => e instanceof ApiError && e.code === 'PLAN_PATH_CHANGED') ||
+    Boolean(error && /活动路径已变化|所选镜头不属于当前路径/.test(error))
+
+  async function refreshPath() {
+    if (shotBusy || draftDirty) {
+      setError('本地修改仍保留；请先保存或复制并放弃修改，再刷新并核对当前路径。')
+      return
+    }
+    const result = await pathQuery.refetch()
+    if (!result.data || result.isError) {
+      setError('无法刷新活动路径，旧页面和草稿均保留。')
+      return
+    }
+    setBoundPath({projectId, leaf:result.data.active_path.at(-1) ?? ''})
+    setActiveJob(null)
+    setDismissedJobId(null)
+    setSelectedId(null)
+    setMergeSelection([])
+    setDraggingId(null)
+    setNarrationPreview(null)
+    setNarrationUndo(null)
+    setGenerateChoiceOpen(false)
+    setDraft(null)
+    setBaseline(null)
+    setError(null)
+    setMessage(null)
+    if (result.data.active_path.at(-1) === (pathKey || undefined)) {
+      void shotsQuery.refetch()
+      void jobs.refetch()
+      void checksQuery.refetch()
+    }
+  }
+
+  function adoptDraft(shot: Shot) {
+    const next = toDraft(shot)
+    setBaseline({ id: shot.id, draft: next, revision: shot.revision })
+    setDraft(next)
+    queryClient.setQueryData<ShotList>(shotsQueryKey(projectId, pathKey), (old) =>
+      old ? { ...old, items: old.items.map((item) => item.id === shot.id ? shot : item) } : old)
+  }
 
   useEffect(() => {
-    if (selected) {
-      setDraft(toDraft(selected))
+    if (draftDirty || shotBusy) return
+    if (!selected) {
+      setBaseline(null)
+      setDraft(null)
+      return
     }
-  }, [selected])
+    if (baseline?.id === selected.id && baseline.revision === selected.revision) return
+    setBaseline({ id: selected.id, draft: toDraft(selected), revision: selected.revision })
+    setDraft(toDraft(selected))
+  }, [selected, baseline, draftDirty, shotBusy])
+
+  function requireCleanShot() {
+    if (shotBusy) { setError('镜头操作尚未完成，请等待。'); return false }
+    if (draftDirty) { setError('当前镜头有未保存修改，请先保存或放弃。'); return false }
+    if (pathConflict) { setError('活动路径已变化，当前操作未执行；请刷新并核对当前路径。'); return false }
+    return true
+  }
+
+  function focusShot(id: string) {
+    if (id === selected?.id) return
+    if (!requireCleanShot()) return
+    setSelectedId(id)
+  }
 
   // 拆镜任务完成/中断时刷新镜头表：后台任务改了库，前端不知道。
   const jobStatus = planJob.data?.status
@@ -207,6 +292,7 @@ export function ShotsPage() {
   }
 
   async function handleCreate() {
+    if (!requireCleanShot()) return
     setError(null)
     try {
       const shot = await createShot.mutateAsync({ narration: '新镜头', mode: 'prompt' })
@@ -217,6 +303,7 @@ export function ShotsPage() {
   }
 
   async function runGenerate(replaceExisting: boolean) {
+    if (pathConflict) {setError('活动路径已变化，当前操作未执行；请刷新并核对当前路径。');return}
     setGenerateChoiceOpen(false)
     setError(null)
     setMessage(null)
@@ -238,10 +325,10 @@ export function ShotsPage() {
         replace_existing: replaceExisting,
         preview: true,
       })
-      setActiveJobId(job.id)
+      setActiveJob({id:job.id,pathKey})
       setMessage(
         (autoCreated ? `已补全 ${autoCreated} 张视觉设定卡，` : '') + (replaceExisting
-          ? '已开始拆镜；生成后预览，由你决定是否替换未锁定的旧镜头'
+          ? '已开始拆镜；生成后预览，由你决定是否替换当前路径未锁定的旧镜头'
           : '已开始拆镜；生成后预览，由你决定是否追加'),
       )
     } catch (caught) {
@@ -250,6 +337,7 @@ export function ShotsPage() {
   }
 
   function handleGenerate() {
+    if (pathConflict) {setError('活动路径已变化，当前操作未执行；请刷新并核对当前路径。');return}
     if (needsPreviewDecision || planJob.data?.status === 'running' || planJob.data?.status === 'pending' || planShots.isPending) return
     if (draftDirty) {
       setError('请先保存当前镜头的手工修改，再重新拆镜。')
@@ -265,21 +353,25 @@ export function ShotsPage() {
   async function decidePlan(action:'apply'|'discard'|'undo') {
     if (!planJobId || previewAction.isPending) return
     if (action !== 'discard' && draftDirty) {setError('先保存当前镜头的手工修改；不会覆盖草稿。');return}
+    if (action !== 'discard' && pathConflict) {setError('活动路径已变化，当前操作未执行；请刷新并核对当前路径。');return}
     setError(null)
     try {
       await previewAction.mutateAsync({jobId:planJobId,action})
       setMessage(action==='apply'?'已采用并保存整组分镜，可撤销本次采用':action==='undo'?'已恢复采用前的镜头':'已丢弃未采用的分镜预览')
-      if (action!=='apply'){setDismissedJobId(planJobId);setActiveJobId(null)}
+      if (action!=='apply'){setDismissedJobId(planJobId);setActiveJob(null)}
     } catch(caught) {setError(caught instanceof Error?caught.message:'分镜操作失败，原有正式镜头保留')}
   }
 
   async function handleSave() {
-    if (!selected || !draft) return
+    if (!selected || !draft || !baseline || shotBusy) return
+    if (selected.id !== baseline.id) { setError('当前镜头已变化，本地修改仍保留，请先复制核对或放弃。'); return }
+    if (!slotAccepts('beat', draft.beat, shotSlots)) { setError('节拍不在受控词表内，请重新选择。'); return }
     setError(null)
     setMessage(null)
     try {
       const shot = await updateShot.mutateAsync({
         shotId: selected.id,
+        expectedRevision: baseline.revision,
         payload: {
           narration: draft.narration.trim() || null,
           visual_description: draft.visualDescription.trim() || null,
@@ -303,10 +395,13 @@ export function ShotsPage() {
           end_state: draft.endState.trim() || null,
         },
       })
-      setDraft(toDraft(shot))
+      adoptDraft(shot)
       setMessage('已保存')
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : '保存镜头失败')
+      if (caught instanceof ApiError && caught.code === 'SHOT_STALE') {
+        setError('该镜头已被其他操作更新。本地修改已保留，请复制需保留的文字，再放弃本地修改并核对最新镜头。')
+        void shotsQuery.refetch()
+      } else setError(caught instanceof Error ? caught.message : '保存镜头失败')
     }
   }
 
@@ -334,7 +429,7 @@ export function ShotsPage() {
     try {
       const shot=await applyNarration.mutateAsync({shotId:proposal.shotId,revision:proposal.revision,narration:undo?proposal.before:narrationPreview!.text})
       const revision=(shot as Shot & {narration_revision?:string|null}).narration_revision
-      setDraft(toDraft(shot));setNarrationPreview(null)
+      adoptDraft(shot);setNarrationPreview(null)
       setNarrationUndo(!undo&&revision?{shotId:proposal.shotId,before:proposal.before,revision}:null)
       setMessage(undo?'已撤销旁白采用':'旁白已采用并保存，可以撤销')
     } catch(caught) {setError(caught instanceof Error?caught.message:'采用失败，原旁白保留')}
@@ -352,7 +447,7 @@ export function ShotsPage() {
         shotId: selected.id,
         block: block || undefined,
       })
-      setDraft(toDraft(shot))
+      adoptDraft(shot)
       setMessage(block ? `已重生成「${block}」块` : '已装配 8 块')
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '装配失败')
@@ -360,7 +455,7 @@ export function ShotsPage() {
   }
 
   async function handleSplit() {
-    if (!selected) return
+    if (!selected || !requireCleanShot()) return
     setError(null)
     try {
       const result = await splitShot.mutateAsync({ shotId: selected.id })
@@ -372,7 +467,7 @@ export function ShotsPage() {
   }
 
   async function handleMerge() {
-    if (mergeSelection.length !== 2) return
+    if (mergeSelection.length !== 2 || !requireCleanShot()) return
     setError(null)
     try {
       const shot = await mergeShots.mutateAsync(mergeSelection)
@@ -385,24 +480,25 @@ export function ShotsPage() {
   }
 
   async function handleDelete() {
-    if (!selected) return
+    if (!selected || !requireCleanShot()) return
     if (!window.confirm(`删除镜头 ${selected.order_index}？`)) return
     setError(null)
     try {
       await deleteShot.mutateAsync(selected.id)
       setSelectedId(null)
       setDraft(null)
+      setBaseline(null)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '删除失败')
     }
   }
 
   async function handleLock() {
-    if (!selected) return
+    if (!selected || !requireCleanShot()) return
     setError(null)
     try {
       const shot = await lockShot.mutateAsync(selected.id)
-      setDraft(toDraft(shot))
+      adoptDraft(shot)
       setMessage(`镜头 ${shot.order_index} 已锁定`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '锁定失败')
@@ -410,7 +506,7 @@ export function ShotsPage() {
   }
 
   async function handleUnlock() {
-    if (!selected) return
+    if (!selected || !requireCleanShot()) return
     // 解锁是有代价的操作：这一镜可能已经出过图，解锁后重生成会覆盖它。
     const ok = window.confirm(
       `解锁镜头 ${selected.order_index}？解锁后重生成与装配会覆盖你看过的内容。`,
@@ -419,7 +515,7 @@ export function ShotsPage() {
     setError(null)
     try {
       const shot = await unlockShot.mutateAsync(selected.id)
-      setDraft(toDraft(shot))
+      adoptDraft(shot)
       setMessage(`镜头 ${shot.order_index} 已解锁`)
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '解锁失败')
@@ -427,6 +523,7 @@ export function ShotsPage() {
   }
 
   async function handleLockAll() {
+    if (!requireCleanShot()) return
     setError(null)
     try {
       const result = await lockAllShots.mutateAsync()
@@ -443,7 +540,7 @@ export function ShotsPage() {
 
   /** 加参考图：先选卡，再从该卡的参考图里挑一张。 */
   async function handleAddBinding(settingItemId: string, image: string) {
-    if (!selected) return
+    if (!selected || !requireCleanShot()) return
     setError(null)
     try {
       const shot = await addBinding.mutateAsync({
@@ -451,7 +548,7 @@ export function ShotsPage() {
         settingItemId,
         image,
       })
-      setDraft(toDraft(shot))
+      adoptDraft(shot)
       setMessage('已加入参考图')
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '加入参考图失败')
@@ -459,14 +556,14 @@ export function ShotsPage() {
   }
 
   async function handleRemoveBinding(index: number) {
-    if (!selected) return
+    if (!selected || !requireCleanShot()) return
     setError(null)
     try {
       const shot = await removeBinding.mutateAsync({
         shotId: selected.id,
         index,
       })
-      setDraft(toDraft(shot))
+      adoptDraft(shot)
       setMessage('已移除参考图')
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : '移除参考图失败')
@@ -474,7 +571,7 @@ export function ShotsPage() {
   }
 
   function handleDrop(targetId: string) {
-    if (!draggingId || draggingId === targetId) return
+    if (!draggingId || draggingId === targetId || !requireCleanShot()) return
     const ids = shots.map((shot) => shot.id)
     const from = ids.indexOf(draggingId)
     const to = ids.indexOf(targetId)
@@ -495,6 +592,18 @@ export function ShotsPage() {
     )
   }
 
+  if (projectQuery.isError && !project) {
+    return <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      当前作品路径加载失败
+      <Button variant="outline" size="sm" onClick={() => void projectQuery.refetch()}>重试</Button>
+    </div>
+  }
+  if (pathQuery.isError && pathKey === null) {
+    return <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      当前路径加载失败
+      <Button variant="outline" size="sm" onClick={() => void pathQuery.refetch()}>重试</Button>
+    </div>
+  }
   if (shotsQuery.isPending) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -504,13 +613,13 @@ export function ShotsPage() {
     )
   }
 
-  if (shotsQuery.isError) {
+  if (shotsQuery.isError && !shotsQuery.data) {
     return (
       <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border bg-card text-sm">
-        <p className="text-muted-foreground">分镜加载失败</p>
-        <Button variant="outline" size="sm" onClick={() => void shotsQuery.refetch()}>
+        <p className="text-muted-foreground">{pathConflict?'活动路径已变化，未加载其他分支镜头。':'分镜加载失败'}</p>
+        <Button variant="outline" size="sm" onClick={() => void (pathConflict?refreshPath():shotsQuery.refetch())}>
           <RefreshCw aria-hidden="true" />
-          重试
+          {pathConflict?'刷新并核对当前路径':'重试'}
         </Button>
       </div>
     )
@@ -518,6 +627,12 @@ export function ShotsPage() {
 
   return (
     <div className="space-y-4">
+      {pathConflict?<Callout tone="warning">
+        活动路径已变化；当前页面与本地修改仍保留，不会自动切换或覆盖其他分支。
+        {draftDirty?' 请先保存当前镜头，或复制并放弃本地修改，再刷新。':''}
+        <Button className="ml-2" size="sm" variant="outline" disabled={draftDirty||shotBusy||pathQuery.isFetching}
+          onClick={()=>void refreshPath()}>刷新并核对当前路径</Button>
+      </Callout>:null}
       <PageHeader
         title="分镜"
         actions={
@@ -597,12 +712,12 @@ export function ShotsPage() {
             cancelPlan.mutate(planJobId)
           }
         }}
-        onDismiss={() => {setDismissedJobId(planJobId); setActiveJobId(null)}}
+        onDismiss={() => {setDismissedJobId(planJobId); setActiveJob(null)}}
       />
 
       {needsPreviewDecision ? <Card className="space-y-3 p-3">
         <CardTitle className="text-base">{previewState==='ready'?'新分镜预览（尚未写入正式镜头）':'未完成的分镜预览（旧镜头保留）'}</CardTitle>
-        <p className="text-xs text-muted-foreground">{planJob.data?.preview_shots?.length??0} 镜 · {planJob.data?.replace_existing?'采用后替换未锁定镜头':'采用后追加'}。保留锁定镜头；正文、设定或正式镜头变化则要求重新生成。</p>
+        <p className="text-xs text-muted-foreground">{planJob.data?.preview_shots?.length??0} 镜 · {planJob.data?.replace_existing?'采用后替换当前路径未锁定镜头':'采用后追加至当前路径'}。保留锁定镜头及其他分支专属镜头；共用节点和未绑定手工镜头影响各分支。正文、设定或正式镜头变化则要求重新生成。</p>
         <div className="max-h-80 overflow-y-auto space-y-2">{(planJob.data?.preview_shots??[]).map((shot,index)=><details key={index} className="border rounded-md p-2 text-sm">
           <summary className="cursor-pointer line-clamp-2">第 {index+1} 镜 · {String(shot.visual_description??shot.narration??'（空）')}</summary>
           <p className="whitespace-pre-wrap"><strong>旁白：</strong>{String(shot.narration??'')}</p>
@@ -636,6 +751,7 @@ export function ShotsPage() {
             <CardHeader>
               <div className="flex flex-wrap items-center gap-2">
                 <CardTitle className="text-base">镜头表</CardTitle>
+                <Badge variant="outline">当前路径（含共用镜头）</Badge>
                 <Badge variant="secondary">{shots.length} 镜</Badge>
                 <Badge variant="outline">
                   已锁 {shots.filter((shot) => shot.approved_at).length}
@@ -689,7 +805,7 @@ export function ShotsPage() {
                       onDragStart={() => setDraggingId(shot.id)}
                       onDragOver={(event) => event.preventDefault()}
                       onDrop={() => handleDrop(shot.id)}
-                      onClick={() => setSelectedId(shot.id)}
+                      onClick={() => focusShot(shot.id)}
                       className={`cursor-pointer border-b transition-colors ${
                         selected?.id === shot.id ? 'bg-accent' : 'hover:bg-accent/60'
                       }`}
@@ -749,7 +865,7 @@ export function ShotsPage() {
               pending={checksQuery.isPending}
               errored={checksQuery.isError}
               onRefresh={() => void checksQuery.refetch()}
-              onFocusShot={(shotId) => setSelectedId(shotId)}
+              onFocusShot={focusShot}
             />
 
             {selected && draft ? (
@@ -771,7 +887,7 @@ export function ShotsPage() {
                     </Button>
                     <Button
                       size="sm"
-                      disabled={updateShot.isPending || Boolean(selected.approved_at)}
+                      disabled={shotBusy || Boolean(selected.approved_at)}
                       onClick={() => void handleSave()}
                     >
                       保存
@@ -780,6 +896,16 @@ export function ShotsPage() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
+                {draftDirty ? <Callout tone="warning">
+                  当前镜头有未保存修改。
+                  <Button className="ml-2" size="sm" variant="outline" disabled={shotBusy} onClick={() => {
+                    if (window.confirm('确定放弃当前镜头未保存修改？')) adoptDraft(selected)
+                  }}>放弃本地修改</Button>
+                </Callout> : null}
+                {selected.prompt_stale ? <Callout tone="warning">
+                  提示词已过期：画面或引用素材变化后，旧提示词不再代表本镜内容。请保存手工修改后重新装配。
+                  <Button className="ml-2" size="sm" variant="outline" disabled={shotBusy || draftDirty || Boolean(selected.approved_at)} onClick={() => void handleAssemble('')}>重新装配提示词</Button>
+                </Callout> : null}
                 <ShotLockBar
                   approvedAt={selected.approved_at}
                   locking={lockShot.isPending}
@@ -791,7 +917,7 @@ export function ShotsPage() {
                 {/* 锁定后整个编辑区置灰：任何字段改动都会被后端 409 挡回来，
                     与其让人填完才吃到错误，不如一开始就说明白。 */}
                 <fieldset
-                  disabled={Boolean(selected.approved_at)}
+                  disabled={Boolean(selected.approved_at) || shotBusy}
                   className={
                     selected.approved_at
                       ? 'space-y-4 opacity-60'
@@ -1028,7 +1154,7 @@ export function ShotsPage() {
 
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <Label htmlFor="shot-positive">正向提示词（成品）</Label>
+                    <Label htmlFor="shot-positive">{selected.prompt_stale ? '正向提示词（已过期，仅供核对）' : '正向提示词（成品）'}</Label>
                     <HelpButton
                       section="shots"
                       block="prompt"
@@ -1044,12 +1170,12 @@ export function ShotsPage() {
                     }
                   />
                   <p className="text-xs text-muted-foreground">
-                    这里是装配后的成品，手工改动会在下次装配时被覆盖。
+                    {selected.prompt_stale ? '旧提示词已失效；请重新装配，或明确改成符合当前画面的新正向提示词后保存。' : '这里是装配后的成品，手工改动会在下次装配时被覆盖。'}
                   </p>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="shot-negative">负向提示词</Label>
+                  <Label htmlFor="shot-negative">{selected.prompt_stale ? '负向提示词（已过期，仅供核对）' : '负向提示词'}</Label>
                   <Textarea
                     id="shot-negative"
                     rows={2}
@@ -1105,7 +1231,7 @@ export function ShotsPage() {
         open={generateChoiceOpen}
         onOpenChange={setGenerateChoiceOpen}
         title="重新生成分镜"
-        description={`当前已有 ${shots.length} 个镜头。先生成预览；只有作者采用后才替换未锁定镜头或追加。`}
+        description={`当前路径已有 ${shots.length} 个镜头。先生成预览；只有采用后才替换当前路径未锁定镜头或追加。其他分支专属镜头保留，共用节点及未绑定手工镜头的修改会影响各分支。`}
       >
         <div className="flex flex-wrap justify-end gap-2">
           <Button

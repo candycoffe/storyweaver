@@ -1335,6 +1335,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/{node_id}/content:integrity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Node Content Integrity
+         * @description Deterministic preview check. No model invocation, revisions or writes.
+         */
+        post: operations["check_node_content_integrity_api_v1_nodes__node_id__content_integrity_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{node_id}/content:audit": {
         parameters: {
             query?: never;
@@ -4298,6 +4318,24 @@ export interface components {
                 };
             };
             /**
+             * Status
+             * @default succeeded
+             * @enum {string}
+             */
+            status: "succeeded" | "partial";
+            /** Uncertain Skipped */
+            uncertain_skipped?: {
+                [key: string]: number;
+            };
+            /** Invalid Evidence Skipped */
+            invalid_evidence_skipped?: {
+                [key: string]: number;
+            };
+            /** Invalid Evidence Reasons */
+            invalid_evidence_reasons?: {
+                [key: string]: number;
+            };
+            /**
              * Deferred Count
              * @default 0
              */
@@ -4323,6 +4361,11 @@ export interface components {
              * @enum {string}
              */
             source: "confirmed_text" | "model_declared";
+            /**
+             * Ledger Candidate Policy
+             * @description 缺省 strict 保留旧门禁；显式 safe_partial 仅隔离服务器提取的无效候选，不改变原文、分支、事务和作者证据校验。
+             */
+            ledger_candidate_policy?: ("strict" | "safe_partial") | null;
             ledger_patch?: components["schemas"]["LedgerPatch"] | null;
         };
         /** LedgerFactRead */
@@ -5015,6 +5058,11 @@ export interface components {
             patch_hash?: string | null;
             /** Ledger Sync */
             ledger_sync?: ("gate" | "background") | null;
+            /**
+             * Ledger Candidate Policy
+             * @description 缺省 strict 保留旧门禁；显式 safe_partial 仅隔离服务器提取的无效候选，不改变原文、分支、事务和作者证据校验。
+             */
+            ledger_candidate_policy?: ("strict" | "safe_partial") | null;
             /** Idempotency Key */
             idempotency_key?: string | null;
             /** Allow Empty */
@@ -6243,6 +6291,8 @@ export interface components {
             created_at: string;
             /** Updated At */
             updated_at: string;
+            /** Revision */
+            revision?: string | null;
         };
         /** SettingItemUpdate */
         SettingItemUpdate: {
@@ -6629,6 +6679,13 @@ export interface components {
             created_at: string;
             /** Updated At */
             updated_at: string;
+            /** Revision */
+            revision?: string | null;
+            /**
+             * Prompt Stale
+             * @default false
+             */
+            prompt_stale: boolean;
         };
         /** ShotReorderRequest */
         ShotReorderRequest: {
@@ -10174,6 +10231,39 @@ export interface operations {
             };
         };
     };
+    check_node_content_integrity_api_v1_nodes__node_id__content_integrity_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                node_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentAuditRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     audit_node_content_api_v1_nodes__node_id__content_audit_post: {
         parameters: {
             query?: never;
@@ -10507,7 +10597,9 @@ export interface operations {
     };
     update_setting_item_api_v1_setting_items__item_id__patch: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_revision?: string | null;
+            };
             header?: never;
             path: {
                 item_id: string;
@@ -10780,7 +10872,10 @@ export interface operations {
     };
     list_shots_api_v1_projects__project_id__shots_get: {
         parameters: {
-            query?: never;
+            query?: {
+                current_path?: boolean;
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 project_id: string;
@@ -10846,7 +10941,9 @@ export interface operations {
     };
     plan_shots_api_v1_projects__project_id__shots_plan_post: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 project_id: string;
@@ -10914,6 +11011,8 @@ export interface operations {
         parameters: {
             query?: {
                 limit?: number;
+                current_path?: boolean;
+                expected_active_leaf?: string | null;
             };
             header?: never;
             path: {
@@ -10976,7 +11075,9 @@ export interface operations {
     };
     change_plan_preview_api_v1_shots_jobs__job_id__preview__action__post: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 job_id: string;
@@ -11010,6 +11111,7 @@ export interface operations {
         parameters: {
             query?: {
                 persist?: boolean;
+                expected_active_leaf?: string | null;
             };
             header?: never;
             path: {
@@ -11041,7 +11143,9 @@ export interface operations {
     };
     delete_shot_api_v1_shots__shot_id__delete: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 shot_id: string;
@@ -11070,7 +11174,9 @@ export interface operations {
     };
     update_shot_api_v1_shots__shot_id__patch: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_revision?: string | null;
+            };
             header?: never;
             path: {
                 shot_id: string;
@@ -11238,7 +11344,10 @@ export interface operations {
     };
     lock_project_shots_api_v1_projects__project_id__shots_lock_post: {
         parameters: {
-            query?: never;
+            query?: {
+                current_path?: boolean;
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 project_id: string;
@@ -11273,7 +11382,10 @@ export interface operations {
     };
     reorder_shots_api_v1_projects__project_id__shots_reorder_post: {
         parameters: {
-            query?: never;
+            query?: {
+                current_path?: boolean;
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 project_id: string;
@@ -11308,7 +11420,9 @@ export interface operations {
     };
     generate_shots_api_v1_projects__project_id__shots_generate_post: {
         parameters: {
-            query?: never;
+            query?: {
+                expected_active_leaf?: string | null;
+            };
             header?: never;
             path: {
                 project_id: string;

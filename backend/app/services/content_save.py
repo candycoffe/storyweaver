@@ -52,6 +52,7 @@ class ContentSaveCommand:
     ledger_patch: LedgerPatch | None = None
     provided_patch_hash: str | None = None
     ledger_sync_mode: Literal["gate", "background"] = "background"
+    ledger_candidate_policy: Literal["strict", "safe_partial"] = "strict"
     idempotency_key: str | None = None
     allow_empty: bool | None = None
     patch_not_applied_action: PatchNotAppliedAction | None = None
@@ -109,7 +110,7 @@ def _schedule_background(
 
 _COMMAND_FIELDS = {
     "ledger_patch", "patch_hash", "ledger_sync", "idempotency_key", "allow_empty",
-    "patch_not_applied_action", "base_content_hash",
+    "patch_not_applied_action", "base_content_hash", "ledger_candidate_policy",
 }
 
 
@@ -117,11 +118,14 @@ def _request_fingerprint(command: ContentSaveCommand) -> str:
     # Same key means the same complete request, including metadata and the
     # author's patch decision. Only a digest enters the persisted receipt.
     data = {key: value for key, value in command.data.items() if key not in _COMMAND_FIELDS}
-    return fingerprint(
-        "content-save:v1", command.node_id, data, command.ledger_sync_mode,
+    fields = (
+        command.node_id, data, command.ledger_sync_mode,
         patch_hash(command.ledger_patch) if command.ledger_patch is not None else None,
         command.patch_not_applied_action, command.allow_empty, command.base_content_hash,
     )
+    if command.ledger_candidate_policy == "safe_partial":
+        return fingerprint("content-save:v2", *fields, command.ledger_candidate_policy)
+    return fingerprint("content-save:v1", *fields)
 
 
 def _duplicate_save(
@@ -147,7 +151,8 @@ def _duplicate_save(
         else:
             # Older receipts cannot prove metadata beyond their stored current
             # values; fail instead of claiming a conflicting update succeeded.
-            mismatch = ((existing_job.patch_hash or None) != expected_patch_hash
+            mismatch = (command.ledger_candidate_policy != "strict"
+                        or (existing_job.patch_hash or None) != expected_patch_hash
                         or any(key != "content" and key not in _COMMAND_FIELDS
                                and getattr(node, key, object()) != value
                                for key, value in command.data.items()))
@@ -252,6 +257,9 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
     duplicate = _duplicate_save(session, node, command)
     if duplicate:
         return duplicate
+    if sync_mode == "gate" and data.get("content"):
+        from app.llm.content_integrity import require_intact
+        require_intact(data["content"])
     expected = node.content
     expected_generation = node.content_generation
     # 只提交补丁或要求 gate 重提取时，也在采用调用方看到的那份稿件。
@@ -360,6 +368,7 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
                     "attempts": attempts,
                     "last_error_code": last_code,
                     "last_error_message": last_message,
+                    "can_save_background": True,
                 },
             ) from exc
 
@@ -388,7 +397,27 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
         for field, value in data.items():
             setattr(node, field, value)
         session.flush()
-        parsed = validate_confirmed_extraction(outcome.parsed, node.content or "", strict=True)
+        uncertain_rejections: dict[str, int] = {}
+        invalid_rejections: dict[str, int] = {}
+        invalid_reasons: dict[str, int] = {}
+        try:
+            parsed = validate_confirmed_extraction(
+                outcome.parsed, node.content or "", strict=True,
+                uncertain_rejections=uncertain_rejections,
+                invalid_rejections=(invalid_rejections if command.ledger_candidate_policy == "safe_partial" else None),
+                invalid_reasons=invalid_reasons,
+            )
+        except AppError as exc:
+            if exc.code not in {"LEDGER_EVIDENCE_INVALID", "LEDGER_EVIDENCE_UNCERTAIN"}:
+                raise
+            session.rollback()
+            raise AppError(
+                502, "LEDGER_SYNC_FAILED",
+                "台账证据未通过核验，正文未保存；可重试，或明确选择先保存正文、后台同步。",
+                False,
+                details={"mode": "gate", "attempts": outcome.attempts, "last_error_code": exc.code,
+                         "last_error_message": exc.message, "can_save_background": True},
+            ) from exc
         effective_patch = current_context.patch
         parsed, dropped = ledger_sync.filter_extraction_with_context(
             session, project, node, parsed, current_context
@@ -406,7 +435,7 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
         if dropped:
             counts["facts"]["skipped"] += dropped
         deferred = ledger.mark_due_events_deferred(session, project.id, node.id)
-        partial = bool(skipped or outcome.accepted_empty)
+        partial = bool(skipped or uncertain_rejections or invalid_rejections or outcome.accepted_empty)
         # partial 仍需保留本次已采用的补丁供同稿重试，而不是再套临时 overlay。
         if partial and effective_patch is not None:
             save_committed_patch(session, node.id, effective_patch, patch_hash(effective_patch))
@@ -436,6 +465,9 @@ def _save_content(session: Session, command: ContentSaveCommand) -> ContentSaveR
                 "reason": outcome.reason,
                 "accepted_empty": outcome.accepted_empty,
                 "skipped": skipped,
+                "uncertain_skipped": uncertain_rejections,
+                "invalid_evidence_skipped": invalid_rejections,
+                "invalid_evidence_reasons": invalid_reasons,
             })
         job.finished_at = utc_now_iso()
         if command.commit:

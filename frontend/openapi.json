@@ -3774,6 +3774,52 @@
         }
       }
     },
+    "/api/v1/nodes/{node_id}/content:integrity": {
+      "post": {
+        "tags": [
+          "tree"
+        ],
+        "summary": "Check Node Content Integrity",
+        "description": "Deterministic preview check. No model invocation, revisions or writes.",
+        "operationId": "check_node_content_integrity_api_v1_nodes__node_id__content_integrity_post",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentAuditRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/nodes/{node_id}/content:audit": {
       "post": {
         "tags": [
@@ -4255,6 +4301,24 @@
               "type": "string",
               "title": "Item Id"
             }
+          },
+          {
+            "name": "expected_revision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Revision"
+            }
           }
         ],
         "requestBody": {
@@ -4710,6 +4774,32 @@
               "type": "string",
               "title": "Project Id"
             }
+          },
+          {
+            "name": "current_path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Current Path"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
+            }
           }
         ],
         "responses": {
@@ -4802,6 +4892,22 @@
             "schema": {
               "type": "string",
               "title": "Project Id"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
             }
           }
         ],
@@ -4909,6 +5015,32 @@
               "default": 10,
               "title": "Limit"
             }
+          },
+          {
+            "name": "current_path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Current Path"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
+            }
           }
         ],
         "responses": {
@@ -5006,6 +5138,22 @@
               "type": "string",
               "title": "Action"
             }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
+            }
           }
         ],
         "responses": {
@@ -5059,6 +5207,22 @@
               "default": false,
               "title": "Persist"
             }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
+            }
           }
         ],
         "responses": {
@@ -5100,6 +5264,24 @@
             "schema": {
               "type": "string",
               "title": "Shot Id"
+            }
+          },
+          {
+            "name": "expected_revision",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 64,
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Revision"
             }
           }
         ],
@@ -5150,6 +5332,22 @@
             "schema": {
               "type": "string",
               "title": "Shot Id"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
             }
           }
         ],
@@ -5395,6 +5593,32 @@
               "type": "string",
               "title": "Project Id"
             }
+          },
+          {
+            "name": "current_path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Current Path"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
+            }
           }
         ],
         "requestBody": {
@@ -5454,6 +5678,32 @@
               "type": "string",
               "title": "Project Id"
             }
+          },
+          {
+            "name": "current_path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Current Path"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
+            }
           }
         ],
         "requestBody": {
@@ -5505,6 +5755,22 @@
             "schema": {
               "type": "string",
               "title": "Project Id"
+            }
+          },
+          {
+            "name": "expected_active_leaf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Expected Active Leaf"
             }
           }
         ],
@@ -11806,6 +12072,36 @@
             "type": "object",
             "title": "Counts"
           },
+          "status": {
+            "type": "string",
+            "enum": [
+              "succeeded",
+              "partial"
+            ],
+            "title": "Status",
+            "default": "succeeded"
+          },
+          "uncertain_skipped": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Uncertain Skipped"
+          },
+          "invalid_evidence_skipped": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Invalid Evidence Skipped"
+          },
+          "invalid_evidence_reasons": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Invalid Evidence Reasons"
+          },
           "deferred_count": {
             "type": "integer",
             "title": "Deferred Count",
@@ -11872,6 +12168,22 @@
             ],
             "title": "Source",
             "default": "confirmed_text"
+          },
+          "ledger_candidate_policy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "strict",
+                  "safe_partial"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Candidate Policy",
+            "description": "缺省 strict 保留旧门禁；显式 safe_partial 仅隔离服务器提取的无效候选，不改变原文、分支、事务和作者证据校验。"
           },
           "ledger_patch": {
             "anyOf": [
@@ -14037,6 +14349,22 @@
               }
             ],
             "title": "Ledger Sync"
+          },
+          "ledger_candidate_policy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "strict",
+                  "safe_partial"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ledger Candidate Policy",
+            "description": "缺省 strict 保留旧门禁；显式 safe_partial 仅隔离服务器提取的无效候选，不改变原文、分支、事务和作者证据校验。"
           },
           "idempotency_key": {
             "anyOf": [
@@ -17413,6 +17741,17 @@
           "updated_at": {
             "type": "string",
             "title": "Updated At"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
           }
         },
         "type": "object",
@@ -18662,6 +19001,22 @@
           "updated_at": {
             "type": "string",
             "title": "Updated At"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "prompt_stale": {
+            "type": "boolean",
+            "title": "Prompt Stale",
+            "default": false
           }
         },
         "type": "object",

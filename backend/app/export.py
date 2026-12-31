@@ -40,6 +40,9 @@ def collect_export_data(session: Session, project: Project) -> dict[str, Any]:
         .order_by(Shot.order_index, Shot.created_at)
     ).all()
 
+    all_shot_count = len(shots)
+    path_ids = {node.id for node in path_nodes}
+    shots = [shot for shot in shots if shot.node_id is None or shot.node_id in path_ids]
     node_dicts = [node_to_read(node).model_dump() for node in path_nodes]
     # 3.3 节拍卡：只导当前路径上挂着的卡，与「只导当前路径」的口径一致。
     beat_dicts: list[dict[str, Any]] = []
@@ -52,6 +55,10 @@ def collect_export_data(session: Session, project: Project) -> dict[str, Any]:
         beat_dicts.extend(beat_to_read(item).model_dump() for item in rows)
     setting_dicts = [setting_item_to_read(item).model_dump() for item in settings]
     shot_dicts = [shot_to_read(shot).model_dump() for shot in shots]
+    for item in shot_dicts:
+        if item.get("prompt_stale"):
+            item["positive_prompt"] = item["negative_prompt"] = None
+            item["prompt_blocks"] = {"_stale": True}
     missing = [
         {"id": node.id, "title": node.title}
         for node in path_nodes
@@ -87,6 +94,7 @@ def collect_export_data(session: Session, project: Project) -> dict[str, Any]:
             "missing_content_nodes": missing,
             "node_count": len(path_nodes),
             "shot_count": len(shots),
+            "all_shot_count": all_shot_count,
             # 12.15：导出阻断与交接包都要知道路径节点与覆盖情况。
             "path_nodes": [{"id": node.id, "title": node.title} for node in path_nodes],
             "path_covered": covered,
@@ -217,9 +225,11 @@ def _blocking_issues(data: dict[str, Any]) -> tuple[list[str], list[str]]:
     """导出前只放行三项机械可判的问题，其余都交给前端提示。"""
     report = _run_check(data)
     if report is None:
+        if data["meta"].get("all_shot_count") and data["meta"].get("path_total"):
+            return ["当前路径没有可导出的分镜；其他分支镜头不会被混入。"], ["E01_COVERAGE"]
         return [], []
 
-    allowed = ("E01_COVERAGE", "E02_UNKNOWN_REF", "E05_BLOCKS")
+    allowed = ("E01_COVERAGE", "E02_UNKNOWN_REF", "E05_BLOCKS","E07_STALE_PROMPT","W06_BEAT")
     messages: list[str] = []
     codes: list[str] = []
     for issue in report.errors:

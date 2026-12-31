@@ -13,13 +13,35 @@ import type {
   ShotPlanJob,
   ShotPlanRequest,
   ShotUpdate,
+  StoryTree,
 } from './types'
 
-export const shotsQueryKey = (projectId: string) =>
-  ['projects', projectId, 'shots'] as const
+export const shotsQueryKey = (projectId: string, pathKey?: string | null) =>
+  pathKey === undefined
+    ? ['projects', projectId, 'shots'] as const
+    : ['projects', projectId, 'shots', 'current', pathKey] as const
 
-export const shotChecksQueryKey = (projectId: string) =>
-  ['projects', projectId, 'shots', 'checks'] as const
+export const shotChecksQueryKey = (projectId: string, pathKey?: string | null) =>
+  pathKey === undefined
+    ? ['projects', projectId, 'shots', 'checks'] as const
+    : ['projects', projectId, 'shots', 'checks', 'current', pathKey] as const
+
+function expectedLeafQuery(pathKey: string | null, scoped = false) {
+  if (pathKey === null) throw new Error('当前路径尚未加载，请刷新后操作。')
+  const expected = 'expected_active_leaf=' + encodeURIComponent(pathKey)
+  return scoped ? '?current_path=true&' + expected : '?' + expected
+}
+
+/** Take a fresh, exact leaf from the actual tree rather than an old project cache. */
+export function useShotActivePath(projectId: string) {
+  return useQuery({
+    queryKey: ['projects',projectId,'shots-path-snapshot'],
+    queryFn: () => apiFetch<StoryTree>(`/projects/${projectId}/tree?include_content=false`),
+    staleTime: 0,
+    refetchOnMount:'always',
+    retry:false,
+  })
+}
 
 function useInvalidateShots(projectId: string) {
   const queryClient = useQueryClient()
@@ -30,21 +52,22 @@ function useInvalidateShots(projectId: string) {
   }
 }
 
-export function useShots(projectId: string) {
+export function useShots(projectId: string, pathKey: string | null) {
   return useQuery({
-    queryKey: shotsQueryKey(projectId),
-    queryFn: () => apiFetch<ShotList>(`/projects/${projectId}/shots`),
+    queryKey: shotsQueryKey(projectId, pathKey),
+    queryFn: () => apiFetch<ShotList>(`/projects/${projectId}/shots${expectedLeafQuery(pathKey,true)}`),
+    enabled: pathKey !== null,
     retry: false,
   })
 }
 
 /** 分镜门禁结果：只读，打开检查面板时跑一次（不写库）。 */
-export function useShotChecks(projectId: string, enabled = true) {
+export function useShotChecks(projectId: string, pathKey: string | null, enabled = true) {
   return useQuery({
-    queryKey: shotChecksQueryKey(projectId),
+    queryKey: shotChecksQueryKey(projectId, pathKey),
     queryFn: () =>
-      apiFetch<ShotChecksResult>(`/projects/${projectId}/shots/checks`),
-    enabled,
+      apiFetch<ShotChecksResult>(`/projects/${projectId}/shots/checks${expectedLeafQuery(pathKey)}`),
+    enabled: enabled && pathKey !== null,
     retry: false,
     staleTime: 5_000,
   })
@@ -65,13 +88,14 @@ export function useCreateShot(projectId: string) {
 interface UpdateVariables {
   shotId: string
   payload: ShotUpdate
+  expectedRevision?: string
 }
 
 export function useUpdateShot(projectId: string) {
   const invalidate = useInvalidateShots(projectId)
   return useMutation({
-    mutationFn: ({ shotId, payload }: UpdateVariables) =>
-      apiFetch<Shot>(`/shots/${shotId}`, {
+    mutationFn: ({ shotId, payload, expectedRevision }: UpdateVariables) =>
+      apiFetch<Shot>(`/shots/${shotId}${expectedRevision ? `?expected_revision=${encodeURIComponent(expectedRevision)}` : ''}`, {
         method: 'PATCH',
         body: JSON.stringify(payload),
       }),
@@ -79,11 +103,11 @@ export function useUpdateShot(projectId: string) {
   })
 }
 
-export function useDeleteShot(projectId: string) {
+export function useDeleteShot(projectId: string, pathKey: string | null) {
   const invalidate = useInvalidateShots(projectId)
   return useMutation({
     mutationFn: (shotId: string) =>
-      apiFetch<void>(`/shots/${shotId}`, { method: 'DELETE' }),
+      apiFetch<void>(`/shots/${shotId}${expectedLeafQuery(pathKey)}`, { method: 'DELETE' }),
     onSuccess: invalidate,
   })
 }
@@ -94,12 +118,12 @@ interface GenerateVariables {
   replaceExisting?: boolean
 }
 
-export function useGenerateShots(projectId: string) {
+export function useGenerateShots(projectId: string, pathKey?: string | null) {
   const invalidate = useInvalidateShots(projectId)
   const takeSettings = useTakeGenerationSettings()
   return useMutation({
     mutationFn: ({ mode, instruction, replaceExisting }: GenerateVariables) =>
-      apiFetch<ShotGenerate>(`/projects/${projectId}/shots:generate`, {
+      apiFetch<ShotGenerate>(`/projects/${projectId}/shots:generate${pathKey===undefined?'':expectedLeafQuery(pathKey)}`, {
         method: 'POST',
         body: JSON.stringify({
           mode,
@@ -112,11 +136,11 @@ export function useGenerateShots(projectId: string) {
   })
 }
 
-export function useReorderShots(projectId: string) {
+export function useReorderShots(projectId: string, pathKey: string | null) {
   const invalidate = useInvalidateShots(projectId)
   return useMutation({
     mutationFn: (order: string[]) =>
-      apiFetch<ShotList>(`/projects/${projectId}/shots/reorder`, {
+      apiFetch<ShotList>(`/projects/${projectId}/shots/reorder${expectedLeafQuery(pathKey,true)}`, {
         method: 'POST',
         body: JSON.stringify({ order }),
       }),
@@ -156,11 +180,11 @@ export function useApplyNarration(projectId:string) {
 }
 
 /** 创建后台拆镜任务；立即返回，进度靠轮询。 */
-export function usePlanShots(projectId: string) {
+export function usePlanShots(projectId: string, pathKey: string | null) {
   const invalidate = useInvalidateShots(projectId)
   return useMutation({
     mutationFn: (payload: Partial<ShotPlanRequest>) =>
-      apiFetch<ShotPlanJob>(`/projects/${projectId}/shots:plan`, {
+      apiFetch<ShotPlanJob>(`/projects/${projectId}/shots:plan${expectedLeafQuery(pathKey)}`, {
         method: 'POST',
         // 后端每个字段都有默认值；这里补齐是为了满足生成的类型，
         // 也避免因省略字段而让后端行为随默认值变化而悄悄改变。
@@ -179,8 +203,10 @@ export function usePlanShots(projectId: string) {
 const ACTIVE_PLAN_STATUSES = new Set(['pending', 'running'])
 
 /** 轮询拆镜进度；任务终态后自动停止。 */
-export function usePlanJobs(projectId: string) {
-  return useQuery({ queryKey: ['projects',projectId,'shots-jobs'], queryFn: () => apiFetch<ShotPlanJob[]>(`/projects/${projectId}/shots-jobs`), staleTime:0, retry:false })
+export function usePlanJobs(projectId: string, pathKey: string | null) {
+  return useQuery({ queryKey: ['projects',projectId,'shots-jobs','current',pathKey],
+    queryFn: () => apiFetch<ShotPlanJob[]>(`/projects/${projectId}/shots-jobs${expectedLeafQuery(pathKey,true)}`),
+    enabled: pathKey !== null, staleTime:0, retry:false })
 }
 
 export function usePlanJob(projectId: string, jobId: string | null) {
@@ -210,11 +236,11 @@ export function useCancelPlan(projectId: string) {
   })
 }
 
-export function usePlanPreviewAction(projectId:string) {
+export function usePlanPreviewAction(projectId:string, pathKey:string|null) {
   const queryClient=useQueryClient()
   const invalidate=useInvalidateShots(projectId)
   return useMutation({mutationFn:({jobId,action}:{jobId:string;action:'apply'|'discard'|'undo'})=>
-    apiFetch<ShotPlanJob>(`/shots-jobs/${jobId}/preview/${action}`,{method:'POST'}),
+    apiFetch<ShotPlanJob>(`/shots-jobs/${jobId}/preview/${action}${expectedLeafQuery(pathKey)}`,{method:'POST'}),
     onSuccess:job=>{
       queryClient.setQueryData(['projects',projectId,'shots-job',job.id],job)
       void queryClient.invalidateQueries({queryKey:['projects',projectId,'shots-jobs']})
@@ -296,12 +322,12 @@ export function useUnlockShot(projectId: string) {
   })
 }
 
-/** 批量锁定整个项目里可锁的镜头（无阻断错误且有旁白）。 */
-export function useLockAllShots(projectId: string) {
+/** 批量锁定当前路径里可锁的镜头（无阻断错误且有旁白）。 */
+export function useLockAllShots(projectId: string, pathKey: string | null) {
   const invalidate = useInvalidateShots(projectId)
   return useMutation({
     mutationFn: () =>
-      apiFetch<ShotLockResult>(`/projects/${projectId}/shots:lock`, {
+      apiFetch<ShotLockResult>(`/projects/${projectId}/shots:lock${expectedLeafQuery(pathKey,true)}`, {
         method: 'POST',
         body: JSON.stringify({}),
       }),

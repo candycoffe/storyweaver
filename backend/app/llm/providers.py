@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import codecs
 import json
 import re
 import time
@@ -802,6 +803,37 @@ def _normalize_tool_messages(
     return normalized
 
 
+def _strict_sse_lines(response):
+    """SSE is UTF-8; ignore an incorrect HTTP charset, and detect invalid bytes.
+
+    Incremental decoding keeps split Chinese characters/emoji intact across
+    arbitrary HTTP chunks. CR, LF, and CRLF are SSE line delimiters.
+    """
+    decoder=codecs.getincrementaldecoder("utf-8")(errors="strict")
+    pending=""
+    def lines(final=False):
+        nonlocal pending
+        while True:
+            marker=re.search(r"[\r\n]",pending)
+            if marker is None:break
+            i=marker.start()
+            if pending[i]=="\r" and i+1==len(pending) and not final:break
+            offset=2 if pending[i:i+2]=="\r\n" else 1
+            line,pending=pending[:i],pending[i+offset:]
+            yield line
+        if final and pending:
+            line,pending=pending,""
+            yield line
+    try:
+        for chunk in response.iter_bytes():
+            pending+=decoder.decode(chunk)
+            yield from lines()
+        pending+=decoder.decode(b"",final=True)
+        yield from lines(final=True)
+    except UnicodeDecodeError as exc:
+        raise AppError(502,"LLM_STREAM_INVALID","模型流式响应不是完整有效的UTF-8，请重新生成。",True) from exc
+
+
 class DeepSeekProvider:
     """DeepSeek / OpenAI 兼容的 `/chat/completions` 客户端。"""
 
@@ -820,6 +852,9 @@ class DeepSeekProvider:
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.model = model
+        # A bounded low-temperature recovery must not silently drop that
+        # temperature or send another HTTP request after an upstream 400.
+        self.allow_parameter_fallback = True
         self._client = client or httpx.Client(timeout=timeout_seconds)
 
     def close(self) -> None:
@@ -874,7 +909,7 @@ class DeepSeekProvider:
         try:
             response = post(payload)
             # 某些模型/代理会拒绝 thinking/temperature；去掉后重试一次。
-            if response.status_code == 400 and (
+            if self.allow_parameter_fallback and response.status_code == 400 and (
                 "thinking" in payload or "temperature" in payload
             ):
                 fallback = {
@@ -1018,7 +1053,7 @@ class DeepSeekProvider:
 
         manager, response = open_stream(payload)
         try:
-            if response.status_code == 400 and (
+            if self.allow_parameter_fallback and response.status_code == 400 and (
                 "thinking" in payload
                 or "temperature" in payload
                 or "stream_options" in payload
@@ -1052,9 +1087,14 @@ class DeepSeekProvider:
             parts: list[str] = []
             usage: dict[str, Any] = {}
             finish_reason: str | None = None
+            done = False
             model = self.model
 
-            for line in response.iter_lines():
+            first_line = True
+            for line in _strict_sse_lines(response):
+                if first_line:
+                    line=line.removeprefix("\ufeff")
+                    first_line=False
                 if should_stop is not None and should_stop():
                     raise AppError(499, "AI_CANCELLED", "生成已取消", False)
                 if not line:
@@ -1063,13 +1103,15 @@ class DeepSeekProvider:
                     continue
                 data = line[5:].strip()
                 if data == "[DONE]":
+                    done = True
                     break
                 try:
                     chunk = json.loads(data)
-                except ValueError:
-                    continue
-                if not isinstance(chunk, dict):
-                    continue
+                except ValueError as exc:
+                    raise AppError(502,"LLM_STREAM_INVALID","模型流式响应格式无效，请重新生成。",True) from exc
+                if not isinstance(chunk, dict) or chunk.get("error"):
+                    raise AppError(502,"LLM_STREAM_INVALID","模型流式响应异常，请重新生成。",True)
+
                 model = str(chunk.get("model") or model)
                 if isinstance(chunk.get("usage"), dict):
                     usage = chunk["usage"]
@@ -1092,6 +1134,10 @@ class DeepSeekProvider:
             manager.__exit__(None, None, None)
 
         text = "".join(parts)
+        if not done and not finish_reason:
+            raise AppError(502,"LLM_STREAM_INCOMPLETE","模型流提前结束，未收到结束标识，请重新生成。",True)
+        if finish_reason not in {None,"stop","length"}:
+            raise AppError(502,"LLM_STREAM_INCOMPLETE","模型未正常结束生成，请重新生成。",True)
         if finish_reason == "length":
             raise AppError(
                 502,

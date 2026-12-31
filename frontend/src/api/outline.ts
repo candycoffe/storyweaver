@@ -34,13 +34,15 @@ export function useSaveOutline(projectId: string) {
         method: 'PUT',
         body: JSON.stringify({ items, base_version: baseVersion ?? null }),
       }),
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       queryClient.setQueryData(outlineQueryKey(projectId), data)
       // 节点归属变了，故事树里的标记与进度要跟着刷新。
-      void queryClient.invalidateQueries(
-        { queryKey: treeQueryKey(projectId) },
-        { cancelRefetch: false },
-      )
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: treeQueryKey(projectId) }),
+        queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'storyline'] }),
+        queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'export-preview'] }),
+        queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'export-check'] }),
+      ])
     },
   })
 }
@@ -80,15 +82,17 @@ export function useSetNodeOutline(projectId: string) {
         method: 'PATCH',
         body: JSON.stringify({ outline_item_id: outlineItemId }),
       }),
-    onSuccess: () => {
+    onSuccess: async () => {
       void queryClient.invalidateQueries(
         { queryKey: outlineQueryKey(projectId) },
         { cancelRefetch: false },
       )
-      void queryClient.invalidateQueries(
-        { queryKey: treeQueryKey(projectId) },
-        { cancelRefetch: false },
-      )
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: treeQueryKey(projectId) }),
+        queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'storyline'] }),
+        queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'export-preview'] }),
+        queryClient.invalidateQueries({ queryKey: ['projects', projectId, 'export-check'] }),
+      ])
     },
   })
 }

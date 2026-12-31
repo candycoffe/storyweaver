@@ -57,7 +57,7 @@ import {
   saveFocusPrefs,
   type FocusPrefs,
 } from '@/lib/focus-prefs'
-import { UNSYNCED_LABELS, findNodeJob } from '@/lib/ledger-sync'
+import { UNSYNCED_LABELS, findNodeJob, ledgerSyncFailureHint, ledgerSyncPartialHint, ledgerSaveMessage } from '@/lib/ledger-sync'
 import { useChapterNavigation } from '@/lib/use-chapter-navigation'
 import { useNodeDraft } from '@/lib/use-node-draft'
 import { currentTabSessionId, loadDraft } from '@/lib/draft-store'
@@ -112,7 +112,7 @@ export function ManuscriptPage() {
   } | null>(null)
   // AI 替换后的保存走 gate；保存成功/取消编辑后清除。
   const [aiDraftNodeId, setAiDraftNodeId] = useState<string | null>(null)
-  const [saveKey, setSaveKey] = useState<string | null>(null)
+  const [saveKey, setSaveKey] = useState<{ fingerprint: string; key: string } | null>(null)
   const [patchNotApplied, setPatchNotApplied] = useState<{
     nodeId: string
     events: UnappliedPatchEvent[]
@@ -124,6 +124,8 @@ export function ManuscriptPage() {
     code: string
     message: string
     retryable: boolean
+    canSaveBackground: boolean
+    patchAction?: 'register' | 'discard'
   } | null>(null)
   const nodes = useMemo(() => treeQuery.data?.nodes ?? [], [treeQuery.data?.nodes])
   const nodeMap = useMemo(() => new Map(nodes.map((node) => [node.id, node])), [nodes])
@@ -183,7 +185,7 @@ export function ManuscriptPage() {
 
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      dirty && currentLocation.pathname !== nextLocation.pathname,
+      (dirty || updateNode.isPending) && currentLocation.pathname !== nextLocation.pathname,
   )
 
   // 路由参数优先；落在旧分支的已记录位置不可复用，回到当前路径末章。
@@ -228,7 +230,7 @@ export function ManuscriptPage() {
   }, [resumeReady, projectId, editingId, activeChapterId,storageScope])
 
   useEffect(() => {
-    if (!dirty) {
+    if (!dirty && !updateNode.isPending) {
       return
     }
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
@@ -237,7 +239,7 @@ export function ManuscriptPage() {
     }
     window.addEventListener('beforeunload', handleBeforeUnload)
     return () => window.removeEventListener('beforeunload', handleBeforeUnload)
-  }, [dirty])
+  }, [dirty, updateNode.isPending])
 
   useEffect(() => {
     if (!toastMessage) {
@@ -390,6 +392,7 @@ export function ManuscriptPage() {
   async function saveEditing(
     options: {
       patchAction?: 'register' | 'discard'
+      syncMode?: 'gate' | 'background'
     } = {},
   ): Promise<boolean> {
     if (!editingNode) {
@@ -402,10 +405,10 @@ export function ManuscriptPage() {
     setStaleEditingNodeId(null)
     setSyncFailure(null)
     setToastMessage(null)
-    const syncMode =
-      aiDraftNodeId === editingNode.id ? 'gate' : 'background'
-    const idempotencyKey = saveKey ?? crypto.randomUUID()
-    setSaveKey(idempotencyKey)
+    const syncMode = options.syncMode ?? (aiDraftNodeId === editingNode.id ? 'gate' : 'background')
+    const fingerprint = JSON.stringify({ nodeId: editingNode.id, base: editingNode.content_hash, draft, syncMode, patch: appliedPatch, patchAction: options.patchAction })
+    const idempotencyKey = saveKey?.fingerprint === fingerprint ? saveKey.key : crypto.randomUUID()
+    setSaveKey({ fingerprint, key: idempotencyKey })
     try {
       const savedContent = draft.trim() ? draft : null
       const patch =
@@ -417,6 +420,7 @@ export function ManuscriptPage() {
         payload: {
           content: savedContent,
           ledger_sync: syncMode,
+          ledger_candidate_policy: 'safe_partial' as const,
           idempotency_key: idempotencyKey,
           base_content_hash: editingNode.content_hash,
           ...(options.patchAction
@@ -444,9 +448,7 @@ export function ManuscriptPage() {
       void clearDraft()
       const suffix = options.patchAction === 'discard' ? '（补丁未登记）' : ''
       setToastMessage(
-        syncMode === 'gate'
-          ? `正文与台账已同步${suffix}`
-          : saved.content ? `正文已保存，台账同步中${suffix}` : '正文已清空，原稿已保留在版本历史中',
+        ledgerSaveMessage(saved.ledger_sync, saved.content) + suffix,
       )
       setEditingNode(null)
       setDraft('')
@@ -477,6 +479,8 @@ export function ManuscriptPage() {
             error.details.last_error_message ?? error.message,
           ),
           retryable: Boolean(error.details.retryable ?? error.retryable),
+          canSaveBackground: error.details.can_save_background === true,
+          patchAction: options.patchAction,
         })
         setEditingError('台账同步失败，正文未保存；可重试同步或复制正文。')
         return false
@@ -534,6 +538,7 @@ export function ManuscriptPage() {
   }
 
   function handleBlockedRouteDiscard() {
+    if (updateNode.isPending) return
     stopEditing()
     if (blocker.state === 'blocked') {
       blocker.proceed()
@@ -904,11 +909,11 @@ export function ManuscriptPage() {
                                   : 'outline'
                               }
                               title={
-                                chapterJob.last_error_message ??
+                                chapterJob.last_error_message ?? ledgerSyncPartialHint(chapterJob) ??
                                 `已尝试 ${chapterJob.attempts} 次`
                               }
                             >
-                              {UNSYNCED_LABELS[chapterJob.status]}
+                              {UNSYNCED_LABELS[chapterJob.status]}{chapterJob.status === 'partial' && chapterJob.skipped > 0 ? ` · 跳过 ${chapterJob.skipped} 条` : ''}
                             </Badge>
                           ) : null}
                         </div>
@@ -994,12 +999,12 @@ export function ManuscriptPage() {
                           {syncFailure?.nodeId === node.id ? (
                             <Callout tone="danger">
                               <p>
-                                台账同步失败（已尝试 {syncFailure.attempts}/3）：
+                                台账同步失败，正文未保存（已尝试 {syncFailure.attempts || 1} 次）：
                                 {syncFailure.message}
                               </p>
                               <p className="mt-1 text-xs opacity-80">
                                 {syncFailure.code}
-                                {syncFailure.retryable ? ' · 可重试' : ' · 请检查模型配置'}
+                                {ledgerSyncFailureHint(syncFailure.code, syncFailure.retryable)}
                               </p>
                               <div className="mt-2.5 flex flex-wrap gap-2">
                                 <Button
@@ -1007,10 +1012,14 @@ export function ManuscriptPage() {
                                   size="sm"
                                   variant="outline"
                                   disabled={updateNode.isPending}
-                                  onClick={() => void saveEditing()}
+                                  onClick={() => void saveEditing({ patchAction: syncFailure.patchAction })}
                                 >
                                   重试同步
                                 </Button>
+                                {syncFailure.canSaveBackground && saveKey ? <Button type="button" variant="outline" size="sm" disabled={updateNode.isPending}
+                                  onClick={() => {
+                                    if (window.confirm('先保存当前正文并安排后台台账同步？这不会跳过冲突检查。')) void saveEditing({ syncMode: 'background', patchAction: syncFailure.patchAction })
+                                  }}>先保存正文，后台同步台账</Button> : null}
                                 <Button
                                   type="button"
                                   size="sm"
