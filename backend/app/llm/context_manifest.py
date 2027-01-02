@@ -94,7 +94,16 @@ def estimate_tokens(text: str) -> int:
         code = ord(char)
         if code < 128:
             total += _ASCII_PER_CHAR
-        elif _is_cjk(code):
+        # 内联 _is_cjk 的范围判断（逐字符调用是热点）；累加顺序与逐字符
+        # 分类完全一致，浮点舍入结果不变。
+        elif (
+            0x3400 <= code <= 0x9FFF
+            or 0xF900 <= code <= 0xFAFF
+            or 0x3040 <= code <= 0x30FF
+            or 0xAC00 <= code <= 0xD7AF
+            or 0x3000 <= code <= 0x303F
+            or 0xFF00 <= code <= 0xFFEF
+        ):
             total += _CJK_PER_CHAR
         else:
             total += _OTHER_PER_CHAR

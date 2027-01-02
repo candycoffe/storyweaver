@@ -67,7 +67,9 @@ def search_text(
     `all` + 查历史版本。`include_history` 可单独开，用于"只搜当前路径的历史"。
     """
     project = _project_or_404(session, project_id)
-    path_ids = _active_path_ids(session, project) if scope != "all" else None
+    # 只有 scope="path" 才会用到路径 id；scope="history" 等价于 all + 历史，
+    # 不需要先走一遍当前路径。
+    path_ids = _active_path_ids(session, project) if scope == "path" else None
     outcome = text_search.search(
         session,
         project_id=project_id,

@@ -127,16 +127,19 @@ def _ngrams(text: str) -> set[str]:
 def _matching_terms(text: str, terms: Sequence[str], *, folded: str | None = None) -> dict[str, list[int]]:
     """Find literal hits, bounded by distinct neighbouring windows later."""
     lowered = folded if folded is not None else _fold(text)
+    find = lowered.find
     results = {}
     for term in terms:
-        hit = lowered.find(term)
+        hit = find(term)
         if hit < 0:
             continue
-        offsets = []
+        offsets = [hit]
         # Skip dense repetitions (still keep separated occurrences).
+        step = len(term) if len(term) > 24 else 24
+        hit = find(term, hit + step)
         while hit >= 0:
             offsets.append(hit)
-            hit = lowered.find(term, hit + max(len(term), 24))
+            hit = find(term, hit + step)
         results[term] = offsets
     return results
 
@@ -174,43 +177,62 @@ def _weights(passages: Sequence[Passage], terms: set[str], strong: set[str], *, 
 
 
 def _clusters(p: Passage, index: int, weights: Mapping[str, float], round_: int, *, folded: str | None = None) -> list[_Hit]:
-    matches = _matching_terms(p.text, list(weights), folded=folded)
-    offsets = sorted((pos, pos + len(term), term)
-                     for term, positions in matches.items() for pos in positions)
-    if not offsets:
+    text = p.text
+    matches = _matching_terms(text, weights, folded=folded)
+    if not matches:
         return []
+    offsets = [(pos, pos + len(term), term)
+               for term, positions in matches.items() for pos in positions]
+    if len(offsets) > 1:
+        offsets.sort()
     clusters = []
-    start, end = offsets[0][:2]
-    terms = set()
-    for a, b, term in offsets:
+    first_offset = offsets[0]
+    start, end = first_offset[0], first_offset[1]
+    terms = {first_offset[2]}
+    for a, b, term in offsets[1:]:
         if a > end + 72 or a - start > 260:
             clusters.append((start, end, terms))
-            start, end, terms = a, b, set()
-        end = max(end, b)
+            start, end, terms = a, b, {term}
+            continue
+        if b > end:
+            end = b
         terms.add(term)
     clusters.append((start, end, terms))
     hits = []
+    text_length = len(text)
+    sentence_finditer = _SENTENCE.finditer
+    sentence_search = _SENTENCE.search
     for a, b, terms in clusters:
         # Nested ngrams do not multiply the evidence just because a phrase is long.
-        maximal = [t for t in terms if not any(t != s and t in s for s in terms)]
-        score = sum(sorted((weights[t] for t in maximal), reverse=True)[:5])
+        # 按长度降序：一个词只要被已保留的更长词包含就不是极大词（O(k log k)）。
+        if len(terms) == 1:
+            score = weights[next(iter(terms))]
+        else:
+            maximal: list[str] = []
+            for term in sorted(terms, key=len, reverse=True):
+                if not any(term in longer for longer in maximal):
+                    maximal.append(term)
+            score = sum(sorted((weights[t] for t in maximal), reverse=True)[:5])
         if score < 3.0:
             continue
-        start, end = max(0, a - 72), min(len(p.text), b + _WINDOW_RADIUS)
+        start, end = max(0, a - 72), min(text_length, b + _WINDOW_RADIUS)
         # Preserve adjacent sentence/result. Do not extend beyond authorised span.
-        before = list(_SENTENCE.finditer(p.text, max(0, start - 80), start))
+        before = list(sentence_finditer(text, max(0, start - 80), start))
         if before:
             start = before[-1].end()
-        after = _SENTENCE.search(p.text, end, min(len(p.text), end + 80))
+        after = sentence_search(text, end, min(text_length, end + 80))
         if after:
             end = after.end()
         hits.append(_Hit(index, start + p.start, end + p.start, score, round_))
+    if not hits:
+        return []
     # Identical window text cannot create a second independent clue in one source.
+    if len(hits) > 1:
+        hits.sort(key=lambda h: (-h.score, h.start, h.end))
     seen = set()
     result = []
-    for hit in sorted(hits, key=lambda h: (-h.score, h.start, h.end)):
-        text = p.text[hit.start - p.start:hit.end - p.start]
-        signature = text.strip()
+    for hit in hits:
+        signature = text[hit.start - p.start:hit.end - p.start].strip()
         if signature in seen:
             continue
         seen.add(signature)
@@ -308,6 +330,8 @@ def select_continuation(*, passages: Sequence[Passage], hints: str, budget: int,
         if prepared_search is not None: prepared_search["validated"]=items
     budget = max(0, budget)
     selected: list[Fragment] = []
+    # choose() 只维护 selected_by_source；selected 在尾部一次性展开。
+    selected_version = 0
     decisions: dict[int, str] = {}
     unmatched_names=set()
     if prepared_search is not None and "direct" in prepared_search:
@@ -340,8 +364,13 @@ def select_continuation(*, passages: Sequence[Passage], hints: str, budget: int,
         folded = [_fold(p.text) for p in items]
         first_frequency: dict[str,set[str]] = {}
         weights = _weights(items, query_terms, strong, direct=True,frequency_out=first_frequency,folded=folded)
+        terms_by_node: dict[str, dict[str, float]] = {}
+        for term, weight in weights.items():
+            for node_id in first_frequency[term]:
+                terms_by_node.setdefault(node_id, {})[term] = weight
         first = [hit for i,p in enumerate(items)
-                 for hit in _clusters(p,i,{t:w for t,w in weights.items() if p.node_id in first_frequency[t]},1,folded=folded[i])]
+                 if p.node_id in terms_by_node
+                 for hit in _clusters(p,i,terms_by_node[p.node_id],1,folded=folded[i])]
 
         if prepared_search is not None:
             prepared_search["direct"]=(explicit,weights,continuity,tail_index,folded,first)
@@ -371,7 +400,7 @@ def select_continuation(*, passages: Sequence[Passage], hints: str, budget: int,
         return sum(sizes) + 2 * max(0, len(sizes)-1)
 
     def choose(f: Fragment, *, forced: bool = False) -> bool:
-        nonlocal selected
+        nonlocal selected_version
         key=_group_key(f.passage)
         # A remote optional scene must not reintroduce a known unrelated
         # promise or an isolated old vow when a verified release did not fit.
@@ -381,10 +410,37 @@ def select_continuation(*, passages: Sequence[Passage], hints: str, budget: int,
         old=selected_by_source.get(key,[])
         if any(s.start<=f.start and s.end>=f.end for s in old):
             return True
-        proposal=_merge([*old,f])
         kind=f.passage.kind
         if kind == "node" and recent_ids is not None and f.passage.node_id not in recent_ids:
             kind = "distant"
+        if not old:
+            # Fast path: one new source group; compute the same render cost
+            # inline without dict copies or re-merging.
+            passage = f.passage
+            complete = f.start == 0 and passage.source_length is not None and f.end == passage.source_length
+            label = f"{passage.title}（{'全文' if complete else '节选'} {f.start}:{f.end}）"
+            new_count = counts[kind] + 1
+            new_unit = units[kind] + len(label) + 1 + (f.end - f.start)
+            if not forced:
+                total = 0
+                blocks = 0
+                for other_kind, header in headers.items():
+                    if other_kind == kind:
+                        count_value, unit_value = new_count, new_unit
+                    else:
+                        count_value, unit_value = counts[other_kind], units[other_kind]
+                    if not count_value:
+                        continue
+                    total += unit_value + (count_value - 1) * 2 + len(header) + 1
+                    blocks += 1
+                if total + 2 * (blocks - 1 if blocks > 1 else 0) > budget:
+                    return False
+            counts[kind] = new_count
+            units[kind] = new_unit
+            selected_by_source[key] = [f]
+            selected_version += 1
+            return True
+        proposal=_merge([*old,f])
         next_counts=dict(counts)
         next_units=dict(units)
         next_counts[kind]+=len(proposal)-len(old)
@@ -394,7 +450,7 @@ def select_continuation(*, passages: Sequence[Passage], hints: str, budget: int,
         counts.update(next_counts)
         units.update(next_units)
         selected_by_source[key]=proposal
-        selected=[piece for group in selected_by_source.values() for piece in group]
+        selected_version += 1
         return True
 
     blocked=list(checks.unbound) if checks is not None else []
@@ -510,9 +566,14 @@ def select_continuation(*, passages: Sequence[Passage], hints: str, budget: int,
             if len(selected_terms) >= _MAX_SECOND:
                 break
         if selected_terms:
+            second_by_node: dict[str, dict[str, float]] = {}
+            for term, weight in selected_terms.items():
+                for node_id in second_frequency[term]:
+                    if node_id not in seed_nodes:
+                        second_by_node.setdefault(node_id, {})[term] = weight
             second = [hit for i, p in enumerate(items)
-                      if p.node_id not in seed_nodes
-                      for hit in _clusters(p, i, {t:w for t,w in selected_terms.items() if p.node_id in second_frequency[t]}, 2, folded=folded[i])]
+                      if p.node_id in second_by_node
+                      for hit in _clusters(p, i, second_by_node[p.node_id], 2, folded=folded[i])]
         # Old lexical expansion needs a direct match. Independent checked
         # history fragments above are not contingent on a lexical hit.
         if not first: second=[]
@@ -527,19 +588,37 @@ def select_continuation(*, passages: Sequence[Passage], hints: str, budget: int,
     for hit in hits:
         by_node[items[hit.index].node_id].append(hit)
 
+    summary_index_version = -1
+    node_full_fragments: set[str] = set()
+    node_fragment_texts: dict[str, list[str]] = {}
+
     def duplicate_summary(hit: _Hit) -> bool:
+        nonlocal summary_index_version, node_full_fragments, node_fragment_texts
         p = items[hit.index]
         if p.kind != "summary":
             return False
-        whole = [s for s in selected if s.passage.node_id == p.node_id and
-                 s.passage.kind == "node" and s.start == 0 and
-                 s.passage.source_length is not None and s.end == s.passage.source_length]
-        if whole:
+        # 已选片段只在成功 choose 时变化：按版本号懒建索引，避免每条摘要命中
+        # 都线性扫描全部已选片段。
+        if summary_index_version != selected_version:
+            full: set[str] = set()
+            texts: dict[str, list[str]] = {}
+            for group in selected_by_source.values():
+                for s in group:
+                    sp = s.passage
+                    if sp.kind != "node":
+                        continue
+                    texts.setdefault(sp.node_id, []).append(s.text)
+                    if s.start == 0 and sp.source_length is not None and s.end == sp.source_length:
+                        full.add(sp.node_id)
+            node_full_fragments = full
+            node_fragment_texts = texts
+            summary_index_version = selected_version
+        if p.node_id in node_full_fragments:
             return True
         quote = p.text[hit.start - p.start:hit.end - p.start].strip()
         # Exact containment is safe. Near-exact paraphrases are not guessed to
         # have identical meaning; leave them to budget ordering.
-        evidence = [s.text for s in selected if s.passage.node_id == p.node_id and s.passage.kind == "node"]
+        evidence = node_fragment_texts.get(p.node_id, ())
         if any(quote and quote in text for text in evidence):
             return True
         # When every actually matching summary sentence is already present
@@ -634,6 +713,8 @@ def select_continuation(*, passages: Sequence[Passage], hints: str, budget: int,
             choose(Fragment(p, max(p.start, hit.start - 180),
                             min(p.end, hit.end + 320), "scene_extension"))
 
+    # Materialise the final selection from per-source groups once.
+    selected = [piece for group in selected_by_source.values() for piece in group]
     # Never retain a redundant summary when its source is now wholly present.
     full_nodes = {f.passage.node_id for f in selected
                   if f.passage.kind == "node" and f.start == 0 and

@@ -45,14 +45,27 @@ def collect_export_data(session: Session, project: Project) -> dict[str, Any]:
     shots = [shot for shot in shots if shot.node_id is None or shot.node_id in path_ids]
     node_dicts = [node_to_read(node).model_dump() for node in path_nodes]
     # 3.3 节拍卡：只导当前路径上挂着的卡，与「只导当前路径」的口径一致。
+    # 一次批量查询再按路径顺序摊平；旧实现是每个路径节点一次查询
+    # （2000 章 = 2000 次往返）。
     beat_dicts: list[dict[str, Any]] = []
-    for node in path_nodes:
-        rows = session.scalars(
-            select(BeatCard)
-            .where(BeatCard.node_id == node.id)
-            .order_by(BeatCard.order_index, BeatCard.created_at, BeatCard.id)
-        ).all()
-        beat_dicts.extend(beat_to_read(item).model_dump() for item in rows)
+    if path_nodes:
+        beats_by_node: dict[str, list[BeatCard]] = {}
+        path_node_ids = [node.id for node in path_nodes]
+        for start in range(0, len(path_node_ids), 500):
+            chunk = path_node_ids[start : start + 500]
+            for card in session.scalars(
+                select(BeatCard)
+                .where(BeatCard.node_id.in_(chunk))
+                .order_by(
+                    BeatCard.order_index, BeatCard.created_at, BeatCard.id
+                )
+            ):
+                beats_by_node.setdefault(card.node_id, []).append(card)
+        for node in path_nodes:
+            beat_dicts.extend(
+                beat_to_read(item).model_dump()
+                for item in beats_by_node.get(node.id, ())
+            )
     setting_dicts = [setting_item_to_read(item).model_dump() for item in settings]
     shot_dicts = [shot_to_read(shot).model_dump() for shot in shots]
     for item in shot_dicts:
@@ -132,7 +145,9 @@ def export_check(data: dict[str, Any]) -> dict[str, Any]:
 
     # 12.15：三项确定性阻断。改造前只检查「有没有正向提示词」，
     # 10 个节点只生成 7 镜也能导出——交付包直接缺三场戏。
-    blocking_errors, blocking_codes = _blocking_issues(data)
+    # 门禁只跑一次：阻断判断与逐镜结果共用同一份报告。
+    report = _run_check(data)
+    blocking_errors, blocking_codes = _blocking_issues(data, report)
     return {
         "story_bible": bool(data["story_bible"]),
         "setting_counts": counts,
@@ -148,17 +163,16 @@ def export_check(data: dict[str, Any]) -> dict[str, Any]:
         # 和导出阻断用同一份报告，避免两处判定不一致。
         # 键名不能叫 `shots`——那个键已经是镜头列表，
         # 同名会互相覆盖，交接包会拿到一堆检查结果当镜头用。
-        "shot_checks": _per_shot_checks(data),
+        "shot_checks": _per_shot_checks(report),
     }
 
 
-def _per_shot_checks(data: dict[str, Any]) -> dict[str, Any]:
+def _per_shot_checks(report: Any) -> dict[str, Any]:
     """按 shot_id 分组的门禁结果。
 
     覆盖类问题（E01）没有 shot_id——它说的是「某个节点没镜头」，
     所以归到 `""` 键下，由调用方决定放哪儿。
     """
-    report = _run_check(data)
     if report is None:
         return {}
     grouped: dict[str, Any] = {}
@@ -221,9 +235,12 @@ def _run_check(data: dict[str, Any]):
     )
 
 
-def _blocking_issues(data: dict[str, Any]) -> tuple[list[str], list[str]]:
+def _blocking_issues(
+    data: dict[str, Any], report: Any = None
+) -> tuple[list[str], list[str]]:
     """导出前只放行三项机械可判的问题，其余都交给前端提示。"""
-    report = _run_check(data)
+    if report is None:
+        report = _run_check(data)
     if report is None:
         if data["meta"].get("all_shot_count") and data["meta"].get("path_total"):
             return ["当前路径没有可导出的分镜；其他分支镜头不会被混入。"], ["E01_COVERAGE"]

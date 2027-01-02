@@ -27,7 +27,7 @@ from app.schemas import (
     StorylineRelationRead,
     load_json_value,
 )
-from app.path_service import compute_active_path, compute_path_to_node
+from app.path_service import compute_active_path, compute_path_to_node, leaf_path_refs
 from app.errors import AppError
 from app.services import ledger, outline
 
@@ -112,22 +112,120 @@ def build_storyline(session: Session, project: Project, node_id: str | None = No
         for index, item in enumerate(items, start=1)
     ]
 
-    facts, relations, events = ledger.collect_valid(session,project.id,path_nodes,current_id)
+    ledger_inputs = ledger.ledger_inputs(session, project.id)
+    facts, relations, events = ledger.collect_valid(
+        session, project.id, path_nodes, current_id, inputs=ledger_inputs
+    )
     fact_ids={row.id for row in facts}
     relation_ids={row.id for row in relations}
     event_ids={row.id for row in events}
     # Preserve the established whole-book author browse when no target is
     # explicitly supplied. Branch snapshots are separate from current facts.
     if not explicit_target:
-        all_nodes=list(session.scalars(select(Node).where(Node.project_id==project.id)))
-        parents={row.parent_id for row in all_nodes}
-        leaves=[row for row in all_nodes if row.id not in parents and row.id not in indexes]
-        for leaf in sorted(leaves,key=lambda row:row.id):
-            other=ledger.collect_valid(session,project.id,[],leaf.id)
-            for selected, candidates in zip((facts,relations,events),other):
-                ids={row.id for row in selected}
-                selected.extend(row for row in candidates if row.id not in ids and (
-                    (getattr(row,"valid_from_node",None) or getattr(row,"planted_node",None) or getattr(row,"recovered_node",None) or leaf.id) not in indexes))
+        # 只取结构列（id / parent_id）。旧实现为每个叶子都重读整棵树的
+        # 节点实体与整本台账，候选多的长篇会退化成「叶子数 × 全书大小」。
+        node_rows = session.execute(
+            select(Node.id, Node.parent_id).where(Node.project_id == project.id)
+        ).all()
+        parent_of = {row.id: row.parent_id for row in node_rows}
+        parents = {row.parent_id for row in node_rows if row.parent_id is not None}
+        root_ids = [
+            node_id for node_id, parent_id in parent_of.items() if parent_id is None
+        ]
+        leaves = sorted(
+            row.id
+            for row in node_rows
+            if row.id not in parents and row.id not in indexes
+        )
+        selected_groups = (facts, relations, events)
+        seen_ids = [{row.id for row in group} for group in selected_groups]
+        seen_by_kind = {
+            "fact": seen_ids[0],
+            "relation": seen_ids[1],
+            "event": seen_ids[2],
+        }
+        referenced = ledger_inputs.referenced_node_ids()
+        clean_identities = ledger_inputs.clean_leaf_identities()
+        clean_cache: dict[str | None, tuple] = {}
+        active_depth = {node.id: index for index, node in enumerate(path_nodes)}
+
+        def keep_leaf_row(kind: str, data: dict, leaf_id: str) -> bool:
+            if data.get("id") in seen_by_kind[kind]:
+                return False
+            source = (
+                data.get("valid_from_node")
+                or data.get("planted_node")
+                or data.get("recovered_node")
+                or leaf_id
+            )
+            return source not in indexes
+
+        for leaf_id in leaves:
+            parent_id = parent_of.get(leaf_id)
+            # 只有「父节点在当前路径上、自身不被台账引用」的叶子才符合
+            # 干净叶子的前提：祖先 ⊆ 当前路径。岔路深处的叶子祖先含
+            # 路径外节点，必须完整重放。
+            cacheable = (
+                referenced is not None
+                and leaf_id not in referenced
+                and len(root_ids) == 1
+                and (parent_id is None or parent_id in indexes)
+            )
+            if cacheable and parent_id in clean_cache:
+                other = clean_cache[parent_id]
+            elif cacheable and clean_identities is not None and not clean_identities:
+                # 干净叶子只能追加来源字段全空的条目；一条都没有时无需重放。
+                other = ((), (), ())
+                clean_cache[parent_id] = other
+            elif cacheable:
+                parent_depth = (
+                    active_depth.get(parent_id) if parent_id is not None else None
+                )
+                branch = (parent_depth + 1) if parent_depth is not None else 0
+                other = ledger.collect_valid(
+                    session,
+                    project.id,
+                    (),
+                    leaf_id,
+                    inputs=ledger_inputs,
+                    row_filter=lambda kind, data, _leaf=leaf_id: keep_leaf_row(
+                        kind, data, _leaf
+                    ),
+                    identity_filter=clean_identities,
+                    scope_index=ledger.LeafScopeIndex(
+                        active_depth, branch, leaf_id, branch
+                    ),
+                )
+                clean_cache[parent_id] = other
+            else:
+                leaf_path = leaf_path_refs(leaf_id, parent_of, root_ids)
+                other = ledger.collect_valid(
+                    session,
+                    project.id,
+                    leaf_path,
+                    leaf_id,
+                    inputs=ledger_inputs,
+                    scope_resolved=True,
+                    row_filter=lambda kind, data, _leaf=leaf_id: keep_leaf_row(
+                        kind, data, _leaf
+                    ),
+                )
+            for selected, candidates, ids in zip(
+                selected_groups, other, seen_ids
+            ):
+                for row in candidates:
+                    if row.id in ids:
+                        continue
+                    source_node = (
+                        getattr(row, "valid_from_node", None)
+                        or getattr(row, "planted_node", None)
+                        or getattr(row, "recovered_node", None)
+                        or leaf_id
+                    )
+                    if source_node in indexes:
+                        continue
+                    selected.append(row)
+                    ids.add(row.id)
 
 
     fact_read = [

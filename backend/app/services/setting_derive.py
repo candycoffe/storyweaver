@@ -218,6 +218,111 @@ def _sources(
     )
 
 
+def _collect_ledger_rows(
+    session: Session,
+    project: Project,
+    ledger_inputs: "ledger.LedgerInputs",
+    path: list[Node],
+    path_ids: set[str] | None,
+    node_rows: list[Any] | None,
+) -> tuple[list[Any], list[Any], list[Any]]:
+    """当前路径 + 其余叶子分支的有效台账条目（只读）。
+
+    `path_ids is None` 时会把每个叶子分支的有效结果并入（与旧行为一致）；
+    共享同一份 LedgerInputs 快照，并用「干净叶子」身份过滤与同父缓存
+    避免 O(叶子数 × 全书台账) 的重复重放。
+    """
+    from app.path_service import leaf_path_refs
+
+    facts, relations, events = ledger.collect_valid(
+        session,
+        project.id,
+        path,
+        path[-1].id if path else None,
+        include_recovered=True,
+        inputs=ledger_inputs,
+    )
+    if path_ids is not None or node_rows is None:
+        return facts, relations, events
+    parent_of = {row.id: row.parent_id for row in node_rows}
+    parents = {row.parent_id for row in node_rows if row.parent_id is not None}
+    selected_ids = {node.id for node in path}
+    path_depth = {node.id: index for index, node in enumerate(path)}
+    leaves = sorted(
+        row.id
+        for row in node_rows
+        if row.id not in parents and row.id not in selected_ids
+    )
+    root_ids = [
+        node_id for node_id, parent_id in parent_of.items() if parent_id is None
+    ]
+    identity_plan = ledger_inputs.leaf_identity_buckets([node.id for node in path])
+    referenced = ledger_inputs.referenced_node_ids()
+    selected_groups = (facts, relations, events)
+    seen_ids = [{row.id for row in group} for group in selected_groups]
+    seen_by_kind = {
+        "fact": seen_ids[0],
+        "relation": seen_ids[1],
+        "event": seen_ids[2],
+    }
+    clean_cache: dict[str | None, tuple] = {}
+    for leaf_id in leaves:
+        parent_id = parent_of.get(leaf_id)
+        cacheable = (
+            referenced is not None
+            and leaf_id not in referenced
+            and len(root_ids) == 1
+            and (parent_id is None or parent_id in path_depth)
+        )
+        if cacheable and parent_id in clean_cache:
+            others = clean_cache[parent_id]
+        elif cacheable:
+            parent_depth = (
+                path_depth.get(parent_id) if parent_id is not None else None
+            )
+            branch = (parent_depth + 1) if parent_depth is not None else 0
+            identity_filter = None
+            if identity_plan is not None:
+                always, by_depth = identity_plan
+                identity_filter = set(always)
+                for d, idents in by_depth.items():
+                    if d >= branch:
+                        identity_filter.update(idents)
+            others = ledger.collect_valid(
+                session,
+                project.id,
+                (),
+                leaf_id,
+                include_recovered=True,
+                inputs=ledger_inputs,
+                row_filter=lambda kind, data: data.get("id")
+                not in seen_by_kind[kind],
+                identity_filter=identity_filter,
+                scope_index=ledger.LeafScopeIndex(path_depth, branch, leaf_id, branch),
+            )
+            clean_cache[parent_id] = others
+        else:
+            leaf_path = leaf_path_refs(leaf_id, parent_of, root_ids)
+            others = ledger.collect_valid(
+                session,
+                project.id,
+                leaf_path,
+                leaf_id,
+                include_recovered=True,
+                inputs=ledger_inputs,
+                scope_resolved=True,
+                row_filter=lambda kind, data: data.get("id")
+                not in seen_by_kind[kind],
+            )
+        for selected, candidates, ids in zip(selected_groups, others, seen_ids):
+            for row in candidates:
+                if row.id in ids:
+                    continue
+                selected.append(row)
+                ids.add(row.id)
+    return facts, relations, events
+
+
 def derive_candidates(
     session: Session, project: Project, *, path_ids: set[str] | None = None,
 ) -> tuple[list[SettingCandidate], SettingCandidateStats]:
@@ -227,32 +332,43 @@ def derive_candidates(
     def bucket_for(name: str) -> _Bucket:
         return buckets.setdefault(normalize_name(name), _Bucket())
 
-    from app.path_service import compute_active_path, compute_path_to_node
+    from app.path_service import compute_active_path, compute_path_to_node, leaf_path_refs
     if path_ids is None:
         path=compute_active_path(session,project.id)
     elif path_ids:
-        possible=[n for n in _project_nodes(session,project.id) if n.id in path_ids]
-        parents={n.parent_id for n in possible}
-        leaves=[n for n in possible if n.id not in parents]
-        if len(leaves)!=1:
+        # 只看结构列判定路径叶子，不再为一条路径加载全部节点实体与正文。
+        structure = session.execute(
+            select(Node.id, Node.parent_id).where(Node.project_id == project.id)
+        ).all()
+        possible = [row for row in structure if row.id in path_ids]
+        parents = {row.parent_id for row in possible}
+        leaves = [row for row in possible if row.id not in parents]
+        if len(leaves) != 1:
             from app.errors import AppError
-            raise AppError(422,"INVALID_TREE","无法确定台账目标分支")
-        path=compute_path_to_node(session,project,leaves[0])
+            raise AppError(422, "INVALID_TREE", "无法确定台账目标分支")
+        leaf_node = session.get(Node, leaves[0].id)
+        if leaf_node is None:
+            from app.errors import AppError
+            raise AppError(404, "NODE_NOT_FOUND", "节点不存在")
+        path = compute_path_to_node(session, project, leaf_node)
         if not path_ids.issubset({n.id for n in path}):
             from app.errors import AppError
-            raise AppError(422,"INVALID_TREE","台账路径不一致")
+            raise AppError(422, "INVALID_TREE", "台账路径不一致")
     else:
         path=[]
-    facts,relations,events=ledger.collect_valid(session,project.id,path,path[-1].id if path else None,include_recovered=True)
+    ledger_inputs = ledger.ledger_inputs(session, project.id)
+    node_rows = None
     if path_ids is None:
-        nodes=_project_nodes(session,project.id)
-        parents={n.parent_id for n in nodes}
-        selected_ids={n.id for n in path}
-        for leaf in sorted((n for n in nodes if n.id not in parents and n.id not in selected_ids),key=lambda n:n.id):
-            others=ledger.collect_valid(session,project.id,[],leaf.id,include_recovered=True)
-            for selected, candidates in zip((facts,relations,events),others):
-                ids={row.id for row in selected}
-                selected.extend(row for row in candidates if row.id not in ids)
+        # 只取结构列与标题：旧实现为每个叶子重读整棵树的节点实体（含正文）
+        # 与整本台账，候选多的长篇会退化成「叶子数 × 全书大小」。
+        node_rows = session.execute(
+            select(Node.id, Node.parent_id, Node.title)
+            .where(Node.project_id == project.id)
+            .order_by(Node.order_index, Node.created_at, Node.id)
+        ).all()
+    facts, relations, events = _collect_ledger_rows(
+        session, project, ledger_inputs, path, path_ids, node_rows
+    )
 
     # ① 事实：唯一能提供类型与有效计数的来源。
     for fact in facts:
@@ -290,7 +406,15 @@ def derive_candidates(
             bucket.event_count += 1
 
     existing = existing_index(session, project.id)
-    node_titles = {node.id: node.title for node in _project_nodes(session, project.id)}
+    if node_rows is not None:
+        node_titles = {row.id: row.title for row in node_rows}
+    else:
+        node_titles = {
+            row.id: row.title
+            for row in session.execute(
+                select(Node.id, Node.title).where(Node.project_id == project.id)
+            )
+        }
 
     items: list[SettingCandidate] = []
     stats = SettingCandidateStats()

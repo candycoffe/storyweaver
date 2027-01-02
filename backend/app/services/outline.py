@@ -44,11 +44,22 @@ def list_items(session: Session, project_id: str) -> list[OutlineItem]:
     )
 
 
-def item_nodes(session: Session, project_id: str) -> list[Node]:
-    """引用了任意大纲条目的节点；按创建顺序。"""
+def item_nodes(session: Session, project_id: str):
+    """引用了任意大纲条目的节点（只取归属 / 排序 / 展示所需列，不读正文）。
+
+    返回的是列行对象：调用方只读取 id / outline_item_id / created_at /
+    title / status。旧实现加载 Node 实体，长篇里每个章节都归属大纲时
+    会把整本书的正文读进内存。
+    """
     return list(
-        session.scalars(
-            select(Node)
+        session.execute(
+            select(
+                Node.id,
+                Node.outline_item_id,
+                Node.created_at,
+                Node.title,
+                Node.status,
+            )
             .where(
                 Node.project_id == project_id,
                 Node.outline_item_id.is_not(None),

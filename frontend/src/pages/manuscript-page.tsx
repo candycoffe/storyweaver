@@ -888,6 +888,11 @@ export function ManuscriptPage() {
                         'relative scroll-mt-28 md:scroll-mt-40 lg:scroll-mt-28',
                         index > 0 && 'border-t border-thread pt-8 sm:pt-10',
                         focus && 'scroll-mt-28 md:scroll-mt-20 lg:scroll-mt-20',
+                        // 长篇阅读：屏幕外的章节交给浏览器跳过渲染，滚回时再恢复；
+                        // 正在编辑的章节保持正常渲染，避免输入 / 选区受布局跳过影响。
+                        !isEditing &&
+                          index > 0 &&
+                          '[content-visibility:auto] [contain-intrinsic-block-size:auto_820px]',
                       )}
                     >
                       <header className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6">

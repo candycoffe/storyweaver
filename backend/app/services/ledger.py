@@ -182,11 +182,49 @@ def _snapshot(row):
     return result
 
 
+_RESOLVED_ATTRS = ("_resolved_scope","_resolved_source","_resolved_generation","_resolved_hash","_resolved_seq","_resolved_evidence_start","_resolved_evidence_end")
+_MODEL_COLUMN_NAMES = {
+    kind: frozenset(column.name for column in model.__table__.columns)
+    for kind, model in MODELS.items()
+}
+_NODE_FIELD_TUPLE = tuple(sorted(NODE_FIELDS))
+
+
+def _semantic_json(data: dict[str, Any]) -> str:
+    """同一条目在不同路径上的稳定排序键（不含 id / 时间戳 / 解析元数据）。"""
+    return json.dumps(
+        {
+            k: v
+            for k, v in data.items()
+            if k not in {"id", "project_id", "created_at", "updated_at"}
+            and not k.startswith("_resolved_")
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+    )
+
+
+def _entry_identity(kind: str, entry_id: str, data: dict[str, Any]):
+    """有效状态重放里的「同一事实 / 关系」判重键；事件按条目 id 独立。"""
+    if kind == "event":
+        return entry_id
+    if kind == "fact":
+        return (
+            data["subject_type"],
+            data.get("subject_id") or data["subject_name"],
+            data["predicate"],
+            data["value"] if data.get("_multi_value") else None,
+        )
+    return tuple(sorted((data["a_name"], data["b_name"])))
+
+
 def _snapshot_row(kind, data):
-    row=MODELS[kind](**{k:v for k,v in data.items() if k in MODELS[kind].__table__.columns})
-    if kind=="fact": row._multi_value=bool(data.get("_multi_value"))
-    for key in ("_resolved_scope","_resolved_source","_resolved_generation","_resolved_hash","_resolved_seq","_resolved_evidence_start","_resolved_evidence_end"):
-        setattr(row,key,data.get(key))
+    columns = _MODEL_COLUMN_NAMES[kind]
+    row = MODELS[kind](**{k: v for k, v in data.items() if k in columns})
+    if kind == "fact":
+        row._multi_value = bool(data.get("_multi_value"))
+    for key in _RESOLVED_ATTRS:
+        setattr(row, key, data.get(key))
     return row
 
 
@@ -339,38 +377,456 @@ def _active_interval(version: ResolvedVersion, indexes, current_id, phase, *, in
     return not (cutoff in indexes and (phase == "after" or cutoff != current_id or source == "author"))
 
 
+_UNSET = object()
+_LOAD_CHUNK = 500
+
+
+class LedgerInputs:
+    """一次请求内可复用的台账只读快照（collect_valid 的加载阶段）。
+
+    加载阶段只做查询与快照拷贝；按路径 / 阶段的过滤与重放在每次
+    collect_valid 调用中完成。同一项目在一次请求里对多个叶子节点
+    反复求有效状态时（故事线、建卡候选）复用同一份快照，避免每个
+    叶子都重读全项目的节点、台账与状态变更。
+    """
+
+    __slots__ = (
+        "project_id",
+        "node_ids",
+        "changes",
+        "raw",
+        "identity_nodes",
+        "node_content",
+        "parsed_changes",
+        "change_identities",
+        "semantic_cache",
+        "hash_cache",
+        "_referenced",
+        "_clean_identities",
+        "_leaf_identities",
+    )
+
+    def __init__(self, session: Session, project_id: str) -> None:
+        self.project_id = project_id
+        self.node_ids = set(
+            session.scalars(select(Node.id).where(Node.project_id == project_id))
+        )
+        # Single ordered read; per-entry replay does not query the database.
+        self.changes = list(
+            session.scalars(
+                select(LedgerStateChange)
+                .where(LedgerStateChange.project_id == project_id)
+                .order_by(LedgerStateChange.seq)
+            )
+        )
+        raw_rows = {
+            "fact": list_facts(session, project_id, include_superseded=True),
+            "relation": list_relations(session, project_id, include_superseded=True),
+            "event": list_events(session, project_id),
+        }
+        raw: dict[str, list[tuple[str, dict[str, Any], str | None, str, Any, bool]]] = {}
+        for kind, rows in raw_rows.items():
+            prepared: list[tuple[str, dict[str, Any], str | None, str, Any, bool]] = []
+            for row in rows:
+                snapshot = _snapshot(row)
+                scope = (
+                    snapshot.get("valid_from_node")
+                    if kind != "event"
+                    else snapshot.get("planted_node") or snapshot.get("recovered_node")
+                )
+                source = snapshot.get(
+                    "source", "author" if not scope else "confirmed_text"
+                )
+                try:
+                    identity: Any = _entry_identity(kind, row.id, snapshot)
+                except (KeyError, TypeError, AttributeError):
+                    identity = _UNSET
+                valid_nodes = not any(
+                    snapshot.get(key) and snapshot[key] not in self.node_ids
+                    for key in NODE_FIELDS
+                )
+                prepared.append(
+                    (row.id, snapshot, scope, source, identity, valid_nodes)
+                )
+            raw[kind] = prepared
+        self.raw = raw
+        self.parsed_changes: dict[int, Any] = {}
+        self.change_identities: dict[int, Any] = {}
+        self.semantic_cache: dict[int, str] = {}
+        self.hash_cache: dict[tuple[str, int, str], bool] = {}
+        self._referenced: Any = _UNSET
+        self._clean_identities: Any = _UNSET
+        self._leaf_identities: Any = _UNSET
+        # 内容校验只读「有 content_hash 的变更」作用域下的节点正文列，
+        # 不再为每条变更把整本书的节点实体（含正文）都实例化一遍。
+        needed = {
+            c.scope_node
+            for c in self.changes
+            if c.content_hash is not None
+            and c.scope_node
+            and c.scope_node in self.node_ids
+            and not c.invalidated
+            and not c.quarantine_reason
+        }
+        self.identity_nodes: dict[str, Node] = {}
+        self.node_content: dict[str, tuple[Any, str]] = {}
+        missing: list[str] = []
+        for node_id in needed:
+            # identity_map 的键是 (类, (主键,), 多态标识)。
+            existing = session.identity_map.get((Node, (node_id,), None))
+            if isinstance(existing, Node):
+                self.identity_nodes[node_id] = existing
+            else:
+                missing.append(node_id)
+        for start in range(0, len(missing), _LOAD_CHUNK):
+            chunk = missing[start : start + _LOAD_CHUNK]
+            for row in session.execute(
+                select(Node.id, Node.content_generation, Node.content).where(
+                    Node.id.in_(chunk)
+                )
+            ):
+                self.node_content[row.id] = (row.content_generation, row.content or "")
+
+    def clean_leaf_identities(self) -> set | None:
+        """干净叶子可能新追加条目的身份集合（来源节点全空的那些条目）。
+
+        干净叶子（自身不被任何台账数据引用、父节点在当前路径上）在
+        逐条过滤后只剩「来源字段为空」的条目可能被追加；把重放限制在
+        这些身份桶上，结果与完整重放逐条一致。返回 None 表示数据有
+        异常（快照无法解析或身份字段缺失），调用方应退回完整重放。
+        """
+        cached = self._clean_identities
+        if cached is not _UNSET:
+            return cached
+        try:
+            identities: set = set()
+            for index, change in enumerate(self.changes):
+                if change.invalidated or change.quarantine_reason:
+                    continue
+                if change.kind not in MODELS:
+                    continue
+                snapshot = self.parsed_change(index, change)
+                if not isinstance(snapshot, dict):
+                    self._clean_identities = None
+                    return None
+                if (
+                    snapshot.get("project_id") != self.project_id
+                    or snapshot.get("id") != change.entry_id
+                ):
+                    continue
+                identity = _entry_identity(change.kind, change.entry_id, snapshot)
+                self.change_identities[index] = identity
+                anchor = (
+                    snapshot.get("planted_node")
+                    if change.kind == "event"
+                    else snapshot.get("valid_from_node")
+                )
+                if anchor is None or anchor == "":
+                    identities.add(identity)
+            for kind, rows in self.raw.items():
+                for entry_id, snapshot, scope, source, identity, _valid in rows:
+                    if kind == "event":
+                        anchor = snapshot.get("planted_node")
+                    else:
+                        anchor = snapshot.get("valid_from_node")
+                        if kind == "fact" and not scope and source != "author":
+                            continue
+                    if anchor:
+                        continue
+                    identities.add(identity if identity is not _UNSET else _entry_identity(kind, entry_id, snapshot))
+            self._clean_identities = identities
+            return identities
+        except (KeyError, TypeError, ValueError, AttributeError):
+            self._clean_identities = None
+            return None
+
+    def leaf_identity_buckets(
+        self, active_path_ids
+    ) -> tuple[set, dict[int, set]] | None:
+        """干净叶子逐层重放的身份过滤表：(always, by_depth)。
+
+        - always：来源字段全空（孤儿）条目的身份，所有干净叶子都可能追加；
+        - by_depth[d]：存在「作用域 / 起始 / 截止 / 回收节点」落在当前路径
+          深度 d 上的条目的身份。
+
+        分支点序号为 i 的干净叶子（父节点在路径深度 i-1，前缀为深度
+        0..i-1 的节点）只需重放 always 与 ⋃_{d ≥ i} by_depth[d]：深度
+          小于 i 的条目在每个这样的叶子上可见性与当前路径末端一致，
+          不会产生当前路径结果之外的新条目。返回 None 表示数据异常，
+        调用方应退回逐叶子完整重放。
+        """
+        cached = self._leaf_identities
+        if cached is not _UNSET:
+            return cached
+        always = self.clean_leaf_identities()
+        if always is None:
+            self._leaf_identities = None
+            return None
+        depth = {node_id: index for index, node_id in enumerate(active_path_ids)}
+        by_depth: dict[int, set] = {}
+
+        def note(identity, d: int) -> None:
+            if d >= 0:
+                by_depth.setdefault(d, set()).add(identity)
+
+        try:
+            for index, change in enumerate(self.changes):
+                if change.invalidated or change.quarantine_reason:
+                    continue
+                if change.kind not in MODELS:
+                    continue
+                snapshot = self.parsed_change(index, change)
+                if not isinstance(snapshot, dict):
+                    self._leaf_identities = None
+                    return None
+                if (
+                    snapshot.get("project_id") != self.project_id
+                    or snapshot.get("id") != change.entry_id
+                ):
+                    continue
+                scope_depth = -1
+                if change.scope_node:
+                    found = depth.get(change.scope_node)
+                    if found is None:
+                        continue
+                    scope_depth = found
+                anchor_depth = -1
+                if change.kind == "event":
+                    planted = snapshot.get("planted_node")
+                    if planted:
+                        found = depth.get(planted)
+                        if found is None:
+                            continue
+                        anchor_depth = found
+                    recovered = snapshot.get("recovered_node")
+                    if recovered:
+                        found = depth.get(recovered)
+                        if found is not None:
+                            anchor_depth = max(anchor_depth, found)
+                else:
+                    origin = snapshot.get("valid_from_node")
+                    if origin:
+                        found = depth.get(origin)
+                        if found is None:
+                            continue
+                        anchor_depth = found
+                identity = _entry_identity(change.kind, change.entry_id, snapshot)
+                self.change_identities[index] = identity
+                note(identity, max(scope_depth, anchor_depth))
+                if change.kind != "event":
+                    cutoff = snapshot.get("valid_to_node")
+                    if cutoff:
+                        found = depth.get(cutoff)
+                        if found is not None:
+                            note(identity, found)
+            for kind, rows in self.raw.items():
+                for entry_id, snapshot, scope, source, identity, _valid in rows:
+                    if kind == "fact" and not scope and source != "author":
+                        continue
+                    scope_depth = -1
+                    if scope:
+                        found = depth.get(scope)
+                        if found is None:
+                            continue
+                        scope_depth = found
+                    anchor_depth = -1
+                    if kind == "event":
+                        planted = snapshot.get("planted_node")
+                        if planted:
+                            found = depth.get(planted)
+                            if found is None:
+                                continue
+                            anchor_depth = found
+                        recovered = snapshot.get("recovered_node")
+                        if recovered:
+                            found = depth.get(recovered)
+                            if found is not None:
+                                anchor_depth = max(anchor_depth, found)
+                    if identity is _UNSET:
+                        identity = _entry_identity(kind, entry_id, snapshot)
+                    note(identity, max(scope_depth, anchor_depth))
+                    if kind != "event":
+                        cutoff = snapshot.get("valid_to_node")
+                        if cutoff:
+                            found = depth.get(cutoff)
+                            if found is not None:
+                                note(identity, found)
+            self._leaf_identities = (always, by_depth)
+            return self._leaf_identities
+        except (KeyError, TypeError, ValueError, AttributeError):
+            self._leaf_identities = None
+            return None
+
+    def parsed_change(self, index: int, change: Any) -> Any:
+        cached = self.parsed_changes.get(index, _UNSET)
+        if cached is _UNSET:
+            cached = json.loads(change.snapshot_json)
+            self.parsed_changes[index] = cached
+        return cached
+
+    def referenced_node_ids(self) -> set[str] | None:
+        """台账数据里引用过的节点 id（作用域、起止、埋设 / 回收 / 揭示）。
+
+        返回 None 表示有变更快照无法解析：调用方应退回逐叶子求值。
+        只被台账数据「点名」的叶子才可能有独立结果；同名父节点下的
+        干净叶子共享祖先前缀，结果完全一致，可以在一次请求内复用。
+        """
+        cached = self._referenced
+        if cached is not _UNSET:
+            return cached
+        referenced: set[str] = set()
+        for index, change in enumerate(self.changes):
+            if change.scope_node:
+                referenced.add(change.scope_node)
+            try:
+                snapshot = self.parsed_change(index, change)
+            except (TypeError, ValueError):
+                self._referenced = None
+                return None
+            if isinstance(snapshot, dict):
+                for key in NODE_FIELDS:
+                    value = snapshot.get(key)
+                    if isinstance(value, str) and value:
+                        referenced.add(value)
+        for rows in self.raw.values():
+            for _entry_id, snapshot, scope, _source, _identity, _valid in rows:
+                if scope:
+                    referenced.add(scope)
+                for key in NODE_FIELDS:
+                    value = snapshot.get(key)
+                    if isinstance(value, str) and value:
+                        referenced.add(value)
+        self._referenced = referenced
+        return referenced
+
+    def content_matches(self, change: Any) -> bool:
+        node = self.identity_nodes.get(change.scope_node)
+        if node is not None:
+            generation = node.content_generation
+            content = node.content or ""
+        else:
+            found = self.node_content.get(change.scope_node)
+            if found is None:
+                return False
+            generation, content = found
+        if generation != change.generation:
+            return False
+        key = (change.scope_node, generation, change.content_hash)
+        cached = self.hash_cache.get(key)
+        if cached is None:
+            cached = (
+                hashlib.sha256(content.encode()).hexdigest() == change.content_hash
+            )
+            self.hash_cache[key] = cached
+        return cached
+
+
+class LeafScopeIndex:
+    """干净叶子的祖先索引视图：当前路径深度 0..prefix-1 的节点加叶子自身。
+
+    与 `path_index([根, ..., 父, 叶子])` 的查询结果一致（get / in），但不需
+    要为每个叶子重建一条长链对象，把「叶子数 × 路径长度」的构造开销降为
+    O(1)。前提：叶子不在当前路径上（干净叶子的定义）。
+    """
+
+    __slots__ = ("_active", "_prefix", "_leaf_id", "_leaf_depth")
+
+    def __init__(
+        self,
+        active_depth: dict[str, int],
+        prefix: int,
+        leaf_id: str,
+        leaf_depth: int,
+    ) -> None:
+        self._active = active_depth
+        self._prefix = prefix
+        self._leaf_id = leaf_id
+        self._leaf_depth = leaf_depth
+
+    def get(self, node_id, default=None):
+        if node_id == self._leaf_id:
+            return self._leaf_depth
+        depth = self._active.get(node_id)
+        if depth is not None and depth < self._prefix:
+            return depth
+        return default
+
+    def __contains__(self, node_id) -> bool:
+        return self.get(node_id) is not None
+
+
+def ledger_inputs(session: Session, project_id: str) -> LedgerInputs:
+    """构造可复用的台账只读快照（供同一次请求内多次 collect_valid 共享）。"""
+    return LedgerInputs(session, project_id)
+
+
 def collect_valid(session, project_id, path, current_node_id, *, include_off_path=False,
-                  phase="after", include_recovered=False, include_inactive=False):
+                  phase="after", include_recovered=False, include_inactive=False,
+                  inputs: LedgerInputs | None = None, scope_resolved: bool = False,
+                  row_filter=None, identity_filter=None, scope_index=None):
     if phase not in {"before","after"}:
         raise ValueError("invalid ledger phase")
-    path = _scope_path(session,project_id,path,current_node_id)
-    indexes = path_index(path)
-    index = len(path)-1
-    current_id = path[-1].id if path else None
-    all_nodes = {n.id:n for n in session.scalars(select(Node).where(Node.project_id==project_id))}
-    # Single ordered read; per-entry replay does not query the database.
-    changes=list(session.scalars(select(LedgerStateChange).where(
-        LedgerStateChange.project_id==project_id).order_by(LedgerStateChange.seq)))
+    if scope_index is not None:
+        # 调用方直接给出祖先前缀索引视图（干净叶子），跳过路径与索引构造。
+        indexes = scope_index
+        current_id = current_node_id
+    else:
+        if scope_resolved:
+            # 调用方（故事线 / 建卡候选的叶子循环）已按同一棵树核对过祖先链。
+            path = list(path)
+        else:
+            path = _scope_path(session,project_id,path,current_node_id)
+        indexes = path_index(path)
+        current_id = path[-1].id if path else None
+    prepared = (
+        inputs
+        if inputs is not None and inputs.project_id == project_id
+        else LedgerInputs(session, project_id)
+    )
+    node_ids = prepared.node_ids
+    changes = prepared.changes
+    # value 同时持有 dict 引用：既避免同一 dict 重复序列化，也保证缓存键
+    # （id(data)）在本次调用内不会被回收复用。
+    order_cache: dict[int, tuple[dict, str]] = {}
     controlled={(c.kind,c.entry_id) for c in changes}
     by_entry={}
     period_corrections={}
     def allowed(scope,source):
         return scope is None or (scope in indexes and not (phase=="before" and scope==current_id and source!="author"))
-    for c in changes:
+    for c_index, c in enumerate(changes):
         if c.invalidated or c.quarantine_reason or not allowed(c.scope_node,c.source):
             continue
-        if c.scope_node and c.scope_node not in all_nodes:
+        if identity_filter is not None:
+            known = prepared.change_identities.get(c_index)
+            if known is not None:
+                if known not in identity_filter:
+                    continue
+            elif c.kind == "event" and c.entry_id not in identity_filter:
+                continue
+        if c.scope_node and c.scope_node not in node_ids:
             continue
         if c.content_hash is not None:
-            node=all_nodes.get(c.scope_node)
-            if node is None or node.content_generation!=c.generation or hashlib.sha256((node.content or "").encode()).hexdigest()!=c.content_hash:
+            if c.scope_node is None or not prepared.content_matches(c):
                 continue
-        data=json.loads(c.snapshot_json)
-        if data.get("project_id")!=project_id or data.get("id")!=c.entry_id or c.kind not in MODELS:
+        base = prepared.parsed_change(c_index, c)
+        if base.get("project_id")!=project_id or base.get("id")!=c.entry_id or c.kind not in MODELS:
             continue
+        if identity_filter is not None and c.kind != "event" and prepared.change_identities.get(c_index) is None:
+            try:
+                tentative = _entry_identity(c.kind, c.entry_id, base)
+            except (KeyError, TypeError, AttributeError):
+                tentative = None
+            if tentative is not None and tentative not in identity_filter:
+                continue
+        data={**base}
         data.update(_resolved_scope=c.scope_node,_resolved_source=c.source,_resolved_generation=c.generation,
             _resolved_hash=c.content_hash,_resolved_seq=c.seq,_resolved_evidence_start=c.evidence_start,
             _resolved_evidence_end=c.evidence_end)
+        cached_order = prepared.semantic_cache.get(id(base))
+        if cached_order is None:
+            cached_order = _semantic_json(base)
+            prepared.semantic_cache[id(base)] = cached_order
+        order_cache[id(data)] = (data, cached_order)
         key=(c.kind,c.entry_id)
         rank=(indexes.get(c.scope_node,-1),c.seq)
         version = ResolvedVersion(rank,c.scope_node,c.source,data)
@@ -382,24 +838,25 @@ def collect_valid(session, project_id, path, current_node_id, *, include_off_pat
             by_entry[key]=version
     # Unversioned objects may still be introduced by test/import adapters; strict
     # scope checks apply equally. Existing databases are mapped by migration.
-    raw={"fact":list_facts(session,project_id,include_superseded=True),
-         "relation":list_relations(session,project_id,include_superseded=True),
-         "event":list_events(session,project_id)}
-    for kind, rows in raw.items():
-        for row in rows:
-            if (kind,row.id) in controlled:
+    for kind, rows in prepared.raw.items():
+        for entry_id, snapshot, scope, source, identity, valid_nodes in rows:
+            if identity_filter is not None and identity is not _UNSET and identity not in identity_filter:
                 continue
-            data=_snapshot(row)
-            scope=data.get("valid_from_node") if kind!="event" else data.get("planted_node") or data.get("recovered_node")
-            source=data.get("source","author" if not scope else "confirmed_text")
+            if (kind,entry_id) in controlled:
+                continue
             if not allowed(scope,source):
                 continue
             if not scope and kind=="fact" and source!="author":
                 continue
-            if any(data.get(k) and data[k] not in all_nodes for k in NODE_FIELDS):
+            if not valid_nodes:
                 continue
-            data.update(_resolved_scope=scope,_resolved_source=source)
-            by_entry[(kind,row.id)]=ResolvedVersion((indexes.get(scope,-1),0),scope,source,data)
+            data={**snapshot,"_resolved_scope":scope,"_resolved_source":source}
+            cached_order = prepared.semantic_cache.get(id(snapshot))
+            if cached_order is None:
+                cached_order = _semantic_json(snapshot)
+                prepared.semantic_cache[id(snapshot)] = cached_order
+            order_cache[id(data)] = (data, cached_order)
+            by_entry[(kind,entry_id)]=ResolvedVersion((indexes.get(scope,-1),0),scope,source,data)
     buckets={"fact":{},"relation":{},"event":{}}
     raw_candidates={}
     for (kind,entry_id),version in by_entry.items():
@@ -414,22 +871,23 @@ def collect_valid(session, project_id, path, current_node_id, *, include_off_pat
             # the pre-payoff state. Missing/unverified recovery provenance is
             # not proof of an open event and must never restore reveal authority.
             recovery=data.get("recovered_node")
-            if data.get("state")=="recovered" and recovery in all_nodes and recovery not in indexes:
+            if data.get("state")=="recovered" and recovery in node_ids and recovery not in indexes:
                 data={**data,"state":"planted","recovered_node":None}
             if data.get("state")=="recovered" and not include_recovered:
                 continue
             identity=entry_id
+            if identity_filter is not None and identity not in identity_filter:
+                continue
         else:
             origin=data.get("valid_from_node")
             cutoff=data.get("valid_to_node")
             if origin and origin not in indexes:
                 continue
-            if kind=="fact":
-                identity=(data["subject_type"],data.get("subject_id") or data["subject_name"],data["predicate"],data["value"] if data.get("_multi_value") else None)
-            else:
-                identity=tuple(sorted((data["a_name"],data["b_name"])))
+            identity=_entry_identity(kind,entry_id,data)
             if include_inactive:
                 identity=entry_id
+            if identity_filter is not None and identity not in identity_filter:
+                continue
         if rank[1]==0 and kind!="event" and not include_inactive:
             raw_candidates.setdefault((kind,identity,rank),[]).append(data)
         old=buckets[kind].get(identity)
@@ -441,18 +899,25 @@ def collect_valid(session, project_id, path, current_node_id, *, include_off_pat
         if old is None or r>old[0] or (kind=="fact" and old[1].get("confidence")=="inferred" and data.get("confidence")=="fact"):
             buckets[kind][identity]=(r,data)
     def usable(kind,data):
-        if any(data.get(k) and data[k] not in all_nodes for k in NODE_FIELDS):
-            return False
+        for key in _NODE_FIELD_TUPLE:
+            value = data.get(key)
+            if value and value not in node_ids:
+                return False
         if kind=="event" or include_inactive:
             return True
-        return _active_interval(
-            ResolvedVersion((-1,data.get("_resolved_seq") or 0),data.get("_resolved_scope"),data.get("_resolved_source","legacy"),data),
-            indexes,current_id,phase,include_inactive=include_inactive)
+        cutoff = data.get("valid_to_node")
+        if data.get("status") == "superseded" and not cutoff:
+            return False
+        source = data.get("_resolved_period_source", data.get("_resolved_source", "legacy"))
+        return not (cutoff in indexes and (phase=="after" or cutoff != current_id or source == "author"))
     def semantic_order(data):
         # UUIDs and second-precision insertion timestamps are not story order.
-        return json.dumps({k:v for k,v in data.items() if k not in {
-            "id","project_id","created_at","updated_at"} and not k.startswith("_resolved_")},
-            ensure_ascii=False,sort_keys=True)
+        cached = order_cache.get(id(data))
+        if cached is not None:
+            return cached[1]
+        rendered = _semantic_json(data)
+        order_cache[id(data)] = (data, rendered)
+        return rendered
     def assertion_value(kind,data):
         if kind=="fact": return data.get("value"),data.get("confidence")
         return (data.get("surface"),data.get("true_relation"),data.get("facade"),
@@ -476,7 +941,13 @@ def collect_valid(session, project_id, path, current_node_id, *, include_off_pat
                 row=(rank,data)
                 (versioned if rank[1] else unversioned).append(row)
         unversioned.sort(key=lambda item:(item[0][0],semantic_order(item[1])))
-        result.append([_snapshot_row(kind,data) for _,data in versioned+unversioned])
+        rows = versioned + unversioned
+        if row_filter is not None:
+            # 调用方只关心一部分条目时（如故事线的叶子分支），先过滤再
+            # 实例化行对象：结果与「实例化后再筛」逐条一致，但省掉大量
+            # 注定被丢弃的 ORM 构造。
+            rows = [(rank, data) for rank, data in rows if row_filter(kind, data)]
+        result.append([_snapshot_row(kind,data) for _,data in rows])
     return tuple(result)
 
 

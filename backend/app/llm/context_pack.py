@@ -173,6 +173,11 @@ def _node_label(path: list[Node], node_id: str | None) -> str:
     return "此前"
 
 
+def _node_labels(path: list[Node]) -> dict[str, str]:
+    """一次建好「节点 id → 节点N」映射，避免每条台账/伏笔都线性扫整条路径。"""
+    return {node.id: f"节点{index}" for index, node in enumerate(path, start=1)}
+
+
 def ambiguous_fact_names(facts: list[NarrativeFact]) -> set[str]:
     identities = defaultdict(set)
     for fact in facts:
@@ -180,8 +185,13 @@ def ambiguous_fact_names(facts: list[NarrativeFact]) -> set[str]:
     return {name for name, ids in identities.items() if len(ids) > 1}
 
 
-def _fact_line(fact: NarrativeFact, path: list[Node], ambiguous_names: set[str]) -> str:
-    starts = _node_label(path, fact.valid_from_node)
+def _fact_line(fact: NarrativeFact, path: list[Node], ambiguous_names: set[str],
+               labels: dict[str, str] | None = None) -> str:
+    starts = (
+        labels.get(fact.valid_from_node, "此前")
+        if labels is not None
+        else _node_label(path, fact.valid_from_node)
+    )
     confidence = "（推断）" if fact.confidence == "inferred" else ""
     name = fact.subject_name
     if name in ambiguous_names:
@@ -200,8 +210,9 @@ def render_fact_block(facts: list[NarrativeFact], path: list[Node], *, include_e
         return ""
     lines = ["【叙事台账·事实｜当前节点有效】"]
     ambiguous_names = ambiguous_fact_names(facts) if ambiguous_names is None else ambiguous_names
+    labels = _node_labels(path)
     for fact in facts:
-        lines.append(_fact_line(fact, path, ambiguous_names))
+        lines.append(_fact_line(fact, path, ambiguous_names, labels))
         # 证据原文：事实的 value 是压缩摘要，模型照抄摘要就会失真
         # （「积木被组成了帆船的样子」压成「组成巨大的帆船」，模型就会写成
         # 一艘真帆船）。附上原文让模型有据可依。
@@ -288,6 +299,7 @@ def render_event_block(
         return ""
     lines = ["【未回收伏笔与转折｜写前软提醒】"]
     indexes = {item.id: index for index, item in enumerate(path)}
+    labels = {node_id: f"节点{index + 1}" for node_id, index in indexes.items()}
     current_index = (
         indexes.get(node.id, len(path) - 1)
         if node is not None
@@ -301,10 +313,10 @@ def render_event_block(
             f"｜关键词：{keyword_text}"
         )
         if event.planted_node:
-            detail += f"｜埋设：{_node_label(path, event.planted_node)}"
+            detail += f"｜埋设：{labels.get(event.planted_node, '此前')}"
         if event.planned_reveal_node:
             detail += (
-                f"｜计划回收：{_node_label(path, event.planned_reveal_node)}"
+                f"｜计划回收：{labels.get(event.planned_reveal_node, '此前')}"
             )
             planned_index = indexes.get(event.planned_reveal_node)
             due = (

@@ -264,32 +264,37 @@ def _collect_progress(
     """
     if not project_ids:
         return {}
-    by_project: dict[str, dict[str, Node]] = {}
-    roots: dict[str, Node] = {}
-    for node in session.scalars(
-        select(Node).where(Node.project_id.in_(project_ids))
+    # 只取结构列走链：不再为每张作品卡把全部候选分支的正文实体都加载进来。
+    links_by_project: dict[str, dict[str, tuple]] = {}
+    roots: dict[str, tuple] = {}
+    for row in session.execute(
+        select(
+            Node.id,
+            Node.project_id,
+            Node.parent_id,
+            Node.selected_child_id,
+            Node.is_placeholder,
+        ).where(Node.project_id.in_(project_ids))
     ):
-        by_project.setdefault(node.project_id, {})[node.id] = node
-        if node.parent_id is None and not bool(node.is_placeholder):
-            roots[node.project_id] = node
+        links_by_project.setdefault(row.project_id, {})[row.id] = row
+        if row.parent_id is None and not bool(row.is_placeholder):
+            roots[row.project_id] = row
 
-    result: dict[str, _Progress] = {}
+    path_by_project: dict[str, list[tuple]] = {}
+    content_ids: list[str] = []
     for project_id in project_ids:
         root = roots.get(project_id)
         if root is None:
-            result[project_id] = _Progress()
             continue
-        nodes = by_project.get(project_id, {})
+        nodes = links_by_project.get(project_id, {})
         seen: set[str] = set()
-        current: Node | None = root
-        word_count = 0
-        last: Node | None = None
+        current = root
+        chain: list[tuple] = []
         while current is not None and current.id not in seen:
             seen.add(current.id)
             if not bool(current.is_placeholder):
-                # 与编辑器一致，按 Unicode 码点计数，忽略段落空行和缩进。
-                word_count += sum(map(len, (current.content or "").split()))
-                last = current
+                chain.append(current)
+                content_ids.append(current.id)
             child_id = current.selected_child_id
             if not child_id:
                 break
@@ -297,10 +302,41 @@ def _collect_progress(
             if child is None or child.parent_id != current.id:
                 break
             current = child
+        path_by_project[project_id] = chain
+
+    contents: dict[str, str] = {}
+    for start in range(0, len(content_ids), 500):
+        chunk = content_ids[start : start + 500]
+        for row in session.execute(
+            select(Node.id, Node.content).where(Node.id.in_(chunk))
+        ):
+            contents[row.id] = row.content or ""
+    titles: dict[str, str] = {}
+    last_ids = [
+        chain[-1].id for chain in path_by_project.values() if chain
+    ]
+    for start in range(0, len(last_ids), 500):
+        chunk = last_ids[start : start + 500]
+        for row in session.execute(
+            select(Node.id, Node.title).where(Node.id.in_(chunk))
+        ):
+            titles[row.id] = row.title
+
+    result: dict[str, _Progress] = {}
+    for project_id in project_ids:
+        chain = path_by_project.get(project_id) or []
+        if not chain:
+            result[project_id] = _Progress()
+            continue
+        word_count = 0
+        for item in chain:
+            # 与编辑器一致，按 Unicode 码点计数，忽略段落空行和缩进。
+            word_count += sum(map(len, contents.get(item.id, "").split()))
+        last = chain[-1]
         result[project_id] = _Progress(
             word_count=word_count,
-            last_node_id=last.id if last else None,
-            last_node_title=last.title if last else None,
+            last_node_id=last.id,
+            last_node_title=titles.get(last.id, ""),
         )
     return result
 
