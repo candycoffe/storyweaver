@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -128,6 +129,92 @@ def test_service_retries_retryable_provider_error(
         statuses = [row.status for row in session.scalars(select(LLMCall)).all()]
         assert statuses.count("error") == 1
         assert statuses.count("success") == 1
+
+
+class StreamFailProvider:
+    """流式场景的可控 provider：第一次可失败，第二次吐两段。"""
+
+    name = "fake"
+    model = "fake"
+
+    def __init__(self, *, emit_before_error: str | None = None) -> None:
+        self.calls = 0
+        self.emit_before_error = emit_before_error
+        self.error = AppError(502, "LLM_UPSTREAM_ERROR", "上游连接失败", True)
+
+    def generate_text(
+        self, *, system: str, user: str, max_tokens: int, **kwargs: Any
+    ) -> LLMResult:
+        return LLMResult(text="文本", model=self.model)
+
+    def generate_text_stream(
+        self,
+        *,
+        system: str,
+        user: str,
+        max_tokens: int,
+        on_delta: Callable[[str], None],
+        **kwargs: Any,
+    ) -> LLMResult:
+        self.calls += 1
+        if self.calls == 1:
+            if self.emit_before_error is not None:
+                on_delta(self.emit_before_error)
+            raise self.error
+        on_delta("甲")
+        on_delta("乙")
+        return LLMResult(text="甲乙", model=self.model)
+
+
+def test_stream_retries_retryable_error_before_first_delta(
+    session_factory: sessionmaker,
+) -> None:
+    """首段输出之前失败不算「已经给作者看过半篇」：可重试且正文只推一遍。"""
+    with session_factory() as session:
+        provider = StreamFailProvider()
+        service = LLMService(provider=provider, session=session, max_attempts=2)
+        deltas: list[str] = []
+        result = service.generate_text_stream(
+            endpoint="test:stream",
+            system="system",
+            user="user",
+            on_delta=deltas.append,
+        )
+        assert result.text == "甲乙"
+        assert provider.calls == 2
+        assert deltas == ["甲", "乙"]
+        assert service.last_result is result
+        assert service.last_latency_ms is not None
+
+        statuses = [row.status for row in session.scalars(select(LLMCall)).all()]
+        assert statuses.count("error") == 1
+        assert statuses.count("success") == 1
+
+
+def test_stream_does_not_retry_after_delta_emitted(
+    session_factory: sessionmaker,
+) -> None:
+    """已经吐出过正文再失败：即使错误可重试也不能重来，否则开头会被推两遍。"""
+    with session_factory() as session:
+        provider = StreamFailProvider(emit_before_error="前半")
+        service = LLMService(provider=provider, session=session, max_attempts=3)
+        deltas: list[str] = []
+        with pytest.raises(AppError) as caught:
+            service.generate_text_stream(
+                endpoint="test:stream",
+                system="system",
+                user="user",
+                on_delta=deltas.append,
+            )
+        # 原样抛出 provider 的可重试错误，而不是被包成不可重试的 500。
+        assert caught.value is provider.error
+        assert caught.value.code == "LLM_UPSTREAM_ERROR"
+        assert caught.value.retryable is True
+        assert provider.calls == 1
+        assert deltas == ["前半"]
+
+        rows = session.scalars(select(LLMCall)).all()
+        assert [row.status for row in rows] == ["error"]
 
 
 def test_deepseek_provider_request_and_usage() -> None:
