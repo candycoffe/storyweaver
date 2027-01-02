@@ -381,3 +381,28 @@ def test_derive_active_path_excludes_entities_from_other_branches(client, db_ses
     assert scoped.status_code == 200, scoped.text
     assert {item["name"] for item in scoped.json()["items"]} == {"主线角色"}
     assert {item["name"] for item in _derive(client, project_id)["items"]} == {"主线角色", "岔路角色"}
+
+
+def test_derive_sees_unflushed_node_title(client, session_factory):
+    """未提交的节点标题改动必须按 identity map 可见（node_rows 回退 ORM）。"""
+    from app.models import Node, Project
+    from app.services.setting_derive import derive_candidates
+
+    project_id = _project(client)
+    created = client.post(
+        f"{PROJECTS_URL}/{project_id}/nodes",
+        json={"title": "第一章", "summary": "摘要", "core": "推进", "content": "正文"},
+    )
+    assert created.status_code == 201, created.text
+    node_id = created.json()["id"]
+    with session_factory() as session:
+        _fact(session, project_id, name="林默", node_id=node_id)
+        session.commit()
+    with session_factory() as session:
+        project = session.get(Project, project_id)
+        node = session.get(Node, node_id)
+        assert project is not None and node is not None
+        node.title = "未提交的标题"
+        items, _ = derive_candidates(session, project)
+        candidate = next(item for item in items if item.name == "林默")
+        assert candidate.sources.first_node_title == "未提交的标题"

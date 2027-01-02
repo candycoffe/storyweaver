@@ -348,14 +348,24 @@ def derive_candidates(
         return buckets.setdefault(normalize_name(name), _Bucket())
 
     from app.path_service import compute_active_path_refs, compute_path_to_node, leaf_path_refs
+    pending_nodes = any(
+        isinstance(obj, Node)
+        for collection in (session.dirty, session.deleted)
+        for obj in collection
+    )
     if path_ids is None:
         # 只用于路径 id 与深度；结构列走 Session 缓存，不再为建卡加载全路径节点实体。
         path=compute_active_path_refs(session,project.id)
     elif path_ids:
         # 只看结构列判定路径叶子，不再为一条路径加载全部节点实体与正文。
-        structure = session.execute(
-            select(Node.id, Node.parent_id).where(Node.project_id == project.id)
-        ).all()
+        if pending_nodes:
+            structure = list(session.scalars(
+                select(Node).where(Node.project_id == project.id)
+            ))
+        else:
+            structure = session.execute(
+                select(Node.id, Node.parent_id).where(Node.project_id == project.id)
+            ).all()
         possible = [row for row in structure if row.id in path_ids]
         parents = {row.parent_id for row in possible}
         leaves = [row for row in possible if row.id not in parents]
@@ -377,11 +387,19 @@ def derive_candidates(
     if path_ids is None:
         # 只取结构列与标题：旧实现为每个叶子重读整棵树的节点实体（含正文）
         # 与整本台账，候选多的长篇会退化成「叶子数 × 全书大小」。
-        node_rows = session.execute(
-            select(Node.id, Node.parent_id, Node.title)
-            .where(Node.project_id == project.id)
-            .order_by(Node.order_index, Node.created_at, Node.id)
-        ).all()
+        # 会话内存在未提交 Node 修改/删除时回退 ORM，保证 identity map 的新值可见。
+        if pending_nodes:
+            node_rows = list(session.scalars(
+                select(Node)
+                .where(Node.project_id == project.id)
+                .order_by(Node.order_index, Node.created_at, Node.id)
+            ))
+        else:
+            node_rows = session.execute(
+                select(Node.id, Node.parent_id, Node.title)
+                .where(Node.project_id == project.id)
+                .order_by(Node.order_index, Node.created_at, Node.id)
+            ).all()
     facts, relations, events = _collect_ledger_rows(
         session, project, ledger_inputs, path, path_ids, node_rows
     )
@@ -424,6 +442,13 @@ def derive_candidates(
     existing = existing_index(session, project.id)
     if node_rows is not None:
         node_titles = {row.id: row.title for row in node_rows}
+    elif pending_nodes:
+        node_titles = {
+            node.id: node.title
+            for node in session.scalars(
+                select(Node).where(Node.project_id == project.id)
+            )
+        }
     else:
         node_titles = {
             row.id: row.title

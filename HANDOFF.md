@@ -3,6 +3,15 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
+## 2027-01-02 建卡推导未提交节点可见性修复（v3.1.12，本地提交 + tag，未推送未部署）
+
+- **触发**：v3.1.11 后的同类列查询复查：`app/services/setting_derive.py` 的 `structure`（按 path_ids 判定路径叶子）、`node_rows`（路径 / 叶子与标题）、`node_titles` 两处列查询会绕过 SQLAlchemy identity map。同一 Session 内未提交修改 / 删除 Node 时，建卡推导会读到库中旧标题与旧结构。
+- **改动**：`derive_candidates` 检测 `session.dirty / deleted` 中的 `Node` 后，上述三处改用 ORM `select(Node)`（过滤 `project_id`、排序不变）；正常路径仍走列查询，无性能回退。`session.new` 与旧 ORM SELECT 语义一致不被返回，未声称支持。
+- **新增测试**（`backend/tests/test_setting_derive.py`）：`test_derive_sees_unflushed_node_title`——未提交修改作为台账来源的节点标题后，`derive_candidates` 的 `sources.first_node_title` 必须返回新标题。
+- **验证**：后端全量 `uv run pytest -q` → **2081 passed / 1 skipped / 2 deselected**（210.64 s，含新增 1 项）；`test_setting_derive.py` + `test_ledger_leaf_equivalence.py` 28 项通过；前端无改动（`pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning）；`uv lock` + `pnpm gen:api` 两次 hash 一致（`930984D1B03A71F6BBBDD09D6EDEC73BD6D7745F62B39C226D589C8218C1AA7E`），四处版本 3.1.12，schema 仍 v11。
+- **状态**：已按规则升至 v3.1.12，本地提交（tag `v3.1.12`）；未推送、未部署。`.resume_text.txt` 为既有未跟踪文件，未动。
+- **残留 / 局限**：`projects._collect_progress` 的结构 / 正文列查询仅在 `list_projects` 独立 Session API 请求中使用，不受未提交脏数据影响、未改；`session.new` 仍不被 SELECT 返回；其余同 v3.1.11（选材器约 250 ms、长文润色 >6000 字仅 status、真实模型耗时未测）。
+
 ## 2027-01-02 未提交可见性回退修正（v3.1.11，本地提交 + tag，未推送未部署）
 
 - **问题（复核发现）**：v3.1.9 / v3.1.10 的 ORM 回退查询仍把可变列放进 SQL `WHERE`（`NodeSummary.status`、`Node.outline_item_id`）。生产 Session 为 `autoflush=False`，未提交的 `active↔stale` 摘要状态变化、改挂大纲（DB 中 `outline_item_id` 仍为 NULL）会被 SQL 旧值错误过滤；另外 `session.new` 对象本来不会被 SELECT 返回（与旧 ORM 查询语义一致，不声称支持新行）。
