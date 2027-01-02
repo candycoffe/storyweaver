@@ -268,3 +268,44 @@ def test_non_preview_never_overwrites_edit_during_generation(client, monkeypatch
         assert events[-1]["type"] == "error"
         assert events[-1]["error"]["code"] == "NODE_CONTENT_STALE"
         assert client.get(url).json()["content"].endswith(f"{mode}:stream")
+
+@pytest.mark.parametrize(
+    ("exc_factory", "expected_code"),
+    [
+        ("timeout", "LLM_TIMEOUT"),
+        ("connect", "LLM_UPSTREAM_ERROR"),
+    ],
+)
+def test_stream_open_transport_failure_reaches_sse_error_event(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, exc_factory: str, expected_code: str
+) -> None:
+    """真实 provider 打开流式连接阶段超时/断连：SSE 先发 meta，再发可重试 error 事件。"""
+    import httpx
+
+    from app.llm.providers import DeepSeekProvider
+    from app.routers import tree
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        if exc_factory == "timeout":
+            raise httpx.ReadTimeout("timeout")
+        raise httpx.ConnectError("refused")
+
+    provider = DeepSeekProvider(
+        api_key="test-key",
+        base_url="https://example.test",
+        model="deepseek-flash",
+        client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    monkeypatch.setattr(tree, "build_provider", lambda _settings: provider)
+    project_id = _create_project(client)
+    node = _create_node(client, project_id)
+
+    events, _ = _read_stream(
+        client, node["id"], {"preview": True, "request_id": f"sse-open-{exc_factory}"}
+    )
+    assert events[0]["type"] == "meta"
+    errors = [event for event in events if event["type"] == "error"]
+    assert len(errors) == 1
+    assert errors[0]["error"]["code"] == expected_code
+    assert errors[0]["error"]["retryable"] is True
+
