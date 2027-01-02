@@ -591,6 +591,7 @@ def _run_long_polish_pipeline(
     session: Session,
     active_path: list[Node],
     payload: ContentGenerateRequest,
+    on_progress: Callable[[int, int], None] | None = None,
 ) -> tuple[
     str,
     GenerationMeta,
@@ -650,6 +651,8 @@ def _run_long_polish_pipeline(
     for chunk in chunks:
         if ai_cancel.is_cancelled(payload.request_id):
             raise AppError(499, "AI_CANCELLED", "润色已取消", False)
+        if on_progress is not None:
+            on_progress(chunk.index + 1, total)
         system, user = build_long_polish_prompt(
             contract=contract,
             relaxed_labels=labels,
@@ -1936,6 +1939,15 @@ async def _content_stream_response(
                 > settings.polish_chunk_threshold_chars
             )
 
+            def emit_long_polish_progress(done: int, total: int) -> None:
+                loop.call_soon_threadsafe(
+                    queue.put_nowait,
+                    {
+                        "type": "status",
+                        "message": f"长文分段润色中：正在处理第 {done}/{total} 段…",
+                    },
+                )
+
             with ai_cancel.track(payload.request_id):
                 if long_polish:
                     loop.call_soon_threadsafe(
@@ -1952,6 +1964,7 @@ async def _content_stream_response(
                             session=worker,
                             active_path=path,
                             payload=payload,
+                            on_progress=emit_long_polish_progress,
                         )
                     )
                 else:

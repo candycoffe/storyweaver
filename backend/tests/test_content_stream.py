@@ -184,7 +184,15 @@ def test_stream_long_polish_sends_status_then_done(client: TestClient) -> None:
         {"preview": True, "request_id": "stream-polish-long-1"},
         mode="polish",
     )
-    assert any(event["type"] == "status" for event in events)
+    statuses = [event for event in events if event["type"] == "status"]
+    assert statuses
+    progress = [
+        event["message"]
+        for event in statuses
+        if "正在处理第" in str(event.get("message", ""))
+    ]
+    assert len(progress) >= 2
+    assert all("长文分段润色中" in message for message in progress)
     done = [event for event in events if event["type"] == "done"]
     assert len(done) == 1
     assert done[0]["result"]["content"]

@@ -3,6 +3,15 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
+## 2027-01-02 长文分段润色进度状态（v3.1.14，本地提交 + tag，未推送未部署）
+
+- **触发**：HANDOFF §4 已知限制「>6000 字长文润色只发一条初始状态，整篇完成才出 done」，长章节等待期间无进度反馈。
+- **改动**：`_run_long_polish_pipeline` 增加可选 `on_progress(done, total)` 回调，每段开始时触发；SSE 长文润色 worker 传入回调，发送 `{"type":"status","message":"长文分段润色中：正在处理第 X/N 段…"}`。事件类型 / 结构不变（仍为既有 `status` 通道，前端现有处理直接显示），最终结果仍只在 `done` 返回，非流式调用不受影响；未改业务逻辑或模型调用次数。
+- **测试**：扩展 `backend/tests/test_content_stream.py` 的 `test_stream_long_polish_sends_status_then_done`，断言至少 2 条进度状态且都带「长文分段润色中」；`test_content_stream.py` + `test_long_polish.py` 19 项通过。
+- **验证**：后端全量 `uv run pytest -q` → **2082 passed / 1 skipped / 2 deselected**（213.31 s，无新增测试函数，扩展既有断言）；前端无改动（`pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning）；`uv lock` + `pnpm gen:api` 两次 hash 一致（`EA22209070C55BD30D2BFF7170CCA1BA28EB298EA4AE502C6010BCA0BBA447B2`），四处版本 3.1.14，schema 仍 v11。
+- **状态**：已按规则升至 v3.1.14，本地提交（tag `v3.1.14`）；未推送、未部署。`.resume_text.txt` 为既有未跟踪文件，未动。
+- **残留 / 局限**：长文润色仍不逐段输出正文（段落级进度已可见，整篇完成才出 done）；选材器约 250 ms、真实模型耗时未测；Agent Run 仍为后台轮询。
+
 ## 2027-01-02 项目列表进度未提交可见性修复（v3.1.13，本地提交 + tag，未推送未部署）
 
 - **触发**：v3.1.12 后的最后一处同类列查询：`app/routers/projects.py` 的 `_collect_progress` 用结构列 / 正文列 / 标题列查询批量算路径进度，会绕过 SQLAlchemy identity map。同一 Session 内未提交修改 / 删除 Node（路径切换、标题、正文）时，项目列表进度读到旧值。
@@ -585,7 +594,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 - **2.1.0 已上线，浏览器验收仍未闭环**：2026-12-11 核对 `/health/ready` 返回 schema 8；`/loom/api/v1/metrics` 返回应用级 404（未配 token，符合预期），说明 nginx 已覆盖该路径。剩余：线上管理页「运行状态」与 SSE 首字再点一次；CSP 暂缓（`add_header` 继承会让 /loom 其他安全头丢失）。
 - **E2E `node-proposals` 间歇性失败根因未证明**：曾出现 apply 200 / 提案 applied 但正文未变；纯 API 连跑 50 次全过，已加日志。2027-01-02 v3.1.9 后连续重跑 12 次全部通过（每次约 5.7–5.8 s，含 apply 响应 / 树 / 编辑器断言），仍未复现；根因未证明，需要 nightly 继续观察，不要按「已修复」处理。
 - **单 worker + SQLite 仍是部署边界**：多进程前 4 项（AI 槽位、取消标记、任务认领、启动恢复）已修并用双进程实测；第 5 项（SQLite/文件共享）未改，见 `docs/多进程边界.md`。
-- **长文润色不分段推送**：>6000 字只发 `status`，整篇完成才出 `done`；Agent Run 仍是后台轮询，未流式。
+- **长文润色不逐段输出正文**：>6000 字每段开始发一条进度 `status`（v3.1.14，如「正在处理第 2/5 段…」），但仍不逐段输出正文，整篇完成才出 `done`；Agent Run 仍是后台轮询，未流式。
 - **默认 `provider=fake` 时界面无提示**：本地/测试方便，但真实演示若忘配 Key 会静默得到假内容；尚未做显式徽标（完善计划 F12）。
 - **B 组 AI 安全项（2027-01-02 复查）**：① fake provider：前端已有显式「演示模型」徽标（`app-shell.tsx` 按 `/config` 的 `llm_provider === 'fake'` 显示），默认 fake 仅用于本地/测试，保留不改；② 方向预检 / 合同冲突：`direction_audit`（5 项确定性检查，无吞异常）、`content:brief`、`content:direction:patch`（错误或冲突未清零只返回 `needs_fix`，不写库）、`run_gate`（error 级台账冲突 blocked，warning 不 block 为设计）、`style-profile:match`（冲突重试 2 次后 502 `STYLE_MATCH_CONFLICT`）均未发现放过硬门禁的 fail-open；语义体检失败降级为质量提示属既有设计，不替代确定性冲突门禁；③ 故障注入：429 已在 `providers.py` 三个入口映射为可重试 `LLM_RATE_LIMITED`，本轮补 provider 层参数化测试：`test_deepseek_provider_maps_rate_limit`（4 入口）、`test_deepseek_provider_maps_http_status_errors`（401/403/500/400 → 鉴权/上游/请求错误）与 `test_deepseek_provider_maps_bad_responses`（坏 JSON / 缺 choices / 空内容 / 截断）；超时 / 断连 / 降级重开在 v3.1.3–v3.1.4 已补测试，坏 JSON / 截断在 `test_llm.py`、`test_round2_ledger.py`、`test_ledger_sync.py` 等覆盖。
 - **大纲 `advance` 未复验**：真实模型只采样 1 次，3 条候选全 `stay`；`OUTLINE_STALL_NODE_COUNT=3` 未校准；一个已写章节只能归属一条大纲。
