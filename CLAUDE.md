@@ -75,7 +75,7 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 - **版本**：v3.1.1（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致；2027-01-02 长篇性能重构，本地提交并打 tag，未推送未部署）。
 - **数据库**：schema **v11**（自定义迁移链，见 `backend/app/migrations.py`；v9–v11 迁移旧台账分支范围、稿件身份与范围凭证）。
 - **线上**：https://cuijincheng.cn/loom/（`multi_user`）；2026-12-31 已部署 v3.1.0，`/health/ready` 返回 `schema_version: 11`；模型为 MiniMax 中国区 `DeepSeek-Flash`；`STORYWEAVER_CONTINUATION_CHECKS` 已于 2026-12-31 设为 `true` 作受控试用（见 `docs/3.1.0受控试用记录.md`）。
-- **验证基线**：后端 `uv run pytest -q` → **2048 passed / 1 skipped / 2 deselected**（2027-01-02 实测，含新增 4 项台账叶子等价性测试）；前端 `pnpm test` 60 passed；浏览器 41 个 spec 全量通过（2027-01-02，803 条断言）；`pnpm build` 通过、`pnpm lint` 0 error / 13 warning。长篇性能重构（v3.1.1，见 HANDOFF 2027-01-02 与 `docs/性能重构记录-2027-01-02.md`）。
+- **验证基线**：后端 `uv run pytest -q` → **2049 passed / 1 skipped / 2 deselected**（2027-01-02 实测，含新增 5 项台账叶子等价性与查询次数回归测试）；前端 `pnpm test` 60 passed；浏览器 41 个 spec 全量通过（2027-01-02，803 条断言）；`pnpm build` 通过、`pnpm lint` 0 error / 13 warning。长篇性能重构（v3.1.1，见 HANDOFF 2027-01-02 与 `docs/性能重构记录-2027-01-02.md`）。
 - **对外能力清单**：见 `README.md`「现在能做什么」；V1 基线见设计说明，V1.1+ 见设计说明 §12。
 - **未完成 / 风险 / 下一步**：见 `HANDOFF.md` §4 与 §7。
 - **历史进度（2026-11-25 – 2026-12-10）**：已归档到 [`docs/历史进度日志-2026-11-25至12-10.md`](docs/历史进度日志-2026-11-25至12-10.md)。
