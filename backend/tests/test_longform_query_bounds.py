@@ -116,7 +116,7 @@ def test_longform_endpoints_keep_bounded_select_counts(client: TestClient, sessi
         ("GET", f"{PROJECTS_URL}/{project_id}/export/preview", None, 15),
         ("GET", f"{PROJECTS_URL}/{project_id}/storyline", None, 30),
         ("GET", f"{PROJECTS_URL}/{project_id}/ledger", None, 25),
-        ("GET", f"{PROJECTS_URL}/{project_id}/outline", None, 12),
+        ("GET", f"{PROJECTS_URL}/{project_id}/outline", None, 8),
         ("GET", f"{PROJECTS_URL}/{project_id}/setting-items:derive", None, 30),
         ("POST", f"/api/v1/nodes/{last_id}/content:generate", {"preview": True}, 45),
     ]

@@ -10,7 +10,7 @@ V2 补上两块：**多用户账号与管理员页**，以及**正文起草 / �
 
 线上演示：https://cuijincheng.cn/loom/ （`multi_user`，需要登录或游客进入）
 
-## 现在能做什么（v3.1.7）
+## 现在能做什么（v3.1.8）
 
 按一条真实工作流走，10 个工作流页面，加上登录与站点管理：
 
@@ -81,7 +81,7 @@ STORYWEAVER_CONTENT_MODEL_WINDOWS='{"DeepSeek-Flash":1000000}'
 | 项 | 结果 |
 |---|---|
 | 后端 | `cd backend && uv run pytest -q` → **2064 passed / 1 skipped**（另有 2 条 perf 手动：`pytest -m perf`；2027-01-02 实测） |
-| 浏览器回归 | `e2e/` 下 **41 个 spec**（fake provider + 临时库）；2027-01-02 全量 **41/41 通过（803 断言，0 失败；v3.1.5 后全量复跑，v3.1.6 / v3.1.7 后定向复跑 ledger-pending-review / storyline / quick-writing）** |
+| 浏览器回归 | `e2e/` 下 **41 个 spec**（fake provider + 临时库）；2027-01-02 全量 **41/41 通过（803 断言，0 失败；v3.1.5 后全量复跑，v3.1.6 / v3.1.7 / v3.1.8 后定向复跑 ledger-pending-review / storyline / quick-writing / outline（outline + outline-template））** |
 | 前端单测 | `cd frontend && pnpm test` → **60 passed**（SSE / 行级 diff / 字数口径 / 后文检查 / 续写恢复 / 片段推荐 / 标题推导 / 完整性检查面板） |
 | 接口契约 | `pnpm gen:api` 连跑两次输出 hash 一致；CI 用 `git diff --exit-code` 卡住漂移 |
 | 并发压测 | 读 ~100–200 req/s；SSE 首字 p95 **5.0 s**（AI 上限 2）/ **1.1 s**（上限 8）；20 并发 0 错误；见 `docs/性能压测-2026-12-10.md` |
@@ -90,7 +90,7 @@ STORYWEAVER_CONTENT_MODEL_WINDOWS='{"DeepSeek-Flash":1000000}'
 | 多进程 | 2 个真实进程共享库：`ai_max=1` 时并发 3.46 s ≈ 2×单次；跨进程取消 0.57 s；见 `docs/多进程实测-2026-12-10.md` |
 | Web Vitals | 作品库 LCP 616 ms / CLS 0.000；树页 592 ms / 0.001（1 次 70 ms 长任务）；见 `docs/WebVitals-2026-12-10.md` |
 | 前端 | `pnpm build` 通过；`pnpm lint` 0 error / 13 warning |
-| 长篇性能 | 1000 章 + 1000 候选叶子（fake）：故事线 **76.3 s → 0.087 s（约 875×，v3.1.7 列查询与轻量路径）**、建卡候选 **77.5 s → 0.08 s（约 970×，v3.1.5 跳过必然重复的叶子重放）**、台账 **291 ms → 43 ms（SELECT 1,008 → 8，v3.1.6 轻量路径）**、续写预览 774 → 452 → 363 ms（SELECT 25 → 23 → 18，v3.1.4 上下文装配去重）、搜索 / 导出 / 台账 / 大纲 SQL 次数降 2–3 个数量级；正文页逐键重渲染 400 章 **31 → 6 ms**（memo 化阅读章节与目录）；见 `docs/性能重构记录-2027-01-02.md`、脚本 `backend/scripts/perf_longform_bench.py` |
+| 长篇性能 | 1000 章 + 1000 候选叶子（fake）：故事线 **76.3 s → 0.087 s（约 875×，v3.1.7 列查询与轻量路径）**、建卡候选 **77.5 s → 0.08 s（约 970×，v3.1.5 跳过必然重复的叶子重放）**、台账 **291 ms → 43 ms（SELECT 1,008 → 8，v3.1.6 轻量路径）**、大纲 **197 ms → 28 ms（SELECT 1,003 → 4，v3.1.8 轻量路径）**、续写预览 774 → 452 → 363 ms（SELECT 25 → 23 → 18，v3.1.4 上下文装配去重）、搜索 / 导出 / 台账 / 大纲 SQL 次数降 2–3 个数量级；正文页逐键重渲染 400 章 **31 → 6 ms**（memo 化阅读章节与目录）；见 `docs/性能重构记录-2027-01-02.md`、脚本 `backend/scripts/perf_longform_bench.py` |
 | 数据库 | schema **v11**；项目表随归档冻结 |
 | 线上 | `multi_user`；2026-12-31 已部署 v3.1.0，`/health/ready` 返回 schema 11（db / schema / uploads 均就绪）；模型为 MiniMax 中国区 `DeepSeek-Flash`；完整性检查已开启作受控试用（2026-12-31，`docs/3.1.0受控试用记录.md`） |
 

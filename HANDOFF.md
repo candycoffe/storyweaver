@@ -3,6 +3,15 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
+## 2027-01-02 大纲读取轻量路径（v3.1.8，本地提交 + tag，未推送未部署）
+
+- **触发**：千章 `GET /projects/{id}/outline` 52–59 ms / 6 SQL（50 KB 响应）。`read_outline` 调 `compute_active_path` 加载 1000 个 Node 实体，但 `outline_to_list` 只消费路径节点 id（`active_path` 与 `on_active_path`）。
+- **改动**：`app/services/outline.py` 的 `read_outline` 改用 `compute_active_path_refs`（结构列 `PathRef`，不加载节点实体/正文）；`backend/tests/test_longform_query_bounds.py` 大纲 SELECT 上界 12 → 8（实测 4）。
+- **实测**（官方 `scripts/perf_longform_bench.py`，1000 章 × 40 段 + 1000 候选叶子，fake provider）：大纲 **52.7–58.8 ms / 6 SQL → 28.1 ms / 4 SQL**（约 1.9×；相对原实现 197 ms / 1,003 SQL 约 7×，SQL 约 250×）；同夹具响应 SHA256 与 v3.1.7 一致（49,977 字节 `9736eec6…0451`）；`fixture_big1000.db` 剖析 126 → 38 ms；`outline` + `outline-template` E2E 28/28、29/29 通过；其余端点持平。
+- **验证**：后端 `uv run pytest -q` → **2064 passed / 1 skipped / 2 deselected**（208.63 s，无新增测试项，仅收紧查询上界断言）；前端无改动（`pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning）；`uv lock` + `pnpm gen:api` 两次 hash 一致（`6169043913B6B1E5A0B0C415C68D22D721F09E2C6B75EC621843CE8919D01337`），四处版本 3.1.8，schema 仍 v11。
+- **状态**：已按规则升至 v3.1.8，本地提交（tag `v3.1.8`）；未推送、未部署。`.resume_text.txt` 为既有未跟踪文件，未动。
+- **收束 / 下一步**：千章只读端点现为 node_detail 6 ms、大纲 28 ms、台账 39–43 ms、项目列表 ~50 ms、故事线 84–87 ms、搜索 70–98 ms、导出 75–82 ms、树 96–100 ms（1.33 MB）、建卡 80–98 ms，续写预览 303–397 ms（主要受选材器约 250 ms 限制，多次评估未重写算法）。同类「列查询 / 轻量路径」结构优化已无显著剩余空间，后续转向有边界的正确性复查（fallback 分支、未提交可见性、E2E 复跑），不再为 <10 ms 拉伸端点微优化。
+
 ## 2027-01-02 故事线列查询与轻量路径（v3.1.7，本地提交 + tag，未推送未部署）
 
 - **触发**：千章 `GET /projects/{id}/storyline` 约 105 ms / 13 SQL。cProfile 0.137 s 中 `compute_active_path` 0.052 s（加载 1000 个 Node 实体）、999 个 `NodeSummary` ORM 实体约 0.020 s；`ledger_inputs` 0.020 + `collect_valid` 0.017。

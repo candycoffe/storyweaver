@@ -23,7 +23,7 @@ from app.llm.outline import (
     normalize_step,
 )
 from app.models import Node, OutlineItem, Project
-from app.path_service import compute_active_path
+from app.path_service import compute_active_path_refs
 from app.schemas import (
     OUTLINE_ITEM_MAX_CHARS,
     OutlineGeneratedItem,
@@ -71,7 +71,8 @@ def item_nodes(session: Session, project_id: str):
 
 def read_outline(session: Session, project: Project) -> OutlineList:
     items = list_items(session, project.id)
-    path = compute_active_path(session, project.id)
+    # 大纲只消费路径节点 id 来标记 on_active_path，轻量引用避免加载千章节点实体。
+    path = compute_active_path_refs(session, project.id)
     result = outline_to_list(items, item_nodes(session, project.id), path)
     rows = [[item.id, item.text, item.order_index, sorted(node.id for node in item.nodes)] for item in result.items]
     result.revision = hashlib.sha256(json.dumps([rows, result.active_path], ensure_ascii=False).encode()).hexdigest()
