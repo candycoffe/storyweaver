@@ -13,7 +13,7 @@
   - 后端全量 `uv run pytest -q` → **2065 passed / 1 skipped / 2 deselected**（208.44 s，含新增 1 项）。
   - 全量浏览器 E2E（v3.1.8 代码 + 本次修复后，真实 Edge + fake provider + 临时库前台 `e2e/run-all.cjs`）→ **41/41 spec、803 条 PASS、0 FAIL**（覆盖 v3.1.6 台账、v3.1.7 故事线、v3.1.8 大纲与上下文改动）；前端无改动（`pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning）。
   - `uv lock` + `pnpm gen:api` 两次 hash 一致（`5CA4389B82E9DF1F94A0AB69E408B55782E4BC120F7B45ABE031E1B4574EC612`），四处版本 3.1.9。
-  - 追加（未升版本）：B 组 AI 安全项复查（见 §4）并补 `test_deepseek_provider_maps_rate_limit`（4 入口参数化）；后端全量 **2069 passed / 1 skipped / 2 deselected**（218.92 s）。
+  - 追加（未升版本）：B 组 AI 安全项复查（见 §4），补 provider 错误映射 12 个参数化用例（429 四入口、HTTP 401/403/500/400、坏 JSON / 缺 choices / 空内容 / 截断）；后端全量 **2077 passed / 1 skipped / 2 deselected**（211.45 s）。
 - **状态**：已按规则升至 v3.1.9，本地提交（tag `v3.1.9`）；未推送、未部署。`.resume_text.txt` 为既有未跟踪文件，未动。
 - **残留 / 局限**：千章只读端点保持 v3.1.8 水平（node_detail 6 ms、大纲 28 ms、台账约 40 ms、项目列表 ~50 ms、故事线 84–87 ms、搜索 70–98 ms、导出 75–82 ms、树 96–100 ms、建卡 80–98 ms、续写预览 303–397 ms 主要受选材器约 250 ms 限制）；长文润色 >6000 字只发 `status` 属已记录的 v2 限制（未改）；真实模型耗时与文学质量未测。
 
@@ -549,7 +549,7 @@ V1 不生成音频、图片或视频；产出是交给豆包/即梦/剪辑的故
 - **单 worker + SQLite 仍是部署边界**：多进程前 4 项（AI 槽位、取消标记、任务认领、启动恢复）已修并用双进程实测；第 5 项（SQLite/文件共享）未改，见 `docs/多进程边界.md`。
 - **长文润色不分段推送**：>6000 字只发 `status`，整篇完成才出 `done`；Agent Run 仍是后台轮询，未流式。
 - **默认 `provider=fake` 时界面无提示**：本地/测试方便，但真实演示若忘配 Key 会静默得到假内容；尚未做显式徽标（完善计划 F12）。
-- **B 组 AI 安全项（2027-01-02 复查）**：① fake provider：前端已有显式「演示模型」徽标（`app-shell.tsx` 按 `/config` 的 `llm_provider === 'fake'` 显示），默认 fake 仅用于本地/测试，保留不改；② 方向预检 / 合同冲突：`direction_audit`（5 项确定性检查，无吞异常）、`content:brief`、`content:direction:patch`（错误或冲突未清零只返回 `needs_fix`，不写库）、`run_gate`（error 级台账冲突 blocked，warning 不 block 为设计）、`style-profile:match`（冲突重试 2 次后 502 `STYLE_MATCH_CONFLICT`）均未发现放过硬门禁的 fail-open；语义体检失败降级为质量提示属既有设计，不替代确定性冲突门禁；③ 故障注入：429 已在 `providers.py` 三个入口映射为可重试 `LLM_RATE_LIMITED`，本轮补 provider 层 4 入口参数化测试（`test_deepseek_provider_maps_rate_limit`）；超时 / 断连 / 降级重开在 v3.1.3–v3.1.4 已补测试，坏 JSON / 截断在 `test_llm.py`、`test_round2_ledger.py`、`test_ledger_sync.py` 等覆盖。
+- **B 组 AI 安全项（2027-01-02 复查）**：① fake provider：前端已有显式「演示模型」徽标（`app-shell.tsx` 按 `/config` 的 `llm_provider === 'fake'` 显示），默认 fake 仅用于本地/测试，保留不改；② 方向预检 / 合同冲突：`direction_audit`（5 项确定性检查，无吞异常）、`content:brief`、`content:direction:patch`（错误或冲突未清零只返回 `needs_fix`，不写库）、`run_gate`（error 级台账冲突 blocked，warning 不 block 为设计）、`style-profile:match`（冲突重试 2 次后 502 `STYLE_MATCH_CONFLICT`）均未发现放过硬门禁的 fail-open；语义体检失败降级为质量提示属既有设计，不替代确定性冲突门禁；③ 故障注入：429 已在 `providers.py` 三个入口映射为可重试 `LLM_RATE_LIMITED`，本轮补 provider 层参数化测试：`test_deepseek_provider_maps_rate_limit`（4 入口）、`test_deepseek_provider_maps_http_status_errors`（401/403/500/400 → 鉴权/上游/请求错误）与 `test_deepseek_provider_maps_bad_responses`（坏 JSON / 缺 choices / 空内容 / 截断）；超时 / 断连 / 降级重开在 v3.1.3–v3.1.4 已补测试，坏 JSON / 截断在 `test_llm.py`、`test_round2_ledger.py`、`test_ledger_sync.py` 等覆盖。
 - **大纲 `advance` 未复验**：真实模型只采样 1 次，3 条候选全 `stay`；`OUTLINE_STALL_NODE_COUNT=3` 未校准；一个已写章节只能归属一条大纲。
 - **版本保留口径**：`MAX_REVISIONS=10` 仍在，但被提案 / 批次 / 快照引用的版本已通过 `revision_pins` 钉住（评审 B1 已落地）；旧库中 `seq=0` 的版本排序回退到 `created_at + id`。
 - **多用户边界**：没有邮箱验证 / 找回密码（管理员重置是唯一路径）；没有按用户配额；`/uploads/` 在 multi_user 下按项目归属拦截，但图片本身不是独立权限对象。

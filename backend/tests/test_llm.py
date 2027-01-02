@@ -473,6 +473,83 @@ def test_deepseek_provider_maps_rate_limit(method: str) -> None:
     assert caught.value.retryable is True
 
 
+@pytest.mark.parametrize(
+    ("status_code", "code", "app_status", "retryable"),
+    [
+        (401, "LLM_AUTH_ERROR", 502, False),
+        (403, "LLM_AUTH_ERROR", 502, False),
+        (500, "LLM_UPSTREAM_ERROR", 502, True),
+        (400, "LLM_REQUEST_ERROR", 502, False),
+    ],
+)
+def test_deepseek_provider_maps_http_status_errors(
+    status_code: int, code: str, app_status: int, retryable: bool
+) -> None:
+    """上游 HTTP 错误要按语义映射：鉴权/请求错误不可重试，5xx 可重试。"""
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(status_code, json={"error": "upstream"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    provider = DeepSeekProvider(
+        api_key="test-key",
+        base_url="https://example.test",
+        model="deepseek-flash",
+        client=client,
+    )
+    with pytest.raises(AppError) as caught:
+        provider.generate_text(system="s", user="u", max_tokens=10)
+    assert caught.value.status_code == app_status
+    assert caught.value.code == code
+    assert caught.value.retryable is retryable
+
+
+@pytest.mark.parametrize(
+    ("response", "code"),
+    [
+        (httpx.Response(200, content=b"not json"), "LLM_BAD_RESPONSE"),
+        (httpx.Response(200, json={"choices": []}), "LLM_BAD_RESPONSE"),
+        (
+            httpx.Response(
+                200,
+                json={"choices": [{"message": {"content": ""}, "finish_reason": "stop"}]},
+            ),
+            "LLM_EMPTY_RESPONSE",
+        ),
+        (
+            httpx.Response(
+                200,
+                json={
+                    "choices": [
+                        {"message": {"content": "{\"ok\": true}"}, "finish_reason": "length"}
+                    ]
+                },
+            ),
+            "LLM_TRUNCATED",
+        ),
+    ],
+)
+def test_deepseek_provider_maps_bad_responses(
+    response: httpx.Response, code: str
+) -> None:
+    """坏 JSON / 缺 choices / 空内容 / 截断必须是可重试错误，不能漏成裸异常。"""
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return response
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    provider = DeepSeekProvider(
+        api_key="test-key",
+        base_url="https://example.test",
+        model="deepseek-flash",
+        client=client,
+    )
+    with pytest.raises(AppError) as caught:
+        provider.generate_text(system="s", user="u", max_tokens=10)
+    assert caught.value.code == code
+    assert caught.value.retryable is True
+
+
 def test_build_provider_rejects_unknown() -> None:
     settings = Settings(llm_provider="nope")
     with pytest.raises(AppError) as caught:
