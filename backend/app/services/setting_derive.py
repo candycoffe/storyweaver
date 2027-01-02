@@ -241,6 +241,7 @@ def _collect_ledger_rows(
         path[-1].id if path else None,
         include_recovered=True,
         inputs=ledger_inputs,
+        scope_resolved=True,
     )
     if path_ids is not None or node_rows is None:
         return facts, relations, events
@@ -265,7 +266,17 @@ def _collect_ledger_rows(
         "relation": seen_ids[1],
         "event": seen_ids[2],
     }
+    # collect_valid 返回的每一行 id 都来自变化的 entry_id 或原始行 id；
+    # 若这些 id 已全部出现在当前路径，后续叶子不可能再贡献新行，直接跳过重放。
+    all_entry_ids = ledger_inputs.entry_ids_by_kind()
+    pending = {
+        kind: len(all_entry_ids[kind] - seen_by_kind[kind])
+        for kind in ("fact", "relation", "event")
+    }
+    if not any(pending.values()):
+        return facts, relations, events
     clean_cache: dict[str | None, tuple] = {}
+    kinds = ("fact", "relation", "event")
     for leaf_id in leaves:
         parent_id = parent_of.get(leaf_id)
         cacheable = (
@@ -314,12 +325,16 @@ def _collect_ledger_rows(
                 row_filter=lambda kind, data: data.get("id")
                 not in seen_by_kind[kind],
             )
-        for selected, candidates, ids in zip(selected_groups, others, seen_ids):
+        for kind, selected, candidates, ids in zip(kinds, selected_groups, others, seen_ids):
             for row in candidates:
                 if row.id in ids:
                     continue
                 selected.append(row)
                 ids.add(row.id)
+                if row.id in all_entry_ids[kind]:
+                    pending[kind] -= 1
+        if not any(pending.values()):
+            break
     return facts, relations, events
 
 
@@ -332,9 +347,10 @@ def derive_candidates(
     def bucket_for(name: str) -> _Bucket:
         return buckets.setdefault(normalize_name(name), _Bucket())
 
-    from app.path_service import compute_active_path, compute_path_to_node, leaf_path_refs
+    from app.path_service import compute_active_path_refs, compute_path_to_node, leaf_path_refs
     if path_ids is None:
-        path=compute_active_path(session,project.id)
+        # 只用于路径 id 与深度；结构列走 Session 缓存，不再为建卡加载全路径节点实体。
+        path=compute_active_path_refs(session,project.id)
     elif path_ids:
         # 只看结构列判定路径叶子，不再为一条路径加载全部节点实体与正文。
         structure = session.execute(

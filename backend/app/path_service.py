@@ -277,6 +277,15 @@ def leaf_path_refs(
     return [PathRef(node_id) for node_id in reversed(chain)]
 
 
+def compute_active_path_refs(session: Session, project_id: str) -> list[PathRef]:
+    """当前选中路径的轻量 id 占位列表；语义同 compute_active_path，但不加载节点实体/正文。"""
+    links = _load_links(session, project_id)
+    root = _root_link(links)
+    if root is None or root.is_placeholder:
+        return []
+    return [PathRef(node_id) for node_id in _walk_link_ids(root, links)]
+
+
 def compute_path_to_node(
     session: Session, project: Project, node: Node
 ) -> list[Node]:

@@ -3,6 +3,19 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
+## 2027-01-02 建卡候选叶子重放去重与轻量路径（v3.1.5，本地提交 + tag，未推送未部署）
+
+- **触发**：v3.1.4 后 `GET /projects/{id}/setting-items:derive` 是千章最慢读端点（547 ms / 11 SELECT）。cProfile 1.54 s 中 `_collect_ledger_rows` 占 1.51 s（98%）：1000 个未被台账引用的候选叶子各挂不同父节点深度，同父缓存无法复用，每个叶子仍调用 1 次 `collect_valid`（1000 次 / 1.42 s；`allowed` 20 万次、`usable` 4.2 万次、`LeafScopeIndex.__contains__` 33.7 万次）；`compute_active_path` 还为建卡加载 1000 个 Node 实体（0.048 s）。
+- **范围**：不改接口、schema（仍 v11）、默认行为；同夹具响应 7,736 字节、SHA256 `17d9a82a21b00a04e78702e8aaeb41137d91a0fe099e16535d260c77aebea5b4` 与 v3.1.4 完全一致。
+  - `app/services/ledger.py`：`LedgerInputs.entry_ids_by_kind()`（缓存）给出每类全部可能的行 id（变化 entry_id / 原始行 id）。
+  - `app/services/setting_derive.py`：`_collect_ledger_rows` 在当前路径收集后计算 `pending = all_entry_ids - seen`；为 0 即返回不再进叶子循环，叶子循环追加行时扣减 pending、全覆即 break（`collect_valid` 返回的行 id 必为 entry_id，全部已出现在输出时剩余叶子候选都会被 `row_filter` 丢弃，输出顺序不变）。
+  - `app/path_service.py`：新增 `compute_active_path_refs()`（结构列 + `_load_links` 缓存得到 `PathRef` 列表，不加载节点实体/正文）；建卡无 `path_ids` 路径改用它，并对首轮 `collect_valid` 传 `scope_resolved=True`。
+- **实测**（官方 `scripts/perf_longform_bench.py`，1000 章 × 40 段 + 1000 候选叶子，fake provider）：`setting_derive` **547.1 ms / 11 SQL → 79.8 ms / 9 SQL**（约 6.9×；累计对比原实现 77,478 ms / 7,004 SQL 约 **970×**，SQL 约 778×）；其余端点持平。`fixture_big1000.db` 剖析：`_collect_ledger_rows` 1.508 → 0.082 s；`collect_valid` 1000 → 34 次；`compute_active_path_refs` 0.019 s（原 `compute_active_path` 0.048 s）；SQL 11 → 9。
+- **新增测试**（`backend/tests/test_ledger_leaf_equivalence.py`）：`test_clean_leaves_skip_replay_when_path_covers_all_entries`——路径事实/关系/事件 + 3 个未引用候选叶子，计数断言 `derive_candidates` 仅调用 1 次 `collect_valid`，再用 `_assert_candidates_equivalent` 对照朴素逐叶重放验证逐行/逐候选等价；原有混合台账夹具与 24 种子随机差分继续通过。
+- **验证**：后端 `uv run pytest -q` → **2062 passed / 1 skipped / 2 deselected**（2027-01-02 全量含 v3.1.5 改动与 1 项新增测试，208.79 s）；前端无改动（此前 `pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning；E2E 41/41）；`uv lock` + `pnpm gen:api` 两次 hash 一致，四处版本 3.1.5，schema 仍 v11。
+- **状态**：已按规则升至 v3.1.5，本地提交（tag `v3.1.5`）；未推送、未部署。`.resume_text.txt` 为既有未跟踪文件，未动。
+- **残留 / 局限**：若项目存在未出现在当前路径的分支独有条目，建卡仍会按叶子顺序逐步重放到这些条目 id 全部覆盖；续写预览主要剩余成本仍是选材器（约 250 ms，本轮未改其算法）；真实模型耗时未测。
+
 ## 2027-01-02 续写预览上下文装配优化（v3.1.4，本地提交 + tag，未推送未部署）
 
 - **触发**：v3.1.3 后 `POST /nodes/{id}/content:generate (preview)` 千章 452 ms / 23 SELECT，选材器之外的结构性重复开销约占一半（cProfile）。

@@ -404,6 +404,7 @@ class LedgerInputs:
         "_referenced",
         "_clean_identities",
         "_leaf_identities",
+        "_entry_ids",
     )
 
     def __init__(self, session: Session, project_id: str) -> None:
@@ -457,6 +458,7 @@ class LedgerInputs:
         self._referenced: Any = _UNSET
         self._clean_identities: Any = _UNSET
         self._leaf_identities: Any = _UNSET
+        self._entry_ids: Any = _UNSET
         # 内容校验只读「有 content_hash 的变更」作用域下的节点正文列，
         # 不再为每条变更把整本书的节点实体（含正文）都实例化一遍。
         needed = {
@@ -486,6 +488,21 @@ class LedgerInputs:
                 )
             ):
                 self.node_content[row.id] = (row.content_generation, row.content or "")
+
+    def entry_ids_by_kind(self) -> dict[str, set[str]]:
+        """所有可能被 collect_valid 返回的行 id（按类型）；用于跳过必然重复的叶子重放。"""
+        cached = self._entry_ids
+        if cached is not _UNSET:
+            return cached
+        ids: dict[str, set[str]] = {"fact": set(), "relation": set(), "event": set()}
+        for kind, rows in self.raw.items():
+            if kind in ids:
+                ids[kind].update(row[0] for row in rows)
+        for change in self.changes:
+            if change.kind in ids:
+                ids[change.kind].add(change.entry_id)
+        self._entry_ids = ids
+        return ids
 
     def clean_leaf_identities(self) -> set | None:
         """干净叶子可能新追加条目的身份集合（来源节点全空的那些条目）。

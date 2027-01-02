@@ -204,6 +204,56 @@ def _assert_candidates_equivalent(session, project: Project) -> None:
     assert stats.total_entities == len(items)
 
 
+def test_clean_leaves_skip_replay_when_path_covers_all_entries(
+    client: TestClient, session_factory, monkeypatch
+) -> None:
+    """当前路径已覆盖全部台账条目 id 时，未引用的候选叶子无需再逐叶重放。"""
+    project_id = _project(client)
+    root = _node(client, project_id, "根")
+    first = _node(client, project_id, "第一章", root["id"])
+    second = _node(client, project_id, "第二章", first["id"])
+    _select(client, second["id"])
+    for index in range(3):
+        _node(client, project_id, f"候选{index}", first["id"])
+    with session_factory() as session:
+        project = session.get(Project, project_id)
+        assert project is not None
+        first_node = session.get(Node, first["id"])
+        second_node = session.get(Node, second["id"])
+        assert first_node is not None and second_node is not None
+        ledger.write_fact(
+            session, project, first_node,
+            {"subject_type": "character", "subject_name": "甲", "predicate": "持有", "value": "钥匙"},
+            source="author",
+        )
+        ledger.write_relation(
+            session, project, first_node,
+            {"a_name": "甲", "b_name": "乙", "surface": "同伴", "true_relation": "", "known_by": {}, "facade": False},
+            source="author",
+        )
+        ledger.write_event(
+            session, project, second_node,
+            {"kind": "foreshadow", "description": "旧钥匙", "keywords": ["钥匙"], "related": ["甲"], "state": "planted"},
+            source="author",
+        )
+        session.commit()
+    with session_factory() as session:
+        project = session.get(Project, project_id)
+        assert project is not None
+        calls = {"count": 0}
+        original = ledger.collect_valid
+
+        def counted(*args, **kwargs):
+            calls["count"] += 1
+            return original(*args, **kwargs)
+
+        monkeypatch.setattr(ledger, "collect_valid", counted)
+        setting_derive.derive_candidates(session, project)
+        assert calls["count"] == 1
+        monkeypatch.setattr(ledger, "collect_valid", original)
+        _assert_candidates_equivalent(session, project)
+
+
 def test_branch_leaf_equivalence_with_mixed_ledger(
     client: TestClient, session_factory
 ) -> None:
