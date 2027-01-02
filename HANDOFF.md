@@ -16,8 +16,8 @@
   - 故事线 76,314 ms / 7,005 SQL → **103 ms / 13 SQL（约 740×）**；建卡候选 77,478 ms / 7,004 SQL → **522–586 ms / 11 SQL（约 130–148×）**；搜索当前路径 302 → 100 ms（SQL 1,002 → 5）；搜索全分支+历史 258 → 73 ms（SQL 1,004 → 4）；导出检查 361 → 81 ms（SQL 2,003 → 8）；导出预览 376 → 88 ms（SQL 2,003 → 8）；台账 291 → 78 ms（SQL 1,008 → 10）；大纲 197 → 63 ms（SQL 1,003 → 6）；续写预览 774 → 452 ms（约 1.7×）。
   - 400 章 + 399 叶子 storyline 24.5 s → 0.12 s（cProfile，约 200×）。
   - 记录与复现：`docs/性能重构记录-2027-01-02.md`；基准脚本 `backend/scripts/perf_longform_bench.py`。
-- **新增测试**：`backend/tests/test_ledger_leaf_equivalence.py`（3 个差分夹具对比「逐叶子完整重放」+ 1 个 SQL 次数上界）；`backend/tests/test_longform_query_bounds.py`（11 个读 / 续写预览端点的 SELECT 次数上界）。
-- **验证**：后端 `uv run pytest -q` → **2049 passed / 1 skipped / 2 deselected**（2027-01-02 全量含两批改动与 5 项新增测试）；前端 `pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning；浏览器 E2E 全量 **41/41 spec 通过（803 条 PASS 断言，0 失败）**（后端两批改动 + 前端阅读视图 CSS 重建后，真实 Edge）。
+- **新增测试**：`backend/tests/test_ledger_leaf_equivalence.py`（3 个差分夹具对比「逐叶子完整重放」+ 1 个 SQL 次数上界）；`backend/tests/test_longform_query_bounds.py`（11 个读 / 续写预览端点的 SELECT 次数上界）；`backend/tests/test_path_service_cache.py`（2 项：路径结构会话缓存的 dirty 叠加与失效、项目隔离）。
+- **验证**：后端 `uv run pytest -q` → **2051 passed / 1 skipped / 2 deselected**（2027-01-02 全量含两批改动与 7 项新增测试，216.20 s）；前端 `pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning；浏览器 E2E 全量 **41/41 spec 通过（803 条 PASS 断言，0 失败）**（后端两批改动 + 前端阅读视图 CSS 重建后，真实 Edge）。
 - **状态**：已按规则升至 v3.1.1（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致；`pnpm gen:api` 无 schema 语义变更，schema 仍 v11），本地 commit 并打同名 tag `v3.1.1`；未推送、未部署。`.resume_text.txt` 为工作区既有未跟踪文件，未动。
 - **残留 / 局限**：续写选材器在 800 passages 下仍约 110 ms（主要是文本扫描与聚类，未重写算法）；建卡候选在 1000 候选叶子下 756 ms（身份过滤后仍需逐叶重放部分身份）；`get_tree` 全量正文响应约 1.3 MB / 1000 章 + 候选；前端正文页一次渲染整条路径（未做虚拟列表）；真实模型耗时未测。
 
