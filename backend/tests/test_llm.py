@@ -440,6 +440,39 @@ def test_deepseek_provider_requires_key() -> None:
     assert caught.value.code == "LLM_NOT_CONFIGURED"
 
 
+@pytest.mark.parametrize("method", ["text", "json", "stream", "agent"])
+def test_deepseek_provider_maps_rate_limit(method: str) -> None:
+    """429 必须映射为可重试的 LLM_RATE_LIMITED，四个模型入口一致。"""
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(429, json={"error": "rate limited"})
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    provider = DeepSeekProvider(
+        api_key="test-key",
+        base_url="https://example.test",
+        model="deepseek-flash",
+        client=client,
+    )
+    calls = {
+        "text": lambda: provider.generate_text(system="s", user="u", max_tokens=10),
+        "json": lambda: provider.generate_json(
+            system="s", user="u", max_tokens=10, task="t"
+        ),
+        "stream": lambda: provider.generate_text_stream(
+            system="s", user="u", max_tokens=10, on_delta=lambda _: None
+        ),
+        "agent": lambda: provider.generate_agent_decision(
+            system="s", messages=[{"role": "user", "content": "u"}], max_tokens=10
+        ),
+    }
+    with pytest.raises(AppError) as caught:
+        calls[method]()
+    assert caught.value.status_code == 429
+    assert caught.value.code == "LLM_RATE_LIMITED"
+    assert caught.value.retryable is True
+
+
 def test_build_provider_rejects_unknown() -> None:
     settings = Settings(llm_provider="nope")
     with pytest.raises(AppError) as caught:

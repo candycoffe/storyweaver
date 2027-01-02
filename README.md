@@ -80,7 +80,7 @@ STORYWEAVER_CONTENT_MODEL_WINDOWS='{"DeepSeek-Flash":1000000}'
 
 | 项 | 结果 |
 |---|---|
-| 后端 | `cd backend && uv run pytest -q` → **2065 passed / 1 skipped**（另有 2 条 perf 手动：`pytest -m perf`；2027-01-02 实测） |
+| 后端 | `cd backend && uv run pytest -q` → **2069 passed / 1 skipped**（另有 2 条 perf 手动：`pytest -m perf`；2027-01-02 实测） |
 | 浏览器回归 | `e2e/` 下 **41 个 spec**（fake provider + 临时库）；2027-01-02 全量 **41/41 通过（803 断言，0 失败；v3.1.5、v3.1.8 后两次全量复跑，中间版本定向复跑 ledger-pending-review / storyline / quick-writing / outline）** |
 | 前端单测 | `cd frontend && pnpm test` → **60 passed**（SSE / 行级 diff / 字数口径 / 后文检查 / 续写恢复 / 片段推荐 / 标题推导 / 完整性检查面板） |
 | 接口契约 | `pnpm gen:api` 连跑两次输出 hash 一致；CI 用 `git diff --exit-code` 卡住漂移 |
