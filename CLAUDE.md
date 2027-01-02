@@ -72,7 +72,7 @@ V1 **不生成音频、图片或视频**；产出是可直接交给豆包/即梦
 
 ## 当前状态（2026-12-31）
 
-- **版本**：v3.1.14（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致；2027-01-02 长篇性能重构 + 正文页长文输入性能 + 流式连接错误映射修复 + 续写预览上下文装配去重 + 建卡候选叶子重放去重 + 台账 / 故事线 / 大纲轻量路径 + 正确性复查（摘要 / 大纲节点 / 建卡推导 / 项目进度未提交可见性回退，autoflush=False 下按不可变键过滤、可变条件在 Python 判断）+ 长文分段润色进度状态，本地提交并打 tag v3.1.3–v3.1.14（逐版本见下），未推送未部署）。
+- **版本**：v3.1.14（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致；2027-01-02 长篇性能重构 + 正文页长文输入性能 + 流式连接错误映射修复 + 续写预览上下文装配去重 + 建卡候选叶子重放去重 + 台账 / 故事线 / 大纲轻量路径 + 正确性复查（摘要 / 大纲节点 / 建卡推导 / 项目进度未提交可见性回退，autoflush=False 下按不可变键过滤、可变条件在 Python 判断）+ 长文分段润色进度状态，本地提交并打 tag v3.1.3–v3.1.14（逐版本见下）；2027-01-02 已推送 GitHub 分支 `dot/online-bugs-20261231` 与 tags v3.1.1–v3.1.14，并部署 https://cuijincheng.cn/loom/（v3.1.14，见 `docs/3.1.14部署记录.md`））。
 - **数据库**：schema **v11**（自定义迁移链，见 `backend/app/migrations.py`；v9–v11 迁移旧台账分支范围、稿件身份与范围凭证）。
 - **线上**：https://cuijincheng.cn/loom/（`multi_user`）；2026-12-31 已部署 v3.1.0，`/health/ready` 返回 `schema_version: 11`；模型为 MiniMax 中国区 `DeepSeek-Flash`；`STORYWEAVER_CONTINUATION_CHECKS` 已于 2026-12-31 设为 `true` 作受控试用（见 `docs/3.1.0受控试用记录.md`）。
 - **验证基线**：后端 `uv run pytest -q` → **2082 passed / 1 skipped / 2 deselected**（2027-01-02 实测，含新增 38 项台账叶子等价性（含 24 种子随机差分）、查询次数、路径缓存、流式故障注入/重试边界、429 限流映射（4 入口）、HTTP 状态码与坏响应映射（8 例）、上下文装配等价性/快照隔离、建卡叶子跳过重放、轻量路径等价、故事线 / 上下文摘要 / 大纲节点 / 建卡推导 / 项目进度未提交可见性（autoflush=False 回归）测试；大纲端点 SELECT 上界收紧至 <8）；前端 `pnpm test` 60 passed；浏览器 41 个 spec 全量通过（2027-01-02，803 条断言；v3.1.5、v3.1.8、v3.1.11 后三次全量复跑）；`pnpm build` 通过、`pnpm lint` 0 error / 13 warning。长篇性能重构、流式故障修复、续写预览上下文装配优化、建卡叶子重放去重、台账 / 故事线 / 大纲轻量路径、正确性复查与长文润色进度状态（v3.1.14，见 HANDOFF 2027-01-02 与 `docs/性能重构记录-2027-01-02.md`）。

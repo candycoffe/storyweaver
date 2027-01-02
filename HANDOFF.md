@@ -3,7 +3,14 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
-## 2027-01-02 长文分段润色进度状态（v3.1.14，本地提交 + tag，未推送未部署）
+## 2027-01-02 v3.1.14 推送 GitHub 与部署
+
+- **GitHub**：推送分支 `dot/online-bugs-20261231`（origin `https://github.com/candycoffe/storyweaver.git`）与 tags `v3.1.1`–`v3.1.14`；`origin/main` 未改（与当前分支已分叉 1 个提交）。由于全局 `.gitconfig` 里的 GitHub helper 指向不存在的 `D:\游戏\.tools\gh\gh.exe`，本次推送用 `git -c credential.https://github.com.helper= -c credential.https://github.com.helper=manager push ...` 通过系统 Git 凭据管理器完成；未改用户全局 git 配置。
+- **部署**：`pnpm --dir frontend build --mode loom`（`index-Ri8oSOPH.js`，341,629 字节）→ `_pack_loom.py`（232 文件、1.17 MB，不含 `.env`/DB/uploads）→ 部署前备份（DB / data / code，DB integrity ok）→ `scp` 上传 → 解包 `/opt/storyweaver` → chown/chmod → `systemctl restart storyweaver`（MainPID 93448，active）。
+- **线上核验**：`/loom/api/v1/health/ready` schema 11（db/schema/uploads 均 true）；`/loom/api/v1/openapi.json` 版本 `3.1.14`；`/loom/` 200 引用 `index-Ri8oSOPH.js`（JS 200，341,629 字节）；`/loom/login` 200；`/loom/api/v1/config` 返回 `deepseek` / `deepseek-flash`；服务器 `.env` SHA256 未变（`7fae3e9f…17e2`）、权限 600；数据库 integrity ok，projects/users/nodes = 28/16/52 不变；未登录生产账号、未调用真实模型。详见 `docs/3.1.14部署记录.md`。
+- **状态**：已推送并部署；工作区仍仅剩既有未跟踪文件 `.resume_text.txt`。
+
+## 2027-01-02 长文分段润色进度状态（v3.1.14，本地提交 + tag，当时未推送未部署）
 
 - **触发**：HANDOFF §4 已知限制「>6000 字长文润色只发一条初始状态，整篇完成才出 done」，长章节等待期间无进度反馈。
 - **改动**：`_run_long_polish_pipeline` 增加可选 `on_progress(done, total)` 回调，每段开始时触发；SSE 长文润色 worker 传入回调，发送 `{"type":"status","message":"长文分段润色中：正在处理第 X/N 段…"}`。事件类型 / 结构不变（仍为既有 `status` 通道，前端现有处理直接显示），最终结果仍只在 `done` 返回，非流式调用不受影响；未改业务逻辑或模型调用次数。

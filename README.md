@@ -92,7 +92,7 @@ STORYWEAVER_CONTENT_MODEL_WINDOWS='{"DeepSeek-Flash":1000000}'
 | 前端 | `pnpm build` 通过；`pnpm lint` 0 error / 13 warning |
 | 长篇性能 | 1000 章 + 1000 候选叶子（fake）：故事线 **76.3 s → 0.087 s（约 875×，v3.1.7 列查询与轻量路径）**、建卡候选 **77.5 s → 0.08 s（约 970×，v3.1.5 跳过必然重复的叶子重放）**、台账 **291 ms → 43 ms（SELECT 1,008 → 8，v3.1.6 轻量路径）**、大纲 **197 ms → 28 ms（SELECT 1,003 → 4，v3.1.8 轻量路径）**、续写预览 774 → 452 → 363 ms（SELECT 25 → 23 → 18，v3.1.4 上下文装配去重）、搜索 / 导出 / 台账 / 大纲 SQL 次数降 2–3 个数量级；正文页逐键重渲染 400 章 **31 → 6 ms**（memo 化阅读章节与目录）；见 `docs/性能重构记录-2027-01-02.md`、脚本 `backend/scripts/perf_longform_bench.py` |
 | 数据库 | schema **v11**；项目表随归档冻结 |
-| 线上 | `multi_user`；2026-12-31 已部署 v3.1.0，`/health/ready` 返回 schema 11（db / schema / uploads 均就绪）；模型为 MiniMax 中国区 `DeepSeek-Flash`；完整性检查已开启作受控试用（2026-12-31，`docs/3.1.0受控试用记录.md`） |
+| 线上 | `multi_user`；2027-01-02 已部署 v3.1.14，`/health/ready` 返回 schema 11（db / schema / uploads 均就绪）；模型配置沿用服务器 `.env`（`/config`：`deepseek` / `deepseek-flash`，见 `docs/3.1.14部署记录.md`） |
 
 CI 分两条：`.github/workflows/ci.yml`（push / PR：pytest、前端单测与 build、OpenAPI 漂移）；`.github/workflows/e2e.yml`（每天北京时间 03:00 + 手动触发，跑全套 41 个 spec，用 fake provider 与临时库）。
 
