@@ -368,6 +368,8 @@ def _run_content_pipeline(
     """
     checks_enabled = continuation_flow.enabled(mode)
     stamp=continuation_flow.input_snapshot(session,project.id) if checks_enabled else None
+    # 同一请求里上下文装配与审核状态共享一份台账只读快照，避免重复读库/解析。
+    ledger_inputs = ledger.ledger_inputs(session, project.id)
     overlay = (
         build_overlay(
             session,
@@ -392,6 +394,7 @@ def _run_content_pipeline(
         overlay=overlay,
         policy=_content_policy(project, node, active_path, payload),
         use_author_preferences=True,
+        ledger_inputs=ledger_inputs,
         **({"snapshot_token":stamp} if checks_enabled else {}),
     )
     base_contract = compile_style_contract(project)
@@ -473,7 +476,9 @@ def _run_content_pipeline(
         meta_box["meta"] = meta
         return text
 
-    state = load_review_state(session, project, node, overlay)
+    state = load_review_state(
+        session, project, node, overlay, path=active_path, inputs=ledger_inputs
+    )
     entities_snapshot=load_entities(session,project.id,scoped_state=state) if checks_enabled else None
 
     def check_conflicts(candidate):

@@ -3,6 +3,21 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
+## 2027-01-02 续写预览上下文装配优化（v3.1.4，本地提交 + tag，未推送未部署）
+
+- **触发**：v3.1.3 后 `POST /nodes/{id}/content:generate (preview)` 千章 452 ms / 23 SELECT，选材器之外的结构性重复开销约占一半（cProfile）。
+- **范围**：不改接口、不改 schema（仍 v11）、不改默认行为与响应字节（224,899 字节一致）。
+  - `app/llm/context_pack.py`：候选模式摘要改列查询（不再实例化 999 个 `NodeSummary` ORM）；正文 `content_hash` 按章缓存供摘要校验复用（2001 → 1016 次）；逐条台账行渲染复用同一份 `timeline_labels` / `timeline_indexes`；`optional_spans` 无固定原文时直接返回原 `Passage`；`keep()`/`restore()` 改为逐块浅复制 + `source_refs` 一层字典复制（不再整棵引用树 deepcopy）；新增可选 `ledger_inputs` 参数并传 `scope_resolved=True`。
+  - `app/services/review_state.py`：`load_review_state(..., path=, inputs=)` 复用管线已核对的路径与台账快照。
+  - `app/routers/tree.py`：`_run_content_pipeline` 每请求构建 1 份 `ledger.ledger_inputs` 同时传给 `build_content_context` 与 `load_review_state`，并把 `active_path` 传给审核状态。
+  - `app/llm/continuation_visibility.py`：`forbidden` 为空时 `safe` / `refs` 直接返回，跳过扫描与逐条 `json.dumps`。
+- **实测**（官方 `scripts/perf_longform_bench.py`，1000 章 × 40 段 + 1000 候选叶子，fake provider）：续写预览 **452.0 ms / 23 SELECT → 362.7 ms / 18 SELECT**（约 1.25×；累计 774 → 363 ms，2.13×）；响应字节 224,899 不变；其余端点与 v3.1.3 持平。A/B 同夹具 9 次（`fixture_big1000.db`，HEAD 工作树 vs 当前）：改前中位 430.6 ms / 最小 373.3 ms / 23 SQL，改后中位 351.2–366.8 ms / 最小 303.0 ms / 18 SQL（本机 ±10% 噪声）。
+- **剖析变化**（改前 cProfile 0.70 s）：选材器 0.339（约 49%，其中 `_clusters` 0.178）保持未动；`load_review_state` 0.034 → 0.009；`collect_valid` 2 次 0.055 → 0.020（`LedgerInputs` 只构造 1 次 0.015）；摘要 ORM 加载约 0.08 与逐行标签重建 0.027 不再进入前 90；`content_hash` 0.014 → 0.008；`deepcopy` 快照 0.022 → 几乎为 0。选材器仍是主要剩余成本（约 65–70%，本轮未改其算法）。
+- **新增测试**（`backend/tests/test_continuation_default.py`）：`test_shared_ledger_inputs_and_path_match_independent_state`（共享 `LedgerInputs`/路径与独立重算的 `ReviewState`、`build_content_context` 正文/系统提示/块清单/清单逐项一致）；`test_keep_restore_snapshot_survives_block_and_ref_mutation`（改写/删减块与引用字典后 `restore()` 精确还原，二次还原不被污染）。
+- **验证**：后端 `uv run pytest -q` → **2061 passed / 1 skipped / 2 deselected**（2027-01-02 全量含 v3.1.4 改动与 2 项新增测试，208.72 s）；前端无改动（此前 `pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning；浏览器 E2E 41/41）；`uv lock` + `pnpm gen:api` 两次 hash 一致（`07545087C75082507FB797687A5814CC4AC2CA9FC5227EC2F7C8EF02F0B05207`），四处版本 3.1.4，schema 仍 v11。
+- **状态**：已按规则升至 v3.1.4，本地提交（tag `v3.1.4`）；未推送、未部署。`.resume_text.txt` 为既有未跟踪文件，未动。
+- **残留 / 局限**：续写预览剩余耗时主要在按需选材器（千章约 0.25–0.3 s，`_clusters` 文本匹配为主；本轮未重写其算法）；建卡候选 0.52–0.59 s、`get_tree` 1.3 MB 正文响应、前端整条路径 DOM 仍是既有局限（见下文及性能文档）；真实模型耗时未测。
+
 ## 2027-01-02 长篇性能重构与流式故障修复（v3.1.3，本地提交 + tag，未推送未部署）
 
 - **范围**：消除长篇（千章级 + 多候选分支）下的算法性与 N+1 瓶颈；不改接口、不改 schema（仍 v11）、不改默认行为。改动 9 个后端文件：

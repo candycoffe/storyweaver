@@ -12,7 +12,9 @@ from app.llm.context_pack import build_content_context, fit_context_user
 from app.llm.continuation_selection import SourceIntegrityError
 from app.llm.providers import MiniMaxProvider
 from app.models import Node
+from app.path_service import compute_path_to_node
 from app.services import ledger
+from app.services.review_state import load_review_state
 from test_continuation_scope_http import seed
 
 
@@ -40,6 +42,76 @@ def test_default_is_independent_of_provider(db_session, monkeypatch, provider):
 def test_polish_keeps_its_own_context(db_session, monkeypatch):
     monkeypatch.setattr(get_settings(), "continuation_strategy", "candidate")
     assert assemble(db_session, mode="polish").strategy == "legacy"
+
+
+def test_shared_ledger_inputs_and_path_match_independent_state(db_session, monkeypatch):
+    monkeypatch.setattr(get_settings(), "continuation_strategy", "candidate")
+    project, first, second, target = seed(db_session)
+    baseline_state = load_review_state(db_session, project, target)
+    baseline_ctx = build_content_context(
+        session=db_session, project=project, node=target,
+        active_path=[first, second, target], mode="generate",
+        instruction="写市场里的木碗。", excluded_block_ids=[first.id],
+    )
+    inputs = ledger.ledger_inputs(db_session, project.id)
+    path = compute_path_to_node(db_session, project, target)
+    shared_state = load_review_state(
+        db_session, project, target, path=path, inputs=inputs,
+    )
+    shared_ctx = build_content_context(
+        session=db_session, project=project, node=target,
+        active_path=[first, second, target], mode="generate",
+        instruction="写市场里的木碗。", excluded_block_ids=[first.id],
+        ledger_inputs=inputs,
+    )
+
+    def state_key(state):
+        return (
+            tuple(n.id for n in state.path),
+            tuple((f.id, f.subject_name, f.predicate, f.value, f.confidence, f.source_identity)
+                  for f in state.facts),
+            tuple(r.id for r in state.relations),
+            tuple(e.id for e in state.events),
+            state.overlay_hash,
+        )
+
+    assert state_key(shared_state) == state_key(baseline_state)
+    assert shared_ctx.user == baseline_ctx.user
+    assert shared_ctx.system == baseline_ctx.system
+    assert [block.as_dict() for block in shared_ctx.blocks] == [
+        block.as_dict() for block in baseline_ctx.blocks
+    ]
+    assert shared_ctx.manifest() == baseline_ctx.manifest()
+
+
+def test_keep_restore_snapshot_survives_block_and_ref_mutation(db_session, monkeypatch):
+    monkeypatch.setattr(get_settings(), "continuation_strategy", "candidate")
+    ctx = assemble(db_session)
+    prompt = fit_context_user(ctx)
+    prompt.keep()
+
+    def snapshot():
+        return [
+            {**vars(block), "source_refs": [dict(ref) for ref in block.source_refs]}
+            for block in ctx.blocks
+        ]
+
+    saved = snapshot()
+    target = next(block for block in ctx.blocks if block.source_refs)
+    target.text = "被改写的块"
+    target.dropped = True
+    target.source_refs[0]["node_id"] = "mutated-node"
+    target.source_refs.append({"type": "mutated"})
+    ctx.blocks = ctx.blocks[:-1]
+    prompt.restore()
+    assert snapshot() == saved
+    # 快照不能被第一次 restore 消耗或与当前块共享子结构。
+    first = ctx.blocks[0]
+    first.text = "再次改写"
+    if first.source_refs:
+        first.source_refs[0]["node_id"] = "again"
+    prompt.restore()
+    assert snapshot() == saved
 
 
 def fail_selector(**kwargs):

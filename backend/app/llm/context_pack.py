@@ -205,12 +205,14 @@ def _fact_line(fact: NarrativeFact, path: list[Node], ambiguous_names: set[str],
 
 
 def render_fact_block(facts: list[NarrativeFact], path: list[Node], *, include_evidence: bool = True,
-                      visibility: Visibility | None = None, ambiguous_names: set[str] | None = None) -> str:
+                      visibility: Visibility | None = None, ambiguous_names: set[str] | None = None,
+                      labels: dict[str, str] | None = None) -> str:
     if not facts:
         return ""
     lines = ["【叙事台账·事实｜当前节点有效】"]
     ambiguous_names = ambiguous_fact_names(facts) if ambiguous_names is None else ambiguous_names
-    labels = _node_labels(path)
+    if labels is None:
+        labels = _node_labels(path)
     for fact in facts:
         lines.append(_fact_line(fact, path, ambiguous_names, labels))
         # 证据原文：事实的 value 是压缩摘要，模型照抄摘要就会失真
@@ -293,13 +295,17 @@ def render_event_block(
     *,
     node: Node | None = None,
     visibility: Visibility | None = None,
+    labels: dict[str, str] | None = None,
+    indexes: dict[str, int] | None = None,
 ) -> str:
     """伏笔软提醒：到计划回收节点时提示「本章可考虑回收」，不硬性要求。"""
     if not events:
         return ""
     lines = ["【未回收伏笔与转折｜写前软提醒】"]
-    indexes = {item.id: index for index, item in enumerate(path)}
-    labels = {node_id: f"节点{index + 1}" for node_id, index in indexes.items()}
+    if indexes is None:
+        indexes = {item.id: index for index, item in enumerate(path)}
+    if labels is None:
+        labels = {node_id: f"节点{index + 1}" for node_id, index in indexes.items()}
     current_index = (
         indexes.get(node.id, len(path) - 1)
         if node is not None
@@ -724,6 +730,7 @@ def _assemble_context(
     handoff_text: str | None = None,
     use_author_preferences: bool = False,
     reveal_author_request: str | None = None,
+    ledger_inputs: Any | None = None,
 ) -> ContentContext:
     """装配正文生成的 P0–P3 上下文；超过预算时按优先级降级。
 
@@ -761,7 +768,8 @@ def _assemble_context(
     active_path = [item for item in active_path if item.id in allowed_ids or item.id == node.id]
     resolved_settings = resolve_generation_settings(project, settings)
     valid_facts, valid_relations, open_events = ledger.collect_valid(
-        session, project.id, timeline, node.id, phase="before"
+        session, project.id, timeline, node.id, phase="before",
+        inputs=ledger_inputs, scope_resolved=True,
     )
     if overlay is not None:
         valid_facts = overlay.apply_facts(valid_facts)
@@ -1021,8 +1029,11 @@ def _assemble_context(
     required_by_node={}
     for f in required_fragments: required_by_node.setdefault(f.passage.node_id,[]).append(f)
     def optional_spans(p):
+        fixed_by = required_by_node.get(p.node_id)
+        if not fixed_by:
+            return [p]
         ranges=[(p.start,p.end)]
-        for fixed in required_by_node.get(p.node_id,()):
+        for fixed in fixed_by:
             remainder=[]
             for a,b in ranges:
                 if fixed.end<=a or fixed.start>=b:
@@ -1062,26 +1073,38 @@ def _assemble_context(
         visible=[n for n in prior if n.id in allowed_ids]
         path_order={n.id:i for i,n in enumerate(timeline)}
         source_allowed=policy is None or policy.source_allowed("node_revision")
+        node_hashes={}
         for idx,n in enumerate(visible):
             if not source_allowed or (n.id in recent and not allowed["adjacent_chapters"]) or (n.id not in recent and not allowed["related_memory"]):continue
             text=n.content or ""
             if visibility.restricted(text) or visibility.restricted(n.title):
                 filtered_sources.append({"node_id":n.id,"source_kind":"node","reason":"restricted_visibility"})
                 continue
-            passage=Passage(n.id,n.title,text,path_order[n.id],content_hash=content_hash(text),revision=str(n.content_generation),source_length=len(text),
+            text_hash=content_hash(text)
+            node_hashes[n.id]=text_hash
+            passage=Passage(n.id,n.title,text,path_order[n.id],content_hash=text_hash,revision=str(n.content_generation),source_length=len(text),
                 continuity=bool(prior and n.id==prior[-1].id), pinned=("adjacent_chapters" in pinned and n.id in recent),
                 navigation=(visibility.safe(n.summary or "") if not checks_enabled else
                             visibility.safe(n.summary or "").replace("〔本章不得揭示的信息已略去〕","")
                             if allowed["chapter_summaries"] and allowed["path_facts"] else ""))
             passages.extend(optional_spans(passage))
         if allowed["chapter_summaries"] and visible:
-            summaries=session.scalars(select(NodeSummary).where(NodeSummary.project_id==project.id,NodeSummary.node_id.in_([n.id for n in visible]),NodeSummary.status=="active").order_by(NodeSummary.created_at.desc(),NodeSummary.id.desc())).all()
+            # 只读列避免为每章摘要实例化 ORM 对象；正文哈希按章复用上一循环结果。
+            summaries=session.execute(
+                select(NodeSummary.node_id,NodeSummary.id,NodeSummary.summary,NodeSummary.source_hash,NodeSummary.content_generation)
+                .where(NodeSummary.project_id==project.id,NodeSummary.node_id.in_([n.id for n in visible]),NodeSummary.status=="active")
+                .order_by(NodeSummary.created_at.desc(),NodeSummary.id.desc())
+            ).all()
             by_id={}
             for sm in summaries:by_id.setdefault(sm.node_id,sm)
             for idx,n in enumerate(visible):
                 sm=by_id.get(n.id)
                 if not sm:continue
-                if sm.source_hash!=content_hash(n.content) or sm.content_generation!=n.content_generation:
+                text_hash=node_hashes.get(n.id)
+                if text_hash is None:
+                    text_hash=content_hash(n.content or "")
+                    node_hashes[n.id]=text_hash
+                if sm.source_hash!=text_hash or sm.content_generation!=n.content_generation:
                     filtered_sources.append({"node_id":n.id,"source_kind":"summary","reason":"stale_version"})
                     continue
                 if visibility.restricted(sm.summary) or visibility.restricted(n.title):
@@ -1103,6 +1126,9 @@ def _assemble_context(
         # identifies a particular actor. Retain key physical constraints for
         # named participants in that scene (when ambiguous, retain multiple).
         tail_hints=prior[-1].content[-1800:] if prior and prior[-1].id in allowed_ids and allowed["adjacent_chapters"] and not visibility.restricted(prior[-1].content) else ""
+        # 逐条台账行与顶层块共用同一份节点标签/序号，避免每行重扫整条时间线。
+        timeline_labels=_node_labels(timeline)
+        timeline_indexes={item.id:index for index,item in enumerate(timeline)}
         for row in valid_facts:
             subject = constraint_subject(row)
             fact_owner=getattr(row,"subject_id",None)
@@ -1127,7 +1153,7 @@ def _assemble_context(
                 embedded=False  # keep each effective labelled author state; do not imply ambiguous prose identity
             if checks_enabled and row.evidence and any(row.evidence[:120] in f.text for f in required_by_node.get(origin,())):
                 embedded=False  # the mandatory original already carries the exact evidence
-            add("ledger_facts",render_fact_block([row],timeline,include_evidence=embedded,visibility=visibility,ambiguous_names=ambiguous_names),
+            add("ledger_facts",render_fact_block([row],timeline,include_evidence=embedded,visibility=visibility,ambiguous_names=ambiguous_names,labels=timeline_labels),
                 [{"type":"narrative_fact","id":row.id,"node_id":row.valid_from_node}],
                 3 if active_subject or row.id in pinned else 0,forced=bool(subject and active_subject),subject=subject,
                 evidence_origin=origin or "" if checks_enabled and embedded else "",
@@ -1137,7 +1163,7 @@ def _assemble_context(
                 [{"type":"character_relation","id":row.id,"node_id":row.valid_from_node}],3 if visibility.can_reveal(row) or named(row.a_name,wordhints) or named(row.b_name,wordhints) else 0,
                 forced=visibility.can_reveal(row))
         for row in open_events:
-            add("open_events",render_event_block([row],timeline,node=node,visibility=visibility),[{"type":"narrative_event","id":row.id,"node_id":row.planted_node}],
+            add("open_events",render_event_block([row],timeline,node=node,visibility=visibility,labels=timeline_labels,indexes=timeline_indexes),[{"type":"narrative_event","id":row.id,"node_id":row.planted_node}],
                 3 if row.planned_reveal_node==node.id else int(any((named(w,wordhints) if checks_enabled and w in alias_map.owners else w in wordhints)
                                                              for w in _string_list(row.keywords_json) if len(w)>=2)))
         add("author_preferences",preference_text,[{"type":"author_preference","id":x.id} for x in prefs],2)
@@ -1874,18 +1900,27 @@ def fit_context_user(
             return prepare_once(note, window, output, model)
 
     result = PreparedPrompt(prepare(), prepare)
+    def copy_blocks(blocks):
+        # 块的可变字段只有标的属性与 source_refs 列表本身（元素字典只读），
+        # 浅复制即可冻结上一次成功发送的清单，无需为整棵引用树 deepcopy。
+        from copy import copy
+        copies = []
+        for block in blocks:
+            clone = copy(block)
+            # 引用条目是一层扁平字典（值均为不可变标量/元组），逐条复制字典即可隔离。
+            clone.source_refs = [dict(ref) for ref in block.source_refs]
+            copies.append(clone)
+        return copies
     def keep():
-        from copy import deepcopy
         context.last_delivered = {
-            **vars(context), "last_delivered": None, "blocks": deepcopy(context.blocks),
+            **vars(context), "last_delivered": None, "blocks": copy_blocks(context.blocks),
             "attempt_budgets": list(context.attempt_budgets),
             "selection_diagnostics": dict(context.selection_diagnostics),
         }
     def restore():
         if context.last_delivered:
-            from copy import deepcopy
             saved = context.last_delivered
-            vars(context).update(saved, last_delivered=saved, blocks=deepcopy(saved["blocks"]),
+            vars(context).update(saved, last_delivered=saved, blocks=copy_blocks(saved["blocks"]),
                                  attempt_budgets=list(saved["attempt_budgets"]))
     def validate_for_send():
         # Window trials are pure; only an imminent provider request checks the

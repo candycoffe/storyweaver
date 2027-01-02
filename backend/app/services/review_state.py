@@ -53,10 +53,16 @@ class ReviewState:
 
 def load_review_state(
     session: Session, project: Project, node: Node, overlay: LedgerOverlay | None = None,
+    *, path: list[Node] | None = None, inputs: ledger.LedgerInputs | None = None,
 ) -> ReviewState:
-    path = compute_path_to_node(session, project, node)
+    if path is None or not path or path[-1].id != node.id:
+        path = compute_path_to_node(session, project, node)
+    else:
+        path = list(path)
+    # 路径已由 compute_path_to_node / 管线核对过；共享台账快照避免同一请求重读。
     facts, relations, events = ledger.collect_valid(
         session, project.id, path, node.id, phase="before", include_recovered=True,
+        inputs=inputs, scope_resolved=True,
     )
     if overlay is not None:
         facts = overlay.apply_facts(facts)

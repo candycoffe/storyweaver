@@ -254,10 +254,10 @@ class Visibility:
         return relation.id in self.revealed_ids and not self.restricted(relation.true_relation)
 
     def restricted(self, text):
-        return isinstance(text, str) and any(term in text for term in self.forbidden)
+        return bool(self.forbidden) and isinstance(text, str) and any(term in text for term in self.forbidden)
 
     def safe(self, text):
-        if not self.restricted(text):
+        if not self.forbidden or not self.restricted(text):
             return text
         # Replace only marked material, not the surrounding sentence. This
         # preserves e.g. a first-person prohibition adjacent to the secret.
@@ -277,4 +277,6 @@ class Visibility:
         return value
 
     def refs(self, refs):
+        if not self.forbidden:
+            return list(refs)
         return [ref for ref in refs if not self.restricted(json.dumps(ref, ensure_ascii=False))]
