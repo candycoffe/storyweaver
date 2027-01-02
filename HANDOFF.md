@@ -10,7 +10,7 @@
 - **新增测试**（`backend/tests/test_projects_api.py`）：`test_collect_progress_sees_unflushed_node_changes`——未提交切换 `selected_child_id`、改末章标题与正文后，`_collect_progress` 的 `last_node_id / last_node_title / word_count` 必须反映新值。
 - **验证**：后端全量 `uv run pytest -q` → **2082 passed / 1 skipped / 2 deselected**（216.42 s，含新增 1 项）；`test_projects_api.py` + `test_project_status_tags.py` 36 项通过；`project-library` E2E 42/42 定向通过（上次全量 v3.1.11 后 41/41、803 断言）；前端无改动（`pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning）；`uv lock` + `pnpm gen:api` 两次 hash 一致（`77D60426D5E44AFDD69B00E3D262D02AD78C875AAC9A1A3C59AF9B884ED0AFAB`），四处版本 3.1.13，schema 仍 v11。
 - **状态**：已按规则升至 v3.1.13，本地提交（tag `v3.1.13`）；未推送、未部署。`.resume_text.txt` 为既有未跟踪文件，未动。
-- **残留 / 局限**：此前记录的所有同类「列查询绕过 identity map」点（context 摘要、storyline 路径/摘要、outline item_nodes、setting_derive、projects 进度）均已回退 ORM 或无需（`session.new` 本身不被 SELECT 返回）；其余同 v3.1.12（选材器约 250 ms、长文润色 >6000 字仅 status、真实模型耗时未测）。
+- **残留 / 局限**：本轮已覆盖 `context_pack` 摘要、`outline.item_nodes`、`setting_derive`（structure / node_rows / node_titles）、`projects._collect_progress` 与 `storyline` 路径/摘要；`storyline.py` 的叶子结构查询（`select(Node.id, Node.parent_id)`）与 `continuation_flow.py` 的输入指纹列查询仍为只读列查询，正常独立 Session API 请求不受未提交脏数据影响，未改；`session.new` 本身不被 SELECT 返回；其余同 v3.1.12（选材器约 250 ms、长文润色 >6000 字仅 status、真实模型耗时未测）。
 
 ## 2027-01-02 建卡推导未提交节点可见性修复（v3.1.12，本地提交 + tag，未推送未部署）
 
