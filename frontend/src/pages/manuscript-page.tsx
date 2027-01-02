@@ -1,5 +1,5 @@
 import { useStorageScope } from '@/api/auth'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   FileText,
   List,
@@ -27,6 +27,7 @@ import { useProject } from '@/api/projects'
 import { useStoryTree, useUpdateNode } from '@/api/tree'
 import type {
   LedgerPatch,
+  LedgerSyncJob,
   StoryNode,
   UnappliedPatchEvent,
 } from '@/api/types'
@@ -70,6 +71,225 @@ type PendingIntent =
   | { kind: 'ai'; nodeId: string }
   | { kind: 'scroll'; nodeId: string }
   | { kind: 'stopEditing' }
+
+/** 已带中文章号或数字序号的标题不再重复编号。 */
+function titleHasOrdinal(title: string): boolean {
+  return /^\s*(?:\d+(?:\s|[.、:：\-—])|第[零〇一二三四五六七八九十百千万两\d]+[章节回卷幕篇])/.test(title)
+}
+
+interface ChapterSelectProps {
+  pathNodes: StoryNode[]
+  activeChapterId: string | null
+  requestIntent: (intent: PendingIntent) => void
+}
+
+const ChapterSelect = memo(function ChapterSelect({
+  pathNodes,
+  activeChapterId,
+  requestIntent,
+}: ChapterSelectProps) {
+  return (
+    <label className="sticky top-14 z-10 flex min-w-0 items-center gap-2 rounded-lg border bg-card px-3 text-sm shadow-xs md:top-24 lg:hidden">
+      <List aria-hidden="true" className="size-4 shrink-0 text-primary" />
+      <span className="shrink-0 text-muted-foreground">目录 · {pathNodes.length} 章</span>
+      <select
+        aria-label="跳转章节"
+        className="h-10 min-w-0 flex-1 truncate bg-transparent text-right font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        value={activeChapterId ?? pathNodes[0]?.id}
+        onChange={(event) => requestIntent({ kind: 'scroll', nodeId: event.target.value })}
+      >
+        {pathNodes.map((node, index) => (
+          <option key={node.id} value={node.id}>
+            {titleHasOrdinal(node.title) ? '' : `${index + 1}. `}{node.title}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+})
+
+interface ChapterTocItemProps {
+  node: StoryNode
+  index: number
+  isActive: boolean
+  words: number
+  aiLabel: string
+  requestIntent: (intent: PendingIntent) => void
+}
+
+/** 目录单章：memo 隔离后，输入正文只会重渲染正在编辑的那一项字数。 */
+const ChapterTocItem = memo(function ChapterTocItem({
+  node,
+  index,
+  isActive,
+  words,
+  aiLabel,
+  requestIntent,
+}: ChapterTocItemProps) {
+  return (
+    <li>
+      <div
+        className={cn(
+          'group flex items-center gap-1 rounded-md pr-1 transition-colors',
+          isActive ? 'bg-accent text-primary' : 'hover:bg-accent/60',
+        )}
+      >
+        <button
+          type="button"
+          aria-current={isActive ? 'location' : undefined}
+          onClick={() => requestIntent({ kind: 'scroll', nodeId: node.id })}
+          className="flex min-w-0 flex-1 items-start gap-2 rounded-md px-2 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {!titleHasOrdinal(node.title) && (
+            <span className="shrink-0 pt-0.5 text-xs tabular-nums text-muted-foreground">
+              {String(index + 1).padStart(2, '0')}
+            </span>
+          )}
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-medium">{node.title}</span>
+            <span className="block text-xs text-muted-foreground">
+              {words} 字
+            </span>
+          </span>
+        </button>
+        <button
+          type="button"
+          aria-label={`${aiLabel}「${node.title}」`}
+          title={`${aiLabel}「${node.title}」`}
+          onClick={() => requestIntent({ kind: 'ai', nodeId: node.id })}
+          className="rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-background hover:text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 group-focus-within:opacity-100 max-lg:opacity-100"
+        >
+          <Sparkles className="size-3.5" aria-hidden="true" />
+        </button>
+      </div>
+    </li>
+  )
+})
+
+interface ChapterReadSectionProps {
+  node: StoryNode
+  index: number
+  words: number
+  focus: boolean
+  fontSize: number
+  chapterJob: LedgerSyncJob | undefined
+  showReview: boolean
+  impactCount: number
+  aiLabel: string
+  onReview: (nodeId: string) => void
+  requestIntent: (intent: PendingIntent) => void
+}
+
+/**
+ * 长篇阅读态的单个章节（非编辑态）。
+ *
+ * 用 memo 隔离：输入正文时只有正在编辑的那一章随草稿重渲染，其余章节的
+ * props 不变直接跳过，逐键成本不再随章节数增长；屏幕外章节还交给浏览器
+ * 的 content-visibility 跳过布局绘制。
+ */
+const ChapterReadSection = memo(function ChapterReadSection({
+  node,
+  index,
+  words,
+  focus,
+  fontSize,
+  chapterJob,
+  showReview,
+  impactCount,
+  aiLabel,
+  onReview,
+  requestIntent,
+}: ChapterReadSectionProps) {
+  return (
+    <section
+      id={`chapter-${node.id}`}
+      className={cn(
+        'relative scroll-mt-28 md:scroll-mt-40 lg:scroll-mt-28',
+        index > 0 && 'border-t border-thread pt-8 sm:pt-10',
+        focus && 'scroll-mt-28 md:scroll-mt-20 lg:scroll-mt-20',
+        // 屏幕外的章节交给浏览器跳过渲染，滚回时再恢复。
+        index > 0 && '[content-visibility:auto] [contain-intrinsic-block-size:auto_820px]',
+      )}
+    >
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6">
+        <div className="min-w-0">
+          <p className="text-xs tracking-wide text-muted-foreground">
+            {titleHasOrdinal(node.title) ? `${words} 字` : `第 ${index + 1} 章 · ${words} 字`}
+          </p>
+          <h3 className="mt-1 font-serif text-[1.375rem] leading-snug font-semibold break-words sm:text-2xl">
+            {node.title}
+          </h3>
+          {chapterJob && UNSYNCED_LABELS[chapterJob.status] ? (
+            <Badge
+              className="mt-2"
+              variant={chapterJob.status === 'failed' ? 'destructive' : 'outline'}
+              title={
+                chapterJob.last_error_message ?? ledgerSyncPartialHint(chapterJob) ??
+                `已尝试 ${chapterJob.attempts} 次`
+              }
+            >
+              {UNSYNCED_LABELS[chapterJob.status]}{chapterJob.status === 'partial' && chapterJob.skipped > 0 ? ` · 跳过 ${chapterJob.skipped} 条` : ''}
+            </Badge>
+          ) : null}
+        </div>
+        <div className="flex flex-wrap gap-1 text-muted-foreground max-sm:-ml-2 max-sm:[&_button]:h-9 max-sm:[&_button]:px-2 max-[22rem]:[&_svg]:hidden">
+          {showReview ? (
+            <Button type="button" size="sm" variant="ghost" onClick={() => onReview(node.id)}>
+              <BookOpenCheck aria-hidden="true" />
+              检查后文{impactCount > 0 ? ` · ${impactCount} 章` : ''}
+            </Button>
+          ) : null}
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => requestIntent({ kind: 'edit', nodeId: node.id })}
+          >
+            <Pencil aria-hidden="true" />
+            编辑
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={() => requestIntent({ kind: 'ai', nodeId: node.id })}
+          >
+            <Sparkles aria-hidden="true" />
+            {aiLabel}
+          </Button>
+        </div>
+      </header>
+      {(node.content ?? '').trim() ? (
+        <div className="read-prose whitespace-pre-wrap break-words" style={{ fontSize }}>
+          {node.content}
+        </div>
+      ) : (
+        <div className="rounded-lg border border-dashed border-border px-4 py-8 text-center">
+          <p className="text-sm text-muted-foreground">本章还没有正文。</p>
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              onClick={() => requestIntent({ kind: 'edit', nodeId: node.id })}
+            >
+              <Pencil aria-hidden="true" />
+              写正文
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => requestIntent({ kind: 'ai', nodeId: node.id })}
+            >
+              <Sparkles aria-hidden="true" />
+              {aiLabel}
+            </Button>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+})
 
 /** 正文页：左目录 + 右全篇正文；默认阅读态，单章编辑，手动保存（设计说明 2.x）。 */
 export function ManuscriptPage() {
@@ -389,6 +609,17 @@ export function ManuscriptPage() {
     setPendingIntent(intent)
   }
 
+  // 阅读态章节是 memo 组件：回调必须跨渲染保持同一引用，否则输入正文时
+  // 每次 setDraft 都会让整本书的章节重新渲染。ref 在每次提交后指向最新闭包。
+  const requestIntentRef = useRef(requestIntent)
+  useEffect(() => {
+    requestIntentRef.current = requestIntent
+  })
+  const stableRequestIntent = useCallback(
+    (intent: PendingIntent) => requestIntentRef.current(intent),
+    [],
+  )
+
   async function saveEditing(
     options: {
       patchAction?: 'register' | 'discard'
@@ -591,11 +822,6 @@ export function ManuscriptPage() {
     return editingId === node.id ? draftWords : (chapterWords.get(node.id) ?? 0)
   }
 
-  /** 已带中文章号或数字序号的标题不再重复编号。 */
-  function titleHasOrdinal(title: string): boolean {
-    return /^\s*(?:\d+(?:\s|[.、:：\-—])|第[零〇一二三四五六七八九十百千万两\d]+[章节回卷幕篇])/.test(title)
-  }
-
   if (treeQuery.isPending) {
     return (
       <div className="flex h-64 items-center justify-center text-sm text-muted-foreground">
@@ -791,24 +1017,13 @@ export function ManuscriptPage() {
             // grid 的 fr 单位反而要在模板串里拼变量，改起来更容易错。
           )}
         >
-          {!focus && (
-            <label className="sticky top-14 z-10 flex min-w-0 items-center gap-2 rounded-lg border bg-card px-3 text-sm shadow-xs md:top-24 lg:hidden">
-              <List aria-hidden="true" className="size-4 shrink-0 text-primary" />
-              <span className="shrink-0 text-muted-foreground">目录 · {pathNodes.length} 章</span>
-              <select
-                aria-label="跳转章节"
-                className="h-10 min-w-0 flex-1 truncate bg-transparent text-right font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                value={activeChapterId ?? pathNodes[0]?.id}
-                onChange={(event) => requestIntent({ kind: 'scroll', nodeId: event.target.value })}
-              >
-                {pathNodes.map((node, index) => (
-                  <option key={node.id} value={node.id}>
-                    {titleHasOrdinal(node.title) ? '' : `${index + 1}. `}{node.title}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+          {!focus ? (
+            <ChapterSelect
+              pathNodes={pathNodes}
+              activeChapterId={activeChapterId}
+              requestIntent={stableRequestIntent}
+            />
+          ) : null}
           <aside
             aria-label="章节目录"
             className={cn(
@@ -823,47 +1038,17 @@ export function ManuscriptPage() {
               <span className="ml-auto text-xs tabular-nums text-muted-foreground">{pathNodes.length} 章</span>
             </div>
             <ol ref={contentsRef} className="space-y-1 overflow-y-auto p-2">
-              {pathNodes.map((node, index) => {
-                const isActive = activeChapterId === node.id
-                return (
-                  <li key={node.id}>
-                    <div
-                      className={cn(
-                        'group flex items-center gap-1 rounded-md pr-1 transition-colors',
-                        isActive ? 'bg-accent text-primary' : 'hover:bg-accent/60',
-                      )}
-                    >
-                      <button
-                        type="button"
-                        aria-current={isActive ? 'location' : undefined}
-                        onClick={() => requestIntent({ kind: 'scroll', nodeId: node.id })}
-                        className="flex min-w-0 flex-1 items-start gap-2 rounded-md px-2 py-2 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      >
-                        {!titleHasOrdinal(node.title) && (
-                          <span className="shrink-0 pt-0.5 text-xs tabular-nums text-muted-foreground">
-                            {String(index + 1).padStart(2, '0')}
-                          </span>
-                        )}
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-medium">{node.title}</span>
-                          <span className="block text-xs text-muted-foreground">
-                            {displayWords(node)} 字
-                          </span>
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        aria-label={`${aiActionLabel(node)}「${node.title}」`}
-                        title={`${aiActionLabel(node)}「${node.title}」`}
-                        onClick={() => requestIntent({ kind: 'ai', nodeId: node.id })}
-                        className="rounded-md p-1.5 text-muted-foreground opacity-0 transition-opacity hover:bg-background hover:text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover:opacity-100 group-focus-within:opacity-100 max-lg:opacity-100"
-                      >
-                        <Sparkles className="size-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </li>
-                )
-              })}
+              {pathNodes.map((node, index) => (
+                <ChapterTocItem
+                  key={node.id}
+                  node={node}
+                  index={index}
+                  isActive={activeChapterId === node.id}
+                  words={displayWords(node)}
+                  aiLabel={aiActionLabel(node)}
+                  requestIntent={stableRequestIntent}
+                />
+              ))}
             </ol>
           </aside>
 
@@ -880,6 +1065,24 @@ export function ManuscriptPage() {
                   const isEditing = editingId === node.id
                   const words = displayWords(node)
                   const chapterJob = findNodeJob(syncJobs, node.id)
+                  if (!isEditing) {
+                    return (
+                      <ChapterReadSection
+                        key={node.id}
+                        node={node}
+                        index={index}
+                        words={chapterWords.get(node.id) ?? 0}
+                        focus={focus}
+                        fontSize={focusPrefs.fontSize}
+                        chapterJob={chapterJob}
+                        showReview={index < pathNodes.length - 1 && !editingId}
+                        impactCount={impact?.id === node.id ? impact.count : 0}
+                        aiLabel={aiActionLabel(node)}
+                        onReview={setReviewId}
+                        requestIntent={stableRequestIntent}
+                      />
+                    )
+                  }
                   return (
                     <section
                       key={node.id}
@@ -888,11 +1091,6 @@ export function ManuscriptPage() {
                         'relative scroll-mt-28 md:scroll-mt-40 lg:scroll-mt-28',
                         index > 0 && 'border-t border-thread pt-8 sm:pt-10',
                         focus && 'scroll-mt-28 md:scroll-mt-20 lg:scroll-mt-20',
-                        // 长篇阅读：屏幕外的章节交给浏览器跳过渲染，滚回时再恢复；
-                        // 正在编辑的章节保持正常渲染，避免输入 / 选区受布局跳过影响。
-                        !isEditing &&
-                          index > 0 &&
-                          '[content-visibility:auto] [contain-intrinsic-block-size:auto_820px]',
                       )}
                     >
                       <header className="mb-4 flex flex-wrap items-center justify-between gap-2 sm:mb-6">
@@ -922,34 +1120,6 @@ export function ManuscriptPage() {
                             </Badge>
                           ) : null}
                         </div>
-                        {!isEditing ? (
-                          <div className="flex flex-wrap gap-1 text-muted-foreground max-sm:-ml-2 max-sm:[&_button]:h-9 max-sm:[&_button]:px-2 max-[22rem]:[&_svg]:hidden">
-                            {index < pathNodes.length - 1 && !editingId ? (
-                              <Button type="button" size="sm" variant="ghost" onClick={() => setReviewId(node.id)}>
-                                <BookOpenCheck aria-hidden="true" />
-                                检查后文{impact?.id === node.id && impact.count > 0 ? ` · ${impact.count} 章` : ''}
-                              </Button>
-                            ) : null}
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => requestIntent({ kind: 'edit', nodeId: node.id })}
-                            >
-                              <Pencil aria-hidden="true" />
-                              编辑
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              onClick={() => requestIntent({ kind: 'ai', nodeId: node.id })}
-                            >
-                              <Sparkles aria-hidden="true" />
-                              {aiActionLabel(node)}
-                            </Button>
-                          </div>
-                        ) : null}
                       </header>
 
                       {isEditing ? (
@@ -1082,34 +1252,7 @@ export function ManuscriptPage() {
                             </div>
                           </div>
                         </div>
-                      ) : (node.content ?? '').trim() ? (
-                        <div className="read-prose whitespace-pre-wrap break-words" style={{ fontSize: focusPrefs.fontSize }}>
-                          {node.content}
-                        </div>
-                      ) : (
-                        <div className="rounded-lg border border-dashed border-border px-4 py-8 text-center">
-                          <p className="text-sm text-muted-foreground">本章还没有正文。</p>
-                          <div className="mt-3 flex flex-wrap justify-center gap-2">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="secondary"
-                              onClick={() => requestIntent({ kind: 'edit', nodeId: node.id })}
-                            >
-                              <Pencil aria-hidden="true" />
-                              写正文
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              onClick={() => requestIntent({ kind: 'ai', nodeId: node.id })}
-                            >
-                              <Sparkles aria-hidden="true" />
-                              {aiActionLabel(node)}
-                            </Button>
-                          </div>
-                        </div>
-                      )}
+                      ) : null}
                     </section>
                   )
                 })}

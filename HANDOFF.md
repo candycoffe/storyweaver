@@ -3,7 +3,7 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
-## 2027-01-02 长篇性能重构（v3.1.1，本地提交 + tag，未推送未部署）
+## 2027-01-02 长篇性能重构（v3.1.2，本地提交 + tag，未推送未部署）
 
 - **范围**：消除长篇（千章级 + 多候选分支）下的算法性与 N+1 瓶颈；不改接口、不改 schema（仍 v11）、不改默认行为。改动 9 个后端文件：
   - `app/path_service.py`：`compute_active_path` 不再沿路径逐节点 `session.get`（2000 章 2000 次 → 结构列 + 路径正文 2 次查询）；`_ancestor_chain` 不再把整项目节点实体读入内存；新增 `leaf_path_refs`。
@@ -12,14 +12,15 @@
   - `app/export.py`：节拍卡批量查询；门禁 `check_shots` 只跑一次。
   - `app/services/outline.py` 的 `item_nodes` 只取所需列；`app/routers/projects.py` 的 `_collect_progress` 只读结构列 + 路径正文列；`app/routers/search.py` 去掉 `scope=history` 的多余路径计算；`app/llm/continuation_selection.py` 词表映射 / 极大词 / `_merge` 微优化。
 - **第二批（同日续）**：`path_service._load_links` 会话级结构缓存（flush / commit / rollback 失效，覆盖 `session.dirty`）；`ledger.LeafScopeIndex` 祖先索引视图（替代逐叶 `PathRef` 链）；`continuation_selection` 的 `_clusters` / `choose` / `duplicate_summary` 微优化；`context_pack._node_labels` 一次性节点标签映射；`estimate_tokens` 内联 CJK 范围判断；前端 `manuscript-page.tsx` 屏外非编辑章节加 `content-visibility: auto`。
-- **实测**（1000 章 × 40 段 + 1000 候选叶子，fake provider，TestClient，本机；两批改动后）：
+- **第三批（同日续）**：前端正文页长文输入性能——阅读态章节 `ChapterReadSection`、目录项 `ChapterTocItem`、移动端章节选择 `ChapterSelect` 改为 `React.memo`，`requestIntent` 用 ref + `useCallback` 稳定引用；逐键重渲染 400 章 31.1 → 6.0 ms、150 章 13.2 → 3.6 ms、12 章 3.4 → 3.0 ms（真实 Edge 实测）。
+- **实测**（1000 章 × 40 段 + 1000 候选叶子，fake provider，TestClient，本机；前两批改动后）：
   - 故事线 76,314 ms / 7,005 SQL → **103 ms / 13 SQL（约 740×）**；建卡候选 77,478 ms / 7,004 SQL → **522–586 ms / 11 SQL（约 130–148×）**；搜索当前路径 302 → 100 ms（SQL 1,002 → 5）；搜索全分支+历史 258 → 73 ms（SQL 1,004 → 4）；导出检查 361 → 81 ms（SQL 2,003 → 8）；导出预览 376 → 88 ms（SQL 2,003 → 8）；台账 291 → 78 ms（SQL 1,008 → 10）；大纲 197 → 63 ms（SQL 1,003 → 6）；续写预览 774 → 452 ms（约 1.7×）。
   - 400 章 + 399 叶子 storyline 24.5 s → 0.12 s（cProfile，约 200×）。
   - 记录与复现：`docs/性能重构记录-2027-01-02.md`；基准脚本 `backend/scripts/perf_longform_bench.py`。
 - **新增测试**：`backend/tests/test_ledger_leaf_equivalence.py`（3 个差分夹具对比「逐叶子完整重放」+ 1 个 SQL 次数上界 + 1 个 24 种子随机差分）；`backend/tests/test_longform_query_bounds.py`（11 个读 / 续写预览端点的 SELECT 次数上界）；`backend/tests/test_path_service_cache.py`（2 项：路径结构会话缓存的 dirty 叠加与失效、项目隔离）。
-- **验证**：后端 `uv run pytest -q` → **2052 passed / 1 skipped / 2 deselected**（2027-01-02 全量含两批改动与 8 项新增测试，210.29 s）；前端 `pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning；浏览器 E2E 全量 **41/41 spec 通过（803 条 PASS 断言，0 失败）**（后端两批改动 + 前端阅读视图 CSS 重建后，真实 Edge）。
-- **状态**：已按规则升至 v3.1.1（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致；`pnpm gen:api` 无 schema 语义变更，schema 仍 v11），本地 commit 并打同名 tag `v3.1.1`；未推送、未部署。`.resume_text.txt` 为工作区既有未跟踪文件，未动。
-- **残留 / 局限**：续写选材器在 800 passages 下仍约 110 ms（主要是文本扫描与聚类，未重写算法）；建卡候选在 1000 候选叶子下 756 ms（身份过滤后仍需逐叶重放部分身份）；`get_tree` 全量正文响应约 1.3 MB / 1000 章 + 候选；前端正文页一次渲染整条路径（未做虚拟列表）；真实模型耗时未测。
+- **验证**：后端 `uv run pytest -q` → **2052 passed / 1 skipped / 2 deselected**（2027-01-02 全量含前两批改动与 8 项新增测试，210.29 s）；前端 `pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning；浏览器 E2E 全量 **41/41 spec 通过**（v3.1.2 前端 memo 改动后复跑，真实 Edge；此前 v3.1.1 全量 803 条 PASS 断言、0 失败）。
+- **状态**：已按规则升至 v3.1.2（`backend/pyproject.toml` / `backend/uv.lock` / `frontend/package.json` / `frontend/openapi.json` 四处一致；`pnpm gen:api` 无 schema 语义变更，schema 仍 v11），本地提交：`1e08166`（tag `v3.1.1`）→ `2934462` → `6f651f9` → `f5cb020` → `fe372c2` → 本次（tag `v3.1.2`）；未推送、未部署。`.resume_text.txt` 为工作区既有未跟踪文件，未动。
+- **残留 / 局限**：续写选材器在 1000 章（2000 passages）下约 0.4 s（`_clusters` 文本扫描为主，未重写算法）；建卡候选在 1000 候选叶子下 0.52–0.59 s（身份过滤后仍需逐叶重放部分身份）；`get_tree` 全量正文响应约 1.3 MB / 1000 章 + 候选；前端正文页仍一次渲染整条路径 DOM（已 memo 隔离，400 章逐键约 6 ms，未做虚拟列表）；真实模型耗时未测。
 
 ## 2026-12-31 v3.1.0 受控试用（服务器开关已开）
 
