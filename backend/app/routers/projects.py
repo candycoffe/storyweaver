@@ -265,20 +265,36 @@ def _collect_progress(
     if not project_ids:
         return {}
     # 只取结构列走链：不再为每张作品卡把全部候选分支的正文实体都加载进来。
+    # 会话内存在未提交 Node 修改/删除时回退 ORM，保证 identity map 的新结构/正文可见。
+    pending_nodes = any(
+        isinstance(obj, Node)
+        for collection in (session.dirty, session.deleted)
+        for obj in collection
+    )
     links_by_project: dict[str, dict[str, tuple]] = {}
     roots: dict[str, tuple] = {}
-    for row in session.execute(
-        select(
-            Node.id,
-            Node.project_id,
-            Node.parent_id,
-            Node.selected_child_id,
-            Node.is_placeholder,
-        ).where(Node.project_id.in_(project_ids))
-    ):
-        links_by_project.setdefault(row.project_id, {})[row.id] = row
-        if row.parent_id is None and not bool(row.is_placeholder):
-            roots[row.project_id] = row
+    orm_nodes: list[Node] = []
+    if pending_nodes:
+        orm_nodes = list(
+            session.scalars(select(Node).where(Node.project_id.in_(project_ids)))
+        )
+        for node in orm_nodes:
+            links_by_project.setdefault(node.project_id, {})[node.id] = node
+            if node.parent_id is None and not bool(node.is_placeholder):
+                roots[node.project_id] = node
+    else:
+        for row in session.execute(
+            select(
+                Node.id,
+                Node.project_id,
+                Node.parent_id,
+                Node.selected_child_id,
+                Node.is_placeholder,
+            ).where(Node.project_id.in_(project_ids))
+        ):
+            links_by_project.setdefault(row.project_id, {})[row.id] = row
+            if row.parent_id is None and not bool(row.is_placeholder):
+                roots[row.project_id] = row
 
     path_by_project: dict[str, list[tuple]] = {}
     content_ids: list[str] = []
@@ -305,22 +321,26 @@ def _collect_progress(
         path_by_project[project_id] = chain
 
     contents: dict[str, str] = {}
-    for start in range(0, len(content_ids), 500):
-        chunk = content_ids[start : start + 500]
-        for row in session.execute(
-            select(Node.id, Node.content).where(Node.id.in_(chunk))
-        ):
-            contents[row.id] = row.content or ""
     titles: dict[str, str] = {}
-    last_ids = [
-        chain[-1].id for chain in path_by_project.values() if chain
-    ]
-    for start in range(0, len(last_ids), 500):
-        chunk = last_ids[start : start + 500]
-        for row in session.execute(
-            select(Node.id, Node.title).where(Node.id.in_(chunk))
-        ):
-            titles[row.id] = row.title
+    if pending_nodes:
+        contents = {node.id: node.content or "" for node in orm_nodes}
+        titles = {node.id: node.title for node in orm_nodes}
+    else:
+        for start in range(0, len(content_ids), 500):
+            chunk = content_ids[start : start + 500]
+            for row in session.execute(
+                select(Node.id, Node.content).where(Node.id.in_(chunk))
+            ):
+                contents[row.id] = row.content or ""
+        last_ids = [
+            chain[-1].id for chain in path_by_project.values() if chain
+        ]
+        for start in range(0, len(last_ids), 500):
+            chunk = last_ids[start : start + 500]
+            for row in session.execute(
+                select(Node.id, Node.title).where(Node.id.in_(chunk))
+            ):
+                titles[row.id] = row.title
 
     result: dict[str, _Progress] = {}
     for project_id in project_ids:

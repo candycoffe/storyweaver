@@ -228,3 +228,46 @@ def test_delete_unknown_project_returns_unified_404(client: TestClient) -> None:
 
     assert response.status_code == 404
     assert response.json()["error"]["code"] == "PROJECT_NOT_FOUND"
+
+
+def test_collect_progress_sees_unflushed_node_changes(client: TestClient, session_factory) -> None:
+    """未提交的路径切换 / 标题 / 正文必须按 identity map 计入项目进度。"""
+    from app.models import Node, Project
+    from app.routers.projects import _collect_progress
+
+    created = client.post(PROJECTS_URL, json={"title": "未提交进度"})
+    assert created.status_code == 201, created.text
+    project_id = created.json()["id"]
+
+    def node(title: str, content: str, parent_id: str | None = None) -> dict:
+        response = client.post(
+            f"{PROJECTS_URL}/{project_id}/nodes",
+            json={
+                "title": title,
+                "summary": title + "摘要",
+                "core": "推进",
+                "content": content,
+                "parent_id": parent_id,
+            },
+        )
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    root = node("根", "根正文")
+    first = node("甲", "甲正文", root["id"])
+    second = node("乙", "旧正文", root["id"])
+    selected = client.post(f"/api/v1/nodes/{first['id']}/select")
+    assert selected.status_code == 200, selected.text
+
+    with session_factory() as session:
+        project = session.get(Project, project_id)
+        root_row = session.get(Node, root["id"])
+        second_row = session.get(Node, second["id"])
+        assert project is not None and root_row is not None and second_row is not None
+        root_row.selected_child_id = second_row.id
+        second_row.title = "未提交标题"
+        second_row.content = "新 正文\n内容"
+        stat = _collect_progress(session, [project_id])[project_id]
+        assert stat.last_node_id == second["id"]
+        assert stat.last_node_title == "未提交标题"
+        assert stat.word_count == len("根正文") + len("新") + len("正文") + len("内容")
