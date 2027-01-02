@@ -736,6 +736,13 @@ def test_read_outline_sees_unflushed_node_changes(
     )
     assert node.status_code == 201, node.text
     node_id = node.json()["id"]
+    # 明确让数据库里的 outline_item_id 为 NULL，再在会话内未提交地改挂大纲；
+    # autoflush=False 时只按旧值做 SQL 过滤会漏掉该节点。
+    with session_factory() as session:
+        node_row = session.get(Node, node_id)
+        assert node_row is not None
+        node_row.outline_item_id = None
+        session.commit()
     with session_factory() as session:
         project = session.get(Project, project_id)
         node_row = session.get(Node, node_id)

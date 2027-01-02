@@ -111,6 +111,60 @@ def test_unflushed_summary_change_is_visible_to_candidate_context(db_session, mo
     assert "未提交的新摘要" in ctx.user
 
 
+def test_unflushed_summary_status_excludes_stale(db_session, monkeypatch):
+    from app.llm.context_manifest import content_hash
+    from app.models import NodeSummary
+
+    monkeypatch.setattr(get_settings(), "continuation_strategy", "candidate")
+    project, first, second, target = seed(db_session)
+    summary = NodeSummary(
+        project_id=project.id,
+        node_id=first.id,
+        summary="陈乔在市场停下，发现将过期摘要。",
+        source_hash=content_hash(first.content),
+        content_generation=first.content_generation,
+        status="active",
+        source_refs_json="[]",
+    )
+    db_session.add(summary)
+    db_session.flush()
+    # 未提交地把 active 改成 stale：SQL 旧值仍是 active，必须在 Python 中按 ORM 状态过滤。
+    summary.status = "stale"
+    ctx = build_content_context(
+        session=db_session, project=project, node=target,
+        active_path=[first, second, target], mode="generate",
+        instruction="写市场里的木碗。", excluded_block_ids=["adjacent_chapters"],
+    )
+    assert "将过期摘要" not in ctx.user
+
+
+def test_unflushed_summary_status_includes_active(db_session, monkeypatch):
+    from app.llm.context_manifest import content_hash
+    from app.models import NodeSummary
+
+    monkeypatch.setattr(get_settings(), "continuation_strategy", "candidate")
+    project, first, second, target = seed(db_session)
+    summary = NodeSummary(
+        project_id=project.id,
+        node_id=first.id,
+        summary="陈乔在市场停下，发现重新激活摘要。",
+        source_hash=content_hash(first.content),
+        content_generation=first.content_generation,
+        status="stale",
+        source_refs_json="[]",
+    )
+    db_session.add(summary)
+    db_session.flush()
+    # 未提交地把 stale 改成 active：SQL 旧值仍是 stale，回退查询不能把 status 写进 WHERE。
+    summary.status = "active"
+    ctx = build_content_context(
+        session=db_session, project=project, node=target,
+        active_path=[first, second, target], mode="generate",
+        instruction="写市场里的木碗。", excluded_block_ids=["adjacent_chapters"],
+    )
+    assert "重新激活摘要" in ctx.user
+
+
 def test_keep_restore_snapshot_survives_block_and_ref_mutation(db_session, monkeypatch):
     monkeypatch.setattr(get_settings(), "continuation_strategy", "candidate")
     ctx = assemble(db_session)

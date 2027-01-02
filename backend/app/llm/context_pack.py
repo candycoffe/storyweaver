@@ -1093,24 +1093,29 @@ def _assemble_context(
             # 未提交的摘要改动必须按 identity map 可见，此时回退 ORM 读取。
             pending_summary = any(
                 isinstance(obj, NodeSummary)
-                for collection in (session.dirty, session.new, session.deleted)
+                for collection in (session.dirty, session.deleted)
                 for obj in collection
             )
             if pending_summary:
+                # 只按不可变键过滤；status 可能已在会话内改动，必须在 Python 里判断
+                # （autoflush=False 时 SQL 仍会看到旧 status）。
                 summaries = session.scalars(
                     select(NodeSummary)
-                    .where(NodeSummary.project_id==project.id,NodeSummary.node_id.in_(summary_ids),NodeSummary.status=="active")
+                    .where(NodeSummary.project_id==project.id,NodeSummary.node_id.in_(summary_ids))
                     .order_by(NodeSummary.created_at.desc(),NodeSummary.id.desc())
                 ).all()
             else:
                 # 只读列避免为每章摘要实例化 ORM 对象；正文哈希按章复用上一循环结果。
                 summaries = session.execute(
-                    select(NodeSummary.node_id,NodeSummary.id,NodeSummary.summary,NodeSummary.source_hash,NodeSummary.content_generation)
+                    select(NodeSummary.node_id,NodeSummary.id,NodeSummary.summary,NodeSummary.source_hash,NodeSummary.content_generation,NodeSummary.status)
                     .where(NodeSummary.project_id==project.id,NodeSummary.node_id.in_(summary_ids),NodeSummary.status=="active")
                     .order_by(NodeSummary.created_at.desc(),NodeSummary.id.desc())
                 ).all()
             by_id={}
-            for sm in summaries:by_id.setdefault(sm.node_id,sm)
+            for sm in summaries:
+                if sm.status != "active":
+                    continue
+                by_id.setdefault(sm.node_id,sm)
             for idx,n in enumerate(visible):
                 sm=by_id.get(n.id)
                 if not sm:continue

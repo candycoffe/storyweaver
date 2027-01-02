@@ -3,6 +3,17 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
+## 2027-01-02 未提交可见性回退修正（v3.1.11，本地提交 + tag，未推送未部署）
+
+- **问题（复核发现）**：v3.1.9 / v3.1.10 的 ORM 回退查询仍把可变列放进 SQL `WHERE`（`NodeSummary.status`、`Node.outline_item_id`）。生产 Session 为 `autoflush=False`，未提交的 `active↔stale` 摘要状态变化、改挂大纲（DB 中 `outline_item_id` 仍为 NULL）会被 SQL 旧值错误过滤；另外 `session.new` 对象本来不会被 SELECT 返回（与旧 ORM 查询语义一致，不声称支持新行）。
+- **修正**：
+  - `backend/app/services/outline.py`：`item_nodes` 回退分支只按不可变 `project_id` 查询，`outline_item_id is not None` 改在 Python 里按 ORM 属性过滤；条件只看 `session.dirty / deleted` 中的 `Node`。
+  - `backend/app/llm/context_pack.py`：摘要回退查询只按不可变 `project_id + node_id` 过滤，`status == "active"` 改在 Python 里判断；列查询分支同时选出 `status` 并统一按状态过滤；条件只看 `session.dirty / deleted` 中的 `NodeSummary`。
+- **测试**：强化 `test_read_outline_sees_unflushed_node_changes`（先 commit 使 DB `outline_item_id` 为 NULL，再未提交挂到大纲）；新增 `test_unflushed_summary_status_excludes_stale`（active→stale 未提交必须排除）与 `test_unflushed_summary_status_includes_active`（stale→active 未提交必须可见）。反向验证：临时恢复旧 SQL 过滤逻辑时这 3 项全部失败，修正后全通过。
+- **验证**：后端全量 `uv run pytest -q` → **2080 passed / 1 skipped / 2 deselected**（211.39 s）；`outline` + `outline-template` E2E 28/28、29/29 与 `storyline` E2E 37/37 定向复跑通过；前端无改动（`pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning）；`uv lock` + `pnpm gen:api` 两次 hash 一致（`9EE62DE6A2667F7AFA543EBC79951559D527480EF21BDB05C93C456D48A4E96B`），四处版本 3.1.11，schema 仍 v11。
+- **状态**：已按规则升至 v3.1.11，本地提交（tag `v3.1.11`）；未推送、未部署。`.resume_text.txt` 为既有未跟踪文件，未动。
+- **残留 / 局限**：`session.new` 未提交新行不会被 ORM SELECT 返回（与旧查询语义一致，仅承诺 dirty / deleted 可见）；`setting_derive` 的 node_rows 与 `projects._collect_progress` 列查询在正常独立 Session API 请求下不受影响，未改。
+
 ## 2027-01-02 大纲节点未提交可见性修复（v3.1.10，本地提交 + tag，未推送未部署）
 
 - **触发**：v3.1.9 摘要列查询修复后的同模式复查：`app/services/outline.py` 的 `item_nodes` 只取列（id / outline_item_id / created_at / title / status）避免加载千章 Node 正文，但会绕过 SQLAlchemy identity map。同一 Session 内未提交修改 Node 标题 / 大纲归属 / 状态或未提交新建 / 删除 Node 时，`read_outline` 与故事线的条目节点信息会读到库中旧值。

@@ -52,17 +52,22 @@ def item_nodes(session: Session, project_id: str):
     会把整本书的正文读进内存。会话内存在未提交的 Node 改动时回退
     ORM 查询，保证 identity map 里的新标题/归属/状态可见。
     """
-    filters = (
-        Node.project_id == project_id,
-        Node.outline_item_id.is_not(None),
-    )
     order = (Node.created_at, Node.id)
     if any(
         isinstance(obj, Node)
-        for collection in (session.dirty, session.new, session.deleted)
+        for collection in (session.dirty, session.deleted)
         for obj in collection
     ):
-        return list(session.scalars(select(Node).where(*filters).order_by(*order)))
+        # 未提交修改/删除的节点按 identity map 读取；不可变列过滤后，
+        # 可变的 outline_item_id 在 Python 里过滤（autoflush=False 时 SQL 只看旧值）。
+        # pending new 节点本来就不会被 SELECT 返回，与旧 ORM 查询语义一致。
+        return [
+            node
+            for node in session.scalars(
+                select(Node).where(Node.project_id == project_id).order_by(*order)
+            )
+            if node.outline_item_id is not None
+        ]
     return list(
         session.execute(
             select(
@@ -72,7 +77,10 @@ def item_nodes(session: Session, project_id: str):
                 Node.title,
                 Node.status,
             )
-            .where(*filters)
+            .where(
+                Node.project_id == project_id,
+                Node.outline_item_id.is_not(None),
+            )
             .order_by(*order)
         )
     )
