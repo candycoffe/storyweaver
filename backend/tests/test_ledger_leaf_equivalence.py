@@ -167,22 +167,38 @@ def _assert_candidates_equivalent(session, project: Project) -> None:
     for naive_rows, optimized_rows, signer in zip(naive, optimized, signers):
         assert [signer(row) for row in optimized_rows] == [signer(row) for row in naive_rows]
 
-    expected_keys = set()
+    # 与建卡候选的类型聚合口径一致：只有「有可用类型投票，或没有 world 投票」
+    # 的桶才会成为候选（纯 world 桶按世界规则跳过；只有事件引用的桶仍保留）。
+    from collections import Counter
+
     facts, relations, events = naive
+    votes: dict[str, Counter] = {}
+    names: set[str] = set()
     for fact in facts:
-        # 只有 world 事实的名字会被「世界规则不建卡」剔除（纯 world 桶跳过）。
-        if fact.subject_type == "world":
+        name = (fact.subject_name or "").strip()
+        if not name:
             continue
-        if (fact.subject_name or "").strip():
-            expected_keys.add(setting_derive.normalize_name(fact.subject_name))
+        key = setting_derive.normalize_name(name)
+        votes.setdefault(key, Counter())[fact.subject_type] += 1
+        names.add(key)
     for relation in relations:
         for name in (relation.a_name, relation.b_name):
             if (name or "").strip():
-                expected_keys.add(setting_derive.normalize_name(name))
+                key = setting_derive.normalize_name(name)
+                votes.setdefault(key, Counter())["character"] += 1
+                names.add(key)
     for event in events:
         for name in setting_derive._string_list(event.related_json):
             if name.strip():
-                expected_keys.add(setting_derive.normalize_name(name))
+                key = setting_derive.normalize_name(name)
+                votes.setdefault(key, Counter())
+                names.add(key)
+    expected_keys = {
+        key
+        for key in names
+        if any(votes[key][kind] for kind in setting_derive.USABLE_TYPES)
+        or not votes[key].get("world")
+    }
     items, stats = setting_derive.derive_candidates(session, project)
     assert {item.key for item in items} == expected_keys
     assert stats.total_entities == len(items)
@@ -400,3 +416,195 @@ def test_equivalence_when_only_clean_leaves(client: TestClient, session_factory)
         assert project is not None
         _assert_storyline_equivalent(session, project)
         _assert_candidates_equivalent(session, project)
+
+def _random_project(session, rng) -> Project:
+    """随机小项目：路径 + 候选叶子 + 多级岔路 + 混合台账写入 + 原始未版本化行。"""
+    from app.models import (
+        CharacterRelation, NarrativeEvent, NarrativeFact, new_id, utc_now_iso,
+    )
+
+    project = Project(id=new_id(), title=f"随机差分-{rng.randrange(10**8)}")
+    session.add(project)
+    session.flush()
+
+    children: dict[str, list[Node]] = {}
+
+    def make_node(title: str, parent: Node | None = None, status: str = "candidate", order: int = 0) -> Node:
+        node = Node(
+            project_id=project.id,
+            parent_id=parent.id if parent else None,
+            title=title,
+            summary=title + "摘要",
+            content="正文内容与线索。" * 8,
+            status=status,
+            source="human",
+            order_index=order,
+        )
+        session.add(node)
+        session.flush()
+        return node
+
+    path: list[Node] = []
+    parent: Node | None = None
+    for index in range(rng.randint(3, 6)):
+        node = make_node(f"正{index}", parent, status="selected", order=index)
+        if parent is not None:
+            parent.selected_child_id = node.id
+            children.setdefault(parent.id, []).append(node)
+        path.append(node)
+        parent = node
+    path[-1].selected_child_id = None
+    project.active_node_id = path[-1].id
+
+    def attach(parent_node: Node, depth_hint: int) -> Node:
+        child = make_node(f"支{depth_hint}-{len(children)}", parent_node, order=len(children))
+        children.setdefault(parent_node.id, []).append(child)
+        return child
+
+    pool: list[Node] = list(path)
+    for _ in range(rng.randint(2, 5)):
+        leaf = attach(rng.choice(path), 0)
+        pool.append(leaf)
+        if rng.random() < 0.5:
+            deeper = attach(leaf, 1)
+            pool.append(deeper)
+            if rng.random() < 0.4:
+                pool.append(attach(deeper, 2))
+
+    def descendants(node: Node) -> list[Node]:
+        found, frontier = [node], [node]
+        while frontier:
+            current = frontier.pop()
+            for child in children.get(current.id, []):
+                found.append(child)
+                frontier.append(child)
+        return found
+
+    subjects = ["甲", "乙", "丙"]
+    predicates = ["持有", "状态", "位置"]
+    values = ["旧物", "新物", "北岸", "南岸"]
+    event_state: dict[str, tuple[Node | None, str]] = {}
+    event_count = 0
+    for _ in range(rng.randint(12, 20)):
+        op = rng.choice(
+            ["fact", "fact", "fact", "relation", "relation", "event", "event", "recover"]
+        )
+        source = rng.choice(["author", "author", "confirmed_text", "model_declared", "ai"])
+        node = rng.choice(pool)
+        if op == "recover":
+            if not event_state:
+                continue
+            event_id, (planted, state) = rng.choice(list(event_state.items()))
+            if state == "recovered":
+                continue
+            if planted is not None and rng.random() < 0.7:
+                target = rng.choice(descendants(planted))
+            else:
+                target = planted
+            existing = session.get(NarrativeEvent, event_id)
+            assert existing is not None
+            ledger.write_event(
+                session, project, target,
+                {"id": event_id, "kind": existing.kind, "description": existing.description,
+                 "keywords": ["钥匙"], "related": [rng.choice(subjects)], "state": "recovered"},
+                source="author",
+            )
+            event_state[event_id] = (planted, "recovered")
+            continue
+        if op == "event":
+            event_count += 1
+            event, _created = ledger.write_event(
+                session, project, node,
+                {"kind": rng.choice(["foreshadow", "twist", "reveal", "payoff"]),
+                 "description": f"随机事件{event_count}", "keywords": ["钥匙"],
+                 "related": [rng.choice(subjects)], "state": rng.choice(["planned", "planted"])},
+                source=source,
+            )
+            event_state[event.id] = (node, event.state)
+            continue
+        if source == "author" and rng.random() < 0.25:
+            node = None
+        if op == "fact":
+            ledger.write_fact(
+                session, project, node,
+                {"subject_type": rng.choice(["character", "character", "world", "prop", "scene"]),
+                 "subject_name": rng.choice(subjects), "predicate": rng.choice(predicates),
+                 "value": rng.choice(values),
+                 "confidence": rng.choice(["fact", "fact", "inferred"]),
+                 "multi_value": rng.random() < 0.4},
+                source=source,
+            )
+        else:
+            first, second = rng.sample(subjects, 2)
+            ledger.write_relation(
+                session, project, node,
+                {"a_name": first, "b_name": second,
+                 "surface": rng.choice(["朋友", "敌人", "主顾"]),
+                 "true_relation": rng.choice(["", "盟友"]),
+                 "known_by": {}, "facade": rng.random() < 0.3},
+                source=source,
+            )
+
+    now = utc_now_iso()
+    # 原始未版本化行（导入 / 旧适配器）：同深度冲突、推断 vs 事实、截止、事件回收。
+    for _ in range(rng.randint(2, 4)):
+        node = rng.choice(pool + [None])
+        cutoff = rng.choice(pool + [None]) if rng.random() < 0.4 else None
+        session.add(
+            NarrativeFact(
+                id=new_id(), project_id=project.id,
+                subject_type=rng.choice(["character", "world"]),
+                subject_name=rng.choice(subjects), predicate=rng.choice(predicates),
+                value=rng.choice(values + ["冲突值"]),
+                valid_from_node=node.id if node else None,
+                valid_to_node=cutoff.id if cutoff else None,
+                status="superseded" if cutoff is not None else rng.choice(["active", "superseded"]),
+                confidence=rng.choice(["fact", "inferred"]),
+                source=rng.choice(["author", "confirmed_text"]),
+                created_at=now, updated_at=now,
+            )
+        )
+        if rng.random() < 0.5:
+            first, second = rng.sample(subjects, 2)
+            session.add(
+                CharacterRelation(
+                    id=new_id(), project_id=project.id, a_name=first, b_name=second,
+                    surface=rng.choice(["朋友", "同伴"]), true_relation=None,
+                    known_by_json=None, facade=int(rng.random() < 0.5), evidence=None,
+                    valid_from_node=node.id if node else None,
+                    valid_to_node=cutoff.id if cutoff else None,
+                    status="active", created_at=now, updated_at=now,
+                )
+            )
+    session.add(
+        NarrativeEvent(
+            id=new_id(), project_id=project.id, kind="foreshadow",
+            description="原始事件", keywords_json="[]", related_json='["甲"]',
+            state=rng.choice(["planned", "planted", "recovered"]),
+            planted_node=rng.choice(pool).id if rng.random() < 0.8 else None,
+            planned_reveal_node=None,
+            recovered_node=rng.choice(pool).id if rng.random() < 0.5 else None,
+            review_count=0, created_at=now, updated_at=now,
+        )
+    )
+    session.commit()
+    return project
+
+
+def test_randomized_leaf_equivalence(session_factory) -> None:
+    """随机种子差分：优化后的故事线 / 建卡候选收集必须与逐叶子完整重放逐条一致。"""
+    import random
+
+    for seed in range(24):
+        rng = random.Random(20270102 + seed)
+        with session_factory() as session:
+            project = _random_project(session, rng)
+            project_id = project.id
+        with session_factory() as session:
+            project = session.get(Project, project_id)
+            assert project is not None
+            try:
+                _assert_storyline_equivalent(session, project)
+                _assert_candidates_equivalent(session, project)
+            except AssertionError as exc:
+                raise AssertionError(f"seed={seed} project={project_id}: {exc}") from exc
