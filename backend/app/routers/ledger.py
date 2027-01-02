@@ -22,7 +22,11 @@ from app.llm.context_pack import (
     render_relation_block,
 )
 from app.models import LedgerSyncJob, Node, Project
-from app.path_service import compute_active_path, compute_path_to_node
+from app.path_service import (
+    compute_active_path_refs,
+    compute_path_refs_to_node,
+    compute_path_to_node,
+)
 from app.schemas import (
     ConflictRead,
     LedgerExtractRead,
@@ -90,19 +94,25 @@ def _read_ledger(
     include_superseded: bool = False,
 ) -> LedgerRead:
     """读取三类台账；`valid_at_node` 按当前路径计算。"""
-    path = compute_active_path(session, project.id)
     current_id = node_id or project.active_node_id
     if current_id:
         node = _get_node_or_404(session, project.id, current_id)
         current_id = node.id
-        path = compute_path_to_node(session,project,node)
+        # 台账只消费路径节点 id；用轻量引用避免加载千章节点实体与正文。
+        path = compute_path_refs_to_node(session, project, node)
+    else:
+        path = compute_active_path_refs(session, project.id)
+    ledger_inputs = ledger.ledger_inputs(session, project.id)
     valid_facts, valid_relations, visible_events = ledger.collect_valid(
-        session,project.id,path,current_id,include_recovered=True)
+        session,project.id,path,current_id,include_recovered=True,
+        inputs=ledger_inputs,scope_resolved=True)
     valid_fact_ids={row.id for row in valid_facts}
     valid_relation_ids={row.id for row in valid_relations}
     facts,relations=valid_facts,valid_relations
     if include_superseded:
-        facts,relations,_=ledger.collect_valid(session,project.id,path,current_id,include_recovered=True,include_inactive=True)
+        facts,relations,_=ledger.collect_valid(
+            session,project.id,path,current_id,include_recovered=True,include_inactive=True,
+            inputs=ledger_inputs,scope_resolved=True)
     facts=[fact_to_read(row,row.id in valid_fact_ids) for row in facts]
     relations=[relation_to_read(row,row.id in valid_relation_ids) for row in relations]
     events=[event_to_read(event) for event in visible_events]

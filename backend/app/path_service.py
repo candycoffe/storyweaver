@@ -201,12 +201,8 @@ def walk_active_path(
     return path
 
 
-def _ancestor_chain(session: Session, node: Node, project: Project) -> list[Node]:
-    """返回 `[node, parent, ..., root]`；父链断裂或成环时报错。
-
-    旧实现为了走一条祖先链把项目全部节点（含正文）读进内存；这里只读
-    结构列，走完链后再按 id 批量取链上节点的正文。
-    """
+def _ancestor_links(session: Session, node: Node, project: Project) -> list[_Link]:
+    """返回 `[node, parent, ..., root]` 的结构行；父链断裂或成环时报错。"""
     links = _load_links(session, project.id)
     chain: list[_Link] = []
     seen: set[str] = set()
@@ -232,6 +228,16 @@ def _ancestor_chain(session: Session, node: Node, project: Project) -> list[Node
     roots = [link for link in links.values() if link.parent_id is None]
     if len(roots) != 1 or chain[-1].id != roots[0].id:
         raise AppError(409, "INVALID_TREE", "节点不在项目根链上")
+    return chain
+
+
+def _ancestor_chain(session: Session, node: Node, project: Project) -> list[Node]:
+    """返回 `[node, parent, ..., root]`；父链断裂或成环时报错。
+
+    旧实现为了走一条祖先链把项目全部节点（含正文）读进内存；这里只读
+    结构列，走完链后再按 id 批量取链上节点的正文。
+    """
+    chain = _ancestor_links(session, node, project)
     loaded = _load_nodes(session, [link.id for link in chain])
     ordered: list[Node] = []
     for link in chain:
@@ -284,6 +290,14 @@ def compute_active_path_refs(session: Session, project_id: str) -> list[PathRef]
     if root is None or root.is_placeholder:
         return []
     return [PathRef(node_id) for node_id in _walk_link_ids(root, links)]
+
+
+def compute_path_refs_to_node(
+    session: Session, project: Project, node: Node
+) -> list[PathRef]:
+    """根 → `node` 的轻量 id 占位列表；校验规则同 compute_path_to_node，但不加载节点实体。"""
+    chain = _ancestor_links(session, node, project)
+    return [PathRef(link.id) for link in reversed(chain)]
 
 
 def compute_path_to_node(

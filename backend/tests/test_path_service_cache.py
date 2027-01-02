@@ -5,7 +5,12 @@ from __future__ import annotations
 from sqlalchemy.orm import sessionmaker
 
 from app.models import Node, Project, new_id
-from app.path_service import compute_active_path, compute_path_to_node
+from app.path_service import (
+    compute_active_path,
+    compute_active_path_refs,
+    compute_path_refs_to_node,
+    compute_path_to_node,
+)
 
 
 def _add(session, **kwargs) -> Node:
@@ -54,6 +59,30 @@ def test_dirty_overlay_and_invalidation(session_factory: sessionmaker) -> None:
         left.selected_child_id = fresh.id
         session.flush()
         assert [n.id for n in compute_active_path(session, project.id)] == [root.id, left.id, fresh.id]
+
+
+def test_lightweight_path_refs_match_node_paths(session_factory: sessionmaker) -> None:
+    with session_factory() as session:
+        project = Project(id=new_id(), title="轻量路径")
+        session.add(project)
+        session.flush()
+        root = _add(session, project_id=project.id, title="根")
+        child = _add(session, project_id=project.id, parent_id=root.id, title="章")
+        branch = _add(session, project_id=project.id, parent_id=root.id, title="候选")
+        root.selected_child_id = child.id
+        session.commit()
+
+        assert [ref.id for ref in compute_active_path_refs(session, project.id)] == [
+            node.id for node in compute_active_path(session, project.id)
+        ]
+        assert [ref.id for ref in compute_path_refs_to_node(session, project, branch)] == [
+            node.id for node in compute_path_to_node(session, project, branch)
+        ]
+        # 未提交的选中改动同样叠加可见（与完整路径口径一致）。
+        root.selected_child_id = branch.id
+        assert [ref.id for ref in compute_active_path_refs(session, project.id)] == [
+            root.id, branch.id
+        ]
 
 
 def test_cache_is_scoped_per_project(session_factory: sessionmaker) -> None:

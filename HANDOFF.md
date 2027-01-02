@@ -3,6 +3,19 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
+## 2027-01-02 台账列表轻量路径与 E2E 复跑（v3.1.6，本地提交 + tag，未推送未部署）
+
+- **E2E 复跑**：v3.1.5 后在真实 Edge + fake provider + 临时库前台全量跑 `e2e/run-all.cjs`：**41/41 spec、803 条 PASS 断言、0 FAIL**（v3.1.2 之后首次全量，覆盖 v3.1.3 流式错误映射、v3.1.4 上下文装配、v3.1.5 建卡去重）；v3.1.6 后再定向复跑 `ledger-pending-review`（10/10）、`storyline`（37/37）、`quick-writing`（21/21）。
+- **触发**：千章基准 `GET /projects/{id}/ledger` 74–99 ms / 10 SELECT（31 KB 响应）。cProfile 0.094 s 中 `compute_active_path` 0.053 s（加载 1000 个 Node 实体约 0.036 s）+ `compute_path_to_node` 再算一次；`_read_ledger` 只需要路径节点 id。
+- **改动**（不改接口 / schema / 默认行为）：
+  - `backend/app/path_service.py`：从 `_ancestor_chain` 抽出 `_ancestor_links`（父链校验 + 结构链，规则不变）；新增 `compute_path_refs_to_node`（根→目标节点的 `PathRef` 列表，不加载节点实体），与 `compute_active_path_refs` 配对。
+  - `backend/app/routers/ledger.py`：`_read_ledger` 有 `current_id` 时用 `compute_path_refs_to_node`，否则用 `compute_active_path_refs`；共享一份 `ledger.ledger_inputs`（`include_superseded=true` 第二次 `collect_valid` 复用），两次 `collect_valid` 均传 `scope_resolved=True`，去掉重复路径解析。
+- **实测**（官方 `scripts/perf_longform_bench.py`，1000 章 × 40 段 + 1000 候选叶子，fake provider）：台账 **74.0–98.9 ms / 10 SQL → 43.2 ms / 8 SQL**（约 2×；累计对比原实现 291 ms / 1,008 SQL 约 6.7×，SQL 约 126×）；`fixture_big1000.db` 剖析 108 → 64 ms；其余端点持平（噪声范围内）。同夹具响应与 v3.1.5 完全一致：默认 30,921 字节 `b6bc1af0…fb34b`；`?include_superseded=true` 121,441 字节 `ee98b26a…225d`。
+- **新增测试**（`backend/tests/test_path_service_cache.py`）：`test_lightweight_path_refs_match_node_paths`——`compute_active_path_refs` / `compute_path_refs_to_node` 的 id 序列与完整 Node 路径一致，且未提交 `selected_child_id` 改动同样即时可见；既有 57 项台账 / 路径相关测试通过。
+- **验证**：后端 `uv run pytest -q` → **2063 passed / 1 skipped / 2 deselected**（2027-01-02 全量含 v3.1.6 改动与 1 项新增测试，211.28 s）；前端无改动（`pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning）；`uv lock` + `pnpm gen:api` 两次 hash 一致（`B6E05BFAE9E0E345E7A413AFED54ABD6DBCD0644A2CC7321CCF2FACF42CF31D8`），四处版本 3.1.6，schema 仍 v11。
+- **状态**：已按规则升至 v3.1.6，本地提交（tag `v3.1.6`）；未推送、未部署。`.resume_text.txt` 为既有未跟踪文件，未动。
+- **残留 / 局限**：`storyline`（约 105 ms）仍加载 1000 个 Node 实体与 999 个 NodeSummary ORM 实体，后续可按同样「列查询 / 轻量路径」处理；`projects_list`（约 50 ms）主要成本是读当前路径正文计字数；续写预览选材器约 250 ms 未改；真实模型耗时未测。
+
 ## 2027-01-02 建卡候选叶子重放去重与轻量路径（v3.1.5，本地提交 + tag，未推送未部署）
 
 - **触发**：v3.1.4 后 `GET /projects/{id}/setting-items:derive` 是千章最慢读端点（547 ms / 11 SELECT）。cProfile 1.54 s 中 `_collect_ledger_rows` 占 1.51 s（98%）：1000 个未被台账引用的候选叶子各挂不同父节点深度，同父缓存无法复用，每个叶子仍调用 1 次 `collect_valid`（1000 次 / 1.42 s；`allowed` 20 万次、`usable` 4.2 万次、`LeafScopeIndex.__contains__` 33.7 万次）；`compute_active_path` 还为建卡加载 1000 个 Node 实体（0.048 s）。
