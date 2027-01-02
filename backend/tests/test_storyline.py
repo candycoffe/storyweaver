@@ -13,6 +13,7 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 
 from app.services import ledger
+from app.services.storyline import build_storyline
 
 PROJECTS_URL = "/api/v1/projects"
 
@@ -418,3 +419,47 @@ def test_storyline_unknown_project_is_404(client: TestClient) -> None:
     response = client.get(PROJECTS_URL + "/nope/storyline")
     assert response.status_code == 404, response.text
     assert response.json()["error"]["code"] == "PROJECT_NOT_FOUND"
+
+
+def test_storyline_sees_unflushed_node_and_summary_changes(
+    client: TestClient, session_factory
+) -> None:
+    """未提交的节点/摘要改动仍按 identity map 可见（列查询快路径必须回退 ORM）。"""
+    project_id = _project(client)
+    first = _node(client, project_id, "第一章")
+    second = _node(client, project_id, "第二章", first["id"])
+    _select(client, second["id"])
+
+    from app.models import Node, NodeSummary, Project, new_id, utc_now_iso
+    from app.services.ledger_sync import content_hash
+
+    with session_factory() as session:
+        project = session.get(Project, project_id)
+        first_node = session.get(Node, first["id"])
+        second_node = session.get(Node, second["id"])
+        assert project is not None and first_node is not None and second_node is not None
+        summary = NodeSummary(
+            id=new_id(),
+            project_id=project_id,
+            node_id=second["id"],
+            revision_id=None,
+            source_hash=content_hash(second_node.content),
+            summary="已保存摘要",
+            source_refs_json="[]",
+            status="active",
+            content_generation=second_node.content_generation,
+            created_at=utc_now_iso(),
+            updated_at=utc_now_iso(),
+        )
+        session.add(summary)
+        session.commit()
+
+        first_node.title = "未提交的标题"
+        second_node.content = "  \n"
+        summary.status = "stale"
+        summary.summary = "未提交的摘要"
+        body = build_storyline(session, project)
+        assert body.path[0].title == "未提交的标题"
+        assert body.path[1].has_content is False
+        assert body.path[1].summary_status == "stale"
+        assert body.path[1].chapter_summary == "未提交的摘要"

@@ -14,6 +14,8 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from typing import Any
+
 from app.models import Node, NodeSummary, Project
 from app.services import summaries
 from app.knowledge import knowledge_dict
@@ -27,9 +29,42 @@ from app.schemas import (
     StorylineRelationRead,
     load_json_value,
 )
-from app.path_service import compute_active_path, compute_path_to_node, leaf_path_refs
+from app.path_service import (
+    compute_active_path,
+    compute_active_path_refs,
+    compute_path_refs_to_node,
+    compute_path_to_node,
+    leaf_path_refs,
+)
 from app.errors import AppError
 from app.services import ledger, outline
+
+# 列查询只取故事线展示需要的字段（不加载整棵 Node ORM 实体）。
+_PATH_COLUMNS = (
+    Node.id,
+    Node.title,
+    Node.summary,
+    Node.content,
+    Node.outline_item_id,
+)
+
+
+def _has_unsaved_model_state(session: Session, *classes: type) -> bool:
+    """会话内有未提交的增删改时回退 ORM 路径读取，保持与 identity map 一致的可见性。"""
+    return any(
+        isinstance(obj, classes)
+        for collection in (session.dirty, session.new, session.deleted)
+        for obj in collection
+    )
+
+
+def _path_column_rows(session: Session, ids: list[str]) -> list[Any]:
+    rows: dict[str, Any] = {}
+    for start in range(0, len(ids), 500):
+        chunk = ids[start : start + 500]
+        for row in session.execute(select(*_PATH_COLUMNS).where(Node.id.in_(chunk))):
+            rows[row.id] = row
+    return [rows[node_id] for node_id in ids if node_id in rows]
 
 
 def _on_path(source_node: str | None, indexes: dict[str, int]) -> bool:
@@ -51,13 +86,23 @@ def _index_map(path_nodes) -> dict[str, int]:
 def build_storyline(session: Session, project: Project, node_id: str | None = None) -> StorylineRead:
     """装配故事线视图。全部只读。"""
     explicit_target=node_id is not None
+    target = None
     if explicit_target:
         target=session.get(Node,node_id)
         if target is None or target.project_id!=project.id:
             raise AppError(404,"NODE_NOT_FOUND","节点不存在")
-        path_nodes=compute_path_to_node(session,project,target)
+    if _has_unsaved_model_state(session, Node):
+        if explicit_target:
+            path_nodes=compute_path_to_node(session,project,target)
+        else:
+            path_nodes = compute_active_path(session, project.id)
     else:
-        path_nodes = compute_active_path(session, project.id)
+        refs = (
+            compute_path_refs_to_node(session, project, target)
+            if explicit_target
+            else compute_active_path_refs(session, project.id)
+        )
+        path_nodes = _path_column_rows(session, [ref.id for ref in refs])
     indexes = _index_map(path_nodes)
     current_id = path_nodes[-1].id if path_nodes else None
 
@@ -70,14 +115,23 @@ def build_storyline(session: Session, project: Project, node_id: str | None = No
     # C2：一次批量取每个节点的最新摘要（含 stale），避免逐节点查询。
     summary_by_node: dict[str, tuple[str, str]] = {}
     if path_nodes:
-        rows = session.scalars(
-            summaries.ordered_by_recency(
-                session,
-                select(NodeSummary).where(
-                    NodeSummary.node_id.in_([node.id for node in path_nodes])
-                ),
-            )
-        ).all()
+        path_node_ids = [node.id for node in path_nodes]
+        if _has_unsaved_model_state(session, NodeSummary):
+            rows = session.scalars(
+                summaries.ordered_by_recency(
+                    session,
+                    select(NodeSummary).where(NodeSummary.node_id.in_(path_node_ids)),
+                )
+            ).all()
+        else:
+            rows = session.execute(
+                summaries.ordered_by_recency(
+                    session,
+                    select(NodeSummary.node_id, NodeSummary.summary, NodeSummary.status).where(
+                        NodeSummary.node_id.in_(path_node_ids)
+                    ),
+                )
+            ).all()
         for row in rows:
             summary_by_node.setdefault(row.node_id, (row.summary, row.status))
 
@@ -114,7 +168,8 @@ def build_storyline(session: Session, project: Project, node_id: str | None = No
 
     ledger_inputs = ledger.ledger_inputs(session, project.id)
     facts, relations, events = ledger.collect_valid(
-        session, project.id, path_nodes, current_id, inputs=ledger_inputs
+        session, project.id, path_nodes, current_id, inputs=ledger_inputs,
+        scope_resolved=True,
     )
     fact_ids={row.id for row in facts}
     relation_ids={row.id for row in relations}

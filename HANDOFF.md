@@ -3,6 +3,18 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
+## 2027-01-02 故事线列查询与轻量路径（v3.1.7，本地提交 + tag，未推送未部署）
+
+- **触发**：千章 `GET /projects/{id}/storyline` 约 105 ms / 13 SQL。cProfile 0.137 s 中 `compute_active_path` 0.052 s（加载 1000 个 Node 实体）、999 个 `NodeSummary` ORM 实体约 0.020 s；`ledger_inputs` 0.020 + `collect_valid` 0.017。
+- **范围**：不改接口、schema（仍 v11）、默认行为；同夹具响应与 v3.1.6 逐字节一致。
+  - `app/services/storyline.py`：摘要改列查询（`node_id / summary / status`，仍按 `ordered_by_recency` 排序）；路径改用 `compute_active_path_refs` / `compute_path_refs_to_node` + 分块列查询（`id / title / summary / content / outline_item_id`，每 500 个一批），不加载 Node ORM 实体；`collect_valid` 传 `scope_resolved=True`。
+  - 当 `session.dirty / new / deleted` 含 `Node` 或 `NodeSummary` 时，路径与摘要查询回退原有 ORM / 完整路径实现，保证未提交改动按 identity map 可见；`content` 仍在 Python 中 `strip()` 判 `has_content`（不改 SQL trim 语义），SQL 次数保持 13。
+- **实测**（官方 `scripts/perf_longform_bench.py`，1000 章 × 40 段 + 1000 候选叶子，fake provider）：故事线 **105.1 ms → 87.3 ms**（约 1.2×；相对原实现 76,314 ms 约 875×）；同夹具响应 SHA256 与 v3.1.6 一致：默认 332,800 字节 `40838f77…157f`，`?node_id=<mid>` 179,583 字节 `e3b42fda…0de4`；`storyline` E2E 定向复跑 37/37；其余端点持平。
+- **新增测试**（`backend/tests/test_storyline.py`）：`test_storyline_sees_unflushed_node_and_summary_changes`——未提交修改标题、清空正文、摘要改 stale/文案后 `build_storyline` 仍返回内存新值；既有故事线 / 摘要 / 叶子等价性 30 项通过。
+- **验证**：后端 `uv run pytest -q` → **2064 passed / 1 skipped / 2 deselected**（2027-01-02 全量含 v3.1.7 改动与 1 项新增测试，207.67 s）；前端无改动（`pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning）；`uv lock` + `pnpm gen:api` 两次 hash 一致（`9C3C9CB5D577644EF54D3845FF047FB26C77C217EBC05D12C246F5589A67F36E`），四处版本 3.1.7，schema 仍 v11。
+- **状态**：已按规则升至 v3.1.7，本地提交（tag `v3.1.7`）；未推送、未部署。`.resume_text.txt` 为既有未跟踪文件，未动。
+- **残留 / 局限**：故事线剩余约 87 ms 中约 37 ms 是台账快照与 `collect_valid`、约 1.4 MB 正文列读取仍在；`projects_list`（约 50 ms）主要成本是读当前路径正文计字数；续写预览选材器约 250 ms 未改；真实模型耗时未测。
+
 ## 2027-01-02 台账列表轻量路径与 E2E 复跑（v3.1.6，本地提交 + tag，未推送未部署）
 
 - **E2E 复跑**：v3.1.5 后在真实 Edge + fake provider + 临时库前台全量跑 `e2e/run-all.cjs`：**41/41 spec、803 条 PASS 断言、0 FAIL**（v3.1.2 之后首次全量，覆盖 v3.1.3 流式错误映射、v3.1.4 上下文装配、v3.1.5 建卡去重）；v3.1.6 后再定向复跑 `ledger-pending-review`（10/10）、`storyline`（37/37）、`quick-writing`（21/21）。
