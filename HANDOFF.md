@@ -3,6 +3,15 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
+## 2027-01-02 大纲节点未提交可见性修复（v3.1.10，本地提交 + tag，未推送未部署）
+
+- **触发**：v3.1.9 摘要列查询修复后的同模式复查：`app/services/outline.py` 的 `item_nodes` 只取列（id / outline_item_id / created_at / title / status）避免加载千章 Node 正文，但会绕过 SQLAlchemy identity map。同一 Session 内未提交修改 Node 标题 / 大纲归属 / 状态或未提交新建 / 删除 Node 时，`read_outline` 与故事线的条目节点信息会读到库中旧值。
+- **改动**：`outline.item_nodes` 当 `session.dirty / new / deleted` 含 `Node` 时回退原 ORM 查询（过滤与排序不变，调用方按同名字段读取）；正常路径仍走列查询，无性能回退。
+- **新增测试**（`backend/tests/test_outline_api.py`）：`test_read_outline_sees_unflushed_node_changes`——未提交地改节点标题并挂到大纲条目后，`read_outline` 必须返回新标题与归属。
+- **验证**：后端全量 `uv run pytest -q` → **2078 passed / 1 skipped / 2 deselected**（216.73 s，含新增 1 项）；`outline` + `outline-template` E2E 28/28、29/29 与 `storyline` E2E 37/37 定向复跑通过；前端无改动（`pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning）；`uv lock` + `pnpm gen:api` 两次 hash 一致（`3EAD61443FB753CE83526531F4F5DCF9480B2A0BB3F7941746FD7DCA506FDC3E`），四处版本 3.1.10，schema 仍 v11。
+- **状态**：已按规则升至 v3.1.10，本地提交（tag `v3.1.10`）；未推送、未部署。`.resume_text.txt` 为既有未跟踪文件，未动。
+- **残留 / 局限**：同类列查询（`setting_derive` 的 node_rows、`projects._collect_progress` 的结构 / 内容读取）在正常 API 请求（每请求独立 Session、写后提交）下不受未提交脏数据影响；如未来在写事务内复用这些读函数需按同样方式回退。其余同 v3.1.9（选材器约 250 ms、长文润色 >6000 字仅 status、真实模型耗时未测）。
+
 ## 2027-01-02 正确性复查与摘要未提交可见性修复（v3.1.9，本地提交 + tag，未推送未部署）
 
 - **范围**：v3.1.4–v3.1.8 性能优化后的正确性复查；不改接口 / schema（仍 v11）/ 默认行为，无性能回退。

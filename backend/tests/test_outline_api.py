@@ -14,6 +14,7 @@ from app.llm.base import LLMResult
 from app.llm.context_pack import build_content_context
 from app.llm.providers import FakeProvider
 from app.models import LLMCall, Node, OutlineItem, Project
+from app.services import outline as outline_service
 
 PROJECTS_URL = "/api/v1/projects"
 NODES_URL = "/api/v1/nodes"
@@ -721,3 +722,27 @@ def test_outline_revision_rejects_stale_approval(client: TestClient) -> None:
     assert _outline(client,project_id)["items"][0]["text"] == "作者改过的大纲"
     after = client.put(url,json={"items":[],"base_version":first.json()["revision"]})
     assert after.status_code == 200 and after.json()["total"] == 0
+
+
+def test_read_outline_sees_unflushed_node_changes(
+    client: TestClient, session_factory
+) -> None:
+    """未提交的节点标题/大纲归属改动必须按 identity map 可见（item_nodes 回退 ORM）。"""
+    project_id = _create_project(client)["id"]
+    item_ids = _save_texts(client, project_id, ["开端"])
+    node = client.post(
+        f"{PROJECTS_URL}/{project_id}/nodes",
+        json={"title": "第一章", "summary": "摘要", "core": "推进", "content": "正文"},
+    )
+    assert node.status_code == 201, node.text
+    node_id = node.json()["id"]
+    with session_factory() as session:
+        project = session.get(Project, project_id)
+        node_row = session.get(Node, node_id)
+        item_row = session.get(OutlineItem, item_ids[0])
+        assert project is not None and node_row is not None and item_row is not None
+        node_row.title = "未提交的标题"
+        node_row.outline_item_id = item_row.id
+        result = outline_service.read_outline(session, project)
+        assert result.items[0].nodes[0].id == node_id
+        assert result.items[0].nodes[0].title == "未提交的标题"

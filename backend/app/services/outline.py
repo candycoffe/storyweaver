@@ -49,8 +49,20 @@ def item_nodes(session: Session, project_id: str):
 
     返回的是列行对象：调用方只读取 id / outline_item_id / created_at /
     title / status。旧实现加载 Node 实体，长篇里每个章节都归属大纲时
-    会把整本书的正文读进内存。
+    会把整本书的正文读进内存。会话内存在未提交的 Node 改动时回退
+    ORM 查询，保证 identity map 里的新标题/归属/状态可见。
     """
+    filters = (
+        Node.project_id == project_id,
+        Node.outline_item_id.is_not(None),
+    )
+    order = (Node.created_at, Node.id)
+    if any(
+        isinstance(obj, Node)
+        for collection in (session.dirty, session.new, session.deleted)
+        for obj in collection
+    ):
+        return list(session.scalars(select(Node).where(*filters).order_by(*order)))
     return list(
         session.execute(
             select(
@@ -60,11 +72,8 @@ def item_nodes(session: Session, project_id: str):
                 Node.title,
                 Node.status,
             )
-            .where(
-                Node.project_id == project_id,
-                Node.outline_item_id.is_not(None),
-            )
-            .order_by(Node.created_at, Node.id)
+            .where(*filters)
+            .order_by(*order)
         )
     )
 
