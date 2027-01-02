@@ -84,6 +84,33 @@ def test_shared_ledger_inputs_and_path_match_independent_state(db_session, monke
     assert shared_ctx.manifest() == baseline_ctx.manifest()
 
 
+def test_unflushed_summary_change_is_visible_to_candidate_context(db_session, monkeypatch):
+    from app.llm.context_manifest import content_hash
+    from app.models import NodeSummary
+
+    monkeypatch.setattr(get_settings(), "continuation_strategy", "candidate")
+    project, first, second, target = seed(db_session)
+    summary = NodeSummary(
+        project_id=project.id,
+        node_id=first.id,
+        summary="陈乔在市场停下，发现一只木碗。",
+        source_hash=content_hash(first.content),
+        content_generation=first.content_generation,
+        status="active",
+        source_refs_json="[]",
+    )
+    db_session.add(summary)
+    db_session.flush()
+    # 未提交：列查询快路径必须回退 ORM，否则会读到旧摘要。
+    summary.summary = "陈乔在市场停下，发现未提交的新摘要。"
+    ctx = build_content_context(
+        session=db_session, project=project, node=target,
+        active_path=[first, second, target], mode="generate",
+        instruction="写市场里的木碗。", excluded_block_ids=["adjacent_chapters"],
+    )
+    assert "未提交的新摘要" in ctx.user
+
+
 def test_keep_restore_snapshot_survives_block_and_ref_mutation(db_session, monkeypatch):
     monkeypatch.setattr(get_settings(), "continuation_strategy", "candidate")
     ctx = assemble(db_session)

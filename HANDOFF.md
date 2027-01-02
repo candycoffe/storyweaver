@@ -3,6 +3,19 @@
 > 新会话先读本文件，再读 `CLAUDE.md` 和 `故事编织机_V1设计说明.md` 第 12 章。
 > 设计细节以设计说明为准；本文件只记录“现在在哪、还剩什么、下一步做什么”。
 
+## 2027-01-02 正确性复查与摘要未提交可见性修复（v3.1.9，本地提交 + tag，未推送未部署）
+
+- **范围**：v3.1.4–v3.1.8 性能优化后的正确性复查；不改接口 / schema（仍 v11）/ 默认行为，无性能回退。
+  - 修复潜在缺陷（v3.1.4 引入）：`backend/app/llm/context_pack.py` 候选模式章节摘要的列查询会绕过 SQLAlchemy identity map。若同一 Session 中 `NodeSummary` 已修改 / 新增 / 删除但未 flush / commit（例如刚生成摘要、标 stale 或改文案后立刻装配上下文），列查询会读到库中旧行。现在 `session.dirty / new / deleted` 含 `NodeSummary` 时回退原 ORM 查询（与 v3.1.7 故事线回退口径一致）；正常路径仍走列查询。
+  - 复查其余优化：`path_service` 轻量引用（`_ancestor_links` 保留原校验；`ledger` 默认与 `include_superseded=true` 响应哈希一致）、`setting_derive` 跳过叶子重放（返回行 id ⊆ entry_ids，顺序与 `row_filter` 语义不变，等价性 / 24 种子随机差分通过）、`storyline` / `outline` 列查询与未提交回退、`keep()/restore()` 浅快照、`Visibility` 空 forbidden 快路径、`review_state` 共享台账快照与路径——未发现其他问题。
+- **新增测试**（`backend/tests/test_continuation_default.py`）：`test_unflushed_summary_change_is_visible_to_candidate_context`——摘要先落库，再在会话内未提交改为新文案，候选策略 `build_content_context` 必须包含新文案（列查询不回退时会读到旧值而失败）。
+- **验证**：
+  - 后端全量 `uv run pytest -q` → **2065 passed / 1 skipped / 2 deselected**（208.44 s，含新增 1 项）。
+  - 全量浏览器 E2E（v3.1.8 代码 + 本次修复后，真实 Edge + fake provider + 临时库前台 `e2e/run-all.cjs`）→ **41/41 spec、803 条 PASS、0 FAIL**（覆盖 v3.1.6 台账、v3.1.7 故事线、v3.1.8 大纲与上下文改动）；前端无改动（`pnpm test` 60 passed、`pnpm build` 通过、`pnpm lint` 0 error / 13 warning）。
+  - `uv lock` + `pnpm gen:api` 两次 hash 一致（`5CA4389B82E9DF1F94A0AB69E408B55782E4BC120F7B45ABE031E1B4574EC612`），四处版本 3.1.9。
+- **状态**：已按规则升至 v3.1.9，本地提交（tag `v3.1.9`）；未推送、未部署。`.resume_text.txt` 为既有未跟踪文件，未动。
+- **残留 / 局限**：千章只读端点保持 v3.1.8 水平（node_detail 6 ms、大纲 28 ms、台账约 40 ms、项目列表 ~50 ms、故事线 84–87 ms、搜索 70–98 ms、导出 75–82 ms、树 96–100 ms、建卡 80–98 ms、续写预览 303–397 ms 主要受选材器约 250 ms 限制）；长文润色 >6000 字只发 `status` 属已记录的 v2 限制（未改）；真实模型耗时与文学质量未测。
+
 ## 2027-01-02 大纲读取轻量路径（v3.1.8，本地提交 + tag，未推送未部署）
 
 - **触发**：千章 `GET /projects/{id}/outline` 52–59 ms / 6 SQL（50 KB 响应）。`read_outline` 调 `compute_active_path` 加载 1000 个 Node 实体，但 `outline_to_list` 只消费路径节点 id（`active_path` 与 `on_active_path`）。

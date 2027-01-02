@@ -1089,12 +1089,26 @@ def _assemble_context(
                             if allowed["chapter_summaries"] and allowed["path_facts"] else ""))
             passages.extend(optional_spans(passage))
         if allowed["chapter_summaries"] and visible:
-            # 只读列避免为每章摘要实例化 ORM 对象；正文哈希按章复用上一循环结果。
-            summaries=session.execute(
-                select(NodeSummary.node_id,NodeSummary.id,NodeSummary.summary,NodeSummary.source_hash,NodeSummary.content_generation)
-                .where(NodeSummary.project_id==project.id,NodeSummary.node_id.in_([n.id for n in visible]),NodeSummary.status=="active")
-                .order_by(NodeSummary.created_at.desc(),NodeSummary.id.desc())
-            ).all()
+            summary_ids = [n.id for n in visible]
+            # 未提交的摘要改动必须按 identity map 可见，此时回退 ORM 读取。
+            pending_summary = any(
+                isinstance(obj, NodeSummary)
+                for collection in (session.dirty, session.new, session.deleted)
+                for obj in collection
+            )
+            if pending_summary:
+                summaries = session.scalars(
+                    select(NodeSummary)
+                    .where(NodeSummary.project_id==project.id,NodeSummary.node_id.in_(summary_ids),NodeSummary.status=="active")
+                    .order_by(NodeSummary.created_at.desc(),NodeSummary.id.desc())
+                ).all()
+            else:
+                # 只读列避免为每章摘要实例化 ORM 对象；正文哈希按章复用上一循环结果。
+                summaries = session.execute(
+                    select(NodeSummary.node_id,NodeSummary.id,NodeSummary.summary,NodeSummary.source_hash,NodeSummary.content_generation)
+                    .where(NodeSummary.project_id==project.id,NodeSummary.node_id.in_(summary_ids),NodeSummary.status=="active")
+                    .order_by(NodeSummary.created_at.desc(),NodeSummary.id.desc())
+                ).all()
             by_id={}
             for sm in summaries:by_id.setdefault(sm.node_id,sm)
             for idx,n in enumerate(visible):

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "故事编织机 API",
-    "version": "3.1.8"
+    "version": "3.1.9"
   },
   "paths": {
     "/api/v1/auth/site": {
