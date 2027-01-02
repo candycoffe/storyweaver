@@ -1051,8 +1051,9 @@ class DeepSeekProvider:
             )
             return manager, manager.__enter__()
 
-        manager, response = open_stream(payload)
+        manager: Any = None
         try:
+            manager, response = open_stream(payload)
             if self.allow_parameter_fallback and response.status_code == 400 and (
                 "thinking" in payload
                 or "temperature" in payload
@@ -1060,6 +1061,7 @@ class DeepSeekProvider:
             ):
                 response.read()
                 manager.__exit__(None, None, None)
+                manager = None
                 fallback = {
                     key: value
                     for key, value in payload.items()
@@ -1131,7 +1133,8 @@ class DeepSeekProvider:
         except httpx.HTTPError as exc:
             raise AppError(502, "LLM_UPSTREAM_ERROR", "模型服务连接失败", True) from exc
         finally:
-            manager.__exit__(None, None, None)
+            if manager is not None:
+                manager.__exit__(None, None, None)
 
         text = "".join(parts)
         if not done and not finish_reason:

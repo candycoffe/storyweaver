@@ -395,3 +395,69 @@ def test_unexpected_provider_error_is_logged(session_factory: sessionmaker) -> N
         assert len(rows) == 1
         assert rows[0].status == "error"
         assert rows[0].model == "broken"
+
+@pytest.mark.parametrize(
+    ("exc", "code", "status"),
+    [
+        (httpx.ReadTimeout("timeout"), "LLM_TIMEOUT", 504),
+        (httpx.ConnectError("refused"), "LLM_UPSTREAM_ERROR", 502),
+    ],
+)
+def test_stream_open_transport_errors_are_mapped(
+    exc: Exception, code: str, status: int
+) -> None:
+    """打开流式连接阶段就超时/断连时，必须映射成可重试的 AppError，而不是裸 httpx 异常。"""
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        raise exc
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    provider = DeepSeekProvider(
+        api_key="test-key",
+        base_url="https://example.test",
+        model="deepseek-flash",
+        client=client,
+    )
+    deltas: list[str] = []
+    with pytest.raises(AppError) as caught:
+        provider.generate_text_stream(
+            system="system", user="user", max_tokens=10, on_delta=deltas.append
+        )
+    assert caught.value.code == code
+    assert caught.value.status_code == status
+    assert caught.value.retryable is True
+    assert deltas == []
+
+
+def test_stream_parameter_fallback_reopen_failure_is_mapped() -> None:
+    """400 降级重开流时连接失败：仍映射为 LLM_UPSTREAM_ERROR，且不会二次关闭旧流。"""
+    calls: list[dict[str, Any]] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        calls.append(body)
+        if "thinking" in body:
+            return httpx.Response(400, json={"error": "unsupported"})
+        raise httpx.ConnectError("refused during fallback")
+
+    client = httpx.Client(transport=httpx.MockTransport(handler))
+    provider = DeepSeekProvider(
+        api_key="test-key",
+        base_url="https://example.test",
+        model="deepseek-flash",
+        client=client,
+    )
+    deltas: list[str] = []
+    with pytest.raises(AppError) as caught:
+        provider.generate_text_stream(
+            system="system",
+            user="user",
+            max_tokens=10,
+            on_delta=deltas.append,
+            thinking=False,
+        )
+    assert caught.value.code == "LLM_UPSTREAM_ERROR"
+    assert caught.value.retryable is True
+    assert deltas == []
+    assert len(calls) == 2
+    assert "thinking" not in calls[1]
